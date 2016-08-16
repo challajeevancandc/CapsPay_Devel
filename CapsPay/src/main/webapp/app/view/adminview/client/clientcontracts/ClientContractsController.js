@@ -7,17 +7,16 @@
 Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-clientcontracts-viewctrl',
-	
+
 	populateClientContractListBasedUponClient : function() {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientContractListStore = me.getStore('clientContractList');
-		
+
 		if (clientCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			clientContractListStore.getProxy().setExtraParams({
@@ -25,12 +24,12 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			});
 			clientContractListStore.load();
 		}
-		
+
 		// load copy to client combo list
 		me.fetchClientList(Helper.getClientId(), '');
 
 	},
-	
+
 	onStoreDataChange : function(store, eOpts) {
 		var me = this;
 		var copyContractBtn = Ext.ComponentQuery.query('button[text="Copy Contracts"]', me.getView())[0];
@@ -44,7 +43,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			}
 		}
 	},
-	
+
 	initViewModel : function(viewModel) {
 		var me = this;
 		var copyContractBtn = Ext.ComponentQuery.query('button[text="Copy Contracts"]', me.getView())[0];
@@ -52,13 +51,13 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			copyContractBtn.setDisabled(true);
 		}
 	},
-	onKeyEnter :  function(clientCombo, e) {
+	onKeyEnter : function(clientCombo, e) {
 		var me = this;
-        if (e.getKey() == e.ENTER) {
-        	me.fetchClientList(Helper.getClientId(), clientCombo.getRawValue());
-        }
-    },
-	
+		if (e.getKey() == e.ENTER) {
+			me.fetchClientList(Helper.getClientId(), clientCombo.getRawValue());
+		}
+	},
+
 	fetchClientList : function(clientId, clientName) {
 		var me = this;
 		var eorHeaderCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -70,15 +69,15 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 		});
 		copyToClientListStore.load();
 	},
-	
+
 	onContractSelect : function(field, newValue, oldValue) {
 		var me = this;
 		if (field.getSelectedRecord()) {
 			me.lookupReference('txtContractType').setValue(field.getSelectedRecord().get('contractType'));
 		}
 	},
-	
-	//overriding save functionality
+
+	// overriding save functionality
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('clientContractsForm');
@@ -88,14 +87,14 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.contractName = cmbContract;
-		//Mixin - function to save the form
+		// Mixin - function to save the form
 		if (formFieldValues.clientContractId != null && formFieldValues.clientContractId != '') { // update the record
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
 	},
-	
+
 	onClearBtnClick : function() {
 		var me = this;
 		me.resetFormFields(me.lookupReference('clientContractsForm'));
@@ -121,12 +120,12 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 		var clientCombo = me.lookupReference('clientCombo');
 		if (!clientCombo.isValid() || clientCombo.getValue() == '') {
 			Helper.showMessage('Error', 'You must select a client to copy to', btn, Ext.MessageBox.ERROR);
-			return ;
+			return;
 		}
-		
+
 		if (clientCombo.isValid() && clientCombo.getValue() == clientHeaderCombo.getValue()) {
 			Helper.showMessage('Error', 'You must select a different client to copy to', btn, Ext.MessageBox.ERROR);
-			return ;
+			return;
 		}
 		var copyToClientId = clientCombo.getValue();
 		if (copyToClientId != null && clientHeaderCombo.getValue() != null) {
@@ -134,20 +133,20 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			formFieldValues.copyToClientId = copyToClientId;
 			formFieldValues.clientId = clientHeaderCombo.getValue();
 			formFieldValues.clientContractId = null;
-			formFieldValues.copyTargetOverwrite = false ;
+			formFieldValues.copyTargetOverwrite = false;
 			formFieldValues.copyTargetHasContracts = false;
 			formFieldValues.updateUser = Helper.getLoginUserId();
-			Helper.showProgressWin('Copying...','Please wait...');
+			Helper.showProgressWin('Copying...', 'Please wait...');
 			me.submitAjaxRequest(formFieldValues);
 		}
 	},
-	
+
 	submitAjaxRequest : function(formValues) {
 		var me = this;
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'clientContractsController/copyClientContracts',
-			timeout: 360000, //120 seconds
+			timeout : 360000, // 120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
@@ -157,22 +156,22 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 					if (record != undefined) {
 						if (record.copyTargetHasContracts == true) {
 							Ext.Msg.show({
-							    title:'Overwrite client contracts?',
-							    message: 'The target client already has contracts. If you click OK, they will be deleted and these will be copied.',
-							    buttons: Ext.Msg.YESNO,
-							    icon: Ext.Msg.QUESTION,
-							    fn: function(btn) {
-							        if (btn === 'yes') {
-							        	Helper.showProgressWin('Copying...','Please wait...');
-							        	record.copyTargetOverwrite = true;
-							        	me.submitAjaxRequest(record);
-							        }
-							    }
+								title : 'Overwrite client contracts?',
+								message : 'The target client already has contracts. If you click OK, they will be deleted and these will be copied.',
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if (btn === 'yes') {
+										Helper.showProgressWin('Copying...', 'Please wait...');
+										record.copyTargetOverwrite = true;
+										me.submitAjaxRequest(record);
+									}
+								}
 							});
 						}
-						 if (record.copyTargetHasContracts == false) {
-							 Helper.showMessage('Information', 'The contracts were copied to the selected client', null, Ext.MessageBox.INFO);
-						 }
+						if (record.copyTargetHasContracts == false) {
+							Helper.showMessage('Information', 'The contracts were copied to the selected client', null, Ext.MessageBox.INFO);
+						}
 					}
 				} catch (ex) {
 					Ext.MessageBox.hide();
@@ -189,5 +188,5 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			}
 		});
 	}
-	
+
 });

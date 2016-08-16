@@ -1,5 +1,6 @@
 /**
  * Admin's setup - product line detail view
+ * 
  * @author kshahu
  */
 
@@ -7,24 +8,21 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-productline',
 	title : 'Product Line',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.productline.ProductLineController',
-			'CapsPay.view.adminview.setup.productline.ProductLineModel',
-			'CapsPay.view.adminview.setup.productline.ProductLineForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.productline.ProductLineController', 'CapsPay.view.adminview.setup.productline.ProductLineModel', 'CapsPay.view.adminview.setup.productline.ProductLineForm'],
 	controller : 'setup-productline-viewctrl',
 	viewModel : {
 		type : 'setup-productline-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'productLineGrid',
 	formReference : 'productLineForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -33,7 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 		modelName : 'CapsPay.model.setup.ProductLine',
 		reference : 'productLineGrid',
 		titleText : 'Product Line',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -48,25 +46,25 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'productLine',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
 			dataIndex : 'description',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Status',
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'status',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Acct Mask',
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'accountMask',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Update User',
 			minWidth : 130,
@@ -78,7 +76,7 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-//			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			// renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
@@ -86,7 +84,7 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupProductLineList}'
 		},

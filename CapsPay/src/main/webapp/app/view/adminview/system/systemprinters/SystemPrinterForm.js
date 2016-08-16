@@ -1,11 +1,12 @@
 /**
  * This is SystemPrinter form
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'system-systemprinterform',
 	isDuplicateBtn : true,
 	autoScroll : true,
@@ -20,7 +21,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		anchor : '100%'
 	},
 	items : [
-	/*hidden field value is used to save the form*/
+	/* hidden field value is used to save the form */
 	{
 		fieldLabel : 'Printer Id',
 		anchor : '40%',
@@ -33,7 +34,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		hidden : true,
 		name : 'updateCount'
 	},
-	/*end*/
+	/* end */
 	{
 		fieldLabel : 'Printer Name',
 		maxWidth : 300,
@@ -64,13 +65,13 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 			inputValue : 1,
 			unCheckedValue : 0
 		},
-		items : [ {
+		items : [{
 			xtype : 'checkbox',
 			fieldLabel : 'Report Printer',
 			width : '50%',
 			maxWidth : 170,
 			name : 'reportPrinter'
-			/*checked : true*/
+		/* checked : true */
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Check Printer',
@@ -78,7 +79,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 			width : '50%',
 			maxWidth : 150,
 			name : 'checkPrinter'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
@@ -86,7 +87,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		defaults : {
 			labelSeparator : ''
 		},
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 100,
 			fieldLabel : 'Last updated By'
@@ -103,6 +104,6 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

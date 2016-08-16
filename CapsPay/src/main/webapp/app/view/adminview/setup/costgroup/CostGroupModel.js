@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.CostGroup' ],
+	requires : ['CapsPay.model.setup.CostGroup'],
 	alias : 'viewmodel.setup-costgroup-viewmodel',
 	stores : {
 		/* CostGroup store declaration */
@@ -18,10 +18,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupModel', {
 			pageSize : 100,
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'description',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'costGroupController/getCostGroupList',

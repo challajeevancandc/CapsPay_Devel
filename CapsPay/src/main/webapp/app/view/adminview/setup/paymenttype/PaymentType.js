@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-paymenttype',
 	title : 'Payment Type',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.paymenttype.PaymentTypeController',
-			'CapsPay.view.adminview.setup.paymenttype.PaymentTypeModel',
-			'CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.paymenttype.PaymentTypeController', 'CapsPay.view.adminview.setup.paymenttype.PaymentTypeModel', 'CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm'],
 	controller : 'setup-paymenttype-viewctrl',
 	viewModel : {
 		type : 'setup-paymenttype-viewmodel'
@@ -26,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -36,9 +33,9 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 		enablePaging : {
 			storeName : '{setupPaymentTypeList}'
 		},
-//		titleText : 'Payment Type Maintenance',
+		// titleText : 'Payment Type Maintenance',
 		reference : 'paymentTypeGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -50,247 +47,196 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			text : 'Pay Type',
 			minWidth : 100,
 			dataIndex : 'paymentType',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'description',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Multiplier',
 			minWidth : 100,
 			align : 'right',
 			dataIndex : 'scale',
-			filterField:true,
-		    renderer:  Ext.util.Format.numberRenderer('0.0000')
+			filterField : true,
+			renderer : Ext.util.Format.numberRenderer('0.0000')
 		}, {
 			text : 'Sort Order',
 			minWidth : 100,
 			dataIndex : 'sortOrder',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Status',
 			minWidth : 100,
 			dataIndex : 'status',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=A', 'A'],
-					['=I', 'I']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=A', 'A'], ['=I', 'I']]
 			}
 		}, {
 			text : 'Exp Mask',
 			minWidth : 150,
 			dataIndex : 'expenseMask',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Exp Mask Corp',
 			minWidth : 150,
 			dataIndex : 'expenseMaskCorp',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Rev Mask',
 			minWidth : 100,
 			dataIndex : 'revenueMask',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Rev Mask Corp',
 			minWidth : 150,
 			dataIndex : 'revenueMaskCorp',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Is Vacation',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isVacation',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Usage',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isUsage',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Taxable',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isTaxable',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Session',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isSession',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Multiple',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isMultiple',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Misc',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isMisc',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Holiday',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isHoliday',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Fringeable',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isFringeable',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Feesable',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isFeesable',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Expense',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isExpense',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Compable',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isCompable',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Commissionable',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'isCommissionable',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Regular Pay',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'isRegularPay',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Overtime Pay',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isOvertimePay',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Supplemental Pay',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'isSupplementalPay',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Artist',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'isArtist',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Show Hours',
@@ -302,24 +248,18 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isShowLocation',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Sicktime Accrual',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'isSickTimeAccrual',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Update User',
@@ -339,7 +279,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			hidden : true,
 			// flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupPaymentTypeList}'
 		},
@@ -357,5 +297,5 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 		isCopyBtn : false,
 		permissionType : 'PrPayType',
 		reference : 'paymentTypeForm'
-	} ]
+	}]
 });

@@ -6,13 +6,12 @@
 
 Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindowController',
-	 			'CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindowModel' ],
+	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindowController', 'CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindowModel'],
 	controller : 'rules-fringerulelines-fringevendorsearch-viewctrl',
 	viewModel : {
 		type : 'rules-fringerulelines-fringevendorsearch-viewmodel'
 	},
-	//parentViewController : null,
+	// parentViewController : null,
 	xtype : 'fringevendorSearchWindow',
 	gridReference : 'fringevendorSearchGrid',
 	layout : 'border',
@@ -26,18 +25,18 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindo
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		margin : 10,
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
-			bind : { 
-				store : '{vendorComboList}' 
+			bind : {
+				store : '{vendorComboList}'
 			},
 			value : 'vendorNumber',
 			forceSelection : true,
@@ -59,48 +58,48 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindo
 			margin : '0 0 0 10',
 			text : 'Submit',
 			handler : 'onVendorSearchBtnClick'
-		} ]
+		}]
 	}, {
 		xtype : 'grid',
 		reference : 'fringevendorSearchGrid',
 		modelName : 'CapsPay.model.common.Vendor',
 		flex : 1,
 		autoScroll : true,
-		 title : 'Vendor Search Results',
-		columns : [ {
+		title : 'Vendor Search Results',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
 			text : 'Vendor Id',
 			dataIndex : 'vendorId',
 			minWidth : 150,
-			hidden:true
+			hidden : true
 		}, {
 			text : 'Vendor No',
 			dataIndex : 'vendorNumber',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'Vendor Name',
 			dataIndex : 'vendorName',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'Address',
 			dataIndex : 'address1',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'City',
 			dataIndex : 'city',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'State',
 			dataIndex : 'state',
 			flex : 1,
 			minWidth : 150
-		} ],
+		}],
 		bind : {
 			store : '{vendorSearchList}'
 		},

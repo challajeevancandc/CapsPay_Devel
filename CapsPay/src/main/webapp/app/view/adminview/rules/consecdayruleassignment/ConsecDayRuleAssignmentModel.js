@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.ConsecDayRuleAssignment', 'CapsPay.model.setup.Contracts' ],
+	requires : ['CapsPay.model.rules.ConsecDayRuleAssignment', 'CapsPay.model.setup.Contracts'],
 	alias : 'viewmodel.rules-consecdayruleassignment-viewmodel',
 	stores : {
 		/* ConsecDayRuleAssignment store declaration */
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				}
 			}
 		},
-		
+
 		contractList : {
 			model : 'CapsPay.model.setup.Contracts',
 			autoLoad : true,
@@ -42,11 +42,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				}
 			}
 		},
-		
+
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-//							autoDestroy : true,
+			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -82,20 +82,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		},
 
 		// Budget combo list from lookup by BUDGET
-		budgetList:{
-			model:'CapsPay.model.system.LookUpTable',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'lookupController/getContractTypeList',
-		            extraParams:{
-		            	lookupName:'BUDGET'		            	
-		            },
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+		budgetList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'BUDGET'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
 		specialRuleComboList : {
@@ -167,25 +167,24 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			}
 		},
 		dayOfWeekComboList : {
-			fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],
-			data : [ 
-				   {
-					"dayOfWeek" : "6",
-					"dayOfWeekDescription" : "Friday"
-				}, {
-					"dayOfWeek" : "7",
-					"dayOfWeekDescription" : "Saturday"
-				},{
-					"dayOfWeek" : "1",
-					"dayOfWeekDescription" : "Sunday"
-				}, {
-					"dayOfWeek" : "4",
-					"dayOfWeekDescription" : "Holiday"
-				}
+			fields : ['dayOfWeek', 'dayOfWeekDescription'],
+			data : [{
+				"dayOfWeek" : "6",
+				"dayOfWeekDescription" : "Friday"
+			}, {
+				"dayOfWeek" : "7",
+				"dayOfWeekDescription" : "Saturday"
+			}, {
+				"dayOfWeek" : "1",
+				"dayOfWeekDescription" : "Sunday"
+			}, {
+				"dayOfWeek" : "4",
+				"dayOfWeekDescription" : "Holiday"
+			}
 			// ...
 			]
 		},
-		
+
 		// Consec Day Rules combo list
 		consecDayRulesList : {
 			model : 'CapsPay.model.rules.ConsecDayRules',

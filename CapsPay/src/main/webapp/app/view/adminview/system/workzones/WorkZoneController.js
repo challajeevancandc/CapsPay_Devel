@@ -1,22 +1,23 @@
 /**
  * view controller of system's Work Zone view
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
-    extend: 'Ext.app.ViewController',
-    mixins:['CapsPay.util.CommonToolbarFunction'],
-    alias: 'controller.system-workzone-viewctrl',
-  
-    onWorkZoneContractTypeUnionSelect : function(cmb, rec, eOpts) {
-    	var me = this;
+	extend : 'Ext.app.ViewController',
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	alias : 'controller.system-workzone-viewctrl',
+
+	onWorkZoneContractTypeUnionSelect : function(cmb, rec, eOpts) {
+		var me = this;
 		var contractTypeCmb = me.lookupReference('contractTypeCombo');
 		var unionLocalCmb = me.lookupReference('unionLocalCombo');
 		var unionLocalStore = me.getStore('unionComboListByContractType');
 		if (contractTypeCmb.getValue()) {
 			unionLocalCmb.clearValue();
 			unionLocalCmb.setValue('');
-			//To populate Union Local Combo based on contract type
+			// To populate Union Local Combo based on contract type
 			unionLocalStore.getProxy().setExtraParams({
 				'contractType' : contractTypeCmb.getRawValue()
 			});
@@ -35,7 +36,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 			}
 		}
 	},
-	
+
 	loadWorkZoneList : function() {
 		var me = this;
 		me.lookupReference('workZoneForm').reset();
@@ -43,7 +44,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 		var unionLocalCmb = me.lookupReference('unionLocalCombo');
 		var workZoneStore = me.getStore('systemWorkZone');
 		workZoneStore.removeAll();
-		if(contractTypeCmb.getValue() != null && contractTypeCmb.getRawValue().trim() != "") {
+		if (contractTypeCmb.getValue() != null && contractTypeCmb.getRawValue().trim() != "") {
 			workZoneStore.getProxy().setExtraParams({
 				'contractType' : contractTypeCmb.getRawValue(),
 				'unionLocalId' : unionLocalCmb.getValue()
@@ -51,33 +52,31 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 		}
 		workZoneStore.load();
 	},
-	
-	checkEnteredValue : function(component){
-		 if (component.store.getCount() == 0) {
-			 component.clearValue();
-			 component.setValue('');
-        }
-        else {
-            var rv = component.getRawValue(); 
-            var idx = component.store.find("unionId", rv); 
-            if (idx == -1) 
-            { 
-           	 component.clearValue(); 
-           	 component.setValue(''); 
-            }
-        }
-		 component.collapse();
+
+	checkEnteredValue : function(component) {
+		if (component.store.getCount() == 0) {
+			component.clearValue();
+			component.setValue('');
+		} else {
+			var rv = component.getRawValue();
+			var idx = component.store.find("unionId", rv);
+			if (idx == -1) {
+				component.clearValue();
+				component.setValue('');
+			}
+		}
+		component.collapse();
 	},
-	
-	onWorkZoneUnionSelect : function(){
+
+	onWorkZoneUnionSelect : function() {
 		var me = this;
 		var contractTypeCmb = me.lookupReference('contractTypeCombo');
-//		var unionLocalStore = me.getStore('unionComboListByContractType');
+		// var unionLocalStore = me.getStore('unionComboListByContractType');
 		if (contractTypeCmb.getValue()) {
 			me.loadWorkZoneList();
 		}
 	},
-	
+
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
@@ -86,7 +85,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 		me.lookupReference('workZoneForm').reset();
 	},
 
-	//saving/updating the form
+	// saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('workZoneForm');
@@ -97,14 +96,14 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 		formFieldValues.contractType = contractTypeCmb.getRawValue();
 		formFieldValues.contractTypeId = contractTypeCmb.getValue();
 		formFieldValues.unionLocalId = unionLocalCmb.getValue();
-//		formFieldValues.unionId = unionLocalCmb.getRawValue();
+		// formFieldValues.unionId = unionLocalCmb.getRawValue();
 		// update the record
-		if (formFieldValues.workZoneId != null && formFieldValues.workZoneId != '') { 
+		if (formFieldValues.workZoneId != null && formFieldValues.workZoneId != '') {
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
-	
+
 	},
 
 	// used me viewmodel initialization function to disable the save
@@ -116,10 +115,10 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		
-		/*if (refreshBtn != undefined) {					
-			refreshBtn.setDisabled(true);
-		}*/
+
+		/*
+		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
+		 */
 	}
-	
+
 });

@@ -1,5 +1,6 @@
 /**
  * this is the detail view of state min wage
+ * 
  * @author svangara
  */
 
@@ -7,32 +8,29 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 	extend : 'Ext.form.Panel',
 	xtype : 'system-stateminimumwage',
 	title : 'State Minimum Wages',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageModel',
-			'CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageController',
-			'CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageModel', 'CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageController', 'CapsPay.view.adminview.system.stateminimumwages.StateMinimumWageForm'],
 	controller : 'system-stateminimumwage-viewctrl',
 	viewModel : {
 		type : 'system-stateminimumwage-viewmodel'
 	},
-	//added property to get the grid object and form dynamically
+	// added property to get the grid object and form dynamically
 	gridReference : 'stateMinimumWageGrid',
 	formReference : 'stateMinimumWageForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.system.StateMinimumWage',
 		region : 'center',
 		reference : 'stateMinimumWageGrid',
-		//titleText : 'State Minimum Wage',
-		columns : [ {
+		// titleText : 'State Minimum Wage',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -67,7 +65,7 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			hidden : true
 		}, {
 			text : 'Min Wage',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'minimumWage',
 			minWidth : 100,
 			flex : 1,
@@ -78,7 +76,7 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			minWidth : 120,
 			flex : 1,
 			filterField : true
-		} ],
+		}],
 		bind : {
 			store : '{systemStateMinimumWage}'
 		},

@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'client-clientsalespersonform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 120,
 		anchor : '100%',
 		labelSeparator : ''
@@ -101,7 +101,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -117,7 +117,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

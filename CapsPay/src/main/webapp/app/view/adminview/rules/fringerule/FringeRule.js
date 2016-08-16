@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRule', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-fringerule',
 	title : 'Fringe Rule',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.rules.fringerule.FringeRuleController',
-			'CapsPay.view.adminview.rules.fringerule.FringeRuleModel',
-			'CapsPay.view.adminview.rules.fringerule.FringeRuleForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.fringerule.FringeRuleController', 'CapsPay.view.adminview.rules.fringerule.FringeRuleModel', 'CapsPay.view.adminview.rules.fringerule.FringeRuleForm'],
 	controller : 'rules-fringerule-viewctrl',
 	viewModel : {
 		type : 'rules-fringerule-viewmodel'
@@ -25,7 +22,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRule', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -33,8 +30,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRule', {
 		// upon model data type
 		modelName : 'CapsPay.model.rules.FringeRule',
 		reference : 'fringeRuleGrid',
-		//titleText : 'Fringe Rule',
-		columns : [ {
+		// titleText : 'Fringe Rule',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -73,7 +70,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRule', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
-		} ],
+		}],
 		bind : {
 			store : '{fringeRuleList}'
 		},
@@ -91,5 +88,5 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRule', {
 		isCopyBtn : false,
 		permissionType : 'FrFringeRule',
 		reference : 'fringeRuleForm'
-	} ]
+	}]
 });

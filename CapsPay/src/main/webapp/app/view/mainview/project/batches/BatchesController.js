@@ -1,28 +1,26 @@
 /**
-* view controller of Batches view
-* @author svangara
-*/
+ * view controller of Batches view
+ * @author svangara
+ */
 
 Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
-    extend: 'Ext.app.ViewController',
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
-    mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-    alias: 'controller.project-batches-viewctrl',
-    requires : ['CapsPay.view.common.signatory.SignatorySearchWindow',
-                'CapsPay.view.common.note.NoteWindow',
-                'CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow'],
-    
-    onFindSignatoryBtnClick : function(btn){
+	extend : 'Ext.app.ViewController',
+	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	alias : 'controller.project-batches-viewctrl',
+	requires : ['CapsPay.view.common.signatory.SignatorySearchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow'],
+
+	onFindSignatoryBtnClick : function(btn) {
 		//To Open the Signatory search window
-		var me = this ;
+		var me = this;
 		var batchSignatorySearchWindow = Ext.create('CapsPay.view.common.signatory.SignatorySearchWindow');
 		var batchSignatorySearchViewController = batchSignatorySearchWindow.getController();
-    	// pass parent controller to pop up window
+		// pass parent controller to pop up window
 		batchSignatorySearchViewController.parentViewController = me;
 	},
-    
-	onNotesBtnClick : function(btn){
-		var me = this ;
+
+	onNotesBtnClick : function(btn) {
+		var me = this;
 		var batchNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
 		var batchNoteController = batchNoteWindow.getController();
 		batchNoteController.lookupReference('txtParentKey').setValue(me.lookupReference('batchNumber').getValue());
@@ -35,15 +33,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			'parentTable' : parentTable
 		});
 		noteStore.load();
-    	// pass parent controller to pop up window
+		// pass parent controller to pop up window
 		batchNoteController.parentViewController = me;
 	},
-	
+
 	openTimeCardDetail : function() {
 		var me = this;
 		me.onWorkBatchBtnClick();
 	},
-	
+
 	//null, record.batchIdTo, record.batchType, record.projectId
 	onWorkBatchBtnClick : function(btn) {
 		//Write code here for Work Batch 
@@ -63,22 +61,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		/*headerBatchCombo.setValue(batchNumber);
 		localStorage.setItem('batchId', batchNumber);
 		Helper.removeDependentTabItem('isBatchHeaderDependent');
-    	Helper.setBatchId(batchNumber);
-    	Helper.setBatchType(batchType);
+		Helper.setBatchId(batchNumber);
+		Helper.setBatchType(batchType);
 		headerController.openTimecardScreen();*/
 	},
-	
+
 	onCopyTimeCardsBtnClick : function(isCopyDiffProject, diffBatch, batchType, copyWindowController) {
 		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		
+
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
 		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
 		var batchesForm2 = me.lookupReference('batchesForm2').getValues();
 		var formValues = batchesForm2;
-		
+
 		if (isCopyDiffProject == true) {
 			formValues.batchIdTo = diffBatch;
 		} else {
@@ -90,33 +88,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		}
 		if (formValues.batchIdTo != null && formValues.batchIdTo != undefined) {
-              formValues.batchId = me.lookupReference('batchNumber').getValue();
-              formValues.updateCount = batchesForm1.updateCount;
-              formValues.batchStatus = me.lookupReference('batchStatus').getValue();
-              formValues.batchDescription = batchesForm1.batchDescription;
-              formValues.workStartDate = batchesForm1.workStartDate;
-              formValues.dueDate = batchesForm1.dueDate;
-              formValues.payDate = me.lookupReference('payDate').getValue();
-              formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
-              if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
-                     formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
-              }
-              formValues.projectId = headerProjectCombo.getValue();
-              
-              formValues.isCopyCommand = true;
-              formValues.deleted = 0;
-              // code to copy record
-              me.showCopyConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch ' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
-                            me.currentGrid, me.currentForm, formValues, copyWindowController);
-            
-	     } else {
-	            Helper.showMessage("Error", "You must select a target batch in order to copy.", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
-	     }
+			formValues.batchId = me.lookupReference('batchNumber').getValue();
+			formValues.updateCount = batchesForm1.updateCount;
+			formValues.batchStatus = me.lookupReference('batchStatus').getValue();
+			formValues.batchDescription = batchesForm1.batchDescription;
+			formValues.workStartDate = batchesForm1.workStartDate;
+			formValues.dueDate = batchesForm1.dueDate;
+			formValues.payDate = me.lookupReference('payDate').getValue();
+			formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
+			if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
+				formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
+			}
+			formValues.projectId = headerProjectCombo.getValue();
+
+			formValues.isCopyCommand = true;
+			formValues.deleted = 0;
+			// code to copy record
+			me.showCopyConfirmation('Are you sure you want to copy timecards from batch ' + formValues.batchId + ' to batch ' + formValues.batchIdTo + '?', 'Confirm', Helper.COPY_OPERATION, me.currentGrid, me.currentForm, formValues, copyWindowController);
+
+		} else {
+			Helper.showMessage("Error", "You must select a target batch in order to copy.", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
+		}
 
 	},
-	
-	showCopyConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, copyWindowController) {
-		var me = this; 
+
+	showCopyConfirmation : function(confirmationMsg, title, operation, currentGrid, currentForm, formFieldValues, copyWindowController) {
+		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm',
 			msg : confirmationMsg,
@@ -134,7 +131,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		});
 	},
-	
+
 	copyTimecards : function(operation, currentGrid, currentForm, formValues, copyWindowController, isGridListRefresh) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
@@ -145,7 +142,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout: 360000,
+			timeout : 360000,
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
@@ -157,7 +154,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						//Helper.showMessage("Info", "Timecards were copied Successfully.", Helper.COPY_OPERATION, Ext.MessageBox.INFO);
 						var batchNumber = record.batchIdTo;
 						var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-						
+
 						if (copyWindowController == null || copyWindowController == undefined || copyWindowController == false) {
 							Ext.MessageBox.hide();
 						} else {
@@ -168,12 +165,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 							headerBatchCombo.setValue(batchNumber);
 							localStorage.setItem('batchId', batchNumber);
 							Helper.removeDependentTabItem('isBatchHeaderDependent');
-					    	Helper.setBatchId(batchNumber);
-					    	Helper.setBatchType(record.batchType);
-					    	var field = headerBatchCombo;
-					    	headerController.loadClientAndProject(field);
+							Helper.setBatchId(batchNumber);
+							Helper.setBatchType(record.batchType);
+							var field = headerBatchCombo;
+							headerController.loadClientAndProject(field);
 						}
-						
+
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
@@ -191,12 +188,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		});
 	},
-	
+
 	onCopyToDiffProjectsBtnClick : function(btn) {
-		var me = this ;
+		var me = this;
 		var copyToDiffProjectWindow = Ext.create('CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow');
 		var copyToDiffProjectController = copyToDiffProjectWindow.getController();
-		
+
 		var batchNumber = me.lookupReference('batchNumber').getValue();
 		var selectedTimecardMsg = 'You have selected to copy all the timecards from batch ' + batchNumber + ' to a batch in another project';
 		copyToDiffProjectController.lookupReference('dspSelectedTimecardMsg').setText(selectedTimecardMsg);
@@ -208,12 +205,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			batchTypeMsg = "The drop-down list shows open 'internal-only' batches in other projects (& clients) with the same batch-type, location, and work start date as this batch.";
 		}
 		copyToDiffProjectController.lookupReference('dspBatchTypeMsg').setText(batchTypeMsg);
-		
+
 		var bottomMsg = "When you click 'Copy', all the cards in batch " + batchNumber + " will be moved to the selected batch";
 		copyToDiffProjectController.lookupReference('dspBottomMessage').setText(bottomMsg);
-		
+
 		//copyToDiffProjectController.lookupReference('txtSelectedBatchId').setValue(me.lookupReference('batchNumber').getValue());
-		
+
 		//To load batch combo in copy diff project
 		var copyToDiffProjectComboStore = copyToDiffProjectController.getStore('targetedBatchComboList');
 		copyToDiffProjectComboStore.getProxy().setExtraParams({
@@ -221,30 +218,30 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			'isOpenDiffProject' : true
 		});
 		copyToDiffProjectComboStore.load();
-    	// pass parent controller to pop up window
+		// pass parent controller to pop up window
 		copyToDiffProjectController.parentViewController = me;
 	},
-	
+
 	onBatchViewRender : function() {
 		var me = this;
 		me.setShootDateField();
 		if (Helper.isVenueClient()) {
 			me.setForVenue();
 		}
-		
+
 		me.setFieldValues();
 		me.showInternalFields(!Helper.isClientUser());
 		me.setWorkStartDateLimit();
-		
+
 		me.enableOrDisableButtons(false, true, true, true, true, true);
 		if (Helper.isClientUser()) {
 			me.lookupReference('txtDueDate').hide();
 			me.lookupReference('payPremiumOvertimeCb').hide();
 			me.lookupReference('dspNote').hide();
-			
+
 			me.lookupReference('tbDeleteBtn').hide();
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
-			
+
 			me.lookupReference('batchTypeColumn').hide();
 			me.lookupReference('notesColumn').hide();
 			me.lookupReference('dueDateColumn').hide();
@@ -260,14 +257,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
 		var clientUser = Helper.isClientUser() ? 1 : 0;
-		
+
 		var batchStore = me.getStore('batchesList');
 		var projectLocationStore = me.getStore('projectLocationComboList');
 		var workZoneStore = me.getStore('workZoneComboList');
 		var clientProdJobNumberStore = me.getStore('clientProdJobNumberComboList');
-		
+
 		// to load Batches
-		if(projectCmb.getValue()) {
+		if (projectCmb.getValue()) {
 			batchStore.getProxy().setExtraParams({
 				'clientId' : clientCmb.getValue(),
 				'projectId' : projectCmb.getValue(),
@@ -276,42 +273,42 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			});
 			batchStore.load();
 		}
-		
+
 		//to load project location combo
-		if(projectCmb.getValue()) {
+		if (projectCmb.getValue()) {
 			projectLocationStore.getProxy().setExtraParams({
 				'projectId' : projectCmb.getValue()
 			});
 			projectLocationStore.load();
-			projectLocationStore.load(function(records,operation,success){
-				if(success){
-					if(projectLocationStore.getCount() == 1){
+			projectLocationStore.load(function(records, operation, success) {
+				if (success) {
+					if (projectLocationStore.getCount() == 1) {
 						me.lookupReference('locationCmb').setValue(projectLocationStore.first().data.projectLocationId);
 					}
 				}
 			});
 		}
-		
-		if(clientCmb.getValue()){
+
+		if (clientCmb.getValue()) {
 			clientProdJobNumberStore.getProxy().setExtraParams({
 				'clientId' : clientCmb.getValue()
 			});
 			clientProdJobNumberStore.load();
 		}
-		
+
 		workZoneStore.getProxy().setExtraParams({
 			'contractType' : clientType,
 			'unionLocalId' : 0
 		});
 		workZoneStore.load();
-		
+
 	},
-	
+
 	onBatchStatusSelect : function() {
 		var me = this;
 		me.loadBatchList();
 	},
-	
+
 	showAllProjectBatchClick : function(field, newValue, oldValue, eOpts) {
 		var me = this;
 		if (newValue) {
@@ -321,7 +318,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		me.loadBatchList();
 	},
-	
+
 	loadBatchList : function() {
 		var me = this;
 		me.resetFormFields(me.lookupReference('batchesForm'));
@@ -331,13 +328,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
 		var clientUser = Helper.isClientUser() ? 1 : 0;
-		
+
 		var batchStore = me.getStore('batchesList');
-		
+
 		// to load Batches
-		if(me.lookupReference('showBatchesCb').getValue() == true) {
+		if (me.lookupReference('showBatchesCb').getValue() == true) {
 			me.enableOrDisableButtons(true, true, true, true, true, true);
-			
+
 			batchStore.getProxy().setExtraParams({
 				'clientId' : clientCmb.getValue(),
 				'projectId' : null,
@@ -356,7 +353,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			batchStore.load();
 		}
 	},
-	
+
 	enableOrDisableButtons : function(saveBtn, deleteBtn, notesBtn, workBatchBtn, copyTCBtn, copyProjBtn) {
 		var me = this;
 		var onSave = me.lookupReference('tbSaveBtn');
@@ -365,25 +362,25 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var onWorkBatch = me.lookupReference('tbWorkBatchBtn');
 		var onCopyTC = me.lookupReference('tbCopyTimeCardsBtn');
 		var onCopyProject = me.lookupReference('tbCopyToDiffProjectsBtn');
-		
+
 		if (saveBtn) {
 			onSave.setDisabled(true);
 		} else {
 			onSave.setDisabled(false);
 		}
-		
+
 		if (deleteBtn) {
 			onDelete.setDisabled(true);
 		} else {
 			onDelete.setDisabled(false);
 		}
-		
+
 		if (notesBtn) {
 			onNote.setDisabled(true);
 		} else {
 			onNote.setDisabled(false);
 		}
-		
+
 		if (workBatchBtn) {
 			onWorkBatch.setDisabled(true);
 		} else {
@@ -391,19 +388,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		
+
 		if (copyTCBtn) {
 			onCopyTC.setDisabled(true);
 		} else {
-			if ((headerBatchCombo.getValue() > 0)
-					&& (me.lookupReference('batchNumber').getValue() > 0)
-					&& (headerBatchCombo.getValue() != me.lookupReference('batchNumber').getValue())) {
+			if ((headerBatchCombo.getValue() > 0) && (me.lookupReference('batchNumber').getValue() > 0) && (headerBatchCombo.getValue() != me.lookupReference('batchNumber').getValue())) {
 				onCopyTC.setDisabled(false);
 			} else {
 				onCopyTC.setDisabled(true);
 			}
 		}
-		
+
 		if (copyProjBtn) {
 			onCopyProject.setDisabled(true);
 		} else {
@@ -414,11 +409,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		}
 	},
-	
+
 	setForVenue : function() {
 		var me = this;
 		me.lookupReference('shootDateCol').setText('Date');
-//		me.lookupReference('shootDatefield').setDisabled(true);
+		//		me.lookupReference('shootDatefield').setDisabled(true);
 		me.lookupReference('workZoneCol').hide();
 		me.lookupReference('crewCallTimeCol').hide();
 		me.lookupReference('isNdbFlagCol').hide();
@@ -426,14 +421,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('isGraceMeal1Col').hide();
 		me.lookupReference('isGraceMeal2Col').hide();
 		me.lookupReference('isGraceWrapCol').hide();
-		
+
 		me.lookupReference('timeInCol').show();
 		me.lookupReference('timeM1OutCol').show();
 		me.lookupReference('timeM1InCol').show();
 		me.lookupReference('timeOutCol').show();
-		
+
 		var trackingKeyRecord = Helper.getCurrentProjectData();
-		
+
 		if (trackingKeyRecord.tk1Allow == 1 && me.lookupReference('tk1ValueCol')) {
 			me.lookupReference('tk1ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk1Name != null)) {
@@ -495,7 +490,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		}
 	},
-	
+
 	setShootDateField : function() {
 		var me = this;
 		if (Helper.isCommercialClient()) {
@@ -514,39 +509,37 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('shootDaysGrid').hide();
 			}
-			
+
 		}
 	},
 
 	onShootDaysSelect : function() {
 		var me = this;
-//		me.isValidWorkStartDate();
+		//		me.isValidWorkStartDate();
 		var workStartDate = me.lookupReference('txtWorkStartDate');
 		if (workStartDate.getRawValue().length < 10) {
-			Helper.showMessage('Error','You must enter a start date for the batch before adding shoot days',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Error', 'You must enter a start date for the batch before adding shoot days', null, Ext.MessageBox.ERROR);
 			workStartDate.focus();
 			return false;
 		} else {
 			var shootDays = me.lookupReference('shootDaysCmb').getValue();
 			me.setDefaultGrid(shootDays);
 		}
-		
+
 	},
-	
+
 	setWorkStartDateLimit : function() {
 		var me = this;
 		me.lookupReference('txtWorkStartDate').setVisible(false);
-		if ((Helper.getCurrentClientData() != null)
-				&& ((Helper.getCurrentClientData().timeCardSow == 'SUNONLY')
-						|| (Helper.getCurrentClientData().timeCardSow == 'MONONLY'))) {
+		if ((Helper.getCurrentClientData() != null) && ((Helper.getCurrentClientData().timeCardSow == 'SUNONLY') || (Helper.getCurrentClientData().timeCardSow == 'MONONLY'))) {
 			var allowDay = 0;
 			if (Helper.getCurrentClientData().timeCardSow == 'MONONLY') {
 				allowDay = 1;
 			}
-			
+
 			var disabledDays = [6];
 			var c = 0;
-			for (var d = 0; d <= 6; d++) {
+			for (var d = 0; d <= 6; d++ ) {
 				if (d != allowDay) {
 					disabledDays[c] = d;
 					c++;
@@ -554,91 +547,91 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 
 			me.lookupReference('txtWorkStartDate').setDisabledDays(disabledDays);
-//			me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week must start on a Sunday");
+			//			me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week must start on a Sunday");
 		} else {
 			me.lookupReference('txtWorkStartDate').setDisabledDays();
 			if (Helper.getCurrentClientData().timeCardSow == 'SUNPRIOR') {
-//				me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week will start on the Sunday prior to the day you choose");
+				//				me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week will start on the Sunday prior to the day you choose");
 			} else {
-//				me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week may start on any day");
+				//				me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week may start on any day");
 			}
 		}
 		me.lookupReference('txtWorkStartDate').setVisible(true);
 	},
-	
+
 	onworkStartDateChange : function(field, newValue, oldValue) {
 		if (Helper.isVenueClient()) {
 			this.setDefaultGrid(7);
 		}
 	},
-	
+
 	setDefaultGrid : function(shootDays) {
-        if (Helper.isVenueClient()) { 
-        	this.lookupReference('batchDefaultListGrid').getStore().removeAll();
+		if (Helper.isVenueClient()) {
+			this.lookupReference('batchDefaultListGrid').getStore().removeAll();
 		}
-        
-        var store = this.lookupReference('batchDefaultListGrid').getStore();
-        var gridRows = store.getCount();
-        var newRows = shootDays - gridRows;
-        
-        var newRec = null;
-        var tempDate = new Date();
-//        Date d = new Date();
-        var workStartDate = new Date(this.lookupReference('txtWorkStartDate').getValue());
-        if (gridRows == 0) {
-        	tempDate = Ext.util.Format.date(workStartDate,'m-d-Y');
-        	tempDate = new Date((workStartDate.getTime() - (24*3600000))); //back one day so that first row is correct
-        } else {
-        	newRec = store.getAt(gridRows-1); //get last record in grid
-        	tempDate = new Date(newRec.data.shootDate.substring(0,10));
-        }
-        if (tempDate == null) {
-        	tempDate = Ext.util.Format.date(new Date('01/01/2009'),'m-d-Y');
-        }
-        tempDate = new Date(tempDate.getTime() + (4*3600000)); //add 4 hours to deal with time of day issues
-        
-        if(newRows > 0) {
-        	for (var i = 0; i < newRows; i++) {
-        		tempDate = new Date(tempDate.getTime() + (24*3600000)); //add a day for each row
-        		
-        		if (Helper.isVenueClient()) {
-        			var shootDateFormat = Ext.util.Format.date(tempDate,'m/d/Y - D');
-        			if ((i) <= newRows) {
-        				var newBatchDefault = Ext.create('CapsPay.model.project.BatchDefault', {
-//                        	batchDefaultId : 0
-                        });
-                        this.isNewRecord = true;
-                        this.newRecordId = newBatchDefault.get('batchDefaultId');
-                        
-                		newBatchDefault.data.batchDefaultId = 0;
-                		newBatchDefault.data.shootDate = shootDateFormat;
-                        store.insert(store.getCount(), newBatchDefault);
-        			}
-        		} else {
-	        		var rowEditing = this.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
-	        		rowEditing.cancelEdit();
-	        		 // Create a model instance
-	                var newBatchDefault = Ext.create('CapsPay.model.project.BatchDefault', {
-	//                	batchDefaultId : 0
-	                });
-	                this.isNewRecord = true;
-	                this.newRecordId = newBatchDefault.get('batchDefaultId');
-	                
-	        		newBatchDefault.data.batchDefaultId = 0;
-	                store.insert(store.getCount(), newBatchDefault);
-	
-	//                rowEditing.startEdit(0, 0);
-        		}
-        	}
-		
-        } else {
-        	for (var i = gridRows - 1; i >= shootDays; i--) {
-        		newRec = store.getAt(i);
-        		store.remove(newRec);
-        	}
-        }
+
+		var store = this.lookupReference('batchDefaultListGrid').getStore();
+		var gridRows = store.getCount();
+		var newRows = shootDays - gridRows;
+
+		var newRec = null;
+		var tempDate = new Date();
+		//        Date d = new Date();
+		var workStartDate = new Date(this.lookupReference('txtWorkStartDate').getValue());
+		if (gridRows == 0) {
+			tempDate = Ext.util.Format.date(workStartDate, 'm-d-Y');
+			tempDate = new Date((workStartDate.getTime() - (24 * 3600000))); //back one day so that first row is correct
+		} else {
+			newRec = store.getAt(gridRows - 1); //get last record in grid
+			tempDate = new Date(newRec.data.shootDate.substring(0, 10));
+		}
+		if (tempDate == null) {
+			tempDate = Ext.util.Format.date(new Date('01/01/2009'), 'm-d-Y');
+		}
+		tempDate = new Date(tempDate.getTime() + (4 * 3600000)); //add 4 hours to deal with time of day issues
+
+		if (newRows > 0) {
+			for (var i = 0; i < newRows; i++ ) {
+				tempDate = new Date(tempDate.getTime() + (24 * 3600000)); //add a day for each row
+
+				if (Helper.isVenueClient()) {
+					var shootDateFormat = Ext.util.Format.date(tempDate, 'm/d/Y - D');
+					if ((i) <= newRows) {
+						var newBatchDefault = Ext.create('CapsPay.model.project.BatchDefault', {
+						//                        	batchDefaultId : 0
+						});
+						this.isNewRecord = true;
+						this.newRecordId = newBatchDefault.get('batchDefaultId');
+
+						newBatchDefault.data.batchDefaultId = 0;
+						newBatchDefault.data.shootDate = shootDateFormat;
+						store.insert(store.getCount(), newBatchDefault);
+					}
+				} else {
+					var rowEditing = this.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
+					rowEditing.cancelEdit();
+					// Create a model instance
+					var newBatchDefault = Ext.create('CapsPay.model.project.BatchDefault', {
+					//                	batchDefaultId : 0
+					});
+					this.isNewRecord = true;
+					this.newRecordId = newBatchDefault.get('batchDefaultId');
+
+					newBatchDefault.data.batchDefaultId = 0;
+					store.insert(store.getCount(), newBatchDefault);
+
+					//                rowEditing.startEdit(0, 0);
+				}
+			}
+
+		} else {
+			for (var i = gridRows - 1; i >= shootDays; i-- ) {
+				newRec = store.getAt(i);
+				store.remove(newRec);
+			}
+		}
 	},
-	
+
 	onUseFrenchHoursChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
 		if (newValue) {
@@ -659,16 +652,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('txtFrenchHoursDay7').setDisabled(true);
 		}
 	},
-	
+
 	setFieldValues : function() {
 		var me = this;
 		if ((Helper.getCurrentProjectData().projectId > 0) && (Helper.getCurrentProjectData() != null)) {
-			if(!Helper.isClientUser()
-					&& (!Helper.isCommercialClient())
-					&& (Helper.getCurrentProjectData().defaultWorkZone != null) ) {
+			if (!Helper.isClientUser() && (!Helper.isCommercialClient()) && (Helper.getCurrentProjectData().defaultWorkZone != null)) {
 				me.lookupReference('defaultWorkZoneCmb').setValue(Helper.getCurrentProjectData().defaultWorkZone);
 			}
-			
+
 			if (Helper.isCommercialClient()) {
 				me.lookupReference('isWaiveMpCb').setValue(0);
 			} else {
@@ -676,9 +667,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					me.lookupReference('isWaiveMpCb').setValue(Helper.getCurrentProjectData().isWaiveMP);
 				}
 			}
-			
-			if ((Helper.getCurrentClientData().ignorePremiumOt == 1)
-					|| (Helper.getCurrentProjectData().isIgnorePremiumOT == 1)) {
+
+			if ((Helper.getCurrentClientData().ignorePremiumOt == 1) || (Helper.getCurrentProjectData().isIgnorePremiumOT == 1)) {
 				me.lookupReference('isIgnorePremiumOTCb').setValue(true);
 				me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
 			} else {
@@ -687,35 +677,33 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					me.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
 				}
 			}
-			
+
 			var isIgnorePremiumOTCb = me.lookupReference('isIgnorePremiumOTCb').getValue() ? 1 : 0;
-			
-			if (("COMMERCIAL"== Helper.getCurrentClientData().clientType.toUpperCase())
-					&& (isIgnorePremiumOTCb != null)
-//					&& (isIgnorePremiumOTCb.length > 0)
-					&& (isIgnorePremiumOTCb == 0)) {
+
+			if (("COMMERCIAL" == Helper.getCurrentClientData().clientType.toUpperCase()) && (isIgnorePremiumOTCb != null)
+			//					&& (isIgnorePremiumOTCb.length > 0)
+			&& (isIgnorePremiumOTCb == 0)) {
 				me.lookupReference('payPremiumOvertimeCb').show();
 				me.lookupReference('dspNote').show();
 			} else {
 				me.lookupReference('payPremiumOvertimeCb').hide();
 				me.lookupReference('dspNote').hide();
 			}
-			
+
 			me.lookupReference('isAllowWalkingMealsCb').setValue(Helper.getCurrentProjectData().isAllowWalkingMeals);
 			me.lookupReference('isUseFrenchHoursCb').setValue(Helper.getCurrentProjectData().isUseFrenchHours);
-//			me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData());
+			//			me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData());
 			me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData().projectLocationId);
 			me.lookupReference('projectSpecialRuleIdCmb').setValue(Helper.getCurrentProjectData().projectSpecialRuleId);
 			me.lookupReference('isTravelAtOTPremRateCb').setValue(Helper.getCurrentProjectData().isTravelAtOTpremiumRate);
 			me.lookupReference('isDefaultOnProdCb').setValue(Helper.getCurrentProjectData().isDefaulOnProd);
-//			me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
+			//			me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
 			me.setDefaultCPJN(Helper.getCurrentProjectData().clientProductionJobNumberId);
 			me.lookupReference('txtSignatoryNumber').setValue(Helper.getCurrentProjectData().signatoryNumber);
 			me.lookupReference('cbIsCfwtExempt').setValue(Helper.getCurrentProjectData().isCFWTExempt);
 		}
 		me.lookupReference('BatchTypeCmb').enable();
-		if ((Helper.getLoginData() != null)
-				&& (Helper.getLoginData().officeId > 0)) {
+		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
 			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
 		}
@@ -723,7 +711,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isInternalUseCb').setValue(1);
 		}
 	},
-	
+
 	setDefaultCPJN : function(CPJN) {
 		var me = this;
 		var cpjnStore = me.getStore('clientProdJobNumberComboList');
@@ -734,7 +722,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('clientProductionJobNumberCmb').setValue("");
 		}
 	},
-	
+
 	showInternalFields : function(show) {
 		var me = this;
 		me.lookupReference('formBatch2').setVisible(show);
@@ -746,78 +734,78 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isWaiveDisplayField').hide();
 		}
 	},
-	
+
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
 		var me = this;
 		me.currentRowIndex = ctx.rowIdx;
 		me.currentColIndex = ctx.colIdx;
 		if (Helper.isVenueClient()) {
 			var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
-    		rowEditing.cancelEdit();
-    		ctx.record.set('shootDate', ctx.record.getData().shootDate);
-    		rowEditing.editor.form.findField('shootDate').disable();
-    		
+			rowEditing.cancelEdit();
+			ctx.record.set('shootDate', ctx.record.getData().shootDate);
+			rowEditing.editor.form.findField('shootDate').disable();
+
 		} else {
-			ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.getData().shootDate,'m/d/Y'));
+			ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.getData().shootDate, 'm/d/Y'));
 		}
-		
-	},
-	
-	onGridEditorEdit: function (editor, ctx, eOpts) {
-		var me = this;
-	    ctx.record.set('deleted', 0);
-	    if (Helper.isVenueClient()) {
-    		ctx.record.set('shootDate', ctx.record.getData().shootDate);
-		} else {
-			ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.getData().shootDate,'m/d/Y'));
-		}
-//	    var sdate = this.changeShootDateFormat(ctx.record.getData().shootDate);
-//	    ctx.record.set('shootDate', sdate);
-	    me.isNewRecord = false;
-	    me.newRecordId = null;
+
 	},
 
-	changeShootDateFormat : function (value) {
-		return value ? Ext.util.Format.date(value,'Y-m-d') : '';
-	},
-	
-	onGridEditorCancelEdit: function (editor, ctx, eOpts) {
+	onGridEditorEdit : function(editor, ctx, eOpts) {
 		var me = this;
-	    if (me.newRecordId && ctx.record.get('batchDefaultId') === me.newRecordId && me.isNewRecord) {
-	        ctx.grid.getStore().remove(ctx.record);
-	        me.isNewRecord = false;
-	        me.newRecordId = null;
-	    }
+		ctx.record.set('deleted', 0);
+		if (Helper.isVenueClient()) {
+			ctx.record.set('shootDate', ctx.record.getData().shootDate);
+		} else {
+			ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.getData().shootDate, 'm/d/Y'));
+		}
+		//	    var sdate = this.changeShootDateFormat(ctx.record.getData().shootDate);
+		//	    ctx.record.set('shootDate', sdate);
+		me.isNewRecord = false;
+		me.newRecordId = null;
 	},
-	
+
+	changeShootDateFormat : function(value) {
+		return value ? Ext.util.Format.date(value, 'Y-m-d') : '';
+	},
+
+	onGridEditorCancelEdit : function(editor, ctx, eOpts) {
+		var me = this;
+		if (me.newRecordId && ctx.record.get('batchDefaultId') === me.newRecordId && me.isNewRecord) {
+			ctx.grid.getStore().remove(ctx.record);
+			me.isNewRecord = false;
+			me.newRecordId = null;
+		}
+	},
+
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-			Helper.showProgressWin('Loading...','Please wait...');
-			var me =  this;
+			Helper.showProgressWin('Loading...', 'Please wait...');
+			var me = this;
 			// store feeTypeId
 			me.batchId = selectedRecord.get('batchId');
-			
+
 			me.currentForm = me.lookupReference('batchesForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			
+
 			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
 				me.lookupReference('BatchTypeCmb').disable();
 			} else {
 				me.lookupReference('BatchTypeCmb').enable();
 			}
-//			if ((selectedRecord.get('batchStatus') != null) && Helper.isOpen(selectedRecord.get('batchStatus'))) {
-				if (selectedRecord.get('notes') > 0) {
-					me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
-				} else {
-					me.lookupReference('txtNoteMessage').setText('');
-				}
-//			}
+			//			if ((selectedRecord.get('batchStatus') != null) && Helper.isOpen(selectedRecord.get('batchStatus'))) {
+			if (selectedRecord.get('notes') > 0) {
+				me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
+			} else {
+				me.lookupReference('txtNoteMessage').setText('');
+			}
+			//			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			Ext.MessageBox.hide();
-			if(me.lookupReference('showBatchesCb').getValue() == true) {
+			if (me.lookupReference('showBatchesCb').getValue() == true) {
 				me.enableOrDisableButtons(true, true, true, true, true, true);
 			} else {
 				me.enableOrDisableButtons(false, false, false, false, false, false);
@@ -830,23 +818,23 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			var batchDefaultStore = me.getStore('batchDefaultListStore');
 			batchDefaultStore.getProxy().setExtraParams({
 				batchId : selectedRecord.get('batchId')
-			});			
-			batchDefaultStore.load(function(records,operation,success) {
+			});
+			batchDefaultStore.load(function(records, operation, success) {
 				if (success) {
-					
+
 					if (records.length > 0) {
 						var shootDays = batchDefaultStore.getCount();
 						me.lookupReference('shootDaysCmb').setValue(shootDays);
-//						var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
-//						rowEditing.cancelEdit();
-//
-//				        rowEditing.startEdit(0, 0);
+						//						var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
+						//						rowEditing.cancelEdit();
+						//
+						//				        rowEditing.startEdit(0, 0);
 					}
 				}
 			});
 		}
 	},
-	
+
 	onClearBtnClick : function() {
 		var me = this;
 		me.resetFormFields(me.lookupReference('batchesForm'));
@@ -855,14 +843,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.enableOrDisableButtons(false, true, true, true, true, true);
 		me.setShootDateField();
 		me.setFieldValues();
-		
+
 	},
 
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.refreshGrid();
 	},
-	
+
 	refreshGrid : function() {
 		var me = this;
 		me.reloadGrid(me.lookupReference('batchesGrid'), me.lookupReference('batchesForm'));
@@ -876,7 +864,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 		me.setFieldValues();
 	},
-	
+
 	onSaveBtnClick : function() {
 		var me = this;
 		me.currentForm = me.lookupReference('batchesForm');
@@ -891,7 +879,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		}
 	},
-	
+
 	//common function to save/update the form
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh, isNew) {
 		var me = this;
@@ -909,7 +897,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		//code to save record(create/update operation)
 		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
 	},
-	
+
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh, isNew) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
@@ -917,7 +905,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		//Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout: 360000,
+			timeout : 360000,
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
@@ -925,20 +913,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
 						//me.showPageSpecificMessageBasedUponUpdateCount(record);
-						if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
-							if(currentGrid.modelName != undefined ) {
-								if(isGridListRefresh == null || !isGridListRefresh) {
+						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+							if (currentGrid.modelName != undefined) {
+								if (isGridListRefresh == null || !isGridListRefresh) {
 									var modelObj = Ext.create(currentGrid.modelName);
 									// copy all record data to model object
-									Ext.apply(modelObj.data,record);
+									Ext.apply(modelObj.data, record);
 									var uniqueFieldNameToSearch = modelObj.getIdProperty();
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
-									me.reloadGrid(currentGrid,	currentForm);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
+									me.reloadGrid(currentGrid, currentForm);
 									//call here to update the current client detail information
 									var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-									if(isNew) {
+									if (isNew) {
 										localStorage.setItem('batchId', 0);
 										headerController.getBatchComboList(headerProjectCombo.getValue(), null, null);
 									} else if (record.deleted = 1) {
@@ -947,26 +935,25 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 									}
 								} else {
 									// reload grid data if isGridListRefresh = true
-									me.reloadGrid(currentGrid,	currentForm);
+									me.reloadGrid(currentGrid, currentForm);
 									var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-		
+
 									if (headerBatchCombo.getSelectedRecord() != undefined) {
 										if (headerBatchCombo.getValue() == record.batchId) {
 											headerController.getCurrentBatchDetail(record.batchId);
 										}
 									}
-									
+
 								}
 								me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 								me.setShootDateField();
 								me.setFieldValues();
-							}
-							else{
+							} else {
 								//Hide the progress bar upon success of operation
 								Ext.MessageBox.hide();
 							}
-					  }
+						}
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
@@ -984,14 +971,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		});
 	},
-	
+
 	prepareRequestObject : function() {
-		var me = this;	
+		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
-		
+
 		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
 		var batchesForm2 = me.lookupReference('batchesForm2').getValues();
 		var formValues = batchesForm2;
@@ -1014,135 +1001,127 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
 		if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
 			formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
-		} 
+		}
 		formValues.projectId = headerProjectCombo.getValue();
 		formValues.batchIdTo = headerBatchCombo.getValue();
-		
-//		formValues.clientId = Helper.getCurrentClientData().clientId;
+
+		//		formValues.clientId = Helper.getCurrentClientData().clientId;
 
 		var batchDefaultGrid = me.lookupReference('batchDefaultListGrid');
 		var batchDefaultStore = batchDefaultGrid.getStore();
-		
+
 		var batchDefaultDtoList = [];
-		for (var i = 0; i < batchDefaultStore.data.items.length; i++) {			
+		for (var i = 0; i < batchDefaultStore.data.items.length; i++ ) {
 			var record = batchDefaultStore.data.items[i].getData();//batchDefaultStore.data.items[i];
-			var sdate = me.changeShootDateFormat(record.shootDate.substring(0,10));
+			var sdate = me.changeShootDateFormat(record.shootDate.substring(0, 10));
 			record.shootDate = sdate;
-			record.isNdbFlag = record.isNdbFlag? 1 : 0;
-			record.isWalkingMeal = record.isWalkingMeal? 1 : 0;
-			record.isGraceMeal1 = record.isGraceMeal1? 1 : 0;
-			record.isGraceMeal2 = record.isGraceMeal2? 1 : 0;
-			record.isGraceWrap = record.isGraceWrap? 1 : 0;
+			record.isNdbFlag = record.isNdbFlag ? 1 : 0;
+			record.isWalkingMeal = record.isWalkingMeal ? 1 : 0;
+			record.isGraceMeal1 = record.isGraceMeal1 ? 1 : 0;
+			record.isGraceMeal2 = record.isGraceMeal2 ? 1 : 0;
+			record.isGraceWrap = record.isGraceWrap ? 1 : 0;
 			record.updateDatetime = null;
 			batchDefaultDtoList.push(record);
 		}
 		formValues.batchDefaultDtoList = batchDefaultDtoList;
 		return formValues;
 	},
-	
+
 	isBatchValid : function() {
 		var me = this;
 		var maxDate = new Date();
 		var minDate = new Date();
 		var workStartDate = new Date(me.lookupReference('txtWorkStartDate').getValue());
-		minDate.setDate(minDate.getDate() -180);
-		maxDate.setDate(maxDate.getDate() +180);
+		minDate.setDate(minDate.getDate() - 180);
+		maxDate.setDate(maxDate.getDate() + 180);
 		if (workStartDate > maxDate || workStartDate < minDate) {
-			Helper.showMessage('Error','Work Start Date is 6 months before/after the current date. Please verify.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Error', 'Work Start Date is 6 months before/after the current date. Please verify.', null, Ext.MessageBox.ERROR);
 			me.lookupReference('txtWorkStartDate').focus();
 			return false;
 		}
-		
+
 		if (!Helper.isClientUser()) {
 			if (me.lookupReference('txtDueDate').getRawValue().length < 10) {
-				Helper.showMessage('Error','You must enter a due date for the batch as MM/DD/YYYY',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must enter a due date for the batch as MM/DD/YYYY', null, Ext.MessageBox.ERROR);
 				me.lookupReference('txtDueDate').focus();
 				return false;
 			}
 			if (me.lookupReference('BatchTypeCmb').getRawValue().length < 1) {
-				Helper.showMessage('Error','You must select a batch-type',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must select a batch-type', null, Ext.MessageBox.ERROR);
 				me.lookupReference('BatchTypeCmb').focus();
 				return false;
 			}
 			if (me.lookupReference('locationCmb').getRawValue().length < 1) {
-				Helper.showMessage('Error','You must select a default work-location for the batch',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must select a default work-location for the batch', null, Ext.MessageBox.ERROR);
 				me.lookupReference('locationCmb').focus();
 				return false;
 			}
 			if (me.lookupReference('processingOfficeCmb').getRawValue().length < 1) {
-				Helper.showMessage('Error','You must select a processing office for the batch',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must select a processing office for the batch', null, Ext.MessageBox.ERROR);
 				me.lookupReference('processingOfficeCmb').focus();
 				return false;
 			}
 		}
-		
-		if ((me.lookupReference('isUseFrenchHoursCb').getValue())
-				&& (me.lookupReference('txtFrenchHoursDay1').getRawValue().length < 10)
-				&& (me.lookupReference('txtFrenchHoursDay2').getRawValue().length < 10)
-				&& (me.lookupReference('txtFrenchHoursDay3').getRawValue().length < 10)
-				&& (me.lookupReference('txtFrenchHoursDay4').getRawValue().length < 10)
-				&& (me.lookupReference('txtFrenchHoursDay5').getRawValue().length < 10)
-				&& (me.lookupReference('txtFrenchHoursDay6').getRawValue().length < 10)
+
+		if ((me.lookupReference('isUseFrenchHoursCb').getValue()) && (me.lookupReference('txtFrenchHoursDay1').getRawValue().length < 10) && (me.lookupReference('txtFrenchHoursDay2').getRawValue().length < 10) && (me.lookupReference('txtFrenchHoursDay3').getRawValue().length < 10)
+				&& (me.lookupReference('txtFrenchHoursDay4').getRawValue().length < 10) && (me.lookupReference('txtFrenchHoursDay5').getRawValue().length < 10) && (me.lookupReference('txtFrenchHoursDay6').getRawValue().length < 10)
 				&& (me.lookupReference('txtFrenchHoursDay7').getRawValue().length < 10)) {
-			Helper.showMessage('Error','You must enter at least one French Day',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Error', 'You must enter at least one French Day', null, Ext.MessageBox.ERROR);
 			return false;
 		}
-		
+
 		var store = this.lookupReference('batchDefaultListGrid').getStore();
-        var gridRows = store.getCount();
-        var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
-//        var newRows = shootDays - gridRows;
-        var selRow = 0;
-        if (gridRows > 0) {
-        	var i = 0;
-        	while (i < gridRows) {
-        		selRow = i;
-        		var record = store.getAt(i);
-        		if (store.getAt(i) != null) {
-        			if (!Helper.isVenueClient()) {
-        				
-        				if (record.data.shootDate == '') {
-        					Helper.showMessage('Error','You must select a Shoot Date for each shoot day',null,Ext.MessageBox.ERROR);
-        					rowEditing.startEdit(selRow, 4);
-        					return false;
-        				}
-        				if (record.data.workZone == '') {
-        					Helper.showMessage('Error','You must select a Work Zone for each shoot day',null,Ext.MessageBox.ERROR);
-        					rowEditing.startEdit(selRow, 5);
-        					return false;
-        				}
-        				if ((record.data.isNdbFlag == 1) && (parseFloat(record.data.crewCallTime) <= 0)) {
-        					Helper.showMessage('Error','You must enter a Crew Call Time if there is an NDB on a shoot day',null,Ext.MessageBox.ERROR);
-        					rowEditing.startEdit(selRow, 6);
-        					return false;
-        				}
-        				
-        			} else {
-        				
-        				var timeIn = parseFloat(record.data.timeIn);
-        				var timeM1Out = parseFloat(record.data.timeM1Out);
-        				var timeM1In = parseFloat(record.data.timeM1In);
-        				var timeOut = parseFloat(record.data.timeOut);
-        				if (((timeIn > timeM1Out) && (timeM1Out != 0.00))
-        						|| (timeM1Out > timeM1In)
-        						|| (timeM1In > timeOut)) {
-        					Helper.showMessage('Error','Times must be in order on each work day',null,Ext.MessageBox.ERROR);
-        					rowEditing.startEdit(selRow, 12);
-        					return false;
-        				}
-        				
-        				if ((record.data.tk1Value != null) && (record.data.tk1Value.length > 15)) {
-        					Helper.showMessage('Error',Helper.getCurrentProjectData() +'must have a length of 15 or less on '+ record.data.shootDate,null,Ext.MessageBox.ERROR);
-        					rowEditing.startEdit(selRow, 6);
-        					return false;
-        				}
-        			}
-        			i++;
-        		}
-        	}
-        }
-        return true;
+		var gridRows = store.getCount();
+		var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
+		//        var newRows = shootDays - gridRows;
+		var selRow = 0;
+		if (gridRows > 0) {
+			var i = 0;
+			while (i < gridRows) {
+				selRow = i;
+				var record = store.getAt(i);
+				if (store.getAt(i) != null) {
+					if (!Helper.isVenueClient()) {
+
+						if (record.data.shootDate == '') {
+							Helper.showMessage('Error', 'You must select a Shoot Date for each shoot day', null, Ext.MessageBox.ERROR);
+							rowEditing.startEdit(selRow, 4);
+							return false;
+						}
+						if (record.data.workZone == '') {
+							Helper.showMessage('Error', 'You must select a Work Zone for each shoot day', null, Ext.MessageBox.ERROR);
+							rowEditing.startEdit(selRow, 5);
+							return false;
+						}
+						if ((record.data.isNdbFlag == 1) && (parseFloat(record.data.crewCallTime) <= 0)) {
+							Helper.showMessage('Error', 'You must enter a Crew Call Time if there is an NDB on a shoot day', null, Ext.MessageBox.ERROR);
+							rowEditing.startEdit(selRow, 6);
+							return false;
+						}
+
+					} else {
+
+						var timeIn = parseFloat(record.data.timeIn);
+						var timeM1Out = parseFloat(record.data.timeM1Out);
+						var timeM1In = parseFloat(record.data.timeM1In);
+						var timeOut = parseFloat(record.data.timeOut);
+						if (((timeIn > timeM1Out) && (timeM1Out != 0.00)) || (timeM1Out > timeM1In) || (timeM1In > timeOut)) {
+							Helper.showMessage('Error', 'Times must be in order on each work day', null, Ext.MessageBox.ERROR);
+							rowEditing.startEdit(selRow, 12);
+							return false;
+						}
+
+						if ((record.data.tk1Value != null) && (record.data.tk1Value.length > 15)) {
+							Helper.showMessage('Error', Helper.getCurrentProjectData() + 'must have a length of 15 or less on ' + record.data.shootDate, null, Ext.MessageBox.ERROR);
+							rowEditing.startEdit(selRow, 6);
+							return false;
+						}
+					}
+					i++;
+				}
+			}
+		}
+		return true;
 	}
-	
-	
+
 });

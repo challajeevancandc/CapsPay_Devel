@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.ChangeOfDay' ],
+	requires : ['CapsPay.model.rules.ChangeOfDay'],
 	alias : 'viewmodel.rules-changeofday-viewmodel',
 	stores : {
 		/* ChangeOfDay store declaration */
@@ -23,9 +23,15 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayModel', {
 				}
 			}
 		},
-		
+
 		changeOfDayEfectiveDateComboList : {
-			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			fields : [{
+				name : 'id',
+				type : 'int'
+			}, {
+				name : 'effectiveDate',
+				type : 'string'
+			}],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -39,67 +45,54 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayModel', {
 
 		// for Elapsed Hrs Condition Combo List
 		elapsedHrConditionList : {
-			fields : [ 'hrsCondition', 'hrsConditionDesc' ],
-			data : [
-					{
-						"hrsCondition" : "Mx",
-						"hrsConditionDesc" : "Maximum Hours prior to Change of Time"
-					},
-					{
-						"hrsCondition" : "Mn",
-						"hrsConditionDesc" : "Minimum Hours prior to Change of Time"
-					}
+			fields : ['hrsCondition', 'hrsConditionDesc'],
+			data : [{
+				"hrsCondition" : "Mx",
+				"hrsConditionDesc" : "Maximum Hours prior to Change of Time"
+			}, {
+				"hrsCondition" : "Mn",
+				"hrsConditionDesc" : "Minimum Hours prior to Change of Time"
+			}
 			// ...
 			]
 		},
 		// for Process Option combo List
 		processOptionList : {
-			fields : [ 'processOption', 'processOptionDesc' ],
-			data : [
-					{
-						"processOption" : " ",
-						"processOptionDesc" : " "
-					},
-					{
-						"processOption" : "PayMin1.5",
-						"processOptionDesc" : "Pay Minimum of 1.5X"
-					},
-					{
-						"processOption" : "PayMin2.0",
-						"processOptionDesc" : "Pay Minimum of 2X"
-					},
-					{
-						"processOption" : "PayAddlDay",
-						"processOptionDesc" : "Pay additional day"
-					},
-					{
-						"processOption" : "DoubleMults",
-						"processOptionDesc" : "Double Multipliers on current Day's OT Grid"
-					},
-					{
-						"processOption" : "Day6",
-						"processOptionDesc" : "Change OT Grid to Day 6"
-					},
-					{
-						"processOption" : "Day7",
-						"processOptionDesc" : "Change OT Grid to Day 7"
-					},
-					{
-						"processOption" : "Day7_Curr",
-						"processOptionDesc" : "Change OT Grid to Day 7 for current Day"
-					},
-					{
-						"processOption" : "Holiday",
-						"processOptionDesc" : "Change OT Grid to Day H"
-					},
-					{
-						"processOption" : "Default",
-						"processOptionDesc" : "Default to next Day's OT Grid"
-					},
-					{
-						"processOption" : "NoPayButGuar",
-						"processOptionDesc" : "No Pay but counts towards Weekly Guarantee"
-					}
+			fields : ['processOption', 'processOptionDesc'],
+			data : [{
+				"processOption" : " ",
+				"processOptionDesc" : " "
+			}, {
+				"processOption" : "PayMin1.5",
+				"processOptionDesc" : "Pay Minimum of 1.5X"
+			}, {
+				"processOption" : "PayMin2.0",
+				"processOptionDesc" : "Pay Minimum of 2X"
+			}, {
+				"processOption" : "PayAddlDay",
+				"processOptionDesc" : "Pay additional day"
+			}, {
+				"processOption" : "DoubleMults",
+				"processOptionDesc" : "Double Multipliers on current Day's OT Grid"
+			}, {
+				"processOption" : "Day6",
+				"processOptionDesc" : "Change OT Grid to Day 6"
+			}, {
+				"processOption" : "Day7",
+				"processOptionDesc" : "Change OT Grid to Day 7"
+			}, {
+				"processOption" : "Day7_Curr",
+				"processOptionDesc" : "Change OT Grid to Day 7 for current Day"
+			}, {
+				"processOption" : "Holiday",
+				"processOptionDesc" : "Change OT Grid to Day H"
+			}, {
+				"processOption" : "Default",
+				"processOptionDesc" : "Default to next Day's OT Grid"
+			}, {
+				"processOption" : "NoPayButGuar",
+				"processOptionDesc" : "No Pay but counts towards Weekly Guarantee"
+			}
 			// ...
 			]
 		}

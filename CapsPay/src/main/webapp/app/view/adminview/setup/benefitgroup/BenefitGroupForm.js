@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-benefitgroupform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		labelSeparator : ''
 	},
@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		defaults : {
 			labelWidth : 100
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'State',
@@ -101,13 +101,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			maxWidth : 300,
 			reference : 'stateCombo',
 			forceSelection : true,
-			tpl: Ext.create('Ext.XTemplate',
-	                  '<tpl for=".">',
-	                   '<div class="x-boundlist-item">',
-	                     '{state} - {name}',
-	                   '</div>',
-	                  '</tpl>'
-			),
+			tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
 			name : 'state'
 		}, {
 			xtype : 'customtextfield',
@@ -119,7 +113,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			width : '50%',
 			reference : 'txtZip',
 			name : 'zip'
-		} ]
+		}]
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -149,31 +143,19 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		defaults : {
 			labelWidth : 100
 		},
-		items : [ {
+		items : [{
 			xtype : 'textfield',
 			fieldLabel : 'Phone 1',
 			width : '50%',
 			maxWidth : 300,
 			maxLength : 15,
 			name : 'phone1'
-		}/*, {
-			xtype : 'customtextfield',
-			fieldLabel : 'Phone 2',
-			margin : '0 0 0 20',
-			labelWidth : 60,
-			maxWidth : 200,
-			maxLength : 15,
-			width : '50%',
-			name : 'phone2'
-		}*/ ]
-	}, /*{
-		xtype : 'customtextfield',
-		fieldLabel : 'Fax',
-		width : '50%',
-		maxWidth : 300,
-		maxLength : 20,
-		name : 'fax'
-	},*/ {
+		}/*
+			 * , { xtype : 'customtextfield', fieldLabel : 'Phone 2', margin : '0 0 0 20', labelWidth : 60, maxWidth : 200, maxLength : 15, width : '50%', name : 'phone2' }
+			 */]
+	}, /*
+		 * { xtype : 'customtextfield', fieldLabel : 'Fax', width : '50%', maxWidth : 300, maxLength : 20, name : 'fax' },
+		 */{
 		xtype : 'customtextfield',
 		fieldLabel : 'Email',
 		width : '50%',
@@ -184,7 +166,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -200,6 +182,6 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

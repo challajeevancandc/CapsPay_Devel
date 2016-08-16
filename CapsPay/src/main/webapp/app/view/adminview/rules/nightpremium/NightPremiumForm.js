@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'rules-nightpremiumform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 100,
 			fieldLabel : 'Last updated By'
@@ -74,6 +74,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

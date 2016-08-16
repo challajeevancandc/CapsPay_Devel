@@ -4,10 +4,9 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
-{
+Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.FringeRuleLines' ],
+	requires : ['CapsPay.model.rules.FringeRuleLines'],
 	alias : 'viewmodel.rules-fringerulelines-viewmodel',
 	stores : {
 		/* FringeRuleLines store declaration */
@@ -24,9 +23,15 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
 				}
 			}
 		},
-		
+
 		fringeLineEfectiveDateComboList : {
-			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			fields : [{
+				name : 'id',
+				type : 'int'
+			}, {
+				name : 'effectiveDate',
+				type : 'string'
+			}],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -49,7 +54,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
 					rootProperty : ''
 				}
 			}
-		},	
+		},
 		// Fringe Type and sub type combo list
 		fringeTypeList : {
 			model : 'CapsPay.model.rules.FringeType',
@@ -62,12 +67,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
 					rootProperty : ''
 				}
 			}
-		},						
+		},
 		// for Time Rounding Code Combo list
 		roundingCodeList : {
-			fields : [ 'roundingCode',
-					'roundingCodeDesc' ],
-			data : [ {
+			fields : ['roundingCode', 'roundingCodeDesc'],
+			data : [{
 				"roundingCode" : "NONE",
 				"roundingCodeDesc" : "None"
 			}, {
@@ -85,68 +89,53 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
 		},
 		// for RV Multiplier Cap Combo list
 		multiplierCodeList : {
-			fields : [ 'multiplierCode', 'multiplierCodeDesc' ],
-			data : [
-					{
-						"multiplierCode" : "NONE",
-						"multiplierCodeDesc" : "None"
-					},
-					{
-						"multiplierCode" : "GROSS",
-						"multiplierCodeDesc" : "Total Gross"
-					},
-					{
-						"multiplierCode" : "GROSSPEN",
-						"multiplierCodeDesc" : "Total Fringeable Gross"
-					},
-					{
-						"multiplierCode" : "GGROSS",
-						"multiplierCodeDesc" : "Guaranteed Gross"
-					},
-					{
-						"multiplierCode" : "1/5GGROSS",
-						"multiplierCodeDesc" : "1/5 of Weekly Guaranteed Gross"
-					},
-					{
-						"multiplierCode" : "HWG",
-						"multiplierCodeDesc" : "Max. of Hours Worked or Guaranteed"
-					},
-					{
-						"multiplierCode" : "SCHWG",
-						"multiplierCodeDesc" : "(Scale) on Max. of hours Worked or Guaranteed"
-					},
-					{
-						"multiplierCode" : "SCPTM",
-						"multiplierCodeDesc" : "(Scale) x Pay Type Multipliers"
-					},
-					{
-						"multiplierCode" : "STNGHWG",
-						"multiplierCodeDesc" : "Only Straight Time X Neg. Rate on Max. of hours Worked or Guaranteed"
-					},
-					{
-						"multiplierCode" : "1XNGHWG",
-						"multiplierCodeDesc" : "1 X Neg. Rate on Max. of hours Worked or Guaranteed"
-					},
-					{
-						"multiplierCode" : "STSCHWG",
-						"multiplierCodeDesc" : "Only Straight Time X Scale on Max. of hours Worked or Guaranteed"
-					},
-					{
-						"multiplierCode" : "1XSCHWG",
-						"multiplierCodeDesc" : "1 X Scale on Max. of hours Worked or Guaranteed"
-					},
-					{
-						"multiplierCode" : "1XSC",
-						"multiplierCodeDesc" : "1 X Scale"
-					},
-					{
-						"multiplierCode" : "DAY",
-						"multiplierCodeDesc" : "Flat Daily amount"
-					},
-					{
-						"multiplierCode" : "WEEK",
-						"multiplierCodeDesc" : "Flat Weekly amount"
-					}
+			fields : ['multiplierCode', 'multiplierCodeDesc'],
+			data : [{
+				"multiplierCode" : "NONE",
+				"multiplierCodeDesc" : "None"
+			}, {
+				"multiplierCode" : "GROSS",
+				"multiplierCodeDesc" : "Total Gross"
+			}, {
+				"multiplierCode" : "GROSSPEN",
+				"multiplierCodeDesc" : "Total Fringeable Gross"
+			}, {
+				"multiplierCode" : "GGROSS",
+				"multiplierCodeDesc" : "Guaranteed Gross"
+			}, {
+				"multiplierCode" : "1/5GGROSS",
+				"multiplierCodeDesc" : "1/5 of Weekly Guaranteed Gross"
+			}, {
+				"multiplierCode" : "HWG",
+				"multiplierCodeDesc" : "Max. of Hours Worked or Guaranteed"
+			}, {
+				"multiplierCode" : "SCHWG",
+				"multiplierCodeDesc" : "(Scale) on Max. of hours Worked or Guaranteed"
+			}, {
+				"multiplierCode" : "SCPTM",
+				"multiplierCodeDesc" : "(Scale) x Pay Type Multipliers"
+			}, {
+				"multiplierCode" : "STNGHWG",
+				"multiplierCodeDesc" : "Only Straight Time X Neg. Rate on Max. of hours Worked or Guaranteed"
+			}, {
+				"multiplierCode" : "1XNGHWG",
+				"multiplierCodeDesc" : "1 X Neg. Rate on Max. of hours Worked or Guaranteed"
+			}, {
+				"multiplierCode" : "STSCHWG",
+				"multiplierCodeDesc" : "Only Straight Time X Scale on Max. of hours Worked or Guaranteed"
+			}, {
+				"multiplierCode" : "1XSCHWG",
+				"multiplierCodeDesc" : "1 X Scale on Max. of hours Worked or Guaranteed"
+			}, {
+				"multiplierCode" : "1XSC",
+				"multiplierCodeDesc" : "1 X Scale"
+			}, {
+				"multiplierCode" : "DAY",
+				"multiplierCodeDesc" : "Flat Daily amount"
+			}, {
+				"multiplierCode" : "WEEK",
+				"multiplierCodeDesc" : "Flat Weekly amount"
+			}
 			// ...
 			]
 		}

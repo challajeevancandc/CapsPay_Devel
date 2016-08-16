@@ -8,11 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 	extend : 'Ext.container.Container',
 	xtype : 'setup-contracts',
 	title : 'Contracts',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.contracts.ContractsController',
-			'CapsPay.view.adminview.setup.contracts.ContractsModel',
-			'CapsPay.view.adminview.setup.contracts.ContractsForm',
-			'CapsPay.view.common.CustomGrid' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.contracts.ContractsController', 'CapsPay.view.adminview.setup.contracts.ContractsModel', 'CapsPay.view.adminview.setup.contracts.ContractsForm', 'CapsPay.view.common.CustomGrid'],
 	controller : 'setup-contracts-viewctrl',
 	viewModel : {
 		type : 'setup-contracts-viewmodel'
@@ -26,7 +22,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -35,7 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		modelName : 'CapsPay.model.setup.Contracts',
 		// enablePaging:{storeName : '{setUpContractsList}'},
 		reference : 'setupContractsGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			resizable : true,
 			minWidth : 40
@@ -44,34 +40,34 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			minWidth : 250,
 			// resizable : false,
 			dataIndex : 'contractName',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Description',
 			flex : 1,
 			minWidth : 300,
 			dataIndex : 'description',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Contract Type',
 			// resizable : false,
 			flex : 1,
 			minWidth : 180,
 			dataIndex : 'contractType',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Day Round',
 			minWidth : 110,
 			flex : 1,
 			// resizable : false,
 			dataIndex : 'timeRoundingDayMins',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Punch Round',
 			minWidth : 110,
 			flex : 1,
 			// resizable : false,
 			dataIndex : 'timeRoundingPunchMins',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'ContractId',
 			minWidth : 110,
@@ -102,14 +98,14 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'travelHoursMin',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Travel Hours Max',
 			minWidth : 140,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'travelHoursMax',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'OT Rounding Mins',
 			minWidth : 140,

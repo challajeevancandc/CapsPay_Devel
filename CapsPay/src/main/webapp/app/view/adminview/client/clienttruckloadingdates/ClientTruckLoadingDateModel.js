@@ -1,13 +1,13 @@
 /**
  * Client - Client Truck Loading Date detail viewmodel.
  * 
- * @author kshahu 
+ * @author kshahu
  */
 
 Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoadingDateModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.client-clienttruckloadingdate-viewmodel',
-	requires : [ 'CapsPay.model.client.ClientTruckLoadingDate' ],
+	requires : ['CapsPay.model.client.ClientTruckLoadingDate'],
 	stores : {
 		clientTruckLoadingDateList : {
 			model : 'CapsPay.model.client.ClientTruckLoadingDate',
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 		// for year Combo List
 		truckLoadingYearComboList : {
 			fields : ['year'],
-			data : [ {
+			data : [{
 				"year" : "2011"
 			}, {
 				"year" : "2012"
@@ -50,23 +50,22 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 				"year" : "2022"
 			}, {
 				"year" : "2023"
-			}
-			]
+			}]
 		}
-		
-//		yearComboList : {
-//			model : 'CapsPay.model.client.ClientTruckLoadingDate',
-//			autoLoad : false,
-//			autoDestroy : true,
-//			proxy : {
-//				type : 'ajax',
-//				url : 'clientTruckLoadingDateController/getYearComboList',
-//				reader : {
-//					type : 'json',
-//					rootProperty : ''
-//				}
-//			}
-//		}
+
+	// yearComboList : {
+	// model : 'CapsPay.model.client.ClientTruckLoadingDate',
+	// autoLoad : false,
+	// autoDestroy : true,
+	// proxy : {
+	// type : 'ajax',
+	// url : 'clientTruckLoadingDateController/getYearComboList',
+	// reader : {
+	// type : 'json',
+	// rootProperty : ''
+	// }
+	// }
+	// }
 	}
 
 });

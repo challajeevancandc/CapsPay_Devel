@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 	extend : 'Ext.container.Container',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters','CapsPay.view.common.CustomForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.common.CustomForm'],
 	xtype : 'costcodedetail',
 	// added property to get the grid object and form dynamically
 	gridReference : 'costCodeGrid',
@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CostGroupDetail',
 		reference : 'costCodeGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			hidden : true,
 			minWidth : 100,
 			dataIndex : 'costCodeId'
-		},{
+		}, {
 			text : 'Cost Group Id',
 			hidden : true,
 			minWidth : 100,
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			minWidth : 100,
 			reference : 'costCodeTk1Column',
 			dataIndex : 'tk1Value',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'TK2',
 			minWidth : 100,
@@ -68,19 +68,17 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			hidden : true,
 			reference : 'costCodeTk5Column',
 			dataIndex : 'tk5Value'
-		},
-		{
+		}, {
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
 			dataIndex : 'description',
-			filterField:true
-		},
-		{
+			filterField : true
+		}, {
 			text : 'Category',
 			minWidth : 100,
 			dataIndex : 'categoryType',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Acct Type',
 			minWidth : 100,
@@ -107,7 +105,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-//			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			// renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
@@ -115,7 +113,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{costGroupCostCodeList}'
 		},
@@ -135,15 +133,15 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		reference : 'costCodeForm',
 		layout : 'anchor',
 		bodyPadding : 10,
-		fieldDefaults :{
+		fieldDefaults : {
 			labelSeparator : ''
 		},
-		items : [ {
+		items : [{
 			xtype : 'container',
 			margin : '0 0 5 0',
 			layout : 'hbox',
 			anchor : '100%',
-			items : [ {
+			items : [{
 				xtype : 'customtextfield',
 				fieldLabel : 'Cost Group Detail Id',
 				hidden : true,
@@ -155,7 +153,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 				hidden : true,
 				name : 'updateCount',
 				anchor : '70%'
-			},{
+			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'TK1',
 				reference : 'costCodeTk1Name',
@@ -165,21 +163,18 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 				listeners : {
 					specialkey : 'onTk1ValueEnterClick'
 				}
-			},
-			{
+			}, {
 				xtype : 'hiddenfield',
 				fieldLabel : 'CostcodeId',
 				reference : 'costCodeIdField',
 				allowBlank : false,
 				name : 'costCodeId'
-			},
-			{
+			}, {
 				xtype : 'button',
 				text : 'Search',
 				handler : 'openCostCodeSearchWin'
 
-			}
-			]
+			}]
 		}, {
 			xtype : 'customtextfield',
 			anchor : '100%',
@@ -208,7 +203,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Last updated By'
 			}, {
@@ -224,11 +219,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 				xtype : 'displayfield',
 				margin : '0 0 0 10',
 				name : 'updateDatetime'
-			} ]
-		} ]
-	}
-	],
-	listeners:{
+			}]
+		}]
+	}],
+	listeners : {
 		afterrender : 'onCategoryTypeViewRender'
 	}
 });

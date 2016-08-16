@@ -4,22 +4,20 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationController',
-{
+Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.setup-contractworklocations-viewctrl',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+
 	onWorkLocationNameSelect : function(cmb, record, eOpts) {
 		var me = this;
 		me.lookupReference('txtLocationCode').setValue(record.get('locationCode'));
 	},
-	
-	onContractNameSelect : function(cmb, rec, eOpts){
+
+	onContractNameSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('contractWorkLocationForm'));
 		var store = me.getStore('setupContractWorkLocationList');
@@ -31,7 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
-		}		
+		}
 		if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(false);
 		}
@@ -48,7 +46,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		var contractCmb = me.lookupReference('gridContractWorkLocationCmb');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractCmb.getValue();
-		if(me.currentForm.isValid()){
+		if (me.currentForm.isValid()) {
 			if (formFieldValues.contractWorkLocationId != null && formFieldValues.contractWorkLocationId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -56,17 +54,16 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 			}
 		}
 	},
-	
+
 	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		if (saveBtn != undefined){
+		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		/*var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
-		if (refreshBtn != undefined){
-			refreshBtn.setDisabled(true);
-		}*/
+		/*
+		 * var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0]; if (refreshBtn != undefined){ refreshBtn.setDisabled(true); }
+		 */
 	}
 
 });

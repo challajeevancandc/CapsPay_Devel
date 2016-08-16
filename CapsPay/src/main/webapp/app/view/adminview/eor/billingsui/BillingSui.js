@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 	extend : 'Ext.container.Container',
 	xtype : 'eor-billingsui',
 	title : 'EOR SUI',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.eor.billingsui.BillingSuiModel',
-			'CapsPay.view.adminview.eor.billingsui.BillingSuiController',
-			'CapsPay.view.adminview.eor.billingsui.BillingSuiForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.eor.billingsui.BillingSuiModel', 'CapsPay.view.adminview.eor.billingsui.BillingSuiController', 'CapsPay.view.adminview.eor.billingsui.BillingSuiForm'],
 	controller : 'eor-billingsui-viewctrl',
 	viewModel : {
 		type : 'eor-billingsui-viewmodel'
@@ -26,13 +23,13 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 		pack : 'start'
 	},
 
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.eor.BillingSui',
 		reference : 'billingSuiGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Year',
@@ -62,8 +59,8 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 				keyup : 'onKeyUp'
 			},
 			name : 'year'
-		} ],
-		columns : [ {
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 45,
 			resizable : true
@@ -81,9 +78,9 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 			text : 'Rate',
 			minWidth : 150,
 			dataIndex : 'rate',
-			renderer : function(value){
-				if(value != null)
-				return parseFloat(value).toFixed(6);
+			renderer : function(value) {
+				if (value != null)
+					return parseFloat(value).toFixed(6);
 			},
 			filterField : true
 		}, {
@@ -140,12 +137,12 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 		isExportBtn : true,
 		isImportBtn : true,
 		permissionType : 'ClientSui',
-//		permissionType : 'ClClientSui',
+		// permissionType : 'ClClientSui',
 		reference : 'billingSuiForm'
 	}
 
 	],
-	listeners:{
+	listeners : {
 		afterrender : 'onYearViewRender'
 	}
 });

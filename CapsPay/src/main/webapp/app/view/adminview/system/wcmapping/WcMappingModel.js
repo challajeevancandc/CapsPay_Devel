@@ -1,13 +1,14 @@
 /**
  * This class is the view model for the W/c Mapping detail view of system section in admin app.
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingModel', {
-    extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.system-wcmapping-viewmodel',
-    requires:['CapsPay.model.system.WcMapping'],
-	stores:{
+	extend : 'Ext.app.ViewModel',
+	alias : 'viewmodel.system-wcmapping-viewmodel',
+	requires : ['CapsPay.model.system.WcMapping'],
+	stores : {
 		systemWcMappingList : {
 			model : 'CapsPay.model.system.WcMapping',
 			autoLoad : false,
@@ -23,7 +24,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingModel', {
 
 		systemWcTypeList : {
 			model : 'CapsPay.model.system.WcType',
-		    /*autoLoad: true,*/
+			/* autoLoad: true, */
 			proxy : {
 				type : 'ajax',
 				url : 'wcTypeController/getAllWcTypeList',
@@ -34,5 +35,5 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingModel', {
 			}
 		}
 	}
-   
+
 });

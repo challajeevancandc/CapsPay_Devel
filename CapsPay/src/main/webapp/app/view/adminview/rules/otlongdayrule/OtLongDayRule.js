@@ -2,13 +2,8 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-otlongdayrule',
 	title : 'OT Long Day Rules',
-	requires : [ 'Ext.container.Container',
-	             'CapsPay.store.DayType',
-	             'CapsPay.store.LongDayPenalty',
-			'CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
-			'CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleModel',
-			'CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm',
-			'Ext.grid.Panel' ],
+	requires : ['Ext.container.Container', 'CapsPay.store.DayType', 'CapsPay.store.LongDayPenalty', 'CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController', 'CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleModel', 'CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm',
+			'Ext.grid.Panel'],
 	controller : 'rules-otlongdayrule-viewctrl',
 	viewModel : {
 		type : 'rules-otlongdayrule-viewmodel'
@@ -22,7 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
@@ -30,8 +25,8 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 		modelName : 'CapsPay.model.rules.OtLongDayRule',
 		reference : 'otLongDayRuleGrid',
 		autoScroll : true,
-//		titleText : 'Long Day Rules',
-		columns : [ {
+		// titleText : 'Long Day Rules',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 45,
 			resizable : true
@@ -42,7 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 			dataIndex : 'otLongDayRuleId'
 		}, {
 			text : 'Long Day Name',
-			width:200,
+			width : 200,
 			dataIndex : 'longDayName'
 		}, {
 			text : 'Description',
@@ -63,13 +58,13 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 			text : 'Number Of Hours',
 			width : 150,
 			align : 'center',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'numberOfHours'
 		}, {
 			text : 'Penalty Start Hours',
 			width : 100,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'penaltyStartHours'
 		}, {
 			text : 'Elapsed Hours',
@@ -93,7 +88,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 			hidden : true,
 			align : 'center',
 			dataIndex : 'detailIndex'
-		} ],
+		}],
 		bind : {
 			store : '{otLongDayRuleList}'
 		},

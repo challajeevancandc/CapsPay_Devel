@@ -4,25 +4,23 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.security.users.UsersModel',
-{
+Ext.define('CapsPay.view.adminview.security.users.UsersModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.security-users-viewmodel',
-	requires : [ 'CapsPay.model.security.Role',
-			'CapsPay.model.security.User','CapsPay.model.setup.Office' ],
+	requires : ['CapsPay.model.security.Role', 'CapsPay.model.security.User', 'CapsPay.model.setup.Office'],
 	stores : {
 		userList : {
 			model : 'CapsPay.model.security.User',
 			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 500,//Helper.getDefaultPageSize(),
+			pageSize : 500,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'userId',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'userController/getUserList',

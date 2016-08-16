@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormatForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-diskformatform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormatForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelSeparator : ''
 	},
 	items : [
@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormatForm', {
 		labelWidth : 180,
 		name : 'updateCount',
 		anchor : '70%'
-	},{
+	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'amCustomerNumber',
 		hidden : true,
@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormatForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -72,6 +72,6 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormatForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

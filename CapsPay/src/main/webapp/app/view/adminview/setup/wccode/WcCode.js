@@ -1,5 +1,6 @@
 /**
  * Admin's setup - W/C Code detail view
+ * 
  * @author kshahu
  */
 
@@ -7,24 +8,21 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-wccode',
 	title : 'W/C Code',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.wccode.WcCodeController',
-			'CapsPay.view.adminview.setup.wccode.WcCodeModel',
-			'CapsPay.view.adminview.setup.wccode.WcCodeForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.wccode.WcCodeController', 'CapsPay.view.adminview.setup.wccode.WcCodeModel', 'CapsPay.view.adminview.setup.wccode.WcCodeForm'],
 	controller : 'setup-wccode-viewctrl',
 	viewModel : {
 		type : 'setup-wccode-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'wcCodeGrid',
 	formReference : 'wcCodeForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -32,7 +30,7 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.WcCode',
 		reference : 'wcCodeGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -45,13 +43,13 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
 			text : 'Wc Code',
 			minWidth : 200,
 			dataIndex : 'wcCode',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 400,
 			flex : 1,
 			dataIndex : 'description',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Update User',
 			minWidth : 130,
@@ -70,7 +68,7 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupWcCodeDetailList}'
 		},
@@ -88,5 +86,5 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
 		isCopyBtn : false,
 		permissionType : 'CfWcCode',
 		reference : 'wcCodeForm'
-	} ]
+	}]
 });

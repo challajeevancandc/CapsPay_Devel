@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 	extend : 'Ext.form.Panel',
 	xtype : 'security-users',
 	title : 'Users',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.security.users.UsersModel',
-			'CapsPay.view.adminview.security.users.UsersController',
-			'CapsPay.view.adminview.security.users.UsersForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.security.users.UsersModel', 'CapsPay.view.adminview.security.users.UsersController', 'CapsPay.view.adminview.security.users.UsersForm'],
 	controller : 'security-users-viewctrl',
 	viewModel : {
 		type : 'security-users-viewmodel'
@@ -26,13 +23,13 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.security.User',
-		tbar : [ {
+		tbar : [{
 			xtype : 'checkbox',
 			fieldLabel : 'Show Client Users Only',
 			cls : 'tbLblCls',
@@ -48,122 +45,112 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 		}],
 		region : 'center',
 		reference : 'usersGrid',
-		enablePaging : {storeName : '{userList}'},
-		columns : [ {
-			xtype : 'rownumberer', minWidth : 40
+		enablePaging : {
+			storeName : '{userList}'
+		},
+		columns : [{
+			xtype : 'rownumberer',
+			minWidth : 40
 		}, {
 			text : 'Security User Id',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'securityUserId'
-		},
-		{
+		}, {
 			text : 'Project Id',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'projectId'
-		},
-		{
+		}, {
 			text : 'Flag',
 			minWidth : 50,
 			hidden : true,
 			dataIndex : 'flag'
-		},
-		{
+		}, {
 			text : 'Is Supervisor Flag',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'isSupervisorFlag'
-		},
-		{
+		}, {
 			text : 'Supervisor User Key',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'supervisorUserKey'
-		},
-		{
+		}, {
 			text : 'User Id',
 			minWidth : 100,
 			dataIndex : 'userId',
-			filterField:{
-				xtype:'textfield'
+			filterField : {
+				xtype : 'textfield'
 			}
 		}, {
 			text : 'Last Name',
 			minWidth : 150,
 			dataIndex : 'lastName',
-			filterField:{
-				xtype:'textfield'
+			filterField : {
+				xtype : 'textfield'
 			}
-		},
-		 {
+		}, {
 			text : 'First Name',
 			minWidth : 150,
 			dataIndex : 'firstName',
-			filterField:{
-				xtype:'textfield'
+			filterField : {
+				xtype : 'textfield'
 			}
-		},
-		{
+		}, {
 			text : 'Email',
 			minWidth : 150,
 			dataIndex : 'email',
-			filterField:{
-				xtype:'textfield'
+			filterField : {
+				xtype : 'textfield'
 			}
 		}, {
 			text : 'Client',
 			minWidth : 150,
-			flex:1,
+			flex : 1,
 			dataIndex : 'clientName',
-			filterField:{
-				xtype:'textfield'
+			filterField : {
+				xtype : 'textfield'
 			}
-		},
-		 {
+		}, {
 			text : 'Project',
 			minWidth : 150,
-			flex:1,
+			flex : 1,
 			dataIndex : 'projectName',
-			filterField:{
-				xtype:'textfield'
+			filterField : {
+				xtype : 'textfield'
 			}
-		},
-		{
+		}, {
 			text : 'OfficeId',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'officeId',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'ClientId',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'clientId',
-			filterField:true
-		},
-		 {
+			filterField : true
+		}, {
 			text : 'Is Active',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isActive',
-			filterField:true
-		},
-		 {
+			filterField : true
+		}, {
 			text : 'Is Client Coordinator',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'isClientCoordinator',
-			filterField:true
-		},
-		 {
+			filterField : true
+		}, {
 			text : 'Enforce Password',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'isEnforcePasswordExpiry',
-			filterField:true
-		},
-		{
+			filterField : true
+		}, {
 			text : 'Update Count',
 			minWidth : 100,
 			hidden : true,
@@ -200,11 +187,11 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			align : 'stretch',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			region : 'north',
 			xtype : 'security-usersform',
 			url : 'userController/saveOrUpdateUserRoles',
-			isResetPassword:true,
+			isResetPassword : true,
 			height : 300,
 			permissionType : 'SysSecurityUser',
 			reference : 'usersForm'
@@ -217,25 +204,22 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 				mode : 'MULTI'
 			},
 			flex : 1,
-			columns : [ {
+			columns : [{
 				text : 'Security Role Id',
 				minWidth : 100,
 				hidden : true,
 				dataIndex : 'securityRoleId'
-			},
-			 {
+			}, {
 				text : 'Security User Id',
 				minWidth : 100,
 				hidden : true,
 				dataIndex : 'securityUserId'
-			},
-			 {
+			}, {
 				text : 'Security User Role Id',
 				minWidth : 150,
 				hidden : true,
 				dataIndex : 'isChecked'
-			},
-			{
+			}, {
 				text : 'Role Name',
 				minWidth : 200,
 				dataIndex : 'roleName'
@@ -249,11 +233,11 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 				minWidth : 100,
 				hidden : true,
 				dataIndex : 'updateCount'
-			} ],
+			}],
 			bind : {
 				store : '{assignedRoleListBasedUponUser}'
 			}
-		} ]
+		}]
 	}
 
 	],

@@ -1,31 +1,27 @@
 /**
  * Client - clients viewmodel
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.client.Clients', 'CapsPay.model.system.LookUpTable',
-	'CapsPay.model.system.TrackingKeySet', 'CapsPay.model.reports.ReportGroup' ,
-	'CapsPay.model.setup.DiskFormat' , 'CapsPay.model.setup.CostGroup',
-	'CapsPay.model.setup.WcGroup', 'CapsPay.model.setup.ClientBillingPool',
-	'CapsPay.model.setup.ProductLine',
-	'CapsPay.model.client.ParentClient'
-	],
+	requires : ['CapsPay.model.client.Clients', 'CapsPay.model.system.LookUpTable', 'CapsPay.model.system.TrackingKeySet', 'CapsPay.model.reports.ReportGroup', 'CapsPay.model.setup.DiskFormat', 'CapsPay.model.setup.CostGroup', 'CapsPay.model.setup.WcGroup', 'CapsPay.model.setup.ClientBillingPool',
+			'CapsPay.model.setup.ProductLine', 'CapsPay.model.client.ParentClient'],
 	alias : 'viewmodel.client-clients-viewmodel',
 	stores : {
-		/*Clients store declaration*/
+		/* Clients store declaration */
 		clientList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'clientName',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'clientsController/getClientsList',
@@ -101,7 +97,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 				}
 			}
 		},
-		
+
 		diskFormatComboList : {
 			model : 'CapsPay.model.setup.DiskFormat',
 			autoLoad : true,
@@ -114,7 +110,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 				}
 			}
 		},
-		//for Cost  group combo
+		// for Cost group combo
 		costGroupComboList : {
 			model : 'CapsPay.model.setup.CostGroup',
 			autoLoad : false,
@@ -156,31 +152,53 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			}
 		},
 		timecardSOWComboList : {
-			fields : [ 'timeCardSow', 'timecardSOWDescription' ],
-			data : [ 
-					{"timeCardSow" : "ANY", "timecardSOWDescription" : "ANY - Allow any day as Start Of Week" },
-					{"timeCardSow" : "SUNPRIOR", "timecardSOWDescription" : "SUNPRIOR - Allow any day, but use prior Sunday as Start of Week" },
-					{"timeCardSow" : "SUNONLY", "timecardSOWDescription" : "SUNONLY - Only allow Sundays as Start Of Week" },
-					{"timeCardSow" : "MONONLY", "timecardSOWDescription" : "MONONLY - Only allow Mondays as Start Of Week" }    
+			fields : ['timeCardSow', 'timecardSOWDescription'],
+			data : [{
+				"timeCardSow" : "ANY",
+				"timecardSOWDescription" : "ANY - Allow any day as Start Of Week"
+			}, {
+				"timeCardSow" : "SUNPRIOR",
+				"timecardSOWDescription" : "SUNPRIOR - Allow any day, but use prior Sunday as Start of Week"
+			}, {
+				"timeCardSow" : "SUNONLY",
+				"timecardSOWDescription" : "SUNONLY - Only allow Sundays as Start Of Week"
+			}, {
+				"timeCardSow" : "MONONLY",
+				"timecardSOWDescription" : "MONONLY - Only allow Mondays as Start Of Week"
+			}
 			// ...
 			]
 		},
 		producersWeekSOWComboList : {
-			fields : [ 'producersWeekSow', 'producersWeekSOWDesc' ],
-			data : [ 
-					{"producersWeekSow" : " ", "producersWeekSOWDesc" : " " },
-					{"producersWeekSow" : "ANY", "producersWeekSOWDesc" : "ANY - Allow any day as Start Of Producer's Week" },
-					{"producersWeekSow" : "SUNONLY", "producersWeekSOWDesc" : "SUNONLY - Only allow Sundays as Start Of Producer's Week" },
-					{"producersWeekSow" : "MONONLY", "producersWeekSOWDesc" : "MONONLY - Only allow Mondays as Start Of Producer's Week" }
+			fields : ['producersWeekSow', 'producersWeekSOWDesc'],
+			data : [{
+				"producersWeekSow" : " ",
+				"producersWeekSOWDesc" : " "
+			}, {
+				"producersWeekSow" : "ANY",
+				"producersWeekSOWDesc" : "ANY - Allow any day as Start Of Producer's Week"
+			}, {
+				"producersWeekSow" : "SUNONLY",
+				"producersWeekSOWDesc" : "SUNONLY - Only allow Sundays as Start Of Producer's Week"
+			}, {
+				"producersWeekSow" : "MONONLY",
+				"producersWeekSOWDesc" : "MONONLY - Only allow Mondays as Start Of Producer's Week"
+			}
 			// ...
 			]
 		},
 		premiumOTComboList : {
-			fields : [ 'premiumOT', 'premiumOTDesc' ],
-			data : [ 
-					{"premiumOT" : "1", "premiumOTDesc" : "No Premium OT allowed" },
-					{"premiumOT" : "0", "premiumOTDesc" : "Original Premium OT allowed" },
-					{"premiumOT" : "2", "premiumOTDesc" : "New Premium OT via multipliers allowed" } 
+			fields : ['premiumOT', 'premiumOTDesc'],
+			data : [{
+				"premiumOT" : "1",
+				"premiumOTDesc" : "No Premium OT allowed"
+			}, {
+				"premiumOT" : "0",
+				"premiumOTDesc" : "Original Premium OT allowed"
+			}, {
+				"premiumOT" : "2",
+				"premiumOTDesc" : "New Premium OT via multipliers allowed"
+			}
 			// ...
 			]
 		},
@@ -221,13 +239,23 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			}
 		},
 		checkSubDetailComboList : {
-			fields : [ 'checkStubId', 'checkStubType' ],
-			data : [ 
-					{"checkStubId" : "none", "checkStubType" : "None" },
-					{"checkStubId" : "weeklycc", "checkStubType" : "Weekly with CC" },
-					{"checkStubId" : "dailywo", "checkStubType" : "Daily no CC" },
-					{"checkStubId" : "dailycc", "checkStubType" : "Daily with CC" },
-					{"checkStubId" : "feature", "checkStubType" : "Feature" } 
+			fields : ['checkStubId', 'checkStubType'],
+			data : [{
+				"checkStubId" : "none",
+				"checkStubType" : "None"
+			}, {
+				"checkStubId" : "weeklycc",
+				"checkStubType" : "Weekly with CC"
+			}, {
+				"checkStubId" : "dailywo",
+				"checkStubType" : "Daily no CC"
+			}, {
+				"checkStubId" : "dailycc",
+				"checkStubType" : "Daily with CC"
+			}, {
+				"checkStubId" : "feature",
+				"checkStubType" : "Feature"
+			}
 			// ...
 			]
 		},

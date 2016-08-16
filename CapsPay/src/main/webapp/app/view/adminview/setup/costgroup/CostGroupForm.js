@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-costgroupform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -15,12 +15,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		labelSeparator : ''
 	},
 	defaults : {
-		
+
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -86,6 +86,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

@@ -2,10 +2,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-mpruleassignment',
 	title : 'MP Rule Assignment',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentController',
-			'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel',
-			'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentController', 'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel', 'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm'],
 	controller : 'rules-mpruleassignment-viewctrl',
 	viewModel : {
 		type : 'rules-mpruleassignment-viewmodel'
@@ -19,14 +16,14 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.rules.MPRuleAssignment',
 		autoScroll : true,
 		reference : 'mpRuleAssignmentGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			forceSelection : true,
@@ -39,7 +36,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 			reference : 'contractComboForMPRuleAssignment',
 			labelSeparator : '',
 			width : '50%',
-			maxWidth:450,
+			maxWidth : 450,
 			listConfig : {
 				minWidth : 300
 			},
@@ -49,8 +46,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 			listeners : {
 				select : 'onContractNameSelect'
 			}
-		} ],
-		columns : [ {
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -131,7 +128,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 			width : 100,
 			flex : 1,
 			dataIndex : 'mpName'
-		} ],
+		}],
 		bind : {
 			store : '{assignedMPRulesList}'
 		},

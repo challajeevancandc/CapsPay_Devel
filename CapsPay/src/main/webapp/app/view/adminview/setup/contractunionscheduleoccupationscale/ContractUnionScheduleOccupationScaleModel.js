@@ -4,11 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleModel',
-{
+Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.setup-contractunionscheduleoccupationscale-viewmodel',
-	requires : [ 'CapsPay.model.setup.ContractUnionScheduleOccupationScale', 'CapsPay.model.setup.Contracts' ],
+	requires : ['CapsPay.model.setup.ContractUnionScheduleOccupationScale', 'CapsPay.model.setup.Contracts'],
 	stores : {
 		setupContractUnionScheduleOccupationScaleList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupationScale',
@@ -25,7 +24,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-//			autoDestroy : true,
+			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -77,15 +76,21 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				}
 			}
 		},
-		
+
 		rateUnitList : {
-			fields: ['rateUnits', 'rateUnitDescription'],
-		    data : [
-		        {"rateUnits":"H", "rateUnitDescription":"Hourly"},
-		        {"rateUnits":"D", "rateUnitDescription":"Daily"},
-		        {"rateUnits":"W", "rateUnitDescription":"Weekly"}
-		        //...
-		    ]
+			fields : ['rateUnits', 'rateUnitDescription'],
+			data : [{
+				"rateUnits" : "H",
+				"rateUnitDescription" : "Hourly"
+			}, {
+				"rateUnits" : "D",
+				"rateUnitDescription" : "Daily"
+			}, {
+				"rateUnits" : "W",
+				"rateUnitDescription" : "Weekly"
+			}
+			// ...
+			]
 		}
 
 	}

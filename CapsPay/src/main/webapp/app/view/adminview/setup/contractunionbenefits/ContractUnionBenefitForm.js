@@ -4,16 +4,14 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefitForm',
-{
+Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefitForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'setup-contractunionbenefitform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : '5 0 5 10',
-	fieldDefaults :{
+	fieldDefaults : {
 		labelSeparator : ''
 	},
 	defaults : {
@@ -40,7 +38,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		anchor : '100%',
 		// maxWidth:500,
 		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Benefit Group',
@@ -89,7 +87,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		xtype : 'container',
 		anchor : '100%',
 		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'textfield',
 			fieldLabel : 'Union Code',
 			width : '25%',
@@ -110,14 +108,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 			maxWidth : 250,
 			margin : '0 0 0 20px;',
 			name : 'productionCode'
-		}
-		]
-	},
-	{
+		}]
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -133,7 +129,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	}
-	]
+		}]
+	}]
 });

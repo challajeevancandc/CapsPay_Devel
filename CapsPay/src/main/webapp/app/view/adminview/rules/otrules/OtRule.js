@@ -2,11 +2,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-otrules',
 	title : 'OT Rules',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.rules.otrules.OtRuleController',
-			'CapsPay.view.adminview.rules.otrules.OtRuleModel',
-			'CapsPay.view.adminview.rules.otrules.OtRuleForm', 'Ext.grid.Panel',
-			'Ext.grid.filters.Filters', 'CapsPay.view.common.CustomGrid' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.rules.otrules.OtRuleController', 'CapsPay.view.adminview.rules.otrules.OtRuleModel', 'CapsPay.view.adminview.rules.otrules.OtRuleForm', 'Ext.grid.Panel', 'Ext.grid.filters.Filters', 'CapsPay.view.common.CustomGrid'],
 	controller : 'rules-otrules-viewctrl',
 	viewModel : {
 		type : 'rules-otrules-viewmodel'
@@ -20,20 +16,20 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	
-	items : [ {
+
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		modelName : 'CapsPay.model.rules.OtRule', 
-//		titleText : 'Overtime Rule',
+		modelName : 'CapsPay.model.rules.OtRule',
+		// titleText : 'Overtime Rule',
 		reference : 'otRulesGrid',
-		listeners: {
-			rowclick: function() {
-				
+		listeners : {
+			rowclick : function() {
+
 			}
 		},
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 60
 		}, {
@@ -50,12 +46,12 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 			text : 'Rule Name',
 			flex : 1,
 			dataIndex : 'ruleName',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Description',
 			flex : 1,
 			dataIndex : 'description',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Standard',
 			width : 100,
@@ -67,14 +63,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 			width : 100,
 			align : 'center',
 			dataIndex : 'isActive',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
-		} ],
+		}],
 		bind : {
 			store : '{otRuleList}'
 		},
@@ -82,19 +75,19 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 	}, {
 		xtype : 'rules-otrulesform',
 		region : 'south',
-		 plugins: 'responsive',
-		 responsiveConfig: {
-             'height < 768': {
-            	 maxHeight : 500
-             },
+		plugins : 'responsive',
+		responsiveConfig : {
+			'height < 768' : {
+				maxHeight : 500
+			},
 
-             'height >= 800': {
-            	 maxHeight : 600
-             }
-         },
+			'height >= 800' : {
+				maxHeight : 600
+			}
+		},
 		url : 'otRulesController/saveOrUpdateOtRule',
-//		flex : 4,
-		//maxHeight : 500,
+		// flex : 4,
+		// maxHeight : 500,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

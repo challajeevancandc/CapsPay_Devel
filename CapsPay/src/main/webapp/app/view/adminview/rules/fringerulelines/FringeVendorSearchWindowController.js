@@ -8,11 +8,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindo
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.rules-fringerulelines-fringevendorsearch-viewctrl',
 	parentViewController : null,
-	
+
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-//			me.parentViewController.lookupReference('fringeRuleLinesForm').loadRecord(selectedRecord);
+			// me.parentViewController.lookupReference('fringeRuleLinesForm').loadRecord(selectedRecord);
 			me.parentViewController.lookupReference('txtVendorNumber').setValue(selectedRecord.get('vendorNumber'));
 			me.parentViewController.lookupReference('txtVendorName').setValue(selectedRecord.get('vendorName'));
 			me.parentViewController.lookupReference('txtVendorId').setValue(selectedRecord.get('vendorId'));
@@ -21,10 +21,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindo
 		}
 	},
 	onEnterClick : function(button, e, options) {
-    	if(e.getKey() == e.ENTER) { 
-    		this.onVendorSearchBtnClick(button, e, options);
-    	}
-    },
+		if (e.getKey() == e.ENTER) {
+			this.onVendorSearchBtnClick(button, e, options);
+		}
+	},
 	onVendorSearchBtnClick : function(btn) {
 		var me = this;
 		var vendorCmb = me.lookupReference('vendorSearchableFieldCmb').getValue();
@@ -33,13 +33,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindo
 		var vendorSearchStore = me.getStore('vendorSearchList');
 		if (vendorCmb == 'vendorNumber') {
 			vendorSearchStore.getProxy().setExtraParams({
-					'vendorNumber' : txtVendor,
-					'eorId' : (eorCmb == undefined ) ? localStorage.getItem('eorId') : eorCmb.getValue()
-				});
-			vendorSearchStore.load(function(records,operation,success){
-				if(success){
-					if(vendorSearchStore.getCount() == 0){
-						Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+				'vendorNumber' : txtVendor,
+				'eorId' : (eorCmb == undefined) ? localStorage.getItem('eorId') : eorCmb.getValue()
+			});
+			vendorSearchStore.load(function(records, operation, success) {
+				if (success) {
+					if (vendorSearchStore.getCount() == 0) {
+						Helper.showMessage('Error', 'No Vendors found for this criteria.', null, Ext.MessageBox.ERROR);
 					}
 				}
 			});
@@ -48,10 +48,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindo
 				'vendorName' : txtVendor,
 				'eorId' : eorCmb.getValue()
 			});
-			vendorSearchStore.load(function(records,operation,success){
-				if(success){
-					if(vendorSearchStore.getCount() == 0){
-						Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+			vendorSearchStore.load(function(records, operation, success) {
+				if (success) {
+					if (vendorSearchStore.getCount() == 0) {
+						Helper.showMessage('Error', 'No Vendors found for this criteria.', null, Ext.MessageBox.ERROR);
 					}
 				}
 			});

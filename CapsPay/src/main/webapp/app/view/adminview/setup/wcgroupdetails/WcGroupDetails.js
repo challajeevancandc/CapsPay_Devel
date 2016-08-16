@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-wcgroupdetails',
 	title : 'W/C Group Details',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters', 'Ext.ux.CheckColumn',
-			'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController',
-			'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsModel',
-			'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'Ext.ux.CheckColumn', 'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController', 'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsModel', 'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm'],
 	controller : 'setup-wcgroupdetails-viewctrl',
 	viewModel : {
 		type : 'setup-wcgroupdetails-viewmodel'
@@ -25,14 +22,14 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.WcGroupDetail',
 		reference : 'wcGroupDetailsGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'W/C Group',
@@ -40,7 +37,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			labelSeparator : '',
 			valueField : 'wcGroupId',
 			displayField : 'wcGroup',
-			name:'wcGroupId',
+			name : 'wcGroupId',
 			forceSelection : true,
 			emptyText : 'Select Group...',
 			reference : 'wcGroupCmb',
@@ -66,7 +63,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			labelSeparator : '',
 			valueField : 'state',
 			displayField : 'name',
-			name:'state',
+			name : 'state',
 			emptyText : 'Select State...',
 			reference : 'wcGroupStateCmb',
 			forceSelection : true,
@@ -84,7 +81,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 				select : 'onWcGroupStateSelect'
 			}
 		}],
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -115,21 +112,21 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'wcCode'
-		},{
+		}, {
 			text : 'Sub W/C Code',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'subWorkersCompCode'
 		}, {
-			//xtype: 'checkcolumn',
+			// xtype: 'checkcolumn',
 			text : 'Based On Hours',
 			minWidth : 150,
 			flex : 1,
 			dataIndex : 'isBasedOnHours',
 			align : 'center',
 			renderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
-			 	 var checked = parseInt(value);
-			 	 return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
+				var checked = parseInt(value);
+				return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
 			}
 		}, {
 			text : 'Exclude Corps',
@@ -138,8 +135,8 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			dataIndex : 'isExcludeCorporations',
 			align : 'center',
 			renderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
-			 	 var checked = parseInt(value);
-			 	 return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
+				var checked = parseInt(value);
+				return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
 			}
 		}, {
 			text : "Employee Worker's Comp",
@@ -148,20 +145,20 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			dataIndex : 'isEmployeeWorkersComp',
 			align : 'center',
 			renderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
-			 	 var checked = parseInt(value);
-			 	 return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
+				var checked = parseInt(value);
+				return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
 			}
 		}, {
 			text : 'Rate',
 			minWidth : 200,
 			flex : 1,
-			renderer:  Ext.util.Format.numberRenderer('0.000000'),
+			renderer : Ext.util.Format.numberRenderer('0.000000'),
 			dataIndex : 'rate'
 		}, {
 			text : 'Limit',
 			minWidth : 200,
 			flex : 1,
-			renderer:  Ext.util.Format.numberRenderer('0.0000'),
+			renderer : Ext.util.Format.numberRenderer('0.0000'),
 			dataIndex : 'limit'
 		}, {
 			text : 'Effective Date',
@@ -186,14 +183,15 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupWcGroupDetailsList}'
 		},
-		flex : 1//,
-//		listeners : {
-//			itemclick : 'onWcGroupDetailsSelect'
-//		}
+		flex : 1
+	// ,
+	// listeners : {
+	// itemclick : 'onWcGroupDetailsSelect'
+	// }
 	}, {
 		xtype : 'setup-wcgroupdetailsform',
 		region : 'south',

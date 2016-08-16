@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 	extend : 'Ext.form.Panel',
 	xtype : 'eor-taxpayment',
 	title : 'Tax Payments',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel',
-			'CapsPay.view.adminview.eor.taxpayments.TaxPaymentController',
-			'CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel', 'CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', 'CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm'],
 	controller : 'eor-taxpayment-viewctrl',
 	viewModel : {
 		type : 'eor-taxpayment-viewmodel'
@@ -26,14 +23,14 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelSeparator : ''
 	},
-	items : [ {
+	items : [{
 		xtype : 'container',
 		margin : 10,
 		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			valueField : 'usState',
@@ -43,8 +40,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			value : 'FED',
 			name : 'state',
 			labelWidth : 60,
-			width:'30%',
-			maxWidth:200,
+			width : '30%',
+			maxWidth : 200,
 			labelSeparator : '',
 			name : 'usState',
 			reference : 'cmbUSState',
@@ -58,8 +55,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			labelWidth : 60,
-			width:'30%',
-			maxWidth:200,
+			width : '30%',
+			maxWidth : 200,
 			labelSeparator : '',
 			margin : '0 0 0 10',
 			valueField : 'taxYear',
@@ -78,19 +75,19 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 		}, {
 			xtype : 'fieldcontainer',
 			defaultType : 'radiofield',
-			width:'60%',
+			width : '60%',
 			defaults : {
-				//flex : 1,
-				maxWidth:40,
+				// flex : 1,
+				maxWidth : 40,
 				margin : '0 0 0 10'
 			},
 			layout : 'hbox',
-			items : [ {
+			items : [{
 				boxLabel : 'YTD',
 				name : 'taxCalPeriod',
 				checked : true,
 				inputValue : 1,
-				//id : 'ytdCalculation',
+				// id : 'ytdCalculation',
 				reference : 'ytdCalculation',
 				listeners : {
 					change : 'populateTaxPayment'
@@ -106,7 +103,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				name : 'taxCalPeriod',
 				inputValue : 2,
 				reference : 'firstQtr',
-				//id : 'firstQtr',
+				// id : 'firstQtr',
 				listeners : {
 					change : 'populateTaxPayment'
 				}
@@ -116,7 +113,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				inputValue : 3,
 				margin : '0 0 0 10',
 				reference : 'secondQtr',
-				//id : 'secondQtr',
+				// id : 'secondQtr',
 				listeners : {
 					change : 'populateTaxPayment'
 				}
@@ -125,7 +122,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				name : 'taxCalPeriod',
 				inputValue : 4,
 				reference : 'thirdQtr',
-				//id : 'thirdQtr',
+				// id : 'thirdQtr',
 				listeners : {
 					change : 'populateTaxPayment'
 				}
@@ -134,12 +131,12 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				name : 'taxCalPeriod',
 				inputValue : 5,
 				reference : 'fourthQtr',
-				//id : 'fourthQtr',
+				// id : 'fourthQtr',
 				listeners : {
 					change : 'populateTaxPayment'
 				}
-			} ]
-		} ]
+			}]
+		}]
 	}, {
 		xtype : 'container',
 		flex : 1,
@@ -148,28 +145,24 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			align : 'stretch',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			xtype : 'customgrid',
-			//this model  name property is used to add  column level filter based upon model data type
+			// this model name property is used to add column level filter based upon model data type
 			modelName : 'CapsPay.model.eor.TaxPayment',
-//			selType : 'cellmodel',
+			// selType : 'cellmodel',
 			reference : 'taxPaymentGrid',
 			selModel : {
 				selType : 'checkboxmodel',
-				mode : 'MULTI'/*,
-				listeners : {
-					select : 'onGridRecordSelect'
-				}*/
-			},    
-			/*plugins : [ {
-				ptype : 'rowediting',
-				clicksToMoveEditor : 1,
-				autoCancel : false,
-				pluginId : 'rowediting'
-
-
-			} ],*/
-			columns : [ {
+				mode : 'MULTI'/*
+								 * , listeners : { select : 'onGridRecordSelect' }
+								 */
+			},
+			/*
+			 * plugins : [ { ptype : 'rowediting', clicksToMoveEditor : 1, autoCancel : false, pluginId : 'rowediting'
+			 * 
+			 *  } ],
+			 */
+			columns : [{
 				text : 'Tax Type Id',
 				minWidth : 100,
 				hidden : true,
@@ -217,11 +210,11 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				text : 'Tax To Pay',
 				minWidth : 200,
 				dataIndex : 'taxDue',
-				field: {
-	                xtype: 'numberfield',
-	                allowBlank: false
-	            }
-			} ],
+				field : {
+					xtype : 'numberfield',
+					allowBlank : false
+				}
+			}],
 			region : 'center',
 			bind : {
 				store : '{taxPaymentList}'
@@ -242,9 +235,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 		}
 
 		],
-		listeners:{
-			afterrender:'populateTaxPayment'
+		listeners : {
+			afterrender : 'populateTaxPayment'
 		}
-	} ]
+	}]
 
 });

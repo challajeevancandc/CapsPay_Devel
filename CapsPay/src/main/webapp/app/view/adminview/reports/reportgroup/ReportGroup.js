@@ -1,5 +1,5 @@
 /**
- * Reports - Report Group  view .
+ * Reports - Report Group view .
  * 
  * @author kshahu
  */
@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 	extend : 'Ext.container.Container',
 	xtype : 'reports-reportgroup',
 	title : 'Report Group',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.reports.reportgroup.ReportGroupModel',
-			'CapsPay.view.adminview.reports.reportgroup.ReportGroupController',
-			'CapsPay.view.adminview.reports.reportgroup.ReportGroupForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.reports.reportgroup.ReportGroupModel', 'CapsPay.view.adminview.reports.reportgroup.ReportGroupController', 'CapsPay.view.adminview.reports.reportgroup.ReportGroupForm'],
 	controller : 'reports-reportgroup-viewctrl',
 	viewModel : {
 		type : 'reports-reportgroup-viewmodel'
@@ -26,14 +23,14 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.reports.ReportGroup',
 		region : 'center',
 		reference : 'reportGroupGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Report Group Id',
@@ -44,45 +41,36 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 			text : 'Report Group Code',
 			minWidth : 200,
 			dataIndex : 'reportGroupCode',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 300,
 			flex : 1,
 			dataIndex : 'description',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Edit Copies',
 			minWidth : 100,
 			dataIndex : 'editCopies',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Invoice Copies',
 			minWidth : 120,
 			dataIndex : 'invoiceCopies',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Break On CPJN',
 			minWidth : 150,
 			dataIndex : 'isBreakOnCpjn',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Update Count',

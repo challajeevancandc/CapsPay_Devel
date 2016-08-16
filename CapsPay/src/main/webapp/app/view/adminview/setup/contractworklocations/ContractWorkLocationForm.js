@@ -4,10 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationForm',
-{
+Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-contractworklocationform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -16,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		labelSeparator : ''
 	},
@@ -58,7 +57,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Work Loc Code',
-		/*allowBlank : false,*/
+		/* allowBlank : false, */
 		editable : false,
 		name : 'locationCode',
 		reference : 'txtLocationCode'
@@ -66,7 +65,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -82,7 +81,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

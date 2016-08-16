@@ -8,31 +8,30 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.rules-changeofday-viewctrl',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	requires : ['CapsPay.model.rules.ChangeOfDayDetail'],
 	formFieldValues : '',
 	changeOfDayRuleId : null,
 	currentEffectiveDate : null,
-	
+
 	onEffectiveDateSelect : function(combo, record, eOpts) {
 		var me = this;
-		Helper.showProgressWin('Loading...','Please wait...');
+		Helper.showProgressWin('Loading...', 'Please wait...');
 		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
 		me.fetchChangeOfDayDetail(me.changeOfDayRuleId, record.get('effectiveDate').toString());
-		me.currentEffectiveDate = record.get('effectiveDate');//Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		me.currentEffectiveDate = record.get('effectiveDate');// Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
-	
+
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			Helper.showProgressWin('Loading...','Please wait...');
+			Helper.showProgressWin('Loading...', 'Please wait...');
 			// store changeOfDayId
 			me.changeOfDayRuleId = selectedRecord.get('changeOfDayRuleId');
-			//Getting the current form object
+			// Getting the current form object
 			me.currentForm = me.lookupReference('changeOfDayForm');
 			// load record in form
 			me.currentForm.reset();
@@ -40,16 +39,16 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
-			
-			//Load effective dated rows combo store
+
+			// Load effective dated rows combo store
 			var changeOfDayEfectiveDateComboStore = me.getStore('changeOfDayEfectiveDateComboList');
 			changeOfDayEfectiveDateComboStore.getProxy().setExtraParams({
 				changeOfDayRuleId : selectedRecord.get('changeOfDayRuleId')
 			});
-			changeOfDayEfectiveDateComboStore.load(function(records,operation,success) {
+			changeOfDayEfectiveDateComboStore.load(function(records, operation, success) {
 				if (success) {
 					if (records.length > 0) {
-						//load change of day rule detail
+						// load change of day rule detail
 						me.fetchChangeOfDayDetail(selectedRecord.get('changeOfDayRuleId'), null);
 					} else {
 						Ext.MessageBox.hide();
@@ -58,35 +57,35 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			});
 		}
 	},
-	
-	fetchChangeOfDayDetail : function(changeOfDayRuleId , effectiveDate) {
+
+	fetchChangeOfDayDetail : function(changeOfDayRuleId, effectiveDate) {
 		var me = this;
 		var paramsObject = '';
-		if (effectiveDate ==  null) {
-			 paramsObject = {
-					 'changeOfDayRuleId' : changeOfDayRuleId
-					};
+		if (effectiveDate == null) {
+			paramsObject = {
+				'changeOfDayRuleId' : changeOfDayRuleId
+			};
 		} else {
-			 paramsObject =	{
-				 'changeOfDayRuleId' : changeOfDayRuleId,
-				 'effectiveDate' : effectiveDate
-				};
+			paramsObject = {
+				'changeOfDayRuleId' : changeOfDayRuleId,
+				'effectiveDate' : effectiveDate
+			};
 		}
-		var changeOfDayDetailStore = Helper.getStoreObject('changeOfDayController/getChangeOfDayRulesDetailsList','CapsPay.model.rules.ChangeOfDayDetail',paramsObject,false);
-		changeOfDayDetailStore.load(function(records, operation,success) {
+		var changeOfDayDetailStore = Helper.getStoreObject('changeOfDayController/getChangeOfDayRulesDetailsList', 'CapsPay.model.rules.ChangeOfDayDetail', paramsObject, false);
+		changeOfDayDetailStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if (operation._response.responseText != "" &&  operation._response.responseText != undefined) {
-					//change of day detail data
+				if (operation._response.responseText != "" && operation._response.responseText != undefined) {
+					// change of day detail data
 					var changeOfDayDetailData = records;
 					if (changeOfDayDetailData) {
 						var effectiveDate = new Date();
-						//populate the change of day detail  
-						for(var i = 0; i < changeOfDayDetailData.length; i++) {
+						// populate the change of day detail
+						for (var i = 0; i < changeOfDayDetailData.length; i++ ) {
 							var changeOfDayDetailModel = Ext.create('CapsPay.model.rules.ChangeOfDayDetail');
-							Ext.apply(changeOfDayDetailModel.data,changeOfDayDetailData[i].data);
+							Ext.apply(changeOfDayDetailModel.data, changeOfDayDetailData[i].data);
 							if (changeOfDayDetailModel.get('effectiveDate')) {
-								effectiveDate = changeOfDayDetailModel.get('effectiveDate'); /*Ext.util.Format.date(new Date(changeOfDayDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());*/
+								effectiveDate = changeOfDayDetailModel.get('effectiveDate'); /* Ext.util.Format.date(new Date(changeOfDayDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat()); */
 								me.currentEffectiveDate = changeOfDayDetailModel.get('effectiveDate');
 							}
 							me.lookupReference('effectiveDate').setValue(effectiveDate);
@@ -104,34 +103,33 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			}
 		});
 	},
-	
-	//saving/updating the form
+
+	// saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
 		if (me.currentForm.isValid()) {
-		if (me.formFieldValues.changeOfDayRuleId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0) {
-			if (me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()) {
-				var recordIndex = effeticeDateListStore.findExact('effectiveDate', me.lookupReference('effectiveDate').getRawValue());
-				if (recordIndex > -1) {
-					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
-				} else { // create new effective date
-					//me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
-					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.changeOfDayRuleId);
+			if (me.formFieldValues.changeOfDayRuleId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0) {
+				if (me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()) {
+					var recordIndex = effeticeDateListStore.findExact('effectiveDate', me.lookupReference('effectiveDate').getRawValue());
+					if (recordIndex > -1) {
+						Helper.showMessage('Information', 'That effective date already exist - select it from the drop-down before making changes', null, Ext.MessageBox.INFO);
+					} else { // create new effective date
+						// me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+						me.getConfirmation('Do you want to create a new effective-dated row?', 'Confirm', me.formFieldValues.changeOfDayRuleId);
+					}
+				} else { // update record
+					me.save(me);
 				}
-			} else { // update record
-				me.save(me);
+			} else { // new record
+				me.getConfirmation('Do you want to create a new effective-dated row?', 'Confirm', me.formFieldValues.changeOfDayRuleId);
 			}
 		}
-		else{ //new record 
-			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.changeOfDayRuleId);
-		}
-		}
 	},
-	
-	//Common code to display the confirmation message before submision of form
+
+	// Common code to display the confirmation message before submision of form
 	getConfirmation : function(confirmationMsg, title, changeOfDayRuleId) {
 		var me = this;
 		Ext.Msg.show({
@@ -141,7 +139,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
-					//submiting the record
+					// submiting the record
 					if (changeOfDayRuleId != '' && changeOfDayRuleId != undefined) {
 						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
 					}
@@ -158,19 +156,19 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 
 		});
 	},
-	
-	updateDetailId : function(formValues , isNewRecordUnderSameChangeOfDayRuleId) {
+
+	updateDetailId : function(formValues, isNewRecordUnderSameChangeOfDayRuleId) {
 		if (isNewRecordUnderSameChangeOfDayRuleId) {
 			var changeOfDayRuleDetailDtoList = formValues.changeOfDayRuleDetailDtoList;
-			for(var i = 0 ; i < changeOfDayRuleDetailDtoList.length ; i++) {
+			for (var i = 0; i < changeOfDayRuleDetailDtoList.length; i++ ) {
 				changeOfDayRuleDetailDtoList[i].changeOfDayRuleDetailId = null;
-			} 
+			}
 		}
 		return formValues;
 	},
-	
+
 	prepareRequestObject : function() {
-		var me = this;	
+		var me = this;
 		me.currentForm = me.lookupReference('changeOfDayForm');
 		me.currentGrid = me.lookupReference('changeOfDayGrid');
 		var changeOfDay = me.lookupReference('changeOfDayInfoForm').getValues();
@@ -183,43 +181,42 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 		me.formFieldValues = changeOfDay;
 		return me.formFieldValues;
 	},
-	
+
 	/* function to provide the duplicate functionality */
 	onDuplicateBtnClick : function(btn) {
 		var me = this;
 		// prepare request object
 		me.formFieldValues = me.prepareRequestObject();
-		//get the form values
-		var copyRuleName = me.lookupReference('ruleNameField').getValue()+ " - Copy";
+		// get the form values
+		var copyRuleName = me.lookupReference('ruleNameField').getValue() + " - Copy";
 		me.formFieldValues.ruleName = copyRuleName;
 		me.formFieldValues.changeOfDayRuleId = null;
 		var changeOfDayRuleDetailDtoList = me.formFieldValues.changeOfDayRuleDetailDtoList;
-		//if (me.changeOfDayRuleDetailId != null) {
-			for(var i = 0 ; i < changeOfDayRuleDetailDtoList.length ; i++) {
-				changeOfDayRuleDetailDtoList[i].changeOfDayRuleId = null;
-				changeOfDayRuleDetailDtoList[i].changeOfDayRuleDetailId = null;
-			} 
-		//}
+		// if (me.changeOfDayRuleDetailId != null) {
+		for (var i = 0; i < changeOfDayRuleDetailDtoList.length; i++ ) {
+			changeOfDayRuleDetailDtoList[i].changeOfDayRuleId = null;
+			changeOfDayRuleDetailDtoList[i].changeOfDayRuleDetailId = null;
+		}
+		// }
 		// code to copy record
-			if (me.lookupReference('changeOfDayForm').isValid()) {
-				me.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm',Helper.COPY_OPERATION,
-						me.lookupReference('changeOfDayGrid'),me.lookupReference('changeOfDayForm').getForm(), me.formFieldValues);
-			}
+		if (me.lookupReference('changeOfDayForm').isValid()) {
+			me.showConfirmation('Confirm that you want to copy this row to "' + copyRuleName + '"?', 'Confirm', Helper.COPY_OPERATION, me.lookupReference('changeOfDayGrid'), me.lookupReference('changeOfDayForm').getForm(), me.formFieldValues);
+		}
 	},
-	
-	//Common code to display the confirmation message before submision of form
-	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
+
+	// Common code to display the confirmation message before submision of form
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid, currentForm, formFieldValues, isGridListRefresh) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm',
-			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
+			msg : (confirmationMsg != "") ? confirmationMsg : 'Are you sure you want to delete this row?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
-					//Showing the progress bar
+					// Showing the progress bar
 					me.showProgressWindow('Updating, please wait...', 'Updating...');
-					//submiting the record
+					// submiting the record
 					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
 					// clear the effective date combo
 					me.lookupReference('effectiveDateList').getStore().removeAll();
@@ -230,12 +227,12 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 
 		});
 	},
-	
+
 	save : function(controller) {
 		var me = controller;
 		if (me.currentForm.isValid()) {
 			// update the record
-			if (me.formFieldValues.changeOfDayRuleId != null && me.formFieldValues.changeOfDayRuleId != '') { 
+			if (me.formFieldValues.changeOfDayRuleId != null && me.formFieldValues.changeOfDayRuleId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
@@ -244,29 +241,29 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
-	
+
 	onClearBtnClick : function() {
 		var me = this;
 		me.formFieldValues = '';
 		me.changeOfDayRuleId = null;
 		me.currentEffectiveDate = null;
-		//Searching the delete button
+		// Searching the delete button
 		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.lookupReference('changeOfDayForm'))[0];
-		//Searching the duplicate button
+		// Searching the duplicate button
 		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', me.lookupReference('changeOfDayForm'))[0];
-		
+
 		if (deleteBtn) {
-			//enabling delete button
+			// enabling delete button
 			deleteBtn.setDisabled(true);
 		}
 		if (duplicateBtn) {
-			//enabling duplicate button
+			// enabling duplicate button
 			duplicateBtn.setDisabled(true);
 		}
 		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.lookupReference('changeOfDayForm').reset();
 	},
-	
+
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('effectiveDateList').getStore().removeAll();

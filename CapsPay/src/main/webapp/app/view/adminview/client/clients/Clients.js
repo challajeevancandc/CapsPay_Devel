@@ -1,5 +1,6 @@
 /**
  * Client - clients detail view
+ * 
  * @author kshahu
  */
 
@@ -7,52 +8,50 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 	extend : 'Ext.form.Panel',
 	xtype : 'client-clients',
 	title : 'Clients',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.client.clients.ClientsController',
-			'CapsPay.view.adminview.client.clients.ClientsModel',
-			'CapsPay.view.adminview.client.clients.ClientsForm',
-			'CapsPay.view.common.CustomGrid' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.client.clients.ClientsController', 'CapsPay.view.adminview.client.clients.ClientsModel', 'CapsPay.view.adminview.client.clients.ClientsForm', 'CapsPay.view.common.CustomGrid'],
 	controller : 'client-clients-viewctrl',
 	viewModel : {
 		type : 'client-clients-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'clientsGrid',
 	formReference : 'clientsForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.client.Clients',
-	    enablePaging:{storeName : '{clientList}'},
+		enablePaging : {
+			storeName : '{clientList}'
+		},
 		reference : 'clientsGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
 			text : 'ClientId',
-			minWidth:100,
-			hidden:true,
+			minWidth : 100,
+			hidden : true,
 			dataIndex : 'clientId'
 		}, {
 			text : 'Client Name',
-			minWidth:200,
+			minWidth : 200,
 			flex : 1,
 			dataIndex : 'clientName',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Client Type',
-			minWidth:200,
+			minWidth : 200,
 			dataIndex : 'clientType',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'TrackingKeySetId',
 			minWidth : 120,
@@ -60,17 +59,17 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			dataIndex : 'trackingKeySetId'
 		}, {
 			text : 'AM Dept',
-			minWidth:150,
+			minWidth : 150,
 			dataIndex : 'amDepartment',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'User ID Prefix',
-			minWidth:150,
+			minWidth : 150,
 			dataIndex : 'userIdPrefix',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'SOW',
-			minWidth:100,
+			minWidth : 100,
 			dataIndex : 'timeCardSow'
 		}, {
 			text : 'Waive Mp',
@@ -84,12 +83,9 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			align : 'center',
 			dataIndex : 'ignorePremiumOt'
-		}, /*{
-			text : 'Calc Fringes',
-			minWidth : 100,
-			align : 'center',
-			dataIndex : 'calcFringes'
-		},*/ {
+		}, /*
+			 * { text : 'Calc Fringes', minWidth : 100, align : 'center', dataIndex : 'calcFringes' },
+			 */{
 			text : 'Calc Taxes',
 			minWidth : 100,
 			hidden : true,
@@ -107,7 +103,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			align : 'center',
 			dataIndex : 'amCustomerNum',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Client Coordinator Email',
 			minWidth : 150,
@@ -120,8 +116,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			align : 'center',
 			dataIndex : 'producersWeekSow'
-		},
-		{
+		}, {
 			text : 'Costcode Mapping',
 			hidden : true,
 			minWidth : 120,
@@ -198,7 +193,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			align : 'center',
 			dataIndex : 'homeVenue',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Project Count',
 			minWidth : 120,
@@ -330,7 +325,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'UpdateDatetime',
 			hidden : true,
 			dataIndex : 'updateDatetime'
-		} ],
+		}],
 		bind : {
 			store : '{clientList}'
 		},

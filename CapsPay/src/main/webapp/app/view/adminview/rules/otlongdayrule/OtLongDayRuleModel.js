@@ -1,6 +1,6 @@
 Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.OtLongDayRule' ],
+	requires : ['CapsPay.model.rules.OtLongDayRule'],
 	alias : 'viewmodel.rules-otlongdayrule-viewmodel',
 	stores : {
 		/* OT Long Day Rules store declaration */
@@ -17,7 +17,13 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleModel', {
 			}
 		},
 		otLongDayRuleEfectiveDateComboList : {
-			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			fields : [{
+				name : 'id',
+				type : 'int'
+			}, {
+				name : 'effectiveDate',
+				type : 'string'
+			}],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

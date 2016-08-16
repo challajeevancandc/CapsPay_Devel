@@ -6,16 +6,16 @@
 
 Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-holidaydateform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor',
-//		align : 'stretch',
+		// align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		labelSeparator : ''
 	},
@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 		labelWidth : 180,
 		name : 'updateCount',
 		anchor : '70%'
-	}, 
+	},
 	/* eof the hidden field */
 	{
 		xtype : 'datefield',
@@ -78,7 +78,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -94,6 +94,6 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

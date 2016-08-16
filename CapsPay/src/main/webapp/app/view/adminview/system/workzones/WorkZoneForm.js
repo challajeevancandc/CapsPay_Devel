@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'system-workzoneform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -77,6 +77,6 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

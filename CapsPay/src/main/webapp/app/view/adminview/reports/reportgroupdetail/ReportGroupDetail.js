@@ -4,17 +4,12 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
-{
-	//extend : 'Ext.container.Container',
+Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail', {
+	// extend : 'Ext.container.Container',
 	extend : 'Ext.form.Panel',
 	xtype : 'reports-reportgroupdetail',
 	title : 'Report Group',
-	requires : [
-			'Ext.container.Container',
-			'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailModel',
-			'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailController',
-			'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailModel', 'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailController', 'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailForm'],
 	controller : 'reports-reportgroupdetail-viewctrl',
 	viewModel : {
 		type : 'reports-reportgroupdetail-viewmodel'
@@ -30,13 +25,13 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.reports.ReportGroupDetail',
 		region : 'center',
 		reference : 'reportGroupDetailGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Report Group',
@@ -59,8 +54,8 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 			},
 			name : 'reportGroupId'
 
-		} ],
-		columns : [ {
+		}],
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Report Group Detail Id',

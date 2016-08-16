@@ -1,5 +1,6 @@
 /**
  * Admin's rules - Night Premium Assignment view
+ * 
  * @author svangara
  */
 
@@ -7,31 +8,29 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 	extend : 'Ext.container.Container',
 	xtype : 'rules-nightpremiumassignment',
 	title : 'Night Premium Assignment',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssignmentController',
-			'CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssignmentModel',
-			'CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssignmentForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssignmentController', 'CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssignmentModel',
+			'CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssignmentForm'],
 	controller : 'rules-nightpremiumassignment-viewctrl',
 	viewModel : {
 		type : 'rules-nightpremiumassignment-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'nightPremiumAssignmentGrid',
 	formReference : 'nightPremiumAssignmentForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.NightPremiumAssignment',
 		reference : 'nightPremiumAssignmentGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			forceSelection : true,
@@ -44,19 +43,18 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			reference : 'gridNightPremiumContractCmb',
 			labelSeparator : '',
 			width : '50%',
-			maxWidth:450,
+			maxWidth : 450,
 			listConfig : {
 				minWidth : 300
 			},
 			bind : {
 				store : '{contractList}'
-			}
-			,
+			},
 			listeners : {
 				select : 'onContractSelect'
 			}
-		} ],
-		columns : [ {
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -104,57 +102,56 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 		}, {
 			text : 'Union Id',
 			minWidth : 100,
-			width: 100,
-			//flex : 1,
+			width : 100,
+			// flex : 1,
 			dataIndex : 'unionId'
 		}, {
 			text : 'ScheduleName',
 			minWidth : 90,
-			width: 90,
-			//flex : 1,
+			width : 90,
+			// flex : 1,
 			dataIndex : 'scheduleName'
 		}, {
 			text : 'Occ Code',
 			minWidth : 90,
-			width: 90,
-			//flex : 1,
+			width : 90,
+			// flex : 1,
 			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			minWidth : 110,
-			width: 110,
-			//flex : 1,
+			width : 110,
+			// flex : 1,
 			dataIndex : 'budget'
 		}, {
 			text : 'Special Rule',
 			minWidth : 110,
-			width: 110,
-			//flex : 1,
+			width : 110,
+			// flex : 1,
 			dataIndex : 'projectSpecialRule'
 		}, {
 			text : 'Category',
 			minWidth : 100,
-			width: 100,
-			//flex : 1,
+			width : 100,
+			// flex : 1,
 			dataIndex : 'projectCategory'
 		}, {
 			text : 'Work Zone',
 			minWidth : 100,
-			width: 100,
-			//flex : 1,
+			width : 100,
+			// flex : 1,
 			dataIndex : 'workZone'
 		}, {
 			text : 'Prod',
 			minWidth : 90,
-			width: 90,
-			//flex : 1,
+			width : 90,
+			// flex : 1,
 			dataIndex : 'prod'
-		}, 
-		{
+		}, {
 			text : 'Rule Name',
 			minWidth : 200,
-			width: 200,
-			//flex : 1,
+			width : 200,
+			// flex : 1,
 			dataIndex : 'ruleName'
 		}, {
 			text : 'Update User',
@@ -168,13 +165,13 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
-		},{
+		}, {
 			xtype : 'textfield',
 			hidden : true,
 			reference : 'txtContractType',
 			name : 'contractType'
 		}
-		
+
 		],
 		bind : {
 			store : '{nightPremiumAssignmentList}'
@@ -193,5 +190,5 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 		isCopyBtn : false,
 		permissionType : 'HgNightPremiumAssignment',
 		reference : 'nightPremiumAssignmentForm'
-	} ]
+	}]
 });

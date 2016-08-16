@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 	extend : 'Ext.container.Container',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters','CapsPay.view.common.CustomForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.common.CustomForm'],
 	xtype : 'overheadtypedetail',
 	// added property to get the grid object and form dynamically
 	gridReference : 'overheadTypeGrid',
@@ -17,8 +17,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	
-	items : [ {
+
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CostGroupOverHead',
 		reference : 'overheadTypeGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			forceSelection : true,
@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			reference : 'overheadCategoryTypeCmb',
 			queryMode : 'local',
 			maxWidth : 300,
-			labelWidth:80,
+			labelWidth : 80,
 			width : '50%',
 			listConfig : {
 				minWidth : 300
@@ -49,8 +49,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 				select : 'onOverheadCategorySelect'
 			}
 
-		} ],
-		columns : [ {
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -62,18 +62,18 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			text : 'Overhead Type',
 			minWidth : 200,
 			dataIndex : 'overheadType',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 350,
 			dataIndex : 'overheadDescription',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'TK1',
 			minWidth : 100,
 			reference : 'overheadTypeTk1Column',
 			dataIndex : 'tk1Value',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'TK2',
 			minWidth : 100,
@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-//			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			// renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{costGroupOverheadTypeList}'
 		},
@@ -147,10 +147,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		reference : 'overheadTypeForm',
 		layout : 'anchor',
 		bodyPadding : 10,
-		fieldDefaults :{
+		fieldDefaults : {
 			labelSeparator : ''
 		},
-		items : [ {
+		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Cost Group OverHead Id',
 			hidden : true,
@@ -162,7 +162,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			hidden : true,
 			name : 'updateCount',
 			anchor : '70%'
-		},{
+		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			forceSelection : true,
@@ -190,7 +190,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Last updated By'
 			}, {
@@ -206,12 +206,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 				xtype : 'displayfield',
 				margin : '0 0 0 10',
 				name : 'updateDatetime'
-			} ]
-		} ]
+			}]
+		}]
 	}
 
-	],	
-	listeners:{
+	],
+	listeners : {
 		afterrender : 'onOverheadTypeViewRender'
 	}
 });

@@ -1,30 +1,31 @@
 /**
  * This class is the view model for the W/c Mapping detail view of system section in admin app.
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusModel', {
-    extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.system-workstatus-viewmodel',
-    requires:['CapsPay.model.system.WorkStatus'],
-	stores:{
-		systemWorkStatus:{
-			 model:'CapsPay.model.system.WorkStatus',
-			 autoLoad: false,
-			 proxy: {
-		            type: 'ajax',
-		            url:'workStatusController/getWorkStatusList',
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+	extend : 'Ext.app.ViewModel',
+	alias : 'viewmodel.system-workstatus-viewmodel',
+	requires : ['CapsPay.model.system.WorkStatus'],
+	stores : {
+		systemWorkStatus : {
+			model : 'CapsPay.model.system.WorkStatus',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'workStatusController/getWorkStatusList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		unionComboListByContractType : {
 			model : 'CapsPay.model.setup.Union',
-//			fields : [{name : 'unionId'},{name : 'unionLocalId'},{name : 'parentUnion'},{name : 'description'}],
+			// fields : [{name : 'unionId'},{name : 'unionLocalId'},{name : 'parentUnion'},{name : 'description'}],
 			autoLoad : false,
-//			autoDestroy : true,
+			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'unionController/getUnionComboListByContractType',
@@ -36,9 +37,8 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusModel', {
 		},
 		// for Internal Status Code Day type combo
 		dayTypeComboList : {
-			fields : [ 'dayType', 'dayTypeDescription' ],
-			data : [ 
-			{
+			fields : ['dayType', 'dayTypeDescription'],
+			data : [{
 				"dayType" : "CANC",
 				"dayTypeDescription" : "CANC     - Cancelled"
 			}, {
@@ -97,5 +97,5 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusModel', {
 			]
 		}
 	}
-   
+
 });

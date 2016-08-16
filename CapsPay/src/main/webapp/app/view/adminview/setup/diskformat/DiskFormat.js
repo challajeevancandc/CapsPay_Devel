@@ -1,5 +1,6 @@
 /**
  * Admin's setup - disk format detail view
+ * 
  * @author kshahu
  */
 
@@ -7,34 +8,31 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormat', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-diskformat',
 	title : 'Disk Format',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.diskformat.DiskFormatController',
-			'CapsPay.view.adminview.setup.diskformat.DiskFormatModel',
-			'CapsPay.view.adminview.setup.diskformat.DiskFormatForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.diskformat.DiskFormatController', 'CapsPay.view.adminview.setup.diskformat.DiskFormatModel', 'CapsPay.view.adminview.setup.diskformat.DiskFormatForm'],
 	controller : 'setup-diskformat-viewctrl',
 	viewModel : {
 		type : 'setup-diskformat-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'diskFormatGrid',
 	formReference : 'diskFormatForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		
+
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.DiskFormat',
 		reference : 'diskFormatGrid',
 		titleText : 'Disk Format',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -49,14 +47,14 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormat', {
 			minWidth : 400,
 			flex : 1,
 			dataIndex : 'diskFormat',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'AM Customer Num',
 			minWidth : 200,
 			hidden : true,
 			flex : 1,
 			dataIndex : 'amCustomerNumber'
-		},{
+		}, {
 			text : 'Update User',
 			minWidth : 130,
 			hidden : true,
@@ -74,7 +72,7 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormat', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupDiskFormatList}'
 		},

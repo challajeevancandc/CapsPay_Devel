@@ -4,10 +4,9 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindowModel',
-{
+Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindowModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.common.Vendor' ],
+	requires : ['CapsPay.model.common.Vendor'],
 	alias : 'viewmodel.setup-contractuniondeductions-deductionvendorsearch-viewmodel',
 	stores : {
 		/* vendor store declaration */
@@ -24,11 +23,11 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendor
 				}
 			}
 		},
-		
+
 		// for Vendor Combo
 		vendorComboList : {
-			fields : [ 'id', 'value' ],
-			data : [ {
+			fields : ['id', 'value'],
+			data : [{
 				"id" : "vendorNumber",
 				"value" : "Vendor Number"
 			}, {

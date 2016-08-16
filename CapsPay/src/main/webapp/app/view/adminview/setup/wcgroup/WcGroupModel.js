@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.WcGroup', 'CapsPay.model.eor.GLAccount' ],
+	requires : ['CapsPay.model.setup.WcGroup', 'CapsPay.model.eor.GLAccount'],
 	alias : 'viewmodel.setup-wcgroup-viewmodel',
 	stores : {
 		/* WcGroup store declaration */
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupModel', {
 				}
 			}
 		},
-		
+
 		revenueGlAccountList : {
 			model : 'CapsPay.model.eor.GLAccount',
 			autoLoad : true,
@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupModel', {
 				}
 			}
 		}
-		
+
 	/* declaration end */
 	}
 });

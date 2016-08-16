@@ -1,12 +1,12 @@
 /**
- * Admin's rules - Fringe Type  viewmodel
+ * Admin's rules - Fringe Type viewmodel
  * 
  * @author svangara
  * 
  */
 Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.FringeType' ],
+	requires : ['CapsPay.model.rules.FringeType'],
 	alias : 'viewmodel.rules-fringetype-viewmodel',
 	stores : {
 		/* FringeType store declaration */

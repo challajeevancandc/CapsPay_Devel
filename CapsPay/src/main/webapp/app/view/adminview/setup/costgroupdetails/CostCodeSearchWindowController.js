@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowCo
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.setup-costgroupdetails-costcodesearch-viewctrl',
 	parentViewController : null,
-	
+
 	onCostCodeSearchRender : function() {
 		var me = this;
 		me.setTrackingKeys();
@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowCo
 	setTrackingKeys : function() {
 		var me = this;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
-		if(trackingKeyRecord != undefined) {
-			if(trackingKeyRecord.tk1Allow == 1) {
+		if (trackingKeyRecord != undefined) {
+			if (trackingKeyRecord.tk1Allow == 1) {
 				me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
 				me.lookupReference('tk1Column').setText(trackingKeyRecord.tk1Name);
 				me.lookupReference('tk1Name').show();
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowCo
 				me.lookupReference('tk1Name').hide();
 				me.lookupReference('tk1Column').hide();
 			}
-			if(trackingKeyRecord.tk2Allow == 1) {
+			if (trackingKeyRecord.tk2Allow == 1) {
 				me.lookupReference('tk2Name').setFieldLabel(trackingKeyRecord.tk2Name);
 				me.lookupReference('tk2Column').setText(trackingKeyRecord.tk2Name);
 				me.lookupReference('tk2Name').show();
@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowCo
 				me.lookupReference('tk2Name').hide();
 				me.lookupReference('tk2Column').hide();
 			}
-			if(trackingKeyRecord.tk3Allow == 1) {
+			if (trackingKeyRecord.tk3Allow == 1) {
 				me.lookupReference('tk3Name').setFieldLabel(trackingKeyRecord.tk3Name);
 				me.lookupReference('tk3Column').setText(trackingKeyRecord.tk3Name);
 				me.lookupReference('tk3Name').show();
@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowCo
 				me.lookupReference('tk3Name').hide();
 				me.lookupReference('tk3Column').hide();
 			}
-			if(trackingKeyRecord.tk4Allow == 1) {
+			if (trackingKeyRecord.tk4Allow == 1) {
 				me.lookupReference('tk4Name').setFieldLabel(trackingKeyRecord.tk4Name);
 				me.lookupReference('tk4Column').setText(trackingKeyRecord.tk4Name);
 				me.lookupReference('tk4Name').show();
@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowCo
 				me.lookupReference('tk4Name').hide();
 				me.lookupReference('tk4Column').hide();
 			}
-			if(trackingKeyRecord.tk5Allow == 1) {
+			if (trackingKeyRecord.tk5Allow == 1) {
 				me.lookupReference('tk5Name').setFieldLabel(trackingKeyRecord.tk5Name);
 				me.lookupReference('tk5Column').setText(trackingKeyRecord.tk5Name);
 				me.lookupReference('tk5Name').show();
@@ -75,14 +75,14 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowCo
 			me.getView().destroy();
 		}
 	},
-	
+
 	onEnterClick : function(button, e, options) {
 		var me = this;
-    	if(e.getKey() == e.ENTER) { 
-    		me.onCostCodeSearchBtnClick(button, e, options);
-    	}
-    },
-    
+		if (e.getKey() == e.ENTER) {
+			me.onCostCodeSearchBtnClick(button, e, options);
+		}
+	},
+
 	onCostCodeSearchBtnClick : function(btn) {
 		var me = this;
 		var txtTk1Value = me.lookupReference('tk1Name');

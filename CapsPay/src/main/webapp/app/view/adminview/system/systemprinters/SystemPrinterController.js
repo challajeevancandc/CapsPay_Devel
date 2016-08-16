@@ -7,19 +7,18 @@
 Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.system-systemprinter-viewctrl',
-	
+
 	setDefaultOffice : function(store, records, success) {
 		// setting the Office COMBO default value
 		var me = this;
 		me.lookupReference('officeListCombo').setValue(store.first().data.officeId);
 
 	},
-	
+
 	/* function to provide the duplicate functionality */
 	onDuplicateBtnClick : function(btn) {
 		// getting value

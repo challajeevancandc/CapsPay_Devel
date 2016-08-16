@@ -4,17 +4,15 @@
  * @author kshahu
  */
 
-Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDeductionForm',
-{
+Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDeductionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'setup-contractuniondeductionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : '5 0 5 10',
 	layout : 'anchor',
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 150,
 		labelSeparator : ''
 	},
@@ -38,10 +36,10 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 	{
 		xtype : 'container',
 		layout : 'column',
-		defaults:{
-			maxWidth:300
+		defaults : {
+			maxWidth : 300
 		},
-		items : [ {
+		items : [{
 			columnWidth : .3,
 			xtype : 'container',
 			defaults : {
@@ -53,15 +51,15 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				align : 'stretch',
 				pack : 'start'
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Deduction Type',
 				listConfig : {
 					minWidth : 250
 				},
-				bind : { 
-					store : '{deductionTypeComboList}' 
+				bind : {
+					store : '{deductionTypeComboList}'
 				},
 				forceSelection : true,
 				valueField : 'deductionTypeId',
@@ -123,7 +121,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 2,
 				maxWidth : 260,
 				reference : 'capLifetimeAmount',
-				/*allowBlank : false,*/
+				/* allowBlank : false, */
 				name : 'capLifetimeAmount'
 			}, {
 				xtype : 'customnumberfield',
@@ -132,7 +130,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 2,
 				maxWidth : 260,
 				reference : 'capMonthAmount',
-				/*allowBlank : false,*/
+				/* allowBlank : false, */
 				name : 'capMonthAmount'
 			}, {
 				xtype : 'customnumberfield',
@@ -141,13 +139,9 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 2,
 				maxWidth : 260,
 				name : 'employerMatchAmount'
-			}, /*{
-				xtype : 'textfield',
-				fieldLabel : 'Bank Account',
-				reference : 'txtBankAccount',
-				maxLength : 20,
-				name : 'bankAccount'
-			},*/ {
+			}, /*
+				 * { xtype : 'textfield', fieldLabel : 'Bank Account', reference : 'txtBankAccount', maxLength : 20, name : 'bankAccount' },
+				 */{
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Vendor Number',
 				layout : {
@@ -155,7 +149,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 					pack : 'start',
 					align : 'stretch'
 				},
-				items : [ {
+				items : [{
 					xtype : 'textfield',
 					name : 'vendorId',
 					reference : 'txtVendorId',
@@ -177,9 +171,9 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 					listeners : {
 						click : 'onFindVendorBtnClick'
 					}
-				} ]
+				}]
 
-			} ]
+			}]
 		}, {
 			columnWidth : .3,
 			xtype : 'container',
@@ -194,7 +188,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxWidth : 300,
 				anchor : '100%'
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Description',
 				cls : 'displayfieldCls',
@@ -218,13 +212,13 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 					minWidth : 150
 				},
 				bind : {
-					store : '{inactiveReasonComboList}' 
+					store : '{inactiveReasonComboList}'
 				},
 				disabled : true,
 				valueField : 'inactiveReasonValue',
 				displayField : 'inactiveReasonDescription',
 				queryMode : 'local',
-				
+
 				reference : 'cmbInActiveReason',
 				name : 'inActiveReason'
 			}, {
@@ -247,7 +241,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
-			   /*allowBlank : false,*/
+				/* allowBlank : false, */
 				reference : 'nfNetCheckMinimum',
 				name : 'netCheckMinimum'
 			}, {
@@ -257,7 +251,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 2,
 				maxWidth : 260,
 				reference : 'capYtdAmount',
-				/*allowBlank : false,*/
+				/* allowBlank : false, */
 				name : 'capYtdAmount'
 			}, {
 				xtype : 'customnumberfield',
@@ -266,7 +260,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 2,
 				maxWidth : 260,
 				reference : 'capCheckAmount',
-				/*allowBlank : false,*/
+				/* allowBlank : false, */
 				name : 'capCheckAmount'
 			}, {
 				xtype : 'customnumberfield',
@@ -274,18 +268,14 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 4,
 				maxWidth : 260,
 				name : 'employerMatchPercent'
-			}, /*{
-				xtype : 'textfield',
-				fieldLabel : 'Bank Route',
-				maxLength : 9,
-				reference : 'txtBankRoute',
-				name : 'bankRoute'
-			},*/ {
+			}, /*
+				 * { xtype : 'textfield', fieldLabel : 'Bank Route', maxLength : 9, reference : 'txtBankRoute', name : 'bankRoute' },
+				 */{
 				xtype : 'displayfield',
 				fieldLabel : 'Vendor Name',
 				reference : 'txtVendorName',
 				name : 'vendorName'
-			} ]
+			}]
 		}, {
 			columnWidth : .4,
 			xtype : 'container',
@@ -300,19 +290,17 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxWidth : 260,
 				anchor : '100%'
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				cls : 'displayfieldCls',
 				hidden : true,
 				reference : 'dsfBillingDeduction',
 				fieldLabel : 'Billing Deduction'
-			},
-			{
+			}, {
 				xtype : 'hiddenfield',
 				reference : 'hiddenBilling',
 				name : 'isBillableDeduction'
-			},
-			{
+			}, {
 				xtype : 'displayfield',
 				cls : 'displayfieldCls',
 				reference : 'dsfEmpty',
@@ -351,7 +339,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				fieldLabel : 'Cap Work Period Amount',
 				decimalPrecision : 2,
 				reference : 'capWorkPeriodAmount',
-				/*allowBlank : false,*/
+				/* allowBlank : false, */
 				name : 'capWorkPeriodAmount'
 			}, {
 				xtype : 'checkbox',
@@ -365,14 +353,13 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				uncheckedValue : 0,
 				fieldLabel : 'Exclude Hol Pay',
 				name : 'isExcludeHolidayPay'
-			} ]
-		} ]
-	},
-	{
+			}]
+		}]
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -388,7 +375,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

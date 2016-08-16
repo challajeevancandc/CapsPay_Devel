@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-fringetype',
 	title : 'Fringe Type',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.rules.fringetype.FringeTypeController',
-			'CapsPay.view.adminview.rules.fringetype.FringeTypeModel',
-			'CapsPay.view.adminview.rules.fringetype.FringeTypeForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.fringetype.FringeTypeController', 'CapsPay.view.adminview.rules.fringetype.FringeTypeModel', 'CapsPay.view.adminview.rules.fringetype.FringeTypeForm'],
 	controller : 'rules-fringetype-viewctrl',
 	viewModel : {
 		type : 'rules-fringetype-viewmodel'
@@ -25,7 +22,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -33,8 +30,8 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 		// upon model data type
 		modelName : 'CapsPay.model.rules.FringeType',
 		reference : 'fringeTypeGrid',
-		//titleText : 'Fringe Type',
-		columns : [ {
+		// titleText : 'Fringe Type',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -91,12 +88,9 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			width : 50,
 			// flex : 1,
 			dataIndex : 'isHoliday',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Vac',
@@ -104,12 +98,9 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			width : 50,
 			// flex : 1,
 			dataIndex : 'isVacation',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Pen',
@@ -117,12 +108,9 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			width : 50,
 			// flex : 1,
 			dataIndex : 'isPension',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Wel',
@@ -130,12 +118,9 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			width : 50,
 			// flex : 1,
 			dataIndex : 'isWelfare',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Ann',
@@ -143,12 +128,9 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			width : 50,
 			// flex : 1,
 			dataIndex : 'isAnnuity',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : '401',
@@ -156,12 +138,9 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			width : 50,
 			// flex : 1,
 			dataIndex : 'is401k',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Update User',
@@ -175,7 +154,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
-		} ],
+		}],
 		bind : {
 			store : '{fringeTypeList}'
 		},
@@ -193,5 +172,5 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 		isCopyBtn : false,
 		permissionType : 'FrFringeType',
 		reference : 'fringeTypeForm'
-	} ]
+	}]
 });

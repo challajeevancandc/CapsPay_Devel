@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-contractsform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 	 * layout : { type : 'anchor', align : 'stretch', pack : 'start' },
 	 */
 	layout : 'anchor',
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 180,
 		labelSeparator : ''
 	},
@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			uncheckedValue : 0
 		},
 		border : false,
-		items : [ {
+		items : [{
 			columnWidth : .5,
 			xtype : 'container',
 			layout : {
@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				inputValue : 1,
 				uncheckedValue : 0
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				bind : {
@@ -153,7 +153,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				fieldLabel : 'AM Contract Type',
 				maxLength : 20,
 				name : 'amContractType'
-			} ]
+			}]
 		}, {
 			columnWidth : 0.5,
 			xtype : 'container',
@@ -170,7 +170,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				inputValue : 1,
 				uncheckedValue : 0
 			},
-			items : [ {
+			items : [{
 				xtype : 'checkbox',
 				fieldLabel : 'Gold Time Supported',
 				name : 'goldTimeSupported'
@@ -223,13 +223,13 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				xtype : 'checkbox',
 				fieldLabel : 'Is Non Union',
 				name : 'isNonUnion'
-			} ]
-		} ]
+			}]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

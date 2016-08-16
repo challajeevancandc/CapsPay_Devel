@@ -4,16 +4,11 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactDetail',
-{
+Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactDetail', {
 	extend : 'Ext.container.Container',
 	xtype : 'client-clientbillingcontactdetail',
 	title : 'Client Billing Contact',
-	requires : [
-			'Ext.container.Container',
-			'CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactDetailModel',
-			'CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactDetailController',
-			'CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactDetailModel', 'CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactDetailController', 'CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactForm'],
 	controller : 'client-clientbillingcontactdetail-viewctrl',
 	viewModel : {
 		type : 'client-clientbillingcontactdetail-viewmodel'
@@ -28,13 +23,13 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.client.ClientBillingContact',
 		reference : 'clientBillingContactGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Client Billing Contact Id',
@@ -46,14 +41,12 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'clientId'
-		},
-		 {
+		}, {
 			text : 'Contact Type',
 			minWidth : 300,
 			hidden : false,
 			dataIndex : 'addressType'
-		},
-		{
+		}, {
 			text : 'Contact Dear',
 			minWidth : 300,
 			hidden : true,
@@ -152,7 +145,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			flex : 1,
 			hidden : true,
 			dataIndex : 'updateUser'
-		} ],
+		}],
 		region : 'center',
 		bind : {
 			store : '{clientBillingContactList}'
@@ -174,7 +167,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 	}
 
 	],
-	listeners:{
+	listeners : {
 		afterrender : 'populateClientBillingContactListBasedUponClient'
 	}
 });

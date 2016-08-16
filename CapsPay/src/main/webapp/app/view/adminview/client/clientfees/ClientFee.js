@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 	extend : 'Ext.container.Container',
 	xtype : 'client-clientfee',
 	title : 'Client Fees',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.client.clientfees.ClientFeeModel',
-			'CapsPay.view.adminview.client.clientfees.ClientFeeController',
-			'CapsPay.view.adminview.client.clientfees.ClientFeeForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.client.clientfees.ClientFeeModel', 'CapsPay.view.adminview.client.clientfees.ClientFeeController', 'CapsPay.view.adminview.client.clientfees.ClientFeeForm'],
 	controller : 'client-clientfee-viewctrl',
 	viewModel : {
 		type : 'client-clientfee-viewmodel'
@@ -26,14 +23,15 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.client.ClientFee',
 		reference : 'clientFeeGrid',
-		columns : [ {
-			xtype : 'rownumberer', minWidth : 30
+		columns : [{
+			xtype : 'rownumberer',
+			minWidth : 30
 		}, {
 			text : 'Fee Type',
 			minWidth : 100,
@@ -49,7 +47,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'rate',
-			renderer:  Ext.util.Format.numberRenderer('0.000000')
+			renderer : Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Is Default',
 			minWidth : 300,
@@ -88,7 +86,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'notBeforeClientTotalGross',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Not Before Pay Date',
 			minWidth : 200,
@@ -100,56 +98,56 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'minimumPersonInvoiceAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'capPersonInvoiceAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Day Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'minimumPersonDayInvoiceAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Day Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'capPersonDayInvoiceAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Period Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'minimumPersonPeriodInvoiceAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Period Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'capPersonPeriodInvoiceAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'minimumInvoiceAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Total Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'capTotalInvoiceAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Client Fee Id',
 			minWidth : 100,
@@ -166,14 +164,14 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'defaultRate',
-			renderer:  Ext.util.Format.numberRenderer('0.000000')
+			renderer : Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Description',
 			minWidth : 200,
 			hidden : true,
 			flex : 1,
 			dataIndex : 'description'
-		} ],
+		}],
 		region : 'center',
 		bind : {
 			store : '{clientFeeList}'
@@ -192,9 +190,8 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 		header : false,
 		permissionType : 'ClClientFee',
 		reference : 'clientFeeForm'
-	}
-	],
-	listeners:{
+	}],
+	listeners : {
 		afterrender : 'populateFeeListBasedOnClient'
 	}
 });

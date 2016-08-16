@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'eor-glaccountform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
 		defualts : {
 			labelSeparator : ''
 		},
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 100,
 			fieldLabel : 'Last updated By'
@@ -77,6 +77,6 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

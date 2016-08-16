@@ -4,10 +4,9 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReductionModel',
-{
+Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReductionModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.FutaCreditReduction' ],
+	requires : ['CapsPay.model.setup.FutaCreditReduction'],
 	alias : 'viewmodel.setup-futacreditreduction-viewmodel',
 	stores : {
 		/* Futa Credit Reduction store declaration */

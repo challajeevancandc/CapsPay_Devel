@@ -1,11 +1,12 @@
 /**
  * This is W/c Mapping form
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'system-workstatusform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -20,7 +21,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 		anchor : '100%'
 	},
 	items : [
-	/*hidden field value is used to save the form*/
+	/* hidden field value is used to save the form */
 	{
 		fieldLabel : 'Work Status Id',
 		maxLength : 15,
@@ -32,7 +33,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 		value : 0,
 		name : 'updateCount'
 	},
-	/*end*/
+	/* end */
 	{
 		fieldLabel : 'Status shown in list',
 		maxLength : 20,
@@ -70,7 +71,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -86,6 +87,6 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

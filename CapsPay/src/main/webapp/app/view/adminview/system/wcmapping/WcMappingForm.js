@@ -1,11 +1,12 @@
 /**
  * This is W/c Mapping form
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'system-wcmappingform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -20,19 +21,17 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingForm', {
 		labelSeparator : '',
 		anchor : '100%'
 	},
-	items : [ {
+	items : [{
 		fieldLabel : 'WcMapping Id',
 		maxLength : 15,
 		hidden : true,
 		name : 'workersCompenastionMappingId'
-	}, 
-	{
+	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		value : 0,
 		name : 'updateCount'
-	},
-	{
+	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'State',
@@ -55,7 +54,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -71,6 +70,6 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

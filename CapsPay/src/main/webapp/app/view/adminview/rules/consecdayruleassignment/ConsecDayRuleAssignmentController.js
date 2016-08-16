@@ -8,21 +8,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.rules-consecdayruleassignment-viewctrl',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+
 	onConsecutiveDayRuleSelect : function(field, newValue, oldValue) {
 		var me = this;
 		if (field.getSelectedRecord()) {
 			me.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('description'));
 		}
 	},
-	
-	onDayTypeSelect : function(cmb, rec,eOpts) {
+
+	onDayTypeSelect : function(cmb, rec, eOpts) {
 		var me = this;
-//		var dayTypeCmb = me.lookupReference('dayTypeCmb');
+		// var dayTypeCmb = me.lookupReference('dayTypeCmb');
 		var workStatusStore = me.getStore('dayTypeStatusComboList');
 		workStatusStore.removeAll();
 		me.lookupReference('workStatusDescriptionCmb').clearValue();
@@ -41,7 +40,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		var me = this;
 		me.loadConsecDayRuleList(true);
 	},
-	
+
 	loadConsecDayRuleList : function(isGridListReload) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('consecDayRuleAssignmentForm'));
@@ -49,32 +48,32 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		var contractNameCmb = me.lookupReference('contractComboForConsecDayRuleAssignment');
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 		var store = me.getStore('consecDayRuleAssignmentList');
-		
+
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
-			
-			unionLocalStore.load(function(records,operation,success){
-				if(success){
-					if(unionLocalStore.getCount() == 1){
+
+			unionLocalStore.load(function(records, operation, success) {
+				if (success) {
+					if (unionLocalStore.getCount() == 1) {
 						var selectedRecord = unionLocalStore.getAt(0);
 						var unionCombo = me.lookupReference('contractUnoinLocalCmb');
 						unionCombo.select(selectedRecord);
-						unionCombo.fireEvent('select',unionCombo,selectedRecord);
+						unionCombo.fireEvent('select', unionCombo, selectedRecord);
 					}
 				}
 			});
-			
-			if(isGridListReload) {
+
+			if (isGridListReload) {
 				store.removeAll();
 				store.getProxy().setExtraParams({
 					'contractId' : contractNameCmb.getValue()
 				});
 				store.load();
 			}
-			
+
 			me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
 			// Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
@@ -88,7 +87,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				refreshBtn.setDisabled(false);
 			}
 		}
-		
+
 	},
 	populateWorkZone : function(contractType) {
 		var me = this;
@@ -107,19 +106,19 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		me.clearComboStore(false, true, true, false);
 		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb');
 		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
-		
+
 		if (contractUnionCmb.getValue()) {
 			// To populate Contract Union Schedule List based on UnionLocalId
 			contractUnionScheduleStore.getProxy().setExtraParams({
 				'contractUnionId' : contractUnionCmb.getValue()
 			});
-			contractUnionScheduleStore.load(function(records,operation,success){
-				if(success){
-					if(contractUnionScheduleStore.getCount() == 1){
+			contractUnionScheduleStore.load(function(records, operation, success) {
+				if (success) {
+					if (contractUnionScheduleStore.getCount() == 1) {
 						var selectedRecord = contractUnionScheduleStore.getAt(0);
 						var scheduleCombo = me.lookupReference('contractUnoinScheduleCmb');
 						scheduleCombo.select(selectedRecord);
-						scheduleCombo.fireEvent('select',scheduleCombo,selectedRecord);
+						scheduleCombo.fireEvent('select', scheduleCombo, selectedRecord);
 					}
 				}
 			});
@@ -130,26 +129,26 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		me.clearComboStore(false, false, true, false);
 		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb');
 		var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
-		
+
 		if (contractUnionScheduleCmb.getValue()) {
 			// To populate Contract Union Schedule Occupation List based on scheduleId
 			contractUnionScheduleOccStore.getProxy().setExtraParams({
 				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
 			});
-			//contractUnionScheduleOccStore.load();
-			contractUnionScheduleOccStore.load( function(records,operation,success){
-				if(success){
-					if(contractUnionScheduleOccStore.getCount() == 1){
+			// contractUnionScheduleOccStore.load();
+			contractUnionScheduleOccStore.load(function(records, operation, success) {
+				if (success) {
+					if (contractUnionScheduleOccStore.getCount() == 1) {
 						var selectedRecord = contractUnionScheduleOccStore.getAt(0);
 						var occupationCombo = me.lookupReference('scheduleOccupationCmb');
 						occupationCombo.select(selectedRecord);
-						occupationCombo.fireEvent('select',occupationCombo,selectedRecord);
+						occupationCombo.fireEvent('select', occupationCombo, selectedRecord);
 					}
 				}
 			});
 		}
 	},
-	
+
 	onContractUnionLocalBlur : function() {
 		var me = this;
 		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
@@ -157,7 +156,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			me.clearComboStore(false, true, true, false);
 		}
 	},
-	
+
 	onContractUnionLocalScheduleBlur : function() {
 		var me = this;
 		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
@@ -165,97 +164,102 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			me.clearComboStore(false, false, true, false);
 		}
 	},
-	
-	loadDependentComboStore : function(selectedRecord){
+
+	loadDependentComboStore : function(selectedRecord) {
 		var me = this;
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-		if(selectedRecord.get('contractId') >= 0) {
-		unionLocalStore.getProxy().setExtraParams({'contractId' : selectedRecord.get('contractId')});
-		unionLocalStore.load(function(records,operation,success){
-			if(success){
-				if(selectedRecord.get('contractUnionId') >= 0 ){
-					var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
-					contractUnionScheduleStore.getProxy().setExtraParams({'contractUnionId' : selectedRecord.get('contractUnionId')});
-					contractUnionScheduleStore.load(function(records,operation,success){
-						if(success){
-							if(selectedRecord.get('contractUnionScheduleId') >= 0 ){
-								var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
-								contractUnionScheduleOccStore.getProxy().setExtraParams({'contractUnionScheduleId' : selectedRecord.get('contractUnionScheduleId')});
-								contractUnionScheduleOccStore.load( function(records,operation,success){
-									if(success){
-										// load form data
-										me.lookupReference('consecDayRuleAssignmentForm').loadRecord(selectedRecord);
-										Ext.MessageBox.hide();
-									}
-								});
-							
-							} else {
-								// load form data
-								me.lookupReference('consecDayRuleAssignmentForm').loadRecord(selectedRecord);
-								Ext.MessageBox.hide();
+		if (selectedRecord.get('contractId') >= 0) {
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : selectedRecord.get('contractId')
+			});
+			unionLocalStore.load(function(records, operation, success) {
+				if (success) {
+					if (selectedRecord.get('contractUnionId') >= 0) {
+						var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+						contractUnionScheduleStore.getProxy().setExtraParams({
+							'contractUnionId' : selectedRecord.get('contractUnionId')
+						});
+						contractUnionScheduleStore.load(function(records, operation, success) {
+							if (success) {
+								if (selectedRecord.get('contractUnionScheduleId') >= 0) {
+									var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+									contractUnionScheduleOccStore.getProxy().setExtraParams({
+										'contractUnionScheduleId' : selectedRecord.get('contractUnionScheduleId')
+									});
+									contractUnionScheduleOccStore.load(function(records, operation, success) {
+										if (success) {
+											// load form data
+											me.lookupReference('consecDayRuleAssignmentForm').loadRecord(selectedRecord);
+											Ext.MessageBox.hide();
+										}
+									});
+
+								} else {
+									// load form data
+									me.lookupReference('consecDayRuleAssignmentForm').loadRecord(selectedRecord);
+									Ext.MessageBox.hide();
+								}
 							}
-						}
-					});
-				} else {
-					// load form data
-					me.lookupReference('consecDayRuleAssignmentForm').loadRecord(selectedRecord);
-					Ext.MessageBox.hide();
+						});
+					} else {
+						// load form data
+						me.lookupReference('consecDayRuleAssignmentForm').loadRecord(selectedRecord);
+						Ext.MessageBox.hide();
+					}
 				}
-			}  
-		});
+			});
 		} else {
 			// load form data
 			me.lookupReference('consecDayRuleAssignmentForm').loadRecord(selectedRecord);
 			Ext.MessageBox.hide();
 		}
 	},
-	
+
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.loadConsecDayRuleList(true);
 		me.reloadGrid(me.lookupReference('consecDayRuleAssignmentGrid'), me.lookupReference('consecDayRuleAssignmentForm'));
 	},
-	
+
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.loadConsecDayRuleList(false);
 		me.resetFormFields(me.lookupReference('consecDayRuleAssignmentForm'));
 	},
-	
-			
+
 	clearComboStore : function(isUnion, isSchedule, isOccCode, isWorkZone) {
 		var me = this;
-		if(isUnion){
+		if (isUnion) {
 			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 			unionLocalStore.removeAll();
 			me.lookupReference('contractUnoinLocalCmb').clearValue();
 		}
-		if(isSchedule){
+		if (isSchedule) {
 			var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 			contractUnionScheduleStore.removeAll();
 			me.lookupReference('contractUnoinScheduleCmb').clearValue();
 		}
-		if(isOccCode){
+		if (isOccCode) {
 			var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 			contractUnionScheduleOccStore.removeAll();
 			me.lookupReference('scheduleOccupationCmb').clearValue();
 		}
-		if(isWorkZone){
+		if (isWorkZone) {
 			var workZoneStore = me.getStore('workZoneComboList');
 			workZoneStore.removeAll();
 			me.lookupReference('workZoneCmb').clearValue();
 		}
 	},
-	
+
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			Helper.showProgressWin('Loading...','Please wait...');
+			Helper.showProgressWin('Loading...', 'Please wait...');
 			me.selectedGridRecord = selectedRecord;
-			//Getting the current form object
+			// Getting the current form object
 			me.currentForm = me.lookupReference('consecDayRuleAssignmentForm');
 			// load dependent combo and record in form
 			me.loadDependentComboStore(selectedRecord);
@@ -264,51 +268,48 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
-	
-	
-	/*function is called to save/delete/update/duplicate the form */
+
+	/* function is called to save/delete/update/duplicate the form */
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
-		//Validating form data
+		// Validating form data
 		if (!currentForm.isValid()) {
 			return;
 		}
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout: 360000, //120 seconds
+			timeout : 360000, // 120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						if(me.showPageSpecificMessageBasedUponUpdateCount(record)) {
-							if(currentGrid.modelName != undefined ){
-								if(isGridListRefresh == null || !isGridListRefresh){
+						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+							if (currentGrid.modelName != undefined) {
+								if (isGridListRefresh == null || !isGridListRefresh) {
 									var modelObj = Ext.create(currentGrid.modelName);
 									// copy all record data to model object
-									Ext.apply(modelObj.data,record);
+									Ext.apply(modelObj.data, record);
 									var uniqueFieldNameToSearch = modelObj.getIdProperty();
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
 									me.loadConsecDayRuleList(false);
-								}
-								else {
+								} else {
 									// reload grid data if isGridListRefresh = true
-									me.reloadGrid(currentGrid,	currentForm);
+									me.reloadGrid(currentGrid, currentForm);
 								}
-							}
-							else{
-								//Hide the progress bar upon success of operation
+							} else {
+								// Hide the progress bar upon success of operation
 								Ext.MessageBox.hide();
 							}
-					  }
+						}
 					}
 				} catch (ex) {
-					//Hide the progress bar upon success of operation
+					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 
@@ -323,18 +324,18 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			}
 		});
 	},
-	
-	//saving/updating the form
+
+	// saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('consecDayRuleAssignmentForm');
 		me.currentGrid = me.lookupReference('consecDayRuleAssignmentGrid');
-		
+
 		var contractId = me.lookupReference('contractComboForConsecDayRuleAssignment').getValue();
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractId;
 		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
-		if(me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
+		if (me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
 			formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 		} else {
 			formFieldValues.scheduleName = "";
@@ -344,27 +345,27 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
 		formFieldValues.projectSpecialRule = me.lookupReference('specialRuleCmb').getRawValue();
 		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
-		if(me.currentForm.isValid() && me.isValidContent()) {
+		if (me.currentForm.isValid() && me.isValidContent()) {
 			// update the record
-			if (formFieldValues.consecutiveDayRuleAssignmentId != null && formFieldValues.consecutiveDayRuleAssignmentId != '') { 
+			if (formFieldValues.consecutiveDayRuleAssignmentId != null && formFieldValues.consecutiveDayRuleAssignmentId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
-	
-	isValidContent : function(){
+
+	isValidContent : function() {
 		var me = this;
-		if(me.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
-			if((me.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (me.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
-				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
+		if (me.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0) {
+			if ((me.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (me.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
+				Helper.showMessage('Error', 'If you select an occ code, you must select both the union and schedule before saving.', null, Ext.MessageBox.ERROR);
 				return false;
 			}
 		}
 		return true;
 	},
-	
+
 	// used this viewmodel initialization function to disable the save
 	// button when viewmodel is initializing
 	initViewModel : function(viewModel) {
@@ -374,8 +375,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		/*if (refreshBtn != undefined) {
-			refreshBtn.setDisabled(true);
-		}*/
+		/*
+		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
+		 */
 	}
 });

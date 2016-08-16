@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-categorytype',
 	title : 'Category Type',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.categorytype.CategoryTypeController',
-			'CapsPay.view.adminview.setup.categorytype.CategoryTypeModel',
-			'CapsPay.view.adminview.setup.categorytype.CategoryTypeForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.categorytype.CategoryTypeController', 'CapsPay.view.adminview.setup.categorytype.CategoryTypeModel', 'CapsPay.view.adminview.setup.categorytype.CategoryTypeForm'],
 	controller : 'setup-categorytype-viewctrl',
 	viewModel : {
 		type : 'setup-categorytype-viewmodel'
@@ -27,7 +24,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -35,7 +32,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CategoryType',
 		reference : 'categoryTypeGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			resizable : true,
 			width : 45
@@ -73,14 +70,14 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 			text : 'Category Type',
 			minWidth : 200,
 			dataIndex : 'categoryType',
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 400,
 			flex : 1,
 			dataIndex : 'description',
-			filterField:true 
-		} ],
+			filterField : true
+		}],
 		bind : {
 			store : '{setupCategoryTypeList}'
 		},
@@ -98,5 +95,5 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 		isCopyBtn : false,
 		permissionType : 'CcCatType',
 		reference : 'categoryTypeForm'
-	} ]
+	}]
 });

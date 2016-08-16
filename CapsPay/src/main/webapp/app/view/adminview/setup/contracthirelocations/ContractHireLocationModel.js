@@ -1,16 +1,15 @@
 /**
- * This class is the view model for the set up contract hire locations detail view  of the application.
+ * This class is the view model for the set up contract hire locations detail view of the application.
+ * 
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationModel',
-{
+Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.ContractHireLocation',
-			'CapsPay.model.system.HireLocation', 'CapsPay.model.setup.Contracts' ],
+	requires : ['CapsPay.model.setup.ContractHireLocation', 'CapsPay.model.system.HireLocation', 'CapsPay.model.setup.Contracts'],
 	alias : 'viewmodel.setup-contracthirelocations-viewmodel',
 	stores : {
-		/*Contract hire locations store declaration*/
+		/* Contract hire locations store declaration */
 		setupContractHireLocationsList : {
 			model : 'CapsPay.model.setup.ContractHireLocation',
 			autoLoad : false,
@@ -53,6 +52,6 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 				}
 			}
 		}
-	/*declaration end*/
+	/* declaration end */
 	}
 });

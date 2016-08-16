@@ -1,11 +1,12 @@
 /**
  * this is the lookup table form of detail view
+ * 
  * @author kshahu
  */
 
 Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'system-lookuptableform',
 	isDuplicateBtn : true,
 	autoScroll : true,
@@ -21,7 +22,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 
 	},
 	items : [
-	/*hidden field value is used to save the form*/
+	/* hidden field value is used to save the form */
 	{
 		xtype : 'numberfield',
 		fieldLabel : 'LookUp Id',
@@ -34,7 +35,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 		hidden : true,
 		name : 'updateCount'
 	},
-	/*end*/
+	/* end */
 	{
 		fieldLabel : 'Lookup Name',
 		maxLength : 45,
@@ -58,7 +59,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 		maxWidth : 180,
 		allowBlank : false,
 		name : 'valueNumber',
-		renderer:  Ext.util.Format.numberRenderer('0.00')
+		renderer : Ext.util.Format.numberRenderer('0.00')
 	}, {
 		fieldLabel : 'Description',
 		maxLength : 255,
@@ -69,7 +70,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -85,7 +86,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

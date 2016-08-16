@@ -1,5 +1,6 @@
 /**
  * Admin's rules - Night Premium view
+ * 
  * @author svangara
  */
 
@@ -7,32 +8,29 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremium', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-nightpremium',
 	title : 'Night Premium',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.rules.nightpremium.NightPremiumController',
-			'CapsPay.view.adminview.rules.nightpremium.NightPremiumModel',
-			'CapsPay.view.adminview.rules.nightpremium.NightPremiumForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.nightpremium.NightPremiumController', 'CapsPay.view.adminview.rules.nightpremium.NightPremiumModel', 'CapsPay.view.adminview.rules.nightpremium.NightPremiumForm'],
 	controller : 'rules-nightpremium-viewctrl',
 	viewModel : {
 		type : 'rules-nightpremium-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'nightPremiumGrid',
 	formReference : 'nightPremiumForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.NightPremium',
 		reference : 'nightPremiumGrid',
-		//titleText : 'Night Premium',
-		columns : [ {
+		// titleText : 'Night Premium',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -44,7 +42,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremium', {
 		}, {
 			text : 'Np Name',
 			minWidth : 200,
-			//flex : 1,
+			// flex : 1,
 			dataIndex : 'ruleName'
 		}, {
 			text : 'Description',
@@ -69,7 +67,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremium', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{nightPremiumList}'
 		},
@@ -87,5 +85,5 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremium', {
 		isCopyBtn : false,
 		permissionType : 'HgNightPremium',
 		reference : 'nightPremiumForm'
-	} ]
+	}]
 });

@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.NightPremiumDetail' ],
+	requires : ['CapsPay.model.rules.NightPremiumDetail'],
 	alias : 'viewmodel.rules-nightpremiumdetail-viewmodel',
 	stores : {
 		/* NightPremiumDetail store declaration */

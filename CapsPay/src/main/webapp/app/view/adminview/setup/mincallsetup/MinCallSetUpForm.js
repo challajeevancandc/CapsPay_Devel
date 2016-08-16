@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'setup-mincallsetupform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -17,7 +16,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		xtype : 'customtextfield',
 		anchor : '100%'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 150,
 		labelSeparator : ''
 	},
@@ -77,15 +76,9 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		},
 		valueField : 'contractUnionScheduleOccupationId',
 		displayField : 'occupationCode',
-		tpl: Ext.create('Ext.XTemplate',
-                '<tpl for=".">',
-                 '<div class="x-boundlist-item">',
-                   '{occupationCode} - {description}',
-                 '</div>',
-                '</tpl>'
-		),
+		tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>'),
 		queryMode : 'local',
-		//forceSelection : true,
+		// forceSelection : true,
 		editable : true,
 		reference : 'occupationCodeCmb',
 		name : 'contractUnionScheduleOccupationId'
@@ -96,15 +89,15 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'lookupId',
 		displayField : 'value',
 		queryMode : 'local',
-		//forceSelection : true,
+		// forceSelection : true,
 		reference : 'budgetCmb',
 		maxWidth : 300,
 		bind : {
 			store : '{budgetList}'
 		},
-//		listConfig : {
-//			minWidth : 200
-//		},
+		// listConfig : {
+		// minWidth : 200
+		// },
 		name : 'budgetTypeId'
 	}, {
 		xtype : 'combo',
@@ -113,7 +106,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'lookupId',
 		displayField : 'value',
 		queryMode : 'local',
-		//forceSelection : true,
+		// forceSelection : true,
 		maxWidth : 400,
 		listConfig : {
 			minWidth : 250
@@ -130,11 +123,11 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'lookupId',
 		displayField : 'value',
 		queryMode : 'local',
-		//forceSelection : true,
+		// forceSelection : true,
 		maxWidth : 400,
-//		listConfig : {
-//			minWidth : 250
-//		},
+		// listConfig : {
+		// minWidth : 250
+		// },
 		bind : {
 			store : '{projectCategoryList}'
 		},
@@ -147,7 +140,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'workZone',
 		displayField : 'workZone',
 		queryMode : 'local',
-		//forceSelection : true,
+		// forceSelection : true,
 		maxWidth : 400,
 		listConfig : {
 			minWidth : 300
@@ -165,9 +158,9 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		displayField : 'prodValue',
 		queryMode : 'local',
 		maxWidth : 400,
-//		listConfig : {
-//			minWidth : 200
-//		},
+		// listConfig : {
+		// minWidth : 200
+		// },
 		bind : {
 			store : '{prodComboList}'
 		},
@@ -193,15 +186,15 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		fieldLabel : 'Day Number',
 		bind : {
 			store : '{dayNumberComboList}'
-	    },
-	    valueField : 'dayNumber',
-	    displayField : 'description',
+		},
+		valueField : 'dayNumber',
+		displayField : 'description',
 		queryMode : 'local',
-		//forceSelection : true,
+		// forceSelection : true,
 		maxWidth : 400,
-//		listConfig : {
-//			minWidth : 300
-//		},
+		// listConfig : {
+		// minWidth : 300
+		// },
 		name : 'dayNumber'
 	}, {
 		xtype : 'combo',
@@ -210,11 +203,11 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'dayOfWeek',
 		displayField : 'dayOfWeekDescription',
 		queryMode : 'local',
-		//forceSelection : true,
+		// forceSelection : true,
 		maxWidth : 400,
-//		listConfig : {
-//			minWidth : 200
-//		},
+		// listConfig : {
+		// minWidth : 200
+		// },
 		bind : {
 			store : '{dayOfWeekList}'
 		},
@@ -227,7 +220,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		maxLength : 1,
 		maxValue : 7,
 		minValue : 0,
-		/*allowBlank : false,*/
+		/* allowBlank : false, */
 		hideTrigger : true,
 		keyNavEnabled : false,
 		mouseWheelEnabled : false,
@@ -249,7 +242,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 			labelWidth : 150,
 			width : '50%'
 		},
-		items : [ {
+		items : [{
 			xtype : 'customnumberfield',
 			fieldLabel : 'RPV Min Call Hours',
 			maxWidth : 300,
@@ -257,7 +250,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 			maxValue : 99,
 			minValue : 0,
 			decimalPrecision : 2,
-			/*allowBlank : false,*/
+			/* allowBlank : false, */
 			name : 'rpvMinimumCallHours'
 		}, {
 			xtype : 'customnumberfield',
@@ -271,14 +264,14 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 			hideTrigger : true,
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
-			/*allowBlank : false,*/
+			/* allowBlank : false, */
 			name : 'rpvMinimumCallMult'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -294,7 +287,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

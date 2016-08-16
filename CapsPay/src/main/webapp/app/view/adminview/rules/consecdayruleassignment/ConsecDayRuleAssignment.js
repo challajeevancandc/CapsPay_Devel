@@ -1,5 +1,6 @@
 /**
  * Admin's rules - Consec Day Rule Assignment view
+ * 
  * @author svangara
  */
 
@@ -7,30 +8,28 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	extend : 'Ext.container.Container',
 	xtype : 'rules-consecdayruleassignment',
 	title : 'Consec Day Rule Assignment',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentController',
-			'CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentModel',
-			'CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentController', 'CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentModel',
+			'CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentForm'],
 	controller : 'rules-consecdayruleassignment-viewctrl',
 	viewModel : {
 		type : 'rules-consecdayruleassignment-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'consecDayRuleAssignmentGrid',
 	formReference : 'consecDayRuleAssignmentForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.rules.ConsecDayRuleAssignment',
 		reference : 'consecDayRuleAssignmentGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			forceSelection : true,
@@ -43,19 +42,18 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			reference : 'contractComboForConsecDayRuleAssignment',
 			width : '50%',
 			labelSeparator : '',
-			maxWidth:450,
+			maxWidth : 450,
 			listConfig : {
 				minWidth : 300
 			},
 			bind : {
 				store : '{contractList}'
-			}
-			,
+			},
 			listeners : {
 				select : 'onContractNameSelect'
 			}
-		} ],
-		columns : [ {
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -164,7 +162,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
-		},{
+		}, {
 			xtype : 'textfield',
 			hidden : true,
 			reference : 'txtContractType',
@@ -187,5 +185,5 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		isCopyBtn : false,
 		permissionType : 'HgConsecDayRuleAssignment',
 		reference : 'consecDayRuleAssignmentForm'
-	} ]
+	}]
 });

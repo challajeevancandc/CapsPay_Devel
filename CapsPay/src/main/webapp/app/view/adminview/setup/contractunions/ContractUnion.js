@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-contractunion',
 	title : 'Contract-Unions',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.setup.contractunions.ContractUnionModel',
-			'CapsPay.view.adminview.setup.contractunions.ContractUnionController',
-			'CapsPay.view.adminview.setup.contractunions.ContractUnionForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.setup.contractunions.ContractUnionModel', 'CapsPay.view.adminview.setup.contractunions.ContractUnionController', 'CapsPay.view.adminview.setup.contractunions.ContractUnionForm'],
 	controller : 'setup-contractunion-viewctrl',
 	viewModel : {
 		type : 'setup-contractunion-viewmodel'
@@ -25,7 +22,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
@@ -33,7 +30,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 		modelName : 'CapsPay.model.setup.ContractUnion',
 		reference : 'contractUnionGrid',
 		// titleText : 'Contract-Unions',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
@@ -57,10 +54,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 				select : 'onGridContractNameSelect'
 			}
 
-		} ],
+		}],
 
 		// gridSearchEnabled : false,
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			resizable : true,
 			minWidth : 40
@@ -81,13 +78,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			dataIndex : 'unionId',
 			minWidth : 200,
 			flex : 1,
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
 			minWidth : 350,
 			flex : 1,
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Parent Union',
 			dataIndex : 'parentUnion',
@@ -106,7 +103,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			minWidth : 150,
 			hidden : true,
 			flex : 1
-		} ],
+		}],
 		region : 'center',
 		bind : {
 			store : '{setupContractUnionList}'

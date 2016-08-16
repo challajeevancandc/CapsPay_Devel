@@ -4,17 +4,11 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
-{
+Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-clientbillingpool',
 	title : 'Client Billing Pool',
-	requires : [
-			'Ext.container.Container',
-			'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolController',
-			'CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolModel',
-			'CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolController', 'CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolModel', 'CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm'],
 	controller : 'setup-clientbillingpool-viewctrl',
 	viewModel : {
 		type : 'setup-clientbillingpool-viewmodel'
@@ -29,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -37,7 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 		// upon model data type
 		modelName : 'CapsPay.model.setup.ClientBillingPool',
 		reference : 'clientBillingPoolGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			resizable : true,
 			minWidth : 45
@@ -59,24 +53,21 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 			minWidth : 300,
 			flex : 1,
 			dataIndex : 'poolName',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 400,
 			flex : 1,
 			dataIndex : 'description',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Is Active',
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'isActive',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Eor Id',
@@ -96,7 +87,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateUser'
-		} ],
+		}],
 		bind : {
 			store : '{setupClientBillingPoolList}'
 		},

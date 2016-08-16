@@ -8,12 +8,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 	extend : 'Ext.form.Panel',
 	xtype : 'system-nonsymmetrytax',
 	title : 'Non-Symmetry Tax',
-	requires : [ 'Ext.container.Container',
-	             'Ext.form.Panel',
-				'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel',
-				'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxController',
-				'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm' 
-			],
+	requires : ['Ext.container.Container', 'Ext.form.Panel', 'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel', 'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxController', 'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm'],
 	controller : 'system-nonsymmetrytax-viewctrl',
 	viewModel : {
 		type : 'system-nonsymmetrytax-viewmodel'
@@ -27,37 +22,34 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level
 		// filter based upon model data type
 		modelName : 'CapsPay.model.system.NonSymmetryTax',
-		reference  : 'nonSymmetryTaxGrid',
-		columns : [ {
-			xtype : 'rownumberer', 
+		reference : 'nonSymmetryTaxGrid',
+		columns : [{
+			xtype : 'rownumberer',
 			minWidth : 30
 		}, {
 			text : 'NonSymmetryTax Id',
 			dataIndex : 'nonSymmetryTaxId',
 			hidden : true,
 			width : 80
-		},{
+		}, {
 			text : 'Effective Date',
 			dataIndex : 'effectiveDate',
-//			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			// renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			width : 150,
 			filterField : true
 		}, {
 			text : 'Is Active',
 			dataIndex : 'isActive',
 			width : 80,
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Tax Type',
@@ -83,12 +75,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		}, {
 			text : 'Except Corp',
 			dataIndex : 'isAllEmployeeTypesExceptCorporation',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Employee Type',
@@ -225,7 +214,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			dataIndex : 'updateUser',
 			hidden : true,
 			width : 80
-		} ],
+		}],
 		region : 'center',
 		bind : {
 			store : '{systemNonSymmetryTaxList}'

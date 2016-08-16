@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 	extend : 'Ext.container.Container',
 	xtype : 'setup-union',
 	title : 'Unions',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.setup.unions.UnionModel',
-			'CapsPay.view.adminview.setup.unions.UnionController',
-			'CapsPay.view.adminview.setup.unions.UnionForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.setup.unions.UnionModel', 'CapsPay.view.adminview.setup.unions.UnionController', 'CapsPay.view.adminview.setup.unions.UnionForm'],
 	controller : 'setup-union-viewctrl',
 	viewModel : {
 		type : 'setup-union-viewmodel'
@@ -25,7 +22,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
@@ -33,7 +30,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 		modelName : 'CapsPay.model.setup.Union',
 		reference : 'unionGrid',
 		// gridSearchEnabled : false,
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 50,
 			width : 40
@@ -54,31 +51,31 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 			dataIndex : 'unionId',
 			minWidth : 100,
 			flex : 1,
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
 			minWidth : 350,
 			flex : 1,
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Parent Union',
 			dataIndex : 'parentUnion',
 			minWidth : 150,
 			flex : 1,
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Non-Union',
 			dataIndex : 'nonUnion',
 			minWidth : 100,
 			flex : 1,
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Allow Premium OT',
 			dataIndex : 'allowOtPremium',
 			minWidth : 150,
 			flex : 1,
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Address 1',
 			dataIndex : 'address1',
@@ -153,7 +150,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 			minWidth : 100,
 			hidden : true,
 			flex : 1
-		} ],
+		}],
 		region : 'center',
 		bind : {
 			store : '{setupUnionList}'
