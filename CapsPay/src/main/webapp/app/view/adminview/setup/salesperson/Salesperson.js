@@ -1,5 +1,6 @@
 /**
  * salesperson detail view
+ * 
  * @author svangara
  */
 
@@ -7,35 +8,30 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-salesperson',
 	title : 'Salesperson',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.setup.salesperson.SalespersonModel',
-			'CapsPay.view.adminview.setup.salesperson.SalespersonController',
-			'CapsPay.view.adminview.setup.salesperson.SalespersonForm',
-			'CapsPay.util.grid.MultiSearch'],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.setup.salesperson.SalespersonModel', 'CapsPay.view.adminview.setup.salesperson.SalespersonController', 'CapsPay.view.adminview.setup.salesperson.SalespersonForm', 'CapsPay.util.grid.MultiSearch'],
 	controller : 'setup-salesperson-viewctrl',
 	viewModel : {
 		type : 'setup-salesperson-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'salesPersonGrid',
 	formReference : 'salesPersonForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.Salesperson',
 		reference : 'salesPersonGrid',
-//		titleText : 'Salesperson',
-		//gridSearchEnabled : false,
-		columns : [ 
-		        {
+		// titleText : 'Salesperson',
+		// gridSearchEnabled : false,
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -58,24 +54,20 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
 			text : 'Salesperson Code',
 			dataIndex : 'salespersonCode',
 			width : 200,
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Name',
 			dataIndex : 'name',
 			flex : 1,
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Is Active',
 			dataIndex : 'isActive',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
-		}
-		],
+		}],
 		region : 'center',
 		bind : {
 			store : '{setupSalesperson}'
@@ -94,6 +86,5 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
 		header : false,
 		permissionType : 'AxSalesperson',
 		reference : 'salesPersonForm'
-	}
-	]
+	}]
 });

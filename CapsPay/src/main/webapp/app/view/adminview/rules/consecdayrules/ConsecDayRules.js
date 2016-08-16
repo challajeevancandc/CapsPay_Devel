@@ -8,13 +8,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-consecdayrules',
 	title : 'OT Long Day Rules',
-	requires : [ 'Ext.container.Container',
-	        'CapsPay.store.PayCode',
-	 	    'CapsPay.store.PayRate',
-			'CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController',
-			'CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesModel',
-			'CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm',
-			'Ext.grid.Panel' ],
+	requires : ['Ext.container.Container', 'CapsPay.store.PayCode', 'CapsPay.store.PayRate', 'CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController', 'CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesModel', 'CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm',
+			'Ext.grid.Panel'],
 	controller : 'rules-consecdayrules-viewctrl',
 	viewModel : {
 		type : 'rules-consecdayrules-viewmodel'
@@ -28,7 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -37,8 +32,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 		modelName : 'CapsPay.model.rules.ConsecDayRules',
 		reference : 'consecDayRulesGrid',
 		autoScroll : true,
-//		titleText : 'Consecutive Day Rules',
-		columns : [ {
+		// titleText : 'Consecutive Day Rules',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 45,
 			resizable : true
@@ -56,12 +51,12 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 			text : 'Rule Name',
 			flex : 1,
 			dataIndex : 'consecutiveDayRuleName',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Description',
 			flex : 1,
 			dataIndex : 'description',
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Is Active',
 			width : 100,
@@ -110,9 +105,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 			text : 'DetailIndex',
 			width : 100,
 			align : 'center',
-			hidden:true,
+			hidden : true,
 			dataIndex : 'detailIndex'
-		} ],
+		}],
 		bind : {
 			store : '{consecDayRuleList}'
 		},

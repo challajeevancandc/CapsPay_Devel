@@ -4,16 +4,11 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenance',
-{
+Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenance', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-signatorymaintenance',
 	title : 'Signatory Maintenance',
-	requires : [
-			'Ext.container.Container',
-			'CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenanceModel',
-			'CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenanceController',
-			'CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenanceForm'],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenanceModel', 'CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenanceController', 'CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenanceForm'],
 	controller : 'setup-signatorymaintenance-viewctrl',
 	viewModel : {
 		type : 'setup-signatorymaintenance-viewmodel'
@@ -28,16 +23,16 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.SignatoryMaintenance',
-		//	titleText : 'Signatory Maintenance',
+		// titleText : 'Signatory Maintenance',
 		// gridSearchEnabled : false,
-		reference:'signatoryMaintenanceGrid',
-		columns : [ {
+		reference : 'signatoryMaintenanceGrid',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -52,59 +47,59 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			text : 'Signatory Number',
 			dataIndex : 'signatoryNumber',
 			width : 130,
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Signatory Name',
 			dataIndex : 'signatoryName',
 			width : 120,
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Address 1',
 			dataIndex : 'address1',
 			width : 200,
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Address 2',
 			dataIndex : 'address2',
 			width : 200,
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'City',
 			dataIndex : 'city',
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'State',
 			dataIndex : 'state',
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Zip',
 			dataIndex : 'zip',
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Country',
 			dataIndex : 'country',
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Phone1',
 			dataIndex : 'phone1',
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Phone2',
 			dataIndex : 'phone2',
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Fax',
 			dataIndex : 'fax',
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'Email',
 			dataIndex : 'email',
-			filterField:true 
+			filterField : true
 		}, {
 			text : 'UpdateCount',
 			dataIndex : 'updateCount',
 			hidden : true
-		} ],
+		}],
 		region : 'center',
 		bind : {
 			store : '{setupSignatoryMaintenanceList}'
@@ -123,6 +118,5 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		header : false,
 		permissionType : 'AaSignatory',
 		reference : 'signatoryMaintenanceForm'
-	}
-	]
+	}]
 });

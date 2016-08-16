@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm', 'Ext.form.field.File' ],
+	requires : ['CapsPay.view.common.CustomForm', 'Ext.form.field.File'],
 	xtype : 'eor-billingsuiform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 		anchor : '100%',
 		maxWidth : 700
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		labelSeparator : ''
 	},
@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 			labelWidth : 100,
 			width : '50%'
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'State',
@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 			uncheckedValue : 0,
 			maxWidth : 400,
 			name : 'includeOtherStateSuiWagesInYtd'
-		} ]
+		}]
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Rate',
@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 		defaults : {
 			labelWidth : 100
 		},
-		items : [ {
+		items : [{
 			xtype : 'filefield',
 			fieldLabel : 'Choose file',
 			allowBlank : true,
@@ -108,22 +108,22 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 			text : 'Upload',
 			margin : '0 0 0 20',
 			handler : 'onUploadBtnClick'
-		} ]
-	},{
+		}]
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		defualts:{
+		defualts : {
 			labelSeparator : ''
 		},
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 100,
 			fieldLabel : 'Last updated By'
-		},{
+		}, {
 			xtype : 'displayfield',
 			name : 'userId'
-		},  {
+		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
 			margin : '0 0 0 10',
@@ -133,7 +133,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

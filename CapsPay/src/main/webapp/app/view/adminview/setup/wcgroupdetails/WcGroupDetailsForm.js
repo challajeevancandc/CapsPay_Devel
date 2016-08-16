@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-wcgroupdetailsform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelSeparator : ''
 	},
 	defaults : {
@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		defaults : {
 			labelWidth : 100
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'W/C Code',
@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			reference : 'wcCodeDescription',
 			margin : '0 0 0 20',
 			name : 'description'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		margin : '5px 0 5 0',
@@ -78,15 +78,16 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		defaults : {
 			labelWidth : 100
 		},
-		items : [ {
+		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Sub W/C Code',
 			width : '70%',
 			maxLength : 20,
 			maxWidth : 210,
 			name : 'subWorkersCompCode'
-		} ]
-	}, { xtype : 'container',
+		}]
+	}, {
+		xtype : 'container',
 		margin : '0 0 5 0',
 		layout : 'hbox',
 		anchor : '80%',
@@ -118,7 +119,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		defaults : {
 			labelWidth : 100
 		},
-		items : [ {
+		items : [{
 			xtype : 'customnumberfield',
 			decimalPrecision : 6,
 			maxLength : 16,
@@ -134,8 +135,8 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isExcludeCorporations'
-		} ]
-	},{
+		}]
+	}, {
 		xtype : 'container',
 		margin : '0 0 5 0',
 		layout : 'hbox',
@@ -143,7 +144,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		defaults : {
 			labelWidth : 100
 		},
-		items : [ {
+		items : [{
 			xtype : 'customnumberfield',
 			decimalPrecision : 4,
 			maxLength : 16,
@@ -159,20 +160,14 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isEmployeeWorkersComp'
-		} ]
-	},/* {
-		xtype : 'customnumberfield',
-		decimalPrecision : 4,
-		maxLength : 16,
-		fieldLabel : 'Limit',
-		maxWidth : 210,
-		width : '40%',
-		name : 'limit'
-	},*/{
+		}]
+	},/*
+		 * { xtype : 'customnumberfield', decimalPrecision : 4, maxLength : 16, fieldLabel : 'Limit', maxWidth : 210, width : '40%', name : 'limit' },
+		 */{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -188,6 +183,6 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm', 'Ext.form.field.File' ],
+	requires : ['CapsPay.view.common.CustomForm', 'Ext.form.field.File'],
 	xtype : 'client-clientbillingsuiform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -15,13 +15,13 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		anchor : '100%',
 		labelSeparator : ''
 	},
 	defaults : {
-		
+
 		maxWidth : 700
 	},
 	items : [
@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 			labelWidth : 100,
 			width : '50%'
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'State',
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 			uncheckedValue : 0,
 			maxWidth : 400,
 			name : 'isIncludeOtherStateSuiWagesInYtd'
-		} ]
+		}]
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Rate',
@@ -97,7 +97,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 		defaults : {
 			labelWidth : 100
 		},
-		items : [ {
+		items : [{
 			xtype : 'filefield',
 			fieldLabel : 'Choose file',
 			allowBlank : true,
@@ -110,12 +110,12 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 			text : 'Upload',
 			margin : '0 0 0 20',
 			handler : 'onUploadBtnClick'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

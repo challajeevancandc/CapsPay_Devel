@@ -1,5 +1,6 @@
 /**
  * Office detail view
+ * 
  * @author kshahu
  */
 
@@ -7,24 +8,21 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 	extend : 'Ext.container.Container',
 	xtype : 'setup-office',
 	title : 'Offices',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.setup.offices.OfficeModel',
-			'CapsPay.view.adminview.setup.offices.OfficeController',
-			'CapsPay.view.adminview.setup.offices.OfficeForm'],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.setup.offices.OfficeModel', 'CapsPay.view.adminview.setup.offices.OfficeController', 'CapsPay.view.adminview.setup.offices.OfficeForm'],
 	controller : 'setup-office-viewctrl',
 	viewModel : {
 		type : 'setup-office-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'officeGrid',
 	formReference : 'officeForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
@@ -32,7 +30,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 		modelName : 'CapsPay.model.setup.Office',
 		titleText : 'Offices',
 		reference : 'officeGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -46,49 +44,46 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 		}, {
 			text : 'Abbreviation',
 			dataIndex : 'officeAbbreviation',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Name',
 			dataIndex : 'officeName',
 			flex : 1,
-			filterField : true 
-		},{
+			filterField : true
+		}, {
 			text : 'Virtual',
 			dataIndex : 'isVirtualOffice',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Line 1',
 			dataIndex : 'addressLine1',
-			filterField : true 
-			/*hidden : true*/
+			filterField : true
+		/* hidden : true */
 		}, {
 			text : 'Line 2',
 			dataIndex : 'addressLine2',
-			filterField : true ,
+			filterField : true,
 			flex : 1
 		}, {
 			text : 'Check Memo',
 			dataIndex : 'checkMemo',
 			hidden : true,
-			filterField : true 
-		},  {
+			filterField : true
+		}, {
 			text : 'City',
 			dataIndex : 'city',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'State',
 			dataIndex : 'state',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Zip',
 			dataIndex : 'zip',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Country',
 			dataIndex : 'country',

@@ -1,5 +1,6 @@
 /**
  * Admin's rules - Prod Fee Assignment view
+ * 
  * @author svangara
  */
 
@@ -7,30 +8,27 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-prodfeeassignment',
 	title : 'Prod Fee Assignment',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentController',
-			'CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentModel',
-			'CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentController', 'CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentModel', 'CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm'],
 	controller : 'rules-prodfeeassignment-viewctrl',
 	viewModel : {
 		type : 'rules-prodfeeassignment-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'prodFeeAssignmentGrid',
 	formReference : 'prodFeeAssignmentForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.rules.ProdFeeAssignment',
 		reference : 'prodFeeAssignmentGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			forceSelection : true,
@@ -43,26 +41,24 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			queryMode : 'local',
 			reference : 'gridProdFeeAssignmentContractCmb',
 			width : '50%',
-			maxWidth:450,
+			maxWidth : 450,
 			listConfig : {
 				minWidth : 300
 			},
 			bind : {
 				store : '{contractList}'
-			}
-		,
-		listeners : {
-			select : 'onContractSelect'
-		},
-		name : 'contractId'
-		},
-		{
+			},
+			listeners : {
+				select : 'onContractSelect'
+			},
+			name : 'contractId'
+		}, {
 			xtype : 'textfield',
 			hidden : true,
 			reference : 'txtContractType',
 			name : 'contractType'
 		}],
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -71,7 +67,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'productionFeeAssignemntId'
-		},{
+		}, {
 			text : 'contractId',
 			hidden : true,
 			minWidth : 100,
@@ -103,80 +99,80 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 		}, {
 			text : 'Union Id',
 			minWidth : 90,
-			width: 90,
-			//flex : 1,
+			width : 90,
+			// flex : 1,
 			dataIndex : 'unionId'
 		}, {
 			text : 'Schedule',
 			minWidth : 90,
-			width: 90,
-			//flex : 1,
+			width : 90,
+			// flex : 1,
 			dataIndex : 'scheduleName'
 		}, {
 			text : 'Occ Code',
 			minWidth : 100,
-			width: 100,
-			//flex : 1,
+			width : 100,
+			// flex : 1,
 			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			minWidth : 100,
-			width: 100,
-			//flex : 1,
+			width : 100,
+			// flex : 1,
 			dataIndex : 'budget'
 		}, {
 			text : 'Special Rule',
 			minWidth : 110,
-			width: 110,
-			//flex : 1,
+			width : 110,
+			// flex : 1,
 			dataIndex : 'projectSpecialRule'
 		}, {
 			text : 'Category',
 			minWidth : 100,
-			width: 100,
-			//flex : 1,
+			width : 100,
+			// flex : 1,
 			dataIndex : 'projectCategory'
 		}, {
 			text : 'Work Zone',
 			minWidth : 100,
-			width: 100,
-			//flex : 1,
+			width : 100,
+			// flex : 1,
 			dataIndex : 'workZone'
 		}, {
 			text : 'Prod',
 			minWidth : 60,
-			width: 60,
-			//flex : 1,
+			width : 60,
+			// flex : 1,
 			dataIndex : 'prod'
 		}, {
 			text : 'Day Type',
 			minWidth : 80,
-			width: 80,
-			//flex : 1,
+			width : 80,
+			// flex : 1,
 			dataIndex : 'workStatus'
 		}, {
 			text : 'Work Status',
 			minWidth : 120,
-			width: 90,
-			//flex : 1,
+			width : 90,
+			// flex : 1,
 			dataIndex : 'workStatusDescription'
 		}, {
 			text : 'Day Number',
 			minWidth : 120,
-			width: 90,
-			//flex : 1,
+			width : 90,
+			// flex : 1,
 			dataIndex : 'dayNumber'
 		}, {
 			text : 'Day Of Week',
 			minWidth : 120,
-			width: 90,
-			//flex : 1,
+			width : 90,
+			// flex : 1,
 			dataIndex : 'dayOfWeek'
 		}, {
 			text : 'Pay Prod Fee',
 			minWidth : 120,
-			width: 120,
-			//flex : 1,
+			width : 120,
+			// flex : 1,
 			dataIndex : 'payProductionFee'
 		}, {
 			text : 'UpdateDateTime',
@@ -202,5 +198,5 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 		isCopyBtn : false,
 		permissionType : 'HgProdFeeAssignment',
 		reference : 'prodFeeAssignmentForm'
-	} ]
+	}]
 });

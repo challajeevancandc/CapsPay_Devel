@@ -8,10 +8,9 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.setup-holidaydate-viewctrl',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
 	onHolidaySelect : function(field, newValue, oldValue) {
 		var me = this;
@@ -19,7 +18,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 			me.lookupReference('txtHolidayName').setValue(field.getSelectedRecord().get('holidayName'));
 		}
 	},
-	
+
 	onHolidayYearSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		// reload records based upon year selection
@@ -38,10 +37,10 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 			saveBtn.setDisabled(false);
 		}
 	},
-	
+
 	onCopyPrevYearBtnClick : function() {
 		var me = this;
-		//copyPreviousYear
+		// copyPreviousYear
 		var selectedHolidayYear = me.lookupReference('gridHolidayYearCmb').getValue();
 		var store = me.getStore('setupHolidayDatesList');
 		store.getProxy().setExtraParams({
@@ -79,7 +78,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.holidayOrder = me.lookupReference('holidayDefinitionCmb').getSelectedRecord().get('holidayOrder');
 		// update the record
-		if (formFieldValues.holidayDateId != null && formFieldValues.holidayDateId != '') { 
+		if (formFieldValues.holidayDateId != null && formFieldValues.holidayDateId != '') {
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);

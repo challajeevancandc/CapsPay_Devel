@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.ProdFeeAssignment' ],
+	requires : ['CapsPay.model.rules.ProdFeeAssignment'],
 	alias : 'viewmodel.rules-prodfeeassignment-viewmodel',
 	stores : {
 		/* ProdFeeAssignment store declaration */
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentMode
 				}
 			}
 		},
-		
+
 		contractList : {
 			model : 'CapsPay.model.setup.Contracts',
 			autoLoad : true,
@@ -41,11 +41,11 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentMode
 				}
 			}
 		},
-		
+
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-//							autoDestroy : true,
+			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -80,20 +80,20 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentMode
 			}
 		},
 		// Budget combo list from lookup by BUDGET
-		budgetList:{
-			model:'CapsPay.model.system.LookUpTable',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'lookupController/getContractTypeList',
-		            extraParams:{
-		            	lookupName:'BUDGET'		            	
-		            },
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+		budgetList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'BUDGET'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
 		specialRuleComboList : {
@@ -180,8 +180,8 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentMode
 		},
 		// for Day Number Combo list
 		dayOfWeekComboList : {
-			fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],
-			data : [ {
+			fields : ['dayOfWeek', 'dayOfWeekDescription'],
+			data : [{
 				"dayOfWeek" : "6",
 				"dayOfWeekDescription" : "Friday"
 			}, {

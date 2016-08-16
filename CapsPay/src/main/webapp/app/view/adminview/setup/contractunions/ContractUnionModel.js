@@ -7,15 +7,14 @@
 Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.setup-contractunion-viewmodel',
-	requires : [ 'CapsPay.model.setup.ContractUnion',
-	             'CapsPay.model.setup.Contracts'],
+	requires : ['CapsPay.model.setup.ContractUnion', 'CapsPay.model.setup.Contracts'],
 	stores : {
 		setupContractUnionList : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionController/getContractUnionList',
+				url : 'contractUnionController/getContractUnionList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -45,7 +44,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url :'unionController/getUnionComboList',
+				url : 'unionController/getUnionComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -53,15 +52,20 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionModel', {
 			}
 		},
 		missingContractUnionComboListByContractId : {
-			fields : [ { name : 'contractUnionId' }, { name : 'unionId' }, {
-							name : 'description',
-							persist : false,
-							convert : function(value, record) {
-								var data = record.getData();
-							return data.unionId + ' -> ' + data.description;
-						}
-					},
-		 			{ name : 'unionLocalId' }],
+			fields : [{
+				name : 'contractUnionId'
+			}, {
+				name : 'unionId'
+			}, {
+				name : 'description',
+				persist : false,
+				convert : function(value, record) {
+					var data = record.getData();
+					return data.unionId + ' -> ' + data.description;
+				}
+			}, {
+				name : 'unionLocalId'
+			}],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

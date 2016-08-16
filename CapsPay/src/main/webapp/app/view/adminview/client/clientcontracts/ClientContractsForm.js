@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'client-clientcontractsform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		anchor : '100%',
 		labelSeparator : ''
@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 		reference : 'copyContractsFieldContainer',
 		hidden : true,
 		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Copy these Contracts to this Client ==>',
@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 			labelWidth : 240,
 			labelSeparator : '',
 			width : '80%',
-//			allowBlank : false,
+			// allowBlank : false,
 			forceSelection : true,
 			valueField : 'clientId',
 			displayField : 'clientName',
@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

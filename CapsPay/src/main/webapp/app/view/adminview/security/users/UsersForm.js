@@ -6,14 +6,14 @@
 
 Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'security-usersform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 120,
 		labelSeparator : ''
 	},
@@ -24,12 +24,13 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 	},
 	items : [
 	/* hidden field is used to save the form */
-	{   xtype : 'hiddenfield',
+	{
+		xtype : 'hiddenfield',
 		fieldLabel : 'Idsecurity User',
 		hidden : true,
 		name : 'securityUserId'
 	}, {
-		 xtype : 'hiddenfield',
+		xtype : 'hiddenfield',
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
@@ -69,7 +70,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			width : '50%',
 			maxWidth : 400
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Office',
@@ -89,7 +90,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			labelWidth : 160,
 			margin : '0 0 0 20',
 			name : 'isClientCoordinator'
-		} ]
+		}]
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
@@ -100,14 +101,14 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			width : '50%',
 			maxWidth : 400
 		},
-		items : [ {
+		items : [{
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
 			defaults : {
 				maxWidth : 200,
 				width : '50%'
 			},
-			items : [ {
+			items : [{
 				xtype : 'checkbox',
 				fieldLabel : 'Attach to Client',
 				labelWidth : 120,
@@ -117,7 +118,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				submitValue : false,
 				disabled : true,
 				reference : 'cbIsAttachToClient',
-				//name : 'isAttachToClient',
+				// name : 'isAttachToClient',
 				listeners : {
 					change : 'onClientChecked'
 				}
@@ -125,16 +126,16 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				xtype : 'displayfield',
 				fieldLabel : '',
 				labelSeparator : '',
-				reference :'refClient',
+				reference : 'refClient',
 				name : 'clientName'
-			} ]
+			}]
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Enforce Password Expire',
 			labelWidth : 160,
 			margin : '0 0 0 20',
 			name : 'isEnforcePasswordExpire'
-		} ]
+		}]
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
@@ -145,20 +146,19 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			width : '50%',
 			maxWidth : 400
 		},
-		items : [
-		{
+		items : [{
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
 			defaults : {
 				maxWidth : 200,
 				width : '50%'
 			},
-			items : [ {
+			items : [{
 				xtype : 'checkbox',
 				fieldLabel : 'Lock to Project',
 				submitValue : false,
-//				disabledCls: 'ux-item-disabled',
-				//name : 'isLocked',
+				// disabledCls: 'ux-item-disabled',
+				// name : 'isLocked',
 				reference : 'lockToProjectCheckBox',
 				inputValue : 1,
 				uncheckedValue : 0,
@@ -174,19 +174,19 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				labelSeparator : '',
 				reference : 'projectNameDisplayField',
 				name : 'projectName'
-			} ]
+			}]
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Is Active',
 			labelWidth : 160,
 			margin : '0 0 0 20',
 			name : 'isActive'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -202,7 +202,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

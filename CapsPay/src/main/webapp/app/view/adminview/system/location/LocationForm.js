@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'system-locationform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -16,9 +15,9 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		xtype : 'customtextfield',
 		layout : 'anchor'
 	},
-	fieldDefaults:{
+	fieldDefaults : {
 		labelWidth : 150,
-		anchor  : '100%',
+		anchor : '100%',
 		labelSeparator : ''
 	},
 	items : [
@@ -68,9 +67,9 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		name : 'city'
 	}, {
 		xtype : 'fieldcontainer',
-		//anchor : '80%',
+		// anchor : '80%',
 		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'State',
@@ -83,16 +82,10 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			labelWidth : 150,
 			maxWidth : 300,
 			width : '40%',
-			tpl: Ext.create('Ext.XTemplate',
-	                  '<tpl for=".">',
-	                   '<div class="x-boundlist-item">',
-	                     '{state} - {name}',
-	                   '</div>',
-	                  '</tpl>'
-			),
+			tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
 			name : 'locationState',
-			reference : 'stateCombo'//,
-			//allowBlank : false
+			reference : 'stateCombo'// ,
+		// allowBlank : false
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
@@ -103,7 +96,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			maxLength : 10,
 			name : 'zip',
 			reference : 'txtZip'
-		} ]
+		}]
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -133,13 +126,13 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Geocode',
-		//anchor : '50%',
+		// anchor : '50%',
 		name : 'geocode'
-	},{
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -155,6 +148,6 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

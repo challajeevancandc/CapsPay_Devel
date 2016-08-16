@@ -1,5 +1,6 @@
 /**
  * Admin's setup - cost group detail view
+ * 
  * @author kshahu
  */
 
@@ -7,24 +8,21 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-costgroup',
 	title : 'Cost Group',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.costgroup.CostGroupController',
-			'CapsPay.view.adminview.setup.costgroup.CostGroupModel',
-			'CapsPay.view.adminview.setup.costgroup.CostGroupForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.costgroup.CostGroupController', 'CapsPay.view.adminview.setup.costgroup.CostGroupModel', 'CapsPay.view.adminview.setup.costgroup.CostGroupForm'],
 	controller : 'setup-costgroup-viewctrl',
 	viewModel : {
 		type : 'setup-costgroup-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'costGroupGrid',
 	formReference : 'costGroupForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -32,9 +30,11 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CostGroup',
 		reference : 'costGroupGrid',
-//		titleText : 'Cost Group',
-	    enablePaging:{storeName : '{setupCostGroupList}'},
-		columns : [ {
+		// titleText : 'Cost Group',
+		enablePaging : {
+			storeName : '{setupCostGroupList}'
+		},
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -49,19 +49,19 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'costGroup',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
 			dataIndex : 'description',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Acct Type',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'accountType',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Update User',
 			minWidth : 130,
@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupCostGroupList}'
 		},

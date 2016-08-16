@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRulesModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.SickTimeAccrualRules' ],
+	requires : ['CapsPay.model.rules.SickTimeAccrualRules'],
 	alias : 'viewmodel.rules-sicktimeaccrualrules-viewmodel',
 	stores : {
 		/* SickTimeAccrualRules store declaration */

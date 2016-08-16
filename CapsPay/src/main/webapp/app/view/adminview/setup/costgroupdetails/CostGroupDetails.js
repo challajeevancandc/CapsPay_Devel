@@ -8,12 +8,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-costgroupdetails',
 	title : 'Cost Group',
-	requires : ['Ext.grid.filters.Filters', 
-	        'CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail',
-			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail',
-			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsController',
-			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel',
-			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow'],
+	requires : ['Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', 'CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', 'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsController',
+			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel', 'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow'],
 	controller : 'setup-costgroupdetails-viewctrl',
 	viewModel : {
 		type : 'setup-costgroupdetails-viewmodel'
@@ -23,7 +19,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'north',
 		maxHeight : 120,
 		height : '20%',
@@ -34,19 +30,19 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 		},
 		bodyPadding : 10,
 		flex : 1,
-		items : [ {
+		items : [{
 			xtype : 'container',
 			margin : '0 0 5 0',
 			layout : 'hbox',
 			defaults : {
 				labelWidth : 100
 			},
-			fieldDefaults :{
+			fieldDefaults : {
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
-				selectOnFocus : true, 
+				selectOnFocus : true,
 				forceSelection : true,
 				valueField : 'costGroupId',
 				displayField : 'costGroup',
@@ -98,7 +94,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 				margin : '0 0 0 10',
 				text : 'Search',
 				handler : 'loadCostCode'
-			} ]
+			}]
 		},
 
 		{
@@ -122,7 +118,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 		xtype : 'tabpanel',
 		region : 'center',
 		reference : 'costGroupPanel',
-		items : [ {
+		items : [{
 			xtype : 'costcodedetail',
 			reference : 'costCodeTab',
 			title : 'Cost Codes'
@@ -130,15 +126,13 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 			xtype : 'overheadtypedetail',
 			reference : 'overheadTypeTab',
 			title : 'Overhead Types'
-		} ]
+		}]
 	}
 
-	],	
-	listeners:{
+	],
+	listeners : {
 		afterrender : 'onCostGroupViewRender'
 	}
 }
-
-
 
 );

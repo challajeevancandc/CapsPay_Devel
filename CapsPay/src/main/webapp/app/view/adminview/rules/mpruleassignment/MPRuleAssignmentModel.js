@@ -1,12 +1,11 @@
 /**
- * This class is the view model for the meal penalty rule assignment view of the
- * application.
+ * This class is the view model for the meal penalty rule assignment view of the application.
  * 
  * @author kshahu
  */
 Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.MPRuleAssignment','CapsPay.model.setup.Contracts' ],
+	requires : ['CapsPay.model.rules.MPRuleAssignment', 'CapsPay.model.setup.Contracts'],
 	alias : 'viewmodel.rules-mpruleassignment-viewmodel',
 	stores : {
 		/* MP Rules store declaration */
@@ -18,11 +17,11 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel'
 				url : 'mpRulesAssignmentController/getMPRuleAssignmentList',
 				reader : {
 					type : 'json',
-					rootProperty : '' //'AssignedMPRules'
+					rootProperty : '' // 'AssignedMPRules'
 				}
 			}
 		},
-		
+
 		contractList : {
 			model : 'CapsPay.model.setup.Contracts',
 			autoLoad : true,
@@ -45,7 +44,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel'
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-//							autoDestroy : true,
+			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -80,20 +79,20 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel'
 			}
 		},
 		// Budget combo list from lookup by BUDGET
-		budgetList:{
-			model:'CapsPay.model.system.LookUpTable',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'lookupController/getContractTypeList',
-		            extraParams:{
-		            	lookupName:'BUDGET'		            	
-		            },
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+		budgetList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'BUDGET'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
 		specialRuleComboList : {

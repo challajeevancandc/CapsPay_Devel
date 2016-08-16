@@ -1,33 +1,29 @@
 /**
  * Setup-contract hire location detail view
+ * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocation',
-{
+Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocation', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-contracthirelocations',
 	title : 'Contract Hire Locations',
-	requires : [
-			'Ext.container.Container',
-			'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationController',
-			'CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationModel',
-			'CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationController', 'CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationModel',
+			'CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationForm'],
 	controller : 'setup-contracthirelocations-viewctrl',
 	viewModel : {
 		type : 'setup-contracthirelocations-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'contractHireLocationGrid',
 	formReference : 'contractHireLocationForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -35,9 +31,9 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 		// upon model data type
 		modelName : 'CapsPay.model.setup.ContractHireLocation',
 		reference : 'contractHireLocationGrid',
-		//titleText : 'Contract Hire Locations',
+		// titleText : 'Contract Hire Locations',
 		autoScroll : true,
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
@@ -50,7 +46,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			reference : 'contractNameCombo',
 			queryMode : 'local',
 			width : '50%',
-			maxWidth:400,
+			maxWidth : 400,
 			listConfig : {
 				minWidth : 300
 			},
@@ -62,7 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			}
 
 		}],
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -70,7 +66,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			width : 100,
 			hidden : true,
 			dataIndex : 'contractHireLocationId'
-		},{
+		}, {
 			text : 'HireLocation Id',
 			width : 100,
 			hidden : true,
@@ -80,12 +76,12 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			width : 100,
 			flex : 1,
 			dataIndex : 'hireLocationCode',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Loc Name',
 			flex : 1,
 			dataIndex : 'hireLocationName',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'ContractId',
 			width : 100,
@@ -96,7 +92,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			width : 130,
 			hidden : true,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupContractHireLocationsList}'
 		},

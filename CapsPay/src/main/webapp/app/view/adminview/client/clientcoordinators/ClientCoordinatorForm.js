@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'client-clientcoordinatorform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 120,
 		anchor : '100%',
 		labelSeparator : ''
@@ -30,13 +30,13 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 		fieldLabel : 'Client Coordinator Id',
 		hidden : true,
 		name : 'clientCoordinatorId'
-	}, 
-//	{
-//		xtype : 'customtextfield',
-//		fieldLabel : 'UpdateCount',
-//		hidden : true,
-//		name : 'updateCount'
-//	},
+	},
+	// {
+	// xtype : 'customtextfield',
+	// fieldLabel : 'UpdateCount',
+	// hidden : true,
+	// name : 'updateCount'
+	// },
 	/* eof the hidden field */
 	{
 		xtype : 'combo',
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

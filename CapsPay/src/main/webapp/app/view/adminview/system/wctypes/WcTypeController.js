@@ -7,10 +7,9 @@
 Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.system-wctype-viewctrl',
 
 	// On Selecting contract type
@@ -46,10 +45,9 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeController', {
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
 	},
-	
+
 	/*
-	 * used this viewmodel initialization function to disable the save
-	 * button when viewmodel is initializing
+	 * used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	 */
 	initViewModel : function(viewModel) {
 		var me = this;

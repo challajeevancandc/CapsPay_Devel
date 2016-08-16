@@ -4,10 +4,9 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesModel',
-{
+Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.RestViolationRules' ],
+	requires : ['CapsPay.model.rules.RestViolationRules'],
 	alias : 'viewmodel.rules-restviolationrules-viewmodel',
 	stores : {
 		/* RestViolationRules store declaration */
@@ -25,8 +24,14 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesMo
 			}
 		},
 		restViolationRuleEffectiveDateComboList : {
-			//model : 'CapsPay.model.rules.OtRule',
-			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			// model : 'CapsPay.model.rules.OtRule',
+			fields : [{
+				name : 'id',
+				type : 'int'
+			}, {
+				name : 'effectiveDate',
+				type : 'string'
+			}],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -39,8 +44,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesMo
 		},
 		// for RV Multiplier Cap Combo list
 		rvMultiplierCapList : {
-			fields : [ 'rvMultiplierCap', 'rvMultiplierCapDesc' ],
-			data : [ {
+			fields : ['rvMultiplierCap', 'rvMultiplierCapDesc'],
+			data : [{
 				"rvMultiplierCap" : "0",
 				"rvMultiplierCapDesc" : " "
 			}, {

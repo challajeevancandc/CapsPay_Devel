@@ -4,11 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.ContractUnionScheduleOccupationModel',
-{
+Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.ContractUnionScheduleOccupationModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.setup-contractunionscheduleoccupation-viewmodel',
-	requires : [ 'CapsPay.model.setup.ContractUnionScheduleOccupation', 'CapsPay.model.setup.Contracts'],
+	requires : ['CapsPay.model.setup.ContractUnionScheduleOccupation', 'CapsPay.model.setup.Contracts'],
 	stores : {
 		setupContractUnionScheduleOccupationList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
@@ -43,7 +42,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-//			autoDestroy : true,
+			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -53,7 +52,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				}
 			}
 		},
-		
+
 		contractUnionScheduleComboListByUnionId : {
 			model : 'CapsPay.model.setup.ContractUnionSchedule',
 			autoLoad : false,

@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 	extend : 'Ext.container.Container',
 	xtype : 'eor-bankaccount',
 	title : 'Bank Account',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.eor.bankaccount.BankAccountModel',
-			'CapsPay.view.adminview.eor.bankaccount.BankAccountController',
-			'CapsPay.view.adminview.eor.bankaccount.BankAccountForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.eor.bankaccount.BankAccountModel', 'CapsPay.view.adminview.eor.bankaccount.BankAccountController', 'CapsPay.view.adminview.eor.bankaccount.BankAccountForm'],
 	controller : 'eor-bankaccount-viewctrl',
 	viewModel : {
 		type : 'eor-bankaccount-viewmodel'
@@ -25,12 +22,12 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.eor.BankAccount',
 		reference : 'bankAccountGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'IdBank',
@@ -126,12 +123,9 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 			hidden : true,
 			dataIndex : 'prPositivePayDirectory'
 		},
-		/*{
-			text : 'File Name',
-			minWidth : 100,
-			hidden : true,
-			dataIndex : 'positivePayPrefix'
-		}, */
+		/*
+		 * { text : 'File Name', minWidth : 100, hidden : true, dataIndex : 'positivePayPrefix' },
+		 */
 		{
 			text : 'Next Batch',
 			minWidth : 100,
@@ -191,13 +185,13 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 			text : 'Max Comp',
 			minWidth : 100,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'maxComputerWrittenCheck'
 		}, {
 			text : 'Max Hand',
 			minWidth : 100,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'maxHandWrittenCheck'
 		}, {
 			text : 'IdEor',
@@ -246,7 +240,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 		permissionType : 'AaBankAccount',
 		isClearBtn : false,
 		isSaveBtn : false,
-		isDeleteBtn :false,
+		isDeleteBtn : false,
 		reference : 'bankAccountForm'
 	}
 

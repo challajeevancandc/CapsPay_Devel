@@ -4,10 +4,9 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadTypeModel',
-{
+Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadTypeModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.OverHeadType' ],
+	requires : ['CapsPay.model.setup.OverHeadType'],
 	alias : 'viewmodel.setup-overheadtype-viewmodel',
 	stores : {
 		/* Over Head Type store declaration */

@@ -4,10 +4,9 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowModel',
-{
+Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.setup.CostCode' ],
+	requires : ['CapsPay.model.setup.CostCode'],
 	alias : 'viewmodel.setup-costgroupdetails-costcodesearch-viewmodel',
 	stores : {
 		/* CostGroupDetails store declaration */

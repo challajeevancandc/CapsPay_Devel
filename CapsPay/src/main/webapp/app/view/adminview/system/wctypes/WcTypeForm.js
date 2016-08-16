@@ -1,11 +1,12 @@
 /**
  * This is W/c Type form
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'system-wctypeform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -20,7 +21,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 		labelSeparator : ''
 	},
 	items : [
-	/*hidden field value is used to save the form*/
+	/* hidden field value is used to save the form */
 	{
 		fieldLabel : 'WorkersCompensationId',
 		maxLength : 15,
@@ -33,7 +34,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 		name : 'updateCount'
 	},
 
-	/*end*/
+	/* end */
 	{
 		fieldLabel : 'Work Comp Type',
 		maxWidth : 350,
@@ -51,7 +52,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -67,7 +68,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

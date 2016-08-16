@@ -7,10 +7,9 @@
 Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappingDetailController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-clientfringemappingdetail-viewctrl',
 
 	onFringeRuleSelect : function(cmb, rec, eOpts) {
@@ -29,12 +28,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				'fringeRuleId' : fringeRuleId
 			});
 			store.load();
-			
+
 			fringeLineStore.getProxy().setExtraParams({
 				'fringeRuleId' : fringeRuleId
 			});
 			fringeLineStore.load();
-		
+
 			// Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
@@ -48,17 +47,17 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 			}
 		}
 	},
-	
+
 	setTrackingKeys : function() {
 		var me = this;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
-		if(trackingKeyRecord != undefined) {
-			if(trackingKeyRecord.tk1Allow == 1) {
+		if (trackingKeyRecord != undefined) {
+			if (trackingKeyRecord.tk1Allow == 1) {
 				me.lookupReference('tk1Name').setText(trackingKeyRecord.tk1Name);
 				me.lookupReference('tk1Range').setText(trackingKeyRecord.tk1Name);
 				me.lookupReference('tk1ValColumn').setText(trackingKeyRecord.tk1Name);
-				me.lookupReference('tk1FromColumn').setText("FROM: "+trackingKeyRecord.tk1Name);
-				me.lookupReference('tk1ToColumn').setText("TO: "+trackingKeyRecord.tk1Name);
+				me.lookupReference('tk1FromColumn').setText("FROM: " + trackingKeyRecord.tk1Name);
+				me.lookupReference('tk1ToColumn').setText("TO: " + trackingKeyRecord.tk1Name);
 				me.lookupReference('tk1Range').show();
 				me.lookupReference('tk1From').show();
 				me.lookupReference('tk1To').show();
@@ -77,12 +76,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				me.lookupReference('tk1FromColumn').hide();
 				me.lookupReference('tk1ToColumn').hide();
 			}
-			if(trackingKeyRecord.tk2Allow == 1) {
+			if (trackingKeyRecord.tk2Allow == 1) {
 				me.lookupReference('tk2Name').setText(trackingKeyRecord.tk2Name);
 				me.lookupReference('tk2Range').setText(trackingKeyRecord.tk2Name);
 				me.lookupReference('tk2ValColumn').setText(trackingKeyRecord.tk2Name);
-				me.lookupReference('tk2FromColumn').setText("FROM: "+trackingKeyRecord.tk2Name);
-				me.lookupReference('tk2ToColumn').setText("TO: "+trackingKeyRecord.tk2Name);
+				me.lookupReference('tk2FromColumn').setText("FROM: " + trackingKeyRecord.tk2Name);
+				me.lookupReference('tk2ToColumn').setText("TO: " + trackingKeyRecord.tk2Name);
 				me.lookupReference('tk2Range').show();
 				me.lookupReference('tk2From').show();
 				me.lookupReference('tk2To').show();
@@ -101,12 +100,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				me.lookupReference('tk2FromColumn').hide();
 				me.lookupReference('tk2ToColumn').hide();
 			}
-			if(trackingKeyRecord.tk3Allow == 1) {
+			if (trackingKeyRecord.tk3Allow == 1) {
 				me.lookupReference('tk3Name').setText(trackingKeyRecord.tk3Name);
 				me.lookupReference('tk3Range').setText(trackingKeyRecord.tk3Name);
 				me.lookupReference('tk3ValColumn').setText(trackingKeyRecord.tk3Name);
-				me.lookupReference('tk3FromColumn').setText("FROM: "+trackingKeyRecord.tk3Name);
-				me.lookupReference('tk3ToColumn').setText("TO: "+trackingKeyRecord.tk3Name);
+				me.lookupReference('tk3FromColumn').setText("FROM: " + trackingKeyRecord.tk3Name);
+				me.lookupReference('tk3ToColumn').setText("TO: " + trackingKeyRecord.tk3Name);
 				me.lookupReference('tk3Range').show();
 				me.lookupReference('tk3From').show();
 				me.lookupReference('tk3To').show();
@@ -125,12 +124,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				me.lookupReference('tk3FromColumn').hide();
 				me.lookupReference('tk3ToColumn').hide();
 			}
-			if(trackingKeyRecord.tk4Allow == 1) {
+			if (trackingKeyRecord.tk4Allow == 1) {
 				me.lookupReference('tk4Name').setText(trackingKeyRecord.tk4Name);
 				me.lookupReference('tk4Range').setText(trackingKeyRecord.tk4Name);
 				me.lookupReference('tk4ValColumn').setText(trackingKeyRecord.tk4Name);
-				me.lookupReference('tk4FromColumn').setText("FROM: "+trackingKeyRecord.tk4Name);
-				me.lookupReference('tk4ToColumn').setText("TO: "+trackingKeyRecord.tk4Name);
+				me.lookupReference('tk4FromColumn').setText("FROM: " + trackingKeyRecord.tk4Name);
+				me.lookupReference('tk4ToColumn').setText("TO: " + trackingKeyRecord.tk4Name);
 				me.lookupReference('tk4Range').show();
 				me.lookupReference('tk4From').show();
 				me.lookupReference('tk4To').show();
@@ -149,12 +148,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				me.lookupReference('tk4FromColumn').hide();
 				me.lookupReference('tk4ToColumn').hide();
 			}
-			if(trackingKeyRecord.tk5Allow == 1) {
+			if (trackingKeyRecord.tk5Allow == 1) {
 				me.lookupReference('tk5Name').setText(trackingKeyRecord.tk5Name);
 				me.lookupReference('tk5Range').setText(trackingKeyRecord.tk5Name);
 				me.lookupReference('tk5ValColumn').setText(trackingKeyRecord.tk5Name);
-				me.lookupReference('tk5FromColumn').setText("FROM: "+trackingKeyRecord.tk5Name);
-				me.lookupReference('tk5ToColumn').setText("TO: "+trackingKeyRecord.tk5Name);
+				me.lookupReference('tk5FromColumn').setText("FROM: " + trackingKeyRecord.tk5Name);
+				me.lookupReference('tk5ToColumn').setText("TO: " + trackingKeyRecord.tk5Name);
 				me.lookupReference('tk5Range').show();
 				me.lookupReference('tk5From').show();
 				me.lookupReference('tk5To').show();
@@ -173,12 +172,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				me.lookupReference('tk5FromColumn').hide();
 				me.lookupReference('tk5ToColumn').hide();
 			}
-			if(trackingKeyRecord.tk6Allow == 1) {
+			if (trackingKeyRecord.tk6Allow == 1) {
 				me.lookupReference('tk6Name').setText(trackingKeyRecord.tk6Name);
 				me.lookupReference('tk6Range').setText(trackingKeyRecord.tk6Name);
 				me.lookupReference('tk6ValColumn').setText(trackingKeyRecord.tk6Name);
-				me.lookupReference('tk6FromColumn').setText("FROM: "+trackingKeyRecord.tk6Name);
-				me.lookupReference('tk6ToColumn').setText("TO: "+trackingKeyRecord.tk6Name);
+				me.lookupReference('tk6FromColumn').setText("FROM: " + trackingKeyRecord.tk6Name);
+				me.lookupReference('tk6ToColumn').setText("TO: " + trackingKeyRecord.tk6Name);
 				me.lookupReference('tk6Range').show();
 				me.lookupReference('tk6From').show();
 				me.lookupReference('tk6To').show();
@@ -197,12 +196,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				me.lookupReference('tk6FromColumn').hide();
 				me.lookupReference('tk6ToColumn').hide();
 			}
-			if(trackingKeyRecord.tk7Allow == 1) {
+			if (trackingKeyRecord.tk7Allow == 1) {
 				me.lookupReference('tk7Name').setText(trackingKeyRecord.tk7Name);
 				me.lookupReference('tk7Range').setText(trackingKeyRecord.tk7Name);
 				me.lookupReference('tk7ValColumn').setText(trackingKeyRecord.tk7Name);
-				me.lookupReference('tk7FromColumn').setText("FROM: "+trackingKeyRecord.tk7Name);
-				me.lookupReference('tk7ToColumn').setText("TO: "+trackingKeyRecord.tk7Name);
+				me.lookupReference('tk7FromColumn').setText("FROM: " + trackingKeyRecord.tk7Name);
+				me.lookupReference('tk7ToColumn').setText("TO: " + trackingKeyRecord.tk7Name);
 				me.lookupReference('tk7Range').show();
 				me.lookupReference('tk7From').show();
 				me.lookupReference('tk7To').show();
@@ -221,12 +220,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				me.lookupReference('tk7FromColumn').hide();
 				me.lookupReference('tk7ToColumn').hide();
 			}
-			if(trackingKeyRecord.tk8Allow == 1) {
+			if (trackingKeyRecord.tk8Allow == 1) {
 				me.lookupReference('tk8Name').setText(trackingKeyRecord.tk8Name);
 				me.lookupReference('tk8Range').setText(trackingKeyRecord.tk8Name);
 				me.lookupReference('tk8ValColumn').setText(trackingKeyRecord.tk8Name);
-				me.lookupReference('tk8FromColumn').setText("FROM: "+trackingKeyRecord.tk8Name);
-				me.lookupReference('tk8ToColumn').setText("TO: "+trackingKeyRecord.tk8Name);
+				me.lookupReference('tk8FromColumn').setText("FROM: " + trackingKeyRecord.tk8Name);
+				me.lookupReference('tk8ToColumn').setText("TO: " + trackingKeyRecord.tk8Name);
 				me.lookupReference('tk8Range').show();
 				me.lookupReference('tk8From').show();
 				me.lookupReference('tk8To').show();
@@ -245,12 +244,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				me.lookupReference('tk8FromColumn').hide();
 				me.lookupReference('tk8ToColumn').hide();
 			}
-			if(trackingKeyRecord.tk9Allow == 1) {
+			if (trackingKeyRecord.tk9Allow == 1) {
 				me.lookupReference('tk9Name').setText(trackingKeyRecord.tk9Name);
 				me.lookupReference('tk9Range').setText(trackingKeyRecord.tk9Name);
 				me.lookupReference('tk9ValColumn').setText(trackingKeyRecord.tk9Name);
-				me.lookupReference('tk9FromColumn').setText("FROM: "+trackingKeyRecord.tk9Name);
-				me.lookupReference('tk9ToColumn').setText("TO: "+trackingKeyRecord.tk9Name);
+				me.lookupReference('tk9FromColumn').setText("FROM: " + trackingKeyRecord.tk9Name);
+				me.lookupReference('tk9ToColumn').setText("TO: " + trackingKeyRecord.tk9Name);
 				me.lookupReference('tk9Range').show();
 				me.lookupReference('tk9From').show();
 				me.lookupReference('tk9To').show();
@@ -269,12 +268,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 				me.lookupReference('tk9FromColumn').hide();
 				me.lookupReference('tk9ToColumn').hide();
 			}
-			if(trackingKeyRecord.tk10Allow == 1) {
+			if (trackingKeyRecord.tk10Allow == 1) {
 				me.lookupReference('tk10Name').setText(trackingKeyRecord.tk10Name);
 				me.lookupReference('tk10Range').setText(trackingKeyRecord.tk10Name);
 				me.lookupReference('tk10ValColumn').setText(trackingKeyRecord.tk10Name);
-				me.lookupReference('tk10FromColumn').setText("FROM: "+trackingKeyRecord.tk10Name);
-				me.lookupReference('tk10ToColumn').setText("TO: "+trackingKeyRecord.tk10Name);
+				me.lookupReference('tk10FromColumn').setText("FROM: " + trackingKeyRecord.tk10Name);
+				me.lookupReference('tk10ToColumn').setText("TO: " + trackingKeyRecord.tk10Name);
 				me.lookupReference('tk10Range').show();
 				me.lookupReference('tk10From').show();
 				me.lookupReference('tk10To').show();
@@ -313,10 +312,10 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 			me.lookupReference('maskInfoDspField').hide();
 		}
 	},
-	
+
 	isValidFringeMap : function() {
 		var me = this;
-//		var textTk1Val = me.lookupReference('tk1Val');
+		// var textTk1Val = me.lookupReference('tk1Val');
 		var mapTypeCombo = me.lookupReference('cmbMapType');
 		var textTk1Val = me.lookupReference('tk1Val').getValue().toString();
 		var textTk2Val = me.lookupReference('tk2Val').getValue().toString();
@@ -328,131 +327,130 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 		var textTk8Val = me.lookupReference('tk8Val').getValue().toString();
 		var textTk9Val = me.lookupReference('tk9Val').getValue().toString();
 		var textTk10Val = me.lookupReference('tk10Val').getValue().toString();
-		
-		if(me.lookupReference('fringeRuleCombo').getRawValue().trim() == "") {
-			Helper.showMessage('Error','Please Select Fringe Rule',null,Ext.MessageBox.ERROR);
+
+		if (me.lookupReference('fringeRuleCombo').getRawValue().trim() == "") {
+			Helper.showMessage('Error', 'Please Select Fringe Rule', null, Ext.MessageBox.ERROR);
 			me.lookupReference('fringeRuleCombo').focus();
 			return false;
 		}
-		
-//		var regExp1 =  /^[A-Za-z0-9$&#]*$/;
+
+		// var regExp1 = /^[A-Za-z0-9$&#]*$/;
 		var regExp1 = /((?=.*[A-Za-z0-9])(?=.*[#$]))/;
 		if (mapTypeCombo.getValue() == 'Mask') {
-//			if(!me.valuesContainMaskChars(textTk1Val)) {
-			if ((textTk1Val.trim().length > 0) && (!regExp1.test(textTk1Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			// if(!me.valuesContainMaskChars(textTk1Val)) {
+			if ((textTk1Val.trim().length > 0) && (!regExp1.test(textTk1Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk2Val.trim().length > 0) && (!regExp1.test(textTk2Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk2Val.trim().length > 0) && (!regExp1.test(textTk2Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk3Val.trim().length > 0) && (!regExp1.test(textTk3Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk3Val.trim().length > 0) && (!regExp1.test(textTk3Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk4Val.trim().length > 0) && (!regExp1.test(textTk4Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk4Val.trim().length > 0) && (!regExp1.test(textTk4Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk5Val.trim().length > 0) && (!regExp1.test(textTk5Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk5Val.trim().length > 0) && (!regExp1.test(textTk5Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk6Val.trim().length > 0) && (!regExp1.test(textTk6Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk6Val.trim().length > 0) && (!regExp1.test(textTk6Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk7Val.trim().length > 0) && (!regExp1.test(textTk7Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk7Val.trim().length > 0) && (!regExp1.test(textTk7Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk8Val.trim().length > 0) && (!regExp1.test(textTk8Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk8Val.trim().length > 0) && (!regExp1.test(textTk8Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk9Val.trim().length > 0) && (!regExp1.test(textTk9Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk9Val.trim().length > 0) && (!regExp1.test(textTk9Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk10Val.trim().length > 0) && (!regExp1.test(textTk10Val.trim()) ) ) {
-				Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk10Val.trim().length > 0) && (!regExp1.test(textTk10Val.trim()))) {
+				Helper.showMessage('Error', 'You must use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-//			}
+			// }
 		} else {
-			//if(me.valuesContainMaskChars()) {
-			if ((textTk1Val.trim().length > 0) && (regExp1.test(textTk1Val.trim())) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			// if(me.valuesContainMaskChars()) {
+			if ((textTk1Val.trim().length > 0) && (regExp1.test(textTk1Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk2Val.trim().length > 0) && (regExp1.test(textTk2Val.trim()) ) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk2Val.trim().length > 0) && (regExp1.test(textTk2Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk3Val.trim().length > 0) && (regExp1.test(textTk3Val.trim()) ) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk3Val.trim().length > 0) && (regExp1.test(textTk3Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk4Val.trim().length > 0) && (regExp1.test(textTk4Val.trim()) ) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk4Val.trim().length > 0) && (regExp1.test(textTk4Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk5Val.trim().length > 0) && (regExp1.test(textTk5Val.trim()) ) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk5Val.trim().length > 0) && (regExp1.test(textTk5Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk6Val.trim().length > 0) && (regExp1.test(textTk6Val.trim()) ) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk6Val.trim().length > 0) && (regExp1.test(textTk6Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk7Val.trim().length > 0) && (regExp1.test(textTk7Val.trim()) ) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk7Val.trim().length > 0) && (regExp1.test(textTk7Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk8Val.trim().length > 0) && (regExp1.test(textTk8Val.trim()) ) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk8Val.trim().length > 0) && (regExp1.test(textTk8Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk9Val.trim().length > 0) && (regExp1.test(textTk9Val.trim()) ) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk9Val.trim().length > 0) && (regExp1.test(textTk9Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((textTk10Val.trim().length > 0) && (regExp1.test(textTk10Val.trim()) ) ) {
-				Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+			if ((textTk10Val.trim().length > 0) && (regExp1.test(textTk10Val.trim()))) {
+				Helper.showMessage('Error', 'You must not use mask characters # or $ in tracking key values with mask', null, Ext.MessageBox.ERROR);
 				return false;
 			}
-//		}
+			// }
 		}
-		
+
 		if (me.lookupReference('cmbDayKeys').getValue() != 'All') {
 			if (me.lookupReference('tk1From').getValue().length < 1) {
-				Helper.showMessage('Error','You must enter tracking key from values',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must enter tracking key from values', null, Ext.MessageBox.ERROR);
 				me.lookupReference('tk1From').focus();
 				return false;
 			}
 			if (me.lookupReference('tk1To').getValue().length < 1) {
-				Helper.showMessage('Error','You must enter tracking key to values',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must enter tracking key to values', null, Ext.MessageBox.ERROR);
 				me.lookupReference('tk1To').focus();
 				return false;
 			}
 		}
 		return true;
 	},
-	
+
 	valuesContainMaskChars : function() {
 		var me = this;
-//						var regExp = "/^\d{5}$/";
+		// var regExp = "/^\d{5}$/";
 		var regExp1 = /^[0-9#$]*$/; // /^[a-z0-9_\$\-#\+]/i;
 		var textTk1Val = me.lookupReference('tk1Val').getValue().toString();
-//		if ((textTk1Val.trim().length > 0) && (regExp1.test(textTk1Val.trim())) ) {
-		if ((textTk1Val.trim().length > 0) 
-				&& ((textTk1Val.indexOf("#") != -1) || (textTk1Val.indexOf("$") != -1) ) ) {
-//			textTk1Val.focus();
+		// if ((textTk1Val.trim().length > 0) && (regExp1.test(textTk1Val.trim())) ) {
+		if ((textTk1Val.trim().length > 0) && ((textTk1Val.indexOf("#") != -1) || (textTk1Val.indexOf("$") != -1))) {
+			// textTk1Val.focus();
 			return true;
 		}
 	},
-	
+
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('clientFringeMappingForm');
@@ -462,10 +460,10 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.fringeRuleId = fringeRuleId;
-		
+
 		formFieldValues.fringeType = me.lookupReference('cmbFringeLine').getRawValue();
-		
-		if(me.currentForm.isValid() && me.isValidFringeMap()) {
+
+		if (me.currentForm.isValid() && me.isValidFringeMap()) {
 			if (formFieldValues.clientFringeMappingId != null && formFieldValues.clientFringeMappingId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -473,7 +471,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 			}
 		}
 	},
-	
+
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('clientFringeMappingForm'));
@@ -481,11 +479,11 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 		me.lookupReference('fromRangeNumberField').setDisabled(false);
 		me.lookupReference('toRangeNumberField').setDisabled(false);
 	},
-	
+
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		if(me.lookupReference('fringeRuleCombo').getRawValue().trim() == "") {
+		if (me.lookupReference('fringeRuleCombo').getRawValue().trim() == "") {
 			var gridStore = me.lookupReference('clientFringeMappingGrid').getStore();
 			gridStore.removeAll();
 		} else {

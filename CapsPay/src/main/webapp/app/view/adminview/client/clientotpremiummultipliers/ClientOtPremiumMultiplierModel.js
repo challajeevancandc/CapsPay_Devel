@@ -1,13 +1,13 @@
 /**
  * Client - Client OT Premium multiplier detail viewmodel.
  * 
- * @author kshahu 
+ * @author kshahu
  */
 
 Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.client-clientotpremiummultiplier-viewmodel',
-	requires : [ 'CapsPay.model.client.ClientOtPremiumMultiplier' ],
+	requires : ['CapsPay.model.client.ClientOtPremiumMultiplier'],
 	stores : {
 		clientOtPremiumMultiplierList : {
 			model : 'CapsPay.model.client.ClientOtPremiumMultiplier',
@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					rootProperty : ''
 				}
 			},
-			
+
 			listeners : {
 				datachanged : 'onStoreDataChanged'
 			}

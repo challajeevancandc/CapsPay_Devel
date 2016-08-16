@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowController',
-	 			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowModel' ],
+	requires : ['CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowController', 'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowModel'],
 	controller : 'setup-costgroupdetails-costcodesearch-viewctrl',
 	viewModel : {
 		type : 'setup-costgroupdetails-costcodesearch-viewmodel'
@@ -21,26 +20,24 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 	width : 800,
 	height : 500,
 	title : 'Cost Code Search',
-	items : [ {
+	items : [{
 		region : 'north',
 		height : 100,
 		xtype : 'form',
 		layout : 'vbox',
-		items : [ {
+		items : [{
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
-			/*layout : {
-				type : 'hbox',
-				align : 'stretch',
-				pack : 'start'
-			},*/
+			/*
+			 * layout : { type : 'hbox', align : 'stretch', pack : 'start' },
+			 */
 			defaults : {
 				width : 100,
 				margin : '0 0 0 10',
 				labelAlign : 'top',
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk1 Val',
 				reference : 'tk1Name',
@@ -68,7 +65,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 				fieldLabel : 'Tk5 Val',
 				reference : 'tk5Name',
 				name : 'tk5Value'
-			} ]
+			}]
 		}, {
 			xtype : 'button',
 			text : 'Search',
@@ -84,7 +81,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 		modelName : 'CapsPay.model.setup.CostCode',
 		autoScroll : true,
 		// title : 'Cost Code Search',
-		columns : [ {
+		columns : [{
 			text : 'Description',
 			dataIndex : 'description',
 			minWidth : 200,
@@ -129,8 +126,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 			dataIndex : 'updateCount',
 			hidden : true,
 			minWidth : 100
-		}
-		],
+		}],
 		bind : {
 			store : '{costCodeSearchList}'
 		},
@@ -140,7 +136,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 	}
 
 	],
-	listeners :  {
+	listeners : {
 		afterrender : 'onCostCodeSearchRender'
 	}
 });

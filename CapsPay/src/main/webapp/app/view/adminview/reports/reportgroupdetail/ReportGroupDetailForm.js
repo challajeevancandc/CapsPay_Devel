@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'reports-reportgroupdetailform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -86,12 +86,12 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
 			maxLength : 2,
-			/*allowBlank : false,*/
+			/* allowBlank : false, */
 			allowDecimals : false,
 			maxWidth : 35,
 			width : '30%'
 		},
-		items : [ {
+		items : [{
 			fieldLabel : 'Batch',
 			name : 'batchCopies'
 		}, {
@@ -102,22 +102,22 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 			fieldLabel : 'Invoice',
 			margin : '0 0 0 20',
 			name : 'invoiceCopies'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		defaults:{
+		defaults : {
 			labelSeparator : ''
 		},
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 140,
 			fieldLabel : 'Last updated By'
-		},{
+		}, {
 			xtype : 'displayfield',
 			name : 'userId'
-		},  {
+		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
 			margin : '0 0 0 10',
@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

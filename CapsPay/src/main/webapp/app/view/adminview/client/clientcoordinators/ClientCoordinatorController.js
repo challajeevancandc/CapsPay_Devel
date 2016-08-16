@@ -4,24 +4,22 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorController',
-{
+Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-clientcoordinator-viewctrl',
-	
+
 	populateClientCoordinatorListBasedUponClient : function() {
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientCoordinatorListStore = this.getStore('clientCoordinatorList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(clientCoordinatorListStore, clientCmb);
 	},
-    
-	initViewModel : function(viewModel) { 
+
+	initViewModel : function(viewModel) {
 		var me = this;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
@@ -32,7 +30,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 				deleteBtn.setDisabled(true);
 		}
 	},
-	
+
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
@@ -45,7 +43,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 			formFieldValues.clientCoordinatorName = me.lookupReference('clientCoordinatorCmb').getSelectedRecord().get('lastName');
 		}
 		formFieldValues.clientName = clientHeaderCmb.getRawValue();
-		
+
 		if (me.currentForm.isValid()) {
 			if (formFieldValues.clientCoordinatorId != null && formFieldValues.clientCoordinatorId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);

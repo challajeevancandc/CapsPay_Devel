@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.PaymentType' ],
+	requires : ['CapsPay.model.setup.PaymentType'],
 	alias : 'viewmodel.setup-paymenttype-viewmodel',
 	stores : {
 		/* PaymentType store declaration */
@@ -18,10 +18,10 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeModel', {
 			pageSize : 100,
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'description',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'paymentTypeController/getPaymentTypeList',
@@ -42,20 +42,20 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeModel', {
 			}
 		},
 		statusList : {
-			fields : [ {
+			fields : [{
 				name : 'id'
 			}, {
 				name : 'value'
-			} ],
+			}],
 			autoLoad : true,
 			autoDestroy : true,
-			data : [ {
+			data : [{
 				id : 'A',
 				value : 'Active'
 			}, {
 				id : 'I',
 				value : 'Inactive'
-			} ]
+			}]
 		}
 	/* declaration end */
 	}

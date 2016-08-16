@@ -8,11 +8,7 @@ Ext.define('CapsPay.view.adminview.system.location.Location', {
 	extend : 'Ext.form.Panel',
 	xtype : 'system-location',
 	title : 'Locations',
-	requires : [ 'Ext.container.Container',
-	             'Ext.form.Panel',
-				'CapsPay.view.adminview.system.location.LocationModel',
-				'CapsPay.view.adminview.system.location.LocationController',
-				'CapsPay.view.adminview.system.location.LocationForm' ],
+	requires : ['Ext.container.Container', 'Ext.form.Panel', 'CapsPay.view.adminview.system.location.LocationModel', 'CapsPay.view.adminview.system.location.LocationController', 'CapsPay.view.adminview.system.location.LocationForm'],
 	controller : 'system-location-viewctrl',
 	viewModel : {
 		type : 'system-location-viewmodel'
@@ -26,14 +22,14 @@ Ext.define('CapsPay.view.adminview.system.location.Location', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.system.Location',
 		region : 'center',
 		reference : 'locationGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {

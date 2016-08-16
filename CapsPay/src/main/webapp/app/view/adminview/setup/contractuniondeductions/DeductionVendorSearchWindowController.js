@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendor
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.setup-contractuniondeductions-deductionvendorsearch-viewctrl',
 	parentViewController : null,
-	
+
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
@@ -20,10 +20,10 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendor
 		}
 	},
 	onEnterClick : function(button, e, options) {
-    	if(e.getKey() == e.ENTER) { 
-    		this.onVendorSearchBtnClick(button, e, options);
-    	}
-    },
+		if (e.getKey() == e.ENTER) {
+			this.onVendorSearchBtnClick(button, e, options);
+		}
+	},
 	onVendorSearchBtnClick : function(btn) {
 		var me = this;
 		var vendorCmb = me.lookupReference('vendorSearchableFieldCmb').getValue();
@@ -32,13 +32,13 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendor
 		var vendorSearchStore = me.getStore('vendorSearchList');
 		if (vendorCmb == 'vendorNumber') {
 			vendorSearchStore.getProxy().setExtraParams({
-					'vendorNumber' : txtVendor,
-					'eorId' : eorCmb.getValue()
-				});
-			vendorSearchStore.load(function(records,operation,success){
-				if(success){
-					if(vendorSearchStore.getCount() == 0){
-						Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+				'vendorNumber' : txtVendor,
+				'eorId' : eorCmb.getValue()
+			});
+			vendorSearchStore.load(function(records, operation, success) {
+				if (success) {
+					if (vendorSearchStore.getCount() == 0) {
+						Helper.showMessage('Error', 'No Vendors found for this criteria.', null, Ext.MessageBox.ERROR);
 					}
 				}
 			});
@@ -47,10 +47,10 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendor
 				'vendorName' : txtVendor,
 				'eorId' : eorCmb.getValue()
 			});
-			vendorSearchStore.load(function(records,operation,success){
-				if(success){
-					if(vendorSearchStore.getCount() == 0){
-						Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+			vendorSearchStore.load(function(records, operation, success) {
+				if (success) {
+					if (vendorSearchStore.getCount() == 0) {
+						Helper.showMessage('Error', 'No Vendors found for this criteria.', null, Ext.MessageBox.ERROR);
 					}
 				}
 			});

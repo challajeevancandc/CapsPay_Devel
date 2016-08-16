@@ -8,15 +8,12 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-deductiontype',
 	title : 'Deduction Types',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController',
-			'CapsPay.view.adminview.setup.deductiontypes.DeductionTypeModel',
-			'CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController', 'CapsPay.view.adminview.setup.deductiontypes.DeductionTypeModel', 'CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm'],
 	controller : 'setup-deductiontype-viewctrl',
 	viewModel : {
 		type : 'setup-deductiontype-viewmodel'
 	},
-	// added property to get the grid object and form 
+	// added property to get the grid object and form
 	// dynamically
 	gridReference : 'deductionTypeGrid',
 	formReference : 'deductionTypeForm',
@@ -26,17 +23,17 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.DeductionType',
-		//enablePaging:{storeName : '{setupDeductionTypeList}'},
-//		titleText : 'Deduction Types',
+		// enablePaging:{storeName : '{setupDeductionTypeList}'},
+		// titleText : 'Deduction Types',
 		reference : 'deductionTypeGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Deduction Class',
@@ -49,7 +46,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			queryMode : 'local',
 			name : 'deductionClassId',
 			width : '50%',
-			maxWidth:400,
+			maxWidth : 400,
 			listConfig : {
 				minWidth : 300
 			},
@@ -60,9 +57,8 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 				select : 'onDeductionClassSelect'
 			}
 
-		}
-		],
-		columns : [ {
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -74,51 +70,51 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			text : 'Deduction Type',
 			minWidth : 150,
 			dataIndex : 'deductionType',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Deduction Class',
 			minWidth : 150,
 			dataIndex : 'deductionClass',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Short Description',
 			minWidth : 200,
 			dataIndex : 'shortDescription',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'CapWorkPeriodAmt',
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'capWorkPeriodAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
-			filterField : true 
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			filterField : true
 		}, {
 			text : 'Calc Rate',
 			minWidth : 100,
 			dataIndex : 'calculateRate',
-			renderer:  Ext.util.Format.numberRenderer('0.000000'),
-			filterField : true 
+			renderer : Ext.util.Format.numberRenderer('0.000000'),
+			filterField : true
 		}, {
 			text : 'Calc On',
 			minWidth : 100,
 			dataIndex : 'calculateOn',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Calc By',
 			minWidth : 100,
 			dataIndex : 'calculateBy',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Payable Account',
 			minWidth : 200,
 			dataIndex : 'payableAccount',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'description',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'DeductionClass Id',
 			minWidth : 150,
@@ -129,25 +125,25 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'capLifeTimeAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'CapYtdAmt',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'capYtdAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'CapMonthAmt',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'capMonthAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'CapCheckAmt',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'capCheckAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'IsUnionDeduction',
 			minWidth : 150,
@@ -188,7 +184,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			minWidth : 130,
 			hidden : true,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupDeductionTypeList}'
 		},
@@ -206,5 +202,5 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 		isCopyBtn : false,
 		permissionType : 'PrDeductionType',
 		reference : 'deductionTypeForm'
-	} ]
+	}]
 });

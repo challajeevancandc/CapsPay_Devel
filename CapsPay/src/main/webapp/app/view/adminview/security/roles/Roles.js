@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 	extend : 'Ext.container.Container',
 	xtype : 'security-roles',
 	title : 'Roles',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.security.roles.RolesModel',
-			'CapsPay.view.adminview.security.roles.RolesController',
-			'CapsPay.view.adminview.security.roles.RolesForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.security.roles.RolesModel', 'CapsPay.view.adminview.security.roles.RolesController', 'CapsPay.view.adminview.security.roles.RolesForm'],
 	controller : 'security-roles-viewctrl',
 	viewModel : {
 		type : 'security-roles-viewmodel'
@@ -26,7 +23,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
@@ -34,8 +31,9 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 		modelName : 'CapsPay.model.security.Role',
 		region : 'center',
 		reference : 'rolesGrid',
-		columns : [ {
-			xtype : 'rownumberer', minWidth : 30
+		columns : [{
+			xtype : 'rownumberer',
+			minWidth : 30
 		}, {
 			text : 'Security Role Id',
 			minWidth : 100,
@@ -89,7 +87,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 			align : 'stretch',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			region : 'north',
 			xtype : 'security-rolesform',
 			isCopyBtn : false,
@@ -105,7 +103,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 			},
 			reference : 'roleSecurablesGrid',
 			flex : 1,
-			columns : [ {
+			columns : [{
 				text : 'SysSecurity Role Securable Id',
 				minWidth : 100,
 				hidden : true,
@@ -129,17 +127,16 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 				minWidth : 300,
 				flex : 1,
 				dataIndex : 'description'
-			},
-			{
+			}, {
 				text : 'Update Count',
 				minWidth : 100,
 				hidden : true,
 				dataIndex : 'updateCount'
-			} ],
+			}],
 			bind : {
 				store : '{assignedPreviledgeListBasedUponRole}'
 			}
-		} ]
+		}]
 	}
 
 	]

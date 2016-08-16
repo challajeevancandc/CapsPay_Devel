@@ -4,16 +4,14 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionScheduleController',
-{
+Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionScheduleController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.setup-contractunionschedule-viewctrl',
-	
+
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
@@ -22,12 +20,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractUnionId = me.lookupReference('unionLocalCombo').getValue();
 		formFieldValues.timeCardType = me.lookupReference('timecardTypeCmb').getRawValue();
-		if(me.currentForm.isValid() && me.isContractUnionScheduleValid(me.lookupReference('nfGuaranteeHrs'),
-				me.lookupReference('cbHideGuaranteeHrs'),me.lookupReference('cbOnCallInd'),
-				me.lookupReference('cbPaySameAsNonExempt'),me.lookupReference('cbPayGoldOTOnly'),
-				me.lookupReference('cbPayMP'),me.lookupReference('cbPayNP'),
-				me.lookupReference('cbPayRV'),me.lookupReference('cbPayLD'),
-				me.lookupReference('cbVenueMaintCostcodeTime'),me.lookupReference('venueMaintCostcodeValue'))) {
+		if (me.currentForm.isValid()
+				&& me.isContractUnionScheduleValid(me.lookupReference('nfGuaranteeHrs'), me.lookupReference('cbHideGuaranteeHrs'), me.lookupReference('cbOnCallInd'), me.lookupReference('cbPaySameAsNonExempt'), me.lookupReference('cbPayGoldOTOnly'), me.lookupReference('cbPayMP'), me
+						.lookupReference('cbPayNP'), me.lookupReference('cbPayRV'), me.lookupReference('cbPayLD'), me.lookupReference('cbVenueMaintCostcodeTime'), me.lookupReference('venueMaintCostcodeValue'))) {
 			if (formFieldValues.contractUnionScheduleId != null && formFieldValues.contractUnionScheduleId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -35,31 +30,27 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			}
 		}
 	},
-	
+
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.reloadGrid(me.lookupReference('contractUnionScheduleGrid'), me.lookupReference('contractUnionScheduleForm'));
 	},
-	
-	isContractUnionScheduleValid : function(nfGuaranteeHrs, cbHideGuaranteeHrs, cbOnCallInd,
-			cbPaySameAsNonExempt, cbPayGoldOTOnly, cbPayMP, cbPayNP, cbPayRV, cbPayLD,
-			cbVenueMaintCostcodeTime, venueMaintCostcodeValue) {
-		if(nfGuaranteeHrs.getValue() < 1.0 && cbHideGuaranteeHrs.getValue()) {
-			Helper.showMessage('Error','If you set "Hide Guarantee Hrs", you must enter "Guarantee Hrs"',null,Ext.MessageBox.ERROR);
+
+	isContractUnionScheduleValid : function(nfGuaranteeHrs, cbHideGuaranteeHrs, cbOnCallInd, cbPaySameAsNonExempt, cbPayGoldOTOnly, cbPayMP, cbPayNP, cbPayRV, cbPayLD, cbVenueMaintCostcodeTime, venueMaintCostcodeValue) {
+		if (nfGuaranteeHrs.getValue() < 1.0 && cbHideGuaranteeHrs.getValue()) {
+			Helper.showMessage('Error', 'If you set "Hide Guarantee Hrs", you must enter "Guarantee Hrs"', null, Ext.MessageBox.ERROR);
 			nfGuaranteeHrs.focus();
 			return false;
 		}
-		if(cbOnCallInd.getValue()) {
-			if(cbPaySameAsNonExempt.getValue() 
-					&& (cbPayGoldOTOnly.getValue() || cbPayMP.getValue() 
-							|| cbPayNP.getValue() || cbPayRV.getValue() || cbPayLD.getValue())) {
-				Helper.showMessage('Error','Pay Same as Non Exempt is mutually exclusive with all other On Call options',null,Ext.MessageBox.ERROR);
+		if (cbOnCallInd.getValue()) {
+			if (cbPaySameAsNonExempt.getValue() && (cbPayGoldOTOnly.getValue() || cbPayMP.getValue() || cbPayNP.getValue() || cbPayRV.getValue() || cbPayLD.getValue())) {
+				Helper.showMessage('Error', 'Pay Same as Non Exempt is mutually exclusive with all other On Call options', null, Ext.MessageBox.ERROR);
 				return false;
 			}
 		}
-		if(venueMaintCostcodeValue.getValue()) {
-			if(venueMaintCostcodeValue.getValue().length <= 0) {
-				Helper.showMessage('Error','Venue Maint Costcode Value must be entered',null,Ext.MessageBox.ERROR);
+		if (venueMaintCostcodeValue.getValue()) {
+			if (venueMaintCostcodeValue.getValue().length <= 0) {
+				Helper.showMessage('Error', 'Venue Maint Costcode Value must be entered', null, Ext.MessageBox.ERROR);
 				venueMaintCostcodeValue.focus();
 				return false;
 			}
@@ -68,7 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	},
 	onCallIndChange : function(field) {
 		var me = this;
-		if(field.getValue()) {
+		if (field.getValue()) {
 			me.lookupReference('cbPaySameAsNonExempt').enable();
 			me.lookupReference('cbPayGoldOTOnly').enable();
 			me.lookupReference('cbPayMP').enable();
@@ -86,12 +77,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			me.lookupReference('cbPayNP').setValue(false);
 			me.lookupReference('cbPayRV').disable();
 			me.lookupReference('cbPayRV').setValue(false);
-			me.lookupReference('cbPayLD').disable();	
+			me.lookupReference('cbPayLD').disable();
 			me.lookupReference('cbPayLD').setValue("");
 		}
-		
+
 	},
-	//Based on combo slection some checkbox is enable and disabled
+	// Based on combo slection some checkbox is enable and disabled
 	onTimeCardTypeComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var timeCardType = cmb.getValue();
@@ -101,10 +92,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			me.lookupReference('cbVenueConstTime').enable();
 			me.lookupReference('cbVenueLoadingTime').enable();
 			me.lookupReference('cbVenueMaintCostcodeTime').enable();
-			me.lookupReference('venueMaintCostcodeValue').enable();	
+			me.lookupReference('venueMaintCostcodeValue').enable();
 			me.lookupReference('cbVenueJobTitleDaySplit').enable();
-		}
-		else  {
+		} else {
 			me.lookupReference('cbVenueHighTime').disable();
 			me.lookupReference('cbVenueHighTime').setValue(false);
 			me.lookupReference('cbVenueRiggingTime').disable();
@@ -115,13 +105,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			me.lookupReference('cbVenueLoadingTime').setValue(false);
 			me.lookupReference('cbVenueMaintCostcodeTime').disable();
 			me.lookupReference('cbVenueMaintCostcodeTime').setValue(false);
-			me.lookupReference('venueMaintCostcodeValue').disable();	
+			me.lookupReference('venueMaintCostcodeValue').disable();
 			me.lookupReference('venueMaintCostcodeValue').setValue("");
 			me.lookupReference('cbVenueJobTitleDaySplit').disable();
 			me.lookupReference('cbVenueJobTitleDaySplit').setValue(false);
 		}
 	},
-	
+
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var contractNameCmb = me.lookupReference('contractNameCombo');
@@ -129,21 +119,21 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		unionLocalStore.removeAll();
 		me.lookupReference('unionLocalCombo').clearValue();
 		if (contractNameCmb.getValue()) {
-			//To populate Union Local Combo based on contractID
+			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
 			unionLocalStore.load(function(records, operation, success) {
-				if(success) {
-					//clear store of grid
+				if (success) {
+					// clear store of grid
 					me.getStore('setupContractUnionSchedules').removeAll();
 					// reset form value
 					me.lookupReference('contractUnionScheduleForm').reset();
-					if(unionLocalStore.getCount() == 1){
+					if (unionLocalStore.getCount() == 1) {
 						var selectedRecord = unionLocalStore.getAt(0);
 						var contractUnionCombo = me.lookupReference('unionLocalCombo');
 						contractUnionCombo.select(selectedRecord);
-						contractUnionCombo.fireEvent('select',contractUnionCombo,selectedRecord);
+						contractUnionCombo.fireEvent('select', contractUnionCombo, selectedRecord);
 					}
 				}
 			});
@@ -153,7 +143,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		var me = this;
 		var contractUnionCmb = me.lookupReference('unionLocalCombo');
 		var contractUnionScheduleStore = me.getStore('setupContractUnionSchedules');
-		//clear store of grid
+		// clear store of grid
 		contractUnionScheduleStore.removeAll();
 		// reset form value
 		me.lookupReference('contractUnionScheduleForm').reset();
@@ -166,14 +156,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 
 			// Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-				if (saveBtn) {
-					// enabling save button
-					saveBtn.setDisabled(false);
-				}
+			if (saveBtn) {
+				// enabling save button
+				saveBtn.setDisabled(false);
 			}
-		},
+		}
+	},
 	// used me viewmodel initialization function to disable the save button when viewmodel is initializing
-	initViewModel : function(viewModel) { 
+	initViewModel : function(viewModel) {
 		var me = this;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		if (saveBtn != undefined)

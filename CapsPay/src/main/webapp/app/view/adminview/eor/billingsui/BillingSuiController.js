@@ -7,12 +7,11 @@
 Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.eor-billingsui-viewctrl',
-	
+
 	// For year combo store
 	onYearViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -20,39 +19,39 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 		// load billing sui list based upon year
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
-		
+
 	onYearSelect : function(cmb, rec, eOpts) {
-		//load eor sui list
+		// load eor sui list
 		this.loadBillingSuiListByYear();
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}
 	},
-	
-	onYearEnter : function(field, e){
-        if (e.getKey() == e.ENTER) {
-        	//load billing sui list
-    		this.loadBillingSuiListByYear();
-        }
-    },
-    
-    onKeyUp : function( field, e, eOpts){
-    	if(field.getRawValue().trim() !=  '' && field.getRawValue().length == 4){
-    		//load billing sui list
-    		this.loadBillingSuiListByYear();
-    	}
-    },
-    
-    loadBillingSuiListByYear : function(){
-    	var regExp = /^\.?\d+$/;
-    	if(!regExp.test(this.lookupReference('billingSuiYearCombo').getRawValue().trim())){
-    		Helper.showMessage('Information','Please enter valid year', null, Ext.MessageBox.INFO);
-    		return ;
-    	}
-    	// load billing sui list based upon year
+
+	onYearEnter : function(field, e) {
+		if (e.getKey() == e.ENTER) {
+			// load billing sui list
+			this.loadBillingSuiListByYear();
+		}
+	},
+
+	onKeyUp : function(field, e, eOpts) {
+		if (field.getRawValue().trim() != '' && field.getRawValue().length == 4) {
+			// load billing sui list
+			this.loadBillingSuiListByYear();
+		}
+	},
+
+	loadBillingSuiListByYear : function() {
+		var regExp = /^\.?\d+$/;
+		if (!regExp.test(this.lookupReference('billingSuiYearCombo').getRawValue().trim())) {
+			Helper.showMessage('Information', 'Please enter valid year', null, Ext.MessageBox.INFO);
+			return;
+		}
+		// load billing sui list based upon year
 		var store = this.getStore('billingSuiList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var yearCmb = this.lookupReference('billingSuiYearCombo');
@@ -63,51 +62,51 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 			});
 			store.load();
 		}
-		var recordIndex = this.getStore('yearComboList').findExact('year',parseInt(this.lookupReference('billingSuiYearCombo').getRawValue()));
-		if(recordIndex == -1){
+		var recordIndex = this.getStore('yearComboList').findExact('year', parseInt(this.lookupReference('billingSuiYearCombo').getRawValue()));
+		if (recordIndex == -1) {
 			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 			saveBtn.setDisabled(false);
 			// if year does not exist in combo then reload year combo
 			this.getStore('yearComboList').reload();
 		}
-    },
+	},
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		if(this.lookupReference('billingSuiYearCombo').getRawValue().trim() == "") {
+		if (this.lookupReference('billingSuiYearCombo').getRawValue().trim() == "") {
 			var gridStore = this.lookupReference('billingSuiGrid').getStore();
 			gridStore.getProxy().setExtraParams({});
 		}
-		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
+		this.reloadGrid(this.lookupReference(this.getView().gridReference), this.lookupReference(this.getView().formReference));
 	},
-	
-	//overriding save functionality
+
+	// overriding save functionality
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('billingSuiForm');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.year = this.lookupReference('billingSuiYearCombo').getValue();
 		formFieldValues.eorId = eorCmb.getValue();
-		//Mixin - function to save the form
-		if(this.currentForm.isValid() && this.isYearValid()){
-		if (formFieldValues.billingSuiId != null && formFieldValues.billingSuiId != '') { // update the record
-			this.saveFormDetails(this.lookupReference('billingSuiGrid'),this.currentForm, formFieldValues, true);
-		} else { // new record saving
-			this.saveFormDetails(this.lookupReference('billingSuiGrid'),this.currentForm, formFieldValues, false);
-		}
+		// Mixin - function to save the form
+		if (this.currentForm.isValid() && this.isYearValid()) {
+			if (formFieldValues.billingSuiId != null && formFieldValues.billingSuiId != '') { // update the record
+				this.saveFormDetails(this.lookupReference('billingSuiGrid'), this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.lookupReference('billingSuiGrid'), this.currentForm, formFieldValues, false);
+			}
 		}
 	},
-	
+
 	isYearValid : function() {
 		var year = this.lookupReference('billingSuiYearCombo').getValue();
 		if (year == null) {
-			Helper.showMessage('Error','You must select Year',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Error', 'You must select Year', null, Ext.MessageBox.ERROR);
 			return false;
 		}
 		return true;
 	},
 	/* used this viewmodel initialization function to disable the save button when viewmodel is initializing */
-	initViewModel : function(viewModel) { 
+	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);

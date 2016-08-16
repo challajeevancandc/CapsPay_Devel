@@ -6,14 +6,13 @@
 
 Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'setup-officeform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : '5 0 5 10',
 	layout : 'anchor',
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 150,
 		labelSeparator : ''
 	},
@@ -60,7 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 	}, {
 		xtype : 'container',
 		layout : 'column',
-		items : [ {
+		items : [{
 			columnWidth : .5,
 			xtype : 'container',
 			defaults : {
@@ -73,7 +72,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				align : 'stretch',
 				pack : 'start'
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'State',
@@ -87,13 +86,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				displayField : 'name',
 				queryMode : 'local',
 				reference : 'stateCombo',
-				tpl: Ext.create('Ext.XTemplate',
-		                  '<tpl for=".">',
-		                   '<div class="x-boundlist-item">',
-		                     '{state} - {name}',
-		                   '</div>',
-		                  '</tpl>'
-				),
+				tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
 				name : 'state'
 			}, {
 				xtype : 'customtextfield',
@@ -128,7 +121,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				listeners : {
 					select : 'onCountrySelect'
 				}
-			} ]
+			}]
 		}, {
 			columnWidth : .5,
 			xtype : 'container',
@@ -143,7 +136,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				anchor : '100%',
 				maxWidth : 300
 			},
-			items : [ {
+			items : [{
 				xtype : 'customtextfield',
 				fieldLabel : 'Phone',
 				maxLength : 20,
@@ -158,8 +151,8 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				fieldLabel : 'Email',
 				maxLength : 35,
 				name : 'email'
-			} ]
-		} ]
+			}]
+		}]
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Virtual Office',
@@ -175,7 +168,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -191,7 +184,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

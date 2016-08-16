@@ -1,5 +1,6 @@
 /**
  * Admin's setup - W/C Group detail view
+ * 
  * @author kshahu
  */
 
@@ -7,32 +8,29 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-wcgroup',
 	title : 'W/C Group',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.wcgroup.WcGroupController',
-			'CapsPay.view.adminview.setup.wcgroup.WcGroupModel',
-			'CapsPay.view.adminview.setup.wcgroup.WcGroupForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.wcgroup.WcGroupController', 'CapsPay.view.adminview.setup.wcgroup.WcGroupModel', 'CapsPay.view.adminview.setup.wcgroup.WcGroupForm'],
 	controller : 'setup-wcgroup-viewctrl',
 	viewModel : {
 		type : 'setup-wcgroup-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'wcGroupGrid',
 	formReference : 'wcGroupForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.WcGroup',
-		reference  : 'wcGroupGrid',
-		columns : [ {
+		reference : 'wcGroupGrid',
+		columns : [{
 			xtype : 'rownumberer',
 			resizable : true,
 			minWidth : 45
@@ -47,27 +45,27 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'wcGroup',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
 			dataIndex : 'description',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Rev Gl Acct',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'revenueGlAccount',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Exp Ratio',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'expenseRatio',
 			filterField : true,
-			renderer : function(value){
-				if(value != undefined && value != null){
+			renderer : function(value) {
+				if (value != undefined && value != null) {
 					return parseFloat(value).toFixed(4);
 				}
 			}
@@ -76,12 +74,9 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 			minWidth : 130,
 			flex : 1,
 			dataIndex : 'isOtPremium',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
 			text : 'Is Exclude Corp',
@@ -106,7 +101,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			//renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			// renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
@@ -114,7 +109,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupWcGroupList}'
 		},

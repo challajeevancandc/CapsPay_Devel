@@ -1,14 +1,12 @@
 /**
- * This class is the view model for the Client Billing Pool detail view of the
- * application.
+ * This class is the view model for the Client Billing Pool detail view of the application.
  * 
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolModel',
-{
+Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.ClientBillingPool' ],
+	requires : ['CapsPay.model.setup.ClientBillingPool'],
 	alias : 'viewmodel.setup-clientbillingpool-viewmodel',
 	stores : {
 		/* Client billing pool store declaration */
@@ -25,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolMode
 				}
 			}
 		},
-		
+
 		subscribedClientList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : false,
@@ -39,6 +37,6 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolMode
 				}
 			}
 		}
-	/*declaration end*/
+	/* declaration end */
 	}
 });

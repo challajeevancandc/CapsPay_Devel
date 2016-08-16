@@ -4,10 +4,9 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolationRuleAssignmentModel',
-{
+Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolationRuleAssignmentModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.RestViolationRuleAssignment', 'CapsPay.model.setup.Contracts' ],
+	requires : ['CapsPay.model.rules.RestViolationRuleAssignment', 'CapsPay.model.setup.Contracts'],
 	alias : 'viewmodel.rules-restviolationruleassignment-viewmodel',
 	stores : {
 		/* RestViolationRuleAssignment store declaration */
@@ -24,7 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 				}
 			}
 		},
-		
+
 		contractList : {
 			model : 'CapsPay.model.setup.Contracts',
 			autoLoad : true,
@@ -43,8 +42,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 				}
 			}
 		},
-		
-		//  union Local Combo 
+
+		// union Local Combo
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
@@ -85,19 +84,19 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 		},
 		// Budget combo list from lookup by BUDGET
 		budgetList : {
-			model:'CapsPay.model.system.LookUpTable',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'lookupController/getContractTypeList',
-		            extraParams:{
-		            	lookupName:'BUDGET'		            	
-		            },
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'BUDGET'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		// special rule Combo
 		specialRuleComboList : {
@@ -144,22 +143,22 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 				}
 			}
 		},
-		//Day Of Week Combo
+		// Day Of Week Combo
 		dayOfWeekComboList : {
-			fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],
-			data : [ {
+			fields : ['dayOfWeek', 'dayOfWeekDescription'],
+			data : [{
 				"dayOfWeek" : "6",
 				"dayOfWeekDescription" : "Friday"
-			},{
+			}, {
 				"dayOfWeek" : "7",
 				"dayOfWeekDescription" : "Saturday"
 			}, {
 				"dayOfWeek" : "1",
 				"dayOfWeekDescription" : "Sunday"
-			},{
+			}, {
 				"dayOfWeek" : "H",
 				"dayOfWeekDescription" : "Holiday"
-			} ]
+			}]
 		},
 		// Rest Violation Rules combo list
 		restViolationRulesComboList : {

@@ -8,13 +8,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-consecdaypayband',
 	title : 'Consecutive Day Pay Bands',
-	requires : [ 'Ext.container.Container',
-	        'CapsPay.store.PayCode',
-	        'CapsPay.store.PayRate',
-			'CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandController',
-			'CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandModel',
-			'CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
-			'Ext.grid.Panel' ],
+	requires : ['Ext.container.Container', 'CapsPay.store.PayCode', 'CapsPay.store.PayRate', 'CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandController', 'CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandModel',
+			'CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm', 'Ext.grid.Panel'],
 	controller : 'rules-consecdaypayband-viewctrl',
 	viewModel : {
 		type : 'rules-consecdaypayband-viewmodel'
@@ -28,7 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
@@ -36,8 +31,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 		modelName : 'CapsPay.model.rules.ConsecDayPayBand',
 		reference : 'consecDayPayBandGrid',
 		autoScroll : true,
-		//titleText : 'Long Day Rules',
-		columns : [ {
+		// titleText : 'Long Day Rules',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -69,7 +64,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 			align : 'center',
 			hidden : true,
 			dataIndex : 'detailIndex'
-		} ],
+		}],
 		bind : {
 			store : '{consecDayPayBandList}'
 		},

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.setup-mincallsetup-viewmodel',
-	requires : [ 'CapsPay.model.setup.MinCallSetUp' ],
+	requires : ['CapsPay.model.setup.MinCallSetUp'],
 	stores : {
 		minCallSetUpList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-//							autoDestroy : true,
+			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -75,53 +75,53 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 				}
 			}
 		},
-		//Budget combo list from lookup by BUDGET
-		budgetList:{
-			model:'CapsPay.model.system.LookUpTable',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'lookupController/getContractTypeList',
-		            extraParams:{
-		            	lookupName:'BUDGET'		            	
-		            },
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+		// Budget combo list from lookup by BUDGET
+		budgetList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'BUDGET'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
-		//Budget combo list from lookup by PROJECT-SPECIAL-RULE
+		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
 		specialRuleList : {
-			model:'CapsPay.model.system.LookUpTable',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'lookupController/getContractTypeList',
-		            extraParams:{
-		            	lookupName:'PROJECT-SPECIAL-RULE'		            	
-		            },
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'PROJECT-SPECIAL-RULE'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
-		//Budget combo list from lookup by PROJECT-CATEGORY
+		// Budget combo list from lookup by PROJECT-CATEGORY
 		projectCategoryList : {
-			model:'CapsPay.model.system.LookUpTable',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'lookupController/getContractTypeList',
-		            extraParams:{
-		            	lookupName:'PROJECT-CATEGORY'		            	
-		            },
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'PROJECT-CATEGORY'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		workZoneComboList : {
 			model : 'CapsPay.model.system.WorkZone',
@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 				}
 			}
 		},
-		
+
 		dayTypeComboList : {
 			model : 'CapsPay.model.system.WorkStatus',
 			autoLoad : true,

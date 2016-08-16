@@ -4,14 +4,12 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleController',
-{
+Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.setup-contractunionscheduleoccupationscale-viewctrl',
 
 	onContractSelect : function(cmb, rec, eOpts) {
@@ -19,19 +17,19 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 		me.clearComboStore(true, true, true, true);
 		var contractNameCmb = me.lookupReference('gridContractNameCmb');
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-		
+
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
-			unionLocalStore.load(function(records,operation,success){
-				if(success){
-					if(unionLocalStore.getCount() == 1){
+			unionLocalStore.load(function(records, operation, success) {
+				if (success) {
+					if (unionLocalStore.getCount() == 1) {
 						var selectedRecord = unionLocalStore.getAt(0);
 						var unionCombo = me.lookupReference('gridContractUnoinLocalCmb');
 						unionCombo.select(selectedRecord);
-						unionCombo.fireEvent('select',unionCombo,selectedRecord);
+						unionCombo.fireEvent('select', unionCombo, selectedRecord);
 					}
 				}
 			});
@@ -48,20 +46,20 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			contractUnionScheduleStore.getProxy().setExtraParams({
 				'contractUnionId' : contractUnionCmb.getValue()
 			});
-			contractUnionScheduleStore.load(function(records,operation,success){
-				if(success){
-					if(contractUnionScheduleStore.getCount() == 1){
+			contractUnionScheduleStore.load(function(records, operation, success) {
+				if (success) {
+					if (contractUnionScheduleStore.getCount() == 1) {
 						var selectedRecord = contractUnionScheduleStore.getAt(0);
 						var scheduleCombo = me.lookupReference('gridContractUnoinScheduleCmb');
 						scheduleCombo.select(selectedRecord);
-						scheduleCombo.fireEvent('select',scheduleCombo,selectedRecord);
+						scheduleCombo.fireEvent('select', scheduleCombo, selectedRecord);
 					}
 				}
 			});
 		}
 	},
-	
-	onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
+
+	onContractUnionLocalScheduleSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, false, true, true);
 		var contractUnionScheduleCmb = me.lookupReference('gridContractUnoinScheduleCmb');
@@ -73,13 +71,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			contractUnionScheduleOccStore.getProxy().setExtraParams({
 				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
 			});
-			contractUnionScheduleOccStore.load( function(records,operation,success){
-				if(success){
-					if(contractUnionScheduleOccStore.getCount() == 1){
+			contractUnionScheduleOccStore.load(function(records, operation, success) {
+				if (success) {
+					if (contractUnionScheduleOccStore.getCount() == 1) {
 						var selectedRecord = contractUnionScheduleOccStore.getAt(0);
 						var occupationCombo = me.lookupReference('gridContractUnoinScheduleOccCmb');
 						occupationCombo.select(selectedRecord);
-						occupationCombo.fireEvent('select',occupationCombo,selectedRecord);
+						occupationCombo.fireEvent('select', occupationCombo, selectedRecord);
 					}
 				}
 			});
@@ -101,47 +99,35 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			me.lookupReference('cmbScaleProdFeeUnits').disable();
 		}
 	},
-	
-	onContractUnionLocalScheduleOccCodeSelect : function(cmb, rec,eOpts) {
+
+	onContractUnionLocalScheduleOccCodeSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, false, false, true);
 		me.getOccupationScaleList();
-		
+
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}
-		/*var contractUnionScheduleOccCmb = me.lookupReference('gridContractUnoinScheduleOccCmb');
-		var store = me.getStore('setupContractUnionScheduleOccupationScaleList');
-		// populate Contract Union Schedule Occupation Scale list based upon Occ Code
-		if (contractUnionScheduleOccCmb.getValue()) {
-			// To populate Contract Union Schedule Occupation List based on scheduleId
-			store.getProxy().setExtraParams({
-				'contractUnionScheduleOccupationId' : contractUnionScheduleOccCmb.getValue()
-			});
-			store.load();
-		
-			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
-			if (saveBtn) {
-				// enabling save button
-				saveBtn.setDisabled(false);
-			}
-		}*/
+		/*
+		 * var contractUnionScheduleOccCmb = me.lookupReference('gridContractUnoinScheduleOccCmb'); var store = me.getStore('setupContractUnionScheduleOccupationScaleList'); // populate Contract Union Schedule Occupation Scale list based upon Occ Code if (contractUnionScheduleOccCmb.getValue()) { //
+		 * To populate Contract Union Schedule Occupation List based on scheduleId store.getProxy().setExtraParams({ 'contractUnionScheduleOccupationId' : contractUnionScheduleOccCmb.getValue() }); store.load();
+		 *  // Searching the save button var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0]; if (saveBtn) { // enabling save button saveBtn.setDisabled(false); } }
+		 */
 	},
-	
-	onRefreshBtnClick : function(btn){
-		var me = this ;
+
+	onRefreshBtnClick : function(btn) {
+		var me = this;
 		me.lookupReference('contractUnionScheduleOccupationScaleForm').reset();
 		me.refreshCombosInView();
 		me.lookupReference('contractUnionScheduleOccupationScaleGrid').getStore().clearFilter();
 		me.getOccupationScaleList();
 	},
-	
+
 	getOccupationScaleList : function() {
-		var me = this ;
+		var me = this;
 		var contractUnionScheduleOccCmb = me.lookupReference('gridContractUnoinScheduleOccCmb');
 		var store = me.getStore('setupContractUnionScheduleOccupationScaleList');
 		// populate Contract Union Schedule Occupation Scale list based upon Occ Code
@@ -153,32 +139,32 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			store.load();
 		}
 	},
-	
+
 	clearComboStore : function(isUnion, isSchedule, isOccCode, isGridListReload) {
 		var me = this;
 		me.lookupReference('contractUnionScheduleOccupationScaleForm').reset();
-		if(isUnion){
+		if (isUnion) {
 			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 			unionLocalStore.removeAll();
 			me.lookupReference('gridContractUnoinLocalCmb').clearValue();
 		}
-		if(isSchedule){
+		if (isSchedule) {
 			var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 			contractUnionScheduleStore.removeAll();
 			me.lookupReference('gridContractUnoinScheduleCmb').clearValue();
 		}
-		if(isOccCode){
+		if (isOccCode) {
 			var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 			contractUnionScheduleOccStore.removeAll();
 			me.lookupReference('gridContractUnoinScheduleOccCmb').clearValue();
 		}
-		if(isGridListReload){
+		if (isGridListReload) {
 			var store = me.getStore('setupContractUnionScheduleOccupationScaleList');
 			store.removeAll();
 		}
 	},
-	
-	//saving/updating the form
+
+	// saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('contractUnionScheduleOccupationScaleForm');
@@ -186,27 +172,27 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 		var contractUnionScheduleOccCmb = me.lookupReference('gridContractUnoinScheduleOccCmb');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractUnionScheduleOccupationId = contractUnionScheduleOccCmb.getValue();
-		if(me.currentForm.isValid() && me.isValidContent()) {
-		// update the record
-		if (formFieldValues.contractUnionScheduleOccupationScaleId != null && formFieldValues.contractUnionScheduleOccupationScaleId != '') { 
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-		} else { // new record saving
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+		if (me.currentForm.isValid() && me.isValidContent()) {
+			// update the record
+			if (formFieldValues.contractUnionScheduleOccupationScaleId != null && formFieldValues.contractUnionScheduleOccupationScaleId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+			}
 		}
-		}
-	
+
 	},
-	isValidContent : function(){
-		if(this.lookupReference('gridContractUnoinScheduleOccCmb').getValue() == null){
-			Helper.showMessage('Error','You must select Occupation Code before saving.',null,Ext.MessageBox.ERROR);
-			return false;			
+	isValidContent : function() {
+		if (this.lookupReference('gridContractUnoinScheduleOccCmb').getValue() == null) {
+			Helper.showMessage('Error', 'You must select Occupation Code before saving.', null, Ext.MessageBox.ERROR);
+			return false;
 		}
 		return true;
 	},
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			//Getting the current form object
+			// Getting the current form object
 			me.currentForm = me.lookupReference(me.getView().formReference);
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
@@ -217,10 +203,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	},
 	enableButtonsOnRecordSelection : function(currentForm) {
 		if (currentForm) {
-			//Searching the delete button
+			// Searching the delete button
 			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', currentForm)[0];
 			if (deleteBtn) {
-				//enabling delete button
+				// enabling delete button
 				deleteBtn.setDisabled(true);
 			}
 		}
@@ -233,7 +219,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	// initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		
+
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}

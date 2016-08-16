@@ -4,7 +4,7 @@
 Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.system-lookuptable-viewmodel',
-	requires : [ 'CapsPay.model.system.LookUpTable' ],
+	requires : ['CapsPay.model.system.LookUpTable'],
 	stores : {
 		systemLookUpTable : {
 			model : 'CapsPay.model.system.LookUpTable',

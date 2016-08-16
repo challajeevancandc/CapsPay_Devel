@@ -2,16 +2,13 @@
  * Client - Client Billing Sui detail view .
  * 
  * @author kshahu
- */ 
+ */
 
 Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 	extend : 'Ext.container.Container',
 	xtype : 'client-clientbillingsui',
 	title : 'Client Billing Sui',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiModel',
-			'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiController',
-			'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiModel', 'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiController', 'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'],
 	controller : 'client-clientbillingsui-viewctrl',
 	viewModel : {
 		type : 'client-clientbillingsui-viewmodel'
@@ -26,13 +23,13 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 		pack : 'start'
 	},
 
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.client.ClientBillingSui',
 		reference : 'clientBillingSuiGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Year',
@@ -63,8 +60,9 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			},
 			name : 'year'
 		}],
-		columns : [ {
-			xtype : 'rownumberer', minWidth : 30
+		columns : [{
+			xtype : 'rownumberer',
+			minWidth : 30
 		}, {
 			text : 'Client Billing Sui Id',
 			minWidth : 100,
@@ -78,7 +76,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			text : 'Rate',
 			minWidth : 150,
 			dataIndex : 'rate',
-			renderer:  Ext.util.Format.numberRenderer('0.000000')
+			renderer : Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Year',
 			minWidth : 100,
@@ -131,12 +129,12 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 		isExportBtn : true,
 		isImportBtn : true,
 		permissionType : 'ClClientSui',
-//		permissionType : 'ClientSui',
+		// permissionType : 'ClientSui',
 		reference : 'clientBillingSuiForm'
 	}
 
 	],
-	listeners:{
+	listeners : {
 		afterrender : 'populateClientBillingSuiYearCombo'
 	}
 });

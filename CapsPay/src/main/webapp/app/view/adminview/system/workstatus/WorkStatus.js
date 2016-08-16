@@ -1,5 +1,6 @@
 /**
  * system's Work Status details
+ * 
  * @author svangara
  */
 
@@ -8,37 +9,34 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 	xtype : 'system-workstatus',
 	title : 'Work Status by Contract Type',
 
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.workstatus.WorkStatusModel',
-			'CapsPay.view.adminview.system.workstatus.WorkStatusController',
-			'CapsPay.view.adminview.system.workstatus.WorkStatusForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.system.workstatus.WorkStatusModel', 'CapsPay.view.adminview.system.workstatus.WorkStatusController', 'CapsPay.view.adminview.system.workstatus.WorkStatusForm'],
 	controller : 'system-workstatus-viewctrl',
 	viewModel : {
 		type : 'system-workstatus-viewmodel'
 	},
-	//added property to get the grid object and form dynamically
+	// added property to get the grid object and form dynamically
 	gridReference : 'workStatusGrid',
 	formReference : 'workStatusForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	
-	items : [ {
+
+	items : [{
 		xtype : 'customgrid',
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.system.WorkStatus',
 		reference : 'workStatusGrid',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
 			layout : 'column',
-			defaults:{
+			defaults : {
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				bind : {
@@ -56,7 +54,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 				editable : true,
 				forceSelection : true,
 				reference : 'contractTypeCombo',
-				//allowBlank : false,
+				// allowBlank : false,
 				name : 'contractTypeId',
 				listeners : {
 					select : 'onWorkStatusContractTypeUnionSelect'
@@ -81,9 +79,9 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 					select : 'onWorkStatusUnionSelect',
 					blur : 'checkEnteredValue'
 				}
-			} ]
-		} ],
-		columns : [ {
+			}]
+		}],
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Work Status Id',
@@ -124,7 +122,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 			dataIndex : 'workStatusOrder',
 			minWidth : 500,
 			flex : 1
-		} ],
+		}],
 		region : 'center',
 		bind : {
 			store : '{systemWorkStatus}'

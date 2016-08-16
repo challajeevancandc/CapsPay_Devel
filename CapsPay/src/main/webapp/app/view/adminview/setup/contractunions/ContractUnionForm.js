@@ -6,14 +6,13 @@
 
 Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'setup-contractunionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : '5 0 5 10',
 	layout : 'anchor',
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		labelSeparator : ''
 	},
@@ -40,7 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 		defaults : {
 			maxWidth : 400
 		},
-		items : [ {
+		items : [{
 			columnWidth : .5,
 			xtype : 'container',
 			maxWidth : 300,
@@ -53,7 +52,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				align : 'stretch',
 				pack : 'start'
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Union Local',
@@ -72,7 +71,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				listeners : {
 					select : 'onFormUnionLocalSelect'
 				}
-			} ]
+			}]
 		}, {
 			columnWidth : .5,
 			xtype : 'container',
@@ -87,7 +86,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				maxWidth : 400,
 				anchor : '100%'
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Contract Name',
@@ -109,7 +108,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'For copy Only,union to copy to:',
-				bind : { store : '{missingContractUnionComboListByContractId}' },
+				bind : {
+					store : '{missingContractUnionComboListByContractId}'
+				},
 				valueField : 'unionLocalId',
 				displayField : 'description',
 				queryMode : 'local',
@@ -122,13 +123,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				listeners : {
 					select : 'onUnionLocalSelect'
 				}
-			} ]
-		} ]
+			}]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -144,7 +145,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

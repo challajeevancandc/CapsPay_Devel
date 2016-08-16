@@ -1,5 +1,6 @@
 /**
  * system's Work Zone details
+ * 
  * @author svangara
  */
 
@@ -8,36 +9,33 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 	xtype : 'system-workzone',
 	title : 'Work Zones by Contract Type',
 
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.workzones.WorkZoneModel',
-			'CapsPay.view.adminview.system.workzones.WorkZoneController',
-			'CapsPay.view.adminview.system.workzones.WorkZoneForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.system.workzones.WorkZoneModel', 'CapsPay.view.adminview.system.workzones.WorkZoneController', 'CapsPay.view.adminview.system.workzones.WorkZoneForm'],
 	controller : 'system-workzone-viewctrl',
 	viewModel : {
 		type : 'system-workzone-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'workZoneGrid',
 	formReference : 'workZoneForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.system.WorkZone',
 		reference : 'workZoneGrid',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
 			layout : 'column',
-			defaults:{
+			defaults : {
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				bind : {
@@ -54,7 +52,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 				cls : 'tbLblCls',
 				forceSelection : true,
 				reference : 'contractTypeCombo',
-				//allowBlank : false,
+				// allowBlank : false,
 				name : 'contractTypeId',
 				listeners : {
 					select : 'onWorkZoneContractTypeUnionSelect'
@@ -79,9 +77,9 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 					select : 'onWorkZoneUnionSelect',
 					blur : 'checkEnteredValue'
 				}
-			} ]
-		} ],
-		columns : [ {
+			}]
+		}],
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Work Zone Id',
@@ -115,7 +113,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 			text : 'Order',
 			dataIndex : 'workZoneOrder',
 			width : 500
-		} ],
+		}],
 		region : 'center',
 		bind : {
 			store : '{systemWorkZone}'

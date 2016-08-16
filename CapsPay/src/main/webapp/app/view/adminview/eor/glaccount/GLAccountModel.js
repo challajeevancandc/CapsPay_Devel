@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.eor.GLAccount' ],
+	requires : ['CapsPay.model.eor.GLAccount'],
 	alias : 'viewmodel.eor-glaccount-viewmodel',
 	stores : {
 		/* GLAccount store declaration */
@@ -15,13 +15,13 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountModel', {
 			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'glAccount',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'glAccountController/getGLAccountList',

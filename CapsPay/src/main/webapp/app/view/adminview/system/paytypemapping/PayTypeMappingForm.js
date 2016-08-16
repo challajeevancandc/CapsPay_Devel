@@ -1,12 +1,12 @@
 /**
  * This is PayTypeMapping form
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'system-paytypemappingform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -14,9 +14,9 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 	defaults : {
 		xtype : 'combo',
 		selectOnFocus : true,
-		layout : 'anchor'//,
-	//maxWidth :400,
-	//labelWidth:150
+		layout : 'anchor'// ,
+	// maxWidth :400,
+	// labelWidth:150
 	},
 	fieldDefaults : {
 		maxWidth : 500,
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		xtype : 'numberfield',
 		fieldLabel : 'Multiplier',
 		allowBlank : false,
-		//anchor:'25%',
+		// anchor:'25%',
 		maxWidth : 250,
 		hideTrigger : true,
 		maxLength : 5,
@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		queryMode : 'local',
 		maxWidth : 350,
 		name : 'dayNumber'
-	
+
 	}, {
 
 		xtype : 'combo',
@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 			minWidth : 350
 		},
 		maxWidth : 400,
-	/*	allowBlank : false,*/
+		/* allowBlank : false, */
 		forceSelection : true,
 		valueField : 'contractId',
 		displayField : 'contractName',
@@ -157,19 +157,13 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		},
 		valueField : 'contractUnionScheduleOccupationId',
 		displayField : 'occupationCode',
-		tpl: Ext.create('Ext.XTemplate',
-                '<tpl for=".">',
-                 '<div class="x-boundlist-item">',
-                   '{occupationCode} - {description}',
-                 '</div>',
-                '</tpl>'
-		),
+		tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>'),
 		queryMode : 'local',
 		reference : 'contractUnoinScheduleOccupationCmb',
 		name : 'contractUnionScheduleOccupationId'
 	}, {
 		fieldLabel : 'Include Gold Hrs in Weekly Gty',
-		//anchor:'30%',
+		// anchor:'30%',
 		bind : {
 			store : '{includeGoldHrsInWeeklyGtyList}'
 		},
@@ -201,7 +195,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		defualts : {
 			labelSeparator : ''
 		},
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 200,
 			fieldLabel : 'Last updated By'
@@ -218,6 +212,6 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

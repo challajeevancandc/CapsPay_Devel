@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'rules-consecdayrulesform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -27,21 +27,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 		xtype : 'form',
 		border : false,
 		reference : 'consecDayRuleForm',
-		items : [ {
+		items : [{
 			xtype : 'fieldset',
 			border : '0 0 1 0',
-			items : [ 
-			 //hidden field used to save the form data
-			 {
-				 xtype : 'hiddenfield',
-				 name : 'consecutiveDayRuleId'
-			 },
-			 {
-				 xtype : 'hiddenfield',
-				 name : 'updateCount'
-			 }, 
-			 // end of hidden field
-			 {
+			items : [
+			// hidden field used to save the form data
+			{
+				xtype : 'hiddenfield',
+				name : 'consecutiveDayRuleId'
+			}, {
+				xtype : 'hiddenfield',
+				name : 'updateCount'
+			},
+			// end of hidden field
+			{
 				xtype : 'customtextfield',
 				fieldLabel : 'Rule Name',
 				maxWidth : 640,
@@ -59,7 +58,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 			}, {
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
-				items : [ {
+				items : [{
 					xtype : 'checkbox',
 					fieldLabel : 'Is Active',
 					width : '50%',
@@ -103,11 +102,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					inputValue : 1,
 					uncheckedValue : 0,
 					name : 'idleBeforeAfterOk'
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
-				items : [ {
+				items : [{
 					xtype : 'checkbox',
 					fieldLabel : 'Any 2 Idle Days Break Wk',
 					width : '50%',
@@ -152,26 +151,26 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					listeners : {
 						change : 'isWorkChecked'
 					}
-				} ]
-			} ]
+				}]
+			}]
 
-		} ]
+		}]
 	}, {
 		xtype : 'form',
 		border : false,
 		reference : 'consecDayRuleDetailform',
-		items : [ {
+		items : [{
 			xtype : 'fieldset',
 			margin : '0 0 0 0',
 			border : '0 0 0 0',
-			items : [ {
+			items : [{
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
 				defaults : {
 					padding : '0 0 0 0'
 				},
-				items : [ {
-		    		xtype : 'datefield',
+				items : [{
+					xtype : 'datefield',
 					fieldLabel : 'Effective Date',
 					width : '40%',
 					maxWidth : 300,
@@ -179,7 +178,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					format : Helper.getDefaultDateFormat(),
 					reference : 'effectiveDate',
 					name : 'effectiveDate'
-		    	}, {
+				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Effective-Dated Rows',
@@ -191,7 +190,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					maxWidth : 250,
 					queryMode : 'local',
 					bind : {
-						store  : '{consecDayRuleEfectiveDateComboList}'
+						store : '{consecDayRuleEfectiveDateComboList}'
 					},
 					submitValue : false,
 					reference : 'effectiveDateList',
@@ -199,7 +198,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					listeners : {
 						select : 'onEffectiveDateSelect'
 					}
-				} ]
+				}]
 			},
 			/* first row */
 			{
@@ -211,8 +210,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					type : 'column',
 					pack : 'start'
 				},
-				items : [ {
-					//columnWidth : .15,
+				items : [{
+					// columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
 					padding : '5 0 0 0',
@@ -220,8 +219,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					labelWidth : 160,
 					submitValue : false,
 					fieldLabel : 'Day Type'
-				},
-				{
+				}, {
 					columnWidth : .07,
 					xtype : 'label',
 					text : 'Counts To Consec'
@@ -287,21 +285,18 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					type : 'column',
 					pack : 'start'
 				},
-				items : [ {
-					xtype:'hiddenfield',
+				items : [{
+					xtype : 'hiddenfield',
 					name : 'dayType',
 					value : '1'
-				},
-				{
-					xtype:'hiddenfield',
+				}, {
+					xtype : 'hiddenfield',
 					name : 'consecutiveDayRuleId'
-				},
-				{
-					xtype:'hiddenfield',
+				}, {
+					xtype : 'hiddenfield',
 					name : 'consecutiveDayRuleDetailId'
-				},
-				{
-					//columnWidth : .15,
+				}, {
+					// columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
 					padding : '5 0 0 0',
@@ -313,7 +308,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 						hidden : '{cbIsWork.checked}'
 					}
 				}, {
-					//columnWidth : .15,
+					// columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
 					padding : '5 0 0 0',
@@ -324,7 +319,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
-					labelStyle :  'visibility : hidden'
+					labelStyle : 'visibility : hidden'
 				}, {
 					columnWidth : .07,
 					xtype : 'checkbox',
@@ -397,7 +392,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					reference : 'payCodeCombo1',
 					store : {
-						type: 'paycode'
+						type : 'paycode'
 					},
 					bind : {
 						disabled : '{cbIsWork.checked}'
@@ -415,7 +410,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					reference : 'payRateSrcCombo1',
 					store : {
-						type: 'payrate'
+						type : 'payrate'
 					},
 					bind : {
 						disabled : '{cbIsWork.checked}'
@@ -482,20 +477,17 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					pack : 'start'
 				},
 				items : [{
-					xtype:'hiddenfield',
+					xtype : 'hiddenfield',
 					name : 'dayType',
 					value : '2'
-				},
-				{
-					xtype:'hiddenfield',
+				}, {
+					xtype : 'hiddenfield',
 					name : 'consecutiveDayRuleId'
-				},
-				{
-					xtype:'hiddenfield',
+				}, {
+					xtype : 'hiddenfield',
 					name : 'consecutiveDayRuleDetailId'
-				},
-			    {
-					//columnWidth : .15,
+				}, {
+					// columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
 					padding : '5 0 0 0',
@@ -507,7 +499,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 						hidden : '{cbIsWork.checked}'
 					}
 				}, {
-					//columnWidth : .15,
+					// columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
 					padding : '5 0 0 0',
@@ -518,7 +510,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
-					labelStyle :  'visibility : hidden'
+					labelStyle : 'visibility : hidden'
 				}, {
 					columnWidth : .07,
 					xtype : 'checkbox',
@@ -598,7 +590,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					reference : 'payCodeCombo2',
 					store : {
-						type: 'paycode'
+						type : 'paycode'
 					},
 					bind : {
 						disabled : '{cbIsWork.checked}'
@@ -616,7 +608,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					reference : 'payRateSrcCombo2',
 					store : {
-						type: 'payrate'
+						type : 'payrate'
 					},
 					bind : {
 						disabled : '{cbIsWork.checked}'
@@ -683,20 +675,17 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					pack : 'start'
 				},
 				items : [{
-					xtype:'hiddenfield',
+					xtype : 'hiddenfield',
 					name : 'dayType',
 					value : '3'
-				},
-				{
-					xtype:'hiddenfield',
+				}, {
+					xtype : 'hiddenfield',
 					name : 'consecutiveDayRuleId'
-				},
-				{
-					xtype:'hiddenfield',
+				}, {
+					xtype : 'hiddenfield',
 					name : 'consecutiveDayRuleDetailId'
-				},
-				{
-					//columnWidth : .15,
+				}, {
+					// columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
 					padding : '5 0 0 0',
@@ -708,7 +697,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 						hidden : '{cbIsWork.checked}'
 					}
 				}, {
-					//columnWidth : .15,
+					// columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
 					padding : '5 0 0 0',
@@ -719,7 +708,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
-					labelStyle :  'visibility : hidden'
+					labelStyle : 'visibility : hidden'
 				}, {
 					columnWidth : .07,
 					xtype : 'checkbox',
@@ -800,7 +789,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					reference : 'payCodeCombo3',
 					store : {
-						type: 'paycode'
+						type : 'paycode'
 					},
 					bind : {
 						disabled : '{cbIsWork.checked}'
@@ -818,7 +807,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					reference : 'payRateSrcCombo3',
 					store : {
-						type: 'payrate'
+						type : 'payrate'
 					},
 					bind : {
 						disabled : '{cbIsWork.checked}'
@@ -884,21 +873,18 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					type : 'column',
 					pack : 'start'
 				},
-				items : [ {
-					xtype:'hiddenfield',
+				items : [{
+					xtype : 'hiddenfield',
 					name : 'dayType',
 					value : '4'
-				},
-				{
-					xtype:'hiddenfield',
+				}, {
+					xtype : 'hiddenfield',
 					name : 'consecutiveDayRuleId'
-				},
-				{
-					xtype:'hiddenfield',
+				}, {
+					xtype : 'hiddenfield',
 					name : 'consecutiveDayRuleDetailId'
-				},
-				{
-					//columnWidth : .15,
+				}, {
+					// columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
 					padding : '5 0 0 0',
@@ -910,7 +896,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 						hidden : '{cbIsWork.checked}'
 					}
 				}, {
-					//columnWidth : .15,
+					// columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
 					padding : '5 0 0 0',
@@ -921,7 +907,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
-					labelStyle :  'visibility : hidden'
+					labelStyle : 'visibility : hidden'
 				}, {
 					columnWidth : .07,
 					xtype : 'checkbox',
@@ -1002,7 +988,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					reference : 'payCodeCombo4',
 					store : {
-						type: 'paycode'
+						type : 'paycode'
 					},
 					bind : {
 						disabled : '{cbIsWork.checked}'
@@ -1020,7 +1006,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					reference : 'payRateSrcCombo4',
 					store : {
-						type: 'payrate'
+						type : 'payrate'
 					},
 					bind : {
 						disabled : '{cbIsWork.checked}'
@@ -1071,14 +1057,14 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}
 
 				]
-			} ]
+			}]
 		},
 		/* end of fifth row */
 		{
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 10',
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				submitValue : false,
 				fieldLabel : 'Last updated By'
@@ -1098,8 +1084,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				submitValue : false,
 				margin : '0 0 0 10',
 				name : 'updateDatetime'
-			} ]
-		} ]
+			}]
+		}]
 
 	}
 

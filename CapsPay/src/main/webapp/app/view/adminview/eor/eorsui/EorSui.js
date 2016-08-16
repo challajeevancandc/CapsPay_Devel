@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 	extend : 'Ext.container.Container',
 	xtype : 'eor-sui',
 	title : 'EOR SUI',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.eor.eorsui.EorSuiModel',
-			'CapsPay.view.adminview.eor.eorsui.EorSuiController',
-			'CapsPay.view.adminview.eor.eorsui.EorSuiForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.eor.eorsui.EorSuiModel', 'CapsPay.view.adminview.eor.eorsui.EorSuiController', 'CapsPay.view.adminview.eor.eorsui.EorSuiForm'],
 	controller : 'eor-sui-viewctrl',
 	viewModel : {
 		type : 'eor-sui-viewmodel'
@@ -26,13 +23,13 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 		pack : 'start'
 	},
 
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.eor.EorSui',
 		reference : 'eorSuiGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Year',
@@ -62,8 +59,8 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 				keyup : 'onKeyUp'
 			},
 			name : 'year'
-		} ],
-		columns : [ {
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 45,
 			resizable : true
@@ -82,9 +79,9 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 			minWidth : 150,
 			dataIndex : 'rate',
 			filterField : true,
-			renderer : function(value){
-				if(value != null)
-				return parseFloat(value).toFixed(6);
+			renderer : function(value) {
+				if (value != null)
+					return parseFloat(value).toFixed(6);
 			}
 		}, {
 			text : 'Year',
@@ -144,7 +141,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 	}
 
 	],
-	listeners:{
+	listeners : {
 		afterrender : 'onYearViewRender'
 	}
 });

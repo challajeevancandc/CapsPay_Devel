@@ -6,19 +6,18 @@
 
 Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'setup-salespersonform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : '5 0 5 10',
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 130,
 		labelSeparator : ''
 	},
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor'		
+		layout : 'anchor'
 	},
 	items : [
 	/* hidden field is used to save/update/delete the form */
@@ -58,7 +57,7 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -74,7 +73,7 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

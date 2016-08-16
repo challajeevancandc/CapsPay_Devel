@@ -2,10 +2,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-otruleassignment',
 	title : 'OT Rule Assignment',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentController',
-			'CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel',
-			'CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentController', 'CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel', 'CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm'],
 	controller : 'rules-otruleassignment-viewctrl',
 	viewModel : {
 		type : 'rules-otruleassignment-viewmodel'
@@ -19,7 +16,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
@@ -27,7 +24,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 		modelName : 'CapsPay.model.rules.OtRuleAssignment',
 		reference : 'otRuleAssignmentGrid',
 		autoScroll : true,
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
@@ -40,25 +37,23 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			forceSelection : true,
 			labelSeparator : '',
 			width : '50%',
-			maxWidth:450,
+			maxWidth : 450,
 			listConfig : {
 				minWidth : 300
 			},
 			bind : {
 				store : '{contractList}'
-			}
-			,
+			},
 			listeners : {
 				select : 'onContractNameSelect'
 			}
-		},
-		{
+		}, {
 			xtype : 'textfield',
 			hidden : true,
 			reference : 'txtContractType',
 			name : 'contractType'
 		}],
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -164,7 +159,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			flex : 1,
 			align : 'center',
 			dataIndex : 'otRuleName'
-		} ],
+		}],
 		bind : {
 			store : '{otRuleAssignmentList}'
 		},

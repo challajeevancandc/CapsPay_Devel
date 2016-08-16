@@ -4,11 +4,9 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenanceForm',
-{
+Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenanceForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'setup-signatorymaintenanceform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -18,14 +16,14 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		labelSeparator : ''
 	},
 	defaults : {
 		xtype : 'customtextfield',
 		anchor : '100%',
-		maxWidth : 700		
+		maxWidth : 700
 	},
 	items : [
 	/* hidden field is used to save/update/delete the form */
@@ -55,7 +53,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		fieldLabel : 'Address',
 		maxWidth : 350,
 		name : 'address1'
-	},{
+	}, {
 		fieldLabel : 'Address2',
 		maxWidth : 350,
 		name : 'address2'
@@ -70,7 +68,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		defaults : {
 			xtype : 'customtextfield'
 		},
-		items : [ {
+		items : [{
 			fieldLabel : 'City',
 			maxWidth : 250,
 			labelWidth : 100,
@@ -93,7 +91,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			mouseWheelEnabled : false,
 			reference : 'txtZip',
 			name : 'zip'
-		} ]
+		}]
 	}, {
 		fieldLabel : 'Country',
 		maxWidth : 250,
@@ -110,7 +108,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		defaults : {
 			xtype : 'customtextfield'
 		},
-		items : [ {
+		items : [{
 			xtype : 'numberfield',
 			fieldLabel : 'Phone',
 			maxWidth : 210,
@@ -139,18 +137,18 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
 			name : 'fax'
-		} ]
+		}]
 	}, {
 		xtype : 'textfield',
 		fieldLabel : 'E-mail',
 		maxWidth : 300,
-		//vtype : 'email',
+		// vtype : 'email',
 		name : 'email'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -166,6 +164,6 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

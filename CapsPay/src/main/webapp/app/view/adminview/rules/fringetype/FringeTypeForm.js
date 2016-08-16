@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'rules-fringetypeform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeForm', {
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Print Order',
-		minValue : 0, //prevents negative numbers
+		minValue : 0, // prevents negative numbers
 		// Remove spinner buttons, and arrow key and mouse wheel listeners
 		hideTrigger : true,
 		keyNavEnabled : false,
@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeForm', {
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Calc Order',
-		minValue : 0, //prevents negative numbers
+		minValue : 0, // prevents negative numbers
 		// Remove spinner buttons, and arrow key and mouse wheel listeners
 		hideTrigger : true,
 		keyNavEnabled : false,
@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 120,
 			fieldLabel : 'Last updated By'
@@ -148,6 +148,6 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

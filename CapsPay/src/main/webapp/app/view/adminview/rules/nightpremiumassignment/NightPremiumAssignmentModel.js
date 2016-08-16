@@ -4,10 +4,9 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssignmentModel',
-{
+Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssignmentModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.NightPremiumAssignment', 'CapsPay.model.setup.Contracts' ],
+	requires : ['CapsPay.model.rules.NightPremiumAssignment', 'CapsPay.model.setup.Contracts'],
 	alias : 'viewmodel.rules-nightpremiumassignment-viewmodel',
 	stores : {
 		/* NightPremiumAssignment store declaration */
@@ -24,7 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 				}
 			}
 		},
-		
+
 		contractList : {
 			model : 'CapsPay.model.setup.Contracts',
 			autoLoad : true,
@@ -42,11 +41,11 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 				}
 			}
 		},
-		
+
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-//							autoDestroy : true,
+			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -82,20 +81,20 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 		},
 
 		// Budget combo list from lookup by BUDGET
-		budgetList:{
-			model:'CapsPay.model.system.LookUpTable',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'lookupController/getContractTypeList',
-		            extraParams:{
-		            	lookupName:'BUDGET'		            	
-		            },
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+		budgetList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'BUDGET'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
 		specialRuleComboList : {

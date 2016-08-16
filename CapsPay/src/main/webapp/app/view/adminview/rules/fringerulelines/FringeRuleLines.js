@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-fringerulelines',
 	title : 'Fringe Rule Lines',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesController',
-			'CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
-			'CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesController', 'CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel', 'CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm'],
 	controller : 'rules-fringerulelines-viewctrl',
 	viewModel : {
 		type : 'rules-fringerulelines-viewmodel'
@@ -25,14 +22,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.FringeRuleLines',
 		reference : 'fringeRuleLinesGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Fringe Rule',
@@ -50,11 +47,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			bind : {
 				store : '{fringeRuleList}'
 			},
-		 	listeners : {
-		 		select : 'onFringeRuleSelect'
-		 	}
+			listeners : {
+				select : 'onFringeRuleSelect'
+			}
 		}],
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -91,20 +88,20 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			text : 'Fringe Type',
 			minWidth : 120,
 			width : 120,
-			 flex : 1,
+			flex : 1,
 			dataIndex : 'fringeType'
 		}, {
 			text : 'Fringe Sub Type',
 			minWidth : 130,
 			width : 130,
-			 flex : 1,
+			flex : 1,
 			dataIndex : 'fringeSubType'
 		}, {
 			text : 'Amount',
 			minWidth : 100,
 			width : 100,
-			renderer:  Ext.util.Format.numberRenderer('0.000000'),
-//			 flex : 1,
+			renderer : Ext.util.Format.numberRenderer('0.000000'),
+			// flex : 1,
 			dataIndex : 'amount'
 		}, {
 			text : 'Multiplier Code',
@@ -112,84 +109,83 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			width : 120,
 			// flex : 1,
 			dataIndex : 'multiplierCode'
-		},{
+		}, {
 			text : 'Rounding Code',
 			minWidth : 120,
 			width : 120,
 			// flex : 1,
 			dataIndex : 'roundingCode'
-		},{
+		}, {
 			text : 'Min Units',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.0000'),
+			renderer : Ext.util.Format.numberRenderer('0.0000'),
 			// flex : 1,
 			dataIndex : 'minimumUnits'
-		},{
+		}, {
 			text : 'Max Units',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.0000'),
+			renderer : Ext.util.Format.numberRenderer('0.0000'),
 			// flex : 1,
 			dataIndex : 'maximumUnits'
-		},{
+		}, {
 			text : 'Max Units Daily',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.0000'),
+			renderer : Ext.util.Format.numberRenderer('0.0000'),
 			// flex : 1,
 			dataIndex : 'maximumUnitsDaily'
-		},{
+		}, {
 			text : 'Cap Daily',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'capDaily'
-		},{
+		}, {
 			text : 'Cap Episode',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'capEpisode'
-		},{
+		}, {
 			text : 'Cap Project',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'capProject'
-		},{
+		}, {
 			text : 'Cap Annual',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'capAnnual'
-		},
-		{
+		}, {
 			text : 'Cap Annual Per Client',
 			minWidth : 150,
 			width : 150,
 			hidden : true,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'capAnnualPerClient'
-		},{
+		}, {
 			text : 'updateDateTime',
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
-		} ],
+		}],
 		bind : {
 			store : '{fringeRuleLinesList}'
 		},
@@ -207,5 +203,5 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 		isCopyBtn : false,
 		permissionType : 'FrFringeRuleLines',
 		reference : 'fringeRuleLinesForm'
-	} ]
+	}]
 });

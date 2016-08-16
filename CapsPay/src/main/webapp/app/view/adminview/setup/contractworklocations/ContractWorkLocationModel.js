@@ -1,20 +1,18 @@
 /**
- * This class is the view model for the set up contract work locations detail
- * view of the application.
+ * This class is the view model for the set up contract work locations detail view of the application.
  * 
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationModel',
-{
+Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.ContractWorkLocation', 'CapsPay.model.setup.Contracts', 'CapsPay.model.ComboModel' ],
+	requires : ['CapsPay.model.setup.ContractWorkLocation', 'CapsPay.model.setup.Contracts', 'CapsPay.model.ComboModel'],
 	alias : 'viewmodel.setup-contractworklocations-viewmodel',
 	stores : {
 		/* Contracts store declaration */
 		setupContractWorkLocationList : {
 			model : 'CapsPay.model.setup.ContractWorkLocation',
-			autoLoad: false,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'contractWorkLocationController/getContractWorkLocationList',

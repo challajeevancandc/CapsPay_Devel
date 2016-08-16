@@ -6,14 +6,13 @@
 
 Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'setup-unionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : '5 0 5 10',
 	layout : 'anchor',
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 150,
 		labelSeparator : ''
 	},
@@ -77,7 +76,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 	}, {
 		xtype : 'container',
 		layout : 'column',
-		items : [ {
+		items : [{
 			columnWidth : .5,
 			xtype : 'container',
 			defaults : {
@@ -90,7 +89,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				align : 'stretch',
 				pack : 'start'
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'State',
@@ -104,13 +103,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				displayField : 'name',
 				queryMode : 'local',
 				reference : 'stateCombo',
-				tpl: Ext.create('Ext.XTemplate',
-		                  '<tpl for=".">',
-		                   '<div class="x-boundlist-item">',
-		                     '{state} - {name}',
-		                   '</div>',
-		                  '</tpl>'
-				),
+				tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
 				name : 'state'
 			}, {
 				xtype : 'customtextfield',
@@ -144,7 +137,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				listeners : {
 					select : 'onCountrySelect'
 				}
-			} ]
+			}]
 		}, {
 			columnWidth : .5,
 			xtype : 'container',
@@ -159,10 +152,10 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				maxWidth : 300,
 				anchor : '100%'
 			},
-			items : [ {
+			items : [{
 				xtype : 'numberfield',
 				fieldLabel : 'Phone 1',
-				allowDecimals: false,
+				allowDecimals : false,
 				hideTrigger : true,
 				keyNavEnabled : false,
 				maxLength : 20,
@@ -170,7 +163,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 			}, {
 				xtype : 'numberfield',
 				fieldLabel : 'Phone 2',
-				allowDecimals: false,
+				allowDecimals : false,
 				hideTrigger : true,
 				keyNavEnabled : false,
 				maxLength : 20,
@@ -178,14 +171,14 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				name : 'phone2'
 			}, {
 				xtype : 'numberfield',
-				allowDecimals: false,
+				allowDecimals : false,
 				hideTrigger : true,
 				keyNavEnabled : false,
 				fieldLabel : 'Fax',
 				maxLength : 20,
 				name : 'fax'
-			} ]
-		} ]
+			}]
+		}]
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Email',
@@ -195,7 +188,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -211,7 +204,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

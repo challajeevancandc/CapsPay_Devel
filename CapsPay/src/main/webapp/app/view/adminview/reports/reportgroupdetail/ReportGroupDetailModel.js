@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.reports-reportgroupdetail-viewmodel',
-	requires : [ 'CapsPay.model.reports.ReportGroupDetail','CapsPay.model.reports.Report','CapsPay.model.reports.ReportGroup' ],
+	requires : ['CapsPay.model.reports.ReportGroupDetail', 'CapsPay.model.reports.Report', 'CapsPay.model.reports.ReportGroup'],
 	stores : {
 		reportListBasedUponReportGroup : {
 			model : 'CapsPay.model.reports.ReportGroupDetail',

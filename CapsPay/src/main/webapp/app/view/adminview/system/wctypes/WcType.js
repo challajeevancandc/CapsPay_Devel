@@ -9,10 +9,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 	xtype : 'system-wctype',
 	title : 'Workers Comp',
 
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.wctypes.WcTypeModel',
-			'CapsPay.view.adminview.system.wctypes.WcTypeController',
-			'CapsPay.view.adminview.system.wctypes.WcTypeForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.system.wctypes.WcTypeModel', 'CapsPay.view.adminview.system.wctypes.WcTypeController', 'CapsPay.view.adminview.system.wctypes.WcTypeForm'],
 	controller : 'system-wctype-viewctrl',
 	viewModel : {
 		type : 'system-wctype-viewmodel'
@@ -26,12 +23,12 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.system.WcType',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			bind : {
@@ -54,11 +51,11 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 				select : 'onWcTypeContractTypeSelect'
 			}
 
-		} ],
+		}],
 
 		region : 'center',
 		reference : 'wcTypeGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'workers Compensation Id',

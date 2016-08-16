@@ -4,16 +4,11 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
-{
+Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance', {
 	extend : 'Ext.container.Container',
 	xtype : 'eor-maintenance',
 	title : 'EOR Maintenance',
-	requires : [
-			'Ext.container.Container',
-			'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceModel',
-			'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
-			'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceModel', 'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController', 'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm'],
 	controller : 'eor-maintenance-viewctrl',
 	viewModel : {
 		type : 'eor-maintenance-viewmodel'
@@ -28,142 +23,137 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [
-			{
-				xtype : 'customgrid',
-				// this model name property is used to add
-				// column level filter based upon model data
-				// type
-				modelName : 'CapsPay.model.eor.Eor',
-				reference : 'eorMaintenanceGrid',
-				columns : [ {
-					xtype : 'rownumberer'
-				}, {
-					text : 'Corp Code',
-					minWidth : 100,
-					dataIndex : 'corpCode'
-				}, {
-					text : 'Corp Name',
-					minWidth : 300,
-					flex : 1,
-					dataIndex : 'corpName'
-				},/* {
-					text : 'DBA Name',
-					minWidth : 100,
-					hidden : true,
-					dataIndex : 'dbaName'
-				},*/ {
-					text : 'Fed Id',
-					minWidth : 100,
-					dataIndex : 'fedId'
-				}, {
-					text : 'Address 1',
-					minWidth : 100,
-					flex : 1,
-					hidden : true,
-					dataIndex : 'address1'
-				}, {
-					text : 'Address 2',
-					minWidth : 100,
-					flex : 1,
-					hidden : true,
-					dataIndex : 'address2'
-				}, {
-					text : 'City',
-					minWidth : 100,
-					hidden : true,
-					dataIndex : 'city'
-				}, {
-					text : 'State',
-					minWidth : 100,
-					hidden : true,
-					dataIndex : 'state'
-				}, {
-					text : 'Zip',
-					minWidth : 100,
-					hidden : true,
-					dataIndex : 'zip'
-				}, {
-					text : 'Country',
-					minWidth : 100,
-					hidden : true,
-					dataIndex : 'country'
-				}, {
-					text : 'Max Pmt Amt',
-					minWidth : 150,
-					dataIndex : 'maximumPaymentAmount',
-					renderer:  Ext.util.Format.numberRenderer('0.00')
-				}, {
-					text : 'Logo Path',
-					minWidth : 150,
-					hidden : true,
-					dataIndex : 'logoPath'
-				}, {
-					text : 'Export Dir',
-					minWidth : 150,
-					hidden : true,
-					dataIndex : 'exportDirectory'
-				}, {
-					text : 'Employer No',
-					minWidth : 100,
-					hidden : true,
-					dataIndex : 'employerNumber'
-				}, {
-					text : 'Accountmate Db',
-					minWidth : 150,
-					dataIndex : 'accountmateDb'
-				}, {
-					text : 'Last Invoice Num',
-					minWidth : 150,
-					dataIndex : 'lastInvoiceNum'
-				}, {
-					text : 'IsActive',
-					minWidth : 100,
-					dataIndex : 'isActive'
-				}, {
-					text : 'MasterTax Code',
-					minWidth : 150,
-					hidden : true,
-					dataIndex : 'mastertaxCode'
-				}, {
-					text : 'Force SUI Res',
-					minWidth : 150,
-					hidden : true,
-					dataIndex : 'isForceSuiOnRes'
-				}, {
-					text : 'Update User',
-					minWidth : 100,
-					hidden : true,
-					dataIndex : 'updateUser'
-				}, {
-					text : 'Update DateTime',
-					minWidth : 150,
-					hidden : true,
-					dataIndex : 'updateDatetime',
-					flex : 1
-				}
+	items : [{
+		xtype : 'customgrid',
+		// this model name property is used to add
+		// column level filter based upon model data
+		// type
+		modelName : 'CapsPay.model.eor.Eor',
+		reference : 'eorMaintenanceGrid',
+		columns : [{
+			xtype : 'rownumberer'
+		}, {
+			text : 'Corp Code',
+			minWidth : 100,
+			dataIndex : 'corpCode'
+		}, {
+			text : 'Corp Name',
+			minWidth : 300,
+			flex : 1,
+			dataIndex : 'corpName'
+		},/*
+			 * { text : 'DBA Name', minWidth : 100, hidden : true, dataIndex : 'dbaName' },
+			 */{
+			text : 'Fed Id',
+			minWidth : 100,
+			dataIndex : 'fedId'
+		}, {
+			text : 'Address 1',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'address1'
+		}, {
+			text : 'Address 2',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'address2'
+		}, {
+			text : 'City',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'city'
+		}, {
+			text : 'State',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'state'
+		}, {
+			text : 'Zip',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'zip'
+		}, {
+			text : 'Country',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'country'
+		}, {
+			text : 'Max Pmt Amt',
+			minWidth : 150,
+			dataIndex : 'maximumPaymentAmount',
+			renderer : Ext.util.Format.numberRenderer('0.00')
+		}, {
+			text : 'Logo Path',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'logoPath'
+		}, {
+			text : 'Export Dir',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'exportDirectory'
+		}, {
+			text : 'Employer No',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'employerNumber'
+		}, {
+			text : 'Accountmate Db',
+			minWidth : 150,
+			dataIndex : 'accountmateDb'
+		}, {
+			text : 'Last Invoice Num',
+			minWidth : 150,
+			dataIndex : 'lastInvoiceNum'
+		}, {
+			text : 'IsActive',
+			minWidth : 100,
+			dataIndex : 'isActive'
+		}, {
+			text : 'MasterTax Code',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'mastertaxCode'
+		}, {
+			text : 'Force SUI Res',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'isForceSuiOnRes'
+		}, {
+			text : 'Update User',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'updateUser'
+		}, {
+			text : 'Update DateTime',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'updateDatetime',
+			flex : 1
+		}
 
-				],
-				region : 'center',
-				bind : {
-					store : '{eorMaintenanceList}'
-				},
-				flex : 0.5,
-				split : true
-			},
-			{
-				xtype : 'eor-maintenanceform',
-				url : 'eorController/saveOrUpdateEor',
-				region : 'south',
-				flex : 7.5,
-				maxHeight : 610,
-				split : true,
-				collapsible : true,
-				hideCollapseTool : true,
-				header : false,
-				permissionType : 'AaEor',
-				reference : 'eorMaintenanceForm'
-			}
+		],
+		region : 'center',
+		bind : {
+			store : '{eorMaintenanceList}'
+		},
+		flex : 0.5,
+		split : true
+	}, {
+		xtype : 'eor-maintenanceform',
+		url : 'eorController/saveOrUpdateEor',
+		region : 'south',
+		flex : 7.5,
+		maxHeight : 610,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		permissionType : 'AaEor',
+		reference : 'eorMaintenanceForm'
+	}
 
 	],
 	listeners : {

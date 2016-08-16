@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-deductionlimitform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 150,
 		labelSeparator : ''
 	},
@@ -76,11 +76,9 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Min Age For Catch Up',
 		decimalPrecision : 0,
-		/*allowDecimals : false,
-		hideTrigger : true,
-		keyNavEnabled : false,
-		mouseWheelEnabled : false,
-		hideTriggers : true,*/
+		/*
+		 * allowDecimals : false, hideTrigger : true, keyNavEnabled : false, mouseWheelEnabled : false, hideTriggers : true,
+		 */
 		anchor : '70%',
 		maxWidth : 250,
 		maxLength : 4,
@@ -90,10 +88,9 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Catch Up Limit',
 		decimalPrecision : 2,
-	/*	hideTrigger : true,
-		keyNavEnabled : false,
-		mouseWheelEnabled : false,
-		hideTriggers : true,*/
+		/*
+		 * hideTrigger : true, keyNavEnabled : false, mouseWheelEnabled : false, hideTriggers : true,
+		 */
 		anchor : '70%',
 		maxWidth : 250,
 		maxLength : 16,
@@ -103,7 +100,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -119,6 +116,6 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

@@ -1,5 +1,6 @@
 /**
  * Setup-Union holiday detail view
+ * 
  * @author kshahu
  */
 
@@ -7,24 +8,21 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-unionholidays',
 	title : 'Union Holidays',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.unionholidays.UnionHolidayController',
-			'CapsPay.view.adminview.setup.unionholidays.UnionHolidayModel',
-			'CapsPay.view.adminview.setup.unionholidays.UnionHolidayForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 'CapsPay.view.adminview.setup.unionholidays.UnionHolidayModel', 'CapsPay.view.adminview.setup.unionholidays.UnionHolidayForm'],
 	controller : 'setup-unionholiday-viewctrl',
 	viewModel : {
 		type : 'setup-unionholiday-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'unionHolidayGrid',
 	formReference : 'unionHolidayForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -32,9 +30,9 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.UnionHoliday',
 		reference : 'unionHolidayGrid',
-		//titleText : 'Union Holidays',
+		// titleText : 'Union Holidays',
 
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
@@ -71,16 +69,16 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			valueField : 'unionLocalId',
 			displayField : 'unionId',
 			queryMode : 'local',
-//			forceSelection : true,
+			// forceSelection : true,
 			name : 'unionLocalId',
 			reference : 'gridContractUnoinLocalCmb',
 			listeners : {
 				select : 'onContractUnionLocalSelect'
 			},
 			width : '25%'
-		} ],
+		}],
 
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -95,13 +93,13 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			minWidth : 300,
 			flex : 1,
 			dataIndex : 'holidayCode',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Holiday Name',
 			minWidth : 300,
 			flex : 1,
 			dataIndex : 'holidayName',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Contract Id',
 			minWidth : 100,
@@ -138,7 +136,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupUnionHolidaysList}'
 		},

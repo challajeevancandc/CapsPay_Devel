@@ -9,11 +9,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 	xtype : 'system-expensedefinition',
 	title : 'Expense Definition',
 
-	requires : [ 'Ext.container.Container',
-	             'Ext.form.Panel',
-				'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionModel',
-				'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionController',
-				'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionForm' ],
+	requires : ['Ext.container.Container', 'Ext.form.Panel', 'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionModel', 'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionController', 'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionForm'],
 	controller : 'system-expensedefinition-viewctrl',
 	viewModel : {
 		type : 'system-expensedefinition-viewmodel'
@@ -27,15 +23,15 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.system.ExpenseDefinition',
-		//titleText : 'Expense Definition',
+		// titleText : 'Expense Definition',
 		reference : 'expenseDefinitionGrid',
 		region : 'center',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -78,11 +74,10 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 			text : 'Scale Rate',
 			dataIndex : 'scaleRate',
 			minWidth : 100,
-			renderer : function(value){
-				if(value != null && value != undefined){
+			renderer : function(value) {
+				if (value != null && value != undefined) {
 					value = parseFloat(value).toFixed(6);
-				}
-				else{
+				} else {
 					value = parseFloat('0.000000').toFixed(6);
 				}
 				return value;
@@ -93,24 +88,18 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 			text : 'Taxable',
 			dataIndex : 'isTaxable',
 			minWidth : 100,
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			},
 			flex : 1
 		}, {
 			text : 'Fringeable',
 			dataIndex : 'isFringeable',
 			minWidth : 100,
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
 			},
 			flex : 1
 		}, {

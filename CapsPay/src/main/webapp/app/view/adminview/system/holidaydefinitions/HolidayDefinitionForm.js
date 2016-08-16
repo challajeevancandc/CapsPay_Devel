@@ -1,12 +1,12 @@
 /**
  * This is HolidayDefinition form
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'system-holidaydefinitionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 		anchor : '100%'
 	},
 	items : [
-	/*hidden field is used to save/update/delete the form*/
+	/* hidden field is used to save/update/delete the form */
 	{
 		fieldLabel : 'Holiday Definition Id',
 		maxLength : 15,
@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 		value : '0',
 		name : 'updateCount'
 	},
-	/*end*/
+	/* end */
 	{
 		fieldLabel : 'Holiday Code',
 		maxWidth : 250,
@@ -51,12 +51,9 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 		maxWidth : 150,
 		maxLength : 5,
 		name : 'holidayOrder'
-	}, /*{
-		fieldLabel : 'Holiday Group',
-		maxWidth : 150,
-		maxLength : 5,
-		name : 'holidayGroup'
-	},*/{
+	}, /*
+		 * { fieldLabel : 'Holiday Group', maxWidth : 150, maxLength : 5, name : 'holidayGroup' },
+		 */{
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Holiday Group',
@@ -68,12 +65,11 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 		queryMode : 'local',
 		maxWidth : 150,
 		name : 'holidayGroup'
-	},
-	{
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -89,7 +85,6 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} 
-	]
+		}]
+	}]
 });

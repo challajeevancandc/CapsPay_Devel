@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 	extend : 'Ext.form.Panel',
 	xtype : 'setup-holidaydates',
 	title : 'Holiday Dates',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.setup.holidaydates.HolidayDateController',
-			'CapsPay.view.adminview.setup.holidaydates.HolidayDateModel',
-			'CapsPay.view.adminview.setup.holidaydates.HolidayDateForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.setup.holidaydates.HolidayDateController', 'CapsPay.view.adminview.setup.holidaydates.HolidayDateModel', 'CapsPay.view.adminview.setup.holidaydates.HolidayDateForm'],
 	controller : 'setup-holidaydate-viewctrl',
 	viewModel : {
 		type : 'setup-holidaydate-viewmodel'
@@ -25,7 +22,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -34,7 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 		modelName : 'CapsPay.model.setup.HolidayDate',
 		reference : 'holidayDateGrid',
 		// titleText : 'Holiday Dates',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Year',
@@ -60,7 +57,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 			}
 
 		}],
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -80,15 +77,15 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 			text : 'Holiday Date',
 			minWidth : 150,
 			flex : 1,
-//			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			// renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'holidayDate',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Holiday Name',
 			minWidth : 300,
 			flex : 1,
 			dataIndex : 'holidayName',
-			filterField : true 
+			filterField : true
 		}, {
 			text : 'Holiday Definition Id',
 			minWidth : 140,
@@ -113,14 +110,14 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{setupHolidayDatesList}'
 		},
-		flex : 1/*,
-		listeners : {
-			itemclick : 'onHolidayDateSelect'
-		}*/
+		flex : 1
+	/*
+	 * , listeners : { itemclick : 'onHolidayDateSelect' }
+	 */
 	}, {
 		xtype : 'setup-holidaydateform',
 		region : 'south',

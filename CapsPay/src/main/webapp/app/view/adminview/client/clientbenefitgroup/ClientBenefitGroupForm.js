@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'client-clientbenefitgroupform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -15,13 +15,13 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 120,
 		anchor : '100%',
 		labelSeparator : ''
 	},
 	defaults : {
-		
+
 		maxWidth : 700
 	},
 	items : [
@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

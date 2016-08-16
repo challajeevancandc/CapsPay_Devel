@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.eor-billingsui-viewmodel',
-	requires : [ 'CapsPay.model.eor.BillingSui' ],
+	requires : ['CapsPay.model.eor.BillingSui'],
 	stores : {
 		billingSuiList : {
 			model : 'CapsPay.model.eor.BillingSui',
@@ -22,10 +22,10 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiModel', {
 			}
 		},
 		yearComboList : {
-			//model : 'CapsPay.model.eor.BillingSui',
-			/*fields : [ {name: 'year',type : 'int'}
-					, {name: 'deleted',type : 'int'}
-					],*/
+			// model : 'CapsPay.model.eor.BillingSui',
+			/*
+			 * fields : [ {name: 'year',type : 'int'} , {name: 'deleted',type : 'int'} ],
+			 */
 			model : 'CapsPay.model.eor.BillingSui',
 			autoLoad : true,
 			autoDestroy : true,
@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiModel', {
 				type : 'ajax',
 				url : 'billingSuiController/getYearBillingSuiComboList',
 				reader : {
-					type: 'array'
+					type : 'array'
 				}
 			}
 		}

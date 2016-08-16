@@ -1,25 +1,26 @@
 /**
- * This class is the view model for the set up union holiday detail view  of the application.
+ * This class is the view model for the set up union holiday detail view of the application.
+ * 
  * @author kshahu
  * 
  */
 Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayModel', {
-    extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.setup.UnionHoliday'],
-    alias: 'viewmodel.setup-unionholiday-viewmodel',
-	stores:{
-		/*Union holiday store declaration*/
-		setupUnionHolidaysList:{
-			model:'CapsPay.model.setup.UnionHoliday',
-			 autoLoad: false,
-			 proxy: {
-		            type: 'ajax',
-		            url:'unionHolidayController/getUnionHolidayList',
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+	extend : 'Ext.app.ViewModel',
+	requires : ['CapsPay.model.setup.UnionHoliday'],
+	alias : 'viewmodel.setup-unionholiday-viewmodel',
+	stores : {
+		/* Union holiday store declaration */
+		setupUnionHolidaysList : {
+			model : 'CapsPay.model.setup.UnionHoliday',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'unionHolidayController/getUnionHolidayList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		contractList : {
 			model : 'CapsPay.model.setup.Contracts',
@@ -50,6 +51,6 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayModel', {
 				}
 			}
 		}
-		/*declaration end*/
+	/* declaration end */
 	}
 });

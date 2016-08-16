@@ -4,18 +4,17 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel',
-{
+Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.CostGroupDetail', 'CapsPay.model.setup.CostGroupOverHead', 'CapsPay.model.setup.CostCode' ],
+	requires : ['CapsPay.model.setup.CostGroupDetail', 'CapsPay.model.setup.CostGroupOverHead', 'CapsPay.model.setup.CostCode'],
 	alias : 'viewmodel.setup-costgroupdetails-viewmodel',
 	stores : {
 		/* CostGroupDetails store declaration */
 		costGroupCostCodeList : {
 			model : 'CapsPay.model.setup.CostGroupDetail',
 			autoLoad : false,
-//			remoteSort : true,
-//			remoteFilter : true,
+			// remoteSort : true,
+			// remoteFilter : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -29,8 +28,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 		costGroupOverheadTypeList : {
 			model : 'CapsPay.model.setup.CostGroupOverHead',
 			autoLoad : false,
-//			remoteSort : true,
-//			remoteFilter : true,
+			// remoteSort : true,
+			// remoteFilter : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -41,8 +40,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 				}
 			}
 		},
-		
-		//for Cost  group combo
+
+		// for Cost group combo
 		costGroupComboList : {
 			model : 'CapsPay.model.setup.CostGroup',
 			autoLoad : false,
@@ -56,7 +55,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 				}
 			}
 		},
-		
+
 		categoryTypeComboList : {
 			model : 'CapsPay.model.setup.CategoryType',
 			autoLoad : false,
@@ -70,7 +69,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 				}
 			}
 		},
-		
+
 		categoryTypeComboListByCostGroup : {
 			model : 'CapsPay.model.setup.CategoryType',
 			autoLoad : false,
@@ -84,7 +83,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 				}
 			}
 		},
-		
+
 		overheadTypeComboList : {
 			model : 'CapsPay.model.setup.OverHeadType',
 			autoLoad : false,

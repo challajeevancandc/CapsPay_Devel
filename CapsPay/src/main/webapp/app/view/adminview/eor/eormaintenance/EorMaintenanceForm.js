@@ -6,18 +6,18 @@
 
 Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'eor-maintenanceform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
-	//gridReference : 'eorStatusGrid',
+	// gridReference : 'eorStatusGrid',
 	layout : {
 		type : 'column'
 	},
 	fieldDefaults : {
 		labelSeparator : ''
 	},
-	items : [ {
+	items : [{
 		columnWidth : 0.50,
 		maxWidth : 550,
 		xtype : 'form',
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 		defaults : {
 			xtype : 'customtextfield',
 			labelWidth : 130,
-			//maxWidth : 500,
+			// maxWidth : 500,
 			anchor : '100%'
 		},
 		fieldDefaults : {
@@ -52,11 +52,11 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			xtype : 'fieldcontainer',
 			layout : {
 				type : 'hbox',
-				//align : 'stretch',
+				// align : 'stretch',
 				pack : 'start'
 			},
 			defaultType : 'customtextfield',
-			items : [ {
+			items : [{
 				fieldLabel : 'Corp Code',
 				name : 'corpCode',
 				maxLength : 8,
@@ -74,19 +74,16 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				allowBlank : false,
 				name : 'mastertaxCode',
 				flex : 1
-			} ]
+			}]
 		}, {
 			fieldLabel : 'Corp Name',
 			maxLength : 45,
 			maxWidth : 480,
 			allowBlank : false,
 			name : 'corpName'
-		}, /*{
-			fieldLabel : 'DBA Name',
-			maxLength : 45,
-			maxWidth : 480,
-			name : 'dbaName'
-		}, */{
+		}, /*
+			 * { fieldLabel : 'DBA Name', maxLength : 45, maxWidth : 480, name : 'dbaName' },
+			 */{
 			fieldLabel : 'Fed Id',
 			maxLength : 10,
 			maxWidth : 250,
@@ -118,13 +115,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			},
 			maxWidth : 350,
 			reference : 'stateCombo',
-			tpl: Ext.create('Ext.XTemplate',
-	                  '<tpl for=".">',
-	                   '<div class="x-boundlist-item">',
-	                     '{state} - {name}',
-	                   '</div>',
-	                  '</tpl>'
-			),
+			tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
 			name : 'state'
 		}, {
 			fieldLabel : 'Zip',
@@ -145,7 +136,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			},
 			maxWidth : 350,
 			allowBlank : false,
-			//forceSelection : true,
+			// forceSelection : true,
 			reference : 'countryCombo',
 			name : 'country',
 			listeners : {
@@ -208,11 +199,11 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			},
 			maxWidth : 480,
 			anchor : '100%',
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Last updated By',
 				labelWidth : 130
-//				name : 'updateUser'
+			// name : 'updateUser'
 			}, {
 				xtype : 'displayfield',
 				name : 'userId'
@@ -225,20 +216,20 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				xtype : 'displayfield',
 				flex : 1,
 				name : 'updateDatetime'
-			} ]
-		} ]
+			}]
+		}]
 	}, {
 		columnWidth : 0.50,
 		maxWidth : 220,
 		xtype : 'container',
-		/*layout : {
-			type : 'vbox',
-		},*/
+		/*
+		 * layout : { type : 'vbox', },
+		 */
 		border : false,
 		bodyPadding : 10,
 		// margin:'20 0 20 50',
 		height : 300,
-		items : [ {
+		items : [{
 			xtype : 'label',
 			text : 'W2 Period Information'
 		}, {
@@ -247,11 +238,11 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			flex : 1,
 			maxHeight : 100,
 			border : true,
-			//reference : 'eorStatusGrid',
+			// reference : 'eorStatusGrid',
 			bind : {
 				store : '{eorStatusList}'
 			},
-			columns : [ {
+			columns : [{
 				text : 'eorStatusId',
 				minWidth : 100,
 				hidden : true,
@@ -270,18 +261,18 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				minWidth : 100,
 				dataIndex : 'status',
 				flex : 1
-			} ]
-		},{
+			}]
+		}, {
 			xtype : 'textarea',
 			width : 250,
-			//width : '60%',
+			// width : '60%',
 			fieldLabel : 'System Message',
 			emptyText : 'Enter system message here..',
 			labelAlign : 'top',
 			vtype : 'spaceNotAllowed',
 			name : 'systemMessage'
-		} ]
+		}]
 
-	} ]
+	}]
 
 });

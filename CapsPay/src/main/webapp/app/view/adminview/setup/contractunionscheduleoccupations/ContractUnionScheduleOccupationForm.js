@@ -4,10 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.ContractUnionScheduleOccupationForm',
-{
+Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.ContractUnionScheduleOccupationForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-contractunionscheduleoccupationform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -16,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		xtype : 'customtextfield',
 		layout : 'anchor'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 150,
 		labelSeparator : ''
 	},
@@ -42,7 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			labelWidth : 150,
 			width : '50%'
 		},
-		items : [ {
+		items : [{
 			xtype : 'container',
 			maxWidth : 300,
 			layout : {
@@ -50,7 +49,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				pack : 'start',
 				align : 'stretch'
 			},
-			items : [ {
+			items : [{
 				xtype : 'customtextfield',
 				flex : 1,
 				fieldLabel : 'Occ Code',
@@ -64,8 +63,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				listeners : {
 					click : 'openOccupationCodeSearchWin'
 				}
-			} ]
-			
+			}]
+
 		},
 
 		{
@@ -75,7 +74,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			maxWidth : 250,
 			margin : '0 0 0 20',
 			name : 'unionOccupationCode'
-		} ]
+		}]
 	}, {
 		xtype : 'customtextarea',
 		anchor : '100%',
@@ -93,7 +92,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			labelWidth : 150,
 			width : '50%'
 		},
-		items : [ {
+		items : [{
 			// columnWidth:0.5,
 			maxWidth : 300,
 			xtype : 'container',
@@ -101,7 +100,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				labelWidth : 150,
 				width : '100%'
 			},
-			items : [ {
+			items : [{
 				xtype : 'numberfield',
 				fieldLabel : 'Guarantee Days',
 				value : 0,
@@ -156,7 +155,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				uncheckedValue : 0,
 				checked : true,
 				name : 'isActive'
-			} ]
+			}]
 		}, {
 			columnWidth : 0.5,
 			xtype : 'container',
@@ -165,7 +164,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				labelWidth : 150,
 				width : '100%'
 			},
-			items : [ {
+			items : [{
 				xtype : 'customnumberfield',
 				fieldLabel : 'Guarantee Hours',
 				decimalPrecision : 2,
@@ -216,13 +215,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				uncheckedValue : 0,
 				name : 'isNyMtf',
 				maxWidth : 300
-			}  ]
-		} ]
+			}]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -238,6 +237,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

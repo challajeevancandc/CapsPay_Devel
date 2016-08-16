@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.FeeType', 'CapsPay.model.setup.FeeWorkersCompensation' ],
+	requires : ['CapsPay.model.setup.FeeType', 'CapsPay.model.setup.FeeWorkersCompensation'],
 	alias : 'viewmodel.setup-feetype-viewmodel',
 	stores : {
 		/* FeeType store declaration */
@@ -18,10 +18,10 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			pageSize : 100,
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'feeType',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'feeTypeController/getFeeTypeList',
@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 				}
 			}
 		},
-		
+
 		feeWorkersCompensationList : {
 			model : 'CapsPay.model.setup.FeeWorkersCompensation',
 			autoLoad : false,
@@ -56,30 +56,30 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			}
 		},
 		statusList : {
-			fields : [ {
+			fields : [{
 				name : 'id'
 			}, {
 				name : 'value'
-			} ],
+			}],
 			autoLoad : true,
 			autoDestroy : true,
-			data : [ {
+			data : [{
 				id : 'A',
 				value : 'Active'
 			}, {
 				id : 'I',
 				value : 'Inactive'
-			} ]
+			}]
 		},
 		employeeTypeList : {
-			fields : [ {
+			fields : [{
 				name : 'id'
 			}, {
 				name : 'value'
-			} ],
+			}],
 			autoLoad : true,
 			autoDestroy : true,
-			data : [ {
+			data : [{
 				id : 'All',
 				value : 'All'
 			}, {
@@ -88,17 +88,17 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			}, {
 				id : 'Corporate',
 				value : 'Corporate'
-			} ]
+			}]
 		},
 		rateTypeList : {
-			fields : [ {
+			fields : [{
 				name : 'id'
 			}, {
 				name : 'value'
-			} ],
+			}],
 			autoLoad : true,
 			autoDestroy : true,
-			data : [ {
+			data : [{
 				id : 'Flat Amount',
 				value : 'Flat Amount'
 			}, {
@@ -113,11 +113,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			}, {
 				id : 'Per Paycheck',
 				value : 'Per Paycheck'
-			} ]
+			}]
 		},
 		onlyForUnionList : {
 			model : 'CapsPay.model.setup.Union',
-//			fields : [{name : 'unionId'},{name : 'unionLocalId'},{name : 'parentUnion'},{name : 'description'}],
+			// fields : [{name : 'unionId'},{name : 'unionLocalId'},{name : 'parentUnion'},{name : 'description'}],
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
@@ -181,7 +181,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 				}
 			}
 		},
-		
+
 		wcTypeComboList : {
 			model : 'CapsPay.model.system.WcType',
 			autoLoad : true,

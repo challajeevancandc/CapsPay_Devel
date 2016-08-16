@@ -6,13 +6,12 @@
 
 Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowController',
-	 			'CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowModel' ],
+	requires : ['CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowController', 'CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowModel'],
 	controller : 'system-nonsymmetrytax-taxtypesearch-viewctrl',
 	viewModel : {
 		type : 'system-nonsymmetrytax-taxtypesearch-viewmodel'
 	},
-	//parentViewController : null,
+	// parentViewController : null,
 	xtype : 'taxTypeSearchWindow',
 	gridReference : 'taxTypeSearchGrid',
 	layout : 'border',
@@ -26,18 +25,18 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		margin : 10,
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
-			bind : { 
-				store : '{taxtypeComboList}' 
+			bind : {
+				store : '{taxtypeComboList}'
 			},
 			value : 'tax_type',
 			forceSelection : true,
@@ -55,16 +54,16 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 			listeners : {
 				specialkey : 'onEnterClick'
 			}
-		},{
+		}, {
 			xtype : 'hiddenfield',
 			name : 'currentTaxType',
 			reference : 'txtcurrentTaxType'
-		},  {
+		}, {
 			xtype : 'button',
 			margin : '0 0 0 10',
 			text : 'Submit',
 			handler : 'onTaxTypeSearchBtnClick'
-		} ]
+		}]
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
@@ -72,21 +71,21 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 		defaults : {
 			labelSeparator : '',
 			labelAlign : 'top',
-			margin:'0 0 0 20'
+			margin : '0 0 0 20'
 		},
-		items : [ {
+		items : [{
 			xtype : 'checkbox',
-			margin:'0 0 0 0',
+			margin : '0 0 0 0',
 			reference : 'isFederalCmb',
 			name : 'isFederal',
 			inputValue : 1,
-			uncheckedValue : 0,			
+			uncheckedValue : 0,
 			fieldLabel : 'Federal Taxes'
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'State',
-			labelStyle:'visibility:hidden',
+			labelStyle : 'visibility:hidden',
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',
@@ -133,7 +132,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			fieldLabel : 'Exclude EOR'
-		} ]
+		}]
 	}, {
 		xtype : 'grid',
 		reference : 'taxTypeSearchGrid',
@@ -141,7 +140,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 		flex : 1,
 		autoScroll : true,
 		// title : 'Tax Type Search',
-		columns : [ {
+		columns : [{
 			text : 'Tax Type Id',
 			dataIndex : 'taxTypeId',
 			hidden : true,
@@ -155,7 +154,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 			dataIndex : 'description',
 			flex : 1,
 			minWidth : 200
-		} ],
+		}],
 		bind : {
 			store : '{taxTypeSearchList}'
 		},

@@ -4,10 +4,9 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentForm',
-{
+Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'rules-consecdayruleassignmentform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -43,14 +42,14 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		anchor : '100%',
 		margin : '0 0 0 0',
 		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'container',
 			anchor : '100%',
 			layout : 'anchor',
 			defaults : {
 				labelWidth : 130
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Union Local',
@@ -98,13 +97,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				},
 				valueField : 'contractUnionScheduleOccupationId',
 				displayField : 'occupationCode',
-				tpl: Ext.create('Ext.XTemplate',
-		                  '<tpl for=".">',
-		                   '<div class="x-boundlist-item">',
-		                     '{occupationCode} - {description}',
-		                   '</div>',
-		                  '</tpl>'
-				),
+				tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>'),
 				queryMode : 'local',
 				name : 'contractUnionScheduleOccupationId'
 			}, {
@@ -176,14 +169,14 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				valueField : 'prodValue',
 				displayField : 'prodValue',
 				queryMode : 'local',
-//				listConfig : {
-//					minWidth : 200
-//				},
+				// listConfig : {
+				// minWidth : 200
+				// },
 				bind : {
 					store : '{prodComboList}'
 				},
 				name : 'prod'
-			} ]
+			}]
 		}, {
 			xtype : 'customtextarea',
 			width : '65%',
@@ -203,7 +196,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		defaults : {
 			labelWidth : 130
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Day Type',
@@ -236,7 +229,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			width : '30%',
 			width : 150,
 			name : 'workStatusDescription'
-		} ]
+		}]
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -289,7 +282,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 130,
 			fieldLabel : 'Last updated By'
@@ -306,6 +299,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

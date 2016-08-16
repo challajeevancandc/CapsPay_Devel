@@ -8,11 +8,10 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.setup-wcgroupdetails-viewctrl',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+
 	onWcCodeSelect : function(cmb, rec, eOpts) {
 		if (cmb.getSelectedRecord()) {
 			this.lookupReference('wcCodeDescription').setValue(cmb.getSelectedRecord().get('description'));
@@ -26,25 +25,25 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 		var stateCmb = me.lookupReference('wcGroupStateCmb');
 		var store = me.getStore('setupWcGroupDetailsList');
 		// load w/c group details based upon state
-//		Helper.getStoreRecordsBasedUponId(store, cmb);
-		
+		// Helper.getStoreRecordsBasedUponId(store, cmb);
+
 		if (wcGroupCmb.getValue() && stateCmb.getValue()) {
 			store.getProxy().setExtraParams({
 				'wcGroupId' : wcGroupCmb.getValue(),
 				'state' : stateCmb.getValue()
 			});
 			store.load();
-		
-		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
-		if (saveBtn) {
-			// enabling save button
-			saveBtn.setDisabled(false);
-		}
+
+			// Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+			if (saveBtn) {
+				// enabling save button
+				saveBtn.setDisabled(false);
+			}
 		}
 	},
 
-	//saving/updating the form
+	// saving/updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('wcGroupDetailsForm');
 		this.currentGrid = this.lookupReference('wcGroupDetailsGrid');
@@ -54,12 +53,12 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 		formFieldValues.wcGroupId = wcGroupCmb.getValue();
 		formFieldValues.state = stateCmb.getValue();
 		// update the record
-		if (formFieldValues.wcGroupDetailId != null && formFieldValues.wcGroupDetailId != '') { 
+		if (formFieldValues.wcGroupDetailId != null && formFieldValues.wcGroupDetailId != '') {
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
-	
+
 	},
 
 	// used this viewmodel initialization function to disable the save

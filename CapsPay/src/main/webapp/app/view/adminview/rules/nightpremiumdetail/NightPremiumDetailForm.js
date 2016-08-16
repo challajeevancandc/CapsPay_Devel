@@ -6,11 +6,11 @@
 
 Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'rules-nightpremiumdetailform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
-	isDuplicateBtn:true,
+	isDuplicateBtn : true,
 	layout : {
 		type : 'anchor',
 		align : 'stretch',
@@ -37,15 +37,14 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 		hidden : true,
 		name : 'updateCount',
 		anchor : '70%'
-	},
-	{
+	}, {
 		xtype : 'datefield',
 		fieldLabel : 'EffectiveDate',
 		hidden : true,
 		name : 'effectiveDate',
 		format : Helper.getDefaultDateFormat(),
-//		value : new Date(),
-		value:'2001-01-01',
+		// value : new Date(),
+		value : '2001-01-01',
 		anchor : '70%'
 	},
 	/* eof the hidden field */
@@ -58,7 +57,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			maxLength : 9,
 			decimalPrecision : 2
 		},
-		items : [ {
+		items : [{
 			fieldLabel : 'Called To Work Begin',
 			width : '20%',
 			maxWidth : 130,
@@ -99,7 +98,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			decimalPrecision : 6,
 			maxWidth : 130,
 			reference : 'maximumHourlyRateField',
-			/*allowBlank : false,*/
+			/* allowBlank : false, */
 			name : 'maximumHourlyRate'
 		}
 
@@ -113,7 +112,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			uncheckedValue : 0,
 			margin : '0 0 0 10px'
 		},
-		items : [ {
+		items : [{
 			fieldLabel : 'Pay On 1x Only',
 			width : '20%',
 			maxWidth : 130,
@@ -138,7 +137,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			maxWidth : 130,
 			name : 'payOnGoldTime'
 		}]
-	},{
+	}, {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		defaults : {
@@ -147,7 +146,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			uncheckedValue : 0,
 			margin : '0 0 0 10px'
 		},
-		items : [ {
+		items : [{
 			fieldLabel : 'Include Travel AM',
 			width : '20%',
 			maxWidth : 130,
@@ -167,12 +166,12 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			width : '20%',
 			maxWidth : 130,
 			name : 'includeMakeupPM'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 10',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			width : '25%',
 			maxWidth : 140,
@@ -190,6 +189,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

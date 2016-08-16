@@ -6,9 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 	extend : 'Ext.form.Panel',
-	requires : [ 'Ext.form.Panel', 'Ext.button.Button',
-	 			'CapsPay.view.common.CustomTextField',
-				'Ext.grid.plugin.RowEditing' ],
+	requires : ['Ext.form.Panel', 'Ext.button.Button', 'CapsPay.view.common.CustomTextField', 'Ext.grid.plugin.RowEditing'],
 	xtype : 'eor-taxpaymentform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
@@ -16,14 +14,14 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 	layout : {
 		type : 'vbox'
 	},
-	dockedItems : [ {
+	dockedItems : [{
 		xtype : 'toolbar',
 		dock : 'top',
-		//enableOverflow : true,
+		// enableOverflow : true,
 		defaults : {
 			xtype : 'button'
 		},
-		items : [ {
+		items : [{
 			text : 'Clear',
 			handler : 'onClearBtnClick',
 			reference : 'tbClearBtn'
@@ -37,9 +35,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			iconCls : 'refresh-icon',
 			handler : 'onRefreshBtnClick',
 			reference : 'refreshBtn'
-		}
-		]
-	} ],
+		}]
+	}],
 	defaults : {
 		labelWidth : 130,
 		maxWidth : 800
@@ -56,7 +53,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		hidden : true,
 		fieldLabel : 'IdTax Payment',
 		name : 'taxPaymentId'
-	},{
+	}, {
 		xtype : 'textfield',
 		hidden : true,
 		fieldLabel : 'IdTax Type',
@@ -96,7 +93,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		defaults : {
 			labelWidth : 130
 		},
-		items : [ {
+		items : [{
 			xtype : 'datefield',
 			fieldLabel : 'Settlement Date',
 			name : 'settlementDate',
@@ -125,7 +122,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			maxWidth : 300,
 			width : '30%',
 			labelWidth : 100
-		} ]
+		}]
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Liability Date',
@@ -148,7 +145,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			xtype : 'customtextfield',
 			labelWidth : 130
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			valueField : 'type',
@@ -177,14 +174,14 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			disabled : true,
 			reference : 'cbIsSentToGl',
 			margin : '0 0 0 20'
-		} ]
+		}]
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Check Number',
 		maxWidth : 240,
 		width : '100%',
 		maxLength : 10,
-//		allowBlank : false,
+		// allowBlank : false,
 		disabled : true,
 		reference : 'txtCheckNumber',
 		name : 'checkNumber'
@@ -195,7 +192,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		displayField : 'bankName',
 		queryMode : 'local',
 		bind : {
-			store : '{bankAccountComboList}' 
+			store : '{bankAccountComboList}'
 		},
 		listConfig : {
 			minWidth : 300
@@ -204,7 +201,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		width : '100%',
 		fieldLabel : 'Bank',
 		name : 'bankId',
-//		allowBlank : false,
+		// allowBlank : false,
 		disabled : true,
 		reference : 'cmbBank'
 	}, {
@@ -235,7 +232,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		defualts : {
 			labelSeparator : ''
 		},
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 130,
 			fieldLabel : 'Last updated By'
@@ -252,7 +249,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

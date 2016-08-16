@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReductionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-futacreditreductionform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 	defaults : {
 		allowBlank : false
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		labelSeparator : ''
 	},
@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -100,6 +100,6 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

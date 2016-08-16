@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.security.roles.RolesForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'security-rolesform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesForm', {
 		anchor : '100%',
 		maxWidth : 700
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 120,
 		labelSeparator : ''
 	},
@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

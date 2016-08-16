@@ -6,16 +6,16 @@
 
 Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'reports-reportgroupform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor'
 	},
-	/*defaults : {
-		maxWidth : 700
-	},*/
+	/*
+	 * defaults : { maxWidth : 700 },
+	 */
 	fieldDefaults : {
 		labelWidth : 120,
 		anchor : '100%',
@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Description',
-		/*allowBlank : false,*/
+		/* allowBlank : false, */
 		maxWidth : 500,
 		maxLength : 50,
 		reference : 'txtDescription',
@@ -56,20 +56,20 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Edit Copies',
 		decimalPrecision : 0,
-		/*allowBlank : false,*/
+		/* allowBlank : false, */
 		maxWidth : 170,
-		minValue : 0, //prevents negative numbers
+		minValue : 0, // prevents negative numbers
 		// Remove spinner buttons, and arrow key and mouse wheel listeners
-	
+
 		maxLength : 2,
 		name : 'editCopies'
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Invoice Copies',
 		decimalPrecision : 0,
-		/*allowBlank : false,*/
+		/* allowBlank : false, */
 		maxWidth : 170,
-		minValue : 0, //prevents negative numbers
+		minValue : 0, // prevents negative numbers
 		// Remove spinner buttons, and arrow key and mouse wheel listeners
 		hideTrigger : true,
 		keyNavEnabled : false,
@@ -87,17 +87,17 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		defualts:{
+		defualts : {
 			labelSeparator : ''
 		},
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 120,
 			fieldLabel : 'Last updated By'
-		},{
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},  {
+		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
 			margin : '0 0 0 10',
@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}]
 
 });

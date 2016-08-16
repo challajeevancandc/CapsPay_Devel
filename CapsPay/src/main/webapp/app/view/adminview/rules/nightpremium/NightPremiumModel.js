@@ -1,12 +1,12 @@
 /**
- * Admin's rules - Night Premium  viewmodel
+ * Admin's rules - Night Premium viewmodel
  * 
  * @author svangara
  * 
  */
 Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.NightPremium' ],
+	requires : ['CapsPay.model.rules.NightPremium'],
 	alias : 'viewmodel.rules-nightpremium-viewmodel',
 	stores : {
 		/* NightPremium store declaration */

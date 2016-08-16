@@ -5,8 +5,8 @@
 Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.client-clients-viewctrl',
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+
 	initViewModel : function(viewModel) {
 		var me = this;
 		var clientListStore = this.getStore('clientList');
@@ -16,43 +16,43 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var clientParentComboStore = this.getStore('clientParentComboList');
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 
-		//Populate client list in grid
+		// Populate client list in grid
 		clientListStore.getProxy().setExtraParams({
 			'clientId' : clientCmb.getValue(),
 			'eorId' : eorCmb.getValue()
 		});
 		clientListStore.load();
 
-		//populate client billing pool combo list
+		// populate client billing pool combo list
 		clientBillingPoolComboStore.getProxy().setExtraParams({
 			'eorId' : eorCmb.getValue()
 		});
 		clientBillingPoolComboStore.load();
 
-		//populate cost group combo list
+		// populate cost group combo list
 		costGroupComboStore.getProxy().setExtraParams({
 			'eorId' : eorCmb.getValue()
 		});
 		costGroupComboStore.load();
 
-		//populate client combo list
+		// populate client combo list
 		clientParentComboStore.getProxy().setExtraParams({
 			'eorId' : eorCmb.getValue()
 		});
 		clientParentComboStore.load();
-		
-		//code to show hide sick time accrual field
-		if(Permission.getIsMasterAdmin()) {
+
+		// code to show hide sick time accrual field
+		if (Permission.getIsMasterAdmin()) {
 			me.lookupReference('sickTimeAccrualField').show();
 		} else {
 			me.lookupReference('sickTimeAccrualField').hide();
 		}
-		
+
 	},
-	
+
 	onClientGridSelected : function() {
 		var me = this;
-		var selectedRecord  = me.lookupReference('clientsGrid').getSelectionModel().getSelection()[0].data;
+		var selectedRecord = me.lookupReference('clientsGrid').getSelectionModel().getSelection()[0].data;
 		var clientName = selectedRecord.clientName;
 		var clientId = selectedRecord.clientId;
 		var headerClientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -60,31 +60,31 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		headerClientCombo.setRawValue(clientName);
 		localStorage.setItem('clientId', '0');
 		localStorage.setItem('clientName', '');
-		//clear the header store combo
+		// clear the header store combo
 		headerController.clearStoreData(false, true, true);
-    	// add code here on enter button 
+		// add code here on enter button
 		headerController.closeClientTabs();
-    	Helper.setClientId(0);
-    	headerController.refreshClientList();
+		Helper.setClientId(0);
+		headerController.refreshClientList();
 	},
-	
+
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			//Getting the current form object
+			// Getting the current form object
 			me.currentForm = me.lookupReference('clientsForm');
 			var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-			if(selectedRecord.get('clientParentId') > 0) {
+			if (selectedRecord.get('clientParentId') > 0) {
 				me.getClientList(eorCombo.getValue(), '', selectedRecord.get('clientParentId'), true, selectedRecord);
 			} else {
-				//populate client combo list
+				// populate client combo list
 				me.loadDefaultClientParentList();
 				me.currentForm.loadRecord(selectedRecord);
 			}
-			
+
 			// load record in form
-			//me.currentForm.loadRecord(selectedRecord);
+			// me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
@@ -95,19 +95,19 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var me = this;
 		var clientListStore = this.getStore('clientList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		//me.lookupReference('clientsGrid').getStore().clearFilter();
+		// me.lookupReference('clientsGrid').getStore().clearFilter();
 		clientListStore.getProxy().setExtraParams({
 			'clientId' : null,
 			'eorId' : eorCmb.getValue()
 		});
-		//clientListStore.load();
-		//me.resetFormFields(me.lookupReference('clientsForm')); 
+		// clientListStore.load();
+		// me.resetFormFields(me.lookupReference('clientsForm'));
 		me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));
 		me.loadDefaultClientParentList();
 	},
 	loadDefaultClientParentList : function() {
 		var me = this;
-		//populate client combo list
+		// populate client combo list
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientParentComboStore = me.getStore('clientParentComboList');
 		clientParentComboStore.getProxy().setExtraParams({
@@ -124,12 +124,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	onClienTypeSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var clientType = me.lookupReference('clientTypeCmb').getRawValue();
-		/*if ((clientType != null) && (clientType == 'VENUE')) {
-			me.lookupReference('cbIsUseShowMaint').enable();
-		} else {
-			me.lookupReference('cbIsUseShowMaint').disable();
-			me.lookupReference('cbIsUseShowMaint').setValue(false);
-		}*/
+		/*
+		 * if ((clientType != null) && (clientType == 'VENUE')) { me.lookupReference('cbIsUseShowMaint').enable(); } else { me.lookupReference('cbIsUseShowMaint').disable(); me.lookupReference('cbIsUseShowMaint').setValue(false); }
+		 */
 
 		if ((clientType != null) && (clientType == 'COMMERCIAL')) {
 			me.lookupReference('cbWaiveMp').hide();
@@ -150,7 +147,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientCombo = me.lookupReference('clientParentCombo');
 		if (Helper.getClientId() > 0) {
-			//if user locked to one client, don't fetch data
+			// if user locked to one client, don't fetch data
 			var clientStore = this.getStore('clientParentComboList');
 
 			// search for client name in existing store data if not find then make remote method call to feth client list
@@ -179,7 +176,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		});
 		clientStore.load(function(records, operation, success) {
 			if (success) {
-				if(isParentClient) {
+				if (isParentClient) {
 					me.lookupReference('clientsForm').loadRecord(selectedRecord);
 				}
 			}
@@ -188,13 +185,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	},
 	onClientNameEnter : function(field, e) {
 		var me = this;
-		//Setting the useridprefix
+		// Setting the useridprefix
 		me.setUserIdPrefix();
 	},
 	onAllowExternalUseChange : function(field) {
-		if(field.getValue()) {
+		if (field.getValue()) {
 			var me = this;
-			//Setting the useridprefix
+			// Setting the useridprefix
 			me.setUserIdPrefix();
 		}
 	},
@@ -223,9 +220,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		if (cmbProducersWeekSow == 'ANY') {
 			dfStartOfProducersWeek.setDisabledDays();
 		} else if (cmbProducersWeekSow == 'SUNONLY') {
-			dfStartOfProducersWeek.setDisabledDays([1,2,3,4,5,6]);
+			dfStartOfProducersWeek.setDisabledDays([1, 2, 3, 4, 5, 6]);
 		} else {
-			dfStartOfProducersWeek.setDisabledDays([0,2,3,4,5,6]);
+			dfStartOfProducersWeek.setDisabledDays([0, 2, 3, 4, 5, 6]);
 		}
 	},
 	// Saving/Updating the form
@@ -242,74 +239,74 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		formFieldValues.clientType = me.lookupReference('clientTypeCmb').getRawValue();
 		formFieldValues.amDepartment = me.lookupReference('departmentCmb').getRawValue();
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
-//		formFieldValues.createDate = Date.parse(me.lookupReference('createDateFld').getValue());
+		// formFieldValues.createDate = Date.parse(me.lookupReference('createDateFld').getValue());
 
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
-				
+
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
 			}
 		}
 	},
-	
+
 	onDeleteBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('clientsForm');
 		me.currentGrid = me.lookupReference('clientsGrid');
-		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDate = null;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
-	
-	//common function to save/update the form
+
+	// common function to save/update the form
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh, isNew) {
 		formFieldValues.deleted = 0;
 		if (!currentForm.isValid()) {
 			return;
 		}
 		if (isUpdate) {
-			//Showing the progress bar
+			// Showing the progress bar
 			this.showProgressWindow('Updating, please wait...', 'Updating...');
 		} else {
-			//Showing the progress bar
+			// Showing the progress bar
 			this.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
-		//code to save record(create/update operation)
+		// code to save record(create/update operation)
 		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
 	},
-	
+
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh, isNew) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
-		//Ext.Ajax.setTimeout(360000);
+		// Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout: 360000, //120 seconds
+			timeout : 360000, // 120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						//me.showPageSpecificMessageBasedUponUpdateCount(record);
-						if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
-							if(currentGrid.modelName != undefined ) {
-								if(isGridListRefresh == null || !isGridListRefresh) {
+						// me.showPageSpecificMessageBasedUponUpdateCount(record);
+						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+							if (currentGrid.modelName != undefined) {
+								if (isGridListRefresh == null || !isGridListRefresh) {
 									var modelObj = Ext.create(currentGrid.modelName);
 									// copy all record data to model object
-									Ext.apply(modelObj.data,record);
+									Ext.apply(modelObj.data, record);
 									var uniqueFieldNameToSearch = modelObj.getIdProperty();
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
-									me.reloadGrid(currentGrid,	currentForm);
-									//call here to update the current client detail information
+									me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
+									me.reloadGrid(currentGrid, currentForm);
+									// call here to update the current client detail information
 									var clientHeaderCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-									if(isNew) {
+									if (isNew) {
 										if (clientHeaderCombo.getSelectedRecord() != undefined) {
 											if (clientHeaderCombo.getValue() == record.clientId) {
 												headerController.getTrackingKeyDetail(record.clientId, 0, record.trackingKeySetId);
@@ -318,28 +315,27 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 									}
 								} else {
 									// reload grid data if isGridListRefresh = true
-									me.reloadGrid(currentGrid,	currentForm);
+									me.reloadGrid(currentGrid, currentForm);
 									var headerClientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 									headerClientCombo.setRawValue(record.clientName);
 									localStorage.setItem('clientId', '0');
 									localStorage.setItem('clientName', '');
-									//clear the header store combo
+									// clear the header store combo
 									headerController.clearStoreData(false, true, true);
-							    	// add code here on enter button 
+									// add code here on enter button
 									headerController.closeClientTabs();
-							    	Helper.setClientId(0);
-							    	headerController.refreshClientList();
+									Helper.setClientId(0);
+									headerController.refreshClientList();
 								}
-							}
-							else{
-								//Hide the progress bar upon success of operation
+							} else {
+								// Hide the progress bar upon success of operation
 								Ext.MessageBox.hide();
 							}
-					  }
+						}
 					}
 				} catch (ex) {
-					//Hide the progress bar upon success of operation
+					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 
@@ -354,47 +350,47 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			}
 		});
 	},
-	
+
 	isValidContent : function() {
-		var me= this;
-		if(!me.lookupReference('rfActive').getValue()) {
+		var me = this;
+		if (!me.lookupReference('rfActive').getValue()) {
 			me.lookupReference('allowClientUseCheckBox').setValue(false);
 		}
-		var feinNumberLength =  me.lookupReference('txtFeinNumber').getValue().replace(/-/g, '').length;
-		if(feinNumberLength != 0 && feinNumberLength < 9) {
+		var feinNumberLength = me.lookupReference('txtFeinNumber').getValue().replace(/-/g, '').length;
+		if (feinNumberLength != 0 && feinNumberLength < 9) {
 			Helper.showMessage('Error', 'FEIN number must be of 9 digits.', null, Ext.MessageBox.ERROR);
 			me.lookupReference('txtFeinNumber').focus();
 			return false;
 		}
-		if(me.lookupReference('allowClientUseCheckBox').getValue()) {
-			if(me.lookupReference('clientCoordinatorField').getRawValue().length < 2) {
+		if (me.lookupReference('allowClientUseCheckBox').getValue()) {
+			if (me.lookupReference('clientCoordinatorField').getRawValue().length < 2) {
 				Helper.showMessage('Error', 'For external use, you must enter a Client Email address', null, Ext.MessageBox.ERROR);
 				me.lookupReference('clientCoordinatorField').focus();
 				return false;
-			} 
-			
-			if(me.lookupReference('trackingKeySetCombo').getRawValue().length < 1) {
+			}
+
+			if (me.lookupReference('trackingKeySetCombo').getRawValue().length < 1) {
 				Helper.showMessage('Error', 'For external use, you must select a default Tracking Key Set', null, Ext.MessageBox.ERROR);
 				me.lookupReference('trackingKeySetCombo').focus();
 				return false;
-			} 
-			
-			if(me.lookupReference('departmentCmb').getRawValue().length < 1) {
+			}
+
+			if (me.lookupReference('departmentCmb').getRawValue().length < 1) {
 				Helper.showMessage('Error', 'For external use, you must select a default AM Department', null, Ext.MessageBox.ERROR);
 				me.lookupReference('departmentCmb').focus();
 				return false;
 			}
 		}
-		if(me.lookupReference('startOfWorkPeriodField').getRawValue().length > 1) {
+		if (me.lookupReference('startOfWorkPeriodField').getRawValue().length > 1) {
 			Helper.showMessage('Warning', 'You set a value for the start of work period.  This should usually be left blank, and will have bad effects if it is set incorrectly.', null, Ext.MessageBox.WARNING);
-			
+
 		}
-		
-		if(me.lookupReference('txtUserIdPrefix').getRawValue().length < 1) {
-			//Setting the useridprefix
+
+		if (me.lookupReference('txtUserIdPrefix').getRawValue().length < 1) {
+			// Setting the useridprefix
 			me.setUserIdPrefix();
 		}
-		
+
 		return true;
 	}
 });

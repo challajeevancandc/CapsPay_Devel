@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-changeofday',
 	title : 'Change Of Day Rule',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.rules.changeofday.ChangeOfDayController',
-			'CapsPay.view.adminview.rules.changeofday.ChangeOfDayModel',
-			'CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', 'CapsPay.view.adminview.rules.changeofday.ChangeOfDayModel', 'CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm'],
 	controller : 'rules-changeofday-viewctrl',
 	viewModel : {
 		type : 'rules-changeofday-viewmodel'
@@ -25,15 +22,15 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.ChangeOfDay',
 		reference : 'changeOfDayGrid',
-//		titleText : 'Change Of Day Rule',
-		columns : [ {
+		// titleText : 'Change Of Day Rule',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -61,10 +58,10 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 		}, {
 			text : 'Active',
 			minWidth : 200,
-			hidden:true,
+			hidden : true,
 			// flex : 1,
 			dataIndex : 'isActive'
-		},{
+		}, {
 			text : 'Update User',
 			minWidth : 130,
 			hidden : true,
@@ -76,7 +73,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
-		} ],
+		}],
 		bind : {
 			store : '{changeOfDayList}'
 		},
@@ -94,5 +91,5 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 		isCopyBtn : false,
 		permissionType : 'HgChangeOfDay',
 		reference : 'changeOfDayForm'
-	} ]
+	}]
 });

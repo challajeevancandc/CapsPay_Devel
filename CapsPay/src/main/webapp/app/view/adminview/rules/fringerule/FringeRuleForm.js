@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRuleForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'rules-fringeruleform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -53,11 +53,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRuleForm', {
 		maxWidth : 500,
 		maxLength : 255,
 		name : 'fringeDescription'
-	},{
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 130,
 			fieldLabel : 'Last updated By'
@@ -74,6 +74,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRuleForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

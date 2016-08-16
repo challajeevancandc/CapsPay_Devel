@@ -4,17 +4,12 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRules',
-{
+Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRules', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-sicktimeaccrualrules',
 	title : 'Sick Time Rule',
-	requires : [
-			'Ext.container.Container',
-			'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRulesController',
-			'CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRulesModel',
-			'CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRulesController', 'CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRulesModel',
+			'CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm'],
 	controller : 'rules-sicktimeaccrualrules-viewctrl',
 	viewModel : {
 		type : 'rules-sicktimeaccrualrules-viewmodel'
@@ -29,14 +24,14 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
-		//this model  name property is used to add  column level filter based upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.rules.SickTimeAccrualRules',
 		reference : 'sickTimeAccrualRulesGrid',
-		//titleText : 'Sick Time Rule',
-		columns : [ {
+		// titleText : 'Sick Time Rule',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -48,7 +43,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		}, {
 			text : 'Rule Name',
 			minWidth : 200,
-		    flex : 1,
+			flex : 1,
 			dataIndex : 'ruleName'
 		}, {
 			text : 'Active',
@@ -106,7 +101,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			hidden : true,
 			// flex : 1,
 			dataIndex : 'accrualRate',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Accrual Hours',
 			minWidth : 150,
@@ -149,7 +144,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			hidden : true,
 			// flex : 1,
 			dataIndex : 'employeeMinimumWeeklyWorkHours'
-		} ],
+		}],
 		bind : {
 			store : '{sickTimeAccrualRulesList}'
 		},
@@ -167,5 +162,5 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		isCopyBtn : false,
 		permissionType : 'HgRuleSicktime',
 		reference : 'sickTimeAccrualRulesForm'
-	} ]
+	}]
 });

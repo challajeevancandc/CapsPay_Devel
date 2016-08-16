@@ -7,28 +7,23 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-mprules',
 	title : 'Meal Penalty Rules',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.rules.mprules.MPRulesController',
-			'CapsPay.view.adminview.rules.mprules.MPRulesModel',
-			'CapsPay.view.adminview.rules.mprules.MPRulesForm',
-			'CapsPay.store.MpRuleInterval',
-			'Ext.grid.Panel', 'Ext.grid.filters.Filters',
-			'CapsPay.view.common.CustomGrid' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.rules.mprules.MPRulesController', 'CapsPay.view.adminview.rules.mprules.MPRulesModel', 'CapsPay.view.adminview.rules.mprules.MPRulesForm', 'CapsPay.store.MpRuleInterval', 'Ext.grid.Panel', 'Ext.grid.filters.Filters',
+			'CapsPay.view.common.CustomGrid'],
 	controller : 'rules-mprules-viewctrl',
 	viewModel : {
 		type : 'rules-mprules-viewmodel'
 	},
 	// plugins: 'responsive',
-	//added property to get the grid object and form dynamically
+	// added property to get the grid object and form dynamically
 	gridReference : 'mpRulesGrid',
 	formReference : 'mpRulesForm',
-	//End
+	// End
 	layout : {
 		type : 'border'
-		//align : 'stretch',
-		//pack : 'start'
+	// align : 'stretch',
+	// pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
@@ -36,8 +31,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 		// upon model data type
 		modelName : 'CapsPay.model.rules.MPRules',
 		reference : 'mpRulesGrid',
-//		titleText : 'Meal Penalties',
-		columns : [ {
+		// titleText : 'Meal Penalties',
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -67,28 +62,28 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 			align : 'center',
 			dataIndex : 'mpRuleNum',
 			filterField : true
-		} ],
+		}],
 		bind : {
 			store : '{mpRulesList}'
 		}
-		//flex : 1
+	// flex : 1
 	}, {
 		xtype : 'rules-mprulesform',
 		region : 'south',
-		 responsiveConfig: {
-             'height < 800': {
-            	 maxHeight : 500,
-            	 flex : 5
-             },
+		responsiveConfig : {
+			'height < 800' : {
+				maxHeight : 500,
+				flex : 5
+			},
 
-             'height >= 800': {
-            	 maxHeight : 700
-            	// flex : 5
-             }
-         },
-		//flex : 5,
+			'height >= 800' : {
+				maxHeight : 700
+			// flex : 5
+			}
+		},
+		// flex : 5,
 		url : 'mpRulesController/saveOrUpdateMpRule',
-		//maxHeight : 520,
+		// maxHeight : 520,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
