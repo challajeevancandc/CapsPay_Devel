@@ -10,7 +10,7 @@ CREATE PROCEDURE Capspay.usp_adjustment_credit_debit_timecards (@P_Cred_Debt_Bat
                                                                 @P_Use_Orig_Fed_State_W4      BIT,
                                                                 @P_Refund_Orig_Fees           BIT,
                                                                 @P_Force_Mtf_Refund           BIT,
-												    @P_Force_Garnishments_Refund  BIT,
+																@P_Force_Garnishments_Refund  BIT,
                                                                 @P_Reduce_Fwt_To_Avoid_Recoup BIT,
                                                                 @P_Reduce_Swt_To_Avoid_Recoup BIT,
                                                                 @P_Net_Returned               BIT,												    
