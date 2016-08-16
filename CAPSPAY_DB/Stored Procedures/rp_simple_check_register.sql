@@ -487,7 +487,7 @@ AS
                                                    AND deduction.is_deleted = 0
       GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
-        is_negative
+        IIF(deduction.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0)
 
       --  Payments - by pay_sheet
       SELECT     DISTINCT
@@ -636,7 +636,7 @@ AS
                                       WHERE      #tmp_Scr_Keys.pay_sheet_id = tskey1.pay_sheet_id
                                       ORDER      BY
                                        concat(',', proj1.proj_name)
-                                      FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 1, '')), '&amp;', '&')
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '')), '&amp;', '&')
                   END) AS Proj_Name,
                  ps.ssn AS SSN,
                  'xxx-xx-' + SUBSTRING(ps.ssn, 6, 4) AS SSN_masked,
