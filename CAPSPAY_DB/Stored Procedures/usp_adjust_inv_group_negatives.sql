@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id INT,
+ALTER PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id INT,
                                                             @P_User_Id          INT,
                                                             @P_Message          VARCHAR(500) Output
 AS
@@ -455,7 +455,7 @@ AS
                      GETDATE() AS create_datetime,
                      GETDATE() AS update_datetime,
                      @P_User_Id AS update_user,
-                     sel.Timecard_Header_Id
+                     sel.timecard_header_id
           FROM       Capspay.Ps_Payment pmt
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON pmt.pay_sheet_id = ps.pay_sheet_id
                                                 AND ps.is_deleted = 0
@@ -483,7 +483,162 @@ AS
                       tch.pay_sheet_id,
                       tch_old.pay_sheet_id) sel ON sel.pay_sheet_id_old = pmt.pay_sheet_id
           WHERE      pmt.is_deleted = 0
-                     AND ISNULL(pmt.payment_status,'') = ''
+                     AND isnull(pmt.payment_status, '') = ''
+
+          --Negative pay_sheets
+          SELECT     ps.pay_sheet_id,
+                     tch_adj_from.pay_sheet_id AS orig_pay_sheet_id,
+                     tcha.is_force_mtf_refund,
+                     tcha.is_force_garnishments_refund
+          INTO       #tmp_negative_pay_sheets
+          FROM       Capspay.Ps_Pay_Sheet ps
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                       AND tch.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjusted_from_id
+                                                                AND tch_adj_from.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                   AND tcha.is_deleted = 0
+          WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+                     AND tcha.is_negative_adjustment = 1
+
+          --Refund MTF
+          INSERT INTO Capspay.Ps_Deduction
+                      (pay_sheet_id,
+                       eor_employee_garnishment_id,
+                       eor_employee_minor_trust_fund_id,
+                       deduction_date,
+                       amount,
+                       calc_by,
+                       amount_calculated_on,
+                       is_not_taken,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by,
+                       work_period,
+                       ps_deduction_adjustment_from_id)
+          SELECT     DISTINCT
+                     ps.pay_sheet_id,
+                     eor_employee_garnishment_id,
+                     eor_employee_minor_trust_fund_id,
+                     deduction_date,
+                     -amount,
+                     calc_by,
+                     -amount_calculated_on,
+                     is_not_taken,
+                     0 AS is_deleted,
+                     0 AS update_count,
+                     GETDATE() AS created_on,
+                     GETDATE() AS updated_on,
+                     @P_User_Id AS updated_by,
+                     work_period,
+                     pd.ps_deduction_id AS Ps_Deduction_Adjustment_From_Id
+          FROM       Capspay.Ps_Deduction pd
+          INNER JOIN #tmp_negative_pay_sheets ps ON ps.orig_pay_sheet_id = pd.pay_sheet_id
+          INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ps.orig_pay_sheet_id
+                                                   AND sheet.is_deleted = 0
+          WHERE      pd.is_deleted = 0
+                     AND ps.is_force_mtf_refund = 1
+
+          --Refund Garnishments
+          INSERT INTO Capspay.Ps_Deduction
+                      (pay_sheet_id,
+                       eor_employee_garnishment_id,
+                       eor_employee_minor_trust_fund_id,
+                       deduction_date,
+                       amount,
+                       calc_by,
+                       amount_calculated_on,
+                       is_not_taken,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by,
+                       work_period,
+                       ps_deduction_adjustment_from_id)
+          SELECT     ps.pay_sheet_id,
+                     eor_employee_garnishment_id,
+                     eor_employee_minor_trust_fund_id,
+                     deduction_date,
+                     -amount,
+                     calc_by,
+                     -amount_calculated_on,
+                     is_not_taken,
+                     0 AS is_deleted,
+                     0 AS update_count,
+                     GETDATE() AS created_on,
+                     GETDATE() AS updated_on,
+                     @P_User_Id AS updated_by,
+                     work_period,
+                     pd.ps_deduction_id AS Ps_Deduction_Adjustment_From_Id
+          FROM       Capspay.Ps_Deduction pd
+          INNER JOIN #tmp_negative_pay_sheets ps ON ps.orig_pay_sheet_id = pd.pay_sheet_id
+          INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ps.orig_pay_sheet_id
+                                                   AND sheet.is_deleted = 0
+          WHERE      pd.is_deleted = 0
+                     AND ps.is_force_garnishments_refund = 1
+
+          INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
+                      (eor_employee_minor_trust_fund_id,
+                       invoice_group_id,
+                       timecard_deduction_id,
+                       amount,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by,
+				   is_amount_adjusted)
+          SELECT     DISTINCT
+                     pd.eor_employee_minor_trust_fund_id,
+                     @P_Invoice_Group_Id AS Invoice_Group_Id,
+                     NULL AS timecard_deduction_id,
+                     pd.amount,
+                     0 AS Is_Deleted,
+                     0 AS Update_Count,
+                     GETDATE() AS Created_On,
+                     GETDATE() AS Updated_On,
+                     @P_User_Id AS Updated_By,
+				 0
+          FROM       Capspay.Ps_Deduction pd
+          INNER JOIN #tmp_negative_pay_sheets ps ON ps.orig_pay_sheet_id = pd.pay_sheet_id
+          INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ps.orig_pay_sheet_id
+                                                   AND sheet.is_deleted = 0
+          WHERE      pd.is_deleted = 0
+                     AND ps.is_force_mtf_refund = 0
+                     AND pd.eor_employee_minor_trust_fund_id IS NOT NULL
+
+          INSERT INTO Capspay.Eo_Eor_Employee_Garnishment_Credit
+                      (eor_employee_garnishment_id,
+                       invoice_group_id,
+                       timecard_deduction_id,
+                       amount,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by,
+				   is_amount_adjusted)
+          SELECT     DISTINCT
+                     pd.eor_employee_garnishment_id,
+                     @P_Invoice_Group_Id AS Invoice_Group_Id,
+                     NULL AS timecard_deduction_id,
+                     pd.amount,
+                     0 AS Is_Deleted,
+                     0 AS Update_Count,
+                     GETDATE() AS Created_On,
+                     GETDATE() AS Updated_On,
+                     @P_User_Id AS Updated_By,
+				 0
+          FROM       Capspay.Ps_Deduction pd
+          INNER JOIN #tmp_negative_pay_sheets ps ON ps.orig_pay_sheet_id = pd.pay_sheet_id
+          INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ps.orig_pay_sheet_id
+                                                   AND sheet.is_deleted = 0
+          WHERE      pd.is_deleted = 0
+                     AND ps.is_force_garnishments_refund = 0
+                     AND pd.eor_employee_garnishment_id IS NOT NULL
 
           -- Adjustment inside "Week" Window - START
           -- OK to write negative PS_DEDUCTIONS for Garnishments and MTFs
@@ -581,6 +736,7 @@ AS
           ORDER      BY
             timecard_header_id,
             eor_employee_garnishment_id -- psd.idps_deduction
+
           -- 
           -- Insert 1-Time Off-Setting Deduction for MTFs
           -- 
