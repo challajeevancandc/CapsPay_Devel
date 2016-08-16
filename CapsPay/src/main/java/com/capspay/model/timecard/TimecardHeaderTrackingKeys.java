@@ -19,7 +19,7 @@ public class TimecardHeaderTrackingKeys implements Serializable {
 	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "Timecard_Header_Tk_Id")
-	private long timecardHeaderTkId;
+	private Long timecardHeaderTkId;
     
     @Column(name = "Timecard_Header_Id")
 	private Long timecardHeaderId;
@@ -66,11 +66,11 @@ public class TimecardHeaderTrackingKeys implements Serializable {
     @Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public long getTimecardHeaderTkId() {
+	public Long getTimecardHeaderTkId() {
 		return timecardHeaderTkId;
 	}
 
-	public void setTimecardHeaderTkId(long timecardHeaderTkId) {
+	public void setTimecardHeaderTkId(Long timecardHeaderTkId) {
 		this.timecardHeaderTkId = timecardHeaderTkId;
 	}
 

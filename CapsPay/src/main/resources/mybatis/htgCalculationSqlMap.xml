@@ -167,7 +167,7 @@
 		LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont WITH (NOLOCK) ON proj_cont.contract_id = cont.contract_id
 		                                                         AND proj_cont.is_deleted = 0
 		                                                         AND proj_cont.project_id = #{projectId}
-		WHERE           un.union_local_id = #{unionLocalId}
+		WHERE           (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
 		                AND cont_work_loc.location_id = #{locationId}
 		                AND sched_occ.occ_code = #{scheduleOccCode}
 		                AND ct.contract_type = #{contractType}
@@ -250,8 +250,8 @@
 			AND huc.Is_Deleted = 0
 			AND hs.Is_Deleted = 0 
 			AND hso.Is_Deleted = 0
-			AND hso.Is_Active = 1
-			AND un.union_local_id = #{unionLocalId}
+			AND hso.Is_Active = 1			
+			AND (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
 	        AND cont_work_loc.location_id = #{locationId}
 	        AND hso.occ_code = #{scheduleOccCode}        
 	        AND un.is_deleted = 0
@@ -336,8 +336,8 @@
 			AND hs.Is_Deleted = 0
 			AND un.is_deleted = 0 
 			AND hso.Is_Deleted = 0
-			AND hso.Is_Active = 1
-			AND un.union_local_id = #{unionLocalId}
+			AND hso.Is_Active = 1			
+			AND (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
 	        AND cont_work_loc.location_id = #{locationId}
 	        AND hso.occ_code = #{scheduleOccCode}        
 	        AND epe.project_employee_id = #{projectEmployeeId}
@@ -1060,7 +1060,7 @@
 		WHERE hc.Is_Deleted = 0 
 			AND huc.Is_Deleted = 0
 			AND hs.Is_Deleted = 0 
-			AND un.union_local_id = #{unionLocalId}
+			AND (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
 	        AND cont_work_loc.location_id = #{locationId}
 	        AND hso.occ_code = #{scheduleOccCode}        
 	        AND un.is_deleted = 0
