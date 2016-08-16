@@ -3,136 +3,136 @@
 	<property name="ireport.zoom" value="2.5937424601000023"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="P_Office" class="java.lang.String">
+	<parameter name="pOffice" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Client_Id_From" class="java.lang.String">
+	<parameter name="pClient_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Client_Id_To" class="java.lang.String">
+	<parameter name="pClient_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Project_Id_From" class="java.lang.String">
+	<parameter name="pProject_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Project_Id_To" class="java.lang.String">
+	<parameter name="pProject_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Invoice_Group_From" class="java.lang.Long">
+	<parameter name="pInvoiceGroup_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Invoice_Group_To" class="java.lang.Long">
+	<parameter name="pInvoiceGroup_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Invoice_From" class="java.lang.Long">
+	<parameter name="pInvoice_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Invoice_To" class="java.lang.Long">
+	<parameter name="pInvoice_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Batch_From" class="java.lang.Long">
+	<parameter name="pBatch_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Batch_To" class="java.lang.Long">
+	<parameter name="pBatch_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Union_Local_Id_From" class="java.lang.Long">
+	<parameter name="pUnionRange_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Union_Local_Id_To" class="java.lang.Long">
+	<parameter name="pUnionRange_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Contract_Id_From" class="java.lang.Long">
+	<parameter name="pContract_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Contract_Id_To" class="java.lang.Long">
+	<parameter name="pContract_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Work_State_From" class="java.lang.String">
+	<parameter name="pWorkStateRange_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Work_State_To" class="java.lang.String">
+	<parameter name="pWorkStateRange_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Rate_Group_From" class="java.lang.String">
+	<parameter name="pRateGroup_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Rate_Group_To" class="java.lang.String">
+	<parameter name="pRateGroup_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Invoice_Date_From" class="java.util.Date">
+	<parameter name="pInvoiceDate_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Invoice_Date_To" class="java.util.Date">
+	<parameter name="pInvoiceDate_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Check_Date_From" class="java.util.Date">
+	<parameter name="pCheckDate_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Check_Date_To" class="java.util.Date">
+	<parameter name="pCheckDate_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Work_Date_From" class="java.util.Date">
+	<parameter name="pWorkDate_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Work_Date_To" class="java.util.Date">
+	<parameter name="pWorkDate_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Sort_By" class="java.lang.String">
+	<parameter name="pSortBy" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Aggregate_By" class="java.lang.String">
+	<parameter name="pAggregateBy" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Show_Adjustment" class="java.lang.Short">
+	<parameter name="pShowAdjustment" class="java.lang.Byte">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Print_Params" class="java.lang.String">
+	<parameter name="pPrintParams" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_Eor_Id" class="java.lang.Long">
+	<parameter name="peor" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="P_User_Id" class="java.lang.Long">
+	<parameter name="pUserId" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_union
-	$P{P_Office},
-	$P{P_Client_Id_From},
-	$P{P_Client_Id_To},
-	$P{P_Project_Id_From},
-	$P{P_Project_Id_To},
-	$P{P_Invoice_Group_From},
-	$P{P_Invoice_Group_To},
-	$P{P_Invoice_From},
-	$P{P_Invoice_To},
-	$P{P_Batch_From},
-	$P{P_Batch_To},
-	$P{P_Union_Local_Id_From},
-	$P{P_Union_Local_Id_To},
-	$P{P_Contract_Id_From},
-	$P{P_Contract_Id_To},
-	$P{P_Work_State_From},
-	$P{P_Work_State_To},
-	$P{P_Rate_Group_From},
-	$P{P_Rate_Group_To},
-	$P{P_Invoice_Date_From},
-	$P{P_Invoice_Date_To},
-	$P{P_Check_Date_From},
-	$P{P_Check_Date_To},
-	$P{P_Work_Date_From},
-	$P{P_Work_Date_To},
-	$P{P_Sort_By},
-	$P{P_Aggregate_By},
-    	$P{P_Show_Adjustment},
-	$P{P_Print_Params},
-	$P{P_Eor_Id},
-	$P{P_User_Id};]]>
+	$P{pOffice},
+	$P{pClient_from},
+	$P{pClient_to},
+	$P{pProject_from},
+	$P{pProject_to},
+	$P{pInvoiceGroup_from},
+	$P{pInvoiceGroup_to},
+	$P{pInvoice_from},
+	$P{pInvoice_to},
+	$P{pBatch_from},
+	$P{pBatch_to},
+	$P{pUnionRange_from},
+	$P{pUnionRange_to},
+	$P{pContract_from},
+	$P{pContract_to},
+	$P{pWorkStateRange_from},
+	$P{pWorkStateRange_to},
+	$P{pRateGroup_from},
+	$P{pRateGroup_to},
+	$P{pInvoiceDate_from},
+	$P{pInvoiceDate_to},
+	$P{pCheckDate_from},
+	$P{pCheckDate_to},
+	$P{pWorkDate_from},
+	$P{pWorkDate_to},
+	$P{pSortBy},
+	$P{pAggregateBy},
+    	$P{pShowAdjustment},
+	$P{pPrintParams},
+	$P{peor},
+	$P{pUserId};]]>
 	</queryString>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="record_type" class="java.lang.String"/>
-	<field name="idpay_sheet" class="java.lang.Long"/>
+	<field name="idPay_sheet" class="java.lang.Long"/>
 	<field name="invoice_number" class="java.lang.String"/>
 	<field name="batch" class="java.lang.String"/>
 	<field name="client_name" class="java.lang.String"/>
@@ -145,12 +145,12 @@
 	<field name="contract_name" class="java.lang.String"/>
 	<field name="rate_group" class="java.lang.String"/>
 	<field name="is_dga_vacation" class="java.lang.Integer"/>
-	<field name="fringe_effective_date" class="java.sql.Timestamp"/>
+	<field name="fringe_effective_date" class="java.sql.Date"/>
 	<field name="benefit_grp_id" class="java.lang.String"/>
 	<field name="benefit_group" class="java.lang.String"/>
 	<field name="process_center_name" class="java.lang.String"/>
-	<field name="payroll_end_date" class="java.lang.String"/>
-	<field name="pay_date" class="java.sql.Timestamp"/>
+	<field name="payroll_end_date" class="java.sql.Date"/>
+	<field name="pay_date" class="java.sql.Date"/>
 	<field name="am_customer_num" class="java.lang.String"/>
 	<field name="employee_number" class="java.lang.String"/>
 	<field name="employee_name" class="java.lang.String"/>
@@ -165,8 +165,8 @@
 	<field name="corp_name" class="java.lang.String"/>
 	<field name="fed_id" class="java.lang.String"/>
 	<field name="work_dates" class="java.lang.String"/>
-	<field name="work_start_date" class="java.lang.String"/>
-	<field name="work_end_date" class="java.lang.String"/>
+	<field name="work_start_date" class="java.sql.Date"/>
+	<field name="work_end_date" class="java.sql.Date"/>
 	<field name="work_days" class="java.math.BigDecimal"/>
 	<field name="occ_code" class="java.lang.String"/>
 	<field name="occ_description" class="java.lang.String"/>
@@ -195,7 +195,9 @@
 	<field name="report_title" class="java.lang.String"/>
 	<field name="username" class="java.lang.String"/>
 	<field name="parameters" class="java.lang.String"/>
-	<field name="fein_number" class="java.lang.String"/>
+	<field name="fein_number" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
 	<variable name="SumHours" class="java.math.BigDecimal" resetType="Group" resetGroup="Summary" calculation="Sum">
 		<variableExpression><![CDATA[$F{emp_hours}]]></variableExpression>
 	</variable>
@@ -327,14 +329,14 @@
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{P_Aggregate_By}+": "]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{pAggregateBy}+": "]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="ed3a3bc2-6263-4338-ab08-3f5c9b413792" x="46" y="0" width="134" height="12"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{P_Aggregate_By}.equals("Venue")? $F{client_name} : $F{aggregate_by}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{pAggregateBy}.equals("Venue")? $F{client_name} : $F{aggregate_by}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="266da002-cf69-4281-aa5c-b0027f644909" x="180" y="0" width="171" height="12"/>
@@ -373,7 +375,7 @@
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="f396857c-c7d9-4250-b569-5ff1d4a7b9be" x="46" y="12" width="134" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
@@ -382,7 +384,7 @@
 			</textField>
 			<staticText>
 				<reportElement uuid="2a2e4ea2-e1fd-4996-8360-54eb77ec26c0" x="425" y="12" width="40" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
@@ -391,7 +393,7 @@
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="fba00362-3b10-4c9e-b16e-c25e3fafd55f" x="113" y="12" width="312" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
@@ -400,7 +402,7 @@
 			</textField>
 			<textField pattern="M/d/yy" isBlankWhenNull="true">
 				<reportElement uuid="71b6b78f-25c5-4928-a032-0c2c77badee1" x="465" y="12" width="73" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
@@ -409,7 +411,7 @@
 			</textField>
 			<staticText>
 				<reportElement uuid="738c0d11-85e6-43e9-982d-f4c8805d7052" x="1" y="12" width="45" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
@@ -418,7 +420,7 @@
 			</staticText>
 			<staticText>
 				<reportElement uuid="b9dad1bd-f13c-4207-a883-d2a9ddebeb23" x="379" y="12" width="46" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
@@ -427,7 +429,7 @@
 			</staticText>
 			<staticText>
 				<reportElement uuid="cc221b0f-6daa-4149-bf57-e06b315f00e5" x="351" y="12" width="28" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
@@ -436,7 +438,7 @@
 			</staticText>
 			<staticText>
 				<reportElement uuid="308e70f3-c106-4f91-bf4a-f90e181a1e18" x="351" y="24" width="28" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
@@ -445,7 +447,7 @@
 			</staticText>
 			<staticText>
 				<reportElement uuid="04c661ce-a465-4792-938c-921cef5e3004" x="425" y="24" width="40" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
@@ -454,7 +456,7 @@
 			</staticText>
 			<staticText>
 				<reportElement uuid="11803eb8-e9dc-4f90-8513-1f5de9b94d3b" x="1" y="24" width="45" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
@@ -463,7 +465,7 @@
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="83f3dbaf-3114-46cd-96ee-65697341b468" x="46" y="24" width="134" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
@@ -472,7 +474,7 @@
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="e703fae7-3461-41ee-a693-ba6b121d9c2a" x="113" y="24" width="312" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
@@ -481,7 +483,7 @@
 			</textField>
 			<staticText>
 				<reportElement uuid="2d6c369d-056b-4db1-9861-d817bde53f4e" x="379" y="24" width="46" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
@@ -490,7 +492,7 @@
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="48f0f22d-6e8d-4bf1-831b-bbb216a2782e" x="465" y="24" width="73" height="12">
-					<printWhenExpression><![CDATA[!$P{P_Aggregate_By}.equals("Venue")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
