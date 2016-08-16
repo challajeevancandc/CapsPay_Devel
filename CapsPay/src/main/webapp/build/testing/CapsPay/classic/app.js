@@ -293016,6 +293016,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         var computeBatchBtn = Ext.ComponentQuery.query('button[text="Compute Batch"]', me.getView())[0];
         var moveCardsBtn = Ext.ComponentQuery.query('button[text="Move Cards"]', me.getView())[0];
         var changeLocationBtn = Ext.ComponentQuery.query('button[text="Change Location"]', me.getView())[0];
+        var completeBatchBtn = Ext.ComponentQuery.query('button[text="Batch is Complete"]', me.getView())[0];
         approveBatchBtn.hide();
         batchCompleteBtn.hide();
         receivedByCapsBtn.hide();
@@ -293150,6 +293151,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                         receivedByCapsBtn.show();
                         reOpenBatchBtn.show();
                     }
+                    batchCompleteBtn.hide();
                 }
                 if (batchStatus == "Submitted") {
                     if (me.isHasPermissionForBatchApproval()) {
@@ -293551,7 +293553,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             me.lookupReference('tbComputeBatchBtn').show();
             me.lookupReference('tbPointZeroBtn').show();
             me.lookupReference('tbTCReportBtn').show();
-            me.lookupReference('tbBatchCompleteBtn').show();
             me.lookupReference('batchEntryAuditBtn').hide();
         }
     },
@@ -357705,6 +357706,34 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     }
                 ]);
             }
+            if (Helper.isClientUser()) {
+                me.lookupReference('gridButtons').add([
+                    {
+                        xtype: 'button',
+                        text: 'Grace',
+                        reference: 'graceButton',
+                        tooltip: "Click this button if you would like to indicate 'grace' was called for the first meal or at wrap for any given day.",
+                        enableToggle: true,
+                        listeners: {
+                            toggle: function() {
+                                me.showHideMeal1GraceColumns(false);
+                            }
+                        }
+                    },
+                    {
+                        xtype: 'button',
+                        text: 'Walking',
+                        reference: 'walkingButton',
+                        tooltip: 'Click this button to indicate when a walking meal was provided to an employee for any given day.',
+                        enableToggle: true,
+                        listeners: {
+                            toggle: function() {
+                                me.showHideMeal1WalkingColumn(false);
+                            }
+                        }
+                    }
+                ]);
+            }
             if (Helper.isInternalUser() || Helper.getClientType() != "COMMERCIAL") {
                 if (Helper.getCurrentProjectData().isOptionToWaiveMP == 1) {
                     me.lookupReference('gridButtons').add({
@@ -359154,7 +359183,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 if (timecardHeaderRecord.get('isHalfDayAllowed') == 1) {
                     me.lookupReference('halfdayButton').show();
                 } else {
-                    me.lookupReference('halfdayButton').hide();
+                    if (!Helper.isClientUser()) {
+                        me.lookupReference('halfdayButton').hide();
+                    }
                 }
             }
             if (request != "Refresh") {
@@ -371455,5 +371486,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
