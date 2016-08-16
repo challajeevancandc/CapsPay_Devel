@@ -702,7 +702,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				},
 				// reference : 'trackingKeysSetField',
 				defaults : {
-					xtype : 'textfield',
+					xtype : 'customtextfield',
 					labelAlign : 'top',
 					labelStyle : 'font-weight : bold;',
 					labelSeparator : "",
