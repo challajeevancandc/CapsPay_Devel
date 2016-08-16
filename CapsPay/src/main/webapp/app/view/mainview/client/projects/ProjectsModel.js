@@ -1,6 +1,5 @@
 /**
- * This class is the view model for the Projects view of client section in main
- * app.
+ * This class is the view model for the Projects view of client section in main app.
  * 
  * @author svangara
  */
@@ -15,13 +14,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'projectName',
 				direction : 'ASC'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'projectController/getProjectList',
@@ -42,10 +41,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 			}
 		},
 		projectTypeList : {
-			fields : [{name : 'contractType',type : 'string'},
-			          {name : 'contractTypeId', type : 'int'}],
+			fields : [{
+				name : 'contractType',
+				type : 'string'
+			}, {
+				name : 'contractTypeId',
+				type : 'int'
+			}],
 			autoLoad : false,
-			autoDestroy:true,
+			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractController/getContractTypeComboList',
@@ -132,7 +136,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		trackingKeySetComboList : {
 			model : 'CapsPay.model.system.TrackingKeySet',
 			autoLoad : true,
@@ -145,7 +149,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		defaultWorkZoneComboList : {
 			model : 'CapsPay.model.system.WorkZone',
 			autoLoad : true,
@@ -158,7 +162,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		reportGroupComboList : {
 			model : 'CapsPay.model.reports.ReportGroup',
 			autoLoad : true,
@@ -171,7 +175,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		costGroupComboList : {
 			model : 'CapsPay.model.setup.CostGroup',
 			autoLoad : false,
@@ -185,7 +189,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		diskFormatComboList : {
 			model : 'CapsPay.model.setup.DiskFormat',
 			autoLoad : true,
@@ -199,7 +203,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		clientBillingContactComboList : {
 			model : 'CapsPay.model.client.ClientBillingContact',
 			autoLoad : false,
@@ -213,7 +217,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		wcGroupComboList : {
 			model : 'CapsPay.model.setup.WcGroup',
 			autoLoad : true,
@@ -227,7 +231,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		clientProdJobNumberComboList : {
 			model : 'CapsPay.model.client.ClientProdJobNumber',
 			autoLoad : false,
@@ -241,7 +245,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		projectLocation1ComboList : {
 			model : 'CapsPay.model.project.ProjectLocations',
 			autoLoad : false,
@@ -294,10 +298,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
-		
+
 		creditTermsList : {
-			fields : [ 'creditTerms', 'creditTermsDescription' ],
-			data : [ {
+			fields : ['creditTerms', 'creditTermsDescription'],
+			data : [{
 				"creditTerms" : "COD ACH",
 				"creditTermsDescription" : "COD ACH - CAPS INITIATES NEXT-DAY ACH PAYMENT"
 			}, {
@@ -306,14 +310,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 			}, {
 				"creditTerms" : "COD EFT",
 				"creditTermsDescription" : "COD EFT-CLIENT INITIATE THE WIRE SAME DAY"
-			} 
+			}
 			// ...
 			]
 		},
 		// For Employee Citizen Status Combo List
 		garnishmentWorkWeekComboList : {
-			fields : [ 'garnishmentWorkWeek', 'garnishmentWorkWeekDesc' ],
-			data : [ {
+			fields : ['garnishmentWorkWeek', 'garnishmentWorkWeekDesc'],
+			data : [{
 				"garnishmentWorkWeek" : "0",
 				"garnishmentWorkWeekDesc" : "Sunday"
 			}, {

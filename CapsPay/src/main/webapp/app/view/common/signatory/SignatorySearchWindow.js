@@ -6,13 +6,12 @@
 
 Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.common.signatory.SignatorySearchWindowController',
-	 			'CapsPay.view.common.signatory.SignatorySearchWindowModel' ],
+	requires : ['CapsPay.view.common.signatory.SignatorySearchWindowController', 'CapsPay.view.common.signatory.SignatorySearchWindowModel'],
 	controller : 'common-signatory-signatorysearch-viewctrl',
 	viewModel : {
 		type : 'common-signatory-signatorysearch-viewmodel'
 	},
-	//parentViewController : null,
+	// parentViewController : null,
 	xtype : 'signatorySearchWindow',
 	gridReference : 'signatorySearchGrid',
 	layout : 'border',
@@ -26,54 +25,53 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		reference : 'signatorySearchGrid',
 		enableGridFilter : true,
 		modelName : 'CapsPay.model.setup.SignatoryMaintenance',
 		flex : 1,
 		autoScroll : true,
-		tbar : [ {
+		tbar : [{
 			xtype : 'button',
 			text : 'Refresh',
 			iconCls : 'refresh-icon',
 			handler : 'onRefreshBtnClick',
 			reference : 'refreshBtn'
 		}],
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 30
-		},{
+		}, {
 			text : 'Signatory Name',
 			dataIndex : 'signatoryName',
 			flex : 1,
 			minWidth : 150,
-			filterField:true
+			filterField : true
 		}, {
 			text : 'Signatory Number',
 			dataIndex : 'signatoryNumber',
 			flex : 1,
 			minWidth : 200,
-			filterField:true
+			filterField : true
 		}, {
 			text : 'City',
 			dataIndex : 'city',
 			flex : 1,
 			minWidth : 100,
-			filterField:true
+			filterField : true
 		}, {
 			text : 'State',
 			dataIndex : 'state',
 			flex : 1,
 			minWidth : 100,
-			filterField:true
-		} ],
+			filterField : true
+		}],
 		bind : {
 			store : '{signatorySearchList}'
 		},
 		listeners : {
 			itemdblclick : 'onGridRecordSelect'
 		}
-	}
-	]
+	}]
 });

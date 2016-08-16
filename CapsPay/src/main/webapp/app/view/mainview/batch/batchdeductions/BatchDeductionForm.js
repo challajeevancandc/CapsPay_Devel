@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'batch-batchdeductionform',
 	bodyPadding : '10 20 10 10',
 	autoScroll : true,
@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		anchor : '100%',
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Deduction Type',
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			margin : '0 0 0 20',
 			reference : 'descriptionDisplayField',
 			name : 'description'
-		} ]
+		}]
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Deduction Date',
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		anchor : '100%',
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Calculated By',
@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			maxValue : 9999999,
 			reference : 'calculateRateField',
 			name : 'calculateRate'
-		} ]
+		}]
 	}, {
 		xtype : 'fieldcontainer',
 		layout : {
@@ -122,7 +122,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			align : 'stretch'
 		},
 		anchor : '100%',
-		items : [ {
+		items : [{
 			xtype : 'hiddenfield',
 			name : 'vendorId',
 			reference : 'txtVendorId',
@@ -154,7 +154,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			fieldLabel : 'Vendor Name',
 			reference : 'txtVendorName',
 			name : 'vendorName'
-		} ]
+		}]
 	}, {
 		xtype : 'fieldcontainer',
 		reference : 'trackingKeysFieldSet',
@@ -172,7 +172,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			hidden : false
 		},
 
-		items : [ {
+		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk1 Val',
 			reference : 'tk1Name',
@@ -251,7 +251,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			maxLength : 20,
 			margin : '0 0 0 5',
 			name : 'tk10Value'
-		} ]
+		}]
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Notes',
@@ -263,7 +263,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 100,
 			fieldLabel : 'Last updated By'
@@ -280,6 +280,6 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

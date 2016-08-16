@@ -7,138 +7,108 @@
 Ext.define('CapsPay.model.eor.Invoice', {
 	extend : 'Ext.data.Model',
 	idProperty : 'invoiceId',
-	fields : [
-			{
-				name : 'invoiceId',
-				defaultValue : 0,
-				type : 'int'
-			},
-			{
-				name : 'officeName',
-				type  : 'string'
-			},
-			{
-				name : 'clientName',
-				type  : 'string'
-			},
-			{
-				name : 'clientId',
-				type  : 'string'
-			},
-			{
-				name : 'projectName',
-				type  : 'string'
-			},
-			{
-				name : 'projectId',
-				type  : 'string'
-			},
-			{
-				name : 'invoiceGroupId',
-				type  : 'int'
-			},
-			{
-				name : 'invoiceList',
-				type  : 'string'
-			},
-			{
-				name : 'batchList',
-				type  : 'string'
-			},
-			{
-				name : 'invoiceGroupStatus',
-				type  : 'string'
-			},
-			{
-				name : 'dueDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.dueDate),Helper.getDefaultDateFormat());
-				}
-			},
-			{
-				name : 'payDate',
-				type : 'string'
-			},
-			{
-				name : 'numberOfInvoices',
-				type  : 'int'
-			},
-			{
-				name : 'numberOfTimecards',
-				type  : 'int'
-			},
-			{
-				name : 'notes',
-				type  : 'string'
-			},
-			{
-				name : 'officeId',
-				type  : 'int'
-			},
-			{
-				name : 'bankNumber',
-				type  : 'string'
-			},
-			{
-				name : 'fromCheckNumber',
-				type  : 'string'
-			},
-			{
-				name : 'toCheckNumber',
-				type  : 'string'
-			},
-			{
-				name : 'netAmount',
-				type  : 'string'
-			},
-			{
-				name : 'isCheckNumbersAssigned',
-				type  : 'int'
-			},
-			{
-				name : 'isChecksPrinted',
-				type  : 'int'
-			},
-			{
-				name : 'isSentToAccounting',
-				type  : 'int'
-			},
-			{
-				name : 'isAdjustment',
-				type  : 'int'
-			},
-			{
-				name : 'isCheckReIssue',
-				type  : 'int'
-			},
-			{
-				name : 'errors',
-				type  : 'int'
-			},
-			{
-				name : 'warnings',
-				type  : 'int'
-			},
-			{
-				name : 'isOnHold',
-				type  : 'int'
-			},
-			{
-				name : 'isExecutivePay',
-				type  : 'int'
-			},
-			{
-				name : 'updateDatetime',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
-				}
-			}, {
-				name : 'updateCount',
-				type  : 'int'
-			}, {
-				name : 'updateUser',
-				type  : 'int'
-			} ]
+	fields : [{
+		name : 'invoiceId',
+		defaultValue : 0,
+		type : 'int'
+	}, {
+		name : 'officeName',
+		type : 'string'
+	}, {
+		name : 'clientName',
+		type : 'string'
+	}, {
+		name : 'clientId',
+		type : 'string'
+	}, {
+		name : 'projectName',
+		type : 'string'
+	}, {
+		name : 'projectId',
+		type : 'string'
+	}, {
+		name : 'invoiceGroupId',
+		type : 'int'
+	}, {
+		name : 'invoiceList',
+		type : 'string'
+	}, {
+		name : 'batchList',
+		type : 'string'
+	}, {
+		name : 'invoiceGroupStatus',
+		type : 'string'
+	}, {
+		name : 'dueDate',
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.dueDate), Helper.getDefaultDateFormat());
+		}
+	}, {
+		name : 'payDate',
+		type : 'string'
+	}, {
+		name : 'numberOfInvoices',
+		type : 'int'
+	}, {
+		name : 'numberOfTimecards',
+		type : 'int'
+	}, {
+		name : 'notes',
+		type : 'string'
+	}, {
+		name : 'officeId',
+		type : 'int'
+	}, {
+		name : 'bankNumber',
+		type : 'string'
+	}, {
+		name : 'fromCheckNumber',
+		type : 'string'
+	}, {
+		name : 'toCheckNumber',
+		type : 'string'
+	}, {
+		name : 'netAmount',
+		type : 'string'
+	}, {
+		name : 'isCheckNumbersAssigned',
+		type : 'int'
+	}, {
+		name : 'isChecksPrinted',
+		type : 'int'
+	}, {
+		name : 'isSentToAccounting',
+		type : 'int'
+	}, {
+		name : 'isAdjustment',
+		type : 'int'
+	}, {
+		name : 'isCheckReIssue',
+		type : 'int'
+	}, {
+		name : 'errors',
+		type : 'int'
+	}, {
+		name : 'warnings',
+		type : 'int'
+	}, {
+		name : 'isOnHold',
+		type : 'int'
+	}, {
+		name : 'isExecutivePay',
+		type : 'int'
+	}, {
+		name : 'updateDatetime',
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+		}
+	}, {
+		name : 'updateCount',
+		type : 'int'
+	}, {
+		name : 'updateUser',
+		type : 'int'
+	}]
 });

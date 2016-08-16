@@ -7,10 +7,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 	extend : 'Ext.container.Container',
 	xtype : 'inquiry-employee',
 	title : 'Employee',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.inquiry.employee.EmployeeModel',
-			'CapsPay.view.mainview.inquiry.employee.EmployeeController',
-			'CapsPay.view.common.CustomForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.inquiry.employee.EmployeeModel', 'CapsPay.view.mainview.inquiry.employee.EmployeeController', 'CapsPay.view.common.CustomForm'],
 	controller : 'inquiry-employee-viewctrl',
 	viewModel : {
 		type : 'inquiry-employee-viewmodel'
@@ -25,7 +22,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'north',
 		xtype : 'form',
 		reference : 'employeeSearchForm',
@@ -33,11 +30,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		fieldDefaults : {
 			labelSeparator : ''
 		},
-		items : [/*{
-			xtype : 'form',
-			reference : 'employeeForm',
-			items : [*/
-		//////////////////////////////First column starts here //////////////////////////////////////////  
+		items : [/*
+					 * { xtype : 'form', reference : 'employeeForm', items : [
+					 */
+		// ////////////////////////////First column starts here //////////////////////////////////////////
 		{
 			columnWidth : 0.50,
 			xtype : 'container',
@@ -48,13 +44,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				align : 'stretch',
 				pack : 'start'
 			},
-			items : [ {
+			items : [{
 				xtype : 'fieldcontainer',
 				layout : {
 					type : 'column',
 					pack : 'start'
 				},
-				items : [ {
+				items : [{
 					columnWidth : .40,
 					xtype : 'combo',
 					selectOnFocus : true,
@@ -82,8 +78,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					width : '100%',
 					maxWidth : 100,
 					name : 'ssn',
-					maskType: 'ssn',
-					maskRe: /[+0-9]/,
+					maskType : 'ssn',
+					maskRe : /[+0-9]/,
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}
@@ -111,14 +107,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}
-				} ]
+				}]
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Blank',
 				margin : '-5 0 0 0',
 				style : 'visibility:hidden;'
-			},
-			{
+			}, {
 				xtype : 'hiddenfield',
 				margin : '0 0 0 10',
 				reference : 'txtEorEmployeeId',
@@ -207,7 +202,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				fieldLabel : 'Payment Status',
 				name : 'paymentStatus',
 				layout : 'hbox',
-				items : [ {
+				items : [{
 					boxLabel : 'Both',
 					name : 'paymentStatus',
 					inputValue : 'Both',
@@ -225,10 +220,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					margin : '0 0 0 10',
 					reference : 'unPaidPaymentRadioBtn',
 					inputValue : 'Unpaid'
-				} ]
-			} ]
+				}]
+			}]
 		},
-		//////////////////////////////Second column starts here //////////////////////////////////////////
+		// ////////////////////////////Second column starts here //////////////////////////////////////////
 		{
 			columnWidth : 0.60,
 			xtype : 'container',
@@ -238,10 +233,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				align : 'stretch',
 				pack : 'start'
 			},
-			items : [ {
+			items : [{
 				xtype : 'container',
 				layout : 'column',
-				items : [ {
+				items : [{
 					columnWidth : 1.0,
 					maxWidth : 300,
 					xtype : 'fieldcontainer',
@@ -249,7 +244,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					defaults : {
 						xtype : 'combo'
 					},
-					items : [ {
+					items : [{
 						xtype : 'displayfield',
 						fieldLabel : 'Current Employee',
 						labelWidth : 120,
@@ -262,7 +257,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						margin : '-5 0 0 0',
 						name : 'currentCorporation',
 						reference : 'dspCurrentCorporation'
-					} ]
+					}]
 				}, {
 					width : 300,
 					margin : '0 0 0 10',
@@ -280,9 +275,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						store : '{drillIdComboList}'
 					},
 					name : 'drillId'
-				} ]
-			},
-			{
+				}]
+			}, {
 				xtype : 'combo',
 				fieldLabel : 'Batch #',
 				width : '100%',
@@ -301,7 +295,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			}, {
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
-				items : [ {
+				items : [{
 					xtype : 'customtextfield',
 					fieldLabel : 'Check #',
 					maxWidth : 250,
@@ -329,7 +323,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					listeners : {
 						select : 'onSelectConsolidateBy'
 					}
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Work Start Date',
@@ -337,7 +331,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				cls : 'fieldContainerCls',
 				layout : 'hbox',
 				labelSeparator : '',
-				items : [ {
+				items : [{
 					xtype : 'checkbox',
 					width : 20,
 					inputValue : 1,
@@ -379,14 +373,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					padding : '0 0 0 10',
 					reference : 'workStartDateTo',
 					name : 'workStartDateTo'
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Check Date',
 				labelWidth : 120,
 				labelSeparator : '',
 				layout : 'hbox',
-				items : [ {
+				items : [{
 					xtype : 'checkbox',
 					width : 20,
 					inputValue : 1,
@@ -420,19 +414,18 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					padding : '0 0 0 10',
 					reference : 'checkDateTo',
 					name : 'checkDateTo'
-				} ]
-			} ]
+				}]
+			}]
 
-		} ]
-	}, 
-	{
+		}]
+	}, {
 		xtype : 'customgrid',
 		region : 'center',
 		viewConfig : {
-		
+
 			// based upon adjustment change the row color of grid row
-			getRowClass :function(record, rowIndex, rowParams, store) {
-		
+			getRowClass : function(record, rowIndex, rowParams, store) {
+
 				if (record.get('isAdjustment') === 1) {
 					if (record.get('isCheckNumbersAssigned') === 1) {
 						return 'bw-grid-adjustment-cp';
@@ -446,15 +439,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						return 'bw-grid-open';
 					}
 				}
-		}
+			}
 		},
-		enablePaging:{storeName : '{employeeList}'},
+		enablePaging : {
+			storeName : '{employeeList}'
+		},
 		modelName : 'CapsPay.model.inquiry.Employee',
 		reference : 'employeeGrid',
-		/*enablePaging : {
-			storeName : '{employeeList}'
-		},*/
-		tbar : [ {
+		/*
+		 * enablePaging : { storeName : '{employeeList}' },
+		 */
+		tbar : [{
 			xtype : 'button',
 			text : 'Search',
 			listeners : {
@@ -472,9 +467,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			listeners : {
 				click : 'onCSVBtnClick'
 			}
-		} ],
+		}],
 
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'bottom',
 			layout : 'hbox',
@@ -483,7 +478,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			defaults : {
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Total Units',
 				renderer : Ext.util.Format.numberRenderer('0.00'),
@@ -507,9 +502,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				fieldLabel : 'Total Paid',
 				renderer : Ext.util.Format.numberRenderer('0,000.00'),
 				reference : 'totalPaid'
-			} ]
-		} ],
-		columns : [ {
+			}]
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -583,8 +578,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			dataIndex : 'invoiceNumber',
 			minWidth : 80,
 			renderer : function(value) {
-				if(value == 0) {
-					value = ''; 
+				if (value == 0) {
+					value = '';
 				}
 				return value;
 			}
@@ -593,8 +588,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			dataIndex : 'checkNumber',
 			minWidth : 80,
 			renderer : function(value) {
-				if(value == 0) {
-					value = ''; 
+				if (value == 0) {
+					value = '';
 				}
 				return value;
 			}
@@ -603,8 +598,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			dataIndex : 'checkDate',
 			minWidth : 80,
 			renderer : function(value) {
-				if(value == '1970-01-01') {
-					value = ''; 
+				if (value == '1970-01-01') {
+					value = '';
 				}
 				return value;
 			}
@@ -642,5 +637,5 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		},
 		flex : 1,
 		split : true
-	} ]
+	}]
 });

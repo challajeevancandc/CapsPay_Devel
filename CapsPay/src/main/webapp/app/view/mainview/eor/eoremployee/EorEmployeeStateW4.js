@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 	extend : 'Ext.container.Container',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters'],
 	xtype : 'eoremployee-statew4',
 	// added property to get the grid object and form dynamically
 	gridReference : 'eoremployeestatew4Grid',
@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'form',
 		border : false,
 		reference : 'eorEmployeeStateW4Form',
@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 			labelSeparator : '',
 			labelWidth : 120
 		},
-		items : [ {
+		items : [{
 			xtype : 'fieldcontainer',
 			// anchor : '100%',
 			layout : {
@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 			defaults : {
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'State',
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 				},
 				reference : 'stateW4Cmb',
 				name : 'state',
-				listeners:{
+				listeners : {
 					change : 'onStateW4ComboSelect'
 				}
 			}, {
@@ -71,16 +71,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 				text : 'Delete / Clear',
 				margin : '0 0 0 10',
 				handler : 'onEorEmployeeW4StateDelete'
-			} ]
-		},
-		{
+			}]
+		}, {
 			xtype : 'fieldset',
 			maxWidth : 700,
 			title : 'State W4 Parameters',
 			cls : 'garnishmentTab',
 			anchor : '100%',
 			autoHeight : true,
-			autoDestroy : true ,
+			autoDestroy : true,
 			reference : 'fieldSetStateW4Param'
 		}]
 	}

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.timecard.CrewTimecard', {
 	extend : 'Ext.data.Model',
 	fields : [
-	//timecard header information
+	// timecard header information
 	{
 		name : 'timecardHeaderId',
 		type : 'int'
@@ -98,7 +98,7 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 	}, {
 		name : 'isSickTimeAccrual',
 		type : 'int'
-	},{
+	}, {
 		name : 'isSickTimeAccrualForProject',
 		type : 'int'
 	}, {
@@ -108,7 +108,7 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 		name : 'dayOverride',
 		type : 'float'
 	},
-	//batch information
+	// batch information
 	{
 		name : 'batchId',
 		type : 'int'
@@ -168,7 +168,7 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 		type : 'int'
 	},
 
-	//Employee information
+	// Employee information
 	{
 		name : 'eorEmployeeId',
 		type : 'int'
@@ -193,6 +193,6 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 	}, {
 		name : 'isCorp',
 		type : 'int'
-	} ]
+	}]
 
 });

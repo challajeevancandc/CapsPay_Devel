@@ -6,16 +6,16 @@
 
 Ext.define('CapsPay.model.timecard.Deduction', {
 	extend : 'Ext.data.Model',
-//	idProperty : 'timecardDeductionId',
-	fields : [ {
+	// idProperty : 'timecardDeductionId',
+	fields : [{
 		name : 'timecardDeductionId',
 		defaultValue : 0,
 		type : 'int'
 	}, {
-		name : 'timecardHeaderId'  ,
+		name : 'timecardHeaderId',
 		type : 'int'
 	}, {
-		name : 'deductionTypeId' ,
+		name : 'deductionTypeId',
 		type : 'int'
 	}, {
 		name : 'eorEmployeeDeductionId',
@@ -29,13 +29,13 @@ Ext.define('CapsPay.model.timecard.Deduction', {
 	}, {
 		name : 'vendorId',
 		type : 'int'
-	},{
+	}, {
 		name : 'deductionDate',
 		type : 'string'
-	},  {
+	}, {
 		name : 'deductionType',
 		type : 'string'
-	},{
+	}, {
 		name : 'calculateBy',
 		type : 'string'
 	}, {
@@ -116,7 +116,6 @@ Ext.define('CapsPay.model.timecard.Deduction', {
 	}, {
 		name : 'userId',
 		type : 'string'
-	}
-	]
+	}]
 
 });

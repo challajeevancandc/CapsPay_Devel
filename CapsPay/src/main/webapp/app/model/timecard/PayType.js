@@ -7,104 +7,104 @@
 Ext.define('CapsPay.model.timecard.PayType', {
 	extend : 'Ext.data.Model',
 	idProperty : 'payTypeId',
-	fields : [ {
+	fields : [{
 		name : 'payTypeId',
 		type : 'int'
 	}, {
-		name : 'payType'  ,
+		name : 'payType',
 		type : 'string'
 	}, {
-		name : 'description' ,
+		name : 'description',
 		type : 'string'
 	}, {
-		name : 'sortOrder' ,
+		name : 'sortOrder',
 		type : 'string'
 	}, {
-		name : 'isMultiple' ,
+		name : 'isMultiple',
 		type : 'int'
 	}, {
-		name : 'isUsage' ,
+		name : 'isUsage',
 		type : 'int'
 	}, {
-		name : 'isSession' ,
+		name : 'isSession',
 		type : 'int'
 	}, {
-		name : 'scale' ,
+		name : 'scale',
 		type : 'float'
 	}, {
-		name : 'isVacation' ,
+		name : 'isVacation',
 		type : 'int'
 	}, {
-		name : 'isHoliday' ,
+		name : 'isHoliday',
 		type : 'int'
 	}, {
-		name : 'isMisc' ,
+		name : 'isMisc',
 		type : 'int'
 	}, {
-		name : 'isExpense' ,
+		name : 'isExpense',
 		type : 'int'
 	}, {
-		name : 'isTaxable' ,
+		name : 'isTaxable',
 		type : 'int'
 	}, {
-		name : 'isCompable' ,
+		name : 'isCompable',
 		type : 'int'
 	}, {
-		name : 'isFringeable' ,
+		name : 'isFringeable',
 		type : 'int'
 	}, {
-		name : 'isCommissionable' ,
+		name : 'isCommissionable',
 		type : 'int'
 	}, {
-		name : 'isFeesable' ,
+		name : 'isFeesable',
 		type : 'int'
 	}, {
-		name : 'isRegularPay' ,
+		name : 'isRegularPay',
 		type : 'int'
 	}, {
-		name : 'isOvertimePay' ,
+		name : 'isOvertimePay',
 		type : 'int'
 	}, {
-		name : 'isSupplementalPay' ,
+		name : 'isSupplementalPay',
 		type : 'int'
 	}, {
-		name : 'revMask' ,
+		name : 'revMask',
 		type : 'string'
 	}, {
-		name : 'expMask' ,
+		name : 'expMask',
 		type : 'string'
 	}, {
-		name : 'revMaskCorp' ,
+		name : 'revMaskCorp',
 		type : 'string'
 	}, {
-		name : 'expMaskCorp' ,
+		name : 'expMaskCorp',
 		type : 'string'
 	}, {
-		name : 'status' ,
+		name : 'status',
 		type : 'string'
 	}, {
-		name : 'deleted' ,
+		name : 'deleted',
 		type : 'int'
 	}, {
-		name : 'updateCount' ,
+		name : 'updateCount',
 		type : 'int'
 	}, {
-		name : 'createDatetime' ,
+		name : 'createDatetime',
 		type : 'string'
 	}, {
-		name : 'updateDatetime' ,
+		name : 'updateDatetime',
 		type : 'string'
 	}, {
-		name : 'updateUser' ,
+		name : 'updateUser',
 		type : 'string'
 	}, {
-		name : 'updateUserid' ,
+		name : 'updateUserid',
 		type : 'string'
 	}, {
-		name : 'isShowLocation' ,
+		name : 'isShowLocation',
 		type : 'int'
 	}, {
-		name : 'isSickTimeAccrual' ,
+		name : 'isSickTimeAccrual',
 		type : 'int'
 	}]
 });

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.eor.GarnishmentType', {
 	extend : 'Ext.data.Model',
 	idProperty : 'garnishmentTypeId',
-	fields : [ {
+	fields : [{
 		name : 'garnishmentTypeId',
 		type : 'int'
 	}, {
@@ -37,6 +37,5 @@ Ext.define('CapsPay.model.eor.GarnishmentType', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}
-	]
+	}]
 });

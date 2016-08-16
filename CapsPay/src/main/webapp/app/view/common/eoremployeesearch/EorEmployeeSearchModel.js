@@ -7,12 +7,11 @@
 Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.eoremployeesearch-viewmodel',
-	requires : ['CapsPay.model.eor.EorEmployee',
-	            'CapsPay.model.eor.EorEmployeeExternal'],
+	requires : ['CapsPay.model.eor.EorEmployee', 'CapsPay.model.eor.EorEmployeeExternal'],
 	stores : {
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {
-			fields : [ 'searchType', 'searchBy' ],
+			fields : ['searchType', 'searchBy'],
 			data : [{
 				"searchType" : "SSN",
 				"searchBy" : "SSN#"
@@ -31,22 +30,21 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
 			}, {
 				"searchType" : "CorpFedId",
 				"searchBy" : "Corporation Federal ID"
-			}
-			]
+			}]
 		},
-		
+
 		eorEmpolyeeSearchList : {
 			model : 'CapsPay.model.eor.EorEmployee',
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'lastName',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'eorEmployeeController/getEorEmployeeSearchByParams',
@@ -66,7 +64,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
 				}
 			}
 		},
-		
+
 		eorEmpolyeeExternalSearchList : {
 			model : 'CapsPay.model.eor.EorEmployeeExternal',
 			autoLoad : false,

@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.eor.eoremployee.AgentSearchWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.mainview.eor.eoremployee.AgentSearchWindowController',
-	 			'CapsPay.view.mainview.eor.eoremployee.AgentSearchWindowModel' ],
+	requires : ['CapsPay.view.mainview.eor.eoremployee.AgentSearchWindowController', 'CapsPay.view.mainview.eor.eoremployee.AgentSearchWindowModel'],
 	controller : 'eor-eoremployee-agentsearch-viewctrl',
 	viewModel : {
 		type : 'eor-eoremployee-agentsearch-viewmodel'
@@ -25,18 +24,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.AgentSearchWindow', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		margin : 10,
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
-			bind : { 
-				store : '{agentComboList}' 
+			bind : {
+				store : '{agentComboList}'
 			},
 			value : 'agentNumber',
 			forceSelection : true,
@@ -58,15 +57,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.AgentSearchWindow', {
 			margin : '0 0 0 10',
 			text : 'Submit',
 			handler : 'onAgentSearchBtnClick'
-		} ]
+		}]
 	}, {
 		xtype : 'grid',
 		reference : 'agentSearchGrid',
 		modelName : 'CapsPay.model.eor.Agent',
 		flex : 1,
 		autoScroll : true,
-		 title : 'Agent Search Results',
-		columns : [ {
+		title : 'Agent Search Results',
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Agent Id',
@@ -77,7 +76,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.AgentSearchWindow', {
 			dataIndex : 'agentNumber',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'Agent Name',
 			dataIndex : 'agentName',
 			flex : 1,

@@ -1,16 +1,12 @@
 /**
- * Crew Timecard  viewModel
+ * Crew Timecard viewModel
  * 
  * @author kshahu
  */
 
 Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 
-	             'CapsPay.model.setup.ContractUnionScheduleOccupation',
-	             'CapsPay.model.setup.Union',
-	             'CapsPay.model.eor.EorEmployee'
-	             ],
+	requires : ['CapsPay.model.setup.ContractUnionScheduleOccupation', 'CapsPay.model.setup.Union', 'CapsPay.model.eor.EorEmployee'],
 	alias : 'viewmodel.onedaysagtimecard-viewmodel',
 	stores : {
 		/* one day sag Timecard store declaration */
@@ -19,13 +15,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', {
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'lastName',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'eorEmployeeController/getEorEmployeeSearchByParams',
@@ -45,7 +41,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', {
 				}
 			}
 		},
-		
+
 		jobTitleComboList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 			autoLoad : false,
@@ -58,7 +54,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', {
 				}
 			}
 		},
-		
+
 		workStatusComboList : {
 			model : 'CapsPay.model.system.WorkStatus',
 			autoLoad : false,
@@ -71,7 +67,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', {
 				}
 			}
 		},
-		
+
 		unionLocalComboList : {
 			model : 'CapsPay.model.setup.Union',
 			autoLoad : false,

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 	extend : 'Ext.form.Panel',
 	xtype : 'inquiry-payrollhistory-federal',
-	items : [ {
+	items : [{
 		xtype : 'fieldset',
 		title : 'Federal',
 		border : false,
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			type : 'column',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			columnWidth : 0.7,
 			xtype : 'container',
 			layout : {
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				labelSeparator : '',
 				style : 'font-size:32px;'
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'None',
 				labelStyle : 'visibility:hidden;font-weight:bold;'
@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : ''
-			} ]
+			}]
 		}, {
 			columnWidth : 0.3,
 			xtype : 'container',
@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				value : '',
 				style : 'font-size:32px;'
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				labelStyle : 'font-weight:bold;',
 				value : '',
@@ -106,14 +106,14 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				fieldLabel : '',
 				value : '',
 				labelStyle : 'visibility:hidden;'
-			} ]
-		} ]
+			}]
+		}]
 	}, {
 		xtype : 'displayfield',
-		fieldLabel:'Employer Contributions',
-		labelWidth:200,
-		labelSeparator:'',
-		labelStyle:'padding-left:10px;font-weight:bold;'
+		fieldLabel : 'Employer Contributions',
+		labelWidth : 200,
+		labelSeparator : '',
+		labelStyle : 'padding-left:10px;font-weight:bold;'
 	}, {
 		xtype : 'fieldset',
 		border : false,
@@ -121,7 +121,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			type : 'column',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			columnWidth : 0.7,
 			xtype : 'container',
 			layout : {
@@ -132,7 +132,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				labelSeparator : '',
 				style : 'font-size:32px;'
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'None',
 				labelStyle : 'visibility:hidden;font-weight:bold;'
@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'MEDI'
-			} ]
+			}]
 		}, {
 			columnWidth : 0.3,
 			xtype : 'container',
@@ -162,7 +162,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				style : 'font-size:32px;'
 
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				value : '',
 				fieldLabel : ''
@@ -184,8 +184,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				name : 'mediWHAmount',
 				reference : 'mediWHAmount',
 				renderer : Ext.util.Format.numberRenderer('0.00')
-			} ]
-		} ]
-	} ]
+			}]
+		}]
+	}]
 
 });

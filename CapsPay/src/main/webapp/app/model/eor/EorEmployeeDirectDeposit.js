@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.eor.EorEmployeeDirectDeposit', {
 	extend : 'Ext.data.Model',
 	idProperty : 'eorEmployeePaymentId',
-	fields : [ {
+	fields : [{
 		name : 'eorEmployeePaymentId',
 		type : 'int'
 	}, {
@@ -67,6 +67,5 @@ Ext.define('CapsPay.model.eor.EorEmployeeDirectDeposit', {
 	}, {
 		name : 'isDirectDeposit',
 		type : 'int'
-	}
-	]
+	}]
 });

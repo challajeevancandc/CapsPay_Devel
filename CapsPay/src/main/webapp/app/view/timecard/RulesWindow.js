@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.timecard.RulesWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['Ext.grid.Panel',
-	             'Ext.window.Window'],
+	requires : ['Ext.grid.Panel', 'Ext.window.Window'],
 	modal : true,
 	autoShow : true,
 	width : 700,
@@ -23,7 +22,7 @@ Ext.define('CapsPay.view.timecard.RulesWindow', {
 		flex : 1,
 		scrollable : true,
 		hideHeaders : true,
-		columns : [ {
+		columns : [{
 			text : 'ruleName',
 			dataIndex : 'ruleName',
 			minWidth : 150,
@@ -34,6 +33,5 @@ Ext.define('CapsPay.view.timecard.RulesWindow', {
 			fields : ['ruleName'],
 			data : []
 		}
-	}
-	]
+	}]
 });

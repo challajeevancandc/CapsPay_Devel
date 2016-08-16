@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 	extend : 'Ext.data.Model',
 	fields : [
-	//timecard header information
+	// timecard header information
 	{
 		name : 'timecardHeaderId',
 		type : 'int'
@@ -98,7 +98,7 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 	}, {
 		name : 'isSickTimeAccrual',
 		type : 'int'
-	},{
+	}, {
 		name : 'isSickTimeAccrualForProject',
 		type : 'int'
 	}, {
@@ -108,7 +108,7 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 		name : 'dayOverride',
 		type : 'float'
 	},
-	//batch information
+	// batch information
 	{
 		name : 'batchId',
 		type : 'int'
@@ -168,7 +168,7 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 		type : 'int'
 	},
 
-	//Employee information
+	// Employee information
 	{
 		name : 'eorEmployeeId',
 		type : 'int'
@@ -194,115 +194,109 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 		name : 'isCorp',
 		type : 'int'
 	},
-	
-	//OneDaySag
+
+	// OneDaySag
 	{
 		name : 'workLocation',
 		type : 'string'
-	},
-	{
+	}, {
 		name : 'workStatusDescription',
 		type : 'string'
-	},
-	{
+	}, {
 		name : 'workStatus',
 		type : 'string'
-	},
-	{
+	}, {
 		name : 'basicWageRate',
 		type : 'float'
-	},
-	{
+	}, {
 		name : 'meal1Start',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'meal1Finish',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'meal2Start',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'meal2Finish',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'travelStartBeforeWork',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'travelFinishBeforeWork',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'travelStartAfterWork',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'travelFinishAfterWork',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'ndbStart',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'ndbEnd',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'workStartingTime',
-		type : 'float'/*,
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		}*/
-	},{
+		type : 'float'/*
+						 * , convert : function(value) { return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00"); }
+						 */
+	}, {
 		name : 'workEndTime',
-		type : 'float'/*,
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		}*/
-	},{
+		type : 'float'/*
+						 * , convert : function(value) { return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00"); }
+						 */
+	}, {
 		name : 'wardrobe',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'miles',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'mileage',
 		type : 'float',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		}
-	},{
+	}, {
 		name : 'auto',
 		type : 'float',
 		convert : function(value) {

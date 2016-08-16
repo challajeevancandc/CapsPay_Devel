@@ -7,11 +7,11 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindowController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-movetimecardwindow-viewctrl',
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+
 	timecardController : null,
 	timecardHeaderIds : null,
-  
+
 	onMoveTCBtnClick : function(btn) {
 		var me = this;
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWind
 			me.lookupReference('targetBatchCombo').focus();
 			return;
 		}
-		
+
 		var paramsObject = {
 			timecardHeaderIds : me.timecardHeaderIds,
 			sourceBatchId : batchId,
@@ -31,12 +31,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWind
 		};
 		me.sendAjaxRequestForEorEmployeeMatch('timecardController/moveTimecardsToOtherBatch', paramsObject);
 	},
-	
+
 	sendAjaxRequestForEorEmployeeMatch : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 360000,
+			timeout : 360000,
 			method : 'POST',
 			params : paramsObject,
 			success : function(response) {
@@ -51,9 +51,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWind
 					} else {
 						Helper.showMessage("Error", response.responseText, btn, Ext.MessageBox.ERROR);
 					}
-					
+
 				} catch (ex) {
-					//Hide the progress bar upon success of operation
+					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 
@@ -68,9 +68,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWind
 			}
 		});
 	},
-	
+
 	onMoveTCCancelBtnClick : function(btn) {
-		var me= this;
+		var me = this;
 		me.getView().destroy();
 	}
 });

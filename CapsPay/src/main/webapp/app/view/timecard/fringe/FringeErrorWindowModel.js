@@ -4,10 +4,9 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.timecard.fringe.FringeErrorWindowModel',
-{
+Ext.define('CapsPay.view.timecard.fringe.FringeErrorWindowModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.timecard.FringeError' ],
+	requires : ['CapsPay.model.timecard.FringeError'],
 	alias : 'viewmodel.timecard-fringe-fringeerror-viewmodel',
 	stores : {
 		/* agent store declaration */

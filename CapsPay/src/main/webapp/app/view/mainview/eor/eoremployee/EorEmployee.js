@@ -8,17 +8,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	extend : 'Ext.container.Container',
 	xtype : 'eor-eoremployee',
 	title : 'Eor Employee',
-	requires : [ 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients' ],
+	requires : ['CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients'],
 	controller : 'eor-eoremployee-viewctrl',
 	viewModel : {
 		type : 'eor-eoremployee-viewmodel'
@@ -28,7 +20,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'north',
 		xtype : 'form',
 		reference : 'eorEmployeeHeaderForm',
@@ -36,11 +28,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		fieldDefaults : {
 			labelSeparator : ''
 		},
-		items : [/*{
-			xtype : 'form',
-			reference : 'employeeForm',
-			items : [*/
-		//////////////////////////////First column starts here //////////////////////////////////////////  
+		items : [/*
+					 * { xtype : 'form', reference : 'employeeForm', items : [
+					 */
+		// ////////////////////////////First column starts here //////////////////////////////////////////
 		{
 			columnWidth : 0.70,
 			xtype : 'container',
@@ -51,13 +42,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				align : 'stretch',
 				pack : 'start'
 			},
-			items : [ {
+			items : [{
 				xtype : 'fieldcontainer',
 				layout : {
 					type : 'column',
 					pack : 'start'
 				},
-				items : [ {
+				items : [{
 					columnWidth : .40,
 					xtype : 'combo',
 					selectOnFocus : true,
@@ -85,8 +76,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 					width : '100%',
 					maxWidth : 100,
 					name : '',
-					maskType: 'ssn',
-					maskRe: /[+0-9]/,
+					maskType : 'ssn',
+					maskRe : /[+0-9]/,
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}
@@ -114,17 +105,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}
-				},{
+				}, {
 					xtype : 'button',
 					margin : '0 0 0 5',
 					text : 'Submit',
 					listeners : {
 						click : 'loadEorEmployeeList'
 					}
-				} ]
+				}]
 			}]
 		},
-		//////////////////////////////Second column starts here //////////////////////////////////////////
+		// ////////////////////////////Second column starts here //////////////////////////////////////////
 		{
 			columnWidth : 0.60,
 			xtype : 'container',
@@ -134,16 +125,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				align : 'stretch',
 				pack : 'start'
 			},
-			items : [ {
+			items : [{
 				xtype : 'container',
 				layout : 'column',
-				items : [ {
+				items : [{
 					columnWidth : 1.0,
 					maxWidth : 400,
 					xtype : 'fieldcontainer',
 					layout : 'vbox',
-					
-					items : [ {
+
+					items : [{
 						xtype : 'hiddenfield',
 						margin : '0 0 0 10',
 						reference : 'txtEorEmployeeId',
@@ -156,7 +147,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 						labelWidth : 120,
 						name : 'employeeName',
 						reference : 'dspCurrentEmployee',
-						fieldStyle:'text-transform:uppercase'
+						fieldStyle : 'text-transform:uppercase'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Current Corporation',
@@ -164,23 +155,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 						margin : '-5 0 0 0',
 						name : 'currentCorporation',
 						reference : 'dspCurrentCorporation'
-					} ]
+					}]
 				}]
-			} ]
+			}]
 
-		} ]
+		}]
 	}, {
 		xtype : 'tabpanel',
 		region : 'center',
 		reference : 'eorEmployeeTabPanel',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
-			//enableOverflow : true,
+			// enableOverflow : true,
 			defaults : {
 				xtype : 'button'
 			},
-			items : [ {
+			items : [{
 				text : 'Save',
 				iconCls : 'save-icon',
 				reference : 'tbSaveBtn',
@@ -204,9 +195,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				iconCls : 'delete-icon',
 				disabled : true,
 				reference : 'tbDeleteBtn'
-			} ]
-		} ],
-		items : [ {
+			}]
+		}],
+		items : [{
 			xtype : 'eoremployee-data',
 			reference : 'eorEmployeeData',
 			title : 'Employee Data'
@@ -234,14 +225,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			xtype : 'eoremployee-clients',
 			reference : 'eorEmployeeClientsTab',
 			title : 'Clients'
-		} ],
+		}],
 		listeners : {
 			tabchange : 'onTabChange'
 		}
 	}
 
 	],
-	listeners:{
+	listeners : {
 		afterrender : 'onEorEmployeeDataRender'
 	}
 });

@@ -24,18 +24,18 @@ Ext.define('CapsPay.view.mainview.eor.errorwin.ErrorWin', {
 		autoScroll : true,
 		columns : [{
 			xtype : 'rownumberer'
-		},{
+		}, {
 			text : 'Messages',
 			dataIndex : 'computeMessage',
 			minWidth : 100,
 			flex : 1,
 			hidden : false
-		} ],
+		}],
 		store : {
 			fields : [{
 				name : 'computeMessage'
-			} ]
+			}]
 		}
-	
+
 	}]
 });

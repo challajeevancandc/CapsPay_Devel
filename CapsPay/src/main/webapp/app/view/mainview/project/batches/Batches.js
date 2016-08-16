@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 	extend : 'Ext.container.Container',
 	xtype : 'project-batches',
 	title : 'Locations',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.project.batches.BatchesModel',
-			'CapsPay.view.mainview.project.batches.BatchesController',
-			'CapsPay.view.mainview.project.batches.BatchesForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.project.batches.BatchesModel', 'CapsPay.view.mainview.project.batches.BatchesController', 'CapsPay.view.mainview.project.batches.BatchesForm'],
 	controller : 'project-batches-viewctrl',
 	viewModel : {
 		type : 'project-batches-viewmodel'
@@ -25,7 +22,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		viewConfig : {
@@ -50,7 +47,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		region : 'center',
 		reference : 'batchesGrid',
 		modelName : 'CapsPay.model.project.Batches',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			cls : 'tbLblCls',
@@ -78,7 +75,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			xtype : 'checkbox',
 			cls : 'tbLblCls',
 			fieldLabel : 'Show Batches from all projects',
-			labelWidth:190,
+			labelWidth : 190,
 			labelSeparator : '',
 			margin : '0 0 0 10',
 			inputValue : 1,
@@ -88,9 +85,9 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			listeners : {
 				change : 'showAllProjectBatchClick'
 			}
-		} ],
+		}],
 
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -107,7 +104,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			hidden : true
 		}, {
 			text : 'Batch Num',
-			dataIndex : 'batchId',//idbatch
+			dataIndex : 'batchId',// idbatch
 			minWidth : 100,
 			filterField : true
 		// flex : 1,
@@ -126,7 +123,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			text : 'Batch Status',
 			dataIndex : 'batchStatus',
 			minWidth : 100,
-			renderer: function(value){
+			renderer : function(value) {
 				return Helper.showStatus(value);
 			},
 			filterField : true
@@ -347,7 +344,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			text : '',
 			dataIndex : '',
 			minWidth : 70
-		} ],
+		}],
 		bind : {
 			store : '{batchesList}'
 		},
@@ -367,8 +364,8 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		header : false,
 		permissionType : 'PaBatch',
 		reference : 'batchesForm'
-	} ],
-	listeners:{
+	}],
+	listeners : {
 		afterrender : 'onBatchViewRender'
 	}
 });

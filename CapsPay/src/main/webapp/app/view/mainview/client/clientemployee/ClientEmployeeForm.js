@@ -1,136 +1,127 @@
-
 /**
  * This is ClientEmployee
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm',
-		{
-			extend : 'CapsPay.view.common.CustomForm',
-			requires : [ 'CapsPay.view.common.CustomForm',
-					'CapsPay.view.common.CustomCombo' ],
-			xtype : 'client-clientemployeeform',
-			autoScroll : true,
-			bodyPadding : '5 10 5 10',
-			defaults : {
-				xtype : 'customtextfield',
-				layout : 'anchor',
-				labelWidth : 125
-			},
-			items : [
-			/* hidden field value is used to save the form */
-			{
-				fieldLabel : 'ClientEmployee Id',
-				anchor : '40%',
-				maxLength : 15,
-				hidden : true,
-				name : 'clientEmployeeId'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'UpdateCount',
-				hidden : true,
-				name : 'updateCount'
-			},
-			/* end */
-			{
-				xtype : 'customtextfield',
-				fieldLabel : 'Last Name',
-				maxWidth : 500,
-				width : '100%',
-//				allowBlank : false,
-				reference : 'txtLastName',
-				name : 'lastName',
-				maxLength : 30
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'First Name',
-				maxWidth : 500,
-				width : '100%',
-//				allowBlank : false,
-				name : 'firstName',
-				maxLength : 30
-			}, {
-				xtype : 'fieldcontainer',
-				layout : 'hbox',
-				items : [ {
-					xtype : 'customtextfield',
-					fieldLabel : 'SSN',
-					maxWidth : 250,
-					width : '35%',
-					labelWidth : 125,
-//					allowBlank : false,
-					name : 'ssn',
-					reference : 'txtSsn',
-					maskRe: /[+0-9]/,
-					maskType: 'ssn'
-				}, {
-					xtype : 'textfield',
-					fieldLabel : 'Email',
-					margin : '0 0 0 10',
-					maxWidth : 240,
-					labelWidth : 35,
-					name : 'email',
-					width : '50%'
-				} ]
-			}, {
-				xtype : 'checkbox',
-				fieldLabel : 'Corporation',
-				name : 'isCorpInd',
-				inputValue : 1,
-				uncheckedValue : 0
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'SUTA State',
-				bind : {
-					store : '{sutaStateComboList}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
-				valueField : 'state',
-				maxWidth : 250,
-				width : '100%',
-				displayField : 'name',
-				tpl: Ext.create('Ext.XTemplate',
-		                  '<tpl for=".">',
-		                   '<div class="x-boundlist-item">',
-		                     '{state} - {name}',
-		                   '</div>',
-		                  '</tpl>'
-				),
-				queryMode : 'local',
-				reference : 'stateCombo',
-				name : 'sutaState'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'A/M Emp Num (SSN)',
-				maxWidth : 250,
-				width : '100%',
-				name : 'amEmployeeNumber',
-				maxLength : 20
-			}, {
-				xtype : 'container',
-				layout : 'hbox',
-				padding : '5 5 0 0',
-				items : [ {
-					xtype : 'displayfield',
-					labelWidth : 125,
-					fieldLabel : 'Last updated By'
-				}, {
-					xtype : 'displayfield',
-					name : 'userId'
-				}, {
-					xtype : 'displayfield',
-					labelSeparator : '',
-					margin : '0 0 0 10',
-					labelWidth : 15,
-					fieldLabel : ' @ '
-				}, {
-					xtype : 'displayfield',
-					margin : '0 0 0 10',
-					name : 'updateDatetime'
-				} ]
-			} ]
-		});
+Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
+	xtype : 'client-clientemployeeform',
+	autoScroll : true,
+	bodyPadding : '5 10 5 10',
+	defaults : {
+		xtype : 'customtextfield',
+		layout : 'anchor',
+		labelWidth : 125
+	},
+	items : [
+	/* hidden field value is used to save the form */
+	{
+		fieldLabel : 'ClientEmployee Id',
+		anchor : '40%',
+		maxLength : 15,
+		hidden : true,
+		name : 'clientEmployeeId'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount'
+	},
+	/* end */
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'Last Name',
+		maxWidth : 500,
+		width : '100%',
+		// allowBlank : false,
+		reference : 'txtLastName',
+		name : 'lastName',
+		maxLength : 30
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'First Name',
+		maxWidth : 500,
+		width : '100%',
+		// allowBlank : false,
+		name : 'firstName',
+		maxLength : 30
+	}, {
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			fieldLabel : 'SSN',
+			maxWidth : 250,
+			width : '35%',
+			labelWidth : 125,
+			// allowBlank : false,
+			name : 'ssn',
+			reference : 'txtSsn',
+			maskRe : /[+0-9]/,
+			maskType : 'ssn'
+		}, {
+			xtype : 'textfield',
+			fieldLabel : 'Email',
+			margin : '0 0 0 10',
+			maxWidth : 240,
+			labelWidth : 35,
+			name : 'email',
+			width : '50%'
+		}]
+	}, {
+		xtype : 'checkbox',
+		fieldLabel : 'Corporation',
+		name : 'isCorpInd',
+		inputValue : 1,
+		uncheckedValue : 0
+	}, {
+		xtype : 'combo',
+		selectOnFocus : true,
+		fieldLabel : 'SUTA State',
+		bind : {
+			store : '{sutaStateComboList}'
+		},
+		listConfig : {
+			minWidth : 300
+		},
+		valueField : 'state',
+		maxWidth : 250,
+		width : '100%',
+		displayField : 'name',
+		tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
+		queryMode : 'local',
+		reference : 'stateCombo',
+		name : 'sutaState'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'A/M Emp Num (SSN)',
+		maxWidth : 250,
+		width : '100%',
+		name : 'amEmployeeNumber',
+		maxLength : 20
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		items : [{
+			xtype : 'displayfield',
+			labelWidth : 125,
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'displayfield',
+			name : 'userId'
+		}, {
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
+			name : 'updateDatetime'
+		}]
+	}]
+});

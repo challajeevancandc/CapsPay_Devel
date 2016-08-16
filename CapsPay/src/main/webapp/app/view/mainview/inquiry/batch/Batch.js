@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 	extend : 'Ext.container.Container',
 	xtype : 'inquiry-batch',
 	title : 'Batch',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.inquiry.batch.BatchModel',
-			'CapsPay.view.mainview.inquiry.batch.BatchController',
-			'CapsPay.view.common.CustomGrid' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.inquiry.batch.BatchModel', 'CapsPay.view.mainview.inquiry.batch.BatchController', 'CapsPay.view.common.CustomGrid'],
 	controller : 'inquiry-batch-viewctrl',
 	viewModel : {
 		type : 'inquiry-batch-viewmodel'
@@ -26,7 +23,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'north',
 		xtype : 'form',
 		reference : 'batchsearchForm',
@@ -35,7 +32,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			labelSeparator : ''
 		},
 		bodyPadding : '5 0 0 5',
-		items : [ {
+		items : [{
 			columnWidth : 0.60,
 			maxWidth : 650,
 			layout : {
@@ -44,14 +41,14 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			},
 			xtype : 'container',
 			layout : 'column',
-			items : [ {
+			items : [{
 				columnWidth : 0.60,
 				xtype : 'container',
 				layout : {
 					type : 'vbox',
 					align : 'stretch'
 				},
-				items : [ {
+				items : [{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Client',
@@ -59,7 +56,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					valueField : 'clientId',
 					displayField : 'clientName',
 					queryMode : 'local',
-					//forceSelection : true,
+					// forceSelection : true,
 					itemId : 'clientCombo',
 					reference : 'clientCombo',
 					listConfig : {
@@ -120,7 +117,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					listeners : {
 						specialkey : 'onEnterClick'
 					}
-				} ]
+				}]
 
 			}, {
 				columnWidth : 0.40,
@@ -130,7 +127,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					type : 'vbox',
 					align : 'stretch'
 				},
-				items : [ {
+				items : [{
 					xtype : 'combo',
 					fieldLabel : 'Office',
 					width : '100%',
@@ -168,9 +165,9 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					listeners : {
 						select : 'onStatusSelect'
 					}
-				} ]
+				}]
 
-			} ]
+			}]
 		}, {
 			columnWidth : 0.40,
 			margin : '0 0 0 10',
@@ -179,14 +176,14 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				align : 'stretch'
 			},
 			xtype : 'container',
-			items : [ {
+			items : [{
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Invoice',
 				labelWidth : 100,
 				cls : 'fieldContainerCls tbLblCls',
 				layout : 'hbox',
 				labelSeparator : '',
-				items : [ {
+				items : [{
 					xtype : 'checkbox',
 					width : 20,
 					inputValue : 1,
@@ -235,7 +232,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					listeners : {
 						specialkey : 'onEnterClick'
 					}
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Batch Created',
@@ -243,7 +240,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				cls : 'fieldContainerCls',
 				layout : 'hbox',
 				labelSeparator : '',
-				items : [ {
+				items : [{
 					xtype : 'checkbox',
 					width : 20,
 					inputValue : 1,
@@ -289,14 +286,14 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					listeners : {
 						specialkey : 'onEnterClick'
 					}
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Due',
 				labelWidth : 100,
 				labelSeparator : '',
 				layout : 'hbox',
-				items : [ {
+				items : [{
 					xtype : 'checkbox',
 					width : 20,
 					inputValue : 1,
@@ -330,25 +327,24 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					maxWidth : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
-					//value : new Date(),
+					// value : new Date(),
 					padding : '0 0 0 10',
 					reference : 'toDueDate',
 					name : 'dueDateTo',
 					listeners : {
-							specialkey : 'onEnterClick'
+						specialkey : 'onEnterClick'
 					}
-				} ]
-			} ]
-		} ]
-		
-	},
-	{
+				}]
+			}]
+		}]
+
+	}, {
 		xtype : 'customgrid',
 		enableGridFilter : false,
 		region : 'center',
 		viewConfig : {
 			// based upon adjustment change the row color of grid row
-			getRowClass :function(record, rowIndex, rowParams, store) {
+			getRowClass : function(record, rowIndex, rowParams, store) {
 				if (record.get('batchStatus') == 'Processed' || record.get('batchStatus') == 'Sent to GL') {
 					return 'bw-grid-cp';
 				}
@@ -365,14 +361,14 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 						return 'bw-grid-open';
 					}
 				}
-		}
+			}
 		},
 		reference : 'batchGrid',
-		
+
 		enablePaging : {
 			storeName : '{batchInquiryList}'
 		},
-		tbar : [ {
+		tbar : [{
 			xtype : 'button',
 			text : 'Search',
 			listeners : {
@@ -390,15 +386,15 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			listeners : {
 				click : 'onCSVBtnClick'
 			}
-		} ],
+		}],
 
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'bottom',
 			layout : 'hbox',
 			style : 'background-color:white;',
 			padding : '5 0 0 0',
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				reference : 'dspTotalPayroll',
 				labelStyle : 'font-weight : bold',
@@ -421,9 +417,9 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				labelWidth : 65,
 				labelStyle : 'font-weight : bold',
 				fieldLabel : 'Total Paid'
-			} ]
-		} ],
-		columns : [ {
+			}]
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -462,19 +458,16 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		}, {
 			text : 'P/R Total',
 			dataIndex : 'prTotal',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 80
 		}, {
 			text : 'Invoice Total',
 			dataIndex : 'invoiceTotal',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 100
-		}, /*{
-			text : 'Amount Paid',
-			dataIndex : 'amountPaid',
-			// flex : 1,
-			minWidth : 70
-		},*/ {
+		}, /*
+			 * { text : 'Amount Paid', dataIndex : 'amountPaid', // flex : 1, minWidth : 70 },
+			 */{
 			text : 'Client Name',
 			dataIndex : 'clientName',
 			flex : 1,
@@ -486,17 +479,17 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		}, {
 			text : 'Taxable Wages',
 			dataIndex : 'taxableWages',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 120
 		}, {
 			text : 'Non-Taxable Wages',
 			dataIndex : 'nonTaxableWages',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 150
 		}, {
 			text : 'Corporate Wages',
 			dataIndex : 'corporateWages',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 140
 		}, {
 			text : 'First Work Date',
@@ -506,7 +499,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			text : 'Last Work Date',
 			dataIndex : 'lastWorkDate',
 			minWidth : 140
-		} ],
+		}],
 		bind : {
 			store : '{batchInquiryList}'
 		},
@@ -515,7 +508,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		listeners : {
 			itemdblclick : 'openTimeCardDetail'
 		}
-	} ],
+	}],
 	listeners : {
 		afterrender : 'onBatchInquiryViewRender'
 	}

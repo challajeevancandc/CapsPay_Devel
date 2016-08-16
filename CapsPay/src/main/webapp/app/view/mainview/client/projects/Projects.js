@@ -8,11 +8,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 	extend : 'Ext.form.Panel',
 	xtype : 'client-projects',
 	title : 'Projects',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.mainview.client.projects.ProjectsModel',
-			'CapsPay.view.mainview.client.projects.ProjectsController',
-			'CapsPay.view.mainview.client.projects.ProjectsForm',
-			'CapsPay.view.common.CustomGrid'],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.mainview.client.projects.ProjectsModel', 'CapsPay.view.mainview.client.projects.ProjectsController', 'CapsPay.view.mainview.client.projects.ProjectsForm', 'CapsPay.view.common.CustomGrid'],
 	controller : 'client-projects-viewctrl',
 	viewModel : {
 		type : 'client-projects-viewmodel'
@@ -26,15 +22,17 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		modelName : 'CapsPay.model.client.Projects',
-		enablePaging: {storeName : '{projectsList}'},
+		enablePaging : {
+			storeName : '{projectsList}'
+		},
 		region : 'center',
 		reference : 'projectsGrid',
 
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -78,7 +76,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			dataIndex : 'isActive',
 			minWidth : 100
 		// flex : 1,
-		},{
+		}, {
 			text : 'Contact Name',
 			dataIndex : 'contactName',
 			minWidth : 250
@@ -694,8 +692,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
-		}
-		],
+		}],
 		bind : {
 			store : '{projectsList}'
 		},
@@ -703,7 +700,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			itemdblclick : 'onProjectGridSelect'
 		},
 		flex : 1
-//		split : true
+	// split : true
 	}, {
 		xtype : 'client-projectsform',
 		url : 'projectController/saveOrUpdateProject',
@@ -717,5 +714,5 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		header : false,
 		permissionType : 'ClProject',
 		reference : 'projectsForm'
-	} ]
+	}]
 });

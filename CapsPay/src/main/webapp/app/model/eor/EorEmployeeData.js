@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	extend : 'Ext.data.Model',
 	idProperty : 'eorEmployeeMasterId',
-	fields : [ {
+	fields : [{
 		name : 'eorEmployeeId',
 		type : 'int'
 	}, {
@@ -142,8 +142,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}, 
-	//Permanent Address fields
+	},
+	// Permanent Address fields
 	{
 		name : 'pEorEmployeeAddressId',
 		type : 'int'
@@ -202,7 +202,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 			return Ext.util.Format.date(new Date(record.data.pUpdateDatetime), Helper.getDefaultDateTimeFormat());
 		}
 	},
-	//Mailing Address fields
+	// Mailing Address fields
 	{
 		name : 'mailingEorEmployeeAddressId',
 		type : 'int'
@@ -260,8 +260,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.mailingUpdateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}, 
-	//W4 Federal fields
+	},
+	// W4 Federal fields
 	{
 		name : 'eorEmployeeW4FederalId',
 		type : 'int'
@@ -310,6 +310,5 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.w4FederalUpdateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}
-	]
+	}]
 });

@@ -8,9 +8,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 	extend : 'Ext.container.Container',
 	xtype : 'reports-reportmanager',
 	title : 'Report Manager',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.reports.reportmanager.ReportManagerModel',
-			'CapsPay.view.mainview.reports.reportmanager.ReportManagerController' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', 'CapsPay.view.mainview.reports.reportmanager.ReportManagerController'],
 	controller : 'reports-reportmanager-viewctrl',
 	viewModel : {
 		type : 'reports-reportmanager-viewmodel'
@@ -24,11 +22,11 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		region : 'center',
 		reference : 'reportManagerGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Report interval',
@@ -40,7 +38,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			reference : 'gridReportIntervalCmb',
 			valueField : 'interval',
 			displayField : 'intervalDescription',
-			/*value : 'DAY_5',*/
+			/* value : 'DAY_5', */
 			queryMode : 'local',
 			forceSelection : true,
 			labelSeparator : '',
@@ -59,7 +57,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			labelWidth : 100,
 			labelAlign : 'top',
 			layout : 'hbox',
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				maxWidth : 120,
@@ -68,9 +66,9 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 				displayField : 'optionDescription',
 				queryMode : 'local',
 				forceSelection : true,
-//				listConfig : {
-//					minWidth : 200
-//				},
+				// listConfig : {
+				// minWidth : 200
+				// },
 				bind : {
 					store : '{reportSearchComboList}'
 				},
@@ -81,13 +79,13 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			}, {
 				xtype : 'textfield',
 				maxWidth : 100,
-				 padding:'0 0 0 5',
-				 reference : 'searchrfeild',
+				padding : '0 0 0 5',
+				reference : 'searchrfeild',
 				name : 'searchid',
 				listeners : {
 					specialkey : 'onFieldValueEnter'
 				}
-			} ]
+			}]
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -132,14 +130,13 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			listeners : {
 				specialkey : 'onFieldValueEnter'
 			}
-		},
-		{
+		}, {
 			xtype : 'fieldcontainer',
 			layout : 'vbox',
 			fieldLabel : 'dummy',
 			labelAlign : 'top',
 			labelStyle : 'visibility:hidden;',
-			items : [ {
+			items : [{
 				xtype : 'button',
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
@@ -148,10 +145,10 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 				listeners : {
 					click : 'onRefreshBtnClick'
 				}
-			} ]
-		} ],
+			}]
+		}],
 
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -159,7 +156,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			dataIndex : 'reportManagerId',
 			minWidth : 100,
 			hidden : true
-		},{
+		}, {
 			text : 'ReportAuditId',
 			dataIndex : 'reportAuditId',
 			hidden : true,
@@ -192,14 +189,14 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 		}, {
 			text : 'Parameters',
 			dataIndex : 'params',
-			/*renderer: function(value,metaTd){
-				return "<span onmouseover='javascript:showParams(this);' onmouseout='javascript:hideParams(this)'>"+value+"</span>";
-			},*/
+			/*
+			 * renderer: function(value,metaTd){ return "<span onmouseover='javascript:showParams(this);' onmouseout='javascript:hideParams(this)'>"+value+"</span>"; },
+			 */
 			minWidth : 100
 		}, {
 			text : '',
 			dataIndex : '',
-			renderer: function(value,metaTd){
+			renderer : function(value, metaTd) {
 				return "<img id='trash' alt = 'Delete' src='resources/images/trash.jpg' width=16 height=16 />";
 			},
 			width : 40
@@ -212,8 +209,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 		},
 		flex : 1,
 		split : true
-	}
-	],
+	}],
 	listeners : {
 		afterrender : 'populateDefaultValuesRender'
 	}

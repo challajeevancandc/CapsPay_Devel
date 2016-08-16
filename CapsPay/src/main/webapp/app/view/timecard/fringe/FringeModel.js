@@ -23,8 +23,8 @@ Ext.define('CapsPay.view.timecard.fringe.FringeModel', {
 			}
 		},
 		calculatedByComboList : {
-			fields : [ 'calculatedBy', 'calculatedBy' ],
-			data : [ {
+			fields : ['calculatedBy', 'calculatedBy'],
+			data : [{
 				"calculatedBy" : "%",
 				"calculatedBy" : "%"
 			}, {
@@ -33,8 +33,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeModel', {
 			}, {
 				"calculatedBy" : "FLATH",
 				"calculatedBy" : "FLATH"
-			}
-			]
+			}]
 		}
 	/* declaration end */
 	}

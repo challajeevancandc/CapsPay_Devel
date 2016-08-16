@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.timecard.Detail', {
 	extend : 'Ext.data.Model',
-	fields : [ {
+	fields : [{
 		name : 'date',
 		type : 'string'
 	}, {
@@ -39,5 +39,5 @@ Ext.define('CapsPay.model.timecard.Detail', {
 	}, {
 		name : 'isColor',
 		type : 'int'
-	} ]
+	}]
 });

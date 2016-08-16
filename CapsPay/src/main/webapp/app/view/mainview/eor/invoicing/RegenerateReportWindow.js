@@ -4,12 +4,9 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow',
-{
+Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow', {
 	extend : 'Ext.window.Window',
-	requires : [
-			'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController',
-			'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowModel' ],
+	requires : ['CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController', 'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowModel'],
 	controller : 'eor-invoicing-regeneratereportwindow-viewctrl',
 	viewModel : {
 		type : 'eor-invoicing-regeneratereportwindow-viewmodel'
@@ -24,7 +21,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'form',
 		border : false,
 		reference : 'regenerateReportWindowForm',
@@ -33,36 +30,34 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow',
 			labelSeparator : '',
 			margin : '10 10 10 10'
 		},
-		items : [
-				{
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'reportGroupId',
-					displayField : 'reportGroupCode',
-					queryMode : 'local',
-					forceSelection : true,
-					anchor : '70%',
-					listConfig : {
-						minWidth : 100
-					},
-					bind : {
-						store : '{reportGroupComboWithDetailList}'
-					},
-					reference : 'reportGroupCmb',
-					name : 'reportGroupId'
-				},
-				{
-					xtype : 'fieldcontainer',
-					layout : {
-						type : 'hbox',
-						pack : 'center'
-					},
-					items : [{
-						xtype : 'button',
-						text : 'Submit',
-						handler : 'onSubmitBtnClick'
-					}]
-				}]
+		items : [{
+			xtype : 'combo',
+			selectOnFocus : true,
+			valueField : 'reportGroupId',
+			displayField : 'reportGroupCode',
+			queryMode : 'local',
+			forceSelection : true,
+			anchor : '70%',
+			listConfig : {
+				minWidth : 100
+			},
+			bind : {
+				store : '{reportGroupComboWithDetailList}'
+			},
+			reference : 'reportGroupCmb',
+			name : 'reportGroupId'
+		}, {
+			xtype : 'fieldcontainer',
+			layout : {
+				type : 'hbox',
+				pack : 'center'
+			},
+			items : [{
+				xtype : 'button',
+				text : 'Submit',
+				handler : 'onSubmitBtnClick'
+			}]
+		}]
 	}
 
 	]

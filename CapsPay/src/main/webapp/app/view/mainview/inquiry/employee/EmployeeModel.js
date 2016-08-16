@@ -1,6 +1,5 @@
 /**
- * This class is the view model for the Employee view of inquiry section in main
- * app.
+ * This class is the view model for the Employee view of inquiry section in main app.
  * 
  * @author svangara
  */
@@ -8,20 +7,20 @@
 Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.inquiry-employee-viewmodel',
-	requires : [ 'CapsPay.model.inquiry.Employee' ],
+	requires : ['CapsPay.model.inquiry.Employee'],
 	stores : {
 		employeeList : {
 			model : 'CapsPay.model.inquiry.Employee',
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : false,
-			sorters : [ {
+			sorters : [{
 				property : 'checkDate',
 				direction : 'DESC'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'employeeInquiryController/getEmployeeInquiryList',
@@ -44,8 +43,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 
 		// for Consolidate Combo
 		consolidateByComboList : {
-			fields : [ 'consolidateBy', 'consolidateByDescription' ],
-			data : [ {
+			fields : ['consolidateBy', 'consolidateByDescription'],
+			data : [{
 				"consolidateBy" : "N",
 				"consolidateByDescription" : "None"
 			}, {
@@ -61,7 +60,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {
-			fields : [ 'searchType', 'searchBy' ],
+			fields : ['searchType', 'searchBy'],
 			data : [{
 				"searchType" : "SSN",
 				"searchBy" : "SSN#"
@@ -80,10 +79,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			}, {
 				"searchType" : "CorpFedId",
 				"searchBy" : "Corporation Federal ID"
-			}
-			]
+			}]
 		},
-		
+
 		clientComboList : {
 			model : 'CapsPay.model.inquiry.Employee',
 			autoLoad : false,
@@ -158,8 +156,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 		},
 		// for Drill ID Combo
 		drillIdComboList : {
-			fields : [ 'drillId', 'drillIdDescription' ],
-			data : [ {
+			fields : ['drillId', 'drillIdDescription'],
+			data : [{
 				"drillId" : "1",
 				"drillIdDescription" : "BATCH"
 			}, {

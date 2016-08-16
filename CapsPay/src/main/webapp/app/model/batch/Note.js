@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.batch.Note', {
 	extend : 'Ext.data.Model',
-	fields : [ {
+	fields : [{
 		name : 'textId',
 		type : 'int'
 	}, {

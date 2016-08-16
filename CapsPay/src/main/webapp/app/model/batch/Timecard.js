@@ -1,8 +1,7 @@
 Ext.define('CapsPay.model.batch.Timecard', {
 	extend : 'Ext.data.Model',
-//	idProperty : 'timecardHeaderId',
-	fields : [ 
-	   {
+	// idProperty : 'timecardHeaderId',
+	fields : [{
 		name : 'batchId',
 		type : 'string'
 	}, {
@@ -90,16 +89,15 @@ Ext.define('CapsPay.model.batch.Timecard', {
 	}, {
 		name : 'unions',
 		type : 'string'
-	},{
+	}, {
 		name : 'dueDate',
 		type : 'date'
-	},{
+	}, {
 		name : 'createdDate',
 		type : 'date'
 	}, {
 		name : 'ssn',
 		type : 'string'
-	}
-	]
+	}]
 
 });

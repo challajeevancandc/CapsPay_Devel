@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 		height : 100,
 		border : true,
 		autoScroll : true,
-		columns : [ {
+		columns : [{
 			text : 'Comment',
 			dataIndex : 'note',
 			flex : 1,
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 			dataIndex : 'updateDatetime',
 			// flex : 1,
 			minWidth : 120
-		} ],
+		}],
 		bind : {
 			store : '{adujustTaxesNoteList}'
 		},
@@ -45,20 +45,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 		listeners : {
 			itemclick : 'onAdujustTaxesNoteSelection'
 		}
-	},
-	{
+	}, {
 		xtype : 'form',
 		border : false,
 		reference : 'adujustTaxesNoteForm',
 		url : 'noteController/saveOrUpdateNote',
-		items : [ {
+		items : [{
 			xtype : 'fieldcontainer',
 			margin : '5 0 0 0',
 			layout : {
 				type : 'hbox',
 				pack : 'center'
 			},
-			items : [ {
+			items : [{
 				xtype : 'button',
 				text : 'Add / Update',
 				handler : 'onAddUpdateAdujustTaxesNoteBtnClick'// onSaveBtnClick
@@ -74,7 +73,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 				disabled : true,
 				reference : 'deleteAdujustTaxesNote',
 				handler : 'onDeleteAdujustTaxesNoteBtnClick'
-			} ]
+			}]
 		}, {
 			xtype : 'hiddenfield',
 			fieldLabel : 'Note Id',
@@ -98,7 +97,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			// anchor : '80%',
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Updated Userid',
 				name : 'userId'
@@ -109,8 +108,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Update Date',
 				name : 'updateDatetime'
-			} ]
-		} ]
-	} ]
+			}]
+		}]
+	}]
 
 });

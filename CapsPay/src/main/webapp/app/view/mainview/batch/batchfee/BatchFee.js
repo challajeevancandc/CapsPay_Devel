@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFee', {
 	extend : 'Ext.container.Container',
 	xtype : 'batch-batchfee',
 	title : 'Batch Fees',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.batch.batchfee.BatchFeeModel',
-			'CapsPay.view.mainview.batch.batchfee.BatchFeeController',
-			'CapsPay.view.mainview.batch.batchfee.BatchFeeForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.batch.batchfee.BatchFeeModel', 'CapsPay.view.mainview.batch.batchfee.BatchFeeController', 'CapsPay.view.mainview.batch.batchfee.BatchFeeForm'],
 	controller : 'batch-batchfee-viewctrl',
 	viewModel : {
 		type : 'batch-batchfee-viewmodel'
@@ -26,119 +23,110 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFee', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		modelName : 'CapsPay.model.batch.BatchFee',
 		reference : 'batchFeeGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Fee Type',
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'feeType'
-		}, 
-		{
+		}, {
 			text : 'Rate Type',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'rateType'
-		},
-		{
+		}, {
 			text : 'Rate',
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'rate',
-			renderer:  Ext.util.Format.numberRenderer('0.0000')
+			renderer : Ext.util.Format.numberRenderer('0.0000')
 		}, {
 			text : 'Default',
 			minWidth : 300,
 			hidden : true,
 			dataIndex : 'isDefault'
-		},
-		{
+		}, {
 			text : 'CreatedDatetime',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'createDatetime'
-		},
-		 {
+		}, {
 			text : 'UpdateDatetime',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'updateDatetime'
-		}, 
-		{
+		}, {
 			text : 'Update User',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'updateUser'
-		},
-		{
+		}, {
 			text : 'Update Count',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'updateCount'
-		},
-		{
+		}, {
 			text : 'Min Person Batch Amt',
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'minimumPersonBatchAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Batch Amt',
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'capPersonBatchAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Day Batch Amt',
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'minimumPersonDayBatchAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Day Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'capPersonDayBatchAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Period Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'minimumPersonPeriodBatchAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Period Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'capPersonPeriodBatchAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
-		},
-		{
+			renderer : Ext.util.Format.numberRenderer('0.00')
+		}, {
 			text : 'Min Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'minimumBatchAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Total Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
 			dataIndex : 'capTotalBatchAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
-		},
-		{
+			renderer : Ext.util.Format.numberRenderer('0.00')
+		}, {
 			text : 'Batch Fee Id',
 			minWidth : 100,
 			flex : 1,
@@ -150,8 +138,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFee', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'feeTypeId'
-		},
-		{
+		}, {
 			text : 'Flat Fee',
 			minWidth : 100,
 			flex : 1,
@@ -226,7 +213,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFee', {
 			hidden : true,
 			reference : 'tk10Column',
 			dataIndex : 'tk10Value'
-		} ],
+		}],
 		region : 'center',
 		bind : {
 			store : '{batchFeeList}'
@@ -245,8 +232,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFee', {
 		header : false,
 		permissionType : 'PaBatchFee',
 		reference : 'batchFeeForm'
-	}
-	],
+	}],
 	listeners : {
 		afterrender : 'populateFeeListBasedOnBatchId'
 	}

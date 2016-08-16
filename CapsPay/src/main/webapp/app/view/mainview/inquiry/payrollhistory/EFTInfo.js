@@ -15,30 +15,30 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
 	width : 650,
 	height : 300,
 	title : 'EFT Detail',
-	layout:'fit',
-	items:[{
-		xtype:'form',
+	layout : 'fit',
+	items : [{
+		xtype : 'form',
 		itemId : 'eftDetailItemId',
 		layout : {
 			type : 'vbox',
 			align : 'stretch',
 			pack : 'start'
 		},
-		items : [ {
-			xtype:'displayfield',
-			fieldLabel:'Name',
+		items : [{
+			xtype : 'displayfield',
+			fieldLabel : 'Name',
 			itemId : 'nameItemId',
-			name:'name'
-			
+			name : 'name'
+
 		}, {
 			xtype : 'grid',
 			itemId : 'eftDetailWinGridItemId',
 			reference : 'eftDetailWinGrid',
 			flex : 1,
 			autoScroll : true,
-			columns : [ {
-				xtype:'rownumberer'
-			},{
+			columns : [{
+				xtype : 'rownumberer'
+			}, {
 				text : 'Account #',
 				dataIndex : 'accountNumber',
 				minWidth : 150,
@@ -53,24 +53,20 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
 				dataIndex : 'accountType',
 				flex : 1,
 				minWidth : 150
-			},
-			 {
+			}, {
 				text : 'EFT Account',
 				dataIndex : 'eftAmount',
 				flex : 1,
 				minWidth : 150
-			}
-			],
+			}],
 
-		store : {
-			model : 'CapsPay.model.inquiry.EFTAccount'
-		}
-		
+			store : {
+				model : 'CapsPay.model.inquiry.EFTAccount'
+			}
+
 		/*
-		    ,
-			bind : {
-				store : '{employeeEftAccountList}'
-			}*/
+		 * , bind : { store : '{employeeEftAccountList}' }
+		 */
 		}
 
 		]

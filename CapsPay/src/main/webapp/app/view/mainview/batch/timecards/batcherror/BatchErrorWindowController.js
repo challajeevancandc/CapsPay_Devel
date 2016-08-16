@@ -8,5 +8,5 @@ Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowCon
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-timecards-batcherror-batcherror-viewctrl',
 	parentViewController : null
-	
+
 });

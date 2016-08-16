@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 	extend : 'Ext.container.Container',
 	xtype : 'project-projectbenefitgroup',
 	title : 'Project Benefit Group',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroupController',
-			'CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroupForm',
-			'CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroupModel' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroupController', 'CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroupForm', 'CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroupModel'],
 	controller : 'project-projectbenefitgroup-viewctrl',
 	viewModel : {
 		type : 'project-projectbenefitgroup-viewmodel'
@@ -24,12 +21,12 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		region : 'center',
 		modelName : 'CapsPay.model.project.ProjectBenefitGroup',
 		reference : 'projectBenefitGroupGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -87,7 +84,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			dataIndex : 'benefitGroupId',
 			hidden : true,
 			minWidth : 100
-		} ],
+		}],
 		bind : {
 			store : '{projectBenefitGroupList}'
 		},
@@ -103,8 +100,8 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		hideCollapseTool : true,
 		header : false,
 		reference : 'projectBenefitGroupForm'
-	} ],
-	listeners:{
+	}],
+	listeners : {
 		afterrender : 'populateProjectBenefitGroupListBasedUponProject'
 	}
 });

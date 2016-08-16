@@ -7,8 +7,8 @@
 Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.timecard-expense-viewctrl',
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	//requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow'],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	// requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow'],
 	crewTimecardController : null,
 	timecardHeaderId : null,
 	contractId : null,
@@ -19,71 +19,72 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	isNegativeTimeCard : false,
 	onExpenseViewRender : function() {
 		var me = this;
-		if(!Helper.isInternalUser()) {
+		if (!Helper.isInternalUser()) {
 			me.lookupReference('clientProdjobNumberCombo').hide();
 		} else {
 			me.lookupReference('clientProdjobNumberCombo').show();
 			var clientProdJobNumberStore = me.getStore('clientProdJobNumberComboList');
 			clientProdJobNumberStore.getProxy().setExtraParams({
 				'clientId' : Helper.getClientId(),
-				'projectId' :  Helper.getProjectId(),
+				'projectId' : Helper.getProjectId(),
 				'batchId' : Helper.getBatchId()
 			});
-			clientProdJobNumberStore.load(function(records, operation,success){
-				if(success) {
-					if(me.lookupReference('clientProdjobNumberCombo').getStore().getCount() <= 0) {
+			clientProdJobNumberStore.load(function(records, operation, success) {
+				if (success) {
+					if (me.lookupReference('clientProdjobNumberCombo').getStore().getCount() <= 0) {
 						me.lookupReference('clientProdjobNumberCombo').hide();
 					}
 				}
 			});
 		}
 		Helper.setTrackingKeys(me);
-		//load location combo
+		// load location combo
 		me.loadWorkLocations();
-		//load expense combo
+		// load expense combo
 		me.loadExpenseDefinitions();
 		me.lookupReference('deleteButton').disable();
 	},
-	
+
 	onExpenseRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
-		if(selectedRecord != undefined) {
+		if (selectedRecord != undefined) {
 			me.lookupReference('timecardExpenseForm').loadRecord(selectedRecord);
 			me.lookupReference('deleteButton').enable();
 		}
 	},
-	
+
 	loadWorkLocations : function() {
 		var me = this;
 		var workLocationStore = me.getStore('loactionComboList');
 		workLocationStore.getProxy().setExtraParams({
 			'projectId' : Helper.getProjectId(),
-			'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0 // that is based upon external user
+			'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
+		// that is based upon external user
 		});
-		workLocationStore.load(function(records, operation, success){
-			if(success) {
+		workLocationStore.load(function(records, operation, success) {
+			if (success) {
 				var workLocationCombo = me.lookupReference('locationCombo');
-				if(workLocationStore.getCount() == 1) {
+				if (workLocationStore.getCount() == 1) {
 					var selectedRecord = workLocationStore.getAt(0);
 					workLocationCombo.select(selectedRecord);
-					workLocationCombo.fireEvent('select',workLocationCombo,selectedRecord);
+					workLocationCombo.fireEvent('select', workLocationCombo, selectedRecord);
 				} else {
-					//set default value of location combo
+					// set default value of location combo
 					var projectLocationId = null;
 					if (me.isOneDaySag == null) {
 						projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
 					} else {
 						projectLocationId = me.crewTimecardController.sagTimecardData.projectLocationId;
 					}
-					
-					if(projectLocationId != null) {
+
+					if (projectLocationId != null) {
 						workLocationCombo.setValue(projectLocationId);
 					}
 				}
 			}
 		});
 	},
-	
+
 	loadExpenseDefinitions : function() {
 		var me = this;
 		var expenseComboStore = me.getStore('expenseComboList');
@@ -91,69 +92,56 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			'isOtherExpenseOnly' : 0
 		});
 		expenseComboStore.load(function(records, operation, success) {
-			if(expenseComboStore.getCount() > 0 && success) {
+			if (expenseComboStore.getCount() > 0 && success) {
 				var selectedRecord = expenseComboStore.getAt(0);
 				var expenseCombo = me.lookupReference('expenseCombo');
 				expenseCombo.select(selectedRecord);
-				expenseCombo.fireEvent('select',expenseCombo,selectedRecord);
+				expenseCombo.fireEvent('select', expenseCombo, selectedRecord);
 			}
 		});
 	},
-	
+
 	onExpenseSelect : function(combo, record) {
 		var me = this;
 		me.getContractExpenseScaleRate();
-		if(record.get('isShowLocation') == 1) {
+		if (record.get('isShowLocation') == 1) {
 			me.lookupReference('expenseLocationField').show();
-			if(me.lookupReference('locationCombo').getSelectedRecord())
+			if (me.lookupReference('locationCombo').getSelectedRecord())
 				me.lookupReference('expenseLocationField').setValue(me.lookupReference('locationCombo').getSelectedRecord().get('locationName'));
 		} else {
 			me.lookupReference('expenseLocationField').hide();
 		}
 	},
-	
-	/*onExpenseRateEnter : function(field, e) {
-		var me = this;
-		 if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-			 me.computeTotal();
-		 }
-	},
-	
-	// Compute total.
-	computeTotal : function() {
-		var me = this;
-		var expenseQuantity = parseFloat(me.lookupReference('expenseQuantityField').getValue());
-		var expenseRate = parseFloat(me.lookupReference('expenseRateField').getValue());
-		var expenseTaxable = parseFloat(me.lookupReference('expenseTaxableField').getValue());
-		if(expenseQuantity > 0 && expenseRate > 0 && expenseTaxable <= 0) {
-			//entered qty and rate, not total, so calc total
-			var expenseTaxable = expenseQuantity*expenseRate*100.000;
-			me.lookupReference('expenseTaxableField').setValue(expenseTaxable/100);
-		}
-	},*/
-	
+
+	/*
+	 * onExpenseRateEnter : function(field, e) { var me = this; if (e.getKey() == e.ENTER || e.getKey() == e.TAB) { me.computeTotal(); } },
+	 *  // Compute total. computeTotal : function() { var me = this; var expenseQuantity = parseFloat(me.lookupReference('expenseQuantityField').getValue()); var expenseRate = parseFloat(me.lookupReference('expenseRateField').getValue()); var expenseTaxable =
+	 * parseFloat(me.lookupReference('expenseTaxableField').getValue()); if(expenseQuantity > 0 && expenseRate > 0 && expenseTaxable <= 0) { //entered qty and rate, not total, so calc total var expenseTaxable = expenseQuantity*expenseRate*100.000;
+	 * me.lookupReference('expenseTaxableField').setValue(expenseTaxable/100); } },
+	 */
+
 	onCalculateAmount : function() {
 		var me = this;
-    	var txtQuantity = me.lookupReference('expenseQuantityField').getValue();
-    	var txtRate = me.lookupReference('expenseRateField').getValue();
-    	var total = txtQuantity * txtRate;
-    	me.lookupReference('expenseTaxableField').setValue(total);
-    },
-    
+		var txtQuantity = me.lookupReference('expenseQuantityField').getValue();
+		var txtRate = me.lookupReference('expenseRateField').getValue();
+		var total = txtQuantity * txtRate;
+		me.lookupReference('expenseTaxableField').setValue(total);
+	},
+
 	getContractExpenseScaleRate : function() {
 		var me = this;
 		var params = {
-				'expenseDefinitionId' : me.lookupReference('expenseCombo').getValue(),
-				'contractId' : me.contractId
+			'expenseDefinitionId' : me.lookupReference('expenseCombo').getValue(),
+			'contractId' : me.contractId
 		};
-		
+
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'expenseController/getContractExpenseScaleRate',
-			timeout: 360000, //120 seconds
+			timeout : 360000, // 120 seconds
 			method : 'GET',
 			params : params,
-			//jsonData : formValues,
+			// jsonData : formValues,
 			success : function(response) {
 				try {
 					if (response.responseText != '') {
@@ -161,7 +149,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						me.lookupReference('expenseRateField').setValue(result);
 					}
 				} catch (ex) {
-					//Hide the progress bar upon success of operation
+					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 
@@ -176,29 +164,29 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			}
 		});
 	},
-			
+
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.resetToDefaults();
 	},
-	
+
 	resetToDefaults : function() {
 		var me = this;
 		me.lookupReference('timecardExpenseForm').reset();
-		//set default value of location combo
-		if(me.crewTimecardController.lookupReference('workLocationCombo')) {
+		// set default value of location combo
+		if (me.crewTimecardController.lookupReference('workLocationCombo')) {
 			var projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
-			if(projectLocationId != null) {
+			if (projectLocationId != null) {
 				me.lookupReference('locationCombo').setValue(projectLocationId);
 			}
 		}
-		//set default expense date 
+		// set default expense date
 		me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
-		
-		if(me.crewTimecardController.isOpen(me.batchStatus)) {
+
+		if (me.crewTimecardController.isOpen(me.batchStatus)) {
 			me.lookupReference('saveButton').enable();
 			me.lookupReference('deleteButton').enable();
-		} else{
+		} else {
 			me.lookupReference('saveButton').disable();
 			me.lookupReference('deleteButton').disable();
 		}
@@ -207,7 +195,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			me.lookupReference('deleteButton').disable();
 		}
 	},
-	
+
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('timecardExpenseForm');
@@ -216,28 +204,28 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		formFieldValues.deleted = 0;
 		formFieldValues.expenseName = me.lookupReference('expenseCombo').getRawValue();
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
-		if(me.lookupReference('locationCombo').getSelectedRecord()) {
-			formFieldValues.locationId = me.lookupReference('locationCombo').getSelectedRecord().get('locationId');	
+		if (me.lookupReference('locationCombo').getSelectedRecord()) {
+			formFieldValues.locationId = me.lookupReference('locationCombo').getSelectedRecord().get('locationId');
 		}
 		var trackingKeyData = Helper.getCurrentTrackingKeyData();
-		if(trackingKeyData.tk1Allow == 1) {
+		if (trackingKeyData.tk1Allow == 1) {
 			formFieldValues.tk1Allow = 1;
 		} else {
 			formFieldValues.tk1Allow = 0;
 		}
-		
-		if(me.lookupReference('expenseCombo').getSelectedRecord()) {
+
+		if (me.lookupReference('expenseCombo').getSelectedRecord()) {
 			formFieldValues.expenseCode = me.lookupReference('expenseCombo').getSelectedRecord().get('expenseCode');
 		}
-		
+
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
-			
+
 			if (formFieldValues.timecardHeaderId == null || formFieldValues.timecardHeaderId == 0) {
 				var timecardExpense = Ext.create('CapsPay.model.timecard.Expense');
 				Ext.apply(timecardExpense.data, formFieldValues);
 				var expenseStore = me.lookupReference('timecardExpenseGrid').getStore();
-				
+
 				if (formFieldValues.updateCount == "") {
 					timecardExpense.set('timecardExpenseId', 0);
 					delete timecardExpense.data.id;
@@ -248,7 +236,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					var selectedIndex = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
 					expenseStore.removeAt(selectedIndex);
 					delete timecardExpense.data.id;
-					timecardExpense.set('timecardExpenseId' , 0);
+					timecardExpense.set('timecardExpenseId', 0);
 					expenseStore.add(timecardExpense.data);
 					delete timecardExpense.data.id;
 					me.crewTimecardController.expenseList.splice(selectedIndex, 1);
@@ -256,7 +244,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				}
 				me.calculateBeforeCompute();
 				me.onClearBtnClick();
-				
+
 			} else {
 				if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
 					me.showProgressWindow('Updating, please wait...', 'Updating...');
@@ -268,12 +256,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			}
 		}
 	},
-	
+
 	onDeleteBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('timecardExpenseForm');
 		me.currentGrid = me.lookupReference('timecardExpenseGrid');
-		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.deleted = 1;
 		selectedRecord.updateDatetime = null;
 		delete selectedRecord.id;
@@ -292,9 +280,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						me.calculateBeforeCompute();
 						me.onClearBtnClick();
 					} else {
-						//Showing the progress bar
+						// Showing the progress bar
 						me.showProgressWindow('Updating, please wait...', 'Updating...');
-						//submiting the record
+						// submiting the record
 						me.submitFormDetails(Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, selectedRecord);
 					}
 				} else {
@@ -304,142 +292,135 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 		});
 	},
-	
+
 	calculateBeforeCompute : function() {
 		var me = this;
 		var totalAmount = 0;
-		for (var i = 0; i < me.crewTimecardController.expenseList.length; i++) {
+		for (var i = 0; i < me.crewTimecardController.expenseList.length; i++ ) {
 			totalAmount += me.crewTimecardController.expenseList[i].expenseTaxable;
 		}
 		if (me.isOneDaySag == null) {
 			me.crewTimecardController.lookupReference('employeeGrossField').setValue(totalAmount);
 		}
 	},
-	
+
 	isValidContent : function() {
 		var me = this;
-		if(parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0 && parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) <= 0	) {
-			//entered total and qty, not rate, so calc rate
-			var rate = parseInt(parseFloat(me.lookupReference('expenseTaxableField').getValue()) / parseFloat(me.lookupReference('expenseQuantityField').getValue()) * 100.0000 + 0.5001); 
-			rate = rate / 100; 
+		if (parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0 && parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) <= 0) {
+			// entered total and qty, not rate, so calc rate
+			var rate = parseInt(parseFloat(me.lookupReference('expenseTaxableField').getValue()) / parseFloat(me.lookupReference('expenseQuantityField').getValue()) * 100.0000 + 0.5001);
+			rate = rate / 100;
 			me.lookupReference('expenseRateField').setValue(rate);
 		}
-		/*if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) {
-			//if entered qty and rate, not total, calc total
-			me.computeTotal();
-		}*/
-		if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) <= 0 ) {
+		/*
+		 * if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) { //if entered qty and rate, not total, calc total me.computeTotal(); }
+		 */
+		if (parseFloat(me.lookupReference('expenseQuantityField').getValue()) <= 0) {
 			Helper.showMessage("Error", "Quantity is required", me.getView(), Ext.MessageBox.ERROR);
 			me.lookupReference('expenseQuantityField').focus();
 			return false;
 		}
-		if(parseFloat(me.lookupReference('expenseRateField').getValue()) <= 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) {
+		if (parseFloat(me.lookupReference('expenseRateField').getValue()) <= 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) {
 			Helper.showMessage("Error", "Expense Rate or Amount is required", me.getView(), Ext.MessageBox.ERROR);
 			me.lookupReference('expenseRateField').focus();
 			return false;
 		}
-		
-		/*if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0) {
-			//entered rate, qty, and total - check they make sense
-			var amount1 = parseInt(parseFloat(me.lookupReference('expenseTaxableField').getValue())*100.0000 +  0.5001);
-			var amount2 = parseInt(parseFloat(me.lookupReference('expenseQuantityField').getValue()) * parseFloat(me.lookupReference('expenseRateField').getValue()) *100.0000 +  0.5001); 
-			
-			if(amount1 != amount2) { 
-				var result = amount1/100;
-				Helper.showMessage("Error", "Amount (" + result + ") does not equal Quantity * Rate", me.getView(), Ext.MessageBox.ERROR);
-				me.lookupReference('expenseTaxableField').focus();
-				return false;
-			}
-		}*/
-		
-		if(parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0 ) {
+
+		/*
+		 * if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0) { //entered rate, qty, and total - check they make sense var amount1 =
+		 * parseInt(parseFloat(me.lookupReference('expenseTaxableField').getValue())*100.0000 + 0.5001); var amount2 = parseInt(parseFloat(me.lookupReference('expenseQuantityField').getValue()) * parseFloat(me.lookupReference('expenseRateField').getValue()) *100.0000 + 0.5001);
+		 * 
+		 * if(amount1 != amount2) { var result = amount1/100; Helper.showMessage("Error", "Amount (" + result + ") does not equal Quantity * Rate", me.getView(), Ext.MessageBox.ERROR); me.lookupReference('expenseTaxableField').focus(); return false; } }
+		 */
+
+		if (parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) {
 			Helper.showMessage("Error", "Expense Amount is required", me.getView(), Ext.MessageBox.ERROR);
 			me.lookupReference('expenseTaxableField').focus();
 			return false;
 		}
-		
-		if(me.lookupReference('expenseCombo').getSelectedRecord() != undefined && Ext.isEmpty(me.lookupReference('expenseLocationField').getValue())) {
+
+		if (me.lookupReference('expenseCombo').getSelectedRecord() != undefined && Ext.isEmpty(me.lookupReference('expenseLocationField').getValue())) {
 			var isShowLocation = me.lookupReference('expenseCombo').getSelectedRecord().get('isShowLocation');
-			if(isShowLocation == 1 && Ext.isEmpty(me.lookupReference('expenseLocationField').getValue())) {
+			if (isShowLocation == 1 && Ext.isEmpty(me.lookupReference('expenseLocationField').getValue())) {
 				Helper.showMessage("Error", "Expense Location is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('expenseLocationField').focus();
 				return false;
 			}
 		}
 		var trackingKeydData = Helper.getCurrentTrackingKeyData();
-		if(trackingKeydData != undefined) {
-			if(trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
+		if (trackingKeydData != undefined) {
+			if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk1Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk1Name').focus();
 				return false;
 			}
-			if(trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && Ext.isEmpty(me.lookupReference('tk2Name').getValue())) {
+			if (trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && Ext.isEmpty(me.lookupReference('tk2Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk2Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk2Name').focus();
 				return false;
 			}
-			if(trackingKeydData.tk3Allow == 1 && trackingKeydData.tk3Req == 1 && Ext.isEmpty(me.lookupReference('tk3Name').getValue())) {
+			if (trackingKeydData.tk3Allow == 1 && trackingKeydData.tk3Req == 1 && Ext.isEmpty(me.lookupReference('tk3Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk3Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk3Name').focus();
 				return false;
 			}
-			if(trackingKeydData.tk4Allow == 1 && trackingKeydData.tk4Req == 1 && Ext.isEmpty(me.lookupReference('tk4Name').getValue())) {
+			if (trackingKeydData.tk4Allow == 1 && trackingKeydData.tk4Req == 1 && Ext.isEmpty(me.lookupReference('tk4Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk4Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk4Name').focus();
 				return false;
 			}
-			if(trackingKeydData.tk5Allow == 1 && trackingKeydData.tk5Req == 1 && Ext.isEmpty(me.lookupReference('tk5Name').getValue())) {
+			if (trackingKeydData.tk5Allow == 1 && trackingKeydData.tk5Req == 1 && Ext.isEmpty(me.lookupReference('tk5Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk5Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk5Name').focus();
 				return false;
 			}
-			if(trackingKeydData.tk6Allow == 1 && trackingKeydData.tk6Req == 1 && Ext.isEmpty(me.lookupReference('tk6Name').getValue())) {
+			if (trackingKeydData.tk6Allow == 1 && trackingKeydData.tk6Req == 1 && Ext.isEmpty(me.lookupReference('tk6Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk6Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk6Name').focus();
 				return false;
 			}
-			if(trackingKeydData.tk7Allow == 1 && trackingKeydData.tk7Req == 1 && Ext.isEmpty(me.lookupReference('tk7Name').getValue())) {
+			if (trackingKeydData.tk7Allow == 1 && trackingKeydData.tk7Req == 1 && Ext.isEmpty(me.lookupReference('tk7Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk7Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk7Name').focus();
 				return false;
 			}
-			if(trackingKeydData.tk8Allow == 1 && trackingKeydData.tk8Req == 1 && Ext.isEmpty(me.lookupReference('tk8Name').getValue())) {
+			if (trackingKeydData.tk8Allow == 1 && trackingKeydData.tk8Req == 1 && Ext.isEmpty(me.lookupReference('tk8Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk8Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk8Name').focus();
 				return false;
 			}
-			if(trackingKeydData.tk9Allow == 1 && trackingKeydData.tk9Req == 1 && Ext.isEmpty(me.lookupReference('tk9Name').getValue())) {
+			if (trackingKeydData.tk9Allow == 1 && trackingKeydData.tk9Req == 1 && Ext.isEmpty(me.lookupReference('tk9Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk9Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk9Name').focus();
 				return false;
 			}
-			if(trackingKeydData.tk10Allow == 1 && trackingKeydData.tk10Req == 1 && Ext.isEmpty(me.lookupReference('tk10Name').getValue())) {
+			if (trackingKeydData.tk10Allow == 1 && trackingKeydData.tk10Req == 1 && Ext.isEmpty(me.lookupReference('tk10Name').getValue())) {
 				Helper.showMessage("Error", trackingKeydData.tk10Name + " is required", me.getView(), Ext.MessageBox.ERROR);
 				me.lookupReference('tk10Name').focus();
 				return false;
 			}
 		}
-		
+
 		return true;
-		
+
 	},
-	
+
 	onRefreshListBtnClick : function(btn) {
-		var me= this;
-		//me.lookupReference('timecardExpenseForm').reset();
+		var me = this;
+		// me.lookupReference('timecardExpenseForm').reset();
 		me.resetToDefaults();
 		me.lookupReference('deleteButton').disable();
 		me.getExpenseList(me.timecardHeaderId);
 	},
-	
+
 	onCloseBtnClick : function(btn) {
-		var me= this;
+		var me = this;
 		me.getView().destroy();
 	},
-	
+
 	getExpenseList : function(timecardHeaderId) {
 		var me = this;
-		if(timecardHeaderId != null && timecardHeaderId >= 0) {
+		if (timecardHeaderId != null && timecardHeaderId >= 0) {
 			var expenseListStore = me.getStore('timecardExpenseList');
 			expenseListStore.getProxy().setExtraParams({
 				'timecardHeaderId' : timecardHeaderId,
@@ -447,36 +428,36 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			});
 			expenseListStore.load();
 		}
-		
+
 	},
-	/*function is called to save/delete/update/duplicate the form */
+	/* function is called to save/delete/update/duplicate the form */
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
-		//Validating form data
+		// Validating form data
 		if (!currentForm.isValid()) {
 			return;
 		}
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout: 360000,
+			timeout : 360000,
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						if(currentGrid.modelName != undefined ) {
+						if (currentGrid.modelName != undefined) {
 							var modelObj = Ext.create(currentGrid.modelName);
 							// copy all record data to model object
-							Ext.apply(modelObj.data,record);
+							Ext.apply(modelObj.data, record);
 							var uniqueFieldNameToSearch = modelObj.getIdProperty();
 							var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-							me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+							me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
 							me.resetToDefaults();
-							if(record.timecardHeaderId != null) {
-								me.reloadGrid(currentGrid,	currentForm);
+							if (record.timecardHeaderId != null) {
+								me.reloadGrid(currentGrid, currentForm);
 							}
 							me.lookupReference('deleteButton').disable();
 							if (record.timecardHeaderId != 0) {
@@ -484,17 +465,16 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 									me.calculateTimecardGross(record);
 								}
 							}
-							if(record.message != null && record.message != "") {
+							if (record.message != null && record.message != "") {
 								Helper.showMessage('Warning', record.message, me.getView(), Ext.MessageBox.ALERT);
 							}
-						}
-						else{
-							//Hide the progress bar upon success of operation
+						} else {
+							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
 						}
 					}
 				} catch (ex) {
-					//Hide the progress bar upon success of operation
+					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 
@@ -509,15 +489,15 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			}
 		});
 	},
-	
+
 	calculateTimecardGross : function(record) {
 		var me = this;
 		var paramsObject = {
-				timecardHeaderId : record.timecardHeaderId
+			timecardHeaderId : record.timecardHeaderId
 		};
 		Ext.Ajax.request({
 			url : 'expenseController/getTotalGross',
-			timeout: 360000,
+			timeout : 360000,
 			method : 'GET',
 			params : paramsObject,
 			success : function(response) {
@@ -530,7 +510,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						crewTimecardViewController.lookupReference('employeeGrossField').setValue(result);
 					}
 				} catch (ex) {
-					//Hide the progress bar upon success of operation
+					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 

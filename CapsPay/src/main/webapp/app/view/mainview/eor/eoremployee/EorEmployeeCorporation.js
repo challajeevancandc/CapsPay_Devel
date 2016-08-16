@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 	extend : 'Ext.container.Container',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters'],
 	xtype : 'eoremployee-corporation',
 	// added property to get the grid object and form
 	// dynamically
@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'form',
 		border : false,
 		reference : 'eorEmployeeCorporationForm',
@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			align : 'stretch',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'eorEmployeeCorporation Id',
 			hidden : true,
@@ -99,7 +99,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				labelWidth : 120,
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'customtextfield',
 				fieldLabel : 'Address1',
 				margin : '5 0 0 5',
@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				width : '30%',
 				maxWidth : 300,
 				name : 'address2'
-			} ]
+			}]
 		}, {
 			xtype : 'fieldcontainer',
 			layout : {
@@ -124,7 +124,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				labelWidth : 120,
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'customtextfield',
 				fieldLabel : 'City',
 				margin : '0 0 0 5',
@@ -141,7 +141,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				defaults : {
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'State',
@@ -180,8 +180,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 						minWidth : 200
 					},
 					name : 'country'
-				} ]
-			} ]
+				}]
+			}]
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
@@ -203,7 +203,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				labelWidth : 120,
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Update UserId',
 				margin : '5 0 0 5',
@@ -217,8 +217,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				width : '30%',
 				maxWidth : 300,
 				name : 'updateDatetime'
-			} ]
-		} ]
+			}]
+		}]
 	}, {
 		xtype : 'fieldset',
 		title : 'Corporation State IDs',
@@ -229,19 +229,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 		maxWidth : 600,
 		width : '100%',
 		cls : 'garnishmentTab',
-		items : [ {
-			/*xtype : 'form',
-			border : false,
-			reference : 'eorEmployeeCorporationStateForm',
-			bodyPadding : 5,
-			margin : '5 0 0 0',
-			layout : {
-				type : 'vbox',
-				pack : 'start',
-				align : 'stretch'
-			},
-			items : []*/
-		} ]
+		items : [{
+		/*
+		 * xtype : 'form', border : false, reference : 'eorEmployeeCorporationStateForm', bodyPadding : 5, margin : '5 0 0 0', layout : { type : 'vbox', pack : 'start', align : 'stretch' }, items : []
+		 */
+		}]
 	}
 
 	]

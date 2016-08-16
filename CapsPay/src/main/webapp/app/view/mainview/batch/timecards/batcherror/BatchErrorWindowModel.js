@@ -4,14 +4,13 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowModel',
-{
+Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.timecard.FringeError' ],
+	requires : ['CapsPay.model.timecard.FringeError'],
 	alias : 'viewmodel.batch-timecards-batcherror-batcherror-viewmodel',
 	stores : {
 		/* store declaration */
-		
+
 		batchErrorList : {
 			model : 'CapsPay.model.timecard.FringeError',
 			autoLoad : false,

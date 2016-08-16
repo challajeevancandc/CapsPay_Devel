@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.eor.EorEmployeeMatch', {
 	extend : 'Ext.data.Model',
 	idProperty : 'eorEmployeeMasterId',
-	fields : [ {
+	fields : [{
 		name : 'eorEmployeeId',
 		type : 'int'
 	}, {
@@ -97,6 +97,5 @@ Ext.define('CapsPay.model.eor.EorEmployeeMatch', {
 	}, {
 		name : 'geocode',
 		type : 'string'
-	}
-	]
+	}]
 });

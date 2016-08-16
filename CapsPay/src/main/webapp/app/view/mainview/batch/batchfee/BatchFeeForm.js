@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'batch-batchfeeform',
 	bodyPadding : '10 15 10 10',
 	autoScroll : true,
@@ -35,19 +35,19 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 	{
 		xtype : 'container',
 		layout : 'column',
-		items : [ {
+		items : [{
 			columnWidth : 0.5,
 			maxWidth : 700,
 			xtype : 'container',
 			layout : 'vbox',
-			items : [ {
+			items : [{
 				xtype : 'container',
 				width : '100%',
 				layout : {
 					type : 'hbox',
 					pack : 'start'
 				},
-				items : [ {
+				items : [{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Fee Type',
@@ -70,18 +70,18 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					labelWidth : 50,
 					maxWidth : 150,
 					value : '',
-					hideTrigger: true,
-			        keyNavEnabled: false,
-			        mouseWheelEnabled: false,
-			        allowNegative: false,
-			        allowDecimals : true,
-			        decimalSeparator : '.',
-			        decimalPrecision : 4,
+					hideTrigger : true,
+					keyNavEnabled : false,
+					mouseWheelEnabled : false,
+					allowNegative : false,
+					allowDecimals : true,
+					decimalSeparator : '.',
+					decimalPrecision : 4,
 					name : 'rate',
 					reference : 'txtRate',
 					maxValue : 9999999,
 					maxLength : 16
-				} ]
+				}]
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Flat Fee for Batch',
@@ -115,7 +115,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					width : '20%',
 					hidden : false
 				},
-				items : [ {
+				items : [{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk1 Val',
 					reference : 'tk1Name',
@@ -155,7 +155,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					reference : 'tk5Name',
 					flex : 1,
 					name : 'tk5Value'
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				reference : 'trackingKeysFieldSet2',
@@ -171,7 +171,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					width : '20%',
 					hidden : false
 				},
-				items : [ {
+				items : [{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk6 Val',
 					maxWidth : 150,
@@ -211,8 +211,8 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					reference : 'tk10Name',
 					flex : 1,
 					name : 'tk10Value'
-				} ]
-			} ]
+				}]
+			}]
 		},
 		// Amount Box
 		{
@@ -221,7 +221,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 			xtype : 'container',
 			margin : '20 10 0 30',
 			layout : 'column',
-			items : [ {
+			items : [{
 				xtype : 'fieldcontainer',
 				layout : {
 					type : 'hbox'
@@ -229,7 +229,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 				defaults : {
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					labelWidth : 150,
 					fieldLabel : 'blank',
@@ -246,7 +246,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Cap'
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				layout : {
@@ -256,7 +256,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					labelSeparator : '',
 					margin : '10 30 0 0'
 				},
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					labelWidth : 180,
 					fieldLabel : 'Person Batch Amount'
@@ -292,7 +292,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					keyNavEnabled : false,
 					maxLength : 16,
 					maxValue : 9999999
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				layout : {
@@ -302,7 +302,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					labelSeparator : '',
 					margin : '10 30 0 0'
 				},
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					labelWidth : 180,
 					fieldLabel : 'Person Day Batch Amount'
@@ -338,7 +338,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					keyNavEnabled : false,
 					maxLength : 16,
 					maxValue : 9999999
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				layout : {
@@ -348,7 +348,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					labelSeparator : '',
 					margin : '10 30 0 0'
 				},
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					labelWidth : 180,
 					fieldLabel : 'Person Period Batch Amount'
@@ -384,7 +384,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					keyNavEnabled : false,
 					maxLength : 16,
 					maxValue : 9999999
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				layout : {
@@ -394,7 +394,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					labelSeparator : '',
 					margin : '10 30 0 0'
 				},
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					labelWidth : 180,
 					fieldLabel : 'Total Batch Amount'
@@ -430,14 +430,14 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					keyNavEnabled : false,
 					maxLength : 16,
 					maxValue : 9999999
-				} ]
-			} ]
-		} ]
+				}]
+			}]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '10 30 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 120,
 			fieldLabel : 'Last updated By'
@@ -455,6 +455,6 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		}]
-	} ]
+	}]
 
 });

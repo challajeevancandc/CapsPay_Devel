@@ -4,10 +4,9 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowModel',
-{
+Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.common.Vendor' ],
+	requires : ['CapsPay.model.common.Vendor'],
 	alias : 'viewmodel.eor-eoremployee-vendorsearch-viewmodel',
 	stores : {
 		/* vendor store declaration */
@@ -24,11 +23,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowModel',
 				}
 			}
 		},
-		
+
 		// for Vendor Combo
 		vendorComboList : {
-			fields : [ 'id', 'value' ],
-			data : [ {
+			fields : ['id', 'value'],
+			data : [{
 				"id" : "vendorNumber",
 				"value" : "Vendor Number"
 			}, {

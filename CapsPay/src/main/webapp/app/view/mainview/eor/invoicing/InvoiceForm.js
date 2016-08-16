@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 	defaults : {
 		margin : '0 0 0 10'
 	},
-	items : [ {
+	items : [{
 		columnWidth : 0.10,
 		xtype : 'container',
 		maxWidth : 100,
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			labelSeparator : '',
 			labelAlign : 'top'
 		},
-		items : [ {
+		items : [{
 			xtype : 'datefield',
 			fieldLabel : 'Invoice Date',
 			allowBlank : false,
@@ -32,9 +32,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			maxWidth : 220,
 			maxLength : 10,
 			format : Helper.getDefaultDateFormat(),// 'm/d/Y',
-			value : Ext.util.Format.date(new Date(),'m-d-Y'),
+			value : Ext.util.Format.date(new Date(), 'm-d-Y'),
 			name : 'payDate'
-		} ]
+		}]
 	}, {
 		columnWidth : 0.20,
 		xtype : 'container',
@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			width : '100%',
 			maxWidth : 200
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Report Printer',
@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 				store : '{reportPrinterList}'
 			},
 			name : 'reportPrinterId'
-		} ]
+		}]
 	}, {
 		columnWidth : 0.20,
 		xtype : 'container',
@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			labelSeparator : '',
 			width : '100%'
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Check Printer',
@@ -86,14 +86,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			valueField : 'checkSortOrder',
 			displayField : 'description',
 			queryMode : 'local',
-			//forceSelection : true,
+			// forceSelection : true,
 			value : 'Last, First',
 			reference : 'cmbCheckSortOrder',
 			bind : {
 				store : '{checkSortOrderList}'
 			},
 			name : 'checkSortOrder'
-		} ]
+		}]
 	}, {
 		columnWidth : 0.20,
 		xtype : 'container',
@@ -104,7 +104,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			labelSeparator : '',
 			maxWidth : 300
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Bank Account',
@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 				store : '{bankAccountList}'
 			},
 			name : 'bankId'
-		} ]
+		}]
 	}, {
 		columnWidth : 0.10,
 		xtype : 'container',
@@ -130,7 +130,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			disabled : true,
 			reference : 'btnShowErrorWarnings',
 			handler : 'onShowErrorWarningsBtnClick'
-		} ]
-	} ]
+		}]
+	}]
 
 });

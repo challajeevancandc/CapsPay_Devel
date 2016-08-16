@@ -7,15 +7,15 @@
 Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 	extend : 'Ext.form.Panel',
 	xtype : 'inquiry-payrollhistory-earnings',
-	items:[{
-		xtype:'fieldset',
+	items : [{
+		xtype : 'fieldset',
 		title : 'Earnings',
 		border : false,
 		layout : {
 			type : 'column',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			columnWidth : 0.4,
 			xtype : 'container',
 			layout : {
@@ -24,12 +24,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			},
 			defaults : {
 				labelSeparator : '',
-				//cls:'lbl-cls',
-				 style:{
-			         'font-size':'32px'
-			        }
+				// cls:'lbl-cls',
+				style : {
+					'font-size' : '32px'
+				}
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'None',
 				labelStyle : 'visibility:hidden;font-weight:bold;'
@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Net Amount'
-			} ]
+			}]
 		}, {
 			columnWidth : 0.3,
 			xtype : 'container',
@@ -101,7 +101,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				value : '',
 				style : 'font-size:32px;'
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				labelStyle : 'font-weight:bold;',
 				value : '',
@@ -138,7 +138,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'totalEarningHours',//'hoursTotal',
+				name : 'totalEarningHours',// 'hoursTotal',
 				reference : 'earningHours',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
@@ -146,7 +146,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				fieldLabel : '',
 				value : '',
 				labelStyle : 'visibility:hidden;'
-			} ]
+			}]
 		}, {
 			columnWidth : 0.3,
 			xtype : 'container',
@@ -159,7 +159,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				labelSeparator : '',
 				style : 'font-size:32px;'
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				labelStyle : 'font-weight:bold;',
 				value : '',
@@ -196,7 +196,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'totalEarningWages',//'earningWages',
+				name : 'totalEarningWages',// 'earningWages',
 				reference : 'earningWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
@@ -252,8 +252,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				name : 'netAmount',
 				reference : 'netAmountfield',
 				renderer : Ext.util.Format.numberRenderer('0.00')
-			} ]
-		} ]
+			}]
+		}]
 	}]
-	
+
 });

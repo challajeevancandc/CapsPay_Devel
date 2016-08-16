@@ -6,9 +6,9 @@
 
 Ext.define('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin', {
 	extend : 'Ext.window.Window',
-	requires:['CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel'],
-	viewModel:{
-		type :'eor-voidadjustment-viewmodel'
+	requires : ['CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel'],
+	viewModel : {
+		type : 'eor-voidadjustment-viewmodel'
 	},
 	layout : 'border',
 	modal : true,
@@ -22,118 +22,113 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
 			pack : 'start'
 		},
-		items : [
-				{
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'empSearch',
-					displayField : 'empSearchParam',
-					reference : 'empSearchCmb',
-					value : 'SSN',
-					queryMode : 'local',
-					forceSelection : true,
-					width : '100%',
-					margin : '5 0 5 5',
-					maxWidth : 250,
-					listConfig : {
-						minWidth : 300
-					},
-					bind : {
-						store : '{empSearchComboList}'
-					},
-					name : '',
-					listeners : {
-						select : 'onEmpSearchComboSelect'
-					}
-				},
-				{
-					// width :
-					// 100,
-					xtype : 'textfield',
-					margin : '5 0 5 10',
-					reference : 'txtSSN',
-					width : '100%',
-					maxWidth : 100,
-					name : '',
-					maskRe: /[+0-9]/,
-					maskType: 'ssn'
-				},
-				{
-					columnWidth : .01,
-					xtype : 'textfield',
-					margin : '5 0 5 5',
-					reference : 'txtEmployee',
-					hidden : true,
-					width : '100%',
-					maxWidth : 100,
-					name : ''
-				},
-				{
-					columnWidth : .01,
-					xtype : 'textfield',
-					margin : '5 0 5 5',
-					reference : 'txtEmployee1',
-					hidden : true,
-					width : '100%',
-					maxWidth : 100,
-					name : ''
-				}, {
-					xtype : 'button',
-					margin : '5 0 5 5',
-					text : 'Submit'
-				} ]
+		items : [{
+			xtype : 'combo',
+			selectOnFocus : true,
+			valueField : 'empSearch',
+			displayField : 'empSearchParam',
+			reference : 'empSearchCmb',
+			value : 'SSN',
+			queryMode : 'local',
+			forceSelection : true,
+			width : '100%',
+			margin : '5 0 5 5',
+			maxWidth : 250,
+			listConfig : {
+				minWidth : 300
+			},
+			bind : {
+				store : '{empSearchComboList}'
+			},
+			name : '',
+			listeners : {
+				select : 'onEmpSearchComboSelect'
+			}
+		}, {
+			// width :
+			// 100,
+			xtype : 'textfield',
+			margin : '5 0 5 10',
+			reference : 'txtSSN',
+			width : '100%',
+			maxWidth : 100,
+			name : '',
+			maskRe : /[+0-9]/,
+			maskType : 'ssn'
+		}, {
+			columnWidth : .01,
+			xtype : 'textfield',
+			margin : '5 0 5 5',
+			reference : 'txtEmployee',
+			hidden : true,
+			width : '100%',
+			maxWidth : 100,
+			name : ''
+		}, {
+			columnWidth : .01,
+			xtype : 'textfield',
+			margin : '5 0 5 5',
+			reference : 'txtEmployee1',
+			hidden : true,
+			width : '100%',
+			maxWidth : 100,
+			name : ''
+		}, {
+			xtype : 'button',
+			margin : '5 0 5 5',
+			text : 'Submit'
+		}]
 	}, {
 		xtype : 'grid',
 		flex : 1,
-		
+
 		autoScroll : true,
 		title : 'Search Results',
-		columns : [ {
+		columns : [{
 			text : 'ipeoremployee',
 			dataIndex : 'ipeoremployee',
 			minWidth : 150,
-			hidden:true
+			hidden : true
 		}, {
 			text : 'Last Name',
 			dataIndex : 'lastName',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'First Name',
 			dataIndex : 'firstName',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'SSN',
 			dataIndex : 'ssn',
 			minWidth : 60
-		},{
+		}, {
 			text : 'Employee Type',
 			dataIndex : 'employeeType',
 			minWidth : 100
-		},{
+		}, {
 			text : 'State',
 			dataIndex : 'state',
 			minWidth : 60
-		},{
+		}, {
 			text : 'Phone',
 			dataIndex : 'phone',
 			minWidth : 60
-		},{
+		}, {
 			text : 'Corporation',
 			dataIndex : 'corporation',
 			minWidth : 90
-		} ]
-	/*,
-		bind : {
-			store : '{vendorSearchList}'
-		}*/
+		}]
+	/*
+	 * , bind : { store : '{vendorSearchList}' }
+	 */
 	}
 
 	]

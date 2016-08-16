@@ -7,9 +7,7 @@
 Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.main-eor-invoice-viewmodel',
-	requires : [ 'CapsPay.model.eor.Invoice',
-	             'CapsPay.model.setup.Office',
-	             'CapsPay.model.eor.BankAccount'],
+	requires : ['CapsPay.model.eor.Invoice', 'CapsPay.model.setup.Office', 'CapsPay.model.eor.BankAccount'],
 	stores : {
 		invoiceList : {
 			model : 'CapsPay.model.eor.Invoice',
@@ -41,15 +39,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 				}
 			}
 		/*
-		 * pageLimit : 100,//Helper.getDefaultPageSize(), pageOffset : 0,
-		 * remoteFilter : false, sorters : [ { property : 'invoiceGroupId',
-		 * direction : 'asc' } ], proxy : { type : 'ajax', url :
-		 * 'invoiceController/getInvoiceList', rsimpleSortMode : false,
-		 * startParam : 'pageOffset', limitParam : 'pageLimit', startParam :
-		 * 'startIndex', limitParam : 'pageSize', sortParam : 'sortColumn',
-		 * directionParam : 'sortDirection', actionMethods : { read : 'GET' },
-		 * jsonData : true, reader : { type : 'json', rootProperty : 'data',
-		 * totalProperty : 'total' } }
+		 * pageLimit : 100,//Helper.getDefaultPageSize(), pageOffset : 0, remoteFilter : false, sorters : [ { property : 'invoiceGroupId', direction : 'asc' } ], proxy : { type : 'ajax', url : 'invoiceController/getInvoiceList', rsimpleSortMode : false, startParam : 'pageOffset', limitParam :
+		 * 'pageLimit', startParam : 'startIndex', limitParam : 'pageSize', sortParam : 'sortColumn', directionParam : 'sortDirection', actionMethods : { read : 'GET' }, jsonData : true, reader : { type : 'json', rootProperty : 'data', totalProperty : 'total' } }
 		 */
 		},
 		invoiceOfficeComboList : {
@@ -68,8 +59,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			}
 		},
 		statusList : {
-			fields : [ 'status', 'statusName' ],
-			data : [ {
+			fields : ['status', 'statusName'],
+			data : [{
 				"status" : "Processed",
 				"statusName" : "Processed"
 			}, {
@@ -81,11 +72,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			}, {
 				"status" : "Processed-cp(H)",
 				"statusName" : "Processed-cp(H)"
-			} ]
+			}]
 		},
 		batchTypesList : {
-			fields : [ 'batchType', 'batchTypeName' ],
-			data : [ {
+			fields : ['batchType', 'batchTypeName'],
+			data : [{
 				"batchType" : "Accr-Payout",
 				"batchTypeName" : "Accr-Payout"
 			}, {
@@ -106,7 +97,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			}, {
 				"batchType" : "Reissue-Checks",
 				"batchTypeName" : "Reissue-Checks"
-			} ]
+			}]
 		},
 		checkPrinterList : {
 			model : 'CapsPay.model.system.SystemPrinter',
@@ -120,7 +111,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 				}
 			}
 		},
-		
+
 		reportPrinterList : {
 			model : 'CapsPay.model.system.SystemPrinter',
 			autoLoad : false,
@@ -134,13 +125,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			}
 		},
 		checkSortOrderList : {
-			fields : [ {
+			fields : [{
 				name : 'checkSortOrder'
 			}, {
 				name : 'description'
-			} ],
+			}],
 			autoLoad : false,
-			data : [ {
+			data : [{
 				checkSortOrder : "LastFirst",
 				description : "Last, First"
 			}, {
@@ -163,7 +154,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			]
 		},
 		bankAccountList : {
-			model :'CapsPay.model.eor.BankAccount',
+			model : 'CapsPay.model.eor.BankAccount',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

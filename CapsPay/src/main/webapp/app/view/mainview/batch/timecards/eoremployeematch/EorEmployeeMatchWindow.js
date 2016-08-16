@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow', {
 	extend : 'Ext.window.Window',
-	requires : [ 'CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindowController',
-			'CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindowModel' ],
+	requires : ['CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindowController', 'CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindowModel'],
 	controller : 'batch-employeematchwindow-viewctrl',
 	viewModel : {
 		type : 'batch-employeematchwindow-viewmodel'
@@ -16,20 +15,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 	autoShow : true,
 	width : 800,
 	height : 600,
-	
+
 	title : 'Eor Employee Match',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'grid',
 		reference : 'possibleEorEmployeeMatchGrid',
 		flex : 1,
 		autoScroll : true,
 		title : 'Possible EorEmployee matches',
-		tbar : [ {
+		tbar : [{
 			xtype : 'hiddenfield',
 			fieldLabel : 'Timecard Header Id',
 			name : 'timecardHeaderId',
@@ -106,8 +105,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			reference : 'refreshBtn',
 			iconCls : 'refresh-icon',
 			handler : 'onEorEmployeeRefreshBtnClick'
-		} ],
-		columns : [ {
+		}],
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40,
 			resizable : true
@@ -130,7 +129,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			dataIndex : 'ssn',
 			flex : 1,
 			minWidth : 150
-		} ],
+		}],
 		bind : {
 			store : '{possibleEorEmployeeMatchList}'
 		},
@@ -144,19 +143,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		reference : 'eorEmployeeDetail',
 		buttonAlign : 'center',
 		bodyPadding : 5,
-		buttons : [ {
+		buttons : [{
 			text : 'Match',
 			disabled : true,
 			reference : 'eorEmployeeMatchBtn',
 			handler : 'onEorEmployeeMatchBtnClick'
-		} ],
-		items : [ {
+		}],
+		items : [{
 			columnWidth : 0.3,
 			xtype : 'container',
 			defaults : {
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				reference : 'eorEmployeeId',
 				name : 'eorEmployeeId'
@@ -181,14 +180,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				xtype : 'displayfield',
 				fieldLabel : 'Birth Date',
 				name : 'birthDate'
-			} ]
+			}]
 		}, {
 			columnWidth : 0.35,
 			xtype : 'container',
 			defaults : {
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Employee Type',
 				name : 'employeeType'
@@ -209,14 +208,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				xtype : 'displayfield',
 				fieldLabel : 'Email',
 				name : 'email'
-			} ]
+			}]
 		}, {
 			columnWidth : 0.3,
 			xtype : 'container',
 			defaults : {
 				labelSeparator : ''
 			},
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Pay Frequency',
 				name : 'payFrequency'
@@ -240,7 +239,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			}
 
 			]
-		} ]
+		}]
 	}
 
 	]

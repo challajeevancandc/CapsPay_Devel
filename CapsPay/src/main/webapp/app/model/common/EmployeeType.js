@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.common.EmployeeType', {
 	extend : 'Ext.data.Model',
 	idProperty : 'employeeTypeId',
-	fields : [ {
+	fields : [{
 		name : 'employeeTypeId'
 	}, {
 		name : 'employeeType'
@@ -47,5 +47,5 @@ Ext.define('CapsPay.model.common.EmployeeType', {
 		name : 'updateDatetime'
 	}, {
 		name : 'updateUser'
-	} ]
+	}]
 });

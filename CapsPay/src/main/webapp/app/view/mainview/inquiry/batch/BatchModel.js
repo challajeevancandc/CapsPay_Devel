@@ -1,6 +1,5 @@
 /**
- * This class is the view model for the Batch view of inquiry section in main
- * app.
+ * This class is the view model for the Batch view of inquiry section in main app.
  * 
  * @author svangara
  */
@@ -8,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.inquiry-batch-viewmodel',
-	requires : [ 'CapsPay.model.inquiry.Batch' ],
+	requires : ['CapsPay.model.inquiry.Batch'],
 	stores : {
 		batchInquiryList : {
 			model : 'CapsPay.model.inquiry.Batch',
@@ -18,10 +17,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 			pageSize : 100,
 			startIndex : 0,
 			remoteFilter : false,
-			sorters : [ {
+			sorters : [{
 				property : 'batchId',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'batchInquiryController/getBatchInquiryList',
@@ -41,10 +40,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 				}
 			}
 		},
-				// for Batch Status Combo
+		// for Batch Status Combo
 		batchStatusComboList : {
-			fields : [ 'batchStatus', 'batchStatusDescription' ],
-			data : [ {
+			fields : ['batchStatus', 'batchStatusDescription'],
+			data : [{
 				"batchStatus" : "*",
 				"batchStatusDescription" : "Any status"
 			}, {
@@ -61,7 +60,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 			model : 'CapsPay.model.inquiry.Batch',
 			autoLoad : false,
 			proxy : {
-				extraParams:{
+				extraParams : {
 					isVirtualOffice : 0
 				},
 				type : 'ajax',
@@ -72,7 +71,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 				}
 			}
 		},
-		
+
 		clientComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : false,
@@ -85,8 +84,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 				}
 			}
 		},
-		projectComboList:{
-			model:'CapsPay.model.client.Projects',
+		projectComboList : {
+			model : 'CapsPay.model.client.Projects',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

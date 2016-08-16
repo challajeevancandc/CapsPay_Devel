@@ -1,6 +1,5 @@
 /**
- * This class is the view model for the Batches view of project section in main
- * app.
+ * This class is the view model for the Batches view of project section in main app.
  * 
  * @author svangara
  */
@@ -8,10 +7,7 @@
 Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.project-batches-viewmodel',
-	requires : [ 'CapsPay.model.project.Batches',
-	             'CapsPay.model.project.BatchDefault',
-	             'CapsPay.model.setup.Office',
-	             'CapsPay.model.project.ProjectLocationCombo'],
+	requires : ['CapsPay.model.project.Batches', 'CapsPay.model.project.BatchDefault', 'CapsPay.model.setup.Office', 'CapsPay.model.project.ProjectLocationCombo'],
 	stores : {
 		batchesList : {
 			model : 'CapsPay.model.project.Batches',
@@ -25,11 +21,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
-		
+
 		batchDefaultListStore : {
-	        model: 'CapsPay.model.project.BatchDefault',
-	        autoLoad : false,
-//	        autoSync: true,
+			model : 'CapsPay.model.project.BatchDefault',
+			autoLoad : false,
+			// autoSync: true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -39,12 +35,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 					rootProperty : ''
 				}
 			}
-	        /*data : [{batchDefaultId : 0}],
-	        proxy: {
-	            type: 'memory'
-	        }*/
+		/*
+		 * data : [{batchDefaultId : 0}], proxy: { type: 'memory' }
+		 */
 		},
-		
+
 		projectLocationComboList : {
 			model : 'CapsPay.model.project.ProjectLocationCombo',
 			autoLoad : false,
@@ -57,7 +52,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
-		
+
 		workZoneComboList : {
 			model : 'CapsPay.model.system.WorkZone',
 			autoLoad : true,
@@ -70,7 +65,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
-		
+
 		officeComboList : {
 			model : 'CapsPay.model.setup.Office',
 			autoLoad : true,
@@ -87,7 +82,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
-		
+
 		officeComboListByVirtual : {
 			model : 'CapsPay.model.setup.Office',
 			autoLoad : true,
@@ -104,7 +99,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
-		
+
 		specialRuleComboList : {
 			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
@@ -120,7 +115,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
-		
+
 		clientProdJobNumberComboList : {
 			model : 'CapsPay.model.client.ClientProdJobNumber',
 			autoLoad : false,
@@ -134,29 +129,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
-		
+
 		shootDaysComboList : {
-			fields:[{name : 'shootDays'}],
+			fields : [{
+				name : 'shootDays'
+			}],
 			autoLoad : true,
-			data : [
-			        {shootDays : '0'},
-			        {shootDays : '1'},
-			        {shootDays : '2'},
-			        {shootDays : '3'},
-			        {shootDays : '4'},
-			        {shootDays : '5'},
-			        {shootDays : '6'},
-			        {shootDays : '7'},
-			        {shootDays : '8'},
-			        {shootDays : '9'},
-			        {shootDays : '10'}
-			        ]
-			
+			data : [{
+				shootDays : '0'
+			}, {
+				shootDays : '1'
+			}, {
+				shootDays : '2'
+			}, {
+				shootDays : '3'
+			}, {
+				shootDays : '4'
+			}, {
+				shootDays : '5'
+			}, {
+				shootDays : '6'
+			}, {
+				shootDays : '7'
+			}, {
+				shootDays : '8'
+			}, {
+				shootDays : '9'
+			}, {
+				shootDays : '10'
+			}]
+
 		},
-		
+
 		batchTypeList : {
-			fields : [ 'batchType', 'batchTypeDesc' ],
-			data : [ {
+			fields : ['batchType', 'batchTypeDesc'],
+			data : [{
 				"batchType" : "Crew",
 				"batchTypeDesc" : "Crew"
 			}, {
@@ -181,11 +188,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			// ...
 			]
 		},
-		
+
 		// for Batch Status Combo list
 		batchStatusList : {
-			fields : [ 'id', 'value' ],
-			data : [ {
+			fields : ['id', 'value'],
+			data : [{
 				"id" : "*",
 				"value" : "* - Show batches in any status"
 			}, {

@@ -8,11 +8,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 	extend : 'Ext.container.Container',
 	xtype : 'main-eor-invoice-adjusttaxes-eortaxes',
 	title : 'EOR Taxes',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
-			'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesModel',
-			'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm',
-			'CapsPay.view.common.CustomGrid',
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController', 'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesModel', 'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', 'CapsPay.view.common.CustomGrid',
 			'Ext.grid.plugin.CellEditing'],
 	controller : 'main-eor-invoice-adjusttaxes-eortaxes-viewctrl',
 	viewModel : {
@@ -28,11 +24,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'grid',
-		selType: 'cellmodel',
-		plugins : [ {
+		selType : 'cellmodel',
+		plugins : [{
 			ptype : 'cellediting',
 			clicksToEdit : 1,
 			pluginId : 'cellediting',
@@ -40,10 +36,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 				beforeedit : 'onGridEditorBeforeEdit'
 			}
 
-		} ],
+		}],
 		reference : 'eorTaxesListGrid',
 		titleText : 'Taxes',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'form',
 			border : false,
 			bodyPadding : 5,
@@ -60,14 +56,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 					pack : 'start'
 				}
 			},
-			items : [ {
+			items : [{
 				columnWidth : .20,
 				maxWidth : 240,
 				defaults : {
 					labelWidth : 55,
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					labelWidth : 90,
 					fieldLabel : 'Invoice Group :',
@@ -94,25 +90,25 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 					},
 					name : 'eorEmployeeId'
 				}]
-			} ]
-		} ],
-		
-		columns : [ {
+			}]
+		}],
+
+		columns : [{
 			xtype : 'rownumberer',
 			resizable : true
 		}, {
 			text : 'Last Name',
 			minWidth : 120,
 			dataIndex : 'lastName',
-			renderer: function(value) { 
-				return value.toUpperCase(); 
+			renderer : function(value) {
+				return value.toUpperCase();
 			}
 		}, {
 			text : 'First Name',
 			minWidth : 120,
 			dataIndex : 'firstName',
-			renderer: function(value) { 
-				return value.toUpperCase(); 
+			renderer : function(value) {
+				return value.toUpperCase();
 			}
 		}, {
 			text : 'Middle Initial',
@@ -138,7 +134,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 			minWidth : 90,
 			dataIndex : 'amount',
 			align : 'right',
-			renderer: Ext.util.Format.usMoney,
+			renderer : Ext.util.Format.usMoney,
 			editor : {
 				xtype : 'customnumberfield',
 				decimalPrecision : 2,
@@ -153,7 +149,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 			text : 'Calculated On',
 			minWidth : 100,
 			align : 'right',
-			renderer: Ext.util.Format.usMoney,
+			renderer : Ext.util.Format.usMoney,
 			dataIndex : 'amountCalculatedOn'
 		}, {
 			text : 'Pay Date',
@@ -167,36 +163,34 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 		flex : 1
 	}, {
 		xtype : 'main-eor-adjusttaxes-eortaxesform',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
-			//enableOverflow : true,
-//			reference : 'invoiceBottomToolbar',
-			items : [ {
+			// enableOverflow : true,
+			// reference : 'invoiceBottomToolbar',
+			items : [{
 				xtype : 'button',
 				text : 'Save',
 				handler : 'onSaveValidateForm'
-			},
-			{
+			}, {
 				xtype : 'button',
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			},'->',{
+			}, '->', {
 				xtype : 'displayfield',
 				labelWidth : 80,
 				fieldLabel : 'Recoup',
 				reference : 'eorTaxesRecoupTotal',
-				value : 'US$0.00'				
-			},{
+				value : 'US$0.00'
+			}, {
 				xtype : 'displayfield',
 				labelWidth : 80,
 				fieldLabel : 'Net Total',
 				reference : 'eorTaxesNetTotal',
-				value : 'US$0.00'				
-			}
-			]
-		} ],
+				value : 'US$0.00'
+			}]
+		}],
 		region : 'south',
 		url : '',
 		flex : 2,

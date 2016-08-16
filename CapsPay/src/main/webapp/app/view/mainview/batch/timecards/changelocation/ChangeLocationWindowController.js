@@ -7,17 +7,17 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindowController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-changelocationwindow-viewctrl',
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+
 	timecardController : null,
 	timecardHeaderIds : null,
-	
+
 	onChangeLocationBtnClick : function(btn) {
 		var me = this;
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var targetLocationId = me.lookupReference('targetLocationCombo').getValue();
 		var targetProjectLocationId = null;
-		
+
 		if (targetLocationId == null) {
 			Helper.showMessage("Error", 'You must select a project location to set on the cards', btn, Ext.MessageBox.ALERT);
 			me.lookupReference('targetLocationCombo').focus();
@@ -33,12 +33,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationW
 		};
 		me.sendAjaxRequestForEorEmployeeMatch('timecardController/changeLocation', paramsObject);
 	},
-	
+
 	sendAjaxRequestForEorEmployeeMatch : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 360000,
+			timeout : 360000,
 			method : 'POST',
 			params : paramsObject,
 			success : function(response) {
@@ -48,9 +48,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationW
 					if (timecardView != undefined) {
 						var timecardController = timecardView.getController();
 						timecardController.onRefreshBtnClick();
-					}					
+					}
 				} catch (ex) {
-					//Hide the progress bar upon success of operation
+					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 				}
@@ -64,9 +64,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationW
 			}
 		});
 	},
-	
+
 	onChangeLocationCancelBtnClick : function(btn) {
-		var me= this;
+		var me = this;
 		me.getView().destroy();
 	}
 });

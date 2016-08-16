@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 	extend : 'Ext.form.Panel',
-	requires : [ 'Ext.form.Panel', 'Ext.button.Button',
-			'CapsPay.view.common.CustomTextField' ],
+	requires : ['Ext.form.Panel', 'Ext.button.Button', 'CapsPay.view.common.CustomTextField'],
 	xtype : 'batch-timecardform',
 	bodyPadding : 5,
 	autoScroll : true,
@@ -21,11 +20,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		labelSeparator : '',
 		margin : '0 0 0 10'
 	},
-	items : [ {
+	items : [{
 		xtype : 'hiddenfield',
 		reference : 'txtEorEmployeeId',
-		name :'eorEmployeeId'
-	},{
+		name : 'eorEmployeeId'
+	}, {
 		fieldLabel : 'Last Name',
 		maxLength : 45,
 		maxWidth : 150,
@@ -60,12 +59,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		layout : 'vbox',
 		fieldLabel : 'dummy',
 		labelStyle : 'visibility:hidden;',
-		items : [ {
+		items : [{
 			xtype : 'button',
 			text : 'Lookup Employee',
 			reference : 'lookupEmployeeBtn',
 			handler : 'onLookupEmployeeBtnClick'
-		} ]
+		}]
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -85,12 +84,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		layout : 'vbox',
 		fieldLabel : 'dummy',
 		labelStyle : 'visibility:hidden;',
-		items : [ {
+		items : [{
 			xtype : 'button',
 			text : 'Save',
 			handler : 'onTimecardSaveBtnClick',
 			reference : 'formSaveBtn'
-		} ]
+		}]
 	}, {
 		fieldLabel : 'Check Memo',
 		maxLength : 45,
@@ -98,17 +97,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		width : '20%',
 		name : 'checkMemo',
 		reference : 'checkMemoTxt'
-		
+
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'vbox',
 		fieldLabel : 'dummy',
 		labelStyle : 'visibility:hidden;',
-		items : [ {
+		items : [{
 			xtype : 'button',
 			text : 'Show Errors',
 			reference : 'showErrorsBtn',
 			handler : 'onShowErrorsBtnClick'
-		} ]
-	} ]
+		}]
+	}]
 });

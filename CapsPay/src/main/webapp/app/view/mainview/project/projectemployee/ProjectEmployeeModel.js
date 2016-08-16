@@ -4,10 +4,9 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
-{
+Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.project.ProjectEmployee','CapsPay.model.project.ProjectEmployeeOccupation' ],
+	requires : ['CapsPay.model.project.ProjectEmployee', 'CapsPay.model.project.ProjectEmployeeOccupation'],
 	alias : 'viewmodel.project-projectemployee-viewmodel',
 	stores : {
 		/* ProjectEmployees store declaration */
@@ -16,13 +15,13 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'lastName',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'projectEmployeeController/getProjectEmployeeList',
@@ -42,11 +41,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 				}
 			}
 		},
-		
+
 		occupationListStore : {
-	        model: 'CapsPay.model.project.ProjectEmployeeOccupation',
-	        autoLoad : false,
-//	        autoSync: true,
+			model : 'CapsPay.model.project.ProjectEmployeeOccupation',
+			autoLoad : false,
+			// autoSync: true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -56,13 +55,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 					rootProperty : ''
 				}
 			}
-	        /*data : [{occupationId : 0}],
-	        proxy: {
-	            type: 'memory'
-	        }*/
+		/*
+		 * data : [{occupationId : 0}], proxy: { type: 'memory' }
+		 */
 		},
-		
-		
+
 		// am Dept combo list from lookup by AM-DEPARTMENT
 		amDepartmentList : {
 			model : 'CapsPay.model.system.LookUpTable',
@@ -79,7 +76,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 				}
 			}
 		},
-		//for hire location combo list
+		// for hire location combo list
 		hireLocationComboList : {
 			model : 'CapsPay.model.system.HireLocation',
 			autoLoad : true,
@@ -92,7 +89,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 				}
 			}
 		},
-		
+
 		contractComboListForClient : {
 			model : 'CapsPay.model.setup.Contracts',
 			autoLoad : false,
@@ -105,11 +102,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 				}
 			}
 		},
-		
+
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-//							autoDestroy : true,
+			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -143,10 +140,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 				}
 			}
 		},
-		
+
 		payFreqList : {
-			fields : [ 'payFreq', 'rateUnitsDesc' ],
-			data : [ {
+			fields : ['payFreq', 'rateUnitsDesc'],
+			data : [{
 				"payFreq" : "H",
 				"rateUnitsDesc" : "Hourly"
 			}, {
@@ -159,21 +156,19 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 			// ...
 			]
 		},
-		
-		rateUnitList: {
-			fields : [ 'rateUnits', 'rateUnitsDesc' ],
-			data : [ 
-			        {
-			        	"rateUnits" : "H",
-			        	"rateUnitsDesc" : "Hourly"
-			        }, {
-			        	"rateUnits" : "D",
-			        	"rateUnitsDesc" : "Daily"
-			        }, {
-			        	"rateUnits" : "W",
-			        	"rateUnitsDesc" : "Weekly"
-			        }
-			]
+
+		rateUnitList : {
+			fields : ['rateUnits', 'rateUnitsDesc'],
+			data : [{
+				"rateUnits" : "H",
+				"rateUnitsDesc" : "Hourly"
+			}, {
+				"rateUnits" : "D",
+				"rateUnitsDesc" : "Daily"
+			}, {
+				"rateUnits" : "W",
+				"rateUnitsDesc" : "Weekly"
+			}]
 		}
 	/* declaration end */
 	}

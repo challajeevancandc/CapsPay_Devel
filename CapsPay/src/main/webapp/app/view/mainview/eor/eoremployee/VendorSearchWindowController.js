@@ -8,14 +8,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowController',
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.eor-eoremployee-vendorsearch-viewctrl',
 	parentViewController : null,
-	
+
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		var tab = me.parentViewController.lookupReference('eorEmployeeTabPanel');
 		var refVendorName = null;
 		var refVendorId = null;
 		var refVendorNumber = null;
-		
+
 		if (tab.getActiveTab().getReference() == 'deductionsTab') {
 			refVendorName = 'txtVendorName';
 			refVendorId = 'txtVendorId';
@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowController',
 				refVendorNumber = 'spousalVendorNumber';
 			}
 		}
-		
+
 		if (selectedRecord != undefined) {
 			me.parentViewController.lookupReference(refVendorNumber).setValue(selectedRecord.get('vendorNumber'));
 			me.parentViewController.lookupReference(refVendorName).setValue(selectedRecord.get('vendorName'));
@@ -71,14 +71,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowController',
 			me.getView().destroy();
 		}
 	},
-	
+
 	onEnterClick : function(button, e, options) {
-    	if(e.getKey() == e.ENTER) { 
-    		this.onVendorSearchBtnClick(button, e, options);
-    	}
-    },
-	
-    onVendorSearchBtnClick : function(btn) {
+		if (e.getKey() == e.ENTER) {
+			this.onVendorSearchBtnClick(button, e, options);
+		}
+	},
+
+	onVendorSearchBtnClick : function(btn) {
 		var me = this;
 		var vendorCmb = me.lookupReference('vendorSearchableFieldCmb').getValue();
 		var txtVendor = me.lookupReference('txtVendorNumber').getValue();
@@ -86,13 +86,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowController',
 		var vendorSearchStore = me.getStore('vendorSearchList');
 		if (vendorCmb == 'vendorNumber') {
 			vendorSearchStore.getProxy().setExtraParams({
-					'vendorNumber' : txtVendor,
-					'eorId' : eorCmb.getValue()
-				});
-			vendorSearchStore.load(function(records,operation,success){
-				if(success){
-					if(vendorSearchStore.getCount() == 0){
-						Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+				'vendorNumber' : txtVendor,
+				'eorId' : eorCmb.getValue()
+			});
+			vendorSearchStore.load(function(records, operation, success) {
+				if (success) {
+					if (vendorSearchStore.getCount() == 0) {
+						Helper.showMessage('Error', 'No Vendors found for this criteria.', null, Ext.MessageBox.ERROR);
 					}
 				}
 			});
@@ -101,10 +101,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowController',
 				'vendorName' : txtVendor,
 				'eorId' : eorCmb.getValue()
 			});
-			vendorSearchStore.load(function(records,operation,success){
-				if(success){
-					if(vendorSearchStore.getCount() == 0){
-						Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+			vendorSearchStore.load(function(records, operation, success) {
+				if (success) {
+					if (vendorSearchStore.getCount() == 0) {
+						Helper.showMessage('Error', 'No Vendors found for this criteria.', null, Ext.MessageBox.ERROR);
 					}
 				}
 			});

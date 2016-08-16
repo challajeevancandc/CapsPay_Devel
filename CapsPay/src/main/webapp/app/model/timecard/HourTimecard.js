@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.timecard.HourTimecard', {
 	extend : 'Ext.data.Model',
-	fields : [ {
+	fields : [{
 		name : 'timecardHeaderId',
 		type : 'int'
 	}, {
@@ -140,16 +140,16 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 		type : 'string'
 	}, {
 		name : 'isCwftExempt',
-		type : 'int'  
-	},{
+		type : 'int'
+	}, {
 		name : 'isCfwtExemptForBatch',
-		type : 'int'  
+		type : 'int'
 	}, {
 		name : 'isSickTimeAccrual',
-		type : 'int' 
-	},{
+		type : 'int'
+	}, {
 		name : 'isSickTimeAccrualForProject',
-		type : 'int' 
+		type : 'int'
 	}, {
 		name : 'isVacationAccrual',
 		type : 'int'
@@ -180,6 +180,6 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 	}, {
 		name : 'userId',
 		type : 'string'
-	} ]
+	}]
 
 });

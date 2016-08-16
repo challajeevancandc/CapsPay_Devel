@@ -1,57 +1,57 @@
 /**
  * Login Controller
+ * 
  * @author svangara
  */
 
-
 Ext.define('CapsPay.view.login.LoginController', {
-    extend: 'Ext.app.ViewController',
-    alias: 'controller.login',
-    onEnterClick : function(button, e, options) {
-    	if(e.getKey() == e.ENTER) { 
-    		this.onLoginButtonClick(button, e, options);
-    	}
-    },
-    onLoginButtonClick: function(button, e, options) {
-        var formPanel = this.lookupReference('loginform');
-        var user = formPanel.down('textfield[name=userId]').getValue();
-        var pass = formPanel.down('textfield[name=password]').getValue();
-    	
-    	if (formPanel.isValid()) {
-    		var me=this;
-    	    Ext.Ajax.request({
-    	        url: 'loginController/login',
-    	        jsonData: formPanel.getValues(),
-	    	    method: 'POST',
-	    	    success : function(conn, response, options, eOpts) {
+	extend : 'Ext.app.ViewController',
+	alias : 'controller.login',
+	onEnterClick : function(button, e, options) {
+		if (e.getKey() == e.ENTER) {
+			this.onLoginButtonClick(button, e, options);
+		}
+	},
+	onLoginButtonClick : function(button, e, options) {
+		var formPanel = this.lookupReference('loginform');
+		var user = formPanel.down('textfield[name=userId]').getValue();
+		var pass = formPanel.down('textfield[name=password]').getValue();
+
+		if (formPanel.isValid()) {
+			var me = this;
+			Ext.Ajax.request({
+				url : 'loginController/login',
+				jsonData : formPanel.getValues(),
+				method : 'POST',
+				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
-					if (!result) { 
+					if (!result) {
 						result = {};
 						result.loginSuccess = false;
 						result.errorMessage = conn.responseText;
 					}
 
 					if (result.loginSuccess) {
-//						Helper.setLoginUserId(result.securityUserId);
+						// Helper.setLoginUserId(result.securityUserId);
 						Helper.setLoginData(result);
-						//store secured token for timecard communications
-						localStorage.setItem('securedToken' , result.securedToken);
+						// store secured token for timecard communications
+						localStorage.setItem('securedToken', result.securedToken);
 						// store user and header information in local storage
 						me.setLocalStorageValue(result);
 						// for permission
-						if(result.userSecurables) {
+						if (result.userSecurables) {
 							Permission.setUserSecurablesList(result.userSecurables);
 						}
-						if(result.userRoles){
+						if (result.userRoles) {
 							Permission.setUserRolesList(result.userRoles);
-							//Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+							// Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
 						}
-						if(result.admin){
+						if (result.admin) {
 							Permission.setIsMasterAdmin(result.admin);
 						} else {
 							Permission.setIsMasterAdmin(false);
 						}
-						// end 
+						// end
 						// Remove Login Window
 						if (me.getView() != undefined) {
 							me.getView().destroy();
@@ -59,15 +59,12 @@ Ext.define('CapsPay.view.login.LoginController', {
 						// Add the main view to the viewport
 						Ext.widget('app-main');
 						// Display login user
-						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>'+result.systemMessage+'</span></p>';
+						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + result.systemMessage + '</span></p>';
 						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
-						
-						
-						Ext.Ajax.setDefaultHeaders(
-								{
-									'securedToken': result.securedToken
-								}
-						);
+
+						Ext.Ajax.setDefaultHeaders({
+							'securedToken' : result.securedToken
+						});
 						if (result.systemMessage != undefined && result.systemMessage != "") {
 							Ext.get('prodMaintenanceMessage').update(systemMsg);
 							Ext.Msg.show({
@@ -77,11 +74,10 @@ Ext.define('CapsPay.view.login.LoginController', {
 								buttons : Ext.Msg.OK
 							});
 						}
-						
-						
-					}  else if (result.passwordChange == true) {
+
+					} else if (result.passwordChange == true) {
 						me.getView().destroy();
-						
+
 						// Add the Change Password
 						Ext.widget('change-password');
 						Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
@@ -111,21 +107,21 @@ Ext.define('CapsPay.view.login.LoginController', {
 					}
 				},
 				failure : function(conn, response, options, eOpts) {
-					
+
 					Ext.Msg.show({
 						title : 'Error',
-						msg: 'Invalid username or password',
+						msg : 'Invalid username or password',
 						icon : Ext.Msg.ERROR,
 						buttons : Ext.Msg.OK
 					});
 				}
-	    	    });
-    	    
-    	}
-    },
-    
-    // setting local storage value
-    setLocalStorageValue : function(result){
+			});
+
+		}
+	},
+
+	// setting local storage value
+	setLocalStorageValue : function(result) {
 		localStorage.setItem('userId', result.userId);
 		localStorage.setItem('securityUserId', result.securityUserId);
 		Helper.setLoginUserId(result.securityUserId);
@@ -137,52 +133,52 @@ Ext.define('CapsPay.view.login.LoginController', {
 			localStorage.setItem('batchId', 0);
 			localStorage.setItem('batchType', '');
 		} else {
-			if(localStorage.getItem('eorId')) {
+			if (localStorage.getItem('eorId')) {
 				localStorage.setItem('eorId', localStorage.getItem('eorId'));
 			} else {
 				localStorage.setItem('eorId', 0);
 			}
-			if(localStorage.getItem('clientId')) {
-				 localStorage.setItem('clientId', localStorage.getItem('clientId'));
+			if (localStorage.getItem('clientId')) {
+				localStorage.setItem('clientId', localStorage.getItem('clientId'));
 			} else {
-				 localStorage.setItem('clientId', 0);
+				localStorage.setItem('clientId', 0);
 			}
-			if(localStorage.getItem('clientName')) {
-				 localStorage.setItem('clientName', localStorage.getItem('clientName'));
+			if (localStorage.getItem('clientName')) {
+				localStorage.setItem('clientName', localStorage.getItem('clientName'));
 			} else {
-				 localStorage.setItem('clientName', '');
+				localStorage.setItem('clientName', '');
 			}
-			if(localStorage.getItem('projectId')) {
-				 localStorage.setItem('projectId', localStorage.getItem('projectId'));
+			if (localStorage.getItem('projectId')) {
+				localStorage.setItem('projectId', localStorage.getItem('projectId'));
 			} else {
-				 localStorage.setItem('projectId', 0);
+				localStorage.setItem('projectId', 0);
 			}
-			if(localStorage.getItem('batchId')) {
-				 localStorage.setItem('batchId', localStorage.getItem('batchId'));
+			if (localStorage.getItem('batchId')) {
+				localStorage.setItem('batchId', localStorage.getItem('batchId'));
 			} else {
-				 localStorage.setItem('batchId', 0);
+				localStorage.setItem('batchId', 0);
 			}
-			if(localStorage.getItem('batchType')) {
-				 localStorage.setItem('batchType', localStorage.getItem('batchType'));
+			if (localStorage.getItem('batchType')) {
+				localStorage.setItem('batchType', localStorage.getItem('batchType'));
 			} else {
-				 localStorage.setItem('batchType', '');
+				localStorage.setItem('batchType', '');
 			}
 		}
-    },
-    onChangePasswordButtonClick : function(){
-        var formPanel = this.lookupReference('loginform');
-        var user = formPanel.down('textfield[name=userId]').getValue();
-        var pass = formPanel.down('textfield[name=password]').getValue();
-    	
-    	if (formPanel.isValid()) {
-    		var me=this;
-    	    Ext.Ajax.request({
-    	        url: 'loginController/login',
-    	        jsonData: formPanel.getValues(),
-	    	    method: 'POST',
-	    	    success : function(conn, response, options, eOpts) {
+	},
+	onChangePasswordButtonClick : function() {
+		var formPanel = this.lookupReference('loginform');
+		var user = formPanel.down('textfield[name=userId]').getValue();
+		var pass = formPanel.down('textfield[name=password]').getValue();
+
+		if (formPanel.isValid()) {
+			var me = this;
+			Ext.Ajax.request({
+				url : 'loginController/login',
+				jsonData : formPanel.getValues(),
+				method : 'POST',
+				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
-					if (!result) { 
+					if (!result) {
 						result = {};
 						result.loginSuccess = false;
 						result.errorMessage = conn.responseText;
@@ -190,7 +186,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 
 					if (result.passwordChange == true || result.loginSuccess) {
 						me.getView().destroy();
-						
+
 						// Add the Change Password
 						Ext.widget('change-password');
 						Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
@@ -220,38 +216,38 @@ Ext.define('CapsPay.view.login.LoginController', {
 					}
 				},
 				failure : function(conn, response, options, eOpts) {
-					
+
 					Ext.Msg.show({
 						title : 'Error',
-						msg: 'Invalid username or password',
+						msg : 'Invalid username or password',
 						icon : Ext.Msg.ERROR,
 						buttons : Ext.Msg.OK
 					});
 				}
-	    	    });
-    	    
-    	}
-    },
-    
-    onForgetPasswordClick : function() {
-    	var formPanel = this.lookupReference('loginform');
-   	 	var user = formPanel.down('textfield[name=userId]');
-       if (user.isValid()) {
-	    	this.getView().destroy();
+			});
+
+		}
+	},
+
+	onForgetPasswordClick : function() {
+		var formPanel = this.lookupReference('loginform');
+		var user = formPanel.down('textfield[name=userId]');
+		if (user.isValid()) {
+			this.getView().destroy();
 			// Add the Forget Password
-	    	var forgetPasswordView	= Ext.widget('forget-password');
+			var forgetPasswordView = Ext.widget('forget-password');
 			Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user.getValue(), 25, false));
 			this.populateSecurityQuestions(forgetPasswordView, user.getValue());
-       }
-    },
-    
-    populateSecurityQuestions : function(forgetPasswordView, userId) {    	
-    	var forgetPasswordController = forgetPasswordView.getController();
-    	var securityQuestionStore = forgetPasswordController.lookupReference('securityQuestionCmb');
-    	securityQuestionStore.getStore().getProxy().setExtraParams({
+		}
+	},
+
+	populateSecurityQuestions : function(forgetPasswordView, userId) {
+		var forgetPasswordController = forgetPasswordView.getController();
+		var securityQuestionStore = forgetPasswordController.lookupReference('securityQuestionCmb');
+		securityQuestionStore.getStore().getProxy().setExtraParams({
 			'userId' : userId
 		});
-    	securityQuestionStore.getStore().load();
-    }
+		securityQuestionStore.getStore().load();
+	}
 
 });

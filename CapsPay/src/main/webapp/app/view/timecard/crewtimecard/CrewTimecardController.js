@@ -3,8 +3,7 @@
  * @author kshahu
  * */
 
-Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',
-{
+Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.crewtimecard-viewctrl',
 	requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard', 'CapsPay.view.timecard.expense.Expense', 'CapsPay.view.timecard.RulesWindow', 'CapsPay.view.timecard.detail.TimecardDetail', 'CapsPay.model.timecard.Detail', 'CapsPay.view.timecard.deduction.Deduction',
@@ -818,7 +817,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',
 
 			}
 
-			if (Helper.isClientUser()) {								
+			if (Helper.isClientUser()) {
 				me.lookupReference('gridButtons').add([{
 					xtype : 'button',
 					text : 'Grace',
@@ -830,7 +829,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',
 							me.showHideMeal1GraceColumns(false);
 						}
 					}
-				},{
+				}, {
 					xtype : 'button',
 					text : 'Walking',
 					reference : 'walkingButton',
@@ -843,7 +842,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',
 					}
 				}]);
 			}
-			
+
 			if (Helper.isInternalUser() || Helper.getClientType() != "COMMERCIAL") {
 				if (Helper.getCurrentProjectData().isOptionToWaiveMP == 1) {
 					me.lookupReference('gridButtons').add({

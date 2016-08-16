@@ -4,24 +4,22 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesController',
-{
+Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-accruedfringes-viewctrl',
-	
+
 	onFringeTypeSelect : function() {
 		this.populateFringesBasedOnClientId();
 	},
-	
+
 	onShowAllClientsChecked : function(checkbox, newValue, oldValue, eOpts) {
 		this.populateFringesBasedOnClientId();
 	},
-		
+
 	onShowPendingChecked : function(checkbox, newValue, oldValue, eOpts) {
 		this.populateFringesBasedOnClientId();
 	},

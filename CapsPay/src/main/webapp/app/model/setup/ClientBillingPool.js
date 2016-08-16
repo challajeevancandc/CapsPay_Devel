@@ -7,49 +7,39 @@
 Ext.define('CapsPay.model.setup.ClientBillingPool', {
 	extend : 'Ext.data.Model',
 	idProperty : 'clientBillingPoolId',
-	fields : [
-			{
-				name : 'clientBillingPoolId',
-				type : 'int'
-			},
-			{
-				name : 'poolName',
-				type : 'string'
-			},
-			{
-				name : 'description',
-				type : 'string'
-			},
-			{
-				name : 'isActive',
-				type : 'int'
-			},
-			{
-				name : 'eorId',
-				type : 'int'
-			},
-			{
-				name : 'updateUser',
-				type : 'int'
-			},
-			{
-				name : 'userId',
-				type : 'string'
-			},
-			{
-				name : 'updateCount',
-				type : 'int'
-			},
-			{
-				name : 'deleted',
-				type : 'int'
-			},
-			{
-				name : 'updateDatetime',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
-				}
-			} ]
+	fields : [{
+		name : 'clientBillingPoolId',
+		type : 'int'
+	}, {
+		name : 'poolName',
+		type : 'string'
+	}, {
+		name : 'description',
+		type : 'string'
+	}, {
+		name : 'isActive',
+		type : 'int'
+	}, {
+		name : 'eorId',
+		type : 'int'
+	}, {
+		name : 'updateUser',
+		type : 'int'
+	}, {
+		name : 'userId',
+		type : 'string'
+	}, {
+		name : 'updateCount',
+		type : 'int'
+	}, {
+		name : 'deleted',
+		type : 'int'
+	}, {
+		name : 'updateDatetime',
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+		}
+	}]
 
 });

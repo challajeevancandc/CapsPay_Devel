@@ -23,7 +23,19 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseModel', {
 			}
 		},
 		expenseComboList : {
-			fields : [ {name : 'expenseDefinitionId', type : 'int'}, {name : 'expenseName', type : 'string'}, {name : 'expenseCode', type : 'string'}, {name : 'isShowLocation', type : 'int'}],
+			fields : [{
+				name : 'expenseDefinitionId',
+				type : 'int'
+			}, {
+				name : 'expenseName',
+				type : 'string'
+			}, {
+				name : 'expenseCode',
+				type : 'string'
+			}, {
+				name : 'isShowLocation',
+				type : 'int'
+			}],
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
@@ -35,12 +47,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseModel', {
 				}
 			}
 		},
-		
+
 		loactionComboList : {
-			fields : [ 'projectLocationId','locationId', 'locationCode' ],
+			fields : ['projectLocationId', 'locationId', 'locationCode'],
 			autoLoad : false,
 			proxy : {
-				type : 'ajax', 
+				type : 'ajax',
 				url : 'projectLocationController/getProjectWorkLocationComboList',
 				reader : {
 					type : 'json',

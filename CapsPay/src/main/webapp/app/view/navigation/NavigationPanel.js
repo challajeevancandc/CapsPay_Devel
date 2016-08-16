@@ -1,14 +1,12 @@
 /**
  * (west region)Left hand navigation view
+ * 
  * @author kshahu
  */
 
 Ext.define('CapsPay.view.navigation.NavigationPanel', {
 	extend : 'Ext.panel.Panel',
-	requires : [ 'Ext.panel.Panel', 'Ext.tree.Panel',
-			'CapsPay.view.navigation.NavigationPanelController',
-			'CapsPay.view.navigation.NavigationPanelModel'
-			],
+	requires : ['Ext.panel.Panel', 'Ext.tree.Panel', 'CapsPay.view.navigation.NavigationPanelController', 'CapsPay.view.navigation.NavigationPanelModel'],
 	xtype : 'navigationpanel',
 	title : 'Navigation',
 	controller : 'navigationctrl',
@@ -19,28 +17,14 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 		type : 'vbox',
 		align : 'stretch'
 	},
-	cls: 'headerBanner',
-	//frame: true,
-	//border:true,
-	/*tbar : [ '->', {
-		xtype : 'combo',
-		fieldLabel : 'Theme',
-		labelSeparator : '',
-		cls : 'tbLblCls',
-		valueField : 'value',
-		width : '100%',
-		displayField : 'name',
-		labelWidth : 50,
-		reference : 'themeCmb',
-		bind : {
-			store : '{themesList}'
-		},
-		listeners : {
-			select : 'onThemeChange',
-			afterrender : 'onThemeComboRender'
-		}
-	} ],*/
-	items : [ {
+	cls : 'headerBanner',
+	// frame: true,
+	// border:true,
+	/*
+	 * tbar : [ '->', { xtype : 'combo', fieldLabel : 'Theme', labelSeparator : '', cls : 'tbLblCls', valueField : 'value', width : '100%', displayField : 'name', labelWidth : 50, reference : 'themeCmb', bind : { store : '{themesList}' }, listeners : { select : 'onThemeChange', afterrender :
+	 * 'onThemeComboRender' } } ],
+	 */
+	items : [{
 		xtype : 'treepanel',
 		useArrows : true,
 		flex : 1,
@@ -48,9 +32,10 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 		reference : 'treeMenuList',
 		itemId : 'menuList',
 		autoScroll : true,
-		
-		dockedItems : [ {
+
+		dockedItems : [{
 			xtype : 'toolbar',
+			reference : 'searchNavToolbar',
 			dock : 'top',
 			border : true,
 			layout : {
@@ -61,8 +46,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 			defaults : {
 				labelWidth : 25
 			},
-			items : [
-			{
+			items : [{
 				xtype : 'customtextfield',
 				flex : 1,
 				width : '100%',
@@ -87,17 +71,16 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 				listeners : {
 					toggle : 'expandAndCollapseMenuList'
 				}
-			}
-			]
-		} ],
+			}]
+		}],
 		bind : {
 			store : '{navigationMenuList}'
 		},
 		listeners : {
 			itemclick : 'onMenuItemClick'
 		}
-	} ],
-	listeners:{
+	}],
+	listeners : {
 		afterrender : 'onNavigationMenuRender'
 	}
 

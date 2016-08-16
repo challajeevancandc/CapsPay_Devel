@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.project.Note', {
 	extend : 'Ext.data.Model',
-	fields : [ {
+	fields : [{
 		name : 'id'
 	}, {
 		name : 'parentTable'
@@ -22,6 +22,6 @@ Ext.define('CapsPay.model.project.Note', {
 		name : 'createdDatetime'
 	}, {
 		name : 'addedBy'
-	} ]
+	}]
 
 });

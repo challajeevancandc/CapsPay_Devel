@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.eor.EorEmployeeClientRehire', {
 	extend : 'Ext.data.Model',
 	idProperty : 'eorEmployeeClientRehireId',
-	fields : [ {
+	fields : [{
 		name : 'eorEmployeeClientRehireId',
 		type : 'int'
 	}, {
@@ -37,6 +37,5 @@ Ext.define('CapsPay.model.eor.EorEmployeeClientRehire', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}
-	]
+	}]
 });

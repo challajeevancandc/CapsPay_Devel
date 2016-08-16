@@ -1,30 +1,31 @@
 /**
  * This class is the view model for the ReportManager view of reports section in main app.
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
-    extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.reports-reportmanager-viewmodel',
-    requires:['CapsPay.model.reports.ReportManager'],
-	stores:{
-		reportManagerList:{
-			 model:'CapsPay.model.reports.ReportManager',
-			 autoLoad: true,
-			 proxy: {
-		            type: 'ajax',
-		            url:'reportManagerController/getReportManagerList',
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
+	extend : 'Ext.app.ViewModel',
+	alias : 'viewmodel.reports-reportmanager-viewmodel',
+	requires : ['CapsPay.model.reports.ReportManager'],
+	stores : {
+		reportManagerList : {
+			model : 'CapsPay.model.reports.ReportManager',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'reportManagerController/getReportManagerList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 
 		// for Report Interval Combo
 		reportIntervalComboList : {
-			fields : [ 'interval', 'intervalDescription' ],
-			data : [ {
+			fields : ['interval', 'intervalDescription'],
+			data : [{
 				"interval" : "0",
 				"intervalDescription" : "Today"
 			}, {
@@ -51,8 +52,8 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
 		},
 		// for Report Search Option Combo
 		reportSearchComboList : {
-			fields : [ 'option', 'optionDescription' ],
-			data : [ {
+			fields : ['option', 'optionDescription'],
+			data : [{
 				"option" : "pBatch",
 				"optionDescription" : "Batch"
 			}, {
@@ -67,8 +68,8 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
 		},
 		// for Report Types Combo
 		reportTypesComboList : {
-			fields : [ 'reportTypes', 'reportTypesDescription' ],
-			data : [ {
+			fields : ['reportTypes', 'reportTypesDescription'],
+			data : [{
 				"reportTypes" : "All",
 				"reportTypesDescription" : "All"
 			}, {
@@ -86,8 +87,8 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
 		},
 		// for Program Types Combo
 		programTypesComboList : {
-			fields : [ 'programTypes', 'programTypesDescription' ],
-			data : [ {
+			fields : ['programTypes', 'programTypesDescription'],
+			data : [{
 				"programTypes" : " ",
 				"programTypesDescription" : "All"
 			}, {
@@ -101,5 +102,5 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
 			]
 		}
 	}
-   
+
 });

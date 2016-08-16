@@ -4,15 +4,11 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
-{
+Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes', {
 	extend : 'Ext.container.Container',
 	xtype : 'client-accruedfringes',
 	title : 'Project Accrued',
-	requires : [
-			'Ext.container.Container',
-			'CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel',
-			'CapsPay.view.mainview.client.accruedfringes.AccruedFringesController' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel', 'CapsPay.view.mainview.client.accruedfringes.AccruedFringesController'],
 	controller : 'client-accruedfringes-viewctrl',
 	viewModel : {
 		type : 'client-accruedfringes-viewmodel'
@@ -27,14 +23,14 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'north',
 		xtype : 'container',
 		margin : '5 5 5 5',
 		layout : {
 			type : 'hbox'
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Fringe Type',
@@ -86,7 +82,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 			listeners : {
 				change : 'onShowPendingChecked'
 			}
-		} ]
+		}]
 	}, {
 		xtype : 'customgrid',
 		titleText : 'Projects with Unpaid Accrued Fringes',
@@ -94,20 +90,19 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 		reference : 'accruedFringesGrid',
 		enablePaging : {
 			storeName : '{accruedFringesList}',
-			buttons : [ {
+			buttons : [{
 				xtype : 'button',
 				text : 'Report',
 				iconCls : '',
 				handler : 'onReportBtnClick'
 			}, {
 				xtype : 'tbseparator'
-			} ,{
+			}, {
 				xtype : 'button',
 				text : 'Refresh List',
 				iconCls : '',
 				handler : 'onRefreshBtnClick'
-			},
-			{
+			}, {
 				xtype : 'button',
 				text : 'Clear Filter',
 				cls : 'tbLblCls',
@@ -119,11 +114,10 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 				listeners : {
 					click : 'onClearFilterBtnClick'
 				}
-			
-		}
-			]
+
+			}]
 		},
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -136,13 +130,9 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 			dataIndex : 'clientId',
 			minWidth : 100,
 			hidden : true
-		}, /*{
-			text : 'Update Count',
-			dataIndex : 'updateCount',
-			minWidth : 100,
-			flex : 1,
-			hidden : true
-		},*/ {
+		}, /*
+			 * { text : 'Update Count', dataIndex : 'updateCount', minWidth : 100, flex : 1, hidden : true },
+			 */{
 			text : 'Client',
 			dataIndex : 'clientName',
 			flex : 1,
@@ -165,15 +155,15 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 		}, {
 			text : 'Amount',
 			dataIndex : 'fringeAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			flex : 1,
 			minWidth : 100
-		} ],
+		}],
 		bind : {
 			store : '{accruedFringesList}'
 		},
 		split : true
-	} ],
+	}],
 	listeners : {
 		afterrender : 'populateFringesBasedOnClientId'
 	}

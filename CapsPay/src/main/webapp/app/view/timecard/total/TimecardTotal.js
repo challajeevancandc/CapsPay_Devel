@@ -6,9 +6,8 @@
 
 Ext.define('CapsPay.view.timecard.total.TimecardTotal', {
 	extend : 'Ext.window.Window',
-	requires : ['Ext.grid.Panel',
-	             'Ext.window.Window'],
-//	controller : 'timecard-detail-viewctrl',
+	requires : ['Ext.grid.Panel', 'Ext.window.Window'],
+	// controller : 'timecard-detail-viewctrl',
 	modal : true,
 	autoShow : true,
 	width : 600,
@@ -31,7 +30,7 @@ Ext.define('CapsPay.view.timecard.total.TimecardTotal', {
 			hideable : false,
 			sortable : false,
 			flex : 1
-		},{
+		}, {
 			text : 'Amount',
 			dataIndex : 'valueField',
 			minWidth : 70,
@@ -44,6 +43,5 @@ Ext.define('CapsPay.view.timecard.total.TimecardTotal', {
 			fields : ['keyField', 'valueField'],
 			data : []
 		}
-	}
-	]
+	}]
 });

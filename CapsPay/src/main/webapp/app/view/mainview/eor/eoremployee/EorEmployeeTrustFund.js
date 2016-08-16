@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 	extend : 'Ext.container.Container',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters'],
 	xtype : 'eoremployee-trustfund',
 	// added property to get the grid object and form dynamically
 	gridReference : 'eoremployeetrustfundGrid',
@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'form',
 		border : false,
 		reference : 'eorEmployeeTrustFundForm',
@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			align : 'stretch',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			xtype : 'grid',
 			reference : 'eorEmployeeMinorTrustFundGrid',
 			modelName : 'CapsPay.model.eor.EorEmployeeMinorTrustFund',
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			height : 150,
 			border : true,
 			autoScroll : true,
-			columns : [ {
+			columns : [{
 				text : 'State',
 				dataIndex : 'state',
 				// flex : 1,
@@ -94,9 +94,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 				// flex : 1,
 				minWidth : 100,
 				renderer : function(value) {
-					return '$'+value;
+					return '$' + value;
 				}
-			} ],
+			}],
 			bind : {
 				store : '{eorEmployeeTrustFundListTab}'
 			},
@@ -110,14 +110,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			border : false,
 			reference : 'eorEmployeeMinorTrustFundForm',
 			url : 'eorEmployeeController/saveOrUpdateEorEmployeeMinorTrustFund',
-			items : [ {
+			items : [{
 				xtype : 'fieldcontainer',
 				margin : '5 0 0 0',
 				layout : {
 					type : 'hbox',
 					pack : 'center'
 				},
-				items : [ {
+				items : [{
 					xtype : 'button',
 					text : 'Add / Update',
 					handler : 'onAddUpdateEorEmployeeMinorTrustFundBtnClick'// onSaveBtnClick
@@ -133,14 +133,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 					disabled : true,
 					reference : 'deleteEorEmployeeMinorTrustFund',
 					handler : 'onDeleteEorEmployeeMinorTrustFundBtnClick'
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				layout : {
 					type : 'column',
 					pack : 'start'
 				},
-				items : [ {
+				items : [{
 					xtype : 'fieldcontainer',
 					layout : {
 						type : 'vbox',
@@ -150,7 +150,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						labelWidth : 120,
 						labelSeparator : ''
 					},
-					items : [ {
+					items : [{
 						xtype : 'customtextfield',
 						fieldLabel : 'eorEmployeeMinorTrustFund Id',
 						hidden : true,
@@ -162,13 +162,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						hidden : true,
 						name : 'updateCount',
 						anchor : '70%'
-					},{
+					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'effectiveDate',
 						hidden : true,
 						name : 'effectiveDate',
 						anchor : '70%'
-					},{
+					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'State',
@@ -203,7 +203,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						maxWidth : 300,
 						// margin : '0 0 0 10',
 						name : 'accountNumber'
-					} ]
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					margin : '0 0 0 60',
@@ -215,7 +215,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						labelWidth : 110,
 						labelSeparator : ''
 					},
-					items : [ {
+					items : [{
 						xtype : 'checkbox',
 						fieldLabel : 'Active',
 						inputValue : 1,
@@ -237,7 +237,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						margin : '0 0 0 10',
 						reference : 'minimumContractMTF',
 						name : 'minimumContract'
-					} ]
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					anchor : '100%',
@@ -249,24 +249,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						labelWidth : 150,
 						labelSeparator : ''
 					},
-					items : [ {
+					items : [{
 						xtype : 'displayfield',
 						fieldLabel : 'Outstanding Credit',
 						maxWidth : 300,
 						margin : '0 0 0 10',
 						value : '$0',
 						name : 'outstandingCredit'
-					} ]
-				} ]
-			}, 
-			{
+					}]
+				}]
+			}, {
 
 				xtype : 'fieldcontainer',
 				layout : {
 					type : 'column',
 					pack : 'start'
 				},
-				items : [ {
+				items : [{
 					xtype : 'fieldcontainer',
 					layout : {
 						type : 'vbox',
@@ -276,7 +275,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						labelWidth : 120,
 						labelSeparator : ''
 					},
-					items : [ {
+					items : [{
 						xtype : 'fieldcontainer',
 						layout : {
 							type : 'hbox',
@@ -291,34 +290,35 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 							hidden : true,
 							reference : 'vendorIdMTF',
 							name : 'vendorId'
-						},{
-						xtype : 'textfield',
-						fieldLabel : 'Vendor Number',
-						labelWidth : 120,
-						hideTrigger : true,
-						// margin : '0 0 0 10',
-						maxWidth : 200,
-						reference : 'vendorNumberMTF',
-						name : 'vendorNumber',
-						listeners : {
-							change : 'onVendorNumberChange',
-							specialkey : 'onVendorNumberEnterClick'
-						}
+						}, {
+							xtype : 'textfield',
+							fieldLabel : 'Vendor Number',
+							labelWidth : 120,
+							hideTrigger : true,
+							// margin : '0 0 0 10',
+							maxWidth : 200,
+							reference : 'vendorNumberMTF',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
+						}, {
+							xtype : 'button',
+							iconCls : 'magnifier-icon',
+							tooltip : 'Find Vendor',
+							listeners : {
+								click : 'onFindVendorBtnClick'
+							}
+						}]
 					}, {
-						xtype : 'button',
-						iconCls : 'magnifier-icon',
-						tooltip : 'Find Vendor',
-						listeners : {
-							click : 'onFindVendorBtnClick'
-						}
-					}]}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
 						labelWidth : 120,
 						maxWidth : 220,
 						reference : 'vendorNameMTF',
 						name : 'vendorName'
-					} ]
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					margin : '0 0 0 142',
@@ -326,7 +326,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						type : 'vbox',
 						pack : 'start'
 					},
-					items : [ {
+					items : [{
 						xtype : 'fieldcontainer',
 						layout : {
 							type : 'hbox',
@@ -344,96 +344,48 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 							hidden : true,
 							reference : 'vendor2IdMTF',
 							name : 'vendor2Id'
-						},{
-						xtype : 'textfield',
-						fieldLabel : 'Vendor2 Number',
-						labelWidth : 120,
-						hideTrigger : true,
-						// margin : '0 0 0 10',
-						maxWidth : 200,
-						reference : 'vendor2NumberMTF',
-						name : 'vendor2Number',
-						listeners : {
-							change : 'onVendorNumber2Change',
-							specialkey : 'onVendorNumber2EnterClick'
-						}
+						}, {
+							xtype : 'textfield',
+							fieldLabel : 'Vendor2 Number',
+							labelWidth : 120,
+							hideTrigger : true,
+							// margin : '0 0 0 10',
+							maxWidth : 200,
+							reference : 'vendor2NumberMTF',
+							name : 'vendor2Number',
+							listeners : {
+								change : 'onVendorNumber2Change',
+								specialkey : 'onVendorNumber2EnterClick'
+							}
+						}, {
+							xtype : 'button',
+							iconCls : 'magnifier-icon',
+							tooltip : 'Find Vendor',
+							listeners : {
+								click : 'onFindVendor2BtnClick'
+							}
+						}]
 					}, {
-						xtype : 'button',
-						iconCls : 'magnifier-icon',
-						tooltip : 'Find Vendor',
-						listeners : {
-							click : 'onFindVendor2BtnClick'
-						}
-					}]}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor2 Name',
 						labelWidth : 100,
 						maxWidth : 350,
 						reference : 'vendor2NameMTF',
 						name : 'vendor2Name'
-					} ]
-				} ]
+					}]
+				}]
 			},
-			/*{
-				xtype : 'fieldcontainer',
-				layout : {
-					type : 'hbox',
-					pack : 'start'
-				},
-				defaults : {
-					labelSeparator : ''
-				},
-				items : [ {
-					xtype : 'numberfield',
-					fieldLabel : 'Vendor Number',
-					labelWidth : 120,
-					hideTrigger : true,
-					// margin : '0 0 0 10',
-					maxWidth : 200,
-					name : 'vendorNumber'
-				}, {
-					xtype : 'button',
-					iconCls : 'magnifier-icon',
-					tooltip : 'Find Vendor',
-					listeners : {
-						click : 'onFindVendorBtnClick'
-					}
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Vendor Name',
-					labelWidth : 100,
-					maxWidth : 500,
-					margin : '0 0 0 10',
-					name : 'vendorName'
-				}, {
-					xtype : 'numberfield',
-					fieldLabel : 'Vendor2 Number',
-					labelWidth : 120,
-					hideTrigger : true,
-					// margin : '0 0 0 10',
-					maxWidth : 200,
-					name : 'vendor2Number'
-				}, {
-					xtype : 'button',
-					iconCls : 'magnifier-icon',
-					tooltip : 'Find Vendor',
-					listeners : {
-						click : 'onFindVendorBtnClick'
-					}
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Vendor2 Name',
-					labelWidth : 100,
-					maxWidth : 350,
-					margin : '0 0 0 10',
-					name : 'vendor2Name'
-				} ]
-			},*/ {
+			/*
+			 * { xtype : 'fieldcontainer', layout : { type : 'hbox', pack : 'start' }, defaults : { labelSeparator : '' }, items : [ { xtype : 'numberfield', fieldLabel : 'Vendor Number', labelWidth : 120, hideTrigger : true, // margin : '0 0 0 10', maxWidth : 200, name : 'vendorNumber' }, { xtype :
+			 * 'button', iconCls : 'magnifier-icon', tooltip : 'Find Vendor', listeners : { click : 'onFindVendorBtnClick' } }, { xtype : 'displayfield', fieldLabel : 'Vendor Name', labelWidth : 100, maxWidth : 500, margin : '0 0 0 10', name : 'vendorName' }, { xtype : 'numberfield', fieldLabel :
+			 * 'Vendor2 Number', labelWidth : 120, hideTrigger : true, // margin : '0 0 0 10', maxWidth : 200, name : 'vendor2Number' }, { xtype : 'button', iconCls : 'magnifier-icon', tooltip : 'Find Vendor', listeners : { click : 'onFindVendorBtnClick' } }, { xtype : 'displayfield', fieldLabel :
+			 * 'Vendor2 Name', labelWidth : 100, maxWidth : 350, margin : '0 0 0 10', name : 'vendor2Name' } ] },
+			 */{
 				xtype : 'container',
 				layout : 'hbox',
 				padding : '5 5 0 0',
 				// anchor : '80%',
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'Updated Userid',
 					name : 'userId'
@@ -444,8 +396,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 					xtype : 'displayfield',
 					fieldLabel : 'Update Date',
 					name : 'updateDatetime'
-				} ]
-			} ]
+				}]
+			}]
 		}, {
 			xtype : 'grid',
 			reference : 'eorEmployeeMinorTrustFundNoteGrid',
@@ -455,7 +407,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			height : 100,
 			border : true,
 			autoScroll : true,
-			columns : [ {
+			columns : [{
 				text : 'Comment',
 				dataIndex : 'note',
 				flex : 1,
@@ -470,7 +422,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 				dataIndex : 'updateDatetime',
 				// flex : 1,
 				minWidth : 120
-			} ],
+			}],
 			bind : {
 				store : '{eorEmployeeMinorTrustFundNoteList}'
 			},
@@ -485,66 +437,67 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			reference : 'eorEmployeeMinorTrustFundNoteForm',
 			url : 'noteController/saveOrUpdateNote',
 			items : [{
-			xtype : 'fieldcontainer',
-			margin : '5 0 0 0',
-			layout : {
-				type : 'hbox',
-				pack : 'center'
-			},
-			items : [ {
-				xtype : 'button',
-				text : 'Add / Update',
-				handler : 'onAddUpdateEorEmployeeMinorTrustFundNoteBtnClick'// onSaveBtnClick
+				xtype : 'fieldcontainer',
+				margin : '5 0 0 0',
+				layout : {
+					type : 'hbox',
+					pack : 'center'
+				},
+				items : [{
+					xtype : 'button',
+					text : 'Add / Update',
+					handler : 'onAddUpdateEorEmployeeMinorTrustFundNoteBtnClick'// onSaveBtnClick
+				}, {
+					xtype : 'button',
+					text : 'Clear',
+					margin : '0 0 0 10',
+					handler : 'onClearEorEmployeeMinorTrustFundNoteBtnClick'
+				}, {
+					xtype : 'button',
+					text : 'Delete',
+					margin : '0 0 0 10',
+					disabled : true,
+					reference : 'deleteEorEmployeeMinorTrustFundNote',
+					handler : 'onDeleteEorEmployeeMinorTrustFundNoteBtnClick'
+				}]
 			}, {
-				xtype : 'button',
-				text : 'Clear',
-				margin : '0 0 0 10',
-				handler : 'onClearEorEmployeeMinorTrustFundNoteBtnClick'
+				xtype : 'hiddenfield',
+				fieldLabel : 'Note Id',
+				name : 'textId',
+				width : '80%'
 			}, {
-				xtype : 'button',
-				text : 'Delete',
-				margin : '0 0 0 10',
-				disabled : true,
-				reference : 'deleteEorEmployeeMinorTrustFundNote',
-				handler : 'onDeleteEorEmployeeMinorTrustFundNoteBtnClick'
-			} ]
-		},{
-			xtype : 'hiddenfield',
-			fieldLabel : 'Note Id',
-			name : 'textId',
-			width : '80%'
-		}, {
-			xtype : 'hiddenfield',
-			fieldLabel : 'Update Count',
-			name : 'updateCount',
-			width : '80%'
-		},  {
-			xtype : 'customtextarea',
-			fieldLabel : 'Note',
-			labelAlign : 'top',
-			// margin : '5 0 0 0',
-			allowBlank : false,
-			width : '70%',
-			height : '20',
-			name : 'note'
-		}, {
-			xtype : 'container',
-			layout : 'hbox',
-			padding : '5 5 0 0',
-			// anchor : '80%',
-			items : [ {
-				xtype : 'displayfield',
-				fieldLabel : 'Updated Userid',
-				name : 'userId'
+				xtype : 'hiddenfield',
+				fieldLabel : 'Update Count',
+				name : 'updateCount',
+				width : '80%'
 			}, {
-				xtype : 'tbspacer',
-				width : 90
+				xtype : 'customtextarea',
+				fieldLabel : 'Note',
+				labelAlign : 'top',
+				// margin : '5 0 0 0',
+				allowBlank : false,
+				width : '70%',
+				height : '20',
+				name : 'note'
 			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Update Date',
-				name : 'updateDatetime'
-			} ]
-		}]} ]
+				xtype : 'container',
+				layout : 'hbox',
+				padding : '5 5 0 0',
+				// anchor : '80%',
+				items : [{
+					xtype : 'displayfield',
+					fieldLabel : 'Updated Userid',
+					name : 'userId'
+				}, {
+					xtype : 'tbspacer',
+					width : 90
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Update Date',
+					name : 'updateDatetime'
+				}]
+			}]
+		}]
 	}
 
 	]

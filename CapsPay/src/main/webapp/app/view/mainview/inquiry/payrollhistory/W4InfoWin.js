@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 	height : 300,
 	title : 'W4 Info',
 	layout : 'fit',
-	items : [ {
+	items : [{
 		xtype : 'form',
 		reference : 'w4InfoForm',
 		itemId : 'w4InfoItemId',
@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 			align : 'stretch',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Name',
 			itemId : 'nameItemId',
@@ -33,21 +33,20 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 			fieldLabel : 'Marital Status',
 			name : 'maritalStatus',
 			renderer : function(value) {
-				if(value == '1') {
-					value = 'Married'; 
-				}
-				else {
-					value = 'Single'; 
+				if (value == '1') {
+					value = 'Married';
+				} else {
+					value = 'Single';
 				}
 				return value;
 			}
 		}, {
 			xtype : 'container',
 			layout : 'column',
-			items : [ {
+			items : [{
 				columnWidth : 0.33,
 				xtype : 'container',
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'Federal',
 					labelSeparator : '',
@@ -60,11 +59,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 					xtype : 'displayfield',
 					fieldLabel : "Addt'l W/H",
 					name : 'federalAdditionalWh'
-				} ]
+				}]
 			}, {
 				columnWidth : 0.33,
 				xtype : 'container',
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'State',
 					labelSeparator : '',
@@ -85,11 +84,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 					xtype : 'displayfield',
 					fieldLabel : "Addt'l W/H",
 					name : 'stateAdditionalWh'
-				} ]
+				}]
 			}, {
 				columnWidth : 0.34,
 				xtype : 'container',
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'Local',
 					labelSeparator : '',
@@ -113,9 +112,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 				}
 
 				]
-			} ]
+			}]
 		}
 
 		]
-	} ]
+	}]
 });

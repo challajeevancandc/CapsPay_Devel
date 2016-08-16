@@ -1,74 +1,74 @@
 /**
  * Forget Password Controller
+ * 
  * @author svangara
  */
 
-
 Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
-    extend: 'Ext.app.ViewController',
-    alias: 'controller.forgetpassword',
-    
-    onCancelButtonClick : function() {
+	extend : 'Ext.app.ViewController',
+	alias : 'controller.forgetpassword',
+
+	onCancelButtonClick : function() {
 		var me = this;
 		me.getView().destroy();
 		// Add the Change Password
 		Ext.widget('login');
 	},
-	
-	onForgetPasswordButtonClick: function(button, e, options) {
-        var forgetPasswordFormPanel = this.lookupReference('forgetPasswordForm');
-    	if (forgetPasswordFormPanel.isValid()) {
-    		var me=this;
-    		var forgetPasswordForm = forgetPasswordFormPanel.getValues(); 
-    		forgetPasswordForm.userId = this.lookupReference('fpUserId').getValue();
-    		forgetPasswordForm.securityQuestion = this.lookupReference('securityQuestionCmb').getRawValue();
 
-    	    Ext.Ajax.request({
-    	        url: 'loginController/forgetPassword',
-	    	    method: 'POST',
-	    	    jsonData: forgetPasswordForm,
-	    	    success : function(conn, response, options, eOpts) {
+	onForgetPasswordButtonClick : function(button, e, options) {
+		var forgetPasswordFormPanel = this.lookupReference('forgetPasswordForm');
+		if (forgetPasswordFormPanel.isValid()) {
+			var me = this;
+			var forgetPasswordForm = forgetPasswordFormPanel.getValues();
+			forgetPasswordForm.userId = this.lookupReference('fpUserId').getValue();
+			forgetPasswordForm.securityQuestion = this.lookupReference('securityQuestionCmb').getRawValue();
+
+			Ext.Ajax.request({
+				url : 'loginController/forgetPassword',
+				method : 'POST',
+				jsonData : forgetPasswordForm,
+				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
-					
+
 					if (result) {
 						Ext.Msg.show({
-			    			title : 'Success',
-			    			msg : 'Your password was reset successfully. One Time Password sent to your mail.',
-			    			buttons : Ext.Msg.OK,
-//			    			icon : Ext.Msg.Error,
-			    			fn : function(btn) {
-			    				me.getView().destroy();
-			    				// Open login window
-			    				Ext.widget('login');
-			    			}
-			    		});
+							title : 'Success',
+							msg : 'Your password was reset successfully. One Time Password sent to your mail.',
+							buttons : Ext.Msg.OK,
+							// icon : Ext.Msg.Error,
+							fn : function(btn) {
+								me.getView().destroy();
+								// Open login window
+								Ext.widget('login');
+							}
+						});
 					} else {
 						Ext.Msg.show({
-			    			title : 'Failed',
-			    			msg : 'Your password reset has failed.',
-			    			buttons : Ext.Msg.OK,
-			    			icon : Ext.Msg.ERROR,
-			    			fn : function(btn) {
-			    				me.getView().destroy();
-			    				// Open login window
-			    				Ext.widget('login');
-			    			}
-			    		});
+							title : 'Failed',
+							msg : 'Your password reset has failed.',
+							buttons : Ext.Msg.OK,
+							icon : Ext.Msg.ERROR,
+							fn : function(btn) {
+								me.getView().destroy();
+								// Open login window
+								Ext.widget('login');
+							}
+						});
 					}
-					
+
 				},
 				failure : function(conn, response, options, eOpts) {
-					
+
 					Ext.Msg.show({
 						title : 'Error',
-						msg: 'Invalid UserId',
+						msg : 'Invalid UserId',
 						icon : Ext.Msg.ERROR,
 						buttons : Ext.Msg.OK
 					});
 				}
-	    	    });
-    	    
-    	}
-    }
+			});
+
+		}
+	}
 
 });

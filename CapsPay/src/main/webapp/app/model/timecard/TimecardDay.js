@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.timecard.TimecardDay', {
 	extend : 'Ext.data.Model',
-	fields : [ {
+	fields : [{
 		name : 'timecardDayId',
 		type : 'int'
 	}, {
@@ -40,10 +40,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'int'
 	}, {
-		name: 'occupationCode',
-		type: 'string'
-	},
-	{
+		name : 'occupationCode',
+		type : 'string'
+	}, {
 		name : 'occupationId',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : value;
@@ -61,26 +60,22 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 	}, {
 		name : 'gridDate',
 		type : 'string'
-	},{
+	}, {
 		name : 'gridDayNumber',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : value;
 		},
 		type : 'int'
-	},  {
+	}, {
 		name : 'gridConsecutiveDay',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : value;
 		},
 		type : 'int'
 	},
-	/*{
-		name : 'workStatusId',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : value;
-		},
-		type : 'int'
-	},*/
+	/*
+	 * { name : 'workStatusId', convert : function(value) { return (value == null || value == 0) ? "" : value; }, type : 'int' },
+	 */
 	{
 		name : 'workStatus',
 		type : 'string'
@@ -117,7 +112,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		},
 		type : 'float'
-	},{
+	}, {
 		name : 'hourlyOtRate',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
@@ -135,8 +130,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		},
 		type : 'float'
-	},
-	{
+	}, {
 		name : 'isWaiveMp1',
 		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
@@ -148,20 +142,10 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 			return (value == null || value == 0) ? false : true;
 		},
 		type : 'int'
-	},/*{
-		name : 'isWaiveNp',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	}, {
-		name : 'isWaive150',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	},*/
-	
+	},/*
+		 * { name : 'isWaiveNp', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' }, { name : 'isWaive150', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' },
+		 */
+
 	{
 		name : 'isApplyGracePeriod1',
 		convert : function(value) {
@@ -211,20 +195,10 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'int'
 	},
-	/*{
-		name : 'isWorkZone',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	}, {
-		name : 'isTravelToLeave',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	},*/
-	
+	/*
+	 * { name : 'isWorkZone', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' }, { name : 'isTravelToLeave', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' },
+	 */
+
 	{
 		name : 'travelToLeave',
 		convert : function(value) {
@@ -232,14 +206,10 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'float'
 	},
-	/*{
-		name : 'isTravelToArrive',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	},*/
-	
+	/*
+	 * { name : 'isTravelToArrive', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' },
+	 */
+
 	{
 		name : 'travelToArrive',
 		convert : function(value) {
@@ -247,21 +217,16 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'float'
 	},
-	/*{
-		name : 'isUnPaidTravelHoursTo',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	},*/
+	/*
+	 * { name : 'isUnPaidTravelHoursTo', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' },
+	 */
 	{
 		name : 'unPaidTravelHoursTo',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		},
 		type : 'float'
-	},
-	{
+	}, {
 		name : 'sagMakeUpWardToIn',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
@@ -417,7 +382,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		},
 		type : 'float'
-	},{
+	}, {
 		name : 'rvHours',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
@@ -502,11 +467,10 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'float'
 	},
-	/*{
-		name : 'isStuntAdjustment',
-		type : 'int'
-	},*/
-	
+	/*
+	 * { name : 'isStuntAdjustment', type : 'int' },
+	 */
+
 	{
 		name : 'isDayEndedInGold',
 		type : 'int'
@@ -516,7 +480,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		},
 		type : 'float'
-	},{
+	}, {
 		name : 'actualUnPaidTravelHours',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
@@ -641,7 +605,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 			return (value == null || value == 0) ? false : true;
 		},
 		type : 'int'
-	},{
+	}, {
 		name : 'venueBaseMaintenance100',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
@@ -764,6 +728,6 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 	}, {
 		name : 'unionLocalId',
 		type : 'int'
-	} ]
+	}]
 
 });

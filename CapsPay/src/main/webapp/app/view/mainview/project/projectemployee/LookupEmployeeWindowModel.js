@@ -4,8 +4,7 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowModel',
-{
+Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.client.ClientEmployee'],
 	alias : 'viewmodel.project-projectemployee-lookupemployeesearch-viewmodel',
@@ -24,7 +23,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowMo
 				}
 			}
 		},
-		
+
 		projectEmployeeSearchByLookupEmployee : {
 			model : 'CapsPay.model.project.ProjectEmployee',
 			autoLoad : false,

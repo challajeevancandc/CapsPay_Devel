@@ -1,13 +1,12 @@
-
 Ext.define('CapsPay.model.NavigationMenuList', {
 	extend : 'Ext.data.TreeModel',
-	fields : [ {
+	fields : [{
 		name : 'text'
 	}, {
 		name : 'leaf'
 	}, {
 		name : 'iconCls'
-	} ],
+	}],
 	listeners : {
 		beforeappend : function(currentNode, newNode, eOpts) {
 			var menu = newNode.get('securableName');

@@ -3,10 +3,7 @@
  */
 Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 
-			'CapsPay.model.ComboModel',
-			'CapsPay.util.Helper',
-			'CapsPay.model.NavigationMenuList' ],
+	requires : ['CapsPay.model.ComboModel', 'CapsPay.util.Helper', 'CapsPay.model.NavigationMenuList'],
 	alias : 'viewmodel.navigation',
 	stores : {
 		navigationMenuList : {
@@ -18,19 +15,19 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
 			root : {
 				text : 'CapsPay'
 			},
-			 proxy: {
-		         type: 'ajax',
-		         url:CapsPay.util.Helper.getServicePath()+'CapsPayMenuList.json',
-		         reader: {
-		             type: 'json',
-		             rootProperty: 'children'
-		         }
-		     },
-			 listeners : {
-				 load : 'onMenuRender'
-			 }
+			proxy : {
+				type : 'ajax',
+				url : CapsPay.util.Helper.getServicePath() + 'CapsPayMenuList.json',
+				reader : {
+					type : 'json',
+					rootProperty : 'children'
+				}
+			},
+			listeners : {
+				load : 'onMenuRender'
+			}
 		},
-		
+
 		getMenuList : {
 			type : 'tree',
 			model : 'CapsPay.model.NavigationMenuList',
@@ -40,33 +37,24 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
 			root : {
 				text : 'CapsPay'
 			},
-			 proxy: {
-		         type: 'ajax',
-		         url:CapsPay.util.Helper.getServicePath()+'CapsPayMenuList.json',
-		         reader: {
-		             type: 'json',
-		             rootProperty: 'children'
-		         }
-		     },
-			 listeners : {
-				 load : 'onMenuRender'
-			 }
-		}
-
-		/*,
-
-		themesList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'ThemeList.json',
+				url : CapsPay.util.Helper.getServicePath() + 'CapsPayMenuList.json',
 				reader : {
 					type : 'json',
-					rootProperty : 'Themes'
+					rootProperty : 'children'
 				}
+			},
+			listeners : {
+				load : 'onMenuRender'
 			}
-		}*/
+		}
+
+	/*
+	 * ,
+	 * 
+	 * themesList : { model : 'CapsPay.model.ComboModel', autoLoad : true, proxy : { type : 'ajax', url : CapsPay.util.Helper.getServicePath() + 'ThemeList.json', reader : { type : 'json', rootProperty : 'Themes' } } }
+	 */
 	}
 // TODO - add data, formulas and/or methods to support your view
 });

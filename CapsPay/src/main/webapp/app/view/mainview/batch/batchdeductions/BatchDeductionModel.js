@@ -6,8 +6,7 @@
  */
 Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.DeductionType',
-			'CapsPay.model.batch.BatchDeduction' ],
+	requires : ['CapsPay.model.setup.DeductionType', 'CapsPay.model.batch.BatchDeduction'],
 	alias : 'viewmodel.batch-batchdeduction-viewmodel',
 	stores : {
 		/* Deduction Type store declaration */
@@ -43,19 +42,19 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionModel', {
 		},
 		calculatedByList : {
 			// model : 'CapsPay.model.ComboModel',
-			fields : [ {
+			fields : [{
 				name : 'calcByValue',
 				name : 'calcByDescription'
-			} ],
+			}],
 			autoLoad : true,
 			autoDestroy : true,
-			data : [ {
+			data : [{
 				calcByValue : 'P',
 				calcByDescription : 'Percentage'
 			}, {
 				calcByValue : 'F',
 				calcByDescription : 'Flat'
-			} ]
+			}]
 		}
 	/* declaration end */
 	}

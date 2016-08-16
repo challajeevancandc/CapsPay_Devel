@@ -6,9 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 	extend : 'Ext.window.Window',
-	requires : [ 'Ext.window.Window', 'Ext.container.Container', 'Ext.grid.filters.Filters','CapsPay.view.common.CustomForm',
-	            'CapsPay.view.mainview.project.projectemployee.ExpenseWindowController',
-		 		'CapsPay.view.mainview.project.projectemployee.ExpenseWindowModel' ],
+	requires : ['Ext.window.Window', 'Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.common.CustomForm', 'CapsPay.view.mainview.project.projectemployee.ExpenseWindowController', 'CapsPay.view.mainview.project.projectemployee.ExpenseWindowModel'],
 	controller : 'project-projectemployee-expensewindow-viewctrl',
 	viewModel : {
 		type : 'project-projectemployee-expensewindow-viewmodel'
@@ -26,12 +24,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'hiddenfield',
 		fieldLabel : 'Project Employee Id',
 		reference : 'txtProjectEmployeeId',
 		name : 'projectEmployeeId'
-	},{
+	}, {
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
@@ -40,7 +38,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 		flex : 1,
 		autoScroll : true,
 		title : 'Employee Recurring Expenses',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			width : 40
 		}, {
@@ -113,7 +111,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
-		} ],
+		}],
 		bind : {
 			store : '{expenseWindowList}'
 		},
@@ -129,11 +127,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
-//		permissionType : 'CcCostCode',
+		// permissionType : 'CcCostCode',
 		reference : 'expenseWindowForm',
 		layout : 'anchor',
 		bodyPadding : 10,
-		items : [ {
+		items : [{
 			xtype : 'hiddenfield',
 			fieldLabel : 'Project Employee Expense Id',
 			name : 'projectEmployeeExpenseId'
@@ -141,8 +139,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 			xtype : 'hiddenfield',
 			fieldLabel : 'UpdateCount',
 			name : 'updateCount'
-		},
-		{
+		}, {
 			xtype : 'label',
 			html : '<b>You can enter Quantity and Rate, Quantity and Amount, or all three.</b>'
 		}, {
@@ -154,7 +151,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				labelAlign : 'top',
 				margin : '0 0 0 0'
 			},
-			items : [ {
+			items : [{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Expense',
@@ -170,7 +167,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				displayField : 'expenseDescription',
 				queryMode : 'local',
 				forceSelection : true,
-				allowBlank:false,
+				allowBlank : false,
 				reference : 'expenseDefinitionCmb',
 				name : 'expenseDefinitionId'
 			}, {
@@ -204,7 +201,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				readOnly : true,
 				reference : 'txtAmount',
 				name : 'expenseTaxable'
-			} ]
+			}]
 		}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',
@@ -214,14 +211,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				labelAlign : 'top',
 				margin : '0 0 0 0'
 			},
-			items : [ {
+			items : [{
 				xtype : 'customtextfield',
 				maxWidth : 100,
 				fieldLabel : 'Tk1 Val',
 				reference : 'expWinTk1Value',
 				hidden : true,
 				name : 'tk1Value'
-			},{
+			}, {
 				xtype : 'customtextfield',
 				maxWidth : 100,
 				margin : '0 0 0 10',
@@ -229,7 +226,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				reference : 'expWinTk2Value',
 				hidden : true,
 				name : 'tk2Value'
-			},{
+			}, {
 				xtype : 'customtextfield',
 				maxWidth : 100,
 				margin : '0 0 0 10',
@@ -237,7 +234,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				reference : 'expWinTk3Value',
 				hidden : true,
 				name : 'tk3Value'
-			},{
+			}, {
 				xtype : 'customtextfield',
 				maxWidth : 100,
 				margin : '0 0 0 10',
@@ -245,7 +242,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				reference : 'expWinTk4Value',
 				hidden : true,
 				name : 'tk4Value'
-			},{
+			}, {
 				xtype : 'customtextfield',
 				maxWidth : 100,
 				margin : '0 0 0 10',
@@ -253,13 +250,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				reference : 'expWinTk5Value',
 				hidden : true,
 				name : 'tk5Value'
-			} ]
-		},
-		{
+			}]
+		}, {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Last updated By'
 			}, {
@@ -275,9 +271,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				xtype : 'displayfield',
 				margin : '0 0 0 10',
 				name : 'updateDatetime'
-			} ]
-		} 
-		]
+			}]
+		}]
 	}
 
 	]

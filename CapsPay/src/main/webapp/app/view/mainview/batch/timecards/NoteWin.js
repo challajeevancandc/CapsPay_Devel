@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 	extend : 'Ext.window.Window',
-	requires : [ 'CapsPay.view.mainview.batch.timecards.PopupWinController',
-			'CapsPay.view.mainview.batch.timecards.NoteWinModel' ],
+	requires : ['CapsPay.view.mainview.batch.timecards.PopupWinController', 'CapsPay.view.mainview.batch.timecards.NoteWinModel'],
 	controller : 'batch-popupwin-viewctrl',
 	viewModel : {
 		type : 'batch-notewin-viewmodel'
@@ -22,13 +21,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'grid',
 		reference : 'timecardNoteListGrid',
 		flex : 1,
 		autoScroll : true,
-		columns : [ {
+		columns : [{
 			text : 'Text Id',
 			dataIndex : 'textId',
 			minWidth : 100,
@@ -66,7 +65,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 			text : 'Added by',
 			dataIndex : 'userId',
 			minWidth : 150
-		} ],
+		}],
 		bind : {
 			store : '{timecardNoteList}'
 		}
@@ -76,7 +75,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 		flex : 1,
 		reference : 'timecardNoteForm',
 		bodyPadding : 5,
-		tbar : [ {
+		tbar : [{
 			xtype : 'button',
 			text : 'Add note',
 			iconCls : 'save-icon',
@@ -86,14 +85,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 			text : 'Refresh List',
 			iconCls : 'refresh-icon',
 			handler : 'onRefreshNoteBtnClick'
-		} ],
-		items : [ {
+		}],
+		items : [{
 			xtype : 'customtextarea',
 			fieldLabel : 'Note',
 			labelSeparator : '',
 			allowBlank : false,
 			width : '80%'
-		} ]
+		}]
 	}
 
 	]

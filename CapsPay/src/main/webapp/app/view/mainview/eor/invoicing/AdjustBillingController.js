@@ -1,53 +1,51 @@
-Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
-{
+Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 	extend : 'Ext.app.ViewController',
-	
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-invoice-adjustBilling-viewctrl',
-	
-	
+
 	onEmployeeSelect : function() {
 		var me = this;
 		me.getBillingList();
 	},
-	
+
 	getBillingList : function() {
 		var me = this;
 		// populate office combo
 		var invoiceGroupId = me.lookupReference('eorBillingInvoiceGroup').getValue();
 		var eorEmployeeId = me.lookupReference('employeeNameCombo').getValue();
 		var billingStore = me.getViewModel().getStore('billingList');
-		billingStore.getProxy().setExtraParams ({
+		billingStore.getProxy().setExtraParams({
 			'invoiceGroupId' : invoiceGroupId,
 			'eorEmployeeId' : eorEmployeeId
 		});
 		billingStore.load();
 		me.loadAdujustBillingNoteList();
 	},
-	
+
 	getEmployeeList : function(invoiceGroupId) {
 		// Write code here to populate default values in view after view render
 		var me = this;
 		var employeeListStore = me.getViewModel().getStore('employeeList');
-		employeeListStore.getProxy().setExtraParams ({
+		employeeListStore.getProxy().setExtraParams({
 			'invoiceGroupId' : invoiceGroupId
 		});
 		employeeListStore.load();
 	},
-	
+
 	onClearBtnClick : function(btn) {
 		this.resetFormFields(this.lookupReference('adjustBillingForm1'));
 	},
-	
+
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.reloadGrid(this.lookupReference('adjustBillingListGrid'),	this.lookupReference('adjustBillingForm1'));
+		this.reloadGrid(this.lookupReference('adjustBillingListGrid'), this.lookupReference('adjustBillingForm1'));
 	},
-	
+
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			//Getting the current form object
+			// Getting the current form object
 			me.currentForm = me.lookupReference('adjustBillingForm');
 			// load record in form
 			me.lookupReference('adjustBillingForm1').loadRecord(selectedRecord);
@@ -57,7 +55,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
-	
+
 	loadAdujustBillingNoteList : function() {
 		var me = this;
 		var eorEmployeeDataNoteStore = me.getStore('adjustBillingNoteList');
@@ -67,27 +65,27 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 		});
 		eorEmployeeDataNoteStore.load();
 	},
-	
+
 	onSaveBtnClick : function() {
 		var me = this;
 		me.currentForm = me.lookupReference('adjustBillingForm');
 		me.currentGrid = me.lookupReference('adjustBillingListGrid');
-		
+
 		var formFieldValues = me.lookupReference('adjustBillingForm1').getValues();
 		formFieldValues.lineType = me.lookupReference('lineTypeField').getValue();
 		formFieldValues.taxableAmount = me.lookupReference('taxableAmountField').getValue();
 		formFieldValues.amountBilledOn = me.lookupReference('billedOnField').getValue();
-		
+
 		if (me.currentForm.isValid()) {
 			if (formFieldValues.timecardBillingId != null && formFieldValues.timecardBillingId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
-			} else { 
-				//me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
-				Helper.showMessage('Error','Please Select the record first.',null,Ext.MessageBox.ERROR);
-			}	
+			} else {
+				// me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+				Helper.showMessage('Error', 'Please Select the record first.', null, Ext.MessageBox.ERROR);
+			}
 		}
 	},
-	
+
 	onAddUpdateAdujustBillingNoteBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('adjustBillingNoteForm');
@@ -102,134 +100,123 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 			me.lookupReference('deleteAdjustBillingNote').setDisabled(true);
 		}
 	},
-	
+
 	onClearAdjustBillingNoteBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('adjustBillingNoteForm').reset();
 	},
-	
+
 	onDeleteAdjustBillingNoteBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('adjustBillingNoteForm');
 		me.currentGrid = me.lookupReference('adjustBillingNoteGrid');
-		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
-	
+
 	adjustBillingNoteSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			//Getting the current form object
+			// Getting the current form object
 			me.currentForm = me.lookupReference('adjustBillingNoteForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			me.lookupReference('deleteAdjustBillingNote').setDisabled(false);
 		}
 	},
-	
-	onTaxRateChange: function(field, e) {
-		console.log('onTaxRateChange',field);
-		var newTaxRate = field.getValue(),
-			form = field.up('form').getForm();	
-		
+
+	onTaxRateChange : function(field, e) {
+		console.log('onTaxRateChange', field);
+		var newTaxRate = field.getValue(), form = field.up('form').getForm();
+
 		if (form) {
 			e.event.stopEvent();
-			var taxableAmountBilledOnField = form.findField('amountBilledOn'),
-				amountField = form.findField('amount'),				
-				calculateBy = form.findField("calculateBy");
+			var taxableAmountBilledOnField = form.findField('amountBilledOn'), amountField = form.findField('amount'), calculateBy = form.findField("calculateBy");
 			var newAmount = 0, taxableAmountBilledOn = taxableAmountBilledOnField.getValue();
-			switch(calculateBy.getValue()) {
-			case '%':
-				newAmount = (taxableAmountBilledOn * newTaxRate) / 100;
-				console.log('amountField', newAmount);
-				amountField.setValue(newAmount);
-				break;
-			case 'FLATC':
-				newAmount = taxableAmountBilledOn - newTaxRate;
-				console.log('amountField', newAmount);
-				amountField.setValue(newAmount);
-				break;
-			case 'FLATH':
-				newAmount = taxableAmountBilledOn - newTaxRate;
-				console.log('amountField', newAmount);
-				amountField.setValue(newAmount);
-				break;
+			switch (calculateBy.getValue()) {
+				case '%':
+					newAmount = (taxableAmountBilledOn * newTaxRate) / 100;
+					console.log('amountField', newAmount);
+					amountField.setValue(newAmount);
+					break;
+				case 'FLATC':
+					newAmount = taxableAmountBilledOn - newTaxRate;
+					console.log('amountField', newAmount);
+					amountField.setValue(newAmount);
+					break;
+				case 'FLATH':
+					newAmount = taxableAmountBilledOn - newTaxRate;
+					console.log('amountField', newAmount);
+					amountField.setValue(newAmount);
+					break;
 			}
-			
+
 		}
 	},
-	
-	onAmountValChange: function(field, e) {
+
+	onAmountValChange : function(field, e) {
 		console.log('onAmountValChange', field);
-		var newAmount = field.getValue(),
-			form = field.up('form').getForm();	
-			
+		var newAmount = field.getValue(), form = field.up('form').getForm();
+
 		if (form) {
 			e.event.stopEvent();
-			var taxableAmountBilledOnField = form.findField('amountBilledOn'),
-				taxRateField = form.findField('taxRate'),				
-				calculateBy = form.findField("calculateBy");
+			var taxableAmountBilledOnField = form.findField('amountBilledOn'), taxRateField = form.findField('taxRate'), calculateBy = form.findField("calculateBy");
 			var newTaxRate = 0, taxableAmountBilledOn = taxableAmountBilledOnField.getValue();
-			switch(calculateBy.getValue()) {
-			case '%':
-				newTaxRate = (100 * newAmount) / taxableAmountBilledOn;
-				console.log('newTaxRate', newTaxRate);
-				taxRateField.setValue(newTaxRate);
-				break;
-			case 'FLATC':
-				newTaxRate = taxableAmountBilledOn - newAmount;
-				console.log('newTaxRate', newTaxRate);
-				taxRateField.setValue(newTaxRate);
-				break;
-			case 'FLATH':
-				newTaxRate = taxableAmountBilledOn - newAmount;
-				console.log('newTaxRate', newTaxRate);
-				taxRateField.setValue(newTaxRate);
-				break;
-			}			
+			switch (calculateBy.getValue()) {
+				case '%':
+					newTaxRate = (100 * newAmount) / taxableAmountBilledOn;
+					console.log('newTaxRate', newTaxRate);
+					taxRateField.setValue(newTaxRate);
+					break;
+				case 'FLATC':
+					newTaxRate = taxableAmountBilledOn - newAmount;
+					console.log('newTaxRate', newTaxRate);
+					taxRateField.setValue(newTaxRate);
+					break;
+				case 'FLATH':
+					newTaxRate = taxableAmountBilledOn - newAmount;
+					console.log('newTaxRate', newTaxRate);
+					taxRateField.setValue(newTaxRate);
+					break;
+			}
 		}
 	},
-	
-	onCalculationChange: function(field, e) {
+
+	onCalculationChange : function(field, e) {
 		console.log('onCalculationChange', field);
-		var calculateBy = field.getValue(),
-			form = field.up('form').getForm();	
-			
+		var calculateBy = field.getValue(), form = field.up('form').getForm();
+
 		if (form) {
 			e.event.stopEvent();
-			var taxableAmountBilledOnField = form.findField('amountBilledOn'),
-				taxRateField = form.findField('taxRate'),	
-				amountField = form.findField('amount');
-			
-			var newAmount = amountField.getValue(), 
-				newTaxRate = taxRateField.getValue(),
-				taxableAmountBilledOn = taxableAmountBilledOnField.getValue();
-			
-			switch(calculateBy) {
-			case '%':
-				newAmount = (taxableAmountBilledOn * newTaxRate) / 100;
-				console.log('amountField', newAmount);
-				amountField.setValue(newAmount);
-				break;
-			case 'FLATC':
-				newAmount = taxableAmountBilledOn - newTaxRate;
-				console.log('amountField', newAmount);
-				amountField.setValue(newAmount);
-				break;
-			case 'FLATH':
-				newAmount = taxableAmountBilledOn - newTaxRate;
-				console.log('amountField', newAmount);
-				amountField.setValue(newAmount);
-				break;
+			var taxableAmountBilledOnField = form.findField('amountBilledOn'), taxRateField = form.findField('taxRate'), amountField = form.findField('amount');
+
+			var newAmount = amountField.getValue(), newTaxRate = taxRateField.getValue(), taxableAmountBilledOn = taxableAmountBilledOnField.getValue();
+
+			switch (calculateBy) {
+				case '%':
+					newAmount = (taxableAmountBilledOn * newTaxRate) / 100;
+					console.log('amountField', newAmount);
+					amountField.setValue(newAmount);
+					break;
+				case 'FLATC':
+					newAmount = taxableAmountBilledOn - newTaxRate;
+					console.log('amountField', newAmount);
+					amountField.setValue(newAmount);
+					break;
+				case 'FLATH':
+					newAmount = taxableAmountBilledOn - newTaxRate;
+					console.log('amountField', newAmount);
+					amountField.setValue(newAmount);
+					break;
 			}
-			
+
 		}
-	}	
-	//, 
+	}
+// ,
 });
