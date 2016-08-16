@@ -93,6 +93,7 @@ CREATE TABLE Dbo.[Tc_Timecard_Gross]
 	Expense_Location			  VARCHAR(50),
      Occupation_Id				  INT,
 	Location_Id			       SMALLINT,
+	Is_Split					  BIT DEFAULT 0
 	CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY CLUSTERED ( [timecard_gross_id] ASC )WITH (Pad_index = OFF, Statistics_norecompute = OFF, Ignore_dup_key = OFF, Allow_row_locks = On,
      Allow_page_locks = On) ON [PRIMARY]
   )
@@ -553,7 +554,8 @@ INSERT INTO Dbo.Tc_Timecard_Gross
 Project_Location_Id,
 Expense_Location,
 Occupation_Id,
-Location_Id)
+Location_Id,
+Is_Split)
 SELECT tcg.idtimecard_gross,
        tcg.idtimecard_header,
        tcg.idtimecard_day,
@@ -641,7 +643,8 @@ SELECT tcg.idtimecard_gross,
 	  NULL AS idproject_location,
 	  NULL AS Expense_Location,
 	  NULL AS idOccupation,
-	  NULL AS idlocation
+	  NULL AS idlocation,
+	  tcg.is_split
 FROM   dbo.Tc_Timecard_Gross_Old tcg
 JOIN   #remaining_tcg_ids r ON r.idtimecard_gross = tcg.idtimecard_gross
 LEFT OUTER JOIN dbo.Tc_Timecard_Header tch ON tch.idTimecard_header=tcg.idTimecard_header AND tch.Deleted=0 AND tch.timecard_type='HRC'
@@ -1021,3 +1024,8 @@ Expense_Location,
 idOccupation,
 idLocation
 FROM #tmp_expense
+
+UPDATE Dbo.Tc_Timecard_Gross
+SET Is_Split=tcgo.Is_Split
+FROM Dbo.Tc_Timecard_Gross tcg
+JOIN dbo.Tc_Timecard_Gross_Old tcgo ON tcg.Timecard_Gross_Id=tcg.idtimecard_gross

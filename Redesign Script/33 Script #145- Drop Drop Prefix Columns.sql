@@ -620,8 +620,9 @@ Alter table CapsPay.As_Other_Pay_Assignment DROP Column Drop_Budget
 GO
 Alter table CapsPay.As_Other_Pay_Assignment DROP Column Drop_contract_type
 GO
---Alter table CapsPay.Ps_Deduction DROP Column Drop_Pay_Card_Void_Id
---GO
+
+Alter table CapsPay.Ps_Deduction DROP Column Drop_Pay_Card_Void_Id
+ GO
 Alter table CapsPay.Ps_Eor_Tax DROP Column Drop_Pay_Card_Void_Id
 GO
 Alter table CapsPay.Ps_Payment DROP Column Drop_Pay_Card_Void_Id

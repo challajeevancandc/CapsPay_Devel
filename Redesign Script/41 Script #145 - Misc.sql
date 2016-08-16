@@ -1021,3 +1021,12 @@ ELSE
 	PRINT 'Not updated:  TJ_MOUNION was already updated with the jasper report:  monthly_union.jasper'
 
 
+ALTER TABLE CapsPay.Ps_Deduction
+ADD Ps_Deduction_Adjustment_From_Id BIGINT NULL
+
+Alter table Vi_Interface_Audit DROP Constraint Fk_Interface_Audit_Interface_Batch
+Alter table vi_interface_audit DROP Constraint fk_interfaceAudit_interfaceBatch
+Alter table Eo_Eor_Employee DROP Constraint FK_eo_eor_employee_Eor_Employee_Master_Id
+Alter table Cl_Project_Benefit_Grp DROP Constraint FK_Cl_Project_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group
+Alter table Cl_Client_Benefit_Grp DROP Constraint FK_Cl_Client_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group
+Alter table Cl_Client DROP Constraint FK_Cl_Client_Client_Type_Id
