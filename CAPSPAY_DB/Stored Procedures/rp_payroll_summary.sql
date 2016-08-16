@@ -37,8 +37,8 @@ AS
   --NULL, -- 'RIPC01', -- pClient_to VARCHAR(50),
   '47545,47546', -- 'STAGEHAND', -- pProject_from VARCHAR(50),
   --NULL, -- 'STAGEHAND', -- pProject_to VARCHAR(50),
-  '251512', -- pInvoiceGroup_from VARCHAR(50),
-  '251512', -- pInvoiceGroup_to VARCHAR(50),
+  NULL, -- '251512', -- pInvoiceGroup_from VARCHAR(50),
+  NULL, -- '251512', -- pInvoiceGroup_to VARCHAR(50),
   NULL, -- '1000498193', -- pInvoice_from VARCHAR(50),
   NULL, -- '1000498193', -- pInvoice_to VARCHAR(50),
   '2016-06-01', -- pInvoiceDate_from VARCHAR(50),
@@ -83,6 +83,7 @@ AS
       EXEC sp_executesql
         @V_Sql
 
+		
       CREATE TABLE #tmp_project_id
         (
            project_id INT
@@ -93,7 +94,7 @@ AS
 
       EXEC sp_executesql
         @V_Sql
-
+		
       IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from report designer, not Application
         BEGIN
             SET @P_Invoice_Group_From = 483
@@ -276,13 +277,14 @@ AS
                                             ORDER      BY
                                              concat(',', pabatch.batch_id)
                                             FOR Xml Path ('')), 1, 1, ''))
-        END
 
-      SET @P_Invoice_Date_To =(SELECT pay_date
+			SET @P_Invoice_Date_To =(SELECT pay_date
                                FROM   Capspay.Pr_Invoice_Group
                                WHERE  invoice_group_id = @V_Idinvoice_Group
                                       AND is_deleted = 0)
+        END
 
+	  
       --  -----------------------------------
       --  Grab the keys
       --  -----------------------------------
@@ -335,21 +337,21 @@ AS
                         ORDER      BY
                          concat(', ', contr_type.contract_type)
                         FOR Xml Path ('')), 1, 2, '') AS contract_type,
-                 STUFF((SELECT     DISTINCT
-                                   concat(', ', proj1.proj_name)
-                        FROM       Capspay.Pr_Invoice_Group inv_grp1
-                        INNER JOIN Capspay.Pr_Invoice inv1 ON inv_grp1.invoice_group_id = inv1.invoice_group_id
-                                                              AND inv1.is_deleted = 0
-                        INNER JOIN Capspay.Pa_Batch batch1 ON inv1.invoice_id = batch1.invoice_id
-                                                              AND batch1.is_deleted = 0
-                        INNER JOIN Capspay.Cl_Project proj1 ON batch1.project_id = proj1.project_id
-                                                               AND proj1.is_deleted = 0
-                        INNER JOIN Capspay.Hg_Contract_Type contr_type ON contr_type.contract_type_id = proj1.contract_type_id
-                                                                          AND contr_type.is_deleted = 0
-                        WHERE      inv_grp1.invoice_group_id = inv_grp.invoice_group_id
-                        ORDER      BY
-                         concat(', ', proj1.proj_name)
-                        FOR Xml Path ('')), 1, 2, '') AS Proj_Name
+                 REPLACE(STUFF((SELECT     DISTINCT
+                                           concat(', ', proj1.proj_name)
+                                FROM       Capspay.Pr_Invoice_Group inv_grp1
+                                INNER JOIN Capspay.Pr_Invoice inv1 ON inv_grp1.invoice_group_id = inv1.invoice_group_id
+                                                                      AND inv1.is_deleted = 0
+                                INNER JOIN Capspay.Pa_Batch batch1 ON inv1.invoice_id = batch1.invoice_id
+                                                                      AND batch1.is_deleted = 0
+                                INNER JOIN Capspay.Cl_Project proj1 ON batch1.project_id = proj1.project_id
+                                                                       AND proj1.is_deleted = 0
+                                INNER JOIN Capspay.Hg_Contract_Type contr_type ON contr_type.contract_type_id = proj1.contract_type_id
+                                                                                  AND contr_type.is_deleted = 0
+                                WHERE      inv_grp1.invoice_group_id = inv_grp.invoice_group_id
+                                ORDER      BY
+                                 concat(', ', proj1.proj_name)
+                                FOR Xml Path ('')), 1, 2, ''), '&amp;', '&') AS Proj_Name
       FROM       Capspay.Pr_Invoice_Group inv_grp
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -438,21 +440,21 @@ AS
                         ORDER      BY
                          concat(', ', contr_type.contract_type)
                         FOR Xml Path ('')), 1, 2, '') AS client_type,
-                 STUFF((SELECT     DISTINCT
-                                   concat(', ', proj1.proj_name)
-                        FROM       Capspay.Pr_Invoice_Group inv_grp1
-                        INNER JOIN Capspay.Pr_Invoice inv1 ON inv_grp1.invoice_group_id = inv1.invoice_group_id
-                                                              AND inv1.is_deleted = 0
-                        INNER JOIN Capspay.Pa_Batch batch1 ON inv1.invoice_id = batch1.invoice_id
-                                                              AND batch1.is_deleted = 0
-                        INNER JOIN Capspay.Cl_Project proj1 ON batch1.project_id = proj1.project_id
-                                                               AND proj1.is_deleted = 0
-                        INNER JOIN Capspay.Hg_Contract_Type contr_type ON contr_type.contract_type_id = proj1.contract_type_id
-                                                                          AND contr_type.is_deleted = 0
-                        WHERE      inv_grp1.invoice_group_id = inv_grp.invoice_group_id
-                        ORDER      BY
-                         concat(', ', proj1.proj_name)
-                        FOR Xml Path ('')), 1, 2, '') AS Proj_Name
+                 REPLACE(STUFF((SELECT     DISTINCT
+                                           concat(', ', proj1.proj_name)
+                                FROM       Capspay.Pr_Invoice_Group inv_grp1
+                                INNER JOIN Capspay.Pr_Invoice inv1 ON inv_grp1.invoice_group_id = inv1.invoice_group_id
+                                                                      AND inv1.is_deleted = 0
+                                INNER JOIN Capspay.Pa_Batch batch1 ON inv1.invoice_id = batch1.invoice_id
+                                                                      AND batch1.is_deleted = 0
+                                INNER JOIN Capspay.Cl_Project proj1 ON batch1.project_id = proj1.project_id
+                                                                       AND proj1.is_deleted = 0
+                                INNER JOIN Capspay.Hg_Contract_Type contr_type ON contr_type.contract_type_id = proj1.contract_type_id
+                                                                                  AND contr_type.is_deleted = 0
+                                WHERE      inv_grp1.invoice_group_id = inv_grp.invoice_group_id
+                                ORDER      BY
+                                 concat(', ', proj1.proj_name)
+                                FOR Xml Path ('')), 1, 2, ''), '&amp;', '&') AS Proj_Name
       FROM       #tmpproject
       INNER JOIN Capspay.Pa_Batch batch ON #tmpproject.idproject = batch.project_id
                                            AND batch.is_deleted = 0
@@ -821,7 +823,7 @@ AS
           WHEN tax_type.is_fed = 1 THEN
             'FEDERAL'
         END
-
+		
       --  duplicate table for other aggregations
       SELECT TOP 0 *
       INTO   #tmppstx2
