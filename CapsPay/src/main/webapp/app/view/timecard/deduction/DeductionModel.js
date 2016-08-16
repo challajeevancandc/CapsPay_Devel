@@ -23,7 +23,19 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionModel', {
 			}
 		},
 		deductionTypeComboList : {
-			fields : [ {name : 'deductionTypeId', type : 'int'}, {name : 'deductionType', type : 'string'}, {name : 'description', type : 'string'}, {name : 'isBillableDeduction', type : 'int'}],
+			fields : [{
+				name : 'deductionTypeId',
+				type : 'int'
+			}, {
+				name : 'deductionType',
+				type : 'string'
+			}, {
+				name : 'description',
+				type : 'string'
+			}, {
+				name : 'isBillableDeduction',
+				type : 'int'
+			}],
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
@@ -39,8 +51,8 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionModel', {
 			}
 		},
 		calculatedOnComboList : {
-			fields : [ 'calculatedOn', 'calculatedOnDescription' ],
-			data : [ {
+			fields : ['calculatedOn', 'calculatedOnDescription'],
+			data : [{
 				"calculatedOn" : "G",
 				"calculatedOnDescription" : "Gross"
 			}, {
@@ -67,19 +79,17 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionModel', {
 			}, {
 				"calculatedOn" : "F",
 				"calculatedOnDescription" : "Flat"
-			}
-			]
+			}]
 		},
 		calculateByComboList : {
-			fields : [ 'calculateBy', 'calculateByDescription' ],
-			data : [ {
+			fields : ['calculateBy', 'calculateByDescription'],
+			data : [{
 				"calculateBy" : "P",
 				"calculateByDescription" : "Percentage"
 			}, {
 				"calculateBy" : "F",
 				"calculateByDescription" : "Flat"
-			}
-			]
+			}]
 		},
 		clientProdJobNumberComboList : {
 			model : 'CapsPay.model.client.ClientProdJobNumber',

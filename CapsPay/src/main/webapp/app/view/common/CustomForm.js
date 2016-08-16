@@ -1,16 +1,12 @@
 /**
- * this view/class is used to provide common functionality to any form like
- * save,clear,delete,duplicate just use xtype in page where you want to use
- * this.it is also customizable form
+ * this view/class is used to provide common functionality to any form like save,clear,delete,duplicate just use xtype in page where you want to use this.it is also customizable form
  * 
  * @author kshahu
  */
 
 Ext.define('CapsPay.view.common.CustomForm', {
 	extend : 'Ext.form.Panel',
-	requires : [ 'Ext.form.Panel', 'Ext.button.Button',
-			'CapsPay.view.common.CustomTextArea',
-			'CapsPay.view.common.CustomTextField' ],
+	requires : ['Ext.form.Panel', 'Ext.button.Button', 'CapsPay.view.common.CustomTextArea', 'CapsPay.view.common.CustomTextField'],
 	xtype : 'customform',
 	scrollable : true,
 	plugins : 'responsive',
@@ -18,7 +14,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 		labelSeparator : '',
 		selectOnFocus : true
 	},
-	bodyBorder: true,
+	bodyBorder : true,
 	/* buttons in toolbar */
 	isClearBtn : true,
 	isSaveBtn : true,
@@ -41,15 +37,15 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isAddAllLocationsBtn : false,
 	isResetDefaultBtn : false,
 	isNotesBtn : false,
-	isClearFilterBtn : false ,
+	isClearFilterBtn : false,
 	// variable is passed from custom form declaration
 	// is used to show toolbar button or not
 	permissionType : '',
 	initComponent : function() {
-		// checking permisstion to show  buttons
+		// checking permisstion to show buttons
 		var me = this;
 		var isPermitable = Permission.isUserAuthorized(me.permissionType, null);
-		
+
 		var tbarItems = [];
 		if (me.isClearBtn) {
 			tbarItems.push({
@@ -113,7 +109,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Turn Off PM Logon',
-//				iconCls : 'delete-icon',
+				// iconCls : 'delete-icon',
 				disabled : true,
 				hidden : !isPermitable,
 				handler : 'onTurnOffPMLogonBtnClick'
@@ -136,7 +132,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onDuplicateBtnClick'
 			});
 		}
-		
+
 		if (me.isMoveBtn) {
 			tbarItems.push({
 				xtype : 'button',
@@ -146,7 +142,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onMoveBtnClick'
 			});
 		}
-		
+
 		if (me.isCopyBtn) {
 			tbarItems.push({
 				xtype : 'button',
@@ -156,7 +152,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onCopyBtnClick'
 			});
 		}
-		
+
 		if (me.isResetDefaultBtn) {
 			tbarItems.push({
 				xtype : 'button',
@@ -165,7 +161,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onResetDefaultBtnClick'
 			});
 		}
-		
+
 		if (me.isRefreshBtn) {
 			tbarItems.push({
 				xtype : 'button',
@@ -222,7 +218,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onAddAllLocationsBtnClick'
 			});
 		}
-		
+
 		if (me.isNotesBtn) {
 			tbarItems.push({
 				xtype : 'button',
@@ -244,12 +240,12 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onClearFilterBtnClick'
 			});
 		}
-		me.dockedItems = [ {
+		me.dockedItems = [{
 			xtype : 'toolbar',
 			dock : 'top',
-			//enableOverflow : true,
+			// enableOverflow : true,
 			items : tbarItems
-		} ];
+		}];
 
 		me.callParent();
 

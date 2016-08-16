@@ -1,20 +1,13 @@
 /**
- * Hour Timecard  viewModel
+ * Hour Timecard viewModel
  * 
  * @author kshahu
  */
 
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.timecard.HourTimecardGross', 
-	             'CapsPay.model.system.Location',
-	             'CapsPay.model.setup.Contracts', 
-	             'CapsPay.model.setup.ContractUnionScheduleOccupation',
-	             'CapsPay.model.setup.ContractUnion',
-	             'CapsPay.model.setup.ContractUnionSchedule',
-	             'CapsPay.model.system.WorkZone',
-	             'CapsPay.model.system.WorkStatus',
-	             'CapsPay.model.client.ClientProdJobNumber' ],
+	requires : ['CapsPay.model.timecard.HourTimecardGross', 'CapsPay.model.system.Location', 'CapsPay.model.setup.Contracts', 'CapsPay.model.setup.ContractUnionScheduleOccupation', 'CapsPay.model.setup.ContractUnion', 'CapsPay.model.setup.ContractUnionSchedule', 'CapsPay.model.system.WorkZone',
+			'CapsPay.model.system.WorkStatus', 'CapsPay.model.client.ClientProdJobNumber'],
 	alias : 'viewmodel.batch-hourtimecard-viewmodel',
 	stores : {
 		/* Hour Timecard store declaration */
@@ -30,15 +23,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 				}
 			}
 		},
-		/*hourTimecardList : {
-			model : 'CapsPay.model.timecard.HourTimecardGross',
-			data : [{'workStartDate' : 'Fri 11/27/2015','workEndDate' : 'Fri 11/27/2015','workLocation': 'OR', 'unionLocal' : 'NON','jobTitle' : 'TOUR MANAGER','payType':'6-BONUS','productionJobNumber' : '','scale' : '1.0000','calculateRate' : '1000.0000','payUnits' : '1.0000','payAmount' : '1000.00','pensionHours' : '1.00'}]
-		},*/
-		
+		/*
+		 * hourTimecardList : { model : 'CapsPay.model.timecard.HourTimecardGross', data : [{'workStartDate' : 'Fri 11/27/2015','workEndDate' : 'Fri 11/27/2015','workLocation': 'OR', 'unionLocal' : 'NON','jobTitle' : 'TOUR MANAGER','payType':'6-BONUS','productionJobNumber' : '','scale' :
+		 * '1.0000','calculateRate' : '1000.0000','payUnits' : '1.0000','payAmount' : '1000.00','pensionHours' : '1.00'}] },
+		 */
+
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {
-			fields : [ 'searchType', 'searchBy' ],
-			data : [ {
+			fields : ['searchType', 'searchBy'],
+			data : [{
 				"searchType" : "SSN",
 				"searchBy" : "SSN#"
 			}, {
@@ -56,49 +49,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			}, {
 				"searchType" : "CorpFedId",
 				"searchBy" : "Corporation Federal ID"
-			}
-			]
+			}]
 		},
-		
-		/*eorEmpolyeeSearchList1 : {
-			model : 'CapsPay.model.eor.EorEmployee',
-			autoLoad : true,
-			autoDestroy : true,
-			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
-			startIndex : 0,
-			remoteFilter : true,
-			sorters : [ {
-				property : "lastName",
-				direction : "asc"
-			} ],
-			proxy : {
-				type : 'ajax',
-				extraParams : {
-					'eorId' : 1,
-					'ssn' : "111111111",
-					'searchType':'',
-					'lastName':'',
-					'clientEmployeeId': 0,
-					'phone':'',
-					'corporation':'',
-					'corporationFedId':'',
-					'firstName' : ''
-				},
-				url : 'eorEmployeeController/getEorEmpolyeeSearchList',
-				simpleSortMode : true,
-				startParam : 'startIndex',
-				limitParam : 'pageSize',
-				sortParam : 'sortColumn',
-				directionParam : 'sortDirection',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},*/
+
+		/*
+		 * eorEmpolyeeSearchList1 : { model : 'CapsPay.model.eor.EorEmployee', autoLoad : true, autoDestroy : true, remoteSort : true, pageSize : 100,//Helper.getDefaultPageSize(), startIndex : 0, remoteFilter : true, sorters : [ { property : "lastName", direction : "asc" } ], proxy : { type :
+		 * 'ajax', extraParams : { 'eorId' : 1, 'ssn' : "111111111", 'searchType':'', 'lastName':'', 'clientEmployeeId': 0, 'phone':'', 'corporation':'', 'corporationFedId':'', 'firstName' : '' }, url : 'eorEmployeeController/getEorEmpolyeeSearchList', simpleSortMode : true, startParam :
+		 * 'startIndex', limitParam : 'pageSize', sortParam : 'sortColumn', directionParam : 'sortDirection', reader : { type : 'json', rootProperty : '' } } },
+		 */
 		workLocationComboList : {
-			fields : [ 'projectLocationId','locationId', 'locationCode' ],
+			fields : ['projectLocationId', 'locationId', 'locationCode'],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -136,7 +96,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 				}
 			}
 		},
-		
+
 		unionLocalComboList : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
@@ -149,7 +109,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 				}
 			}
 		},
-		
+
 		scheduleComboList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 			autoLoad : false,
@@ -162,7 +122,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 				}
 			}
 		},
-		
+
 		clientProductionJobNumberComboList : {
 			model : 'CapsPay.model.client.ClientProdJobNumber',
 			autoLoad : false,
@@ -175,7 +135,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 				}
 			}
 		},
-		
+
 		workZoneComboList : {
 			model : 'CapsPay.model.system.WorkZone',
 			autoLoad : false,

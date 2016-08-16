@@ -6,13 +6,12 @@
 
 Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowController',
-	 			'CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowModel' ],
+	requires : ['CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowController', 'CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowModel'],
 	controller : 'project-projectemployee-lookupemployeesearch-viewctrl',
 	viewModel : {
 		type : 'project-projectemployee-lookupemployeesearch-viewmodel'
 	},
-	//parentViewController : null,
+	// parentViewController : null,
 	xtype : 'lookupEmployeeSearchWindow',
 	gridReference : 'lookupEmployeeSearchGrid',
 	layout : 'border',
@@ -26,7 +25,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'fieldcontainer',
 		anchor : '100%',
 		layout : 'hbox',
@@ -35,7 +34,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 			labelAlign : 'top',
 			margin : '0 0 0 0'
 		},
-		items : [ {
+		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Last Name',
 			labelWidth : 130,
@@ -78,7 +77,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 			listeners : {
 				click : 'onSearchLookupBtnClick'
 			}
-		} ]
+		}]
 	}, {
 		xtype : 'grid',
 		reference : 'lookupEmployeeSearchGrid',
@@ -86,7 +85,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 		flex : 1,
 		autoScroll : true,
 		title : 'Employee Search',
-		columns : [ {
+		columns : [{
 			text : 'UpdateCount',
 			dataIndex : 'updateCount',
 			minWidth : 150,
@@ -119,9 +118,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 			dataIndex : 'workersCompTypeCode',
 			flex : 1,
 			minWidth : 150
-		} ],
-		bind : { 
-			store : '{lookupEmployeeSearchList}' 
+		}],
+		bind : {
+			store : '{lookupEmployeeSearchList}'
 		},
 		listeners : {
 			itemdblclick : 'onGridRecordSelect'

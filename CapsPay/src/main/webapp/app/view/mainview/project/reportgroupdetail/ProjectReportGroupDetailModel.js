@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.project-reportgroupdetail-viewmodel',
-	requires : [ 'CapsPay.model.project.ProjectReportGroupDetail'],
+	requires : ['CapsPay.model.project.ProjectReportGroupDetail'],
 	stores : {
 		reportGroupDetailProjectList : {
 			model : 'CapsPay.model.project.ProjectReportGroupDetail',

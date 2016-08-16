@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.security.Priviledge', {
 	extend : 'Ext.data.Model',
 	idProperty : 'securableId',
-	fields : [ {
+	fields : [{
 		name : 'securableId',
 		type : 'int'
 	}, {
@@ -25,18 +25,14 @@ Ext.define('CapsPay.model.security.Priviledge', {
 	}, {
 		name : 'updateCount',
 		type : 'int'
-	},
-	 {
+	}, {
 		name : 'updateUser',
 		type : 'int'
-	},
-	 {
+	}, {
 		name : 'deleted',
 		type : 'int'
-	},
-	{
+	}, {
 		name : 'isChecked',
 		type : 'int'
-	}
-	]
+	}]
 });

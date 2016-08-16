@@ -1,10 +1,10 @@
-Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',{
-	extend:'Ext.container.Container',
+Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState', {
+	extend : 'Ext.container.Container',
 	xtype : 'eor-eoremployee-corpstate',
 	margin : '4 0 4 0',
 	layout : {
 		type : 'hbox',
-		pack:'start'
+		pack : 'start'
 	},
 	items : [{
 		xtype : 'combo',
@@ -23,20 +23,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',{
 			minWidth : 200
 		},
 		name : 'state'
-	},
-	{
+	}, {
 		xtype : 'customtextfield',
 		margin : '0 0 0 15',
 		width : '35%',
 		maxWidth : 200,
 		name : 'stateRegistrationId'
-	},
-	{
+	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		valueField : 'statusId',
 		displayField : 'corpStateStatus',
-		emptyText : 'Pick from List', 
+		emptyText : 'Pick from List',
 		queryMode : 'local',
 		forceSelection : true,
 		width : '35%',
@@ -46,7 +44,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',{
 			store : '{employeeCorpStateStatusList}'
 		},
 		name : 'status'
-	},{
+	}, {
 		xtype : 'button',
 		iconCls : 'delete-icon',
 		tooltip : 'Clear State',

@@ -1,13 +1,11 @@
 Ext.define('CapsPay.store.SystemSecurityQuestion', {
-    extend: 'Ext.data.Store',
+	extend : 'Ext.data.Store',
 
-    alias: 'store.systemSecurityQuestion',
+	alias : 'store.systemSecurityQuestion',
 
-    fields: [
-        'securityQuestionId', 'securityQuestion'
-    ],
-    autoLoad: true,
-    proxy : {
+	fields : ['securityQuestionId', 'securityQuestion'],
+	autoLoad : true,
+	proxy : {
 		type : 'ajax',
 		url : 'loginController/getSystemSecurityQuestionList',
 		reader : {

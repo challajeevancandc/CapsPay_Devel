@@ -1,15 +1,16 @@
 /**
-* view controller of DuplicatePayments view
-* @author svangara
-*/
+ * view controller of DuplicatePayments view
+ * 
+ * @author svangara
+ */
 
 Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsController', {
-    extend: 'Ext.app.ViewController',
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
-    mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-    alias: 'controller.inquiry-duplicatepayments-viewctrl',
-    
-    initViewModel : function(viewModel) {
+	extend : 'Ext.app.ViewController',
+	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	alias : 'controller.inquiry-duplicatepayments-viewctrl',
+
+	initViewModel : function(viewModel) {
 		var me = this;
 		me.resetCheckBoxes();
 		/*var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
@@ -24,11 +25,11 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 		} else {
 			me.lookupReference('isShowAllBatchesCb').setValue(true);
 		}*/
-    },
-    
-    resetCheckBoxes : function () {
-    	var me = this;
-    	var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+	},
+
+	resetCheckBoxes : function() {
+		var me = this;
+		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		if (projectId != undefined && projectId != null && projectId > 0) {
 			me.lookupReference('isShowAllProjectsCb').setValue(false);
@@ -40,13 +41,13 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 		} else {
 			me.lookupReference('isShowAllBatchesCb').setValue(true);
 		}
-    },
-    
-    onSearchBtnClick : function(btn) {
+	},
+
+	onSearchBtnClick : function(btn) {
 		var me = this;
 		me.fetchDuplicatePaymentList();
 	},
-	
+
 	fetchDuplicatePaymentList : function() {
 		var me = this;
 		var currentForm = me.lookupReference('duplicatePaymentsForm').getValues();
@@ -68,12 +69,12 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 			'workStartDateFrom' : currentForm.workStartDateFrom,
 			'workStartDateTo' : currentForm.workStartDateTo
 		});
-		duplicatePaymentListStore.load(function(records, operation,success) {
+		duplicatePaymentListStore.load(function(records, operation, success) {
 			if (success) {
 				if (duplicatePaymentListStore.getCount() < 1) {
-					 Helper.showMessage("Search completed", "No duplicate payments found for these parameters.", null, Ext.MessageBox.ERROR);
+					Helper.showMessage("Search completed", "No duplicate payments found for these parameters.", null, Ext.MessageBox.ERROR);
 				} else {
-					 Helper.showMessage("Info", "Inquiry data loaded.", null, Ext.MessageBox.INFO);
+					Helper.showMessage("Info", "Inquiry data loaded.", null, Ext.MessageBox.INFO);
 				}
 			}
 		});
@@ -85,5 +86,5 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 		me.lookupReference('duplicatePaymentsForm').reset();
 		me.lookupReference('duplicatePaymentsGrid').clearFilters(true);
 		me.resetCheckBoxes();
-	}	
+	}
 });

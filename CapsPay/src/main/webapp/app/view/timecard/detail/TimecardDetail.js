@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 	extend : 'Ext.window.Window',
-	requires : ['Ext.grid.Panel', 'CapsPay.view.timecard.detail.TimecardDetailController',
-	             'Ext.window.Window'],
+	requires : ['Ext.grid.Panel', 'CapsPay.view.timecard.detail.TimecardDetailController', 'Ext.window.Window'],
 	controller : 'timecard-detail-viewctrl',
 	modal : true,
 	autoShow : true,
@@ -43,7 +42,7 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 			hideable : false,
 			sortable : false,
 			flex : 1
-		},{
+		}, {
 			text : 'Units',
 			dataIndex : 'hours',
 			minWidth : 70,
@@ -51,14 +50,14 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 			hideable : false,
 			sortable : false,
 			flex : 1
-		},{
+		}, {
 			text : 'Mult',
 			dataIndex : 'multiplier',
 			align : 'left',
 			minWidth : 70,
 			sortable : false,
 			flex : 1
-		},{
+		}, {
 			text : 'Rate',
 			dataIndex : 'hourlyPayRate',
 			renderer : Ext.util.Format.numberRenderer('0.000000'),
@@ -67,7 +66,7 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 			hideable : false,
 			sortable : false,
 			flex : 1
-		},{
+		}, {
 			text : 'Type',
 			dataIndex : 'payTypeCode',
 			minWidth : 70,
@@ -75,7 +74,7 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 			hideable : false,
 			sortable : false,
 			flex : 1
-		},{
+		}, {
 			text : 'CostCode',
 			dataIndex : 'costCode',
 			align : 'left',
@@ -83,7 +82,7 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 			hideable : false,
 			sortable : false,
 			flex : 1
-		},{
+		}, {
 			text : 'Gross $',
 			dataIndex : 'gross',
 			align : 'right',
@@ -92,7 +91,7 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 			hideable : false,
 			sortable : false,
 			flex : 1
-		},{
+		}, {
 			text : 'Job Title',
 			dataIndex : 'jobTitle',
 			align : 'left',
@@ -100,7 +99,7 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 			hideable : false,
 			sortable : false,
 			flex : 1
-		},{
+		}, {
 			text : 'Work State',
 			dataIndex : 'workState',
 			minWidth : 100,
@@ -113,12 +112,11 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 			fields : ['date', 'hours', 'multiplier', 'hourlyPayRate', 'payTypeCode', 'costCode', 'gross', 'jobTitle', 'workState'],
 			data : []
 		}
-	}
-	],
+	}],
 	buttons : [{
 		text : 'Close',
 		handler : 'onDetailsCloseBtnClick'
-	},{
+	}, {
 		text : 'Refresh List',
 		handler : 'onDetailsRefreshBtnClick'
 	}]

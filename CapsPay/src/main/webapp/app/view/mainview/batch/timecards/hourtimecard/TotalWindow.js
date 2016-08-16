@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['Ext.grid.Panel',
-	             'Ext.window.Window'],
+	requires : ['Ext.grid.Panel', 'Ext.window.Window'],
 	modal : true,
 	autoShow : true,
 	width : 700,
@@ -23,7 +22,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow', {
 		flex : 1,
 		scrollable : true,
 		hideHeaders : true,
-		columns : [ {
+		columns : [{
 			text : 'Type',
 			dataIndex : 'type',
 			minWidth : 150,
@@ -41,6 +40,5 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow', {
 			fields : ['type', 'total'],
 			data : []
 		}
-	}
-	]
+	}]
 });

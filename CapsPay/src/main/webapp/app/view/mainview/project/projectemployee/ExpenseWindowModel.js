@@ -4,8 +4,7 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowModel',
-{
+Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.project.ProjectEmployeeExpense'],
 	alias : 'viewmodel.project-projectemployee-expensewindow-viewmodel',

@@ -4,15 +4,19 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesModel',
-{
+Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.main-eor-invoice-adjusttaxes-eortaxes-viewmodel',
-	requires : [ 'CapsPay.model.eor.EorTaxes',
-	             'CapsPay.model.common.Notes'],
+	requires : ['CapsPay.model.eor.EorTaxes', 'CapsPay.model.common.Notes'],
 	stores : {
 		eorTaxEmployeeComboList : {
-			fields : [{name:'eorEmployeeId',type : 'int'},{name : 'employeeDescription',type:'string'}],
+			fields : [{
+				name : 'eorEmployeeId',
+				type : 'int'
+			}, {
+				name : 'employeeDescription',
+				type : 'string'
+			}],
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
@@ -24,7 +28,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesModel',
 				}
 			}
 		},
-		
+
 		eorTaxList : {
 			model : 'CapsPay.model.eor.EorTaxes',
 			autoLoad : false,
@@ -38,7 +42,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesModel',
 				}
 			}
 		},
-		
+
 		adujustTaxesNoteList : {
 			model : 'CapsPay.model.common.Notes',
 			autoLoad : false,

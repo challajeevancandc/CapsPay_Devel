@@ -1,21 +1,22 @@
 /**
-* view controller of ProjectLocations view
-* @author svangara
-*/
+ * view controller of ProjectLocations view
+ * 
+ * @author svangara
+ */
 
 Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsController', {
-    extend: 'Ext.app.ViewController',
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
-    mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-    alias: 'controller.project-projectlocations-viewctrl',
-    
-    onLocationCodeSelect : function(cmb, record, eOpts) {
-    	var me = this;
-    	if (record.get('locationName') == 'Georgia' || record.get('locationName') == 'Louisiana') {
-    		Helper.showMessage('Warning', "You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.", null, Ext.MessageBox.ALERT);
-    	}
-    	me.lookupReference('cmbCountry').setValue(record.get('country'));
-    	if (record.get('country') != 'US' || record.get('country') != 'CA') {
+	extend : 'Ext.app.ViewController',
+	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	alias : 'controller.project-projectlocations-viewctrl',
+
+	onLocationCodeSelect : function(cmb, record, eOpts) {
+		var me = this;
+		if (record.get('locationName') == 'Georgia' || record.get('locationName') == 'Louisiana') {
+			Helper.showMessage('Warning', "You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.", null, Ext.MessageBox.ALERT);
+		}
+		me.lookupReference('cmbCountry').setValue(record.get('country'));
+		if (record.get('country') != 'US' || record.get('country') != 'CA') {
 			me.onCountrySelect();
 		} else {
 			me.onCountrySelect();
@@ -27,15 +28,15 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		me.lookupReference('cmbCountry').setValue(record.get('country'));
 		me.lookupReference('geoCodeField').setValue(record.get('geocode'));
 	},
-	
-    onProjectLocationViewRender : function() {
-    	var me = this;
-    	var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-    	var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+
+	onProjectLocationViewRender : function() {
+		var me = this;
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var store = me.getStore('projectLocationsList');
 		var projectLocationStore = me.getStore('locationComboList');
 		var updateUser = Helper.getLoginUserId();
-		if(clientCmb.getValue()){
+		if (clientCmb.getValue()) {
 			projectLocationStore.getProxy().setExtraParams({
 				'clientId' : clientCmb.getValue()
 			});
@@ -51,15 +52,15 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			});
 			store.load();
 		}
-		
+
 		var countryCombo = me.lookupReference('cmbCountry');
 		var stateStore = me.getStore('stateComboList');
-		stateStore.filter('iso' , countryCombo.getValue());
-    },
-    
-    onAddAllLocationsBtnClick : function() {
+		stateStore.filter('iso', countryCombo.getValue());
+	},
+
+	onAddAllLocationsBtnClick : function() {
 		var me = this;
-		//copyPreviousYear
+		// copyPreviousYear
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var store = me.getStore('projectLocationsList');
 		var updateUser = Helper.getLoginUserId();
@@ -70,7 +71,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
-					//Showing the progress bar
+					// Showing the progress bar
 					store.getProxy().setExtraParams({
 						'projectId' : projectCmb.getValue(),
 						'isCopyLocations' : true,
@@ -82,32 +83,32 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 				}
 			}
 		});
-		
+
 	},
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
-				if (selectedRecord != undefined) {
-					var me = this;
-					//Getting the current form object
-					me.currentForm = me.lookupReference('projectLocationsForm');
-					me.getStore('stateComboList').filter('iso' , selectedRecord.get('country'));
-					// load record in form
-					me.currentForm.loadRecord(selectedRecord);
-					// calling this mixin function to enable the toolbar
-					// buttons like save/delete/duplicate
-					me.enableButtonsOnRecordSelection(me.currentForm);
-				}
-			}, 
+		if (selectedRecord != undefined) {
+			var me = this;
+			// Getting the current form object
+			me.currentForm = me.lookupReference('projectLocationsForm');
+			me.getStore('stateComboList').filter('iso', selectedRecord.get('country'));
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			me.enableButtonsOnRecordSelection(me.currentForm);
+		}
+	},
 
-    onCountrySelect : function(cmb, rec, eOpts) {
+	onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var countryCombo = me.lookupReference('cmbCountry');
 		me.lookupReference('cmbState').clearValue();
 		var stateStore = me.getStore('stateComboList');
 		if (countryCombo.getValue()) {
-			stateStore.filter('iso' , countryCombo.getValue());
+			stateStore.filter('iso', countryCombo.getValue());
 		}
 	},
-	
+
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -125,19 +126,19 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		me.clearFormsField();
 		me.refreshCombosInView();
 	},
-	
+
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.clearFormsField();
 	},
-	
+
 	clearFormsField : function() {
 		var me = this;
 		me.resetFormFields(me.lookupReference('projectLocationsForm'));
-		me.getStore('stateComboList').filter('iso' , 'US');
+		me.getStore('stateComboList').filter('iso', 'US');
 	},
-	
- // Saving/Updating the form
+
+	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('projectLocationsForm');
@@ -145,36 +146,35 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.projectId = projectCmb.getValue();
-	
+
 		if (me.lookupReference('locationCmb').getSelectedRecord()) {
 			formFieldValues.locationCode = me.lookupReference('locationCmb').getSelectedRecord().get('locationCode');
 		}
-		if(me.currentForm.isValid() && me.isValidContent()) {
-			if(me.lookupReference('cmbCountry').getRawValue() == 'USA' && formFieldValues.zip.length != 5){
+		if (me.currentForm.isValid() && me.isValidContent()) {
+			if (me.lookupReference('cmbCountry').getRawValue() == 'USA' && formFieldValues.zip.length != 5) {
 				Helper.showMessage('Zip Error', "Zip code should be 5 digits.", null, Ext.MessageBox.INFO);
-			} 
-			else {
+			} else {
 				if (formFieldValues.projectLocationId != null && formFieldValues.projectLocationId != '') { // update the record
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 				} else { // new record saving
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 				}
-			}		
+			}
 		}
 	},
-	
+
 	onDeleteBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('projectLocationsForm');
 		me.currentGrid = me.lookupReference('projectLocationsGrid');
-		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		var batchUse = selectedRecord.batchUse;
 		var locationCode = selectedRecord.locationCode;
 		if (batchUse.length == 0) {
 			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 		} else {
-               Ext.Msg.show({
+			Ext.Msg.show({
 				title : 'Confirm',
 				msg : 'Are you sure you want to delete this row?',
 				buttons : Ext.Msg.YESNO,
@@ -187,11 +187,11 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 					}
 				}
 
-			}); 
+			});
 		}
-		
+
 	},
-	
+
 	isValidContent : function() {
 		var me = this;
 		if ((me.lookupReference('locationCmb').getSelectedRecord().get('state')) != (me.lookupReference('cmbState').getRawValue())) {

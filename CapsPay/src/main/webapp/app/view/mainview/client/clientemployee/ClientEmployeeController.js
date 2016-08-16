@@ -1,13 +1,14 @@
 /**
  * view controller of ClientEmployee view
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController', {
 	extend : 'Ext.app.ViewController',
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-clientemployee-viewctrl',
-	
+
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -23,38 +24,38 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		}
 		eorEmployeeBn.disable();
 	},
-	
-	
+
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
 		me.reloadGrid(me.lookupReference('clientEmployeeGrid'), me.lookupReference('clientEmployeeForm'));
 		eorEmployeeBn.disable();
-//		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
-		/*me.lookupReference('clientEmployeeGrid').getStore().removeAll();
-		me.lookupReference('clientEmployeeGrid').getStore().loadPage(1);
-		me.lookupReference('clientEmployeeForm').reset();*/
+		// var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
+		/*
+		 * me.lookupReference('clientEmployeeGrid').getStore().removeAll(); me.lookupReference('clientEmployeeGrid').getStore().loadPage(1); me.lookupReference('clientEmployeeForm').reset();
+		 */
 	},
 	// Save Button
 	/*onSaveBtnClick : function(btn) {
-		var me = this;
-		me.currentForm = me.lookupReference('clientEmployeeForm');
-		me.currentGrid = me.lookupReference('clientEmployeeGrid');
-		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var formFieldValues = me.currentForm.getValues();
-		// Need to be Changed
-		var txtSsn = me.lookupReference('txtSsn').getValue();
-		var txtSsn1 = txtSsn.replace("-", "");
-		formFieldValues.ssn = txtSsn1.replace("-", "");
-		formFieldValues.clientId = clientHeaderCmb.getValue();
-		
-		// Mixin - function to save the form/update the record
-		if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-		} else { // new record saving
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
-		}
+	var me = this;
+	me.currentForm = me.lookupReference('clientEmployeeForm');
+	me.currentGrid = me.lookupReference('clientEmployeeGrid');
+	var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+	var formFieldValues = me.currentForm.getValues();
+	// Need to be Changed
+	var txtSsn = me.lookupReference('txtSsn').getValue();
+	var txtSsn1 = txtSsn.replace("-", "");
+	formFieldValues.ssn = txtSsn1.replace("-", "");
+	formFieldValues.clientId = clientHeaderCmb.getValue();
+	
+	// Mixin - function to save the form/update the record
+	if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
+		me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+	} else { // new record saving
+		me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+	}
 	},*/
+
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
@@ -71,24 +72,24 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		eorEmployeeBn.disable();
 		me.lookupReference('clientEmployeeForm').reset();
 	},
-	
-	// EOR - Employee Button 
+
+	// EOR - Employee Button
 	onEOREmpBtnClick : function(btn) {
 		var me = this;
 		var ssn = me.lookupReference('txtSsn').getValue();
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-    	if (ssn) {
+		if (ssn) {
 			// get the tabitem and remove it from tabpanel after eor change
-			var employeeTab = Ext.ComponentQuery.query('eor-eoremployee',tabPanel)[0];
+			var employeeTab = Ext.ComponentQuery.query('eor-eoremployee', tabPanel)[0];
 			if (employeeTab != undefined) {
 				tabPanel.remove(employeeTab);
 			}
-    		//To opens Eor Employee screen
-        	Helper.showScreen("EOR Employee","EOR Employee", "table-icon",'eor-eoremployee',me, ssn);
-        	var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
+			// To opens Eor Employee screen
+			Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, ssn);
+			var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
 			var employeeInquiryViewController = employeeInquiryView.getController();
 			employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
 			employeeInquiryViewController.loadEorEmployeeList();
-    	}
+		}
 	}
 });

@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'project-reportgroupdetailform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 			maxWidth : 50,
 			width : '30%'
 		},
-		items : [ {
+		items : [{
 			fieldLabel : 'Batch',
 			name : 'batchCopies'
 		}, {
@@ -93,13 +93,12 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 			fieldLabel : 'Invoice',
 			margin : '0 0 0 20',
 			name : 'invoiceCopies'
-		} ]
-	},
-	{
+		}]
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 140,
 			fieldLabel : 'Last updated By'
@@ -116,7 +115,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

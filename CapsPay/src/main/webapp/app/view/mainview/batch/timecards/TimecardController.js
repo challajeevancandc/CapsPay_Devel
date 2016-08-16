@@ -497,8 +497,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	/*
 	 * onCalcBillingBtnClick : function(btn) { // write code for calculate billing var me = this; if(me.checkBatchSelectedOrNot()) { if (me.checkStatusOpen()) { if(Ext.isEmpty(me.lookupReference('dspDueDate').getValue())) { Helper.showMessage("Error", "This batch has no Due Date. You must update
 	 * this before running billing.", btn, Ext.MessageBox.ERROR); return ; } if("Running" == me.processStatus) { Helper.showMessage("Warning", "Timecard status is currently 'Running' and must complete before it can be re-run", btn, Ext.MessageBox.WARNING); return ; } var batchRecord =
-	 * me.lookupReference('timecardGrid').getSelection()[0]; me.runConsolidateProcess(batchRecord, true); me.setButtonsDisabled(); } }
-	 *  },
+	 * me.lookupReference('timecardGrid').getSelection()[0]; me.runConsolidateProcess(batchRecord, true); me.setButtonsDisabled(); } } },
 	 */
 
 	runConsolidateProcess : function(batchRecord, isBillingOnly) {
@@ -2169,7 +2168,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						receivedByCapsBtn.hide();
 					}
 				}
-				
+
 			} else {
 				if (me.lookupReference('checkMemoTxt')) {
 					me.lookupReference('checkMemoTxt').hide();
@@ -2196,7 +2195,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 					batchCompleteBtn.hide();
 				}
-				
+
 				if (batchStatus == "Submitted") {
 					if (me.isHasPermissionForBatchApproval()) {
 						approveBatchBtn.show();
@@ -2328,12 +2327,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	 * receivedByCapsBtn.setHidden(false); //me.lookupReference('tbReceivedByCapsBtnSep').show(); if (!Helper.isClientUser()) { moveCardsBtn.show(); //me.lookupReference('moveCardsBtnSep').show(); changeLocationBtn.show();// me.lookupReference('changeLocationBtnSep').show(); } } else if
 	 * ((batchStatus == 'Submitted')) { rejectBatchBtn.setHidden(false); // me.lookupReference('tbRejectBatchBtnSep').show(); displayReportBtn.setHidden(false); //me.lookupReference('tbDisplayReportBtnSep').show(); } else if (batchStatus == 'InReview' && isEtcBatch == 1) { rejectBatchBtn.show();
 	 * //me.lookupReference('tbRejectBatchBtnSep').show(); displayReportBtn.setHidden(true); //me.lookupReference('tbDisplayReportBtnSep').hide(); // reOpenBatchBtn.hide(); me.lookupReference('tbReOpenBatchBtnSep').hide(); receivedByCapsBtn.hide();
-	 * //me.lookupReference('tbReceivedByCapsBtnSep').hide();
-	 *  } } if ((batchStatus == 'Submitted' && isEtcBatch == 1) || (batchStatus == 'Sent to GL') || (batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' || (batchStatus == 'Approved' && isEtcBatch == 1) || batchStatus == 'Invoiced') {
-	 * newHourCardBtn.setDisabled(true); newTimeCardBtn.show(); //me.lookupReference('newTimecardBtnSep').show(); newTimeCardBtn.setDisabled(true); saveBtn.setDisabled(true); clearBtn.setDisabled(true); matchBtn.show(); //me.lookupReference('tbMatchBtnSep').show(); matchBtn.setDisabled(true);
-	 * reviewBatchBtn.show(); reviewBatchBtn.setDisabled(false); formSaveBtn.setDisabled(true); lookupEmployeeBtn.setDisabled(true); if (batchStatus == 'Submitted' && isEtcBatch == 1) { computeBatchBtn.show(); //me.lookupReference('tbComputeBatchBtnSep').show(); computeBatchBtn.setDisabled(true);
-	 * pointZeroBtn.setDisabled(true); reOpenBatchBtn.hide();// me.lookupReference('tbReOpenBatchBtnSep').hide(); receivedByCapsBtn.hide(); // me.lookupReference('tbReceivedByCapsBtnSep').hide();
-	 *  } if ((batchStatus == 'Approved' && isEtcBatch == 1)) { receivedByCapsBtn.hide(); //me.lookupReference('tbReceivedByCapsBtnSep').hide(); } if ((batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Sent to GL' || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' ||
+	 * //me.lookupReference('tbReceivedByCapsBtnSep').hide(); } } if ((batchStatus == 'Submitted' && isEtcBatch == 1) || (batchStatus == 'Sent to GL') || (batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' || (batchStatus == 'Approved' &&
+	 * isEtcBatch == 1) || batchStatus == 'Invoiced') { newHourCardBtn.setDisabled(true); newTimeCardBtn.show(); //me.lookupReference('newTimecardBtnSep').show(); newTimeCardBtn.setDisabled(true); saveBtn.setDisabled(true); clearBtn.setDisabled(true); matchBtn.show();
+	 * //me.lookupReference('tbMatchBtnSep').show(); matchBtn.setDisabled(true); reviewBatchBtn.show(); reviewBatchBtn.setDisabled(false); formSaveBtn.setDisabled(true); lookupEmployeeBtn.setDisabled(true); if (batchStatus == 'Submitted' && isEtcBatch == 1) { computeBatchBtn.show();
+	 * //me.lookupReference('tbComputeBatchBtnSep').show(); computeBatchBtn.setDisabled(true); pointZeroBtn.setDisabled(true); reOpenBatchBtn.hide();// me.lookupReference('tbReOpenBatchBtnSep').hide(); receivedByCapsBtn.hide(); // me.lookupReference('tbReceivedByCapsBtnSep').hide(); } if
+	 * ((batchStatus == 'Approved' && isEtcBatch == 1)) { receivedByCapsBtn.hide(); //me.lookupReference('tbReceivedByCapsBtnSep').hide(); } if ((batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Sent to GL' || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' ||
 	 * batchStatus == 'Invoiced') { computeBatchBtn.hide(); reviewBatchBtn.hide(); pointZeroBtn.setDisabled(false); reOpenBatchBtn.show(); //me.lookupReference('tbReOpenBatchBtnSep').show(); if (batchStatus == 'Approved') { preInvoiceBtn.show(); //me.lookupReference('tbPreInvoiceBtnSep').show(); }
 	 * if (batchStatus == 'Pre-Invoiced' || batchStatus == 'Invoiced' || batchStatus == 'Sent to GL') { reOpenBatchBtn.hide(); //me.lookupReference('tbReOpenBatchBtnSep').hide(); receivedByCapsBtn.hide(); //me.lookupReference('tbReceivedByCapsBtnSep').hide(); } } else {
 	 * computeBatchBtn.setDisabled(true); pointZeroBtn.setDisabled(true); } }
@@ -2342,9 +2340,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	 * //me.lookupReference('tbComputeAllBtnSep').show(); }
 	 * 
 	 * if (batchType == 'Accr-Payout') { newTimeCardBtn.setDisabled(true); //me.lookupReference('newTimecardBtnSep').hide(); newHourCardBtn.setDisabled(true); //me.lookupReference('newHourcardBtnSep').hide(); moveCardsBtn.hide(); //me.lookupReference('moveCardsBtnSep').hide();
-	 * changeLocationBtn.hide(); //me.lookupReference('changeLocationBtnSep').hide(); saveBtn.hide(); pointZeroBtn.hide();//me.lookupReference('tbPointZeroBtnSep').hide(); tcRptBtn.hide();//me.lookupReference('tbTCReportBtnSep').hide(); }
-	 *  // Based On client Type if (Helper.isCommercialClient() || batchType == 'EXTRAS' || Helper.isVenueClient()) { newTimeCardBtn.show(); //me.lookupReference('newTimecardBtnSep').show(); if (batchStatus == 'Open') { newTimeCardBtn.setDisabled(false); } if (!Helper.isVenueClient()) {
-	 * pointZeroBtn.setDisabled(false); //me.lookupReference('tbPointZeroBtnSep').show(); } } else { newTimeCardBtn.setDisabled(true); //me.lookupReference('newTimecardBtnSep').hide(); deleteTimecardBtn.setDisabled(true); //me.lookupReference('deleteTimecardBtnSep').hide(); moveCardsBtn.hide();
+	 * changeLocationBtn.hide(); //me.lookupReference('changeLocationBtnSep').hide(); saveBtn.hide(); pointZeroBtn.hide();//me.lookupReference('tbPointZeroBtnSep').hide(); tcRptBtn.hide();//me.lookupReference('tbTCReportBtnSep').hide(); } // Based On client Type if (Helper.isCommercialClient() ||
+	 * batchType == 'EXTRAS' || Helper.isVenueClient()) { newTimeCardBtn.show(); //me.lookupReference('newTimecardBtnSep').show(); if (batchStatus == 'Open') { newTimeCardBtn.setDisabled(false); } if (!Helper.isVenueClient()) { pointZeroBtn.setDisabled(false);
+	 * //me.lookupReference('tbPointZeroBtnSep').show(); } } else { newTimeCardBtn.setDisabled(true); //me.lookupReference('newTimecardBtnSep').hide(); deleteTimecardBtn.setDisabled(true); //me.lookupReference('deleteTimecardBtnSep').hide(); moveCardsBtn.hide();
 	 * //me.lookupReference('moveCardsBtnSep').hide(); changeLocationBtn.hide(); //me.lookupReference('changeLocationBtnSep').hide(); }
 	 * 
 	 * if (Helper.isClientUser()) { moveCardsBtn.hide(); //me.lookupReference('moveCardsBtnSep').hide(); changeLocationBtn.hide(); //me.lookupReference('changeLocationBtnSep').hide(); newHourCardBtn.hide(); }

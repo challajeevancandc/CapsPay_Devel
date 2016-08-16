@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'project-projectaccruedform',
 	autoScroll : true,
 	bodyPadding : 10,
@@ -36,7 +35,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedForm', {
 		layout : 'hbox',
 		padding : '5 5 0 0',
 		// anchor : '80%',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -58,6 +57,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedForm', {
 			xtype : 'displayfield',
 			fieldLabel : '',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

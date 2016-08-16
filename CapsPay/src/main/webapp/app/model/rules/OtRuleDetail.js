@@ -1,58 +1,58 @@
 Ext.define('CapsPay.model.rules.OtRuleDetail', {
 	extend : 'Ext.data.Model',
 	idProperty : 'otRuleDetailId',
-	fields : [ {
-			name : 'otRuleDetailId',
-			type : 'int'
-		}, {
-			name : 'otRuleHeaderId',
-			type : 'int'
-		}, {
-			name : 'dayCode',
-			type : 'string'		
-		}, {
-			name : 'goldTimeAfter',
-			type : 'float'
-		}, {
-			name : 'isGoldTimeRound1stHour',
-			type : 'int'
-		}, {
-			name : 'isApplyOtCeiling',
-			type : 'int'
-		}, {
-			name : 'pastMidNightPercent',
-			type : 'float'
-		}, {
-			name : 'travelMinMultiplier',
-			type : 'int'
-		}, {
-			name : 'travelMaxMultiplier',
-			type : 'int'
-		}, {
-			name : 'isTravelMinCall',
-			type : 'int'
-		}, {
-			name : 'otPremium',
-			type : 'float'
-		}, {
-			name : 'isTravelOutsideMcCountsToGold',
-			type : 'int'
-		}, {
-			name : 'shortWorkProrationPercent',
-			type : 'float'
-		}, {
-			name : 'deleted',
-			type : 'int'
-		}, {
-			name : 'isMultiGoldTimeRule',
-			type : 'int'
-		}, {
-			name: 'otRuleMultiplierDetailList'
-		} 
-	],
-	
-	hasMany: {
-		model: 'OtRuleDetailMultiplier', name: 'otRuleMultiplierDetailList'
+	fields : [{
+		name : 'otRuleDetailId',
+		type : 'int'
+	}, {
+		name : 'otRuleHeaderId',
+		type : 'int'
+	}, {
+		name : 'dayCode',
+		type : 'string'
+	}, {
+		name : 'goldTimeAfter',
+		type : 'float'
+	}, {
+		name : 'isGoldTimeRound1stHour',
+		type : 'int'
+	}, {
+		name : 'isApplyOtCeiling',
+		type : 'int'
+	}, {
+		name : 'pastMidNightPercent',
+		type : 'float'
+	}, {
+		name : 'travelMinMultiplier',
+		type : 'int'
+	}, {
+		name : 'travelMaxMultiplier',
+		type : 'int'
+	}, {
+		name : 'isTravelMinCall',
+		type : 'int'
+	}, {
+		name : 'otPremium',
+		type : 'float'
+	}, {
+		name : 'isTravelOutsideMcCountsToGold',
+		type : 'int'
+	}, {
+		name : 'shortWorkProrationPercent',
+		type : 'float'
+	}, {
+		name : 'deleted',
+		type : 'int'
+	}, {
+		name : 'isMultiGoldTimeRule',
+		type : 'int'
+	}, {
+		name : 'otRuleMultiplierDetailList'
+	}],
+
+	hasMany : {
+		model : 'OtRuleDetailMultiplier',
+		name : 'otRuleMultiplierDetailList'
 	}
 
 });

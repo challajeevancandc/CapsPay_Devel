@@ -6,28 +6,27 @@
 
 Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupationSearch', {
 	extend : 'Ext.data.Model',
-//	idProperty : 'contractUnionScheduleOccupationId',
+	// idProperty : 'contractUnionScheduleOccupationId',
 	fields : [
-//			{
-//				name : 'contractUnionScheduleOccupationId',
-//				type : 'int'
-//			},
-//			{
-//				name : 'contractUnionScheduleId',
-//				type : 'int'
-//			},
-			{
-				name : 'description',
-				type : 'string'
-			},
-			{
-				name : 'occupationCode',
-				type : 'string'
-			},
+	// {
+	// name : 'contractUnionScheduleOccupationId',
+	// type : 'int'
+	// },
+	// {
+	// name : 'contractUnionScheduleId',
+	// type : 'int'
+	// },
+	{
+		name : 'description',
+		type : 'string'
+	}, {
+		name : 'occupationCode',
+		type : 'string'
+	},
 
-			{
-				name : 'contractName',
-				type : 'string'
-			} ]
+	{
+		name : 'contractName',
+		type : 'string'
+	}]
 
 });

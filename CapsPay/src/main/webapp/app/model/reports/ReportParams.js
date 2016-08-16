@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.reports.ReportParams', {
 	extend : 'Ext.data.Model',
-	fields : [ {
+	fields : [{
 		name : 'reportName',
 		type : 'string'
 	}, {
@@ -57,5 +57,5 @@ Ext.define('CapsPay.model.reports.ReportParams', {
 	}, {
 		name : 'defaultValue',
 		type : 'string'
-	} ]
+	}]
 });

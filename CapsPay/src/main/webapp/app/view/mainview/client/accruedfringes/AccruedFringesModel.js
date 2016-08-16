@@ -1,6 +1,5 @@
 /**
- * This class is the view model for the AccruedFringes view of client section in
- * main app.
+ * This class is the view model for the AccruedFringes view of client section in main app.
  * 
  * @author svangara
  */
@@ -8,20 +7,20 @@
 Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.client-accruedfringes-viewmodel',
-	requires : [ 'CapsPay.model.client.AccruedFringes' ],
+	requires : ['CapsPay.model.client.AccruedFringes'],
 	stores : {
 		accruedFringesList : {
 			model : 'CapsPay.model.client.AccruedFringes',
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
-			sorters : [ {
+			sorters : [{
 				property : 'clientName',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'accruedFringeController/getAccruedFringeList',
@@ -41,7 +40,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel', {
 				}
 			}
 		},
-			
+
 		// Fringe Type and sub type combo list
 		fringeTypeList : {
 			model : 'CapsPay.model.rules.FringeType',

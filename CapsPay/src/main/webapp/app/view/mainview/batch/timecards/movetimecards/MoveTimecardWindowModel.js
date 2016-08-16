@@ -10,7 +10,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWind
 	stores : {
 		/* Move Timecard store declaration */
 		targetedBatchComboList : {
-			fields : [{name:'batchId',type : 'int'},{name : 'batchDescription',type:'string'}],
+			fields : [{
+				name : 'batchId',
+				type : 'int'
+			}, {
+				name : 'batchDescription',
+				type : 'string'
+			}],
 			autoDestroy : true,
 			autoLoad : false,
 			proxy : {

@@ -4,14 +4,12 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeController',
-{
+Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.project-projectbatchfee-viewctrl',
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -54,7 +52,7 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 			if (formFieldValues.projectBatchFeeId != null && formFieldValues.projectBatchFeeId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
@@ -66,14 +64,14 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 		}
 		return true;
 	},
-	
+
 	setTrackingKeys : function() {
 		var me = this;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
-		if(trackingKeyRecord != undefined ) {
+		if (trackingKeyRecord != undefined) {
 			if (trackingKeyRecord.setName.toUpperCase() != 'NONE') {
-				if(trackingKeyRecord.tk1Allow == 1) {
-					if(trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk1Name)) {
+				if (trackingKeyRecord.tk1Allow == 1) {
+					if (trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk1Name)) {
 						me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
 					} else {
 						me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
@@ -85,8 +83,8 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 					me.lookupReference('tk1Name').hide();
 					me.lookupReference('tk1Column').hide();
 				}
-				if(trackingKeyRecord.tk2Allow == 1) {
-					if(trackingKeyRecord.tk2Req != null && trackingKeyRecord.tk2Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk2Name)) {
+				if (trackingKeyRecord.tk2Allow == 1) {
+					if (trackingKeyRecord.tk2Req != null && trackingKeyRecord.tk2Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk2Name)) {
 						me.lookupReference('tk2Name').setFieldLabel(trackingKeyRecord.tk2Name);
 					} else {
 						me.lookupReference('tk2Name').setFieldLabel(trackingKeyRecord.tk2Name);
@@ -98,21 +96,21 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 					me.lookupReference('tk2Name').hide();
 					me.lookupReference('tk2Column').hide();
 				}
-				if(trackingKeyRecord.tk3Allow == 1) {
-					if(trackingKeyRecord.tk3Req != null && trackingKeyRecord.tk3Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk3Name)) {
+				if (trackingKeyRecord.tk3Allow == 1) {
+					if (trackingKeyRecord.tk3Req != null && trackingKeyRecord.tk3Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk3Name)) {
 						me.lookupReference('tk3Name').setFieldLabel(trackingKeyRecord.tk3Name);
 					} else {
 						me.lookupReference('tk3Name').setFieldLabel(trackingKeyRecord.tk3Name);
 					}
 					me.lookupReference('tk3Column').setText(trackingKeyRecord.tk3Name);
-					me.lookupReference('tk3Name').show(); 
+					me.lookupReference('tk3Name').show();
 					me.lookupReference('tk3Column').show();
 				} else {
 					me.lookupReference('tk3Name').hide();
 					me.lookupReference('tk3Column').hide();
 				}
-				if(trackingKeyRecord.tk4Allow == 1) {
-					if(trackingKeyRecord.tk4Req != null && trackingKeyRecord.tk4Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk4Name)) {
+				if (trackingKeyRecord.tk4Allow == 1) {
+					if (trackingKeyRecord.tk4Req != null && trackingKeyRecord.tk4Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk4Name)) {
 						me.lookupReference('tk4Name').setFieldLabel(trackingKeyRecord.tk4Name);
 					} else {
 						me.lookupReference('tk4Name').setFieldLabel(trackingKeyRecord.tk4Name);
@@ -124,8 +122,8 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 					me.lookupReference('tk4Name').hide();
 					me.lookupReference('tk4Column').hide();
 				}
-				if(trackingKeyRecord.tk5Allow == 1) {
-					if(trackingKeyRecord.tk5Req != null && trackingKeyRecord.tk5Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk5Name)) {
+				if (trackingKeyRecord.tk5Allow == 1) {
+					if (trackingKeyRecord.tk5Req != null && trackingKeyRecord.tk5Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk5Name)) {
 						me.lookupReference('tk5Name').setFieldLabel(trackingKeyRecord.tk5Name);
 					} else {
 						me.lookupReference('tk5Name').setFieldLabel(trackingKeyRecord.tk5Name);
@@ -137,8 +135,8 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 					me.lookupReference('tk5Name').hide();
 					me.lookupReference('tk5Column').hide();
 				}
-				if(trackingKeyRecord.tk6Allow == 1) {
-					if(trackingKeyRecord.tk6Req != null && trackingKeyRecord.tk6Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk6Name)) {
+				if (trackingKeyRecord.tk6Allow == 1) {
+					if (trackingKeyRecord.tk6Req != null && trackingKeyRecord.tk6Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk6Name)) {
 						me.lookupReference('tk6Name').setFieldLabel(trackingKeyRecord.tk6Name);
 					} else {
 						me.lookupReference('tk6Name').setFieldLabel(trackingKeyRecord.tk6Name);
@@ -150,8 +148,8 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 					me.lookupReference('tk6Name').hide();
 					me.lookupReference('tk6Column').hide();
 				}
-				if(trackingKeyRecord.tk7Allow == 1) {
-					if(trackingKeyRecord.tk7Req != null && trackingKeyRecord.tk7Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk7Name)) {
+				if (trackingKeyRecord.tk7Allow == 1) {
+					if (trackingKeyRecord.tk7Req != null && trackingKeyRecord.tk7Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk7Name)) {
 						me.lookupReference('tk7Name').setFieldLabel(trackingKeyRecord.tk7Name);
 					} else {
 						me.lookupReference('tk7Name').setFieldLabel(trackingKeyRecord.tk7Name);
@@ -163,8 +161,8 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 					me.lookupReference('tk7Name').hide();
 					me.lookupReference('tk7Column').hide();
 				}
-				if(trackingKeyRecord.tk8Allow == 1) {
-					if(trackingKeyRecord.tk8Req != null && trackingKeyRecord.tk8Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk8Name)) {
+				if (trackingKeyRecord.tk8Allow == 1) {
+					if (trackingKeyRecord.tk8Req != null && trackingKeyRecord.tk8Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk8Name)) {
 						me.lookupReference('tk8Name').setFieldLabel(trackingKeyRecord.tk8Name);
 					} else {
 						me.lookupReference('tk8Name').setFieldLabel(trackingKeyRecord.tk8Name);
@@ -176,8 +174,8 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 					me.lookupReference('tk8Name').hide();
 					me.lookupReference('tk8Column').hide();
 				}
-				if(trackingKeyRecord.tk9Allow == 1) {
-					if(trackingKeyRecord.tk9Req != null && trackingKeyRecord.tk9Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk9Name)) {
+				if (trackingKeyRecord.tk9Allow == 1) {
+					if (trackingKeyRecord.tk9Req != null && trackingKeyRecord.tk9Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk9Name)) {
 						me.lookupReference('tk9Name').setFieldLabel(trackingKeyRecord.tk9Name);
 					} else {
 						me.lookupReference('tk9Name').setFieldLabel(trackingKeyRecord.tk9Name);
@@ -189,8 +187,8 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 					me.lookupReference('tk9Name').hide();
 					me.lookupReference('tk9Column').hide();
 				}
-				if(trackingKeyRecord.tk10Allow == 1) {
-					if(trackingKeyRecord.tk10Req != null && trackingKeyRecord.tk10Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk10Name)) {
+				if (trackingKeyRecord.tk10Allow == 1) {
+					if (trackingKeyRecord.tk10Req != null && trackingKeyRecord.tk10Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk10Name)) {
 						me.lookupReference('tk10Name').setFieldLabel(trackingKeyRecord.tk10Name);
 					} else {
 						me.lookupReference('tk10Name').setFieldLabel(trackingKeyRecord.tk10Name);
@@ -203,15 +201,15 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 					me.lookupReference('tk10Column').hide();
 				}
 			} else {
-				if(me.lookupReference('trackingKeysFieldSet1')){
+				if (me.lookupReference('trackingKeysFieldSet1')) {
 					me.lookupReference('trackingKeysFieldSet1').hide();
 				}
-				if(me.lookupReference('trackingKeysFieldSet2')){
+				if (me.lookupReference('trackingKeysFieldSet2')) {
 					me.lookupReference('trackingKeysFieldSet2').hide();
 				}
 			}
-			
+
 		}
-	
+
 	}
 });

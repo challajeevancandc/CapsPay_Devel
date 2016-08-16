@@ -8,10 +8,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 	extend : 'Ext.container.Container',
 	xtype : 'project-projectlocations',
 	title : 'Project Locations',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.project.projectlocations.ProjectLocationsModel',
-			'CapsPay.view.mainview.project.projectlocations.ProjectLocationsController',
-			'CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.project.projectlocations.ProjectLocationsModel', 'CapsPay.view.mainview.project.projectlocations.ProjectLocationsController', 'CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'],
 	controller : 'project-projectlocations-viewctrl',
 	viewModel : {
 		type : 'project-projectlocations-viewmodel'
@@ -25,14 +22,14 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		modelName : 'CapsPay.model.project.ProjectLocations',
-/*		titleText : 'ProjectLocations',*/
+		/* titleText : 'ProjectLocations', */
 		reference : 'projectLocationsGrid',
 		region : 'center',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -87,7 +84,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 		}, {
 			text : 'Zip',
 			dataIndex : 'zip',
-//			hidden : true,
+			// hidden : true,
 			minWidth : 100,
 			flex : 1,
 			filterField : true
@@ -109,7 +106,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 			hidden : true,
 			minWidth : 100,
 			flex : 1
-		} ],
+		}],
 		bind : {
 			store : '{projectLocationsList}'
 		},
@@ -126,8 +123,8 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 		header : false,
 		permissionType : 'ClProjectLocation',
 		reference : 'projectLocationsForm'
-	} ],
-	listeners:{
+	}],
+	listeners : {
 		afterrender : 'onProjectLocationViewRender'
 	}
 });

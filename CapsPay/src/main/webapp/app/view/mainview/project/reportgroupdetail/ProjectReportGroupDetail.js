@@ -4,17 +4,12 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetail',
-{
+Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetail', {
 	extend : 'Ext.container.Container',
 	xtype : 'project-reportgroupdetail',
 	title : 'Report Group Detail',
-	requires : [
-			'Ext.container.Container',
-			'CapsPay.model.project.ProjectReportGroupDetail',
-			'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailModel',
-			'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailController',
-			'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailForm' ],
+	requires : ['Ext.container.Container', 'CapsPay.model.project.ProjectReportGroupDetail', 'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailModel', 'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailController',
+			'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailForm'],
 	controller : 'project-reportgroupdetail-viewctrl',
 	viewModel : {
 		type : 'project-reportgroupdetail-viewmodel'
@@ -30,18 +25,18 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		modelName : 'CapsPay.model.project.ProjectReportGroupDetail',
 		region : 'center',
 		reference : 'projectReportGroupDetailGrid',
-		tbar : [ {
+		tbar : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Report Group',
 			reference : 'reportGroupDspField',
-			name:'reportGroupName'
+			name : 'reportGroupName'
 		}],
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Report Group Detail Project Id',
@@ -75,7 +70,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 			text : 'Invoice Copies',
 			minWidth : 100,
 			dataIndex : 'invoiceCopies'
-		},{
+		}, {
 			text : 'Break Cost Code',
 			minWidth : 120,
 			dataIndex : 'isBreakOnCostCode'
@@ -83,7 +78,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 			text : 'Report Order',
 			minWidth : 100,
 			dataIndex : 'reportOrder'
-		},  {
+		}, {
 			text : 'Update User',
 			minWidth : 100,
 			hidden : true,

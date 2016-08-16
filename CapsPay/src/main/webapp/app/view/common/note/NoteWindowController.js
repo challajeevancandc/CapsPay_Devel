@@ -7,8 +7,8 @@
 Ext.define('CapsPay.view.common.note.NoteWindowController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.notewin-viewctrl',
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+
 	parentViewController : null,
 
 	onAddNoteBtnClick : function(btn) {
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.common.note.NoteWindowController', {
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
@@ -37,11 +37,11 @@ Ext.define('CapsPay.view.common.note.NoteWindowController', {
 		this.lookupReference('noteWindowForm').reset();
 		this.getStore('noteWindowList').load();
 	},
-	
+
 	onNoteGridSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			//Getting the current form object
+			// Getting the current form object
 			me.currentForm = me.lookupReference('noteWindowForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);

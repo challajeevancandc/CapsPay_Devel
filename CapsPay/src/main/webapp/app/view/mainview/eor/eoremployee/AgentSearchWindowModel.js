@@ -4,10 +4,9 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.mainview.eor.eoremployee.AgentSearchWindowModel',
-{
+Ext.define('CapsPay.view.mainview.eor.eoremployee.AgentSearchWindowModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.eor.Agent' ],
+	requires : ['CapsPay.model.eor.Agent'],
 	alias : 'viewmodel.eor-eoremployee-agentsearch-viewmodel',
 	stores : {
 		/* agent store declaration */
@@ -24,11 +23,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.AgentSearchWindowModel',
 				}
 			}
 		},
-		
+
 		// for Agent Combo
 		agentComboList : {
-			fields : [ 'id', 'value' ],
-			data : [ {
+			fields : ['id', 'value'],
+			data : [{
 				"id" : "agentNumber",
 				"value" : "Agent Num"
 			}, {

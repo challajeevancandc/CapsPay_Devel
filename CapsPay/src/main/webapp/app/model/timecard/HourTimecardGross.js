@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 	extend : 'Ext.data.Model',
-	fields : [ {
+	fields : [{
 		name : 'startOfWeek',
 		type : 'string'
 	}, {
@@ -96,10 +96,9 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 		type : 'int'
 	}, {
 		name : 'payTypeCode',
-		/*persist : false,
-		convert : function(v, record) {
-			return record.get('payType') == "" || Ext.isEmpty('payType') ? "" : record.get('payType') + " - " + record.get('payTypeDescription');
-		},*/
+		/*
+		 * persist : false, convert : function(v, record) { return record.get('payType') == "" || Ext.isEmpty('payType') ? "" : record.get('payType') + " - " + record.get('payTypeDescription'); },
+		 */
 		type : 'string'
 	}, {
 		name : 'payTypeCodeDescription',
@@ -177,10 +176,9 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 	}, {
 		name : 'voucherNumber',
 		type : 'string'
-	}, /*{
-		name : 'workStatusId',
-		type : 'int'
-	},*/ {
+	}, /*
+		 * { name : 'workStatusId', type : 'int' },
+		 */{
 		name : 'workStatus',
 		type : 'string'
 	}, {
@@ -225,37 +223,37 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 		name : 'isCwftExempt',
 		type : 'int'
 	}, {
-		name : 'revMask' ,
+		name : 'revMask',
 		type : 'string'
 	}, {
-		name : 'expMask' ,
+		name : 'expMask',
 		type : 'string'
 	}, {
-		name : 'revMaskCorp' ,
+		name : 'revMaskCorp',
 		type : 'string'
 	}, {
-		name : 'expMaskCorp' ,
+		name : 'expMaskCorp',
 		type : 'string'
 	}, {
-		name : 'isCommissionable' ,
+		name : 'isCommissionable',
 		type : 'int'
 	}, {
-		name : 'isFeesable' ,
+		name : 'isFeesable',
 		type : 'int'
 	}, {
-		name : 'isSupplementalPay' ,
+		name : 'isSupplementalPay',
 		type : 'int'
 	}, {
-		name : 'isMisc' ,
-		type : 'int' 
-	}, {
-		name : 'sortOrder' ,
+		name : 'isMisc',
 		type : 'int'
 	}, {
-		name : 'isSession' ,
+		name : 'sortOrder',
 		type : 'int'
-	},  {
-		name : 'isExpense' ,
+	}, {
+		name : 'isSession',
+		type : 'int'
+	}, {
+		name : 'isExpense',
 		type : 'int'
 	}, {
 		name : 'updateCount',
@@ -266,6 +264,6 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 	}, {
 		name : 'updateUser',
 		type : 'string'
-	} ]
+	}]
 
 });

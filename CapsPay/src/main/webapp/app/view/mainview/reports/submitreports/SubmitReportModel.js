@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.main-reports-submitreport-viewmodel',
-	requires : [ 'CapsPay.model.reports.Report' ],
+	requires : ['CapsPay.model.reports.Report'],
 	stores : {
 		// report combo store
 		submitReportComboList : {

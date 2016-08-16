@@ -8,11 +8,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 	extend : 'Ext.container.Container',
 	xtype : 'main-eor-invoice',
 	title : 'Invoicing',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.eor.invoicing.InvoiceController',
-			'CapsPay.view.mainview.eor.invoicing.InvoiceModel',
-			'CapsPay.view.mainview.eor.invoicing.InvoiceForm',
-			'CapsPay.view.common.CustomGrid' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.invoicing.InvoiceController', 'CapsPay.view.mainview.eor.invoicing.InvoiceModel', 'CapsPay.view.mainview.eor.invoicing.InvoiceForm', 'CapsPay.view.common.CustomGrid'],
 	controller : 'main-eor-invoice-viewctrl',
 	viewModel : {
 		type : 'main-eor-invoice-viewmodel'
@@ -27,33 +23,31 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		viewConfig : {
 			// based upon adjustment change the row color of grid row
-			getRowClass :function(record, rowIndex, rowParams, store) {
+			getRowClass : function(record, rowIndex, rowParams, store) {
 
-				if (record.get('isAdjustment') === 1)
-					{
-					if(record.get('isChecksPrinted') === 1){
-						if(record.get('isOnHold') === 1){
+				if (record.get('isAdjustment') === 1) {
+					if (record.get('isChecksPrinted') === 1) {
+						if (record.get('isOnHold') === 1) {
 							return 'bw-grid-adjustment-cpoh';
-						}else{
+						} else {
 							return 'bw-grid-adjustment-cp';
 						}
-					}else{
+					} else {
 						return 'bw-grid-adjustment';
 					}
-					}
-				else{
-					if(record.get('isChecksPrinted') === 1){
-						if(record.get('isOnHold') === 1){
+				} else {
+					if (record.get('isChecksPrinted') === 1) {
+						if (record.get('isOnHold') === 1) {
 							return 'bw-grid-cpoh';
-						}else{
+						} else {
 							return 'bw-grid-cp';
 						}
-					}else{
+					} else {
 						return 'bw-grid-open';
 					}
 				}
@@ -62,7 +56,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		reference : 'invoiceGroupListGrid',
 		titleText : 'Finalized Invoice Groups',
 		enableGridFilter : false,
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'form',
 			border : false,
 			bodyPadding : 5,
@@ -79,14 +73,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					pack : 'start'
 				}
 			},
-			items : [ {
+			items : [{
 				columnWidth : .20,
 				maxWidth : 240,
 				defaults : {
 					labelWidth : 55,
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Office',
@@ -118,7 +112,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 						labelSeparator : '',
 						uncheckedValue : 0
 					},
-					items : [ 	{
+					items : [{
 						xtype : 'checkbox',
 						fieldLabel : 'All Users',
 						width : 120,
@@ -138,10 +132,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 						listeners : {
 							change : 'onInvoiceActiveSelect'
 						}
-					} ]
+					}]
 
-				} ]
-			},	{
+				}]
+			}, {
 				columnWidth : .10,
 				maxWidth : 85,
 				defaults : {
@@ -151,7 +145,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					labelSeparator : '',
 					checked : false
 				},
-				items : [ {
+				items : [{
 					xtype : 'checkbox',
 					fieldLabel : 'All Clients',
 					reference : 'cbInvoiceAllClients',
@@ -167,7 +161,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					listeners : {
 						change : 'onInvoiceAllProjectsSelect'
 					}
-				} ]
+				}]
 			}, {
 				columnWidth : .15,
 				maxWidth : 180,
@@ -175,7 +169,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					labelWidth : 60,
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'numberfield',
 					fieldLabel : 'Batch #',
 					reference : 'batch',
@@ -192,28 +186,27 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					listeners : {
 						specialkey : 'onEnterClick'
 					}
-				},	{
-						xtype : 'combo',
-						selectOnFocus : true,
-						fieldLabel : 'BatchType',
-						valueField : 'batchType',
-						displayField : 'batchTypeName',
-						reference : 'batchType',
-						/*forceSelection : true,*/
-						listConfig : {
-							minWidth : 100
-						},
-						queryMode : 'local',
-						bind : {
-							store : '{batchTypesList}'
-						},
-						/*reference : 'cmbInvoiceOffice',
-						listeners : {
-							select : 'onInvoiceOfficeSelect'
-						},*/
-						name : 'batchType'
-				} ]
-				
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'BatchType',
+					valueField : 'batchType',
+					displayField : 'batchTypeName',
+					reference : 'batchType',
+					/* forceSelection : true, */
+					listConfig : {
+						minWidth : 100
+					},
+					queryMode : 'local',
+					bind : {
+						store : '{batchTypesList}'
+					},
+					/*
+					 * reference : 'cmbInvoiceOffice', listeners : { select : 'onInvoiceOfficeSelect' },
+					 */
+					name : 'batchType'
+				}]
+
 			}, {
 				columnWidth : .15,
 				maxWidth : 170,
@@ -221,7 +214,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					labelWidth : 55,
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'numberfield',
 					fieldLabel : 'Invoice #',
 					reference : 'invoiceNumber',
@@ -238,14 +231,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					listeners : {
 						specialkey : 'onEnterClick'
 					}
-				} ,{
+				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Status',
 					valueField : 'status',
 					reference : 'statusCombo',
 					displayField : 'statusName',
-					/*forceSelection : true,*/
+					/* forceSelection : true, */
 					listConfig : {
 						minWidth : 100
 					},
@@ -253,12 +246,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					bind : {
 						store : '{statusList}'
 					},
-					/*reference : 'cmbInvoiceOffice',
-					listeners : {
-						select : 'onInvoiceOfficeSelect'
-					},*/
+					/*
+					 * reference : 'cmbInvoiceOffice', listeners : { select : 'onInvoiceOfficeSelect' },
+					 */
 					name : 'status'
-			}]
+				}]
 			}, {
 				columnWidth : .15,
 				maxWidth : 150,
@@ -266,7 +258,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					labelWidth : 55,
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'numberfield',
 					fieldLabel : 'Inv Grp #',
 					reference : 'invoiceGroup',
@@ -283,7 +275,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					listeners : {
 						specialkey : 'onEnterClick'
 					}
-				} ]
+				}]
 			}, {
 				columnWidth : .18,
 				maxWidth : 210,
@@ -291,13 +283,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					labelWidth : 85,
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'datefield',
 					fieldLabel : 'From Pay Date',
 					reference : 'fromPayDate',
 					format : Helper.getDefaultDateFormat(), // 'm/d/Y'
 					name : 'fromPayDate',
-					/*value : new Date(),*/
+					/* value : new Date(), */
 					reference : 'fromPayDate'
 				}, {
 					xtype : 'datefield',
@@ -305,9 +297,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					reference : 'toPayDate',
 					format : Helper.getDefaultDateFormat(),
 					name : 'toPayDate',
-					/*value : new Date(),*/
+					/* value : new Date(), */
 					reference : 'toPayDate'
-				} ]
+				}]
 			}, {
 				columnWidth : .07,
 				maxWidth : 70,
@@ -315,34 +307,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					type : 'vbox',
 					pack : 'start'
 				},
-				items : [ {
+				items : [{
 					xtype : 'button',
 					text : 'Search',
 					handler : 'onInvoiceSearchBtnClick'
 				}
-				/*, {
-					xtype : 'button',
-					margin : '5 0 0 0',
-					text : 'Clear Filter',
-					iconCls : 'clearFilter-icon',
-					iconAlign : 'left',
-					scale : 'small',
-					handler : 'onInvoiceClearFilterBtnClick'
-				}*/
+				/*
+				 * , { xtype : 'button', margin : '5 0 0 0', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', handler : 'onInvoiceClearFilterBtnClick' }
+				 */
 				]
-			} ]
-		} ],
-//		selType : 'checkboxmodel', // for checkbox selection model
+			}]
+		}],
+		// selType : 'checkboxmodel', // for checkbox selection model
 		selModel : {
 			selType : 'checkboxmodel'
-		},		
+		},
 		// for paging
 		enablePaging : {
 			storeName : '{invoiceList}'
 		},
-		columns : [ /*{
-			xtype : 'rownumberer'
-		},*/ {
+		columns : [ /*
+					 * { xtype : 'rownumberer' },
+					 */{
 			text : 'Update Count',
 			minWidth : 100,
 			hidden : true,
@@ -422,12 +408,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			width : 70,
 			hidden : false,
 			dataIndex : 'checksCount',
-			renderer : function(value, metaData){
+			renderer : function(value, metaData) {
 				metaData.tdStyle = "color : black !important";
 				return value;
 			}
-		},
-		{
+		}, {
 			text : 'Notes',
 			width : 60,
 			hidden : (Helper.isClientUser() ? true : false),
@@ -438,48 +423,42 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			width : 80,
 			hidden : true,
 			dataIndex : 'officeId'
-		},
-		 {
+		}, {
 			text : 'Bank',
 			width : 80,
 			hidden : false,
 			dataIndex : 'bankNumber'
-		},
-		 {
+		}, {
 			text : 'FromCheckNum',
 			width : 80,
 			hidden : false,
 			dataIndex : 'fromCheckNumber'
-		},
-		 {
+		}, {
 			text : 'ToCheckNum',
 			width : 80,
 			hidden : false,
 			dataIndex : 'toCheckNumber'
-		},
-		{
+		}, {
 			text : 'Total Amount',
 			width : 80,
 			hidden : false,
 			align : 'right',
 			dataIndex : 'netAmount',
-			renderer : function(value, metaData){
+			renderer : function(value, metaData) {
 				metaData.tdStyle = "color : black !important";
 				return value;
 			}
-		},
-		{
+		}, {
 			text : 'Invoice Total',
 			width : 80,
 			hidden : false,
 			align : 'right',
 			dataIndex : 'invoiceTotal',
-			renderer : function(value, metaData){
+			renderer : function(value, metaData) {
 				metaData.tdStyle = "color : black !important";
 				return value;
 			}
-		},
-		{
+		}, {
 			text : 'User',
 			width : 100,
 			hidden : false,
@@ -489,35 +468,31 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			width : 120,
 			hidden : true,
 			dataIndex : 'isCheckNumbersAssigned'
-		},
-		 {
+		}, {
 			text : 'Checks Printed',
 			width : 120,
 			hidden : true,
 			dataIndex : 'isChecksPrinted',
-			renderer : function(value, metaData){
+			renderer : function(value, metaData) {
 				metaData.tdStyle = "color : black !important";
 				return value;
 			}
-		},
-		 {
+		}, {
 			text : 'Sent To Accounting',
 			width : 120,
 			hidden : true,
 			dataIndex : 'isSentToAccounting'
-		},
-		{
+		}, {
 			text : 'Adjustment',
 			width : 120,
 			hidden : true,
 			dataIndex : 'isAdjustment'
-		},
-		{
+		}, {
 			text : 'Check Reissue',
 			width : 120,
 			hidden : true,
 			dataIndex : 'isCheckReIssue'
-		},{
+		}, {
 			text : 'Errors',
 			width : 60,
 			hidden : false,
@@ -527,13 +502,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			width : 80,
 			hidden : false,
 			dataIndex : 'warnings'
-		},{
+		}, {
 			text : 'On-Hold',
 			width : 80,
 			hidden : true,
 			dataIndex : 'isOnHold'
-		}
-		,{
+		}, {
 			text : 'IsExecutivePay',
 			width : 100,
 			hidden : true,
@@ -548,47 +522,44 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		}
 	}, {
 		xtype : 'main-eor-invoiceform',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
-			//enableOverflow : true,
+			// enableOverflow : true,
 			reference : 'invoiceBottomToolbar',
-			items : [ {
+			items : [{
 				xtype : 'button',
 				text : 'Clear',
 				handler : 'onClearBtnClick'
-			},
-			 {
+			}, {
 				xtype : 'button',
 				text : 'UnFinalize',
 				reference : 'btnUnFinalize',
-				/*hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null),*/
+				/* hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null), */
 				handler : 'onUnFinalizeBtnClick'
-			},
-			 {
+			}, {
 				xtype : 'button',
 				text : 'Recalc Fees',
 				reference : 'btnRecalcFees',
-				hidden : (!(Permission.isUserAuthorized("Invoicing",null)) || !Permission.getIsMasterAdmin()) ? false : true,
+				hidden : (!(Permission.isUserAuthorized("Invoicing", null)) || !Permission.getIsMasterAdmin()) ? false : true,
 				handler : 'onRecalcFeesBtnClick'
-			},
-			{
+			}, {
 				xtype : 'button',
 				text : 'Regenerate Reports',
 				reference : 'btnRegenerateReports',
-				hidden : (!(Permission.isUserAuthorized("Invoicing",null)) || (!Permission.getIsMasterAdmin())) ? false : true,
+				hidden : (!(Permission.isUserAuthorized("Invoicing", null)) || (!Permission.getIsMasterAdmin())) ? false : true,
 				handler : 'onRegenerateReportBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Taxes',
 				reference : 'btnAujustTaxes',
-				hidden : Permission.isUserAuthorized("InvoiceAdjustTaxes",null),
+				hidden : Permission.isUserAuthorized("InvoiceAdjustTaxes", null),
 				handler : 'onAdjustTaxesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Billing',
 				reference : 'btnAdjustBilling',
-				//hidden : !Permission.isUserAuthorized("InvoiceAdjustBilling",null),
+				// hidden : !Permission.isUserAuthorized("InvoiceAdjustBilling",null),
 				handler : 'onAdjustBillingBtnClick'
 			}, {
 				xtype : 'button',
@@ -599,15 +570,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				xtype : 'button',
 				text : 'Print Checks',
 				reference : 'btnPrintChecks',
-//				hidden : (!Permission.isUserAuthorized("InvoicePrintChecks",null) || !Permission.isUserAuthorized("InvoiceReprintChecks",null)),
+				// hidden : (!Permission.isUserAuthorized("InvoicePrintChecks",null) || !Permission.isUserAuthorized("InvoiceReprintChecks",null)),
 				handler : 'onPrintChecksBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Print Reports',
 				reference : 'btnPrintReports',
 				handler : 'onPrintReportsBtnClick'
-			},
-			{
+			}, {
 				xtype : 'button',
 				text : 'Export Reports',
 				reference : 'btnExportReports',
@@ -617,31 +587,24 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				text : 'Notes',
 				reference : 'btnNotes',
 				iconCls : 'note-icon',
-				hidden : (!Permission.isUserAuthorized("Invoicing",null) || !Permission.getIsMasterAdmin()) ? false : true,
+				hidden : (!Permission.isUserAuthorized("Invoicing", null) || !Permission.getIsMasterAdmin()) ? false : true,
 				handler : 'onNotesBtnClick'
-			},{
+			}, {
 				xtype : 'button',
 				text : 'Hold from GL',
 				reference : 'holdFromGLBtn',
-				/*hidden : !Permission.isUserAuthorized("InvoiceHoldFromGL",null),*/
+				/* hidden : !Permission.isUserAuthorized("InvoiceHoldFromGL",null), */
 				handler : 'onHoldfromGLBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			}/*,
-			{
-				xtype : 'button',
-				text : 'Clear Filter',
-				iconCls : 'clearFilter-icon',
-				iconAlign : 'left',
-				scale : 'small',
-				disabled : true,
-				handler : 'onClearFilterBtnClick'
-			}*/
+			}/*
+				 * , { xtype : 'button', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', disabled : true, handler : 'onClearFilterBtnClick' }
+				 */
 			]
-		} ],
+		}],
 		region : 'south',
 		url : '',
 		flex : 1,

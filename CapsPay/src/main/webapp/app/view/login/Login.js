@@ -1,23 +1,24 @@
 /**
  * Login Window
+ * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.login.Login', {
 	extend : 'Ext.window.Window',
 	xtype : 'login',
-	requires : [ 'CapsPay.view.login.LoginController', 'Ext.form.Panel' ],
+	requires : ['CapsPay.view.login.LoginController', 'Ext.form.Panel'],
 	controller : 'login',
-	//           bodyPadding: 10,
+	// bodyPadding: 10,
 	title : 'CapsPay Login',
 	closable : false,
 	autoShow : true,
 	draggable : true,
 	resizable : false,
 	width : 350,
-	maxWidth:500,
+	maxWidth : 500,
 	border : false,
-	items : [ {
+	items : [{
 		xtype : 'form',
 		fieldDefaults : {
 			labelSeparator : ''
@@ -26,7 +27,7 @@ Ext.define('CapsPay.view.login.Login', {
 		border : false,
 		layout : 'anchor',
 		reference : 'loginform',
-		items : [ {
+		items : [{
 			xtype : 'textfield',
 			name : 'userId',
 			anchor : '100%',
@@ -47,10 +48,10 @@ Ext.define('CapsPay.view.login.Login', {
 			listeners : {
 				specialkey : 'onEnterClick'
 			}
-		} ]
-	} ],
-	
-	buttons : [ {
+		}]
+	}],
+
+	buttons : [{
 		xtype : 'button',
 		formBind : true,
 		text : "Login",
@@ -67,22 +68,20 @@ Ext.define('CapsPay.view.login.Login', {
 		listeners : {
 			click : 'onChangePasswordButtonClick'
 		}
-	} ],
-	dockedItems: [{
-	    xtype: 'toolbar',
-	    dock: 'bottom',
-	    id : 'forgetpassword',
-	    items: ['->',
-	        { 
-	        	xtype : 'button',
-	        	html : '<div style="color: #0000FF; text-decoration: underline; cursor: pointer;">Forgot Password</div>',
-	        	id : 'forgetpasswordButton',
-	        	tabIndex : 5,
-	        	listeners : {
-	        		click : 'onForgetPasswordClick'
-	        	}
+	}],
+	dockedItems : [{
+		xtype : 'toolbar',
+		dock : 'bottom',
+		id : 'forgetpassword',
+		items : ['->', {
+			xtype : 'button',
+			html : '<div style="color: #0000FF; text-decoration: underline; cursor: pointer;">Forgot Password</div>',
+			id : 'forgetpasswordButton',
+			tabIndex : 5,
+			listeners : {
+				click : 'onForgetPasswordClick'
 			}
-	    ]
+		}]
 	}]
-	
+
 });

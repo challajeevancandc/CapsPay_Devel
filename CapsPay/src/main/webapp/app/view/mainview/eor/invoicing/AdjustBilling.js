@@ -2,11 +2,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 	extend : 'Ext.form.Panel',
 	xtype : 'main-eor-invoice-adjustBilling',
 	title : 'Billing Adjustment',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
-			'CapsPay.view.mainview.eor.invoicing.AdjustBillingModel',
-			'CapsPay.view.mainview.eor.invoicing.AdjustBillingForm',
-			'CapsPay.view.common.CustomGrid' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.invoicing.AdjustBillingController', 'CapsPay.view.mainview.eor.invoicing.AdjustBillingModel', 'CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', 'CapsPay.view.common.CustomGrid'],
 	controller : 'main-eor-invoice-adjustBilling-viewctrl',
 	viewModel : {
 		type : 'main-eor-invoice-adjustbilling-viewmodel'
@@ -20,31 +16,30 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		reference : 'adjustBillingListGrid',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
 			layout : 'column',
-			defaults:{
+			defaults : {
 				labelAlign : 'top',
 				labelSeparator : ''
 			},
-			
-			
-			items : [ {
-//				columnWidth : 0.25,
+
+			items : [{
+				// columnWidth : 0.25,
 				xtype : 'fieldcontainer',
 				layout : 'vbox',
 				defaults : {
 					xtype : 'combo'
 				},
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'Invoice Group',
-//					labelWidth : 120,
+					// labelWidth : 120,
 					reference : 'eorBillingInvoiceGroup',
 					name : 'invoiceGroupId'
 				}, {
@@ -59,7 +54,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 					queryMode : 'local',
 					fieldLabel : 'Employee (search using Last name)',
 					cls : 'tbLblCls',
-//					minWidth : 350,
+					// minWidth : 350,
 					forceSelection : true,
 					reference : 'employeeNameCombo',
 					name : 'eorEmployeeId',
@@ -67,25 +62,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 					listeners : {
 						select : 'onEmployeeSelect'
 					}
-				} ]
-			}/*, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				padding : '27 0 0 30px',
-				fieldLabel : 'Billing Type',
-				valueField : 'BillingTypeId',
-				displayField : 'Description',
-				queryMode : 'local',
-				cls : 'tbLblCls',
-				name : 'BillingTypeId',
-				reference : 'billingTypeCombo',
-				labelWidth : 50,
-				anchor : '25%'
-			}*/]
-		} ],
+				}]
+			}/*
+				 * , { xtype : 'combo', selectOnFocus : true, padding : '27 0 0 30px', fieldLabel : 'Billing Type', valueField : 'BillingTypeId', displayField : 'Description', queryMode : 'local', cls : 'tbLblCls', name : 'BillingTypeId', reference : 'billingTypeCombo', labelWidth : 50, anchor :
+				 * '25%' }
+				 */]
+		}],
 		columns : [{
 			xtype : 'rownumberer'
-		},{
+		}, {
 			text : 'Last Name',
 			minWidth : 200,
 			hidden : false,
@@ -115,7 +100,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			minWidth : 90,
 			hidden : false,
 			dataIndex : 'taxRate',
-			renderer:  Ext.util.Format.numberRenderer('0.000000')
+			renderer : Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Calc By',
 			minWidth : 90,
@@ -126,17 +111,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			minWidth : 90,
 			hidden : false,
 			dataIndex : 'amountBilledOn',
-			renderer: function(value) {
-				return '$'+ Ext.util.Format.number(value, '0.00');
-			}  
+			renderer : function(value) {
+				return '$' + Ext.util.Format.number(value, '0.00');
+			}
 		}, {
 			text : 'Amount',
 			minWidth : 90,
 			hidden : false,
 			dataIndex : 'amount',
-			renderer: function(value) {
-				return '$'+ Ext.util.Format.number(value, '0.00');
-			}  
+			renderer : function(value) {
+				return '$' + Ext.util.Format.number(value, '0.00');
+			}
 		}],
 		bind : {
 			store : '{billingList}'
@@ -144,24 +129,22 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 		flex : 1
 	}, {
 		xtype : 'main-eor-invoice-adjustbillingform',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
-			//enableOverflow : true,
+			// enableOverflow : true,
 			reference : 'adjustBilling',
-			items : [ {
+			items : [{
 				xtype : 'button',
 				text : 'Save',
 				handler : 'onSaveValidateForm'
-			},
-			 {
+			}, {
 				xtype : 'button',
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			}
-			]
-		} ],
+			}]
+		}],
 		region : 'south',
 		url : 'adjustBillingController/saveOrUpdateBilling',
 		flex : 2,
@@ -172,6 +155,5 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 		hideCollapseTool : true,
 		header : false,
 		reference : 'adjustBillingForm'
-	}
-	]
+	}]
 });

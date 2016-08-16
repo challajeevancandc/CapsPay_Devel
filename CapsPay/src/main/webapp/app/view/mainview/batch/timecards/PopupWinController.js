@@ -5,8 +5,8 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-popupwin-viewctrl',
-	
-	/*Timecard Notes section*/
+
+	/* Timecard Notes section */
 	onRefreshNoteBtnClick : function(btn) {
 		this.lookupReference('timecardNoteForm').reset();
 		this.getStore('timecardNoteList').load();
@@ -14,29 +14,29 @@ Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
 	onAddNoteBtnClick : function(btn) {
 		alert('onEorEmployeeMatchBtnClick');
 	},
-	/*End of Timecard Notes section*/
-	
-	/* Move Timecard Section*/
+	/* End of Timecard Notes section */
+
+	/* Move Timecard Section */
 	onMoveBtnClick : function(btn) {
-		//Add code here for move time card
+		// Add code here for move time card
 	},
 	onCancelBtnClick : function(btn) {
 		this.getView().destroy();
 	},
-	/* End of Move Timecard Section*/
-	
-	/* Change location Timecard Section*/
+	/* End of Move Timecard Section */
+
+	/* Change location Timecard Section */
 	onChangeLocationBtnClick : function(btn) {
-		//Add code here for change location timecard
+		// Add code here for change location timecard
 	},
-	
-	/* End of Change location Timecard Section*/
-	
-	/*Timecard EorEmployee Match Section*/
+
+	/* End of Change location Timecard Section */
+
+	/* Timecard EorEmployee Match Section */
 	onEorEmployeeRefreshBtnClick : function(btn) {
 		var isChecked = false;
 		if (this.lookupReference('cbFirstName').getValue()) {
-			isChecked = this.isValidValue('tfFirstName',"First Name", btn);
+			isChecked = this.isValidValue('tfFirstName', "First Name", btn);
 		}
 		if (this.lookupReference('cbLastName').getValue()) {
 			isChecked = this.isValidValue('tfLastName', "Last Name", btn);
@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
 			isChecked = true;
 			return isChecked;
 		} else {
-			Helper.showMessage("Information", fieldName+ " cannot be blank if selected", btn, Ext.MessageBox.INFO);
+			Helper.showMessage("Information", fieldName + " cannot be blank if selected", btn, Ext.MessageBox.INFO);
 			return;
 		}
 
@@ -77,5 +77,5 @@ Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
 			this.lookupReference('eorEmployeeDetail').loadRecord(selectedRecord);
 		}
 	}
-	/*End of Eor Employee Match Section*/
+/* End of Eor Employee Match Section */
 });

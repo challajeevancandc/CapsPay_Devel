@@ -6,34 +6,33 @@
 
 Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
 	extend : 'Ext.form.Panel',
-	//extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	// extend : 'CapsPay.view.common.CustomForm',
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'main-eor-consolidateForm',
 	autoScroll : true,
 	bodyPadding : 10,
-	
 
 	layout : {
 		type : 'hbox'
 	},
-	defaults:{
-		margin:'0 0 0 10',
+	defaults : {
+		margin : '0 0 0 10',
 		labelSeparator : ''
 	},
-	items : [ {
+	items : [{
 		xtype : 'checkbox',
 		fieldLabel : 'One Invoice per batch',
 		width : '25%',
 		maxWidth : 160,
-		labelWidth:125,
-		inputValue:1,
-		uncheckedValue:0,
+		labelWidth : 125,
+		inputValue : 1,
+		uncheckedValue : 0,
 		reference : 'cbOneInvoicePerBatch',
 		name : 'oneInvoicePerBatch'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Invoice Date',
-		allowBlank:false,
+		allowBlank : false,
 		reference : 'invoiceDate',
 		width : '25%',
 		maxWidth : 210,
@@ -45,9 +44,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
 		xtype : 'button',
 		text : 'Generate Invoice',
 		disabled : true,
-		reference :'btnGenerateInvoice',
-		hidden : Permission.isUserAuthorized("Consolidate",null),
+		reference : 'btnGenerateInvoice',
+		hidden : Permission.isUserAuthorized("Consolidate", null),
 		handler : 'onGenerateInvoiceBtnClick'
-	} ]
+	}]
 
 });

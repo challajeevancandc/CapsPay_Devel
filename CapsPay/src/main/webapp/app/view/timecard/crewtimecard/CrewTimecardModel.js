@@ -1,24 +1,16 @@
 /**
- * Crew Timecard  viewModel
+ * Crew Timecard viewModel
  * 
  * @author kshahu
  */
 
 Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.timecard.TimecardDay', 
-	             'CapsPay.model.system.Location',
-	             //'CapsPay.model.setup.Contracts', 
-	             //'CapsPay.model.setup.ContractUnionScheduleOccupation',
-	             'CapsPay.model.setup.Union',
-	             //'CapsPay.model.setup.ContractUnionSchedule',
-	             'CapsPay.model.system.WorkZone',
-	             'CapsPay.model.system.WorkStatus',
-	             'CapsPay.model.client.ClientProdJobNumber',
-	             'CapsPay.model.system.HireLocation',
-	             'CapsPay.model.timecard.TimecardOccupation',
-	             'CapsPay.model.eor.EorEmployeeExternal'
-	             ],
+	requires : ['CapsPay.model.timecard.TimecardDay', 'CapsPay.model.system.Location', 'CapsPay.model.setup.Union', 'CapsPay.model.system.WorkZone', 'CapsPay.model.system.WorkStatus', 'CapsPay.model.client.ClientProdJobNumber', 'CapsPay.model.system.HireLocation',
+			'CapsPay.model.timecard.TimecardOccupation', 'CapsPay.model.eor.EorEmployeeExternal'],
+            //'CapsPay.model.setup.Contracts', 
+            //'CapsPay.model.setup.ContractUnionScheduleOccupation',
+            //'CapsPay.model.setup.ContractUnionSchedule',
 	alias : 'viewmodel.crewtimecard-viewmodel',
 	stores : {
 		/* Crew Timecard store declaration */
@@ -47,8 +39,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 		},
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {
-			fields : [ 'searchType', 'searchBy' ],
-			data : [ {
+			fields : ['searchType', 'searchBy'],
+			data : [{
 				"searchType" : "SSN",
 				"searchBy" : "SSN#"
 			}, {
@@ -66,12 +58,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 			}, {
 				"searchType" : "CorpFedId",
 				"searchBy" : "Corporation Federal ID"
-			}
-			]
+			}]
 		},
-		
+
 		workLocationComboList : {
-			fields : [ 'projectLocationId','locationId', 'locationCode' ],
+			fields : ['projectLocationId', 'locationId', 'locationCode'],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -85,7 +76,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 				}
 			}
 		},
-				
+
 		jobTitleComboList : {
 			model : 'CapsPay.model.timecard.TimecardOccupation',
 			autoLoad : false,
@@ -98,7 +89,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 				}
 			}
 		},
-		
+
 		timecardDayJobTitleComboList : {
 			model : 'CapsPay.model.timecard.TimecardOccupation',
 			autoLoad : false,
@@ -111,20 +102,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 				}
 			}
 		},
-		
-		/*TimecardOccupationComboList : {
-			model : 'CapsPay.model.timecard.TimecardOccupation',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'crewTimecardController/getProjectEmployeeOccupationComboListForTimecard',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},*/
-		
+
+		/*
+		 * TimecardOccupationComboList : { model : 'CapsPay.model.timecard.TimecardOccupation', autoLoad : false, proxy : { type : 'ajax', url : 'crewTimecardController/getProjectEmployeeOccupationComboListForTimecard', reader : { type : 'json', rootProperty : '' } } },
+		 */
+
 		unionLocalComboList : {
 			model : 'CapsPay.model.setup.Union',
 			autoLoad : false,
@@ -137,30 +119,52 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 				}
 			}
 		},
-		
+
 		taxFrequencyComboList : {
 			fields : ['type', 'value'],
-			data : [{'type' : 'Weekly', 'value' : 'Weekly'},
-			        {'type' : 'Bi-Weekly', 'value' : 'Bi-Weekly'},
-			        {'type' : 'Semi-Mthly', 'value' : 'Semi-Mthly'},
-			        {'type' : 'Monthly', 'value' : 'Monthly'}]
+			data : [{
+				'type' : 'Weekly',
+				'value' : 'Weekly'
+			}, {
+				'type' : 'Bi-Weekly',
+				'value' : 'Bi-Weekly'
+			}, {
+				'type' : 'Semi-Mthly',
+				'value' : 'Semi-Mthly'
+			}, {
+				'type' : 'Monthly',
+				'value' : 'Monthly'
+			}]
 		},
-		
+
 		rateUnitComboList : {
 			fields : ['rateUnit', 'description'],
-			data : [{'rateUnit' : 'H', 'description' : 'Hour'},
-			        {'rateUnit' : 'D', 'description' : 'Day'},
-			        {'rateUnit' : 'W', 'description' : 'Week'}]
+			data : [{
+				'rateUnit' : 'H',
+				'description' : 'Hour'
+			}, {
+				'rateUnit' : 'D',
+				'description' : 'Day'
+			}, {
+				'rateUnit' : 'W',
+				'description' : 'Week'
+			}]
 		},
-		
+
 		sickOrVacationComboList : {
 			fields : ['sickOrVacation', 'description'],
-			data : [{'sickOrVacation' : '', 'description' : ''},
-			        {'sickOrVacation' : 'S', 'description' : 'Sick'},
-			        {'sickOrVacation' : 'V', 'description' : 'Vacation'}
-			        ]
+			data : [{
+				'sickOrVacation' : '',
+				'description' : ''
+			}, {
+				'sickOrVacation' : 'S',
+				'description' : 'Sick'
+			}, {
+				'sickOrVacation' : 'V',
+				'description' : 'Vacation'
+			}]
 		},
-		
+
 		hireLocationComboList : {
 			model : 'CapsPay.model.system.HireLocation',
 			autoLoad : false,
@@ -173,7 +177,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 				}
 			}
 		},
-		
+
 		clientProductionJobNumberComboList : {
 			model : 'CapsPay.model.client.ClientProdJobNumber',
 			autoLoad : false,
@@ -186,7 +190,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 				}
 			}
 		},
-		
+
 		workZoneComboList : {
 			model : 'CapsPay.model.system.WorkZone',
 			autoLoad : false,

@@ -194,8 +194,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				reference : 'changeLocationBtn'
 			}
 			/*
-			 * ,
-			 *  { xtype : 'tbseparator', reference : 'changeLocationBtnSep' }
+			 * , { xtype : 'tbseparator', reference : 'changeLocationBtnSep' }
 			 */
 
 			]

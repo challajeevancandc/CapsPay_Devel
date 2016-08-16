@@ -1,6 +1,5 @@
 /**
- * This class is the view model for the EmployeeCheck view of inquiry section in
- * main app.
+ * This class is the view model for the EmployeeCheck view of inquiry section in main app.
  * 
  * @author svangara
  */
@@ -8,21 +7,20 @@
 Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.inquiry-employeecheck-viewmodel',
-	requires : [ 'CapsPay.model.inquiry.EmployeeCheck' ],
-	stores : 
-		{
-			employeeCheckList : {
+	requires : ['CapsPay.model.inquiry.EmployeeCheck'],
+	stores : {
+		employeeCheckList : {
 			model : 'CapsPay.model.inquiry.EmployeeCheck',
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : false,
-			sorters : [ {
+			sorters : [{
 				property : 'checkDate',
 				direction : 'asc'
-			} ],
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'employeeCheckController/getEmployeeCheckList',
@@ -45,8 +43,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {
-			fields : [ 'searchType', 'searchBy' ],
-			data : [ {
+			fields : ['searchType', 'searchBy'],
+			data : [{
 				"searchType" : "SSN",
 				"searchBy" : "SSN#"
 			}, {
@@ -64,14 +62,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 			}, {
 				"searchType" : "CorpFedId",
 				"searchBy" : "Corporation Federal ID"
-			}
-			]
+			}]
 		},
 
 		// for Drill ID Combo
 		drillIdComboList : {
-			fields : [ 'drillId', 'drillIdDescription' ],
-			data : [ {
+			fields : ['drillId', 'drillIdDescription'],
+			data : [{
 				"drillId" : "1",
 				"drillIdDescription" : "BATCH"
 			}, {
@@ -89,8 +86,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 		},
 
 		taxYearList : {
-			fields : [ 'yearId', 'yearValue' ],
-			data : [ {
+			fields : ['yearId', 'yearValue'],
+			data : [{
 				"yearId" : "2013",
 				"yearValue" : "2013"
 			}, {
@@ -123,7 +120,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 			}, {
 				"yearId" : "2023",
 				"yearValue" : "2023"
-			} ]
+			}]
 		}
 	}
 

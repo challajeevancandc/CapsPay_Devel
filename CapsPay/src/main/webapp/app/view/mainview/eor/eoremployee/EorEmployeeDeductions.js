@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 	extend : 'Ext.container.Container',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters' ],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters'],
 	xtype : 'eoremployee-deductions',
 	// added property to get the grid object and form dynamically
 	gridReference : 'eoremployeedeductionsGrid',
@@ -19,10 +19,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'form',
 		border : false,
-//		reference : 'eorEmployeeDeductionsForm',
+		// reference : 'eorEmployeeDeductionsForm',
 		bodyPadding : 5,
 		margin : '5 0 0 0',
 		defaults : {
@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			align : 'stretch',
 			pack : 'start'
 		},
-		items : [ {
+		items : [{
 			xtype : 'grid',
 			reference : 'eorEmployeeDeductionGrid',
 			modelName : 'CapsPay.model.eor.EorEmployeeDeduction',
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			height : 150,
 			border : true,
 			autoScroll : true,
-			columns : [ {
+			columns : [{
 				text : 'Priority',
 				dataIndex : 'priority',
 				// flex : 1,
@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				dataIndex : 'isActive',
 				// flex : 1,
 				minWidth : 70
-			} ],
+			}],
 			bind : {
 				store : '{eorEmployeeDeductionListTab}'
 			},
@@ -105,14 +105,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			border : false,
 			reference : 'eorEmployeeDeductionForm',
 			url : 'eorEmployeeController/saveOrUpdateEorEmployeeDeduction',
-			items : [ {
+			items : [{
 				xtype : 'fieldcontainer',
 				margin : '5 0 0 0',
 				layout : {
 					type : 'hbox',
 					pack : 'center'
 				},
-				items : [ {
+				items : [{
 					xtype : 'button',
 					text : 'Add / Update',
 					handler : 'onAddUpdateEorEmployeeDeductionBtnClick'// onSaveBtnClick
@@ -128,7 +128,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					reference : 'deleteEorEmployeeDeduction',
 					margin : '0 0 0 10',
 					handler : 'onDeleteEorEmployeeDeductionBtnClick'
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				defaults : {
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'customtextfield',
 					fieldLabel : 'EorEmployeeDeduction Id',
 					hidden : true,
@@ -184,7 +184,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					maxWidth : 300,
 					reference : 'deductionDescriptionDsp',
 					name : 'description'
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
@@ -195,7 +195,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				defaults : {
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'datefield',
 					fieldLabel : 'Effective Date',
 					labelWidth : 150,
@@ -240,7 +240,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					listeners : {
 						change : 'isRestrictToClientChecked'
 					}
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
@@ -254,7 +254,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					width : '7%',
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Client List',
@@ -269,7 +269,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					maxWidth : 300,
 					// margin : '5 0 0 0',
 					bind : {
-						 store : '{clientTKComboList}'
+						store : '{clientTKComboList}'
 					},
 					reference : 'clientCombo',
 					name : 'clientId',
@@ -377,7 +377,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk10Value'
-				} ]
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
@@ -385,7 +385,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					type : 'hbox',
 					pack : 'start'
 				},
-				items : [ {
+				items : [{
 					xtype : 'fieldcontainer',
 					anchor : '100%',
 					layout : {
@@ -396,7 +396,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						labelWidth : 150,
 						labelSeparator : ''
 					},
-					items : [ {
+					items : [{
 						xtype : 'checkbox',
 						fieldLabel : 'Active',
 						inputValue : 1,
@@ -484,7 +484,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						maxLength : 20,
 						reference : 'bankAccount',
 						name : 'bankAccount'
-					} ]
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					anchor : '100%',
@@ -496,7 +496,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						labelWidth : 150,
 						labelSeparator : ''
 					},
-					items : [ {
+					items : [{
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Inactive Reason',
@@ -579,7 +579,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						minLength : 9,
 						reference : 'bankRoute',
 						name : 'bankRoute'
-					} ]
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					anchor : '100%',
@@ -591,7 +591,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						labelWidth : 170,
 						labelSeparator : ''
 					},
-					items : [ {
+					items : [{
 						xtype : 'displayfield',
 						fieldLabel : 'Blank',
 						labelStyle : 'visibility:hidden',
@@ -633,8 +633,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						maxWidth : 250,
 						reference : 'nfCapWorkPeriodAmount',
 						name : 'capWorkPeriodAmount'
-					} ]
-				} ]
+					}]
+				}]
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -644,11 +644,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				displayField : 'description',
 				queryMode : 'local',
 				labelWidth : 150,
-//				forceSelection : true,
+				// forceSelection : true,
 				anchor : '40%',
 				maxWidth : 400,
 				bind : {
-				 store : '{unionList}'
+					store : '{unionList}'
 				},
 				reference : 'unionLocalCombo',
 				name : 'unionLocalId',
@@ -666,7 +666,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				defaults : {
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'customtextfield',
 					fieldLabel : 'Vendor Id',
 					hidden : true,
@@ -706,13 +706,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					margin : '0 0 0 10',
 					reference : 'txtVendorName',
 					name : 'vendorName'
-				} ]
+				}]
 			}, {
 				xtype : 'container',
 				layout : 'hbox',
 				padding : '5 5 0 0',
 				// anchor : '80%',
-				items : [ {
+				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'Updated Userid',
 					name : 'userId'
@@ -723,8 +723,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					xtype : 'displayfield',
 					fieldLabel : 'Update Date',
 					name : 'updateDatetime'
-				} ]
-			} ]
+				}]
+			}]
 		},
 
 		// Deduction Notes
@@ -737,7 +737,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			height : 100,
 			border : true,
 			autoScroll : true,
-			columns : [ {
+			columns : [{
 				text : 'Comment',
 				dataIndex : 'note',
 				flex : 1,
@@ -752,7 +752,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				dataIndex : 'updateDatetime',
 				// flex : 1,
 				minWidth : 120
-			} ],
+			}],
 			bind : {
 				store : '{eorEmployeeDeductionNoteList}'
 			},
@@ -767,66 +767,67 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			reference : 'eorEmployeeDeductionNoteForm',
 			url : 'noteController/saveOrUpdateNote',
 			items : [{
-			xtype : 'fieldcontainer',
-			margin : '5 0 0 0',
-			layout : {
-				type : 'hbox',
-				pack : 'center'
-			},
-			items : [ {
-				xtype : 'button',
-				text : 'Add / Update',
-				handler : 'onAddUpdateEorEmployeeDeductionNoteBtnClick'// onSaveBtnClick
+				xtype : 'fieldcontainer',
+				margin : '5 0 0 0',
+				layout : {
+					type : 'hbox',
+					pack : 'center'
+				},
+				items : [{
+					xtype : 'button',
+					text : 'Add / Update',
+					handler : 'onAddUpdateEorEmployeeDeductionNoteBtnClick'// onSaveBtnClick
+				}, {
+					xtype : 'button',
+					text : 'Clear',
+					margin : '0 0 0 10',
+					handler : 'onClearEorEmployeeDeductionNoteBtnClick'
+				}, {
+					xtype : 'button',
+					text : 'Delete',
+					margin : '0 0 0 10',
+					disabled : true,
+					reference : 'deleteEorEmployeeDeductionNote',
+					handler : 'onDeleteEorEmployeeDeductionNoteBtnClick'
+				}]
 			}, {
-				xtype : 'button',
-				text : 'Clear',
-				margin : '0 0 0 10',
-				handler : 'onClearEorEmployeeDeductionNoteBtnClick'
+				xtype : 'hiddenfield',
+				fieldLabel : 'Note Id',
+				name : 'textId',
+				width : '80%'
 			}, {
-				xtype : 'button',
-				text : 'Delete',
-				margin : '0 0 0 10',
-				disabled : true,
-				reference : 'deleteEorEmployeeDeductionNote',
-				handler : 'onDeleteEorEmployeeDeductionNoteBtnClick'
-			} ]
-		}, {
-			xtype : 'hiddenfield',
-			fieldLabel : 'Note Id',
-			name : 'textId',
-			width : '80%'
-		},{
-			xtype : 'hiddenfield',
-			fieldLabel : 'Update Count',
-			name : 'updateCount',
-			width : '80%'
-		},{
-			xtype : 'customtextarea',
-			fieldLabel : 'Note',
-			labelAlign : 'top',
-			// margin : '5 0 0 0',
-			width : '70%',
-			allowBlank : false,
-			height : '20',
-			name : 'note'
-		}, {
-			xtype : 'container',
-			layout : 'hbox',
-			padding : '5 5 0 0',
-			// anchor : '80%',
-			items : [ {
-				xtype : 'displayfield',
-				fieldLabel : 'Updated Userid',
-				name : 'userId'
+				xtype : 'hiddenfield',
+				fieldLabel : 'Update Count',
+				name : 'updateCount',
+				width : '80%'
 			}, {
-				xtype : 'tbspacer',
-				width : 90
+				xtype : 'customtextarea',
+				fieldLabel : 'Note',
+				labelAlign : 'top',
+				// margin : '5 0 0 0',
+				width : '70%',
+				allowBlank : false,
+				height : '20',
+				name : 'note'
 			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Update Date',
-				name : 'updateDatetime'
-			} ]
-		}]} ]
+				xtype : 'container',
+				layout : 'hbox',
+				padding : '5 5 0 0',
+				// anchor : '80%',
+				items : [{
+					xtype : 'displayfield',
+					fieldLabel : 'Updated Userid',
+					name : 'userId'
+				}, {
+					xtype : 'tbspacer',
+					width : 90
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Update Date',
+					name : 'updateDatetime'
+				}]
+			}]
+		}]
 	}
 
 	]

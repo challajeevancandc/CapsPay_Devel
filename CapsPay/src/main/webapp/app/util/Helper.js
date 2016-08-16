@@ -1,6 +1,5 @@
 /**
- * This singleton class is used to provide some variable value throughout
- * application like global variable
+ * This singleton class is used to provide some variable value throughout application like global variable
  * 
  * @author kshahu
  */
@@ -8,7 +7,7 @@
 Ext.define('CapsPay.util.Helper', {
 	alternateClassName : 'Helper',
 	singleton : true,
-	requires : ['Ext.grid.filters.Filters','Ext.form.FieldContainer','Ext.form.field.Text'],
+	requires : ['Ext.grid.filters.Filters', 'Ext.form.FieldContainer', 'Ext.form.field.Text'],
 	// mixins: ['CapsPay.view.routing.Routes'],
 	/* add all constants here */
 	SAVED_MSG : "Saved successfully.",
@@ -41,7 +40,7 @@ Ext.define('CapsPay.util.Helper', {
 		currentBatchData : null,
 		currentTrackingKeyData : null,
 		loginData : {},
-		//variable is used as global
+		// variable is used as global
 		eorId : 0,
 		clientId : 0,
 		projectId : 0,
@@ -50,67 +49,57 @@ Ext.define('CapsPay.util.Helper', {
 		trackingKeySetId : 0,
 		contractType : '',
 		timecardType : null,
-		//isVenueClient : false,
+		// isVenueClient : false,
 		isAdminApp : true,
 		timecardSearchEorEmployee : "",
 		// this is used to toauto refresh the timecards screen on compute - make it true
 		computeFlag : false
-		
+
 	},
 	constructor : function(config) {
 		this.initConfig(config);
-						
+
 	},
-		
+
 	/*
 	 * returns true if the batch type is set to 'Accr-Payout'
 	 */
 	isAccrualPayoutBatch : function(batchType) {
 		var isAccrualPayoutBatch = false;
-		if ((batchType != null) &&  (batchType.length > 0) && (batchType.toUpperCase() == "ACCR-PAYOUT")) {
+		if ((batchType != null) && (batchType.length > 0) && (batchType.toUpperCase() == "ACCR-PAYOUT")) {
 			isAccrualPayoutBatch = true;
 		}
 		return isAccrualPayoutBatch;
 	},
-	
+
 	/**
 	 * Checks if the gross should be hidden
-	 *
+	 * 
 	 * @return true, if the user is a project user and gross should be hidden for a project user
 	 */
-	
+
 	isHideGross : function() {
-		 //var currentClientData = Helper.getCurrentClientData();
+		// var currentClientData = Helper.getCurrentClientData();
 		var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var hideGrossFromProjectUser = 0;
 		var isHideGross = false;
-		if(clientCombo) {
+		if (clientCombo) {
 			var clientRecord = clientCombo.getSelectedRecord();
-			if(clientRecord) {
+			if (clientRecord) {
 				hideGrossFromProjectUser = clientRecord.get('hideGrossFromProjectUser');
 			}
 		}
-		/*if ((currentClientData != null)
-		&& (currentClientData.hideGrossFromProjectUser != null)
-		&& (currentClientData.hideGrossFromProjectUser == "1")
-		&& (Helper.isProjectUser())) {
+		/*
+		 * if ((currentClientData != null) && (currentClientData.hideGrossFromProjectUser != null) && (currentClientData.hideGrossFromProjectUser == "1") && (Helper.isProjectUser())) { isHideGross = true; }
+		 */
+		if ((hideGrossFromProjectUser != null) && (hideGrossFromProjectUser == "1") && (Helper.isProjectUser())) {
 			isHideGross = true;
-		}*/
-		if ( (hideGrossFromProjectUser != null)
-				&& (hideGrossFromProjectUser == "1")
-				&& (Helper.isProjectUser())) {
-					isHideGross = true;
-				}
+		}
 		return isHideGross;
 	},
-	
+
 	/*
-	 * returns a string to indicate the user type
-	 * <ul>
-	 * <li> I - internal user
-	 * <li> C - client user
-	 * <li> P - project user
-	 * </ul>
+	 * returns a string to indicate the user type <ul> <li> I - internal user <li> C - client user <li> P - project user </ul>
 	 */
 	getUserType : function() {
 		var type = "I";
@@ -123,101 +112,86 @@ Ext.define('CapsPay.util.Helper', {
 		}
 		return type;
 	},
-	
+
 	/**
 	 * Code to check client type
-	 *
+	 * 
 	 */
 	getClientType : function() {
 		var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientType = "";
-		if(clientCombo) {
+		if (clientCombo) {
 			var clientRecord = clientCombo.getSelectedRecord();
-			if(clientRecord) {
+			if (clientRecord) {
 				clientType = clientRecord.get('clientType');
 			}
 		}
-		return clientType;//Helper.getCurrentClientData().clientType;
+		return clientType;// Helper.getCurrentClientData().clientType;
 	},
-	
+
 	/**
 	 * Code to check project type
-	 *
+	 * 
 	 */
 	getProjectType : function() {
 		var projectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var projectType = "";
-		if(projectCombo) {
+		if (projectCombo) {
 			var projectRecord = projectCombo.getSelectedRecord();
-			if(projectRecord) {
+			if (projectRecord) {
 				projectType = projectRecord.get('contractType');
 			}
 		}
-		return projectType;//Helper.getCurrentClientData().clientType;
+		return projectType;// Helper.getCurrentClientData().clientType;
 	},
-	
+
 	/**
 	 * Checks if is a venue/project user.
-	 *
+	 * 
 	 * @return true, if is venue/project user
 	 */
 	isVenueProjectUser : function(clientType, timecardType, userType) {
 		return ((Helper.isVenue(clientType, timecardType) && ("P" == userType)) ? true : false);
 	},
-	
+
 	/*
 	 * returns true if the project type is set to 'venue'
 	 */
 	isVenueClient : function() {
 		var isVenueClient = false;
-	/*	var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var clientType = "";
-		if(clientCombo) {
-			var clientRecord = clientCombo.getSelectedRecord();
-			if(clientRecord) {
-				clientType = clientRecord.get('clientType');
-			}
-		}
-		
-		*/
-		if ((Helper.getCurrentClientData() != null)
-		&& (Helper.getCurrentClientData().clientType != null)
-		&& ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase())) {
+		/*
+		 * var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0]; var clientType = ""; if(clientCombo) { var clientRecord = clientCombo.getSelectedRecord(); if(clientRecord) { clientType = clientRecord.get('clientType'); } }
+		 * 
+		 */
+		if ((Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().clientType != null) && ("VENUE" == Helper.getCurrentClientData().clientType.toUpperCase())) {
 			isVenueClient = true;
 		}
-		if (!isVenueClient && ((Helper.getCurrentProjectData() != null)
-		&& (Helper.getCurrentProjectData().contractType != null)
-		&& (("VENUE"== Helper.getCurrentProjectData().contractType.toUpperCase()) 
-				|| ("LIVE VENUE"== Helper.getCurrentProjectData().contractType.toUpperCase())) )) {
+		if (!isVenueClient && ((Helper.getCurrentProjectData() != null) && (Helper.getCurrentProjectData().contractType != null) && (("VENUE" == Helper.getCurrentProjectData().contractType.toUpperCase()) || ("LIVE VENUE" == Helper.getCurrentProjectData().contractType.toUpperCase())))) {
 			isVenueClient = true;
 		}
 		return isVenueClient;
 	},
-	
+
 	isCommercialClient : function() {
 		var isCommercialClient = true;
 		var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientType = "";
-		if(clientCombo) {
+		if (clientCombo) {
 			var clientRecord = Helper.getCurrentClientData();
-			if(clientRecord) {
+			if (clientRecord) {
 				clientType = clientRecord.clientType;
-				if(clientRecord.clientId != null && clientType != null && clientType.length > 0) {
+				if (clientRecord.clientId != null && clientType != null && clientType.length > 0) {
 					if ("COMMERCIAL" == clientType.toUpperCase()) {
 						isCommercialClient = true;
 					} else {
 						isCommercialClient = false;
 					}
 				}
-				if ((isCommercialClient) 
-						&& (Helper.getBatchType() != null)
-						&& (Helper.getBatchType().length > 0) 
-						&& ("EXTRAS" == Helper.getBatchType().toUpperCase())) {
+				if ((isCommercialClient) && (Helper.getBatchType() != null) && (Helper.getBatchType().length > 0) && ("EXTRAS" == Helper.getBatchType().toUpperCase())) {
 					isCommercialClient = false;
 				}
 			}
 		}
-		
 		
 		/*if ((Helper.getCurrentClientData().clientId != null)) {
 			if ((Helper.getCurrentClientData() != null)
@@ -238,69 +212,63 @@ Ext.define('CapsPay.util.Helper', {
 		}*/
 		return isCommercialClient;
 	},
-	
+
 	isCommercialProject : function() {
 		var isCommercialProject = true;
-//		var loginData = Helper.getLoginData();
+		// var loginData = Helper.getLoginData();
 		if ((Helper.getCurrentProjectData() != null)) {
-			if ((Helper.getCurrentProjectData().contractType != null)
-					&& (Helper.getCurrentProjectData().contractType.length > 0)) {
-						if ("COMMERCIAL"== Helper.getCurrentProjectData().contractType.toUpperCase()) {
-							isCommercialProject = true;
-						} else {
-							isCommercialProject = false;
-						}
+			if ((Helper.getCurrentProjectData().contractType != null) && (Helper.getCurrentProjectData().contractType.length > 0)) {
+				if ("COMMERCIAL" == Helper.getCurrentProjectData().contractType.toUpperCase()) {
+					isCommercialProject = true;
+				} else {
+					isCommercialProject = false;
+				}
 			}
 		}
 		return isCommercialProject;
 	},
-	
+
 	/*
-	 * returns true if the user has been defined as a 'client' user -
-	 * in other words, a user that is only authorized to view data from a single client,
-	 * where the client-id is stored in the user's login record. 
+	 * returns true if the user has been defined as a 'client' user - in other words, a user that is only authorized to view data from a single client, where the client-id is stored in the user's login record.
 	 */
 	isClientUser : function() {
 		var isClientUser = true;
 		var loginData = Helper.getLoginData();
-		if ( loginData != null) {
+		if (loginData != null) {
 			isClientUser = (parseInt(loginData.clientId) > 0) ? true : false;
 		}
 		return (isClientUser);
 	},
-	
+
 	/*
-	 * returns true if the user has been defined as a 'project' user -
-	 * in other words, a user that is only authorized to view data from a single project,
-	 * where the project-id is stored in the user's login record. 
-	 * 'Project' users are usually created automatically when an external user creates a batch,
-	 * but can be set up manually.
+	 * returns true if the user has been defined as a 'project' user - in other words, a user that is only authorized to view data from a single project, where the project-id is stored in the user's login record. 'Project' users are usually created automatically when an external user creates a
+	 * batch, but can be set up manually.
 	 */
-	 isProjectUser : function() {
+	isProjectUser : function() {
 		var isProjectUser = true;
 		var loginData = Helper.getLoginData();
-		if ( loginData != null) {
+		if (loginData != null) {
 			isProjectUser = (Helper.isClientUser() && (parseInt(loginData.projectId) > 0)) ? true : false;
 		}
 		return (isProjectUser);
 	},
-	
+
 	/*
 	 * check if a user has a rol
 	 */
-	isUserHasRole : function(roleName){
+	isUserHasRole : function(roleName) {
 		var loginData = Helper.getLoginData().userRoles;
-		for (var i = 0; loginData.length; i++) {
+		for (var i = 0; loginData.length; i++ ) {
 			if (roleName == loginData[i]) {
 				return true;
 			}
 		}
 		return false;
 	},
-	
+
 	/**
 	 * Checks if the client or card-type = venue.
-	 *
+	 * 
 	 * @return true, if is venue
 	 */
 	isVenue : function(clientType, timecardType) {
@@ -313,22 +281,18 @@ Ext.define('CapsPay.util.Helper', {
 		}
 		return isVenue;
 	},
-	
+
 	/*
 	 * returns true if the passed status is 'Open'
 	 */
 	isOpen : function(status) {
 		var isOpen = false;
-		if ((status != null)
-		&& (status.length > 0)
-		&& (status.toLowerCase().startsWith("open") 
-				 || ((!Helper.isClientUser() && (status.toLowerCase().startsWith("submitted") || "InReview".toUpperCase() == status.toUpperCase())))))
-		{
+		if ((status != null) && (status.length > 0) && (status.toLowerCase().startsWith("open") || ((!Helper.isClientUser() && (status.toLowerCase().startsWith("submitted") || "InReview".toUpperCase() == status.toUpperCase()))))) {
 			isOpen = true;
 		}
 		return isOpen;
 	},
-	
+
 	showStatus : function(status) {
 		var rs = status;
 		if ((status != null) && (status != '')) {
@@ -348,42 +312,37 @@ Ext.define('CapsPay.util.Helper', {
 		return rs;
 	},
 	/**
-	 * returns true if the app is running on a client-only server,
-	 * i.e. and external server
+	 * returns true if the app is running on a client-only server, i.e. and external server
 	 */
 	isExternalUser : function() {
-		/*boolean rc = true;
-		ServerProperties.readProperties();
-		String clientOnly = ServerProperties.clientOnly;
-		if ((clientOnly != null) && ("N".equalsIgnoreCase(clientOnly))) {
-			rc = false;
-		}
-		return (rc);*/
+		/*
+		 * boolean rc = true; ServerProperties.readProperties(); String clientOnly = ServerProperties.clientOnly; if ((clientOnly != null) && ("N".equalsIgnoreCase(clientOnly))) { rc = false; } return (rc);
+		 */
 		return false;
 	},
-	
+
 	/**
 	 * Checks if is internal user.
-	 *
+	 * 
 	 * @return true, if is internal user
 	 */
 	isInternalUser : function() {
 		return (Helper.getUserType() == "I" ? true : false);
 	},
-		
-	//Common Function to Show Screen if not openend as tab item
+
+	// Common Function to Show Screen if not openend as tab item
 	showScreen : function(nodeTxt, titleText, icon, xtypeofview, viewController, searchText) {
 		var nodeText = nodeTxt.replace(/ /g, '').replace('/', '');
 		var hash = '!' + (nodeText || 'home');
 		var itemSelector = '#' + nodeText;
-		//Get Tabpanel Object
+		// Get Tabpanel Object
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-		//Check timecards screen open or not if not open then open
+		// Check timecards screen open or not if not open then open
 		if (Ext.ComponentQuery.query(itemSelector, tabPanel)[0] != undefined) {
 			// updating the url for routing
 			viewController.redirectTo(hash);
 		} else {
-			//Open new if not Opened
+			// Open new if not Opened
 			tabPanel.add({
 				title : titleText,
 				iconCls : icon,
@@ -397,7 +356,7 @@ Ext.define('CapsPay.util.Helper', {
 		}
 	},
 
-	// this would be used to get the dynamic store object and assign that dynamic store to some view like (popup gtn msges) 
+	// this would be used to get the dynamic store object and assign that dynamic store to some view like (popup gtn msges)
 	getStoreObject : function(url, modelName, extraParamsObj, isAutoLoad) {
 		if (extraParamsObj === undefined || extraParamsObj === null) {
 			extraParamsObj = '';
@@ -420,23 +379,27 @@ Ext.define('CapsPay.util.Helper', {
 			}
 		});
 	},
-	
-	getReadOperationStore: function(webMethodName, paramsObject) {
-        var readOperationStore = Ext.create('CapsPay.store.ServiceCommunication');
-        readOperationStore.getProxy().api.read =  webMethodName;
-        readOperationStore.getProxy().setExtraParams(paramsObject);
-        var crdOperation = new Ext.data.Operation({ action : 'read' });
-        return readOperationStore;
-    },
-    getUpdateOperationStore: function(webMethodName, paramsObject) {
-        var updateOperationStore = Ext.create('CapsPay.store.ServiceCommunication');
-        updateOperationStore.getProxy().api.update = webMethodName;
-        updateOperationStore.getProxy().setExtraParams(paramsObject);
-        var crdOperation = new Ext.data.Operation({ action : 'update' });
-        return updateOperationStore;
-    },
 
-	//common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
+	getReadOperationStore : function(webMethodName, paramsObject) {
+		var readOperationStore = Ext.create('CapsPay.store.ServiceCommunication');
+		readOperationStore.getProxy().api.read = webMethodName;
+		readOperationStore.getProxy().setExtraParams(paramsObject);
+		var crdOperation = new Ext.data.Operation({
+			action : 'read'
+		});
+		return readOperationStore;
+	},
+	getUpdateOperationStore : function(webMethodName, paramsObject) {
+		var updateOperationStore = Ext.create('CapsPay.store.ServiceCommunication');
+		updateOperationStore.getProxy().api.update = webMethodName;
+		updateOperationStore.getProxy().setExtraParams(paramsObject);
+		var crdOperation = new Ext.data.Operation({
+			action : 'update'
+		});
+		return updateOperationStore;
+	},
+
+	// common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
 	getStoreRecordsBasedUponId : function(store, cmb) {
 		var val = cmb.getValue();
 		var proxy = store.getProxy();
@@ -453,22 +416,22 @@ Ext.define('CapsPay.util.Helper', {
 		// reload store
 		store.load();
 	},
-	
-	// function to remove the tabitem based upon header eor/client combo selection 
-	removeDependentTabItem : function (dependencyValue) {
+
+	// function to remove the tabitem based upon header eor/client combo selection
+	removeDependentTabItem : function(dependencyValue) {
 		// get tabPanel object
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		var navController = Ext.ComponentQuery.query('navigationpanel')[0].getController();
 		// get the navigation panel store(treepanel) and remove the dependent pages based upon Eor selection
 		var menuListStore = navController.getStore('getMenuList');
-		/*var menuListStore = Ext.ComponentQuery.query('#menuList')[0].getStore();*/
+		/* var menuListStore = Ext.ComponentQuery.query('#menuList')[0].getStore(); */
 		var menuItemCount = menuListStore.getCount();
-		for(var i = 0 ; i < menuItemCount ; i++) {
-			var record =  menuListStore.getAt(i);
-			if(record.get(dependencyValue)){
+		for (var i = 0; i < menuItemCount; i++ ) {
+			var record = menuListStore.getAt(i);
+			if (record.get(dependencyValue)) {
 				var itemSelector = record.get('xtype');
 				// get the tabitem and remove it from tabpanel after eor change
-				var currentTabItem = Ext.ComponentQuery.query(itemSelector,tabPanel)[0];
+				var currentTabItem = Ext.ComponentQuery.query(itemSelector, tabPanel)[0];
 				if (currentTabItem != undefined) {
 					if (currentTabItem.xtype = 'batch-timecard') {
 						if (currentTabItem.getController().myMask != null) {
@@ -480,31 +443,29 @@ Ext.define('CapsPay.util.Helper', {
 				}
 			}
 		}
-		
-		//code to close the timecard window (hrc/crew/crew2/sag/extra)
-		var hourTimecardWindow = Ext.ComponentQuery.query('batch-hourtimecard',tabPanel)[0];
-		if(hourTimecardWindow != undefined) {
+
+		// code to close the timecard window (hrc/crew/crew2/sag/extra)
+		var hourTimecardWindow = Ext.ComponentQuery.query('batch-hourtimecard', tabPanel)[0];
+		if (hourTimecardWindow != undefined) {
 			tabPanel.remove(hourTimecardWindow);
 		}
-		
-		//crew/crew2/venue
-		var crewTimecardWindow = Ext.ComponentQuery.query('crewtimecard',tabPanel)[0];
-		if(crewTimecardWindow != undefined) {
+
+		// crew/crew2/venue
+		var crewTimecardWindow = Ext.ComponentQuery.query('crewtimecard', tabPanel)[0];
+		if (crewTimecardWindow != undefined) {
 			tabPanel.remove(crewTimecardWindow);
 		}
-		
-		//one day sag/extra
-		var sagTimecardWindow = Ext.ComponentQuery.query('onedaysagtimecard',tabPanel)[0];
-		if(sagTimecardWindow != undefined) {
+
+		// one day sag/extra
+		var sagTimecardWindow = Ext.ComponentQuery.query('onedaysagtimecard', tabPanel)[0];
+		if (sagTimecardWindow != undefined) {
 			tabPanel.remove(sagTimecardWindow);
 		}
 	},
-	
-	/* Common code to display the msg like informational/error/warning/question
-	 *  like information ->  Ext.MessageBox.INFO
-	 *  error -> Ext.MessageBox.ERROR
-	 *  warning -> Ext.MessageBox.WARNING
-	 * */
+
+	/*
+	 * Common code to display the msg like informational/error/warning/question like information -> Ext.MessageBox.INFO error -> Ext.MessageBox.ERROR warning -> Ext.MessageBox.WARNING
+	 */
 	showMessage : function(titleText, infoMsg, btn, showIcon) {
 		Ext.MessageBox.show({
 			title : titleText,
@@ -515,7 +476,7 @@ Ext.define('CapsPay.util.Helper', {
 			icon : showIcon
 		});
 	},
-	//Confirmation popup - Pass Targeted function as parameter to the function
+	// Confirmation popup - Pass Targeted function as parameter to the function
 	showConfirmation : function(confirmMsg, title, targetFn) {
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm',
@@ -526,9 +487,9 @@ Ext.define('CapsPay.util.Helper', {
 
 		});
 	},
-	//Progress popup - show progress window
+	// Progress popup - show progress window
 	showProgressWin : function(msg, progressText) {
-		//Progress msg
+		// Progress msg
 		Ext.MessageBox.show({
 			msg : (msg != "") ? msg : 'Saving, please wait...',
 			progressText : progressText,
@@ -539,24 +500,24 @@ Ext.define('CapsPay.util.Helper', {
 			}
 		});
 	},
-	
-	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message){
+
+	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, message) {
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 600000, //120 seconds
+			timeout : 600000, // 120 seconds
 			method : 'POST',
 			params : paramsObject,
-			//jsonData : formValues,
+			// jsonData : formValues,
 			success : function(response) {
 				try {
-					if(isReloadGrid)
-						viewController.reloadGrid(currentGrid,	currentForm);
-					if(message != '' && message != null) {
+					if (isReloadGrid)
+						viewController.reloadGrid(currentGrid, currentForm);
+					if (message != '' && message != null) {
 						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
 					}
 				} catch (ex) {
-					//Hide the progress bar upon success of operation
+					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 
@@ -571,21 +532,21 @@ Ext.define('CapsPay.util.Helper', {
 			}
 		});
 	},
-	
-	checkUnionExistsOrNot : function(fieldName, fieldValue, fieldReference ,unionLocalStore , me) {
-		var recordIndex = unionLocalStore.findExact(fieldName , fieldValue);
-		if (recordIndex == -1  && fieldValue >= 0) { 
+
+	checkUnionExistsOrNot : function(fieldName, fieldValue, fieldReference, unionLocalStore, me) {
+		var recordIndex = unionLocalStore.findExact(fieldName, fieldValue);
+		if (recordIndex == -1 && fieldValue >= 0) {
 			me.lookupReference(fieldReference).setValue('');
 		}
 	},
 	setTrackingKeys : function(currentController) {
 		var me = currentController;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
-		if(trackingKeyRecord != undefined ) {
+		if (trackingKeyRecord != undefined) {
 			if (trackingKeyRecord.setName.toUpperCase() != 'NONE') {
-				if(trackingKeyRecord.tk1Allow == 1) {
-					if(trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk1Name)) {
-						me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk1Allow == 1) {
+					if (trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk1Name)) {
+						me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
 					}
@@ -596,9 +557,9 @@ Ext.define('CapsPay.util.Helper', {
 					me.lookupReference('tk1Name').hide();
 					me.lookupReference('tk1Column').hide();
 				}
-				if(trackingKeyRecord.tk2Allow == 1) {
-					if(trackingKeyRecord.tk2Req != null && trackingKeyRecord.tk2Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk2Name)) {
-						me.lookupReference('tk2Name').setFieldLabel(trackingKeyRecord.tk2Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk2Allow == 1) {
+					if (trackingKeyRecord.tk2Req != null && trackingKeyRecord.tk2Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk2Name)) {
+						me.lookupReference('tk2Name').setFieldLabel(trackingKeyRecord.tk2Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk2Name').setFieldLabel(trackingKeyRecord.tk2Name);
 					}
@@ -609,22 +570,22 @@ Ext.define('CapsPay.util.Helper', {
 					me.lookupReference('tk2Name').hide();
 					me.lookupReference('tk2Column').hide();
 				}
-				if(trackingKeyRecord.tk3Allow == 1) {
-					if(trackingKeyRecord.tk3Req != null && trackingKeyRecord.tk3Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk3Name)) {
-						me.lookupReference('tk3Name').setFieldLabel(trackingKeyRecord.tk3Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk3Allow == 1) {
+					if (trackingKeyRecord.tk3Req != null && trackingKeyRecord.tk3Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk3Name)) {
+						me.lookupReference('tk3Name').setFieldLabel(trackingKeyRecord.tk3Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk3Name').setFieldLabel(trackingKeyRecord.tk3Name);
 					}
 					me.lookupReference('tk3Column').setText(trackingKeyRecord.tk3Name);
-					me.lookupReference('tk3Name').show(); 
+					me.lookupReference('tk3Name').show();
 					me.lookupReference('tk3Column').show();
 				} else {
 					me.lookupReference('tk3Name').hide();
 					me.lookupReference('tk3Column').hide();
 				}
-				if(trackingKeyRecord.tk4Allow == 1) {
-					if(trackingKeyRecord.tk4Req != null && trackingKeyRecord.tk4Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk4Name)) {
-						me.lookupReference('tk4Name').setFieldLabel(trackingKeyRecord.tk4Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk4Allow == 1) {
+					if (trackingKeyRecord.tk4Req != null && trackingKeyRecord.tk4Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk4Name)) {
+						me.lookupReference('tk4Name').setFieldLabel(trackingKeyRecord.tk4Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk4Name').setFieldLabel(trackingKeyRecord.tk4Name);
 					}
@@ -635,9 +596,9 @@ Ext.define('CapsPay.util.Helper', {
 					me.lookupReference('tk4Name').hide();
 					me.lookupReference('tk4Column').hide();
 				}
-				if(trackingKeyRecord.tk5Allow == 1) {
-					if(trackingKeyRecord.tk5Req != null && trackingKeyRecord.tk5Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk5Name)) {
-						me.lookupReference('tk5Name').setFieldLabel(trackingKeyRecord.tk5Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk5Allow == 1) {
+					if (trackingKeyRecord.tk5Req != null && trackingKeyRecord.tk5Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk5Name)) {
+						me.lookupReference('tk5Name').setFieldLabel(trackingKeyRecord.tk5Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk5Name').setFieldLabel(trackingKeyRecord.tk5Name);
 					}
@@ -648,9 +609,9 @@ Ext.define('CapsPay.util.Helper', {
 					me.lookupReference('tk5Name').hide();
 					me.lookupReference('tk5Column').hide();
 				}
-				if(trackingKeyRecord.tk6Allow == 1) {
-					if(trackingKeyRecord.tk6Req != null && trackingKeyRecord.tk6Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk6Name)) {
-						me.lookupReference('tk6Name').setFieldLabel(trackingKeyRecord.tk6Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk6Allow == 1) {
+					if (trackingKeyRecord.tk6Req != null && trackingKeyRecord.tk6Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk6Name)) {
+						me.lookupReference('tk6Name').setFieldLabel(trackingKeyRecord.tk6Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk6Name').setFieldLabel(trackingKeyRecord.tk6Name);
 					}
@@ -661,9 +622,9 @@ Ext.define('CapsPay.util.Helper', {
 					me.lookupReference('tk6Name').hide();
 					me.lookupReference('tk6Column').hide();
 				}
-				if(trackingKeyRecord.tk7Allow == 1) {
-					if(trackingKeyRecord.tk7Req != null && trackingKeyRecord.tk7Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk7Name)) {
-						me.lookupReference('tk7Name').setFieldLabel(trackingKeyRecord.tk7Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk7Allow == 1) {
+					if (trackingKeyRecord.tk7Req != null && trackingKeyRecord.tk7Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk7Name)) {
+						me.lookupReference('tk7Name').setFieldLabel(trackingKeyRecord.tk7Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk7Name').setFieldLabel(trackingKeyRecord.tk7Name);
 					}
@@ -674,9 +635,9 @@ Ext.define('CapsPay.util.Helper', {
 					me.lookupReference('tk7Name').hide();
 					me.lookupReference('tk7Column').hide();
 				}
-				if(trackingKeyRecord.tk8Allow == 1) {
-					if(trackingKeyRecord.tk8Req != null && trackingKeyRecord.tk8Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk8Name)) {
-						me.lookupReference('tk8Name').setFieldLabel(trackingKeyRecord.tk8Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk8Allow == 1) {
+					if (trackingKeyRecord.tk8Req != null && trackingKeyRecord.tk8Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk8Name)) {
+						me.lookupReference('tk8Name').setFieldLabel(trackingKeyRecord.tk8Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk8Name').setFieldLabel(trackingKeyRecord.tk8Name);
 					}
@@ -687,9 +648,9 @@ Ext.define('CapsPay.util.Helper', {
 					me.lookupReference('tk8Name').hide();
 					me.lookupReference('tk8Column').hide();
 				}
-				if(trackingKeyRecord.tk9Allow == 1) {
-					if(trackingKeyRecord.tk9Req != null && trackingKeyRecord.tk9Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk9Name)) {
-						me.lookupReference('tk9Name').setFieldLabel(trackingKeyRecord.tk9Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk9Allow == 1) {
+					if (trackingKeyRecord.tk9Req != null && trackingKeyRecord.tk9Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk9Name)) {
+						me.lookupReference('tk9Name').setFieldLabel(trackingKeyRecord.tk9Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk9Name').setFieldLabel(trackingKeyRecord.tk9Name);
 					}
@@ -700,9 +661,9 @@ Ext.define('CapsPay.util.Helper', {
 					me.lookupReference('tk9Name').hide();
 					me.lookupReference('tk9Column').hide();
 				}
-				if(trackingKeyRecord.tk10Allow == 1) {
-					if(trackingKeyRecord.tk10Req != null && trackingKeyRecord.tk10Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk10Name)) {
-						me.lookupReference('tk10Name').setFieldLabel(trackingKeyRecord.tk10Name +  "<span class='required-cls'>*</span>");
+				if (trackingKeyRecord.tk10Allow == 1) {
+					if (trackingKeyRecord.tk10Req != null && trackingKeyRecord.tk10Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk10Name)) {
+						me.lookupReference('tk10Name').setFieldLabel(trackingKeyRecord.tk10Name + "<span class='required-cls'>*</span>");
 					} else {
 						me.lookupReference('tk10Name').setFieldLabel(trackingKeyRecord.tk10Name);
 					}
@@ -714,11 +675,11 @@ Ext.define('CapsPay.util.Helper', {
 					me.lookupReference('tk10Column').hide();
 				}
 			} else {
-				if(me.lookupReference('trackingKeysFieldSet')){
+				if (me.lookupReference('trackingKeysFieldSet')) {
 					me.lookupReference('trackingKeysFieldSet').hide();
 				}
 			}
-			
+
 		}
 	}
 

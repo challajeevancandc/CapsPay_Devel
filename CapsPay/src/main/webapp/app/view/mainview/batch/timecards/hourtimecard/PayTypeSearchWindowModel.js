@@ -11,8 +11,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 	stores : {
 		// for pay type Search Combo
 		payTypeComboList : {
-			fields : [ 'payType', 'description' ],
-			data : [ {
+			fields : ['payType', 'description'],
+			data : [{
 				"payType" : "pay_type",
 				"description" : "Pay Type"
 			}, {

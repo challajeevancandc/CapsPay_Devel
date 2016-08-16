@@ -6,8 +6,8 @@
 
 Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
-	
+	requires : ['CapsPay.view.common.CustomForm'],
+
 	xtype : 'mainview.eor.agentmaintenanceform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			maxWidth : 300,
 			width : '50%'
 		},
-		items : [ {
+		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Agent Number',
 			maxLength : 10,
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			labelWidth : 50,
 			margin : '0 0 0 10',
 			name : 'isActive'
-		} ]
+		}]
 	}, {
 		fieldLabel : 'Agent Name',
 		maxLength : 40,
@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			maxWidth : 300,
 			width : '50%'
 		},
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'State',
@@ -102,13 +102,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			displayField : 'name',
 			queryMode : 'local',
 			reference : 'stateCombo',
-			tpl: Ext.create('Ext.XTemplate',
-	                  '<tpl for=".">',
-	                   '<div class="x-boundlist-item">',
-	                     '{state} - {name}',
-	                   '</div>',
-	                  '</tpl>'
-			),
+			tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
 			name : 'state'
 		}, {
 			xtype : 'customtextfield',
@@ -125,7 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			maxLength : 10,
 			reference : 'txtZip',
 			name : 'zip'
-		} ]
+		}]
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -175,7 +169,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 		layout : 'hbox',
 		padding : '5 5 0 0',
 		// anchor : '80%',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -197,7 +191,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			xtype : 'displayfield',
 			fieldLabel : '',
 			name : 'updateDatetime'
-		} ]
+		}]
 	}
 
 	]

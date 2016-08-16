@@ -8,11 +8,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 	extend : 'Ext.container.Container',
 	xtype : 'main-eor-consolidate',
 	title : 'Consolidate',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.eor.consolidate.ConsolidateController',
-			'CapsPay.view.mainview.eor.consolidate.ConsolidateModel',
-			'CapsPay.view.mainview.eor.consolidate.ConsolidateForm',
-			'CapsPay.view.common.CustomGrid' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.consolidate.ConsolidateController', 'CapsPay.view.mainview.eor.consolidate.ConsolidateModel', 'CapsPay.view.mainview.eor.consolidate.ConsolidateForm', 'CapsPay.view.common.CustomGrid'],
 	controller : 'main-eor-consolidate-viewctrl',
 	viewModel : {
 		type : 'main-eor-consolidate-viewmodel'
@@ -26,12 +22,12 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		modelName : 'CapsPay.model.eor.Consolidate',
 		titleText : 'Select Batches to consolidate',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'form',
 			border : false,
 			bodyPadding : 5,
@@ -48,14 +44,14 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					pack : 'start'
 				}
 			},
-			
-			items : [ {
+
+			items : [{
 				columnWidth : .25,
 				maxWidth : 250,
 				defaults : {
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Invoice Office',
@@ -84,7 +80,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					listeners : {
 						change : 'onConsolidateAllUsersSelect'
 					}
-				} ]
+				}]
 			}, {
 				columnWidth : .15,
 				maxWidth : 130,
@@ -94,7 +90,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					uncheckedValue : 0,
 					checked : true
 				},
-				items : [ {
+				items : [{
 					xtype : 'checkbox',
 					fieldLabel : 'All Clients',
 					reference : 'cbAllClients',
@@ -110,14 +106,14 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					listeners : {
 						change : 'onConsolidateAllProjectsSelect'
 					}
-				} ]
+				}]
 			}, {
 				columnWidth : .25,
 				maxWidth : 250,
 				defaults : {
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Client Parent',
@@ -153,58 +149,52 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					listeners : {
 						select : 'onConsolidateBillingPoolSelect'
 					}
-				} ]
+				}]
 			}, {
 				columnWidth : .20,
 				maxWidth : 210,
 				defaults : {
 					labelSeparator : ''
 				},
-				items : [ {
+				items : [{
 					xtype : 'datefield',
 					fieldLabel : 'From Due Date',
-					format : Helper.getDefaultDateFormat(), //'m/d/Y'
+					format : Helper.getDefaultDateFormat(), // 'm/d/Y'
 					name : 'fromDate',
-					/*value : new Date(),*/
+					/* value : new Date(), */
 					reference : 'fromDate'
 				}, {
 					xtype : 'datefield',
 					fieldLabel : 'To Due Date',
 					format : Helper.getDefaultDateFormat(),
 					name : 'toDate',
-					/*value : new Date(),*/
+					/* value : new Date(), */
 					reference : 'toDate'
-				} ]
+				}]
 			}, {
 				columnWidth : .15,
 				layout : {
 					type : 'vbox',
 					pack : 'start'
 				},
-				items : [ {
+				items : [{
 					xtype : 'button',
 					text : 'Search',
 					handler : 'onConsolidateSearchBtnClick'
 				}
-				/*, {
-					xtype : 'button',
-					margin : '5 0 0 0',
-					text : 'Clear Filter',
-					iconCls : 'clearFilter-icon',
-					iconAlign : 'left',
-					scale : 'small',
-					handler : 'onConsolidateClearFilterBtnClick'
-				} */
+				/*
+				 * , { xtype : 'button', margin : '5 0 0 0', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', handler : 'onConsolidateClearFilterBtnClick' }
+				 */
 				]
-			} ]
-		} ],
+			}]
+		}],
 		selType : 'checkboxmodel', // for checkbox selection model
 		// for paging
 		enablePaging : {
 			storeName : '{consolidateBatchList}'
 		},
 		reference : 'consolidateListGrid',
-		columns : [ {
+		columns : [{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Update Count',
@@ -299,7 +289,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'wageBasePerClient'
-		} ],
+		}],
 		bind : {
 			store : '{consolidateBatchList}'
 		},
@@ -309,11 +299,11 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 		}
 	}, {
 		xtype : 'main-eor-consolidateForm',
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
 			reference : 'consolidateBottomToolbar',
-			items : [ {
+			items : [{
 				xtype : 'button',
 				text : 'Clear',
 				reference : 'clearBtn',
@@ -330,17 +320,15 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 				reference : 'refreshBtn',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			},
-			{
+			}, {
 				xtype : 'button',
 				text : 'Clear Filter',
 				iconCls : 'clearFilter-icon',
 				disabled : true,
 				handler : 'onClearFilterBtnClick',
 				reference : 'clearFilterBtn'
-			}
-			]
-		} ],
+			}]
+		}],
 		region : 'south',
 		url : '',
 		flex : 1,

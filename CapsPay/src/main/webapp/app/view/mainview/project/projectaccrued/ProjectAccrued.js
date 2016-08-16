@@ -8,9 +8,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 	extend : 'Ext.container.Container',
 	xtype : 'project-projectaccrued',
 	title : 'Project Accrued',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.project.projectaccrued.ProjectAccruedModel',
-			'CapsPay.view.mainview.project.projectaccrued.ProjectAccruedController' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.project.projectaccrued.ProjectAccruedModel', 'CapsPay.view.mainview.project.projectaccrued.ProjectAccruedController'],
 	controller : 'project-projectaccrued-viewctrl',
 	viewModel : {
 		type : 'project-projectaccrued-viewmodel'
@@ -28,10 +26,10 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		region : 'north',
 		xtype : 'form',
 		reference : 'projectAccruedForm',
-		modelName :'CapsPay.model.project.ProjectAccrued',
+		modelName : 'CapsPay.model.project.ProjectAccrued',
 		margin : '5 5 5 5',
 		layout : 'hbox',
-		
+
 		items : [{
 			xtype : 'datefield',
 			cls : 'tbLblCls',
@@ -54,7 +52,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			labelWidth : 55,
 			width : '20%',
 			maxWidth : 160
-		},  {
+		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Fringe Type',
@@ -113,31 +111,28 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		enablePaging : {
 			storeName : '{projectAccruedList}',
 			buttons : [{
-				xtype:'button',
-				text:'Report',
-				iconCls:'',
-				handler:'onReportBtnClick'
-			},
-			{
-				xtype:'tbseparator'
-			},
-			{
-				xtype:'button',
-				text:'Payout',
-				iconCls:'',
-				handler:'onPayoutBtnClick'
-			},{
-				xtype:'tbseparator'
-			},{
-				xtype:'button',
-				text:'Refresh List',
-				iconCls:'',
-				handler:'onRefreshBtnClick'
-			}
-			]
+				xtype : 'button',
+				text : 'Report',
+				iconCls : '',
+				handler : 'onReportBtnClick'
+			}, {
+				xtype : 'tbseparator'
+			}, {
+				xtype : 'button',
+				text : 'Payout',
+				iconCls : '',
+				handler : 'onPayoutBtnClick'
+			}, {
+				xtype : 'tbseparator'
+			}, {
+				xtype : 'button',
+				text : 'Refresh List',
+				iconCls : '',
+				handler : 'onRefreshBtnClick'
+			}]
 		},
-				
-		columns : [ {
+
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -186,21 +181,20 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		}, {
 			text : 'Amount',
 			dataIndex : 'amount',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 100
 		}, {
 			text : 'HNW',
 			dataIndex : 'paidHnw',
-			renderer:  Ext.util.Format.numberRenderer('0.000000'),
+			renderer : Ext.util.Format.numberRenderer('0.000000'),
 			minWidth : 100
-		} ],
+		}],
 		bind : {
 			store : '{projectAccruedList}'
 		},
-		//flex : 1,
+		// flex : 1,
 		split : true
-	}
-	],
+	}],
 
 	listeners : {
 		afterrender : 'populateDefaultValuesAfterViewRender'

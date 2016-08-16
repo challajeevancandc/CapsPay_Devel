@@ -6,19 +6,13 @@
 
 Ext.define('CapsPay.view.timecard.expense.Expense', {
 	extend : 'Ext.window.Window',
-	requires : [ 'Ext.window.Window', 
-	             'Ext.container.Container',
-	             'Ext.grid.filters.Filters',
-	             'CapsPay.view.timecard.expense.ExpenseController',
-	             'CapsPay.view.timecard.expense.ExpenseModel',
-	             'CapsPay.view.common.CustomForm'
-	             ],
-	
-    viewModel : {
-    	 type : 'timecard-expense-viewmodel'
-     },
-    controller : 'timecard-expense-viewctrl',
-    
+	requires : ['Ext.window.Window', 'Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.timecard.expense.ExpenseController', 'CapsPay.view.timecard.expense.ExpenseModel', 'CapsPay.view.common.CustomForm'],
+
+	viewModel : {
+		type : 'timecard-expense-viewmodel'
+	},
+	controller : 'timecard-expense-viewctrl',
+
 	gridReference : 'timecardExpenseGrid',
 	formReference : 'timecardExpenseForm',
 	layout : 'border',
@@ -28,17 +22,17 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 	width : 950,
 	height : 550,
 	title : 'TimeCard Expenses',
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'grid',
 		// this model name property is used to add column level filter based
 		// upon model data type
-		modelName  : 'CapsPay.model.timecard.Expense',
+		modelName : 'CapsPay.model.timecard.Expense',
 		reference : 'timecardExpenseGrid',
 		flex : 1,
 		autoScroll : true,
-		//title : 'TimeCard Deductions',
-		columns : [ {
+		// title : 'TimeCard Deductions',
+		columns : [{
 			xtype : 'rownumberer',
 			resizable : true,
 			width : 40
@@ -85,8 +79,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			hidden : true,
 			minWidth : 100,
 			dataIndex : 'locationId'
-		},
-		{
+		}, {
 			text : 'TK1 Val',
 			minWidth : 100,
 			hidden : true,
@@ -146,32 +139,27 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			hidden : true,
 			reference : 'tk10Column',
 			dataIndex : 'tk10Value'
-		},
-		  {
+		}, {
 			text : 'Client Prod Job Number Id',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'clientProdJobNumberId'
-		},
-		 {
+		}, {
 			text : 'UpdateCount',
 			hidden : true,
 			minWidth : 100,
 			dataIndex : 'updateCount'
-		},
-		 {
+		}, {
 			text : 'Expense Location',
 			hidden : true,
 			minWidth : 100,
 			dataIndex : 'expenseLocation'
-		},
-		 {
+		}, {
 			text : 'ProjectLocationId',
 			hidden : true,
 			minWidth : 100,
 			dataIndex : 'projectLocationId'
-		}
-		],
+		}],
 		bind : {
 			store : '{timecardExpenseList}'
 		},
@@ -199,22 +187,21 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			text : 'Clear',
 			reference : 'clearButton',
 			handler : 'onClearBtnClick'
-		},{
+		}, {
 			xtype : 'button',
 			text : 'Save',
 			reference : 'saveButton',
 			handler : 'onSaveValidateForm'
-		},{
+		}, {
 			xtype : 'button',
 			text : 'Delete',
 			reference : 'deleteButton',
 			handler : 'onDeleteBtnClick'
-		},{
+		}, {
 			xtype : 'button',
 			text : 'Refresh List',
 			handler : 'onRefreshListBtnClick'
-		},
-		{
+		}, {
 			xtype : 'button',
 			text : 'Close',
 			handler : 'onCloseBtnClick'
@@ -233,16 +220,15 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				margin : '0 0 0 0'
 			},
 			items : [
-			//hidden field used for save/update operation
+			// hidden field used for save/update operation
 			{
 				xtype : 'hiddenfield',
 				name : 'timecardExpenseId'
-			},
-			{
+			}, {
 				xtype : 'hiddenfield',
 				name : 'updateCount'
 			},
-			//end
+			// end
 			{
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -253,7 +239,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				queryMode : 'local',
 				fieldLabel : 'Expense',
 				width : 330,
-				//maxWidth : 250,
+				// maxWidth : 250,
 				reference : 'expenseCombo',
 				name : 'expenseDefinitionId',
 				bind : {
@@ -262,7 +248,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				listeners : {
 					select : 'onExpenseSelect'
 				}
-			},{
+			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Quantity',
 				allowBlank : false,
@@ -294,7 +280,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				listeners : {
 					blur : 'onCalculateAmount'
 				}
-			} ,{
+			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Amount',
 				margin : '0 0 0 10',
@@ -308,11 +294,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				reference : 'expenseTaxableField',
 				readOnly : true,
 				name : 'expenseTaxable'
-			}
-			 ]
-		},{
+			}]
+		}, {
 			xtype : 'fieldcontainer',
-			//anchor : '100%',
+			// anchor : '100%',
 			layout : 'hbox',
 			defaults : {
 				labelSeparator : '',
@@ -344,8 +329,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				bind : {
 					store : '{loactionComboList}'
 				}
-			},
-			{
+			}, {
 				xtype : 'textfield',
 				fieldLabel : 'Expense Location',
 				name : 'expenseLocation',
@@ -353,7 +337,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				width : 200,
 				reference : 'expenseLocationField',
 				hidden : false
-			},{
+			}, {
 				xtype : 'combo',
 				fieldLabel : 'Client Prod Job Num',
 				margin : '0 0 0 10',
@@ -365,18 +349,11 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				},
 				valueField : 'clientProductionJobNumberId',
 				displayField : 'productionJobNumber',
-				tpl: Ext.create('Ext.XTemplate',
-		                  '<tpl for=".">',
-		                   '<div class="x-boundlist-item">',
-		                     '{productionJobNumber} - {description}',
-		                   '</div>',
-		                  '</tpl>'
-				),
+				tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{productionJobNumber} - {description}', '</div>', '</tpl>'),
 				queryMode : 'local',
 				name : 'clientProdJobNumberId'
 			}]
-		},
-		{
+		}, {
 			xtype : 'fieldset',
 			width : 690,
 			title : 'Tracking keys',
@@ -396,28 +373,28 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					fieldLabel : 'TK1',
 					reference : 'tk1Name',
 					name : 'tk1Value'
-				},{
+				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK2',
 					reference : 'tk2Name',
 					name : 'tk2Value'
-				},{
+				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK3',
 					reference : 'tk3Name',
 					name : 'tk3Value'
-				},{
+				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK4',
 					reference : 'tk4Name',
 					name : 'tk4Value'
-				},{
+				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK5',
 					reference : 'tk5Name',
 					name : 'tk5Value'
 				}]
-			},{
+			}, {
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
 				defaults : {
@@ -431,34 +408,33 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					fieldLabel : 'TK6',
 					reference : 'tk6Name',
 					name : 'tk6Value'
-				},{
+				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK7',
 					reference : 'tk7Name',
 					name : 'tk7Value'
-				},{
+				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK8',
 					reference : 'tk8Name',
 					name : 'tk8Value'
-				},{
+				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK9',
 					reference : 'tk9Name',
 					name : 'tk9Value'
-				},{
+				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK10',
 					reference : 'tk10Name',
 					name : 'tk10Value'
 				}]
 			}]
-		},
-		{
+		}, {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
-			items : [ {
+			items : [{
 				xtype : 'displayfield',
 				labelWidth : 120,
 				fieldLabel : 'Last updated By'
@@ -475,9 +451,8 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				xtype : 'displayfield',
 				margin : '0 0 0 10',
 				name : 'updateDatetime'
-			} ]
-		} 
-		]
+			}]
+		}]
 	}
 
 	],

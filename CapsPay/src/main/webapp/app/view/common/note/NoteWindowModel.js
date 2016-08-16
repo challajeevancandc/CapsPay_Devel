@@ -5,7 +5,7 @@
  */
 Ext.define('CapsPay.view.common.note.NoteWindowModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.common.Notes' ],
+	requires : ['CapsPay.model.common.Notes'],
 	alias : 'viewmodel.notewin-viewmodel',
 	stores : {
 		/* note store declaration */

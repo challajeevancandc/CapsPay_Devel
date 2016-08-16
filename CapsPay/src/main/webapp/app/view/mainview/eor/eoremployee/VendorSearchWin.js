@@ -17,11 +17,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWin', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		margin : 10,
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			valueField : 'id',
@@ -31,18 +31,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWin', {
 			 * bind : { store : '{vendorSearchList}' },
 			 */
 			store : {
-				fields : [ {
+				fields : [{
 					name : 'id'
 				}, {
 					name : 'value'
-				} ],
-				data : [ {
+				}],
+				data : [{
 					id : 'amVendorNo',
 					value : 'Vendor Number'
 				}, {
 					id : 'vendorName',
 					value : 'Vendor Name'
-				} ]
+				}]
 			},
 			value : 'amVendorNo',
 			forceSelection : true,
@@ -59,13 +59,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWin', {
 			xtype : 'button',
 			margin : '0 0 0 10',
 			text : 'Submit'
-		} ]
+		}]
 	}, {
 		xtype : 'grid',
 		flex : 1,
 		autoScroll : true,
-		 title : 'Vendor Search Results',
-		 
+		title : 'Vendor Search Results',
+
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 30
@@ -73,37 +73,36 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWin', {
 			text : 'ipdrVendor',
 			dataIndex : 'ipdrVendor',
 			minWidth : 150,
-			hidden:true
+			hidden : true
 		}, {
 			text : 'Vendor No',
 			dataIndex : 'amVendorNo',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'Vendor Name',
 			dataIndex : 'vendorName',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'Address',
 			dataIndex : 'address1',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'City',
 			dataIndex : 'city',
 			flex : 1,
 			minWidth : 150
-		},{
+		}, {
 			text : 'State',
 			dataIndex : 'state',
 			flex : 1,
 			minWidth : 150
-		} ]
-	/*,
-		bind : {
-			store : '{vendorSearchList}'
-		}*/
+		}]
+	/*
+	 * , bind : { store : '{vendorSearchList}' }
+	 */
 	}
 
 	]

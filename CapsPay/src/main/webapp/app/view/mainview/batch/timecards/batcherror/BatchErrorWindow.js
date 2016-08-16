@@ -6,8 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowController',
-	 			'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowModel' ],
+	requires : ['CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowController', 'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowModel'],
 	controller : 'batch-timecards-batcherror-batcherror-viewctrl',
 	viewModel : {
 		type : 'batch-timecards-batcherror-batcherror-viewmodel'
@@ -25,14 +24,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'grid',
 		reference : 'batchErrorGrid',
 		modelName : 'CapsPay.model.timecard.FringeError',
 		flex : 1,
 		autoScroll : true,
-//		 title : 'Fringe Errors',
-		columns : [ {
+		// title : 'Fringe Errors',
+		columns : [{
 			text : 'Message',
 			dataIndex : 'computeMessage',
 			flex : 1,
@@ -44,11 +43,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 
 	}
 
 	],
-	buttons : [ {
+	buttons : [{
 		text : 'Ok',
 		handler : function() {
 			var me = this;
 			me.up('window').destroy();
 		}
-	} ]
+	}]
 });

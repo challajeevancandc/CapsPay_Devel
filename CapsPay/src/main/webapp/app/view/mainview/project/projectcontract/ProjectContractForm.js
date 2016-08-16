@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'project-projectcontractform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults :{
+	fieldDefaults : {
 		labelWidth : 100,
 		anchor : '100%',
 		labelSeparator : ''
@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 		reference : 'copyContractsFieldContainer',
 		hidden : true,
 		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Copy these Contracts to this Project ==>',
@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 			labelWidth : 240,
 			labelSeparator : '',
 			width : '80%',
-//			allowBlank : false,
+			// allowBlank : false,
 			forceSelection : true,
 			valueField : 'projectId',
 			displayField : 'projectName',
@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 
 });

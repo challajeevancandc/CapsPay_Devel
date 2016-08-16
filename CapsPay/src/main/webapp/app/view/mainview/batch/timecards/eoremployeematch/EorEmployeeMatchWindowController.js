@@ -7,23 +7,23 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindowController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-employeematchwindow-viewctrl',
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+
 	parentViewController : null,
-	
+
 	onEorEmployeeRefreshBtnClick : function(btn) {
 		var me = this;
 		var isChecked = false;
 		var lastName = null;
 		var firstName = null;
 		var ssn = null;
-		
+
 		if (me.lookupReference('cbFirstName').getValue()) {
-			isChecked = me.isValidValue('tfFirstName',"First Name", btn);
+			isChecked = me.isValidValue('tfFirstName', "First Name", btn);
 			if (isChecked) {
 				firstName = me.lookupReference('tfFirstName').getValue();
 			}
-		} 
+		}
 		if (me.lookupReference('cbLastName').getValue()) {
 			isChecked = me.isValidValue('tfLastName', "Last Name", btn);
 			if (isChecked) {
@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			Helper.showMessage("Information", "At least one parameter must be selected and its value cannot be blank.", me, Ext.MessageBox.INFO);
 			return;
 		}
-		
+
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		me.lookupReference('eorEmployeeDetail').reset();
 		me.lookupReference('eorEmployeeMatchBtn').setDisabled(true);
@@ -52,17 +52,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			'ssn' : ssn,
 			'eorId' : eorCmb.getValue()
 		});
-		eorEmployeeSearchStore.load(function(records,operation,success){
+		eorEmployeeSearchStore.load(function(records, operation, success) {
 			if (success) {
 				if (eorEmployeeSearchStore.getCount() == 0) {
-					Helper.showMessage('EorEmployee Match Error','No matches found for this criteria.', me, Ext.MessageBox.ERROR);
+					Helper.showMessage('EorEmployee Match Error', 'No matches found for this criteria.', me, Ext.MessageBox.ERROR);
 				}
 			}
 		});
-		
+
 		me.lookupReference('refreshBtn').enable();
 	},
-	
+
 	isValidValue : function(referenceName, fieldName, btn) {
 		var me = this;
 		var isChecked = false;
@@ -70,11 +70,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			isChecked = true;
 			return isChecked;
 		} else {
-			Helper.showMessage("Information", fieldName+ " cannot be blank if selected", btn, Ext.MessageBox.INFO);
+			Helper.showMessage("Information", fieldName + " cannot be blank if selected", btn, Ext.MessageBox.INFO);
 			return;
 		}
 	},
-	
+
 	onPossibleEorEmployeeSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			me.lookupReference('eorEmployeeMatchBtn').setDisabled(false);
 		}
 	},
-	
+
 	onEorEmployeeMatchBtnClick : function(btn) {
 		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -90,9 +90,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
 		var clientEmployeeId = me.lookupReference('tfClientEmployeeId').getValue();
 		var projectEmployeeId = me.lookupReference('tfProjectEmployeeId').getValue();
-		var batchId= me.lookupReference('tfBatchId').getValue();
+		var batchId = me.lookupReference('tfBatchId').getValue();
 		var oldEorEmployeeId = me.lookupReference('tfOldEorEmployeeId').getValue();
-		
+
 		if (oldEorEmployeeId == undefined || oldEorEmployeeId == 0 || oldEorEmployeeId != eorEmployeeId) {
 			var paramsObject = {
 				eorId : eorCmb.getValue(),
@@ -100,20 +100,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				projectEmployeeId : projectEmployeeId,
 				clientEmployeeId : clientEmployeeId,
 				newEorEmployeeId : eorEmployeeId,
-				batchId: batchId,
-				updateUser : Helper.getLoginUserId()				
+				batchId : batchId,
+				updateUser : Helper.getLoginUserId()
 			};
 			me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
 		} else {
 			Ext.Msg.alert('Error', 'You cant match to same EOR employee');
 		}
 	},
-	
+
 	sendAjaxRequestForEorEmployeeMatch : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 360000,
+			timeout : 360000,
 			method : 'GET',
 			params : paramsObject,
 			success : function(response) {
@@ -125,7 +125,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 						timecardController.onRefreshBtnClick();
 					}
 				} catch (ex) {
-					//Hide the progress bar upon success of operation
+					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 

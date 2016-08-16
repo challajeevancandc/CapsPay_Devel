@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.eor.MinorTrustFund', {
 	extend : 'Ext.data.Model',
 	idProperty : 'minorTrustFundId',
-	fields : [ {
+	fields : [{
 		name : 'minorTrustFundId',
 		type : 'int'
 	}, {
@@ -28,6 +28,5 @@ Ext.define('CapsPay.model.eor.MinorTrustFund', {
 	}, {
 		name : 'glAccount',
 		type : 'string'
-	} 
-	]
+	}]
 });

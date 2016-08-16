@@ -1,13 +1,12 @@
 /**
- * Project - batch Note window view
+ * Note window view
  * 
  * @author svangara
  */
 
 Ext.define('CapsPay.view.common.note.NoteWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.common.note.NoteWindowController',
-	            'CapsPay.view.common.note.NoteWindowModel' ],
+	requires : ['CapsPay.view.common.note.NoteWindowController', 'CapsPay.view.common.note.NoteWindowModel'],
 	controller : 'notewin-viewctrl',
 	viewModel : {
 		type : 'notewin-viewmodel'
@@ -25,24 +24,24 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 		pack : 'start'
 	},
 	items : [{
-	 		xtype : 'fieldcontainer',
-			layout : 'hbox',
-			hidden : true,
-			margin : 10,
-			items : [{
-				xtype : 'hiddenfield',
-				fieldLabel : 'Parent Table',
-				name : 'parentTable',
-				reference : 'txtParentTable',
-				width : '80%'
-			},{
-				xtype : 'hiddenfield',
-				fieldLabel : 'Parent Key',
-				name : 'parentKey',
-				reference : 'txtParentKey',
-				width : '80%'
-			}]
-		},{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		hidden : true,
+		margin : 10,
+		items : [{
+			xtype : 'hiddenfield',
+			fieldLabel : 'Parent Table',
+			name : 'parentTable',
+			reference : 'txtParentTable',
+			width : '80%'
+		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'Parent Key',
+			name : 'parentKey',
+			reference : 'txtParentKey',
+			width : '80%'
+		}]
+	}, {
 		region : 'center',
 		xtype : 'grid',
 		reference : 'noteWindowGrid',
@@ -52,7 +51,7 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 30
-		},{
+		}, {
 			text : 'Text Id',
 			dataIndex : 'textId',
 			minWidth : 100,
@@ -90,7 +89,7 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 			text : 'Added by',
 			dataIndex : 'userId',
 			minWidth : 130
-		} ],
+		}],
 		bind : {
 			store : '{noteWindowList}'
 		},
@@ -110,7 +109,7 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 		reference : 'noteWindowForm',
 		layout : 'anchor',
 		bodyPadding : 10,
-		tbar : [ {
+		tbar : [{
 			xtype : 'button',
 			text : 'Add note',
 			iconCls : 'save-icon',
@@ -121,24 +120,24 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 			iconCls : 'refresh-icon',
 			reference : 'onRefreshBtn',
 			handler : 'onRefreshNoteBtnClick'
-		} ],
-		items : [ {
+		}],
+		items : [{
 			xtype : 'hiddenfield',
 			fieldLabel : 'Note Id',
 			name : 'textId',
 			width : '80%'
-		},{
+		}, {
 			xtype : 'hiddenfield',
 			fieldLabel : 'Update Count',
 			name : 'updateCount',
 			width : '80%'
-		},{
+		}, {
 			xtype : 'customtextarea',
 			fieldLabel : 'Note',
 			name : 'note',
 			allowBlank : false,
 			width : '80%'
-		},{
+		}, {
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -146,7 +145,7 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 			reference : 'isShowOnInvoiceCb',
 			name : 'isShowOnInvoice',
 			width : '80%'
-		} ]
+		}]
 	}
 
 	]

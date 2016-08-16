@@ -4,8 +4,7 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindowModel',
-{
+Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindowModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.project.LookupEmployee'],
 	alias : 'viewmodel.batch-lookupemployee-viewmodel',

@@ -6,19 +6,19 @@
 
 Ext.define('CapsPay.model.timecard.Expense', {
 	extend : 'Ext.data.Model',
-//	idProperty : 'timecardExpenseId',
-	fields : [ {
+	// idProperty : 'timecardExpenseId',
+	fields : [{
 		name : 'timecardExpenseId',
 		defaultValue : 0,
 		type : 'int'
 	}, {
-		name : 'timecardHeaderId'  ,
+		name : 'timecardHeaderId',
 		type : 'int'
 	}, {
-		name : 'expenseName' ,
+		name : 'expenseName',
 		type : 'string'
 	}, {
-		name : 'expenseDate' ,
+		name : 'expenseDate',
 		type : 'string'
 	}, {
 		name : 'expenseDefinitionId',
@@ -32,13 +32,13 @@ Ext.define('CapsPay.model.timecard.Expense', {
 	}, {
 		name : 'expenseRate',
 		type : 'float'
-	},{
+	}, {
 		name : 'expenseLocation',
 		type : 'string'
-	},{
+	}, {
 		name : 'locationId',
 		type : 'int'
-	},{
+	}, {
 		name : 'projectLocationId',
 		type : 'int'
 	}, {
@@ -86,7 +86,6 @@ Ext.define('CapsPay.model.timecard.Expense', {
 	}, {
 		name : 'updateDatetime',
 		type : 'string'
-	}
-	]
+	}]
 
 });

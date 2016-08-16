@@ -5,7 +5,7 @@
  */
 Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.batch.Timecard', 'CapsPay.model.project.ProjectEmployeeOccupation' ],
+	requires : ['CapsPay.model.batch.Timecard', 'CapsPay.model.project.ProjectEmployeeOccupation'],
 	alias : 'viewmodel.batch-timecard-viewmodel',
 	stores : {
 		/* Timecards store declaration */
@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : false,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
 			proxy : {
@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'timecardController/getOccupationCodeList',
-				async: false,
+				async : false,
 				reader : {
 					type : 'json',
 					rootProperty : ''
