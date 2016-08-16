@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
                                                  @P_Proc_Return_Code INT Output
@@ -893,64 +893,64 @@ AS
             ig.invoice_group_id,
             tch.timecard_header_id
 
-          /*Check Invoice Date
-             Check for Adjustments outside the "Weekly Window" that have Garnishments and/or MTFs - -- Ticket --2389 - PS 6/3/2014*/
-          INSERT INTO #tmp_invalid_timecards
-                      (invoice_group_id,
-                       batch_id,
-                       timecard_header_id,
-                       eor_employee_id,
-                       process_type,
-                       severity,
-                       err_message)
-          SELECT          ig.invoice_group_id,
-                          0,
-                          tch.timecard_header_id,
-                          emp.eor_employee_id,
-                          'GTN',
-                          'E',
-                          ' has a Garnishment and/or MTF refund but is outside the Weekly Window, Unconsolidate the Invoice Group and re-run Pre-Invoicing'
-          FROM            Capspay.Pr_Invoice_Group ig
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
-                                                     AND ig.invoice_group_id = @P_Invoice_Group_Id
-                                                     AND ps.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
-                                                         AND @V_Ig_Eor = emp.eor_id
-                                                         AND emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                                  AND emp_m.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Deduction pd ON ps.pay_sheet_id = pd.pay_sheet_id
-                                                     --AND pd.pay_sheet_void_id IS NOT NULL
-                                                     AND pd.amount < 0.00
-                                                     AND pd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                            AND tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 1
-                                                                        AND tch.timecard_header_adjusted_from_id IS NOT NULL
-                                                                        AND tcha.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch_old ON tch.timecard_header_adjusted_from_id = tch_old.timecard_header_id
-                                                                AND tch.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps_old ON tch_old.pay_sheet_id = ps_old.pay_sheet_id
-                                                         AND ps_old.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Group ig_old ON ps_old.invoice_group_id = ig_old.invoice_group_id
-                                                             AND ig_old.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund mtf ON pd.eor_employee_minor_trust_fund_id = mtf.eor_employee_minor_trust_fund_id
-          LEFT OUTER JOIN Capspay.Su_Minor_Trust wlookup ON mtf.state = wlookup.state
-          WHERE           ig.is_deleted = 0
-                          AND (DATEDIFF(Day, ig.pay_date, ig_old.pay_date) > 6
-                                OR DATEDIFF(Day, ig.pay_date, ig_old.pay_date) < 0
-                                OR DATEPART(Dw, ig.pay_date) < DATEPART(Dw, ig_old.pay_date)
-                                OR DATEDIFF(Day, CONVERT(DATE, GETDATE()), ig_old.pay_date) > 6
-                                OR DATEDIFF(Day, CONVERT(DATE, GETDATE()), ig_old.pay_date) < 0
-                                OR DATEPART(Dw, GETDATE()) < DATEPART(Dw, ig_old.pay_date))
-                          AND (pd.eor_employee_minor_trust_fund_id IS NULL
-                                OR (DATEADD(Year, COALESCE(wlookup.cutoff_age, 18), emp_m.birth_date) >= ig.pay_date -- and for MTF - Employee is under the cut-off age (usually 18)
-                                    AND tcha.is_force_mtf_refund = 0)) -- and MTF Refund is not being Forced			-- CR --2773 --PS 6/18/2014
-          GROUP           BY
-            emp.eor_employee_id,
-            ig.invoice_group_id,
-            tch.timecard_header_id
+          --/*Check Invoice Date
+          --   Check for Adjustments outside the "Weekly Window" that have Garnishments and/or MTFs - -- Ticket --2389 - PS 6/3/2014*/
+          --INSERT INTO #tmp_invalid_timecards
+          --            (invoice_group_id,
+          --             batch_id,
+          --             timecard_header_id,
+          --             eor_employee_id,
+          --             process_type,
+          --             severity,
+          --             err_message)
+          --SELECT          ig.invoice_group_id,
+          --                0,
+          --                tch.timecard_header_id,
+          --                emp.eor_employee_id,
+          --                'GTN',
+          --                'E',
+          --                ' has a Garnishment and/or MTF refund but is outside the Weekly Window, Unconsolidate the Invoice Group and re-run Pre-Invoicing'
+          --FROM            Capspay.Pr_Invoice_Group ig
+          --INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+          --                                           AND ig.invoice_group_id = @P_Invoice_Group_Id
+          --                                           AND ps.is_deleted = 0
+          --INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
+          --                                               AND @V_Ig_Eor = emp.eor_id
+          --                                               AND emp.is_deleted = 0
+          --INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+          --                                                        AND emp_m.is_deleted = 0
+          --INNER JOIN      Capspay.Ps_Deduction pd ON ps.pay_sheet_id = pd.pay_sheet_id
+          --                                           --AND pd.pay_sheet_void_id IS NOT NULL
+          --                                           AND pd.amount < 0.00
+          --                                           AND pd.is_deleted = 0
+          --INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+          --                                                  AND tch.is_deleted = 0
+          --INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+          --                                                              AND isnull(tcha.is_negative_adjustment, 0) = 1
+          --                                                              AND tch.timecard_header_adjusted_from_id IS NOT NULL
+          --                                                              AND tcha.is_deleted = 0
+          --INNER JOIN      Capspay.Tc_Timecard_Header tch_old ON tch.timecard_header_adjusted_from_id = tch_old.timecard_header_id
+          --                                                      AND tch.is_deleted = 0
+          --INNER JOIN      Capspay.Ps_Pay_Sheet ps_old ON tch_old.pay_sheet_id = ps_old.pay_sheet_id
+          --                                               AND ps_old.is_deleted = 0
+          --INNER JOIN      Capspay.Pr_Invoice_Group ig_old ON ps_old.invoice_group_id = ig_old.invoice_group_id
+          --                                                   AND ig_old.is_deleted = 0
+          --LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund mtf ON pd.eor_employee_minor_trust_fund_id = mtf.eor_employee_minor_trust_fund_id
+          --LEFT OUTER JOIN Capspay.Su_Minor_Trust wlookup ON mtf.state = wlookup.state
+          --WHERE           ig.is_deleted = 0
+          --                AND (DATEDIFF(Day, ig.pay_date, ig_old.pay_date) > 6
+          --                      OR DATEDIFF(Day, ig.pay_date, ig_old.pay_date) < 0
+          --                      OR DATEPART(Dw, ig.pay_date) < DATEPART(Dw, ig_old.pay_date)
+          --                      OR DATEDIFF(Day, CONVERT(DATE, GETDATE()), ig_old.pay_date) > 6
+          --                      OR DATEDIFF(Day, CONVERT(DATE, GETDATE()), ig_old.pay_date) < 0
+          --                      OR DATEPART(Dw, GETDATE()) < DATEPART(Dw, ig_old.pay_date))
+          --                AND (pd.eor_employee_minor_trust_fund_id IS NULL
+          --                      OR (DATEADD(Year, COALESCE(wlookup.cutoff_age, 18), emp_m.birth_date) >= ig.pay_date -- and for MTF - Employee is under the cut-off age (usually 18)
+          --                          AND tcha.is_force_mtf_refund = 0)) -- and MTF Refund is not being Forced			-- CR --2773 --PS 6/18/2014
+          --GROUP           BY
+          --  emp.eor_employee_id,
+          --  ig.invoice_group_id,
+          --  tch.timecard_header_id
 
           /*Check for Adjustments inside the "Weekly Window" that have Garnishments and/or MTFs 
           but don't have negative CapsPay.Ps_Deductions (should be very rare) - -- Ticket --2389 - PS 6/3/2014*/
