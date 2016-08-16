@@ -548,17 +548,13 @@ AS
       --  garnisments and trust funds
       INSERT #tmpscrded
       SELECT     #tmpscrkeysps.pay_sheet_id,
-                 Is_negative,
+                 IIF(deduction.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0) AS Is_negative,
                  'G' AS Ded_category,
                  'Post-Tax Deductions' AS Ded_type,
                  SUM(isnull(Deduction.amount, 0)) AS Ded_amount
       FROM       #tmpscrkeysps
       INNER JOIN Capspay.Ps_Deduction deduction ON #tmpscrkeysps.pay_sheet_coalesced_id = Deduction.pay_sheet_id
                                                    AND Deduction.is_deleted = 0
-      INNER JOIN (SELECT DISTINCT tch.pay_sheet_id,isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), 0) AS is_negative FROM  Capspay.Tc_Timecard_Header tch 
-                                                   
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                               AND tcha.is_deleted = 0 AND tch.is_deleted = 0 AND Tcha.is_negative_adjustment = 1) AS a ON a.pay_sheet_id = deduction.pay_sheet_id
                                                                
       GROUP      BY
         #tmpscrkeysps.pay_sheet_id,

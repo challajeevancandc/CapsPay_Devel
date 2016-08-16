@@ -1107,18 +1107,14 @@ AS
       --	garn/mtf
       INSERT #cur_garn
       SELECT          ded.pay_sheet_id,
-                      is_void_check,
+                      IIF(ded.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0) AS is_void_check,
                       SUM(ded.amount) AS garnishment_amount
       FROM            Capspay.Ps_Deduction ded
       INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = ded.pay_sheet_id
-      INNER JOIN      (SELECT DISTINCT tch.pay_sheet_id,isnull(tcha.is_void_check, 0) AS is_void_check FROM Capspay.Tc_Timecard_Header tch 
-                                                        
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                    AND tcha.is_deleted = 0 AND tch.is_deleted = 0) AS a ON ded.pay_sheet_id = a.pay_sheet_id
       WHERE           ded.is_deleted = 0
       GROUP           BY
         ded.pay_sheet_id,
-        is_void_check
+        IIF(ded.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0)
 
       --	YTD tables
       CREATE TABLE #ytd_grs
@@ -1434,13 +1430,9 @@ AS
                                                   AND ps.pay_date >= ded_ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
                                                   AND ps.finalized_date >= ig.finalized_date
                                                   AND ps.finalized_year = YEAR(ig.finalized_date)
-      INNER JOIN (SELECT DISTINCT tch.Pay_Sheet_Id,tcha.Is_Void_Check FROM Capspay.Tc_Timecard_Header tch
-                                                        
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                    AND tcha.is_deleted = 0 AND tch.is_deleted = 0) AS a ON a.pay_sheet_id = ded_ps.pay_sheet_id
       WHERE           ps.pay_sheet_id <> ded_ps.pay_sheet_id
                        OR (ps.pay_sheet_id = ded_ps.pay_sheet_id
-                           AND a.is_void_check = 1)
+                           AND IIF(ded.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0) = 1)
       -- AND ded.idPay_Card_Void IS NOT NULL)		-- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
       GROUP           BY
         ps.pay_sheet_id,
@@ -2473,20 +2465,16 @@ AS
       LEFT JOIN  Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = garn_type.garnishment_type_id
                                                           AND garn_type.is_deleted = 0
       LEFT JOIN  (SELECT          ded.pay_sheet_id,
-                                  a.is_void_check AS is_void_check,
+                                  IIF(ded.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0) AS is_void_check,
                                   ded.eor_employee_garnishment_id,
                                   SUM(ded.amount) AS garnishment_amount
                   FROM            Capspay.Ps_Deduction ded
                   INNER JOIN      #tmp_working_pay_sheets ON #tmp_Working_Pay_Sheets.pay_sheet_id = ded.pay_sheet_id
-                  INNER JOIN      (SELECT DISTINCT tch.pay_sheet_id,isnull(tcha.is_void_check, 0) AS is_void_check FROM Capspay.Tc_Timecard_Header tch 
-                                                                    
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                                AND tcha.is_deleted = 0 AND tch.is_deleted = 0) AS a ON a.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_id
                   WHERE           ded.is_deleted = 0
                                   AND CAST(ded.eor_employee_garnishment_id AS BIT) <> 0
                   GROUP           BY
                    ded.pay_sheet_id,
-                   a.is_void_check,
+                   IIF(ded.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0),
                    ded.eor_employee_garnishment_id) ded ON ded.pay_sheet_id = ps.pay_sheet_id
                                                            AND ded.eor_employee_garnishment_id = ded_ytd.eor_employee_garnishment_id
                                                            AND ded.is_void_check = #tworking.void_status
@@ -2520,20 +2508,16 @@ AS
       LEFT JOIN  Capspay.Pr_Vendor vendor2 ON eor_mtf.pr_vendor2_id = vendor2.pr_vendor_id
                                               AND vendor2.is_deleted = 0
       LEFT JOIN  (SELECT          ded.pay_sheet_id,
-                                  is_void_check AS is_void_check,
+                                  IIF(ded.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0) AS is_void_check,
                                   ded.eor_employee_minor_trust_fund_id,
                                   SUM(ded.amount) AS trust_fund_amount
                   FROM            Capspay.Ps_Deduction ded
                   INNER JOIN      #tmp_working_pay_sheets ON #tmp_Working_Pay_Sheets.pay_sheet_id = ded.pay_sheet_id
-                  INNER JOIN      (SELECT DISTINCT tch.pay_sheet_id, isnull(tcha.is_void_check, 0) AS is_void_check FROM Capspay.Tc_Timecard_Header tch
-                                                                    
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                                AND tcha.is_deleted = 0 AND tch.is_deleted = 0) AS a  ON a.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_id
                   WHERE           ded.is_deleted = 0
                                   AND CAST(ded.eor_employee_minor_trust_fund_id AS BIT) <> 0
                   GROUP           BY
                    ded.pay_sheet_id,
-                   is_void_check,
+                   IIF(ded.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0),
                    ded.eor_employee_minor_trust_fund_id) ded ON ded.pay_sheet_id = ps.pay_sheet_id
                                                                 AND ded.eor_employee_minor_trust_fund_id = ded_ytd.eor_employee_minor_trust_fund_id
                                                                 AND ded.is_void_check = #tworking.void_status

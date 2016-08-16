@@ -1,12 +1,14 @@
+SET Ansi_nulls ON
 
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                VARCHAR(45),
-                                                      @P_Client_Id           VARCHAR(max),
-                                                      @P_Project_Id          VARCHAR(max),
+                                                      @P_Client_Id             VARCHAR(Max),
+                                                      @P_Project_Id            VARCHAR(Max),
                                                       @P_Invoice_Group_Id_From BIGINT,
                                                       @P_Invoice_Group_Id_To   BIGINT,
                                                       @P_Invoice_Num_From      BIGINT,
@@ -33,7 +35,7 @@ AS
 
       DECLARE @V_Office_Id TINYINT
       DECLARE @V_User_Name VARCHAR(500)
-	  DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(Max);
 
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
         SET @P_Eor_Id = '57'
@@ -115,27 +117,29 @@ AS
                                  + isnull(usr.last_name, '')
                           FROM   Capspay.Sys_Security_User usr
                           WHERE  usr.security_user_id = @P_User_Id)
-            CREATE TABLE #tmp_client_id
-              (
-                 client_id INT
-              )
 
-            SET @Sql='INSERT INTO #tmp_client_id Select '
-                     + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
 
-            EXEC sp_executesql
-              @Sql
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
 
-            CREATE TABLE #tmp_project_id
-              (
-                 project_id INT
-              )
+      EXEC sp_executesql
+        @Sql
 
-            SET @Sql='INSERT INTO #tmp_project_id Select '
-                     + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
 
-            EXEC sp_executesql
-              @Sql
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
       --  Grab the keys
       INSERT #tmp_scr_keys
              (invoice_group_id,
@@ -150,13 +154,12 @@ AS
                  ps.pay_sheet_reprint_id,
                  CASE
                    WHEN RTRIM(LTRIM(tcha.adjustment_type)) != 'REISSUE_CHECK' THEN
-                     isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), (
-                     CASE
-                       WHEN tchavoid.Timecard_Header_Id IS NOT NULL THEN
-                         1
-                       ELSE
-                         0
-                     END))
+                     isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), (CASE
+                                                                                                                                       WHEN tchavoid.timecard_header_id IS NOT NULL THEN
+                                                                                                                                         1
+                                                                                                                                       ELSE
+                                                                                                                                         0
+                                                                                                                                     END))
                    ELSE
                      0
                  END AS is_negative
@@ -177,11 +180,12 @@ AS
                                                    AND tch.is_deleted = 0
       LEFT JOIN  Capspay.Aa_Bank bank ON ig.bank_id = bank.bank_id
                                          AND bank.is_deleted = 0
-      LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                               AND tcha.is_deleted = 0
       -- 	for adjustments
       LEFT JOIN  Capspay.Tc_Timecard_Header tchvoid ON tch.timecard_header_adjusted_from_id = tchvoid.timecard_header_id
                                                        AND tchvoid.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tchavoid ON tchavoid.Timecard_Header_Id = tchvoid.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tchavoid ON tchavoid.timecard_header_id = tchvoid.timecard_header_id
                                                                    AND tchavoid.is_deleted = 0
                                                                    AND tchavoid.void_type = 'Void'
       WHERE      ig.eor_id = @P_Eor_Id
@@ -194,11 +198,11 @@ AS
                  AND (@P_Office IS NULL
                        OR (ig.office_id = @V_Office_Id))
                  AND (@P_Client_Id IS NULL
-                       OR (cl.Client_Id IN  (SELECT *
-                                                       FROM   #tmp_client_id)))
+                       OR (cl.client_id IN (SELECT *
+                                            FROM   #tmp_client_id)))
                  AND (@P_Project_Id IS NULL
-                       OR ( Proj.project_id IN (SELECT *
-                                                          FROM   #tmp_project_id)))
+                       OR (Proj.project_id IN (SELECT *
+                                               FROM   #tmp_project_id)))
                  AND (@P_Bank_No_From IS NULL
                        OR (bank.bank_no = @P_Bank_No_From))
                  AND (@P_Ssn_From IS NULL
@@ -215,7 +219,7 @@ AS
                             AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
                             OR (@P_Invoice_Num_From IS NOT NULL
                                 AND @P_Invoice_Num_From = @P_Invoice_Num_To)))
-                 AND (NOT(ISNULL(tchavoid.is_void_check,0) = 1
+                 AND (NOT(isnull(tchavoid.is_void_check, 0) = 1
                           AND ((@P_Invoice_Group_Id_From IS NOT NULL
                                 AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
                                 OR (@P_Invoice_Num_From IS NOT NULL
@@ -280,7 +284,7 @@ AS
                                                          AND tcg.is_deleted = 0
              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                      AND un.is_deleted = 0
-             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                       AND tcha.is_deleted = 0
              WHERE      tch.is_deleted = 0
              UNION ALL
@@ -299,7 +303,7 @@ AS
                                                          AND tcg.is_deleted = 0
              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                      AND un.is_deleted = 0
-             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                       AND tcha.is_deleted = 0
              WHERE      tch.is_deleted = 0
                         AND tcg.timecard_day_id IS NULL
@@ -319,7 +323,7 @@ AS
                                                   AND tce.is_deleted = 0
              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                                      AND un.is_deleted = 0
-             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                       AND tcha.is_deleted = 0
              WHERE      tch.is_deleted = 0
                         AND isnull(tch.timecard_type_id, 0) != 5
@@ -339,7 +343,7 @@ AS
                                                      AND tco.is_deleted = 0
               INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                                       AND un.is_deleted = 0
-              LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+              LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                        AND tcha.is_deleted = 0
               WHERE      tch.is_deleted = 0
                          AND isnull(tch.timecard_type_id, 0) != 5) AS a
@@ -432,7 +436,7 @@ AS
                                                AND emp_tax.is_deleted = 0
       INNER JOIN Capspay.Pr_Tax_Type tax_type ON emp_tax.tax_type_id = tax_type.tax_type_id
                                                  AND tax_type.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = emp_tax.timecard_header_void_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = emp_tax.timecard_header_void_id
                                                                AND tcha.is_deleted = 0
       GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
@@ -465,7 +469,7 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Deduction deduction ON tch.timecard_header_id = deduction.timecard_header_id
                                                             AND deduction.is_not_taken = 0
                                                             AND deduction.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
@@ -474,23 +478,20 @@ AS
       --  garnisments and trust funds
       INSERT #tmp_scr_ded
       SELECT     #tmp_Scr_Keys_Ps.pay_sheet_id,
-                 is_negative AS is_negative,
+                 IIF(deduction.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0) AS is_negative,
                  'G' AS ded_category,
                  'Deductions' AS ded_type,
                  SUM(isnull(deduction.amount, 0)) AS ded_amount
       FROM       #tmp_scr_keys_ps
       INNER JOIN Capspay.Ps_Deduction deduction ON #tmp_Scr_Keys_Ps.pay_sheet_id_coalesced = deduction.pay_sheet_id
                                                    AND deduction.is_deleted = 0
-      INNER JOIN (SELECT DISTINCT tch.pay_sheet_id,isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative FROM  Capspay.Tc_Timecard_Header tch 
-                                                   
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                               AND tcha.is_deleted = 0 AND tch.is_deleted = 0) AS a ON a.pay_sheet_id = deduction.pay_sheet_id
       GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
         is_negative
 
       --  Payments - by pay_sheet
-      SELECT     DISTINCT #tmp_Scr_Keys_Ps.pay_sheet_id,
+      SELECT     DISTINCT
+                 #tmp_Scr_Keys_Ps.pay_sheet_id,
                  isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), #tmp_Scr_Keys_Ps.is_adjustment) AS is_negative,
                  CASE
                    WHEN #tmp_Scr_Keys_Ps.pay_sheet_reprint_id IS NOT NULL THEN
@@ -504,17 +505,17 @@ AS
                  payment.payment_status AS payment_status,
                  isnull(payment.payment_type, 'C') AS payment_type,
                  CASE
-                       WHEN payment.payment_type = 'C' THEN
-                         isnull(payment.amount, 0)
-                       ELSE
-                         0
-                     END AS check_amount,
+                   WHEN payment.payment_type = 'C' THEN
+                     isnull(payment.amount, 0)
+                   ELSE
+                     0
+                 END AS check_amount,
                  CASE
-                       WHEN payment.payment_type = 'D' THEN
-                         isnull(payment.amount, 0)
-                       ELSE
-                         0
-                     END AS deposit_amount,
+                   WHEN payment.payment_type = 'D' THEN
+                     isnull(payment.amount, 0)
+                   ELSE
+                     0
+                 END AS deposit_amount,
                  tcha.void_type AS void_type
       INTO       #tmp_scr_chk
       FROM       #tmp_scr_keys_ps
@@ -524,9 +525,9 @@ AS
                                                AND payment.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = payment.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = payment.Timecard_Header_Void_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = payment.timecard_header_void_id
                                                                AND tcha.is_deleted = 0
-      WHERE      (ISNULL(tcha.Timecard_Header_Id,0)=0
+      WHERE      (isnull(tcha.timecard_header_id, 0) = 0
                    OR payment.payment_status = 'V')
 
       SELECT pay_sheet_id,
@@ -635,7 +636,7 @@ AS
                                       WHERE      #tmp_Scr_Keys.pay_sheet_id = tskey1.pay_sheet_id
                                       ORDER      BY
                                        concat(',', proj1.proj_name)
-                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '')), '&amp;', '&')
+                                      FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 1, '')), '&amp;', '&')
                   END) AS Proj_Name,
                  ps.ssn AS SSN,
                  'xxx-xx-' + SUBSTRING(ps.ssn, 6, 4) AS SSN_masked,
@@ -912,6 +913,5 @@ AS
       IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
         DROP TABLE #tmp_min_max_work_dates
   END
-  GO
 
-
+Go 
