@@ -34,6 +34,14 @@ AS
       	@P_User_Id = 707,
       	@P_Eor_Id= 1; 
       
+
+      	EXEC [CapsPay].[rp_cost_code_export_media] @P_Invoice_Number_From = '1000609411',
+      	@P_Invoice_Number_To  = '1000609411',
+      	@P_Rpt_Format = 'TXT',
+      	@P_User_Id = 707,
+      	@P_Eor_Id= 1; 
+
+
       
       */
       SET Nocount ON;
@@ -650,7 +658,7 @@ AS
       FROM   #texport
       ORDER  BY
         record_order,
-        rec_id
+        rec_id;
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult

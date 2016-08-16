@@ -2042,9 +2042,9 @@ AS
                      b.fee_type
                    WHEN b.line_type = 'T' THEN
                      b.tax_type_overhead_type
-                   WHEN b.line_type = 'W' THEN
+                   WHEN b.idwc_code IS NOT NULL THEN
                      'WC'
-                   WHEN b.line_type = 'D' THEN
+                   WHEN b.iddeduction_type IS NOT NULL THEN
                      'DEDUCTION'
                    ELSE
                      NULL
