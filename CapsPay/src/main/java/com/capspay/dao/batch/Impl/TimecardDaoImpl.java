@@ -144,6 +144,15 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
+	public Integer completeBatch(Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> completeBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("timecardSqlMap.completeBatch", params);
+	}
+	
+	@Override
 	public Integer reviewBatch(Long batchId, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> reviewBatch");
 		Map<String, Object> params = new HashMap<String, Object>();

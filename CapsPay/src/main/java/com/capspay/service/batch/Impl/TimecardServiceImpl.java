@@ -198,6 +198,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				 * timecardDto.setUpdateCount(-1); } else {
 				 * timecardDao.submitBatch(batchId, updateUser); }
 				 */
+			} else if (action.equalsIgnoreCase("complete") || action.equalsIgnoreCase("completeF")) {
+				timecardDao.completeBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("reviewBatch")) {
 				timecardDao.reviewBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("ReOpen")) {
@@ -220,7 +222,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				note.setParentKey(batchId);
 				note.setIsShowOnInvoice(0);
 				noteDao.saveOrUpdateNote(note);
-			}
+			} 
 			return timecardDto;
 		} catch (Exception e) {
 			e.printStackTrace();

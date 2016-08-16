@@ -27,6 +27,8 @@ public interface TimecardDao {
 	
 	public Integer submitBatch(Long batchId, Integer updateUser);
 	
+	public Integer completeBatch(Long batchId, Integer updateUser);
+	
 	public Integer reviewBatch(Long batchId, Integer updateUser);
 	
 	public Integer deleteTimecards(Integer updateUser, String timecardHeaderIds);
