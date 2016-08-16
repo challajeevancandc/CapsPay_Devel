@@ -584,6 +584,7 @@
 		                                                              AND emp_master.Is_Deleted = 0
 		WHERE   tcm.batch_id = #{batchId}
 		        AND tcm.Is_Deleted = 0
+		        AND tcm.Severity != 'W'
 		        AND ( tcm.Process_Type = 'Fringe' OR tcm.Process_Type = 'HTG');    
      
      </select>
