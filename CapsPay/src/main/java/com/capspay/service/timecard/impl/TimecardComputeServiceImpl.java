@@ -1296,17 +1296,18 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		dayType = tcd.getWorkStatus().toUpperCase();
 		
-		if (!(TC_STATUS_WORK.equalsIgnoreCase(dayType) || TC_STATUS_IDLE.equalsIgnoreCase(dayType))) {
-			if (TC_STATUS_HOL.equalsIgnoreCase(dayType) || TC_STATUS_HOL_NO_PAY.equalsIgnoreCase(dayType) || TC_STATUS_HOL_PAY.equalsIgnoreCase(dayType)) {
-				dayType = TC_STATUS_HOL;
-			}
+		System.out.println(tcd.getWorkStatus());
+		
+		if (TC_STATUS_HOL.equalsIgnoreCase(dayType) || TC_STATUS_HOL_NO_PAY.equalsIgnoreCase(dayType) || TC_STATUS_HOL_PAY.equalsIgnoreCase(dayType)) {
+			dayType = TC_STATUS_HOL;
+		}
 
-			if (tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0) {
-				if (tcd.getIsHoliday() == 1) {
-					dayType = TC_STATUS_HOL;
-				} else {
-					dayType = TC_STATUS_DOWN;
-				}
+		if ((TC_STATUS_HOL.equalsIgnoreCase(dayType) || TC_STATUS_HOL_NO_PAY.equalsIgnoreCase(dayType) || TC_STATUS_HOL_PAY.equalsIgnoreCase(dayType) || TC_STATUS_IDLE.equalsIgnoreCase(dayType)) 
+				&& tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0) {
+			if (tcd.getIsHoliday() == 1) {
+				dayType = TC_STATUS_HOL;
+			} else {
+				dayType = TC_STATUS_DOWN;
 			}
 		}
 
