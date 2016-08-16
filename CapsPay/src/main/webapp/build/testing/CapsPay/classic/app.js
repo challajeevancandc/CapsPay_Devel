@@ -194342,6 +194342,7 @@ Ext.define('Ext.ux.form.ItemSelector', {
 
 /**
  * Login Controller
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.login.LoginController', {
@@ -194371,9 +194372,9 @@ Ext.define('CapsPay.view.login.LoginController', {
                         result.errorMessage = conn.responseText;
                     }
                     if (result.loginSuccess) {
-                        //						Helper.setLoginUserId(result.securityUserId);
+                        // Helper.setLoginUserId(result.securityUserId);
                         Helper.setLoginData(result);
-                        //store secured token for timecard communications
+                        // store secured token for timecard communications
                         localStorage.setItem('securedToken', result.securedToken);
                         // store user and header information in local storage
                         me.setLocalStorageValue(result);
@@ -194384,13 +194385,13 @@ Ext.define('CapsPay.view.login.LoginController', {
                         if (result.userRoles) {
                             Permission.setUserRolesList(result.userRoles);
                         }
-                        //Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+                        // Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
                         if (result.admin) {
                             Permission.setIsMasterAdmin(result.admin);
                         } else {
                             Permission.setIsMasterAdmin(false);
                         }
-                        // end 
+                        // end
                         // Remove Login Window
                         if (me.getView() != undefined) {
                             me.getView().destroy();
@@ -194580,13 +194581,14 @@ Ext.define('CapsPay.view.login.LoginController', {
 
 /**
  * Login Window
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.login.Login', {
     extend: Ext.window.Window,
     xtype: 'login',
     controller: 'login',
-    //           bodyPadding: 10,
+    // bodyPadding: 10,
     title: 'CapsPay Login',
     closable: false,
     autoShow: true,
@@ -194676,6 +194678,7 @@ Ext.define('CapsPay.view.login.Login', {
 
 /**
  * Change Password Controller
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
@@ -194769,7 +194772,7 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
                         Helper.setLoginData(result);
                         // store user and header information in local storage
                         me.setLocalStorageValue(result);
-                        //						Helper.setLoginUserId(result.securityUserId);
+                        // Helper.setLoginUserId(result.securityUserId);
                         // for permission
                         if (result.userSecurables) {
                             Permission.setUserSecurablesList(result.userSecurables);
@@ -194777,13 +194780,13 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
                         if (result.userRoles) {
                             Permission.setUserRolesList(result.userRoles);
                         }
-                        //Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+                        // Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
                         if (result.admin) {
                             Permission.setIsMasterAdmin(result.admin);
                         } else {
                             Permission.setIsMasterAdmin(false);
                         }
-                        // end 
+                        // end
                         // Remove Login Window
                         me.getView().destroy();
                         Ext.Msg.show({
@@ -194812,7 +194815,7 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
                         });
                     }
                     // Add the main view to the viewport
-                    //						Ext.widget('app-main');
+                    // Ext.widget('app-main');
                     else if (result.loginSuccess == false) {
                         Ext.Msg.show({
                             title: 'Error',
@@ -194907,17 +194910,18 @@ Ext.define('CapsPay.store.SystemSecurityQuestion', {
 
 /**
  * Country model
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.model.common.ChangePassword', {
     extend: Ext.data.Model,
-    //	idProperty : 'id',
+    // idProperty : 'id',
     fields: [
-        //	        {
-        //	        	name : 'id',
-        //	        	defaultValue : 0,
-        //	        	type : 'int'
-        //	        },
+        // {
+        // name : 'id',
+        // defaultValue : 0,
+        // type : 'int'
+        // },
         {
             name: 'userId',
             type: 'string'
@@ -194975,20 +194979,21 @@ Ext.define('CapsPay.model.common.ChangePassword', {
 
 /**
  * Login Window
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.changepassword.ChangePassword', {
     extend: Ext.window.Window,
     xtype: 'change-password',
     controller: 'changepassword',
-    //           bodyPadding: 10,
+    // bodyPadding: 10,
     title: 'Change your Password',
     closable: false,
     autoShow: true,
     draggable: true,
     resizable: false,
-    //width : '25%',
-    //	maxWidth:500,
+    // width : '25%',
+    // maxWidth:500,
     width: 650,
     height: 510,
     border: false,
@@ -195084,7 +195089,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
                                     width: 17,
                                     id: 'infoToolTip',
                                     src: '../CapsPay/resources/images/Info.png',
-                                    //Helper.getTooltip(),
+                                    // Helper.getTooltip(),
                                     listeners: {
                                         render: function(p) {
                                             var theElem = p.getEl();
@@ -195143,18 +195148,9 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
                         change: 'onSetupSecurityQuestionsClick'
                     }
                 },
-                /*{
-					xtype : 'fieldcontainer',
-					layout : {
-						type : 'hbox',
-						pack:'center'
-					},
-					items : [ {
-						xtype : 'label',
-						labelStyle : 'font-weight:bold;',
-						text : 'OR'
-					} ]
-				},*/
+                /*
+		 * { xtype : 'fieldcontainer', layout : { type : 'hbox', pack:'center' }, items : [ { xtype : 'label', labelStyle : 'font-weight:bold;', text : 'OR' } ] },
+		 */
                 {
                     xtype: 'label',
                     html: "Setting up security questions will allow you to reset your password in the future."
@@ -195274,6 +195270,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 
 /**
  * Forget Password Controller
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
@@ -195304,7 +195301,7 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
                             title: 'Success',
                             msg: 'Your password was reset successfully. One Time Password sent to your mail.',
                             buttons: Ext.Msg.OK,
-                            //			    			icon : Ext.Msg.Error,
+                            // icon : Ext.Msg.Error,
                             fn: function(btn) {
                                 me.getView().destroy();
                                 // Open login window
@@ -195340,20 +195337,21 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
 
 /**
  * Login Window
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.forgetpassword.ForgetPassword', {
     extend: Ext.window.Window,
     xtype: 'forget-password',
     controller: 'forgetpassword',
-    //           bodyPadding: 10,
+    // bodyPadding: 10,
     title: 'Reset your Password',
     closable: false,
     autoShow: true,
     draggable: true,
     resizable: false,
-    //width : '25%',
-    //	maxWidth:650,
+    // width : '25%',
+    // maxWidth:650,
     width: 500,
     height: 200,
     border: false,
@@ -195449,7 +195447,7 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPassword', {
 Ext.define('CapsPay.view.routing.Routes', {
     extend: Ext.Mixin,
     processRoutes: function(tab) {
-        //setting active tab item
+        // setting active tab item
         var me = this;
         if (me && me.lookupReference('centerTabPanel')) {
             me.lookupReference('centerTabPanel').setActiveTab(tab);
@@ -195458,10 +195456,9 @@ Ext.define('CapsPay.view.routing.Routes', {
 });
 
 /**
- * This class is the main view for the application. It is specified in app.js as the
- * "autoCreateViewport" property. That setting automatically applies the "viewport"
- * plugin to promote that instance of this class to the body element.
- *
+ * This class is the main view for the application. It is specified in app.js as the "autoCreateViewport" property. 
+ * That setting automatically applies the "viewport" plugin to promote that instance of this class to the body element.
+ * 
  * TODO - Replace this content of this view to suite the needs of your application.
  */
 Ext.define('CapsPay.view.main.MainController', {
@@ -195492,18 +195489,12 @@ Ext.define('CapsPay.model.ComboModel', {
         }
     ]
 });
-/*,
-	        proxy: {
-	            type: 'memory',
-	            reader: {
-	                type: 'json'//,
-	               // rootProperty: 'employees'
-	            }
-	        }*/
+/*
+ * , proxy: { type: 'memory', reader: { type: 'json'//, // rootProperty: 'employees' } }
+ */
 
 /**
- * This singleton class is used to provide some variable value throughout
- * application like global variable
+ * This singleton class is used to provide some variable value throughout application like global variable
  * 
  * @author kshahu
  */
@@ -195541,7 +195532,7 @@ Ext.define('CapsPay.util.Helper', {
         currentBatchData: null,
         currentTrackingKeyData: null,
         loginData: {},
-        //variable is used as global
+        // variable is used as global
         eorId: 0,
         clientId: 0,
         projectId: 0,
@@ -195550,7 +195541,7 @@ Ext.define('CapsPay.util.Helper', {
         trackingKeySetId: 0,
         contractType: '',
         timecardType: null,
-        //isVenueClient : false,
+        // isVenueClient : false,
         isAdminApp: true,
         timecardSearchEorEmployee: "",
         // this is used to toauto refresh the timecards screen on compute - make it true
@@ -195571,11 +195562,11 @@ Ext.define('CapsPay.util.Helper', {
     },
     /**
 	 * Checks if the gross should be hidden
-	 *
+	 * 
 	 * @return true, if the user is a project user and gross should be hidden for a project user
 	 */
     isHideGross: function() {
-        //var currentClientData = Helper.getCurrentClientData();
+        // var currentClientData = Helper.getCurrentClientData();
         var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
         var hideGrossFromProjectUser = 0;
         var isHideGross = false;
@@ -195585,24 +195576,16 @@ Ext.define('CapsPay.util.Helper', {
                 hideGrossFromProjectUser = clientRecord.get('hideGrossFromProjectUser');
             }
         }
-        /*if ((currentClientData != null)
-		&& (currentClientData.hideGrossFromProjectUser != null)
-		&& (currentClientData.hideGrossFromProjectUser == "1")
-		&& (Helper.isProjectUser())) {
-			isHideGross = true;
-		}*/
+        /*
+		 * if ((currentClientData != null) && (currentClientData.hideGrossFromProjectUser != null) && (currentClientData.hideGrossFromProjectUser == "1") && (Helper.isProjectUser())) { isHideGross = true; }
+		 */
         if ((hideGrossFromProjectUser != null) && (hideGrossFromProjectUser == "1") && (Helper.isProjectUser())) {
             isHideGross = true;
         }
         return isHideGross;
     },
     /*
-	 * returns a string to indicate the user type
-	 * <ul>
-	 * <li> I - internal user
-	 * <li> C - client user
-	 * <li> P - project user
-	 * </ul>
+	 * returns a string to indicate the user type <ul> <li> I - internal user <li> C - client user <li> P - project user </ul>
 	 */
     getUserType: function() {
         var type = "I";
@@ -195617,7 +195600,7 @@ Ext.define('CapsPay.util.Helper', {
     },
     /**
 	 * Code to check client type
-	 *
+	 * 
 	 */
     getClientType: function() {
         var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -195630,10 +195613,10 @@ Ext.define('CapsPay.util.Helper', {
         }
         return clientType;
     },
-    //Helper.getCurrentClientData().clientType;
+    // Helper.getCurrentClientData().clientType;
     /**
 	 * Code to check project type
-	 *
+	 * 
 	 */
     getProjectType: function() {
         var projectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -195646,10 +195629,10 @@ Ext.define('CapsPay.util.Helper', {
         }
         return projectType;
     },
-    //Helper.getCurrentClientData().clientType;
+    // Helper.getCurrentClientData().clientType;
     /**
 	 * Checks if is a venue/project user.
-	 *
+	 * 
 	 * @return true, if is venue/project user
 	 */
     isVenueProjectUser: function(clientType, timecardType, userType) {
@@ -195660,16 +195643,10 @@ Ext.define('CapsPay.util.Helper', {
 	 */
     isVenueClient: function() {
         var isVenueClient = false;
-        /*	var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var clientType = "";
-		if(clientCombo) {
-			var clientRecord = clientCombo.getSelectedRecord();
-			if(clientRecord) {
-				clientType = clientRecord.get('clientType');
-			}
-		}
-		
-		*/
+        /*
+		 * var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0]; var clientType = ""; if(clientCombo) { var clientRecord = clientCombo.getSelectedRecord(); if(clientRecord) { clientType = clientRecord.get('clientType'); } }
+		 * 
+		 */
         if ((Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().clientType != null) && ("VENUE" == Helper.getCurrentClientData().clientType.toUpperCase())) {
             isVenueClient = true;
         }
@@ -195719,7 +195696,7 @@ Ext.define('CapsPay.util.Helper', {
     },
     isCommercialProject: function() {
         var isCommercialProject = true;
-        //		var loginData = Helper.getLoginData();
+        // var loginData = Helper.getLoginData();
         if ((Helper.getCurrentProjectData() != null)) {
             if ((Helper.getCurrentProjectData().contractType != null) && (Helper.getCurrentProjectData().contractType.length > 0)) {
                 if ("COMMERCIAL" == Helper.getCurrentProjectData().contractType.toUpperCase()) {
@@ -195732,9 +195709,7 @@ Ext.define('CapsPay.util.Helper', {
         return isCommercialProject;
     },
     /*
-	 * returns true if the user has been defined as a 'client' user -
-	 * in other words, a user that is only authorized to view data from a single client,
-	 * where the client-id is stored in the user's login record. 
+	 * returns true if the user has been defined as a 'client' user - in other words, a user that is only authorized to view data from a single client, where the client-id is stored in the user's login record.
 	 */
     isClientUser: function() {
         var isClientUser = true;
@@ -195745,11 +195720,8 @@ Ext.define('CapsPay.util.Helper', {
         return (isClientUser);
     },
     /*
-	 * returns true if the user has been defined as a 'project' user -
-	 * in other words, a user that is only authorized to view data from a single project,
-	 * where the project-id is stored in the user's login record. 
-	 * 'Project' users are usually created automatically when an external user creates a batch,
-	 * but can be set up manually.
+	 * returns true if the user has been defined as a 'project' user - in other words, a user that is only authorized to view data from a single project, where the project-id is stored in the user's login record. 'Project' users are usually created automatically when an external user creates a
+	 * batch, but can be set up manually.
 	 */
     isProjectUser: function() {
         var isProjectUser = true;
@@ -195773,7 +195745,7 @@ Ext.define('CapsPay.util.Helper', {
     },
     /**
 	 * Checks if the client or card-type = venue.
-	 *
+	 * 
 	 * @return true, if is venue
 	 */
     isVenue: function(clientType, timecardType) {
@@ -195815,40 +195787,35 @@ Ext.define('CapsPay.util.Helper', {
         return rs;
     },
     /**
-	 * returns true if the app is running on a client-only server,
-	 * i.e. and external server
+	 * returns true if the app is running on a client-only server, i.e. and external server
 	 */
     isExternalUser: function() {
-        /*boolean rc = true;
-		ServerProperties.readProperties();
-		String clientOnly = ServerProperties.clientOnly;
-		if ((clientOnly != null) && ("N".equalsIgnoreCase(clientOnly))) {
-			rc = false;
-		}
-		return (rc);*/
+        /*
+		 * boolean rc = true; ServerProperties.readProperties(); String clientOnly = ServerProperties.clientOnly; if ((clientOnly != null) && ("N".equalsIgnoreCase(clientOnly))) { rc = false; } return (rc);
+		 */
         return false;
     },
     /**
 	 * Checks if is internal user.
-	 *
+	 * 
 	 * @return true, if is internal user
 	 */
     isInternalUser: function() {
         return (Helper.getUserType() == "I" ? true : false);
     },
-    //Common Function to Show Screen if not openend as tab item
+    // Common Function to Show Screen if not openend as tab item
     showScreen: function(nodeTxt, titleText, icon, xtypeofview, viewController, searchText) {
         var nodeText = nodeTxt.replace(/ /g, '').replace('/', '');
         var hash = '!' + (nodeText || 'home');
         var itemSelector = '#' + nodeText;
-        //Get Tabpanel Object
+        // Get Tabpanel Object
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-        //Check timecards screen open or not if not open then open
+        // Check timecards screen open or not if not open then open
         if (Ext.ComponentQuery.query(itemSelector, tabPanel)[0] != undefined) {
             // updating the url for routing
             viewController.redirectTo(hash);
         } else {
-            //Open new if not Opened
+            // Open new if not Opened
             tabPanel.add({
                 title: titleText,
                 iconCls: icon,
@@ -195861,7 +195828,7 @@ Ext.define('CapsPay.util.Helper', {
             viewController.redirectTo(hash);
         }
     },
-    // this would be used to get the dynamic store object and assign that dynamic store to some view like (popup gtn msges) 
+    // this would be used to get the dynamic store object and assign that dynamic store to some view like (popup gtn msges)
     getStoreObject: function(url, modelName, extraParamsObj, isAutoLoad) {
         if (extraParamsObj === undefined || extraParamsObj === null) {
             extraParamsObj = '';
@@ -195902,7 +195869,7 @@ Ext.define('CapsPay.util.Helper', {
             });
         return updateOperationStore;
     },
-    //common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
+    // common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
     getStoreRecordsBasedUponId: function(store, cmb) {
         var val = cmb.getValue();
         var proxy = store.getProxy();
@@ -195917,14 +195884,14 @@ Ext.define('CapsPay.util.Helper', {
         // reload store
         store.load();
     },
-    // function to remove the tabitem based upon header eor/client combo selection 
+    // function to remove the tabitem based upon header eor/client combo selection
     removeDependentTabItem: function(dependencyValue) {
         // get tabPanel object
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         var navController = Ext.ComponentQuery.query('navigationpanel')[0].getController();
         // get the navigation panel store(treepanel) and remove the dependent pages based upon Eor selection
         var menuListStore = navController.getStore('getMenuList');
-        /*var menuListStore = Ext.ComponentQuery.query('#menuList')[0].getStore();*/
+        /* var menuListStore = Ext.ComponentQuery.query('#menuList')[0].getStore(); */
         var menuItemCount = menuListStore.getCount();
         for (var i = 0; i < menuItemCount; i++) {
             var record = menuListStore.getAt(i);
@@ -195943,27 +195910,25 @@ Ext.define('CapsPay.util.Helper', {
                 }
             }
         }
-        //code to close the timecard window (hrc/crew/crew2/sag/extra)
+        // code to close the timecard window (hrc/crew/crew2/sag/extra)
         var hourTimecardWindow = Ext.ComponentQuery.query('batch-hourtimecard', tabPanel)[0];
         if (hourTimecardWindow != undefined) {
             tabPanel.remove(hourTimecardWindow);
         }
-        //crew/crew2/venue
+        // crew/crew2/venue
         var crewTimecardWindow = Ext.ComponentQuery.query('crewtimecard', tabPanel)[0];
         if (crewTimecardWindow != undefined) {
             tabPanel.remove(crewTimecardWindow);
         }
-        //one day sag/extra
+        // one day sag/extra
         var sagTimecardWindow = Ext.ComponentQuery.query('onedaysagtimecard', tabPanel)[0];
         if (sagTimecardWindow != undefined) {
             tabPanel.remove(sagTimecardWindow);
         }
     },
-    /* Common code to display the msg like informational/error/warning/question
-	 *  like information ->  Ext.MessageBox.INFO
-	 *  error -> Ext.MessageBox.ERROR
-	 *  warning -> Ext.MessageBox.WARNING
-	 * */
+    /*
+	 * Common code to display the msg like informational/error/warning/question like information -> Ext.MessageBox.INFO error -> Ext.MessageBox.ERROR warning -> Ext.MessageBox.WARNING
+	 */
     showMessage: function(titleText, infoMsg, btn, showIcon) {
         Ext.MessageBox.show({
             title: titleText,
@@ -195974,7 +195939,7 @@ Ext.define('CapsPay.util.Helper', {
             icon: showIcon
         });
     },
-    //Confirmation popup - Pass Targeted function as parameter to the function
+    // Confirmation popup - Pass Targeted function as parameter to the function
     showConfirmation: function(confirmMsg, title, targetFn) {
         Ext.Msg.show({
             title: (title != "") ? title : 'Confirm',
@@ -195984,9 +195949,9 @@ Ext.define('CapsPay.util.Helper', {
             fn: targetFn
         });
     },
-    //Progress popup - show progress window
+    // Progress popup - show progress window
     showProgressWin: function(msg, progressText) {
-        //Progress msg
+        // Progress msg
         Ext.MessageBox.show({
             msg: (msg != "") ? msg : 'Saving, please wait...',
             progressText: progressText,
@@ -196002,10 +195967,10 @@ Ext.define('CapsPay.util.Helper', {
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 600000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             params: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     if (isReloadGrid)  {
@@ -196016,7 +195981,7 @@ Ext.define('CapsPay.util.Helper', {
                         Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -196212,6 +196177,7 @@ Ext.define('CapsPay.model.NavigationMenuList', {
 
 /**
  * Country model
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.model.common.Country', {
@@ -196231,6 +196197,7 @@ Ext.define('CapsPay.model.common.Country', {
 
 /**
  * State model
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.model.common.State', {
@@ -196274,10 +196241,9 @@ Ext.define('CapsPay.model.eor.Eor', {
             name: 'mastertaxCode',
             type: 'string'
         },
-        /*{
-				name : 'dbaName',
-				type : 'string'
-			},*/
+        /*
+	 * { name : 'dbaName', type : 'string' },
+	 */
         {
             name: 'fedId',
             type: 'string'
@@ -196691,10 +196657,9 @@ Ext.define('CapsPay.model.setup.Office', {
         }
     ]
 });
-/*,
-				convert : function(v, record) {
-					return record.get('officeAbbreviation') + ' - '+ record.get('officeName');
-				}*/
+/*
+						 * , convert : function(v, record) { return record.get('officeAbbreviation') + ' - '+ record.get('officeName'); }
+						 */
 
 /**
  * This is Work Status model
@@ -196813,14 +196778,9 @@ Ext.define('CapsPay.model.setup.BenefitGroup', {
             name: 'phone1',
             type: 'string'
         },
-        /*{
-				name : 'phone2',
-				type : 'string'
-			},
-			{
-				name : 'fax',
-				type : 'string'
-			},*/
+        /*
+	 * { name : 'phone2', type : 'string' }, { name : 'fax', type : 'string' },
+	 */
         {
             name: 'email',
             type: 'string'
@@ -196858,7 +196818,7 @@ Ext.define('CapsPay.model.setup.BenefitGroup', {
  */
 Ext.define('CapsPay.model.system.LookUpTable', {
     extend: Ext.data.Model,
-    //idProperty : 'lookupId',
+    // idProperty : 'lookupId',
     fields: [
         {
             name: 'lookupId',
@@ -196979,38 +196939,12 @@ Ext.define('CapsPay.view.main.MainModel', {
         name: 'CapsPay V4.3 Admin'
     },
     stores: {
-        /*navigationMenuList : {
-			type : 'tree',
-			model : 'CapsPay.model.NavigationMenuList',
-			autoLoad : true,
-			rootVisible : false,
-			defaultRootProperty : 'children',
-			// defaultRootText:'Admin App',
-			root : {
-				text : 'CapsPay'
-			},
-			 proxy: {
-		         type: 'ajax',
-		         url:CapsPay.util.Helper.getServicePath()+'AdminAppMenuList.json',
-		         reader: {
-		             type: 'json',
-		             rootProperty: 'children'
-		         }
-		     }
-		},
-
-		themesList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'ThemeList.json',
-				reader : {
-					type : 'json',
-					rootProperty : 'Themes'
-				}
-			}
-		},*/
+        /*
+		 * navigationMenuList : { type : 'tree', model : 'CapsPay.model.NavigationMenuList', autoLoad : true, rootVisible : false, defaultRootProperty : 'children', // defaultRootText:'Admin App', root : { text : 'CapsPay' }, proxy: { type: 'ajax',
+		 * url:CapsPay.util.Helper.getServicePath()+'AdminAppMenuList.json', reader: { type: 'json', rootProperty: 'children' } } },
+		 * 
+		 * themesList : { model : 'CapsPay.model.ComboModel', autoLoad : true, proxy : { type : 'ajax', url : CapsPay.util.Helper.getServicePath() + 'ThemeList.json', reader : { type : 'json', rootProperty : 'Themes' } } },
+		 */
         // For Country combo list
         countryList: {
             model: 'CapsPay.model.common.Country',
@@ -197041,7 +196975,7 @@ Ext.define('CapsPay.view.main.MainModel', {
         contractList: {
             model: 'CapsPay.model.setup.Contracts',
             autoLoad: true,
-            //autoDestroy : true,
+            // autoDestroy : true,
             proxy: {
                 type: 'ajax',
                 url: 'contractController/getContractComboList',
@@ -197270,7 +197204,7 @@ Ext.define('CapsPay.view.main.MainModel', {
             ]
         },
         // ...
-        //payRateSrc list in consec day rules and consec day pay band
+        // payRateSrc list in consec day rules and consec day pay band
         payRateSrcList: {
             fields: [
                 'id',
@@ -197342,12 +197276,12 @@ Ext.define('CapsPay.view.header.HeaderController', {
         var me = this;
         // store eor value in local storage
         localStorage.setItem('eorId', cmb.getValue());
-        //clear the header store combo
+        // clear the header store combo
         me.lookupReference('headerBatchType').reset();
         me.clearStoreData(true, true, true);
-        //remove the dependent pages based upon Eor selection from tabpanel
+        // remove the dependent pages based upon Eor selection from tabpanel
         Helper.removeDependentTabItem('isEorHeaderDependent');
-        //populate the client header combo based upon eor selection in header section
+        // populate the client header combo based upon eor selection in header section
         me.getClientList(cmb.getValue(), "", 0);
     },
     // Client Selection Code
@@ -197357,29 +197291,29 @@ Ext.define('CapsPay.view.header.HeaderController', {
         me.lookupReference('headerBatchType').reset();
         localStorage.setItem('clientId', me.lookupReference('headerClientCombo').getValue());
         localStorage.setItem('clientName', me.lookupReference('headerClientCombo').getRawValue());
-        //clear the header store combo
+        // clear the header store combo
         me.clearStoreData(false, true, true);
-        //remove the dependent pages based upon client selection from tabpanel
+        // remove the dependent pages based upon client selection from tabpanel
         Helper.removeDependentTabItem('isClientHeaderDependent');
-        //				Helper.setClientId(record.get('clientId'));
+        // Helper.setClientId(record.get('clientId'));
         Helper.setClientId(me.lookupReference('headerClientCombo').getValue());
         Helper.setProjectId(0);
         if (Helper.getIsAdminApp()) {
             if (Helper.isClientUser()) {
-                //show recent projects
+                // show recent projects
                 me.getRecentProjectComboListByClientId(me.lookupReference('headerClientCombo').getValue());
             } else {
-                //show all projects
+                // show all projects
                 me.getAllProjectComboList(me.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
             }
         } else {
-            //show all projects
+            // show all projects
             me.getAllProjectComboList(me.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
         }
         if (record != null && record.get('trackingKeySetId')) {
             me.getTrackingKeyDetail(Helper.getClientId(), 0, record.get('trackingKeySetId'));
         } else {
-            //fetches just current client data
+            // fetches just current client data
             me.getCurrentClientDetail(Helper.getClientId());
         }
     },
@@ -197388,9 +197322,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
         if (e.getKey() == e.ENTER) {
             localStorage.setItem('clientId', '0');
             localStorage.setItem('clientName', '');
-            //clear the header store combo
+            // clear the header store combo
             me.clearStoreData(false, true, true);
-            // add code here on enter button 
+            // add code here on enter button
             me.closeClientTabs();
             Helper.setClientId(0);
             me.refreshClientList();
@@ -197400,10 +197334,10 @@ Ext.define('CapsPay.view.header.HeaderController', {
         var me = this;
         var projectComboStore = me.getStore('projectComboList');
         projectComboStore.removeAll();
-        //Clear the Batch list store data
+        // Clear the Batch list store data
         var batchComboStore = me.getStore('batchComboList');
         batchComboStore.removeAll();
-        //this.getAllProjectComboList();
+        // this.getAllProjectComboList();
         // write code here to remove the clients panel, projects panel,batch panel
         // get tabPanel object
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
@@ -197420,34 +197354,21 @@ Ext.define('CapsPay.view.header.HeaderController', {
             tabPanel.remove(batchTab[0]);
         }
     },
-    /*currentIdProject = "";
-        		currentIdBatch = "";
-        		currentContractType = "";
-        		projectChanger.wipe();
-        		batchChanger.wipe();
-        		
-        		projectChanger.refreshList();
-
-        		Component[] items = centerPanel.getItems();
-        		for (int i = 0; i < items.length; i++) {
-        			Panel panel = (Panel) items[i];
-        			if (panel.isClosable()) {
-        				BWPanel temp = (BWPanel) panel;
-        				if (temp.isClientPanel()
-        				|| temp.isProjectPanel()
-        				|| temp.isBatchPanel()) {
-        					centerPanel.remove(panel);
-        				}
-        			}
-        		}*/
+    /*
+		 * currentIdProject = ""; currentIdBatch = ""; currentContractType = ""; projectChanger.wipe(); batchChanger.wipe();
+		 * 
+		 * projectChanger.refreshList();
+		 * 
+		 * Component[] items = centerPanel.getItems(); for (int i = 0; i < items.length; i++) { Panel panel = (Panel) items[i]; if (panel.isClosable()) { BWPanel temp = (BWPanel) panel; if (temp.isClientPanel() || temp.isProjectPanel() || temp.isBatchPanel()) { centerPanel.remove(panel); } } }
+		 */
     refreshClientList: function() {
         var me = this;
         var eorCombo = me.lookupReference('headerEorCombo');
         var clientCombo = me.lookupReference('headerClientCombo');
         if (Helper.getClientId() > 0) {
-            //if user locked to one client, don't fetch data
+            // if user locked to one client, don't fetch data
             var clientStore = me.getStore('clientComboList');
-            //remove the dependent pages based upon client selection from tabpanel
+            // remove the dependent pages based upon client selection from tabpanel
             Helper.removeDependentTabItem('isClientHeaderDependent');
             Helper.removeDependentTabItem('isProjectHeaderDependent');
             Helper.removeDependentTabItem('isBatchHeaderDependent');
@@ -197458,10 +197379,10 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 var record = clientStore.getAt(recordIndex);
                 clientCombo.setValue(record.get('clientId'));
                 if (Helper.getProjectId() > 0) {
-                    //fetches both client and project data
+                    // fetches both client and project data
                     me.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId(), Helper.getTrackingKeySetId());
                 } else {
-                    //fetches just client data
+                    // fetches just client data
                     me.getCurrentClientDetail(Helper.getClientId());
                 }
             } else {
@@ -197474,17 +197395,16 @@ Ext.define('CapsPay.view.header.HeaderController', {
         }
     },
     /*
-        	 * Fetch the tracking-key set for the current project.
-        	 * This enables the system to display the appropriate names for each of the tracking keys. 
-        	 */
+	 * Fetch the tracking-key set for the current project. This enables the system to display the appropriate names for each of the tracking keys.
+	 */
     getTrackingKeyDetail: function(clientId, projectId, trackingKeySetId) {
         var me = this;
-        //fetch current client data
+        // fetch current client data
         if (clientId != null && clientId != 0)  {
             me.getCurrentClientDetail(clientId);
         }
         
-        //fetch current project data
+        // fetch current project data
         if (projectId != null && projectId != 0)  {
             me.getCurrentProjectDetail(projectId);
         }
@@ -197570,7 +197490,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
         clientDetailStore.load(function(store, records, success) {
             if (success) {
                 if (store.length > 0) {
-                    //set client name
+                    // set client name
                     me.lookupReference('headerClientCombo').getStore().removeAll();
                     me.lookupReference('headerClientCombo').getStore().add(store[0].data);
                     me.lookupReference('headerClientCombo').setValue(clientId);
@@ -197578,7 +197498,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                     localStorage.setItem('clientId', clientId);
                     Helper.setClientId(clientId);
                     localStorage.setItem('clientName', me.lookupReference('headerClientCombo').getRawValue());
-                    //load projects related to client
+                    // load projects related to client
                     if (me.lookupReference('headerProjectCombo')) {
                         // me.getAllProjectComboList(store[0].get('clientId'),0);
                         var projectComboStore = me.getStore('projectComboList');
@@ -197593,9 +197513,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
                                     localStorage.setItem('projectId', projectId);
                                     Helper.setProjectId(projectId);
                                     me.lookupReference('headerProjectCombo').setValue(projectId);
-                                    //load the tracking key detail
+                                    // load the tracking key detail
                                     me.getTrackingKeyDetail(clientId, projectId, projectComboStore.getAt(0).get('trackingKeySetId'));
-                                    //get batch  detail
+                                    // get batch detail
                                     var batchComboStore = me.getStore('batchComboList');
                                     batchComboStore.getProxy().setExtraParams({
                                         'projectId': projectId,
@@ -197610,7 +197530,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                                                 localStorage.setItem('batchId', batchId);
                                                 Helper.setBatchId(batchId);
                                                 me.getCurrentBatchDetail(batchId);
-                                                //set the batch Number in batch combo
+                                                // set the batch Number in batch combo
                                                 var headerBatchCombo = me.lookupReference('headerBatchCombo');
                                                 var selectedBatch = headerBatchCombo.findRecordByValue(batchId);
                                                 headerBatchCombo.select(selectedBatch);
@@ -197638,7 +197558,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
         clientStore.load(function(records, operation, success) {
             if (success) {
                 if (records.length == 1) {
-                    //if only one record is there then select the client automatically
+                    // if only one record is there then select the client automatically
                     var selectedRecord = clientStore.getAt(0);
                     if (selectedRecord == null) {
                         selectedRecord = records[0];
@@ -197652,16 +197572,15 @@ Ext.define('CapsPay.view.header.HeaderController', {
             }
         });
     },
-    //if client is not there then load default client list
-    //            				me.getClientList(eorId, '',  0);
-    /* else {
-            				if(me.lookupReference('headerClientCombo'))
-            				me.lookupReference('headerClientCombo').expand();
-            			}*/
+    // if client is not there then load default client list
+    // me.getClientList(eorId, '', 0);
+    /*
+					 * else { if(me.lookupReference('headerClientCombo')) me.lookupReference('headerClientCombo').expand(); }
+					 */
     // Project Selection Code
     onProjectSelect: function(cmb, record, eOpts) {
         var me = this;
-        //clear the header store combo
+        // clear the header store combo
         me.lookupReference('headerBatchType').reset();
         me.clearStoreData(false, false, true);
         // store projectId
@@ -197672,7 +197591,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
             if (me.lookupReference('headerProjectCombo').getRawValue() == 'Open Batches') {
                 me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(), 'Open', 'Crew');
             } else {
-                //  all batches
+                // all batches
                 me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue());
             }
         } else {
@@ -197689,20 +197608,19 @@ Ext.define('CapsPay.view.header.HeaderController', {
     onProjectEnter: function(field, e) {
         if (e.getKey() == e.ENTER) {}
     },
-    //localStorage.setItem('projectId', '0');
-    // add code here on enter button 
+    // localStorage.setItem('projectId', '0');
+    // add code here on enter button
     closeProjectTabs: function() {
         var me = this;
-        /*	//Clear the Batch list store data
-				var batchComboStore =  me.getStore('batchComboList');
-				batchComboStore.removeAll();
-				me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),null, null);*/
+        /*
+		 * //Clear the Batch list store data var batchComboStore = me.getStore('batchComboList'); batchComboStore.removeAll(); me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),null, null);
+		 */
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-        /*var projectTab = Ext.ComponentQuery.query('client-projects');*/
+        /* var projectTab = Ext.ComponentQuery.query('client-projects'); */
         var batchTab = Ext.ComponentQuery.query('project-batches');
-        /*if (projectTab) {
-            		tabPanel.remove(projectTab[0]);
-            	}*/
+        /*
+		 * if (projectTab) { tabPanel.remove(projectTab[0]); }
+		 */
         if (batchTab) {
             tabPanel.remove(batchTab[0]);
         }
@@ -197746,9 +197664,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
         var me = this;
         if (cmb.getRawValue() == 'Open Batches') {
             me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(), 'Open', 'Crew');
-        } else //batchType
+        } else // batchType
         {
-            //  all batches
+            // all batches
             me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(), null, null);
         }
     },
@@ -197762,10 +197680,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
             Helper.setBatchId(record.get('batchId'));
             Helper.setBatchType(record.get('batchType'));
             me.getCurrentBatchDetail(Helper.getBatchId());
-            /*var batchCombo = me.lookupReference('headerBatchCombo');
-					// search for batch
-                	var batchStore = me.getStore('batchComboList');
-                	var recordIndex = batchStore.findExact('batchId', parseInt(batchCombo.getValue()));*/
+            /*
+			 * var batchCombo = me.lookupReference('headerBatchCombo'); // search for batch var batchStore = me.getStore('batchComboList'); var recordIndex = batchStore.findExact('batchId', parseInt(batchCombo.getValue()));
+			 */
             if (Helper.getIsAdminApp()) {
                 me.openTimecardScreen();
             }
@@ -197775,7 +197692,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
         var me = this;
         // store reset batch id
         localStorage.setItem('batchId', '0');
-        // add code here on enter button click 
+        // add code here on enter button click
         var batchCombo = me.lookupReference('headerBatchCombo');
         // search for batchid in existing store
         var batchStore = me.getStore('batchComboList');
@@ -197804,43 +197721,24 @@ Ext.define('CapsPay.view.header.HeaderController', {
         }
     },
     /*
-                	// store reset batch id
-					localStorage.setItem('batchId', '0');
-                	// add code here on enter button click 
-                	var batchCombo = me.lookupReference('headerBatchCombo');
-                	// search for batchid in existing store
-                	var batchStore = me.getStore('batchComboList');
-                	var recordIndex = batchStore.findExact('batchId',parseInt(batchCombo.getRawValue()));
-                	// check for valid batch number
-                	if(recordIndex < 0) {
-                		var regExp = /^\.?\d+$/;
-                    	if (!regExp.test(batchCombo.getRawValue().trim())) {
-                    		Helper.showMessage('Information','Please enter valid batch number', null, Ext.MessageBox.INFO);
-                    		batchCombo.setValue('');
-                    		return ;
-                    	}
-                	}
-                	
-                	if (recordIndex >= 0) {
-                		if(!Helper.getIsAdminApp()) {
-                    		me.openTimecardScreen();
-                    	}
-        				
-        				
-                	} else {
-                		me.getBatchDetailByBatchNumber(field.getRawValue(),me.lookupReference('headerEorCombo').getValue(), 0);
-                	}
-                */
+			 * // store reset batch id localStorage.setItem('batchId', '0'); // add code here on enter button click var batchCombo = me.lookupReference('headerBatchCombo'); // search for batchid in existing store var batchStore = me.getStore('batchComboList'); var recordIndex =
+			 * batchStore.findExact('batchId',parseInt(batchCombo.getRawValue())); // check for valid batch number if(recordIndex < 0) { var regExp = /^\.?\d+$/; if (!regExp.test(batchCombo.getRawValue().trim())) { Helper.showMessage('Information','Please enter valid batch number', null,
+			 * Ext.MessageBox.INFO); batchCombo.setValue(''); return ; } }
+			 * 
+			 * if (recordIndex >= 0) { if(!Helper.getIsAdminApp()) { me.openTimecardScreen(); }
+			 * 
+			 *  } else { me.getBatchDetailByBatchNumber(field.getRawValue(),me.lookupReference('headerEorCombo').getValue(), 0); }
+			 */
     openTimecardScreen: function() {
         var me = this;
         // get tabPanel object
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-        //        		var batchTab = Ext.ComponentQuery.query('project-batches',tabPanel)[0];
-        //close the batch tab
-        //        		if (batchTab)
-        //        		tabPanel.remove(batchTab);
+        // var batchTab = Ext.ComponentQuery.query('project-batches',tabPanel)[0];
+        // close the batch tab
+        // if (batchTab)
+        // tabPanel.remove(batchTab);
         Helper.showScreen("Timecards", "Timecards", 'timecards-icon', 'batch-timecard', me);
-        //select  the node
+        // select the node
         var menuList = Ext.ComponentQuery.query('#menuList')[0];
         var menuListStore = menuList.getStore();
         var recordIndex = menuListStore.findExact('text', 'Timecards');
@@ -197878,7 +197776,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                     } else {
                         batchId = batchComboStore.first().data.batchId;
                     }
-                    //set the batch Number in batch combo
+                    // set the batch Number in batch combo
                     var headerBatchCombo = me.lookupReference('headerBatchCombo');
                     var selectedBatch = headerBatchCombo.findRecordByValue(batchId);
                     headerBatchCombo.select(selectedBatch);
@@ -197910,15 +197808,15 @@ Ext.define('CapsPay.view.header.HeaderController', {
                     var eorId = store[0].get('eorId');
                     var projectId = store[0].get('projectId');
                     var clientId = store[0].get('clientId');
-                    //set eor id
+                    // set eor id
                     me.lookupReference('headerEorCombo').setValue(eorId);
-                    //storing eor value
+                    // storing eor value
                     localStorage.setItem('eorId', eorId);
                     Helper.removeDependentTabItem('isClientHeaderDependent');
-                    //set header combo detail
+                    // set header combo detail
                     me.setAllHeaderComboDetail(clientId, projectId, batchId);
                 } else {
-                    //resetting local storage value
+                    // resetting local storage value
                     me.resetLocalStorageValue();
                     Helper.showMessage('Information', 'The batch you entered does not exist.', null, Ext.MessageBox.INFO);
                 }
@@ -197926,20 +197824,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
         });
     },
     afterAppHeaderViewRender: function() {},
-    /*if (!Helper.isClientUser() || Helper.isVenueClient()) {
-            		this.lookupReference('headerBatchType').hide();
-        		}*/
-    /*if (Helper.isVenueClient()) {
-					//open batches
-					this.lookupReference('headerBatchType').setValue(0);
-					var record = this.lookupReference('headerBatchType').getStore().getAt(0);
-					this.lookupReference('headerBatchType').select(record);
-				} else {
-					//all batches
-					this.lookupReference('headerBatchType').setValue(1);
-					var record = this.lookupReference('headerBatchType').getStore().getAt(1);
-					this.lookupReference('headerBatchType').select(record);
-				}*/
+    /*
+		 * if (!Helper.isClientUser() || Helper.isVenueClient()) { this.lookupReference('headerBatchType').hide(); }
+		 */
+    /*
+		 * if (Helper.isVenueClient()) { //open batches this.lookupReference('headerBatchType').setValue(0); var record = this.lookupReference('headerBatchType').getStore().getAt(0); this.lookupReference('headerBatchType').select(record); } else { //all batches
+		 * this.lookupReference('headerBatchType').setValue(1); var record = this.lookupReference('headerBatchType').getStore().getAt(1); this.lookupReference('headerBatchType').select(record); }
+		 */
     setDefaultEorValue: function(store, records, success) {
         var me = this;
         if (store.getCount() > 0) {
@@ -197953,7 +197844,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 localStorage.setItem('eorId', eorCombo.getValue());
             }
             Helper.setEorId(eorCombo.getValue());
-            //populate the client combo based upon eor selection in header section
+            // populate the client combo based upon eor selection in header section
             var clientComboStore = me.getStore('clientComboList');
             if (localStorage.getItem('clientId') != '0') {
                 me.fetchSavedHeaderDetail(clientComboStore);
@@ -197971,52 +197862,53 @@ Ext.define('CapsPay.view.header.HeaderController', {
             'eorId': eorCombo.getValue(),
             'clientId': (localStorage.getItem('clientId') == null ? 0 : localStorage.getItem('clientId'))
         });
-        /*,
-							'clientName'  : localStorage.getItem('clientName')*/
+        /*
+		 * , 'clientName' : localStorage.getItem('clientName')
+		 */
         clientComboStore.load(function(records, operation, success) {
             if (success) {
                 var recordIndex = clientComboStore.findExact('clientId', parseInt(localStorage.getItem('clientId')));
                 if (recordIndex >= 0) {
-                    //select header client
+                    // select header client
                     headerClientCombo.setValue(localStorage.getItem('clientId'));
-                    //if external User 
+                    // if external User
                     if (Helper.getLoginData().clientId != 0) {
                         me.lookupReference('headerEorCombo').hide();
                         me.lookupReference('headerEorComboDspField').show();
-                        /*me.lookupReference('headerEorComboDspField').setValue(me.lookupReference('headerEorCombo').getRawValue());*/
+                        /* me.lookupReference('headerEorComboDspField').setValue(me.lookupReference('headerEorCombo').getRawValue()); */
                         me.lookupReference('headerClientCombo').hide();
                         me.lookupReference('headerClientComboDspField').show();
                         me.lookupReference('headerClientComboDspField').setValue(me.lookupReference('headerClientCombo').getRawValue());
                         me.lookupReference('headerBatchType').hide();
                     }
                     if (localStorage.getItem('projectId') == '0') {
-                        //load current tracking key detail,current client data and current project data
+                        // load current tracking key detail,current client data and current project data
                         me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), clientComboStore.getAt(recordIndex).get('trackingKeySetId'));
                     }
-                    //load projects related to clientid
+                    // load projects related to clientid
                     var projectComboStore = me.getStore('projectComboList');
                     if (localStorage.getItem('projectId') != '0') {
-                        //load specific project
+                        // load specific project
                         projectComboStore.getProxy().setExtraParams({
                             'clientId': headerClientCombo.getValue()
                         });
-                        //projectComboStore.getProxy().setExtraParams({'clientId' : headerClientCombo.getValue(), 'projectId' : localStorage.getItem('projectId')});
+                        // projectComboStore.getProxy().setExtraParams({'clientId' : headerClientCombo.getValue(), 'projectId' : localStorage.getItem('projectId')});
                         projectComboStore.load(function(records, operation, success) {
                             if (success) {
                                 if (projectComboStore.getCount() > 0) {
                                     var recordIndex = projectComboStore.findExact('projectId', parseInt(localStorage.getItem('projectId')));
-                                    //load current tracking key detail,current client data and current project data
+                                    // load current tracking key detail,current client data and current project data
                                     me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), projectComboStore.getAt(recordIndex).get('trackingKeySetId'));
                                     if (recordIndex >= 0) {
                                         headerProjectCombo.setValue(localStorage.getItem('projectId'));
-                                        //if external User 
+                                        // if external User
                                         if (Helper.getLoginData().projectId != 0) {
                                             me.lookupReference('headerProjectCombo').hide();
                                             me.lookupReference('headerProjectComboDspField').show();
                                             me.lookupReference('headerProjectComboDspField').setValue(me.lookupReference('headerProjectCombo').getRawValue());
                                         }
                                     }
-                                    //load batch list related to project
+                                    // load batch list related to project
                                     if (localStorage.getItem('batchId') != '0') {
                                         me.getBatchComboList(headerProjectCombo.getValue(), null, null);
                                     } else {
@@ -198027,14 +197919,14 @@ Ext.define('CapsPay.view.header.HeaderController', {
                         });
                     } else // end of loading batch
                     {
-                        //load all projects
+                        // load all projects
                         me.getAllProjectComboList(headerClientCombo.getValue(), 0);
                     }
                 }
             }
         });
     },
-    //end of project load
+    // end of project load
     resetLocalStorageValue: function() {
         localStorage.setItem('eorId', 0);
         localStorage.setItem('clientId', 0);
@@ -198394,10 +198286,9 @@ Ext.define('CapsPay.model.project.Batches', {
             name: 'invoiceId',
             type: 'int'
         },
-        /*{
-				name : 'invoiceGroupId' ,
-				type : 'int'
-			},*/
+        /*
+	 * { name : 'invoiceGroupId' , type : 'int' },
+	 */
         {
             name: 'signatoryNumber',
             type: 'string'
@@ -198579,42 +198470,42 @@ Ext.define('CapsPay.model.project.Batches', {
         },
         {
             name: 'officeAbbreviation',
-            //Office
+            // Office
             type: 'string'
         },
         {
             name: 'projectName',
-            //Project 
+            // Project
             type: 'string'
         },
         {
             name: 'numCards',
-            //Timecards
+            // Timecards
             type: 'int'
         },
         {
             name: 'notes',
-            //Notes
+            // Notes
             type: 'string'
         },
         {
             name: 'checkNumbersAssigned',
-            //checkNumbersAssigned
+            // checkNumbersAssigned
             type: 'string'
         },
         {
             name: 'checksPrinted',
-            //Check Printed
+            // Check Printed
             type: 'string'
         },
         {
             name: 'sentToAccounting',
-            //Sent to Accounting
+            // Sent to Accounting
             type: 'string'
         },
         {
             name: 'isAdjustment',
-            //isAdjustment
+            // isAdjustment
             type: 'int'
         },
         {
@@ -198631,7 +198522,7 @@ Ext.define('CapsPay.model.project.Batches', {
  */
 Ext.define('CapsPay.model.client.ProjectHeader', {
     extend: Ext.data.Model,
-    //	idProperty : 'projectId',
+    // idProperty : 'projectId',
     fields: [
         {
             name: 'projectId',
@@ -199050,8 +198941,8 @@ Ext.define('CapsPay.view.header.HeaderModel', {
     extend: Ext.app.ViewModel,
     alias: 'viewmodel.headerviewmodel',
     stores: {
-        /*Header section combo  store declaration*/
-        /*EOR store declaration*/
+        /* Header section combo store declaration */
+        /* EOR store declaration */
         eorComboList: {
             model: 'CapsPay.model.eor.Eor',
             autoLoad: true,
@@ -199105,7 +198996,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
             ]
         },
         batchComboList: {
-            //model:'CapsPay.model.project.Batches',
+            // model:'CapsPay.model.project.Batches',
             fields: [
                 {
                     name: 'batchId',
@@ -199155,7 +199046,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
             }
         },
         batchDetailByBatchNumber: {
-            //model:'CapsPay.model.project.Batches',
+            // model:'CapsPay.model.project.Batches',
             fields: [
                 {
                     name: 'clientId',
@@ -199209,7 +199100,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
             }
         },
         currentClientDetailByClientId: {
-            //model:'CapsPay.model.project.Batches',
+            // model:'CapsPay.model.project.Batches',
             fields: [
                 {
                     name: 'clientId',
@@ -199228,35 +199119,18 @@ Ext.define('CapsPay.view.header.HeaderModel', {
                     type: 'int'
                 }
             ],
-            //,
-            /*  {name : 'wcomp_type_code',type :'string'},{name : 'amDept',type  : 'string'},
-	               	{name : 'userIdPrefix',type : 'string'},{name : 'timeCardSow',type : 'string'},
-	               	{name : 'waiveMp',type : 'int'},{name : 'ignorePremiumOt',type : 'int'},
-	               	{name : 'calcFringes',type : 'int'},{name : 'calcTaxes',type : 'int'},
-	               	{name : 'allowClientUse',type : 'int'},{name : 'projectSpecialRule',type : 'string'},
-	               	{name : 'amCustomerNum',type : 'string'},{name : 'clientCoordinatorEmail',type : 'string'},
-	               	{name : 'clientParentId', type : 'int'},
-	               	{name : 'producersWeekSow', type : 'string'},{name : 'includeGoldHrsInWeeklyGty', type : 'int'},
-	            	{name : 'useCostcodeMapping', type : 'int'},{name : 'hideGrossFromProjectUser', type : 'int'},
-	            	{name : 'startOfProducersWeek', type : 'date'},{name : 'unlockCommercialOccPayRates', type : 'int'},
-	            	{name : 'eorId', type : 'int'},{name : 'clientBillingPoolId', type : 'int'},
-	            	{name : 'reportGroupId', type : 'int'},{name : 'diskFormatId', type : 'int'},
-	            	{name : 'costGroupId', type : 'int'},{name : 'productLineId', type : 'int'},
-	            	{name : 'wcGroupId', type : 'int'},{name : 'homeVenue', type : 'string'},
-	            	{name : 'isAutoTimecardRefresh', type : 'int'},{name : 'isUseShowMaint', type : 'int'},
-	            	{name : 'isSendCheckToClient', type : 'int'},{name : 'checkStubDetail', type : 'string'},
-	            	{name : 'isNoBillingCutoffs', type : 'int'},{name : 'IS_CALC_FLAT_PERCENT', type : 'int'},
-	            	{name : 'isAllowEmployeePunch', type : 'int'},{name : 'isForceSuiOnRes', type : 'int'},
-	            	{name : 'isForceWcOnRes', type : 'int'},{name : 'isForceNoFringeCalc', type : 'int'},
-	            	{name : 'isNoBillFutaCr', type : 'int'},{name : 'isActive', type : 'int'},
-	            	{name : 'externalClientId', type : 'string'},{name : 'externalClientIdLen', type : 'string'},
-	            	{name : 'creditLimit', type : 'float'},,{name : 'creditTerms', type : 'string'},
-	            	{name : 'createDate', type : 'date'},{name : 'startOfWorkPeriod', type : 'date'},
-	            	{name : 'deleted', type : 'int'},{name : 'updateCount', type : 'int'},
-	            	{name : 'userId', type : 'string'},{name : 'updateDatetime', type : 'date'},
-	            	{name : 'projectCount', type : 'int'},{name : 'wageBasePerClient', type : 'int'},
-	            	{name : 'fienNumber', type : 'string'},{name : 'invoiceGroupCount', type : 'int'},{name : 'isSickTimeAccrual', type : 'int'}
-	            	,{name : 'isEgnyte', type : 'int'}*/
+            // ,
+            /*
+			 * {name : 'wcomp_type_code',type :'string'},{name : 'amDept',type : 'string'}, {name : 'userIdPrefix',type : 'string'},{name : 'timeCardSow',type : 'string'}, {name : 'waiveMp',type : 'int'},{name : 'ignorePremiumOt',type : 'int'}, {name : 'calcFringes',type : 'int'},{name :
+			 * 'calcTaxes',type : 'int'}, {name : 'allowClientUse',type : 'int'},{name : 'projectSpecialRule',type : 'string'}, {name : 'amCustomerNum',type : 'string'},{name : 'clientCoordinatorEmail',type : 'string'}, {name : 'clientParentId', type : 'int'}, {name : 'producersWeekSow', type :
+			 * 'string'},{name : 'includeGoldHrsInWeeklyGty', type : 'int'}, {name : 'useCostcodeMapping', type : 'int'},{name : 'hideGrossFromProjectUser', type : 'int'}, {name : 'startOfProducersWeek', type : 'date'},{name : 'unlockCommercialOccPayRates', type : 'int'}, {name : 'eorId', type :
+			 * 'int'},{name : 'clientBillingPoolId', type : 'int'}, {name : 'reportGroupId', type : 'int'},{name : 'diskFormatId', type : 'int'}, {name : 'costGroupId', type : 'int'},{name : 'productLineId', type : 'int'}, {name : 'wcGroupId', type : 'int'},{name : 'homeVenue', type : 'string'},
+			 * {name : 'isAutoTimecardRefresh', type : 'int'},{name : 'isUseShowMaint', type : 'int'}, {name : 'isSendCheckToClient', type : 'int'},{name : 'checkStubDetail', type : 'string'}, {name : 'isNoBillingCutoffs', type : 'int'},{name : 'IS_CALC_FLAT_PERCENT', type : 'int'}, {name :
+			 * 'isAllowEmployeePunch', type : 'int'},{name : 'isForceSuiOnRes', type : 'int'}, {name : 'isForceWcOnRes', type : 'int'},{name : 'isForceNoFringeCalc', type : 'int'}, {name : 'isNoBillFutaCr', type : 'int'},{name : 'isActive', type : 'int'}, {name : 'externalClientId', type :
+			 * 'string'},{name : 'externalClientIdLen', type : 'string'}, {name : 'creditLimit', type : 'float'},,{name : 'creditTerms', type : 'string'}, {name : 'createDate', type : 'date'},{name : 'startOfWorkPeriod', type : 'date'}, {name : 'deleted', type : 'int'},{name : 'updateCount', type :
+			 * 'int'}, {name : 'userId', type : 'string'},{name : 'updateDatetime', type : 'date'}, {name : 'projectCount', type : 'int'},{name : 'wageBasePerClient', type : 'int'}, {name : 'fienNumber', type : 'string'},{name : 'invoiceGroupCount', type : 'int'},{name : 'isSickTimeAccrual', type :
+			 * 'int'} ,{name : 'isEgnyte', type : 'int'}
+			 */
             autoLoad: false,
             proxy: {
                 type: 'ajax',
@@ -199268,37 +199142,15 @@ Ext.define('CapsPay.view.header.HeaderModel', {
             }
         },
         currentProjectDetailList: {
-            //model:'CapsPay.model.project.Batches',
-            /*	fields :  [{name : 'projectId'},{name : 'projectName'},{name : 'description'},{name : 'contractType'},
-			           {name : 'budget'},{name : 'allowWalkingMeals'},
-                    	{name : 'waiveMp'},{name : 'isNoBillingCutoffs'},
-                    	{name : 'isEmailReportstoClient'},{name : 'isZipReports'},
-                    	{name : 'isSendCheckToClient'},{name : 'checkStubDetail'},
-                    	{name : 'optionToWaiveMp'},{name : 'jobNumber'},
-                     	{name : 'useFrenchHours'},{name : 'ignorePremiumOt'},
-                     	{name : 'forceZeroScale'},{name : 'isActive'},
-                     	{name : 'contactName'},{name : 'contactEmail'},
-                     	{name : 'contactPhone'},{name : 'startOfProducersWeek'},
-                     	{name : 'amJobNumber'},{name : 'trackingKeySetId'},
-                     	{name : 'clientId'},{name : 'unionJurisdictionId'},
-                     	{name : 'wcompTypeCode'},{name : 'allowPayBelowScale'},
-                     	{name : 'amDept'},{name : 'workZone'},
-                     	{name : 'defaultOnProd'},{name : 'defaultTimeIn'},
-                     	{name : 'defaultTimeM1Out'},{name : 'defaultTimeM1In'},
-                     	{name : 'defaultTimeOut'},{name : 'tk1Val'},
-                     	{name : 'tk2Val'},{name : 'tk3Val'},
-                     	{name : 'tk4Val'},{name : 'tk5Val'},
-                     	{name : 'tk1Name'},,{name : 'tk1Allow'},
-                     	{name : 'tk2Name'},{name : 'tk2Allow'},
-                     	{name : 'tk3Name'},{name : 'tk3Allow'},
-                     	{name : 'tk4Name'},{name : 'tk4Allow'},
-                     	{name : 'tk5Name'},
-                     	{name : 'tk5Allow'},{name : 'projectCategory'},
-                     	{name : 'projectSpecialRule'},{name : 'projectUserId'},
-                     	{name : 'locationId'},{name : 'useCostcodeMapping'},
-                     	{name : 'travelAtOtPremRate'},{name : 'deleted'},{name : 'updateCount'},
-                     	{name : 'updateDatetime'},{name : 'updateUser'},{name : 'reportGroupId'}
-                     	],*/
+            // model:'CapsPay.model.project.Batches',
+            /*
+			 * fields : [{name : 'projectId'},{name : 'projectName'},{name : 'description'},{name : 'contractType'}, {name : 'budget'},{name : 'allowWalkingMeals'}, {name : 'waiveMp'},{name : 'isNoBillingCutoffs'}, {name : 'isEmailReportstoClient'},{name : 'isZipReports'}, {name :
+			 * 'isSendCheckToClient'},{name : 'checkStubDetail'}, {name : 'optionToWaiveMp'},{name : 'jobNumber'}, {name : 'useFrenchHours'},{name : 'ignorePremiumOt'}, {name : 'forceZeroScale'},{name : 'isActive'}, {name : 'contactName'},{name : 'contactEmail'}, {name : 'contactPhone'},{name :
+			 * 'startOfProducersWeek'}, {name : 'amJobNumber'},{name : 'trackingKeySetId'}, {name : 'clientId'},{name : 'unionJurisdictionId'}, {name : 'wcompTypeCode'},{name : 'allowPayBelowScale'}, {name : 'amDept'},{name : 'workZone'}, {name : 'defaultOnProd'},{name : 'defaultTimeIn'}, {name :
+			 * 'defaultTimeM1Out'},{name : 'defaultTimeM1In'}, {name : 'defaultTimeOut'},{name : 'tk1Val'}, {name : 'tk2Val'},{name : 'tk3Val'}, {name : 'tk4Val'},{name : 'tk5Val'}, {name : 'tk1Name'},,{name : 'tk1Allow'}, {name : 'tk2Name'},{name : 'tk2Allow'}, {name : 'tk3Name'},{name :
+			 * 'tk3Allow'}, {name : 'tk4Name'},{name : 'tk4Allow'}, {name : 'tk5Name'}, {name : 'tk5Allow'},{name : 'projectCategory'}, {name : 'projectSpecialRule'},{name : 'projectUserId'}, {name : 'locationId'},{name : 'useCostcodeMapping'}, {name : 'travelAtOtPremRate'},{name : 'deleted'},{name :
+			 * 'updateCount'}, {name : 'updateDatetime'},{name : 'updateUser'},{name : 'reportGroupId'} ],
+			 */
             fields: [
                 {
                     name: 'projectId'
@@ -199315,35 +199167,13 @@ Ext.define('CapsPay.view.header.HeaderModel', {
         }
     }
 });
-/*,
-		currentClientDetailList:{
-			//model:'CapsPay.model.project.Batches',
-			fields : [{name : 'batchId'},{name : 'projectId'},{name : 'batchType'},{name : 'eorId'},{name : 'batchDescription'},
-			          {name : 'deleted'},{name : 'updateCount'},{name : 'updateUser'}],
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'batchController/getBatchHeaderComboList',
-				reader : {
-					type : 'array'
-				}
-			}
-		},
-		currentTrackingSetDetailList:{
-			//model:'CapsPay.model.project.Batches',
-			fields : [{name : 'batchId'},{name : 'projectId'},{name : 'batchType'},{name : 'eorId'},{name : 'batchDescription'},
-			          {name : 'deleted'},{name : 'updateCount'},{name : 'updateUser'}],
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'batchController/getBatchHeaderComboList',
-				reader : {
-					type : 'array'
-				}
-			}
-		}*/
-/*declaration end*/
-//TODO - add data, formulas and/or methods to support your view
+/*
+	 * , currentClientDetailList:{ //model:'CapsPay.model.project.Batches', fields : [{name : 'batchId'},{name : 'projectId'},{name : 'batchType'},{name : 'eorId'},{name : 'batchDescription'}, {name : 'deleted'},{name : 'updateCount'},{name : 'updateUser'}], autoLoad : false, proxy : { type :
+	 * 'ajax', url : 'batchController/getBatchHeaderComboList', reader : { type : 'array' } } }, currentTrackingSetDetailList:{ //model:'CapsPay.model.project.Batches', fields : [{name : 'batchId'},{name : 'projectId'},{name : 'batchType'},{name : 'eorId'},{name : 'batchDescription'}, {name :
+	 * 'deleted'},{name : 'updateCount'},{name : 'updateUser'}], autoLoad : false, proxy : { type : 'ajax', url : 'batchController/getBatchHeaderComboList', reader : { type : 'array' } } }
+	 */
+/* declaration end */
+// TODO - add data, formulas and/or methods to support your view
 
 /*
  * Header view of the application
@@ -199358,9 +199188,9 @@ Ext.define('CapsPay.view.header.Header', {
         type: 'headerviewmodel'
     },
     id: 'headerPanel',
-    //title: 'CAPS',
-    //cls: 'headerPort',
-    //bodyBorder: 1,
+    // title: 'CAPS',
+    // cls: 'headerPort',
+    // bodyBorder: 1,
     iconCls: 'capsLogo',
     bodyPadding: 2,
     tools: [
@@ -199372,7 +199202,7 @@ Ext.define('CapsPay.view.header.Header', {
             id: 'prodMaintenanceMessage',
             html: ''
         },
-        //'<b>Some Message Here!</b>'
+        // '<b>Some Message Here!</b>'
         {
             xtype: 'label',
             padding: 5,
@@ -199390,7 +199220,7 @@ Ext.define('CapsPay.view.header.Header', {
         {
             xtype: 'button',
             scale: 'medium',
-            //type: 'logout',
+            // type: 'logout',
             iconCls: 'x-fa fa-question-circle',
             tooltip: 'Click to see user guide',
             listeners: {
@@ -199400,7 +199230,7 @@ Ext.define('CapsPay.view.header.Header', {
         {
             xtype: 'button',
             scale: 'medium',
-            //type: 'logout',
+            // type: 'logout',
             iconCls: 'x-fa fa-sign-out',
             tooltip: 'Click to log off',
             listeners: {
@@ -199425,7 +199255,7 @@ Ext.define('CapsPay.view.header.Header', {
                     labelSeparator: '',
                     forceSelection: true,
                     labelWidth: 30,
-                    //margin : '0 0 0 10',
+                    // margin : '0 0 0 10',
                     flex: 1,
                     maxWidth: 130,
                     valueField: 'eorId',
@@ -199451,17 +199281,9 @@ Ext.define('CapsPay.view.header.Header', {
                     reference: 'headerEorComboDspField',
                     labelStyle: 'visibility:hidden;'
                 },
-                /*{
-				xtype : 'displayfield',
-				fieldLabel : 'EOR',
-				labelWidth : 30,
-				flex : 1,
-				maxWidth : 130,
-				hidden : true,
-				fieldCls : 'displayfield-headerCombos',
-				itemId : 'headerEorComboDspFieldItemId',
-				reference : 'headerEorComboDspField'
-			},*/
+                /*
+		 * { xtype : 'displayfield', fieldLabel : 'EOR', labelWidth : 30, flex : 1, maxWidth : 130, hidden : true, fieldCls : 'displayfield-headerCombos', itemId : 'headerEorComboDspFieldItemId', reference : 'headerEorComboDspField' },
+		 */
                 {
                     xtype: 'combo',
                     selectOnFocus: true,
@@ -199490,7 +199312,7 @@ Ext.define('CapsPay.view.header.Header', {
                 {
                     xtype: 'displayfield',
                     fieldLabel: 'Client',
-                    //				labelSeparator : '',
+                    // labelSeparator : '',
                     labelWidth: 35,
                     margin: '0 0 0 10',
                     flex: 2,
@@ -199522,11 +199344,12 @@ Ext.define('CapsPay.view.header.Header', {
                         select: 'onProjectSelect'
                     }
                 },
-                /*,
-					specialkey : 'onProjectEnter'*/
+                /*
+											 * , specialkey : 'onProjectEnter'
+											 */
                 {
                     xtype: 'displayfield',
-                    //				labelSeparator : '',
+                    // labelSeparator : '',
                     fieldLabel: 'Project',
                     margin: '0 0 0 10',
                     labelWidth: 45,
@@ -199558,20 +199381,12 @@ Ext.define('CapsPay.view.header.Header', {
                         select: 'onBatchTypeSelect'
                     }
                 },
-                /*xtype : 'cycle',
-				showText : true,
-				menu : {
-					items : [ {
-						text : 'all batches',
-						checked : true
-					}, {
-						text : 'open batches'
-					} ]
-				},
-				changeHandler : 'onBatchSelectionChange'*/
+                /*
+		 * xtype : 'cycle', showText : true, menu : { items : [ { text : 'all batches', checked : true }, { text : 'open batches' } ] }, changeHandler : 'onBatchSelectionChange'
+		 */
                 {
                     xtype: 'combo',
-                    //selectOnFocus : true,
+                    // selectOnFocus : true,
                     labelSeparator: '',
                     margin: '0 0 0 10',
                     flex: 1,
@@ -199592,7 +199407,7 @@ Ext.define('CapsPay.view.header.Header', {
             ]
         }
     ],
-    // End of 2nd Row Items        
+    // End of 2nd Row Items
     listeners: {
         afterrender: 'afterAppHeaderViewRender'
     }
@@ -199606,23 +199421,23 @@ Ext.define('CapsPay.view.header.Header', {
 Ext.define('CapsPay.view.navigation.NavigationPanelController', {
     extend: Ext.app.ViewController,
     alias: 'controller.navigationctrl',
-    /*onThemeComboRender : function() {
-		this.lookupReference('themeCmb').setValue(
-				sessionStorage.getItem('newTheme'));
-	},*/
-    /*onThemeChange : function(cmb, record) {
-		// Adding new them into session storage
-		sessionStorage.removeItem('newTheme');
-		sessionStorage.setItem('newTheme', cmb.getValue());
-		// reload page after the change
-		window.location.reload();
-	},*/
+    /*
+	 * onThemeComboRender : function() { 
+	 * this.lookupReference('themeCmb').setValue( sessionStorage.getItem('newTheme')); 
+	 * },
+	 */
+    /*
+	 * onThemeChange : function(cmb, record) { // Adding new them into session storage 
+	 * sessionStorage.removeItem('newTheme'); 
+	 * sessionStorage.setItem('newTheme', cmb.getValue()); 
+	 * // reload page after the change window.location.reload(); },
+	 */
     onMenuRender: function(store, records, success) {
         if (store.getCount() > 0) {
             for (var i = 0; i < store.data.items.length; ) {
                 var isChildNodes = true;
                 if (store.data.items[i].data.securableName == '') {
-                    //remove the parent node if child items is not there(if no menu items under parent menu)
+                    // remove the parent node if child items is not there(if no menu items under parent menu)
                     if (!(store.data.items[i].childNodes.length > 0)) {
                         store.removeAt(i);
                         isChildNodes = false;
@@ -199658,13 +199473,9 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
                 return;
             }
         }
-        /*if (record.get('parentId') === "root" && record.get('text') == "CapsPay App") {
-			//Redirect to Main App
-			this.redirectToApp(0);
-		} else if (record.get('parentId') === "root" && record.get('text') == "Admin App") {
-			//Redirect to Admin App
-			this.redirectToApp(1);
-		} else {*/
+        /*
+		 * if (record.get('parentId') === "root" && record.get('text') == "CapsPay App") { //Redirect to Main App this.redirectToApp(0); } else if (record.get('parentId') === "root" && record.get('text') == "Admin App") { //Redirect to Admin App this.redirectToApp(1); } else {
+		 */
         if (record.get('parentId') != "root") {
             // code to update hash in url for routing
             var titleText = record.get('text');
@@ -199675,8 +199486,9 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
             if (Ext.ComponentQuery.query(itemSelector, tabPanel)[0] != undefined) {
                 // updating the url for routing
                 this.redirectTo(hash);
-                /*var activeView = Ext.ComponentQuery.query(itemSelector,tabPanel)[0];
-					activeView.getController().onRefreshBtnClick();*/
+                /*
+				 * var activeView = Ext.ComponentQuery.query(itemSelector,tabPanel)[0]; activeView.getController().onRefreshBtnClick();
+				 */
                 // to refresh only for invoice and pre-invoice screen
                 if (nodeText == 'Pre-InvoiceAudit') {
                     var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
@@ -199698,7 +199510,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
                     // if not exist in tabpanel
                     this.openScreenAsTabItem(nodeText, titleText, icon, xtypeOfView, tabPanel);
                 } else {
-                    //Show popup window instead of tab item if IsWin =true
+                    // Show popup window instead of tab item if IsWin =true
                     Ext.widget(xtypeOfView);
                 }
                 // updating the url for routing
@@ -199721,7 +199533,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
                     // if not exist in tabpanel
                     this.openScreenAsTabItem(nodeText, titleText, icon, xtypeOfView, tabPanel);
                 } else {
-                    //Show popup window instead of tab item if IsWin =true
+                    // Show popup window instead of tab item if IsWin =true
                     Ext.widget(xtypeOfView);
                 }
                 // updating the url for routing
@@ -199729,7 +199541,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
             }
         }
     },
-    //		}
+    // }
     // function to open new tab in tabpanel
     openScreenAsTabItem: function(nodeText, titleText, icon, xtypeofview, tabPanelObj) {
         tabPanelObj.add({
@@ -199806,33 +199618,26 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
     },
     redirectToApp: function(isAdminApp) {
         /**
-		 * isAdminApp = 1 -> means redirect to admin app
-		 * isAdminApp = 0 -> means redirect to main app
+		 * isAdminApp = 1 -> means redirect to admin app isAdminApp = 0 -> means redirect to main app
 		 */
         // Setting the isAdminApp config for navigation from main <-> admin
         Helper.setIsAdminApp(((isAdminApp == 1) ? true : false));
         var treeNavStore = this.getStore('navigationMenuList');
-        //clear filters on tree store if any one is there
-        /*treeNavStore.getFilters().clear();*/
+        // clear filters on tree store if any one is there
+        /* treeNavStore.getFilters().clear(); */
         if (isAdminApp === 1) {
             // Load admin app menu
             treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath() + 'CapsPayMenuList.json';
         }
-        /*else{ // Load main app menu
-			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'MainAppMenuList.json';
-		}
-		treeNavStore.getProxy().setExtraParams({
-			isAdmin : isAdminApp
-		});
-		treeNavStore.load();*/
+        /*
+			 * else{ // Load main app menu treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'MainAppMenuList.json'; } treeNavStore.getProxy().setExtraParams({ isAdmin : isAdminApp }); treeNavStore.load();
+			 */
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         tabPanel.removeAll();
     },
-    /*if (isAdminApp === 0) {
-			if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue()) {
-				this.openScreenAsTabItem("Timecards", "Timecards","timecards-icon", "batch-timecard", tabPanel);
-			}
-		}*/
+    /*
+		 * if (isAdminApp === 0) { if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue()) { this.openScreenAsTabItem("Timecards", "Timecards","timecards-icon", "batch-timecard", tabPanel); } }
+		 */
     onNavigationMenuRender: function() {
         var me = this;
         if (!Helper.isClientUser()) {
@@ -199895,24 +199700,16 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
         }
     }
 });
-/*,
-
-		themesList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'ThemeList.json',
-				reader : {
-					type : 'json',
-					rootProperty : 'Themes'
-				}
-			}
-		}*/
+/*
+	 * ,
+	 * 
+	 * themesList : { model : 'CapsPay.model.ComboModel', autoLoad : true, proxy : { type : 'ajax', url : CapsPay.util.Helper.getServicePath() + 'ThemeList.json', reader : { type : 'json', rootProperty : 'Themes' } } }
+	 */
 // TODO - add data, formulas and/or methods to support your view
 
 /**
  * (west region)Left hand navigation view
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.view.navigation.NavigationPanel', {
@@ -199928,26 +199725,12 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
         align: 'stretch'
     },
     cls: 'headerBanner',
-    //frame: true,
-    //border:true,
-    /*tbar : [ '->', {
-		xtype : 'combo',
-		fieldLabel : 'Theme',
-		labelSeparator : '',
-		cls : 'tbLblCls',
-		valueField : 'value',
-		width : '100%',
-		displayField : 'name',
-		labelWidth : 50,
-		reference : 'themeCmb',
-		bind : {
-			store : '{themesList}'
-		},
-		listeners : {
-			select : 'onThemeChange',
-			afterrender : 'onThemeComboRender'
-		}
-	} ],*/
+    // frame: true,
+    // border:true,
+    /*
+	 * tbar : [ '->', { xtype : 'combo', fieldLabel : 'Theme', labelSeparator : '', cls : 'tbLblCls', valueField : 'value', width : '100%', displayField : 'name', labelWidth : 50, reference : 'themeCmb', bind : { store : '{themesList}' }, listeners : { select : 'onThemeChange', afterrender :
+	 * 'onThemeComboRender' } } ],
+	 */
     items: [
         {
             xtype: 'treepanel',
@@ -199960,6 +199743,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
             dockedItems: [
                 {
                     xtype: 'toolbar',
+                    reference: 'searchNavToolbar',
                     dock: 'top',
                     border: true,
                     layout: {
@@ -200179,35 +199963,35 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
     extend: Ext.Mixin,
     resetPage: function(currentGrid, currentForm) {
         var me = this;
-        //Searching the refresh button
+        // Searching the refresh button
         var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
-        //disbale refresh button
+        // disbale refresh button
         if (refreshBtn != undefined) {
             refreshBtn.disable();
         }
-        //resetting the form on refresh button click
+        // resetting the form on refresh button click
         currentForm.reset();
         // refresh combos in form
         me.refreshAutoLoadCombos();
-        //Disabling the buttons like delete and duplicate when list reload
+        // Disabling the buttons like delete and duplicate when list reload
         me.disableButtonsOnListReload(currentForm);
         // clearing the store of grid
         currentGrid.getStore().removeAll();
         // To remove the all filters from grid columns
         if (currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
-            //			currentGrid.clearFilters(true);
+            // currentGrid.clearFilters(true);
             if (currentGrid.getStore().remoteFilter && currentGrid.getStore().getFilters().length > 0) {
                 currentGrid.getStore().clearFilter();
                 if (refreshBtn != undefined) {
                     refreshBtn.enable();
                 }
             } else {
-                //reload the store of grid
+                // reload the store of grid
                 currentGrid.getStore().load(function(records, operation, success) {
-                    //Hide the progress bar upon success of operation
-                    //Ext.MessageBox.hide();
+                    // Hide the progress bar upon success of operation
+                    // Ext.MessageBox.hide();
                     if (success) {
-                        //enable refresh button
+                        // enable refresh button
                         if (refreshBtn != undefined) {
                             refreshBtn.enable();
                         }
@@ -200218,7 +200002,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
             currentGrid.getStore().clearFilter();
             currentGrid.getStore().load(function(records, operation, success) {
                 if (success) {
-                    //enable refresh button
+                    // enable refresh button
                     if (refreshBtn != undefined) {
                         refreshBtn.enable();
                     }
@@ -200229,9 +200013,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
     // code to refresh form combos on refresh button click
     refreshAutoLoadCombos: function(currentForm) {
         var me = this,
-            //form = currentForm.getForm(),
+            // form = currentForm.getForm(),
             fields = Ext.ComponentQuery.query('combo', me.getView());
-        //form.getFields();
+        // form.getFields();
         if (fields.length > 0) {
             fields.forEach(function(component) {
                 if (component.xtype == 'combobox' || component.xtype == 'combo') {
@@ -200247,9 +200031,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
     // code to refresh form combos on refresh button click
     refreshCombosInView: function() {
         var me = this,
-            //form = currentForm.getForm(),
+            // form = currentForm.getForm(),
             fields = Ext.ComponentQuery.query('combo', me.getView());
-        //form.getFields();
+        // form.getFields();
         if (fields.length > 0) {
             fields.forEach(function(component) {
                 if (component.xtype == 'combobox' || component.xtype == 'combo') {
@@ -200280,11 +200064,11 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
     },
     onSaveValidateForm: function(btn) {
         var me = this;
-        //get the current form
+        // get the current form
         me.currentForm = me.lookupReference(me.getView().formReference);
-        //console.log('onSaveValidateForm-Basic');
+        // console.log('onSaveValidateForm-Basic');
         if (me.currentForm != null) {
-            // TODO : Change it 
+            // TODO : Change it
             if (me.currentForm.isValid()) {
                 return me.onSaveBtnClick(btn);
             } else {
@@ -200297,11 +200081,11 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
     },
     // Saving/Updating the form
     onSaveBtnClick: function(btn) {
-        //get the current form
+        // get the current form
         this.currentForm = this.lookupReference(this.getView().formReference);
-        //get the current grid
+        // get the current grid
         this.currentGrid = this.lookupReference(this.getView().gridReference);
-        // get the current form values 
+        // get the current form values
         var formFieldValues = this.currentForm.getValues();
         var uniqueFieldName = '';
         var uniqueFieldValue = '';
@@ -200322,7 +200106,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
             this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false, false);
         }
     },
-    //Duplicating the form data
+    // Duplicating the form data
     onDuplicateBtnClick: function(btn) {
         this.currentForm = this.lookupReference(this.getView().formReference);
         this.currentGrid = this.lookupReference(this.getView().gridReference);
@@ -200341,13 +200125,13 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
         this.addDuplicateRecord(this.currentGrid, this.currentForm, formFieldValues);
     },
     onExportBtnClick: function(btn) {},
-    //export code will go here
+    // export code will go here
     onImportBtnClick: function(btn) {},
-    //import code will go here
+    // import code will go here
     // On Grid Data selection populate detail form
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             this.currentForm = this.lookupReference(this.getView().formReference);
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
@@ -200366,32 +200150,32 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
         }
         
     },
-    /*common code is used to provide reset functionality in the any form*/
+    /* common code is used to provide reset functionality in the any form */
     resetFormFields: function(currentForm) {
-        //reset the form field
+        // reset the form field
         currentForm.reset();
-        //Disabling the buttons like delete and duplicate when list reload
+        // Disabling the buttons like delete and duplicate when list reload
         this.disableButtonsOnListReload(currentForm);
     },
-    //common function to save/update the form
+    // common function to save/update the form
     saveFormDetails: function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
-        //		console.log('saveFormDetails');
+        // console.log('saveFormDetails');
         formFieldValues.deleted = 0;
         if (!currentForm.isValid()) {
             Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
             return;
         }
         if (isUpdate) {
-            //Showing the progress bar
+            // Showing the progress bar
             this.showProgressWindow('Updating, please wait...', 'Updating...');
         } else {
-            //Showing the progress bar
+            // Showing the progress bar
             this.showProgressWindow('Saving, please wait...', 'Saving...');
         }
-        //code to save record(create/update operation)
+        // code to save record(create/update operation)
         this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
     },
-    /*common code is used to provide the delete functionality in the any form*/
+    /* common code is used to provide the delete functionality in the any form */
     deleteFormDetails: function(currentGrid, currentForm, formFieldValues) {
         if (!currentForm.isValid()) {
             return;
@@ -200399,7 +200183,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
         formFieldValues.deleted = 1;
         this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
     },
-    //Common code to display the confirmation message before submision of form
+    // Common code to display the confirmation message before submision of form
     showConfirmation: function(confirmationMsg, title, operation, currentGrid, currentForm, formFieldValues, isGridListRefresh) {
         var me = this;
         Ext.Msg.show({
@@ -200409,9 +200193,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
             icon: Ext.Msg.QUESTION,
             fn: function(btn) {
                 if (btn === 'yes') {
-                    //Showing the progress bar
+                    // Showing the progress bar
                     me.showProgressWindow('Updating, please wait...', 'Updating...');
-                    //submiting the record
+                    // submiting the record
                     me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
                 } else {
                     return;
@@ -200419,75 +200203,69 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
             }
         });
     },
-    /*common code is used to provide the duplicate functionality in the any form*/
+    /* common code is used to provide the duplicate functionality in the any form */
     addDuplicateRecord: function(currentGrid, currentForm, formFieldValues, isGridListRefresh) {
-        //Showing the progress bar
+        // Showing the progress bar
         this.showProgressWindow('Updating, please wait...', 'Updating...');
-        //code to save record(create/update operation)
+        // code to save record(create/update operation)
         this.submitFormDetails(Helper.DUPLICATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
     },
-    /*common code is used to provide the refresh ( grid list) functionality in the any form*/
+    /* common code is used to provide the refresh ( grid list) functionality in the any form */
     reloadGrid: function(currentGrid, currentForm) {
-        //onRefreshBtnClick
+        // onRefreshBtnClick
         var me = this;
-        /*//Showing the progress bar
-		this.showProgressWindow('Loading, please wait...', 'Loading...');*/
-        //Searching the delete button
+        /*
+		 * //Showing the progress bar this.showProgressWindow('Loading, please wait...', 'Loading...');
+		 */
+        // Searching the delete button
         var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
-        //disbale refresh button
+        // disbale refresh button
         if (refreshBtn != undefined) {
             refreshBtn.disable();
         }
-        //resetting the form on refresh button click
+        // resetting the form on refresh button click
         if (currentForm != null) {
             currentForm.reset();
         }
         // refresh combos in form
         // me.refreshFormCombos(currentForm);
         me.refreshCombosInView();
-        //Disabling the buttons like delete and duplicate when list reload
+        // Disabling the buttons like delete and duplicate when list reload
         me.disableButtonsOnListReload(currentForm);
         // clearing the store of grid
         currentGrid.getStore().removeAll();
         // To remove the all filters from grid columns
         if (currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
-            //			currentGrid.clearFilters(true);
+            // currentGrid.clearFilters(true);
             if (currentGrid.getStore().remoteFilter && currentGrid.getStore().getFilters().length > 0) {
                 currentGrid.getStore().clearFilter();
                 if (refreshBtn != undefined) {
                     refreshBtn.enable();
                 }
             } else {
-                //reload the store of grid
+                // reload the store of grid
                 currentGrid.getStore().load(function(records, operation, success) {
-                    //Hide the progress bar upon success of operation
-                    //Ext.MessageBox.hide();
+                    // Hide the progress bar upon success of operation
+                    // Ext.MessageBox.hide();
                     if (success) {
-                        //enable refresh button
+                        // enable refresh button
                         if (refreshBtn != undefined) {
                             refreshBtn.enable();
                         }
                     }
                 });
             }
-        } else /*currentGrid.getStore().clearFilter();
-			//reload the store of grid
-			currentGrid.getStore().load(function(records, operation, success) {
-				//Hide the progress bar upon success of operation
-				//Ext.MessageBox.hide();
-				if(success) {
-					//enable refresh button
-					if(refreshBtn != undefined) {
-						refreshBtn.enable();
-					}	
-				}
-				
-			});*/
+        } else /*
+			 * currentGrid.getStore().clearFilter(); //reload the store of grid currentGrid.getStore().load(function(records, operation, success) { //Hide the progress bar upon success of operation //Ext.MessageBox.hide(); if(success) { //enable refresh button if(refreshBtn != undefined) {
+			 * refreshBtn.enable(); } }
+			 * 
+			 * });
+			 */
         {
             currentGrid.getStore().clearFilter();
             currentGrid.getStore().load(function(records, operation, success) {
                 if (success) {
-                    //enable refresh button
+                    // enable refresh button
                     if (refreshBtn != undefined) {
                         refreshBtn.enable();
                     }
@@ -200495,70 +200273,70 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
             });
         }
     },
-    /*Provide common functionality to enable the delete/duplicate buttons*/
+    /* Provide common functionality to enable the delete/duplicate buttons */
     enableButtonsOnRecordSelection: function(currentForm) {
         if (currentForm) {
-            //Searching the delete button
+            // Searching the delete button
             var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', currentForm)[0];
-            //Searching the duplicate button
+            // Searching the duplicate button
             var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', currentForm)[0];
-            //Searching the copy button
+            // Searching the copy button
             var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]', currentForm)[0];
-            //Searching the notes button
+            // Searching the notes button
             var noteBtn = Ext.ComponentQuery.query('button[text="Notes"]', currentForm)[0];
             if (deleteBtn) {
-                //enabling delete button
+                // enabling delete button
                 deleteBtn.setDisabled(false);
             }
             if (duplicateBtn) {
-                //enabling duplicate button
+                // enabling duplicate button
                 duplicateBtn.setDisabled(false);
             }
             if (copyBtn) {
-                //enabling copy button
+                // enabling copy button
                 copyBtn.setDisabled(false);
             }
             if (noteBtn) {
-                //enabling notes button
+                // enabling notes button
                 noteBtn.setDisabled(false);
             }
         }
     },
-    /*Provide common functionality to disable the delete/duplicate buttons on list reload*/
+    /* Provide common functionality to disable the delete/duplicate buttons on list reload */
     disableButtonsOnListReload: function(currentForm) {
         if (currentForm) {
-            //Searching the delete button
+            // Searching the delete button
             var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', currentForm)[0];
-            //Searching the duplicate button
+            // Searching the duplicate button
             var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', currentForm)[0];
-            //Searching the copy button
+            // Searching the copy button
             var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]', currentForm)[0];
-            //Searching the notes button
+            // Searching the notes button
             var noteBtn = Ext.ComponentQuery.query('button[text="Notes"]', currentForm)[0];
             if (deleteBtn) {
-                //Disabling delete button
+                // Disabling delete button
                 deleteBtn.setDisabled(true);
             }
             if (duplicateBtn) {
-                //Disabling duplicate button
+                // Disabling duplicate button
                 duplicateBtn.setDisabled(true);
             }
             if (copyBtn) {
-                //Disabling copy button
+                // Disabling copy button
                 copyBtn.setDisabled(true);
             }
             if (noteBtn) {
-                //Disabling note button
+                // Disabling note button
                 noteBtn.setDisabled(true);
             }
         }
     },
-    /*function is called to save/delete/update/duplicate the form */
+    /* function is called to save/delete/update/duplicate the form */
     submitFormDetails: function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
         // add login user id
         formValues.updateUser = Helper.getLoginUserId();
         var me = this;
-        //Validating form data
+        // Validating form data
         if (!currentForm.isValid()) {
             return;
         }
@@ -200566,14 +200344,14 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
         Ext.Ajax.request({
             url: currentForm.url,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: formValues,
             success: function(response) {
                 try {
                     var record = Ext.decode(response.responseText);
                     if (record != undefined) {
-                        //me.showPageSpecificMessageBasedUponUpdateCount(record);
+                        // me.showPageSpecificMessageBasedUponUpdateCount(record);
                         if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
                             if (currentGrid.modelName != undefined) {
                                 if (isGridListRefresh == null || !isGridListRefresh) {
@@ -200587,15 +200365,15 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
                                     // reload grid data if isGridListRefresh = true
                                     me.reloadGrid(currentGrid, currentForm);
                                 }
-                            } else //me.lookupReference(me.getView().gridReference).reload();
+                            } else // me.lookupReference(me.getView().gridReference).reload();
                             {
-                                //Hide the progress bar upon success of operation
+                                // Hide the progress bar upon success of operation
                                 Ext.MessageBox.hide();
                             }
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -200610,37 +200388,37 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
         });
     },
     updateStoreRecord: function(operation, record, currentGrid, currentForm, fieldName, fieldValue) {
-        //resetting the form
+        // resetting the form
         currentForm.reset();
         var gridStore = currentGrid.getStore();
         if (operation == Helper.DELETE_OPERATION) {
-            //To Remove the record from grid store after delete operation success
+            // To Remove the record from grid store after delete operation success
             var recordIndex = gridStore.findExact(fieldName, fieldValue);
             gridStore.removeAt(recordIndex);
         } else {
-            //To add the record into the grid store after save/update/copy/duplicate operation success in form
+            // To add the record into the grid store after save/update/copy/duplicate operation success in form
             var recordIndex = gridStore.findExact(fieldName, fieldValue);
             if (recordIndex == -1) {
-                //Add new record if record does not exist
+                // Add new record if record does not exist
                 gridStore.add(record);
                 recordIndex = gridStore.findExact(fieldName, fieldValue);
-                //select record after insertion
+                // select record after insertion
                 currentGrid.getSelectionModel().select(recordIndex);
             } else {
-                //updating record
+                // updating record
                 gridStore.removeAt(recordIndex);
                 gridStore.insert(recordIndex, record);
-                //select record after update
+                // select record after update
                 currentGrid.getSelectionModel().select(recordIndex);
             }
         }
-        //Disabling the buttons like delete and duplicate when list reload
+        // Disabling the buttons like delete and duplicate when list reload
         this.disableButtonsOnListReload(currentForm);
-        //Hide the progress bar upon success of operation
+        // Hide the progress bar upon success of operation
         Ext.MessageBox.hide();
     },
     showPageSpecificMessageBasedUponUpdateCount: function(record) {
-        //Hide the progress bar upon success of operation
+        // Hide the progress bar upon success of operation
         Ext.MessageBox.hide();
         if (record.updateCount != undefined) {
             if (record.updateCount < 0) {
@@ -200654,7 +200432,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
         }
     },
     showProgressWindow: function(msg, progressText) {
-        //Progress msg
+        // Progress msg
         Ext.MessageBox.show({
             msg: (msg != "") ? msg : 'Saving, please wait...',
             progressText: progressText,
@@ -200666,50 +200444,21 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
         });
     },
     onClearFilterBtnClick: function(btn) {
-        //Get current grid Object
+        // Get current grid Object
         var currentGrid = this.lookupReference(this.getView().gridReference);
         // To remove the all filters
         currentGrid.getStore().clearFilter();
     }
 });
-/*var currentGrid = this.lookupReference(this.getView().gridReference);
-		var len = currentGrid.getVisibleColumns().length;
-		var columns = currentGrid.getVisibleColumns();
-		// To remove the text from filter
-		for (var i = 0; i < len; i++) {
-			var filter = columns[i].filter;
-			//if (columns[i].xtype != 'rownumberer' && filter.inputItem != undefined) {
-			if (columns[i].xtype != 'rownumberer' && columns[i].xtype == 'gridcolumn') {
-
-				if (filter.type == 'int' || filter.type == 'number' || filter.type == 'float') {
-					//filter.setValue(null);
-					if(filter.filter.eq.getValue() || filter.filter.gt.getValue() || filter.filter.lt.getValue()) {
-						filter.setValue({
-							eq : null,
-							lt : null,
-							gt : null
-						});
-					}
-				} else if (filter.type == 'date') {
-					if(filter.filter.eq.getValue() || filter.filter.gt.getValue() || filter.filter.lt.getValue()) {
-					filter.setValue({
-						eq : null,
-						lt : null,
-						gt : null
-					}); 
-					}
-				} else if (filter.type == 'boolean'
-						&& filter.dataIndex == 'IsActive'
-						&& filter.defaultValue) {
-					filter.filter.setValue(true);
-				} else {
-					filter.filter.setValue("");
-				}
-
-			}
-		}
-		// To remove the all filters
-		currentGrid.clearFilters(true);*/
+/*
+		 * var currentGrid = this.lookupReference(this.getView().gridReference); var len = currentGrid.getVisibleColumns().length; var columns = currentGrid.getVisibleColumns(); // To remove the text from filter for (var i = 0; i < len; i++) { var filter = columns[i].filter; //if (columns[i].xtype !=
+		 * 'rownumberer' && filter.inputItem != undefined) { if (columns[i].xtype != 'rownumberer' && columns[i].xtype == 'gridcolumn') {
+		 * 
+		 * if (filter.type == 'int' || filter.type == 'number' || filter.type == 'float') { //filter.setValue(null); if(filter.filter.eq.getValue() || filter.filter.gt.getValue() || filter.filter.lt.getValue()) { filter.setValue({ eq : null, lt : null, gt : null }); } } else if (filter.type ==
+		 * 'date') { if(filter.filter.eq.getValue() || filter.filter.gt.getValue() || filter.filter.lt.getValue()) { filter.setValue({ eq : null, lt : null, gt : null }); } } else if (filter.type == 'boolean' && filter.dataIndex == 'IsActive' && filter.defaultValue) { filter.filter.setValue(true); }
+		 * else { filter.filter.setValue(""); }
+		 *  } } // To remove the all filters currentGrid.clearFilters(true);
+		 */
 
 /**
  * Admin's setup - cost code search view controller
@@ -200753,7 +200502,7 @@ Ext.define('CapsPay.view.common.note.NoteWindowController', {
     onNoteGridSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('noteWindowForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
@@ -200843,7 +200592,7 @@ Ext.define('CapsPay.view.common.note.NoteWindowModel', {
 });
 
 /**
- * Project - batch Note window view
+ * Note window view
  * 
  * @author svangara
  */
@@ -201039,7 +200788,7 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindowController', {
     onRefreshBtnClick: function() {
         var me = this;
         var refreshBtn = me.lookupReference('refreshBtn');
-        //disbale refresh button
+        // disbale refresh button
         if (refreshBtn != undefined) {
             refreshBtn.disable();
         }
@@ -201047,7 +200796,7 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindowController', {
         me.lookupReference('signatorySearchGrid').getStore().clearFilter();
         me.lookupReference('signatorySearchGrid').getStore().load(function(records, operation, success) {
             if (success) {
-                //enable refresh button
+                // enable refresh button
                 if (refreshBtn != undefined) {
                     refreshBtn.enable();
                 }
@@ -201057,7 +200806,7 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindowController', {
     initViewModel: function(viewModel) {
         var me = this;
         var refreshBtn = me.lookupReference('refreshBtn');
-        //disbale refresh button
+        // disbale refresh button
         if (refreshBtn != undefined) {
             refreshBtn.disable();
         }
@@ -201069,7 +200818,7 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindowController', {
             });
             store.load(function(records, operation, success) {
                 if (success) {
-                    //enable refresh button
+                    // enable refresh button
                     if (refreshBtn != undefined) {
                         refreshBtn.enable();
                     }
@@ -201210,7 +200959,7 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
     viewModel: {
         type: 'common-signatory-signatorysearch-viewmodel'
     },
-    //parentViewController : null,
+    // parentViewController : null,
     xtype: 'signatorySearchWindow',
     gridReference: 'signatorySearchGrid',
     layout: 'border',
@@ -201288,65 +201037,25 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
 Ext.define('CapsPay.view.common.ComboGrid', {
     extend: Ext.form.ComboBox,
     xtype: 'combogrid',
-    /*    // copied from ComboBox 
+    /*
+	 * // copied from ComboBox createPicker: function() { var me = this, picker, menuCls = Ext.baseCSSPrefix + 'menu', opts = Ext.apply({ selModel: { mode: me.multiSelect ? 'SIMPLE' : 'SINGLE' }, floating: true, hidden: true, ownerCt: me.ownerCt, cls: me.el.up('.' + menuCls) ? menuCls : '', store:
+	 * me.store, displayField: me.displayField, focusOnToFront: false, pageSize: me.pageSize }, me.listConfig, me.defaultListConfig);
+	 *  // NOTE: we simply use a grid panel //picker = me.picker = Ext.create('Ext.view.BoundList', opts); picker = me.picker = Ext.create('Ext.grid.Panel', opts);
+	 *  // hack: pass getNode() to the view picker.getNode = function() { picker.getView().getNode(arguments); };
+	 * 
+	 * me.mon(picker, { itemclick: me.onItemClick, refresh: me.onListRefresh, scope: me });
+	 * 
+	 * me.mon(picker.getSelectionModel(), { selectionChange: me.onListSelectionChange, scope: me });
+	 * 
+	 * return picker; }
+	 */
     createPicker: function() {
-        var me = this,
-        picker,
-        menuCls = Ext.baseCSSPrefix + 'menu',
-        opts = Ext.apply({
-            selModel: {
-                mode: me.multiSelect ? 'SIMPLE' : 'SINGLE'
-            },
-            floating: true,
-            hidden: true,
-            ownerCt: me.ownerCt,
-            cls: me.el.up('.' + menuCls) ? menuCls : '',
-            store: me.store,
-            displayField: me.displayField,
-            focusOnToFront: false,
-            pageSize: me.pageSize
-        }, me.listConfig, me.defaultListConfig);
-
-	// NOTE: we simply use a grid panel
-        //picker = me.picker = Ext.create('Ext.view.BoundList', opts);
-	picker = me.picker = Ext.create('Ext.grid.Panel', opts);
-
-	// hack: pass getNode() to the view
-	picker.getNode = function() {
-	    picker.getView().getNode(arguments);
-	};
-
-        me.mon(picker, {
-            itemclick: me.onItemClick,
-            refresh: me.onListRefresh,
-            scope: me
-        });
-
-        me.mon(picker.getSelectionModel(), {
-            selectionChange: me.onListSelectionChange,
-            scope: me
-        });
-
-        return picker;
-    }*/
-    createPicker: function() {
-        /* var me = this,
-        picker,
-        pickerCfg = Ext.apply({
-            xtype: 'grid',
-            id: me.pickerId,
-            pickerField: me,
-            selectionModel: me.pickerSelectionModel,
-            floating: true,
-            hidden: true,
-            store: me.getPickerStore(),
-            displayField: me.displayField,
-            preserveScrollOnRefresh: true,
-            pageSize: me.pageSize,
-            tpl: me.tpl
-        }, me.listConfig, me.defaultListConfig);
-
-    picker = me.picker = Ext.widget(pickerCfg);*/
+        /*
+		 * var me = this, picker, pickerCfg = Ext.apply({ xtype: 'grid', id: me.pickerId, pickerField: me, selectionModel: me.pickerSelectionModel, floating: true, hidden: true, store: me.getPickerStore(), displayField: me.displayField, preserveScrollOnRefresh: true, pageSize: me.pageSize, tpl:
+		 * me.tpl }, me.listConfig, me.defaultListConfig);
+		 * 
+		 * picker = me.picker = Ext.widget(pickerCfg);
+		 */
         var me = this,
             picker,
             menuCls = Ext.baseCSSPrefix + 'menu',
@@ -201364,85 +201073,39 @@ Ext.define('CapsPay.view.common.ComboGrid', {
                 pageSize: me.pageSize
             }, me.listConfig, me.defaultListConfig);
         // NOTE: we simply use a grid panel
-        //picker = me.picker = Ext.create('Ext.view.BoundList', opts);
+        // picker = me.picker = Ext.create('Ext.view.BoundList', opts);
         picker = me.picker = Ext.create('Ext.grid.Panel', opts);
         picker.getNode = function() {
             picker.getView().getNode(arguments);
         };
-        /* me.on(picker, {
-        itemclick: me.onItemClick,
-        refresh: me.onListRefresh,
-        scope: me
-    });
-
-    me.on(picker.getSelectionModel(), {
-        selectionChange: me.onListSelectionChange,
-        scope: me
-    });*/
+        /*
+		 * me.on(picker, { itemclick: me.onItemClick, refresh: me.onListRefresh, scope: me });
+		 * 
+		 * me.on(picker.getSelectionModel(), { selectionChange: me.onListSelectionChange, scope: me });
+		 */
         return picker;
     }
 });
-/* if (me.pageSize) {
-        picker.pagingToolbar.on('beforechange', me.onPageChange, me);
-    }
-
-    // We limit the height of the picker to fit in the space above
-    // or below this field unless the picker has its own ideas about that.
-    if (!picker.initialConfig.maxHeight) {
-        picker.on({
-            beforeshow: me.onBeforePickerShow,
-            scope: me
-        });
-    }
-    picker.getSelectionModel().on({
-        beforeselect: me.onBeforeSelect,
-        beforedeselect: me.onBeforeDeselect,
-        focuschange: me.onFocusChange,
-        scope: me
-    });
-
-    picker.getNavigationModel().navigateOnSpace = false;
-
-    return picker;*/
-/*,onListRefresh : function() {
-	debugger;
-	this.alignPicker();
-	this.syncSelection();
-},
-onItemClick : function(picker, record) {
-	debugger;
-	
-	 * If we're doing single selection, the selection change
-	 * events won't fire when clicking on the selected
-	 * element. Detect it here.
-	 
-	var me = this, lastSelection = me.lastSelection, valueField = me.valueField, selected;
-
-	if (!me.multiSelect && lastSelection) {
-		selected = lastSelection[0];
-		if (record.get(valueField) === selected.get(valueField)) {
-			me.collapse();
-		}
-	}
-},
-onListSelectionChange : function(list, selectedRecords) {
-	debugger;
-	var me = this;
-	// Only react to selection if it is not called from
-	// setValue, and if our list is
-	// expanded (ignores changes to the selection model
-	// triggered elsewhere)
-	if (!me.ignoreSelection && me.isExpanded) {
-		if (!me.multiSelect) {
-			Ext.defer(me.collapse, 1, me);
-		}
-		me.setValue(selectedRecords, false);
-		if (selectedRecords.length > 0) {
-			me.fireEvent('select', me, selectedRecords);
-		}
-		me.inputEl.focus();
-	}
-}*/
+/*
+		 * if (me.pageSize) { picker.pagingToolbar.on('beforechange', me.onPageChange, me); }
+		 *  // We limit the height of the picker to fit in the space above // or below this field unless the picker has its own ideas about that. if (!picker.initialConfig.maxHeight) { picker.on({ beforeshow: me.onBeforePickerShow, scope: me }); } picker.getSelectionModel().on({ beforeselect:
+		 * me.onBeforeSelect, beforedeselect: me.onBeforeDeselect, focuschange: me.onFocusChange, scope: me });
+		 * 
+		 * picker.getNavigationModel().navigateOnSpace = false;
+		 * 
+		 * return picker;
+		 */
+/*
+		 * ,onListRefresh : function() { debugger; this.alignPicker(); this.syncSelection(); }, onItemClick : function(picker, record) { debugger;
+		 * 
+		 * If we're doing single selection, the selection change events won't fire when clicking on the selected element. Detect it here.
+		 * 
+		 * var me = this, lastSelection = me.lastSelection, valueField = me.valueField, selected;
+		 * 
+		 * if (!me.multiSelect && lastSelection) { selected = lastSelection[0]; if (record.get(valueField) === selected.get(valueField)) { me.collapse(); } } }, onListSelectionChange : function(list, selectedRecords) { debugger; var me = this; // Only react to selection if it is not called from //
+		 * setValue, and if our list is // expanded (ignores changes to the selection model // triggered elsewhere) if (!me.ignoreSelection && me.isExpanded) { if (!me.multiSelect) { Ext.defer(me.collapse, 1, me); } me.setValue(selectedRecords, false); if (selectedRecords.length > 0) {
+		 * me.fireEvent('select', me, selectedRecords); } me.inputEl.focus(); } }
+		 */
 
 Ext.define('CapsPay.view.common.CustomTextField', {
     extend: Ext.form.TextField,
@@ -201538,54 +201201,21 @@ Ext.define('CapsPay.util.Validation', {
                     this.dateRangeMin = date;
                 }
                 /*
-	             * Always return true since we're only using this vtype to set the
-	             * min/max allowed values (these are tested for after the vtype test)
-	             */
+				 * Always return true since we're only using this vtype to set the min/max allowed values (these are tested for after the vtype test)
+				 */
                 return true;
             },
             daterangeText: 'Start date must be less than end date'
         });
     },
     // End
-    /*// Function to format a SSN
-		Ext.apply(Ext.util.Format, {
-		    ssn: function (value) {
-		        var ssn = value.replace(/\./g, '').replace(/-/g, '').replace(/[^0-9]/g, '');
-
-		       if (ssn != '' ) {          
-		            if (ssn.length== 3) {
-		             return ssn.substr(0, 3) + '-' ;
-		            } else if(ssn.length == 5) {
-		             return ssn.substr(0, 3) + '-' + ssn.substr(3, 2) + '-' ;
-		            } else if(ssn.length== 9) {
-		                  return ssn.substr(0, 3) + '-' + ssn.substr(3, 2) + '-'+ ssn.substr(5, 4) ;
-		            } else {
-		                  return value;
-		            }
-		        } else {
-		            return value;
-		        }  
-		    }
-		});
-
-		Ext.namespace('Ext.ux.plugin');
-
-		// Plugin to format a SSN on keypress change
-		Ext.ux.plugin.FormatSSN = Ext.extend(Ext.form.TextField, {
-		    init: function (c) {
-		       c.on('keypress', this.onKeyPress, this);
-		    },
-		    onKeyPress: function (c) {
-		        c.setValue(Ext.util.Format.ssn(c.getValue()));
-		    }
-		});*/
     isValidZipCode: function(countryField, stateField, zipField) {
         var regExp1 = /^\d{5}$/;
         var regExp2 = /^\d{5}-\d{4}$/;
         var countryValue = countryField.getValue() == null ? '' : countryField.getValue().toString();
         var stateValue = stateField.getValue() == null ? '' : stateField.getValue().toString();
         var zipValue = zipField.getValue() == null ? '' : zipField.getValue().toString();
-        //Require a valid State if the country is either US or CA.
+        // Require a valid State if the country is either US or CA.
         if ((countryValue == 'US' || countryValue == 'USA' || countryValue == 'CA') && stateValue.trim().length == 0) {
             Helper.showMessage('State Error', 'State must not be blank if the country is either USA or Canada.', null, Ext.MessageBox.ERROR);
             stateField.focus();
@@ -201596,7 +201226,7 @@ Ext.define('CapsPay.util.Validation', {
             zipField.focus();
             return false;
         }
-        //Require a valid ZIP if the country is US
+        // Require a valid ZIP if the country is US
         if ((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))) {
             Helper.showMessage('Zip Error', 'Zip is not valid for a ' + countryField.getRawValue() + ' address.', null, Ext.MessageBox.ERROR);
             zipField.focus();
@@ -201609,46 +201239,14 @@ Ext.define('CapsPay.util.Validation', {
         return true;
     }
 });
-/*isValidZipCode : function(countryField,stateField,zipField){
-		var regExp1 = /^\d{5}$/;
-		var regExp2 = /^\d{5}-\d{4}$/;
-		var countryValue = countryField.getValue() == null ? '' : countryField.getValue().toString(); 
-		var stateValue = stateField.getValue() == null ? '': stateField.getValue().toString();
-		var zipValue = zipField.getValue() == null ? '': zipField.getValue().toString();
-		
-		//Require a valid State if the country is either US or CA.
-		if((countryValue.indexOf('US') != -1 || countryValue.indexOf('CA') != -1) && stateValue.trim().length == 0){
-			Helper.showMessage('State Error','State must not be blank if the country is either USA or Canada.',null,Ext.MessageBox.ERROR);
-			stateField.focus();
-			return false;
-		}
-		if((countryValue.indexOf('US') != -1 || countryValue.indexOf('USA') != -1) && zipValue.trim().length < 5){
-			Helper.showMessage('Zip Error','Zip code should be atleast of 5 digits.',null,Ext.MessageBox.ERROR);
-			zipField.focus();
-			return false;
-		}
-		//Require a valid ZIP if the country is US
-		if(countryValue.indexOf('US') != -1 && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
-			Helper.showMessage('Zip Error','Zip is not valid for a '+countryField.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
-			zipField.focus();
-			return false;
-		}
-		else if((countryValue.indexOf('CA') != -1 || countryValue.indexOf('GB') != -1) && zipValue.trim().length == 0){
-			Helper.showMessage('Zip Error','Zip must not be blank.',null,Ext.MessageBox.ERROR);
-			zipField.focus();
-			return false;
-		}
-		return true;
-		
-	}*/
 
 Ext.define('CapsPay.util.Permission', {
     alternateClassName: 'Permission',
     singleton: true,
     config: {
-        //for external client settings
-        //isClientUser : false,
-        //isProjectUser : false,
+        // for external client settings
+        // isClientUser : false,
+        // isProjectUser : false,
         isMasterAdmin: false,
         userSecurablesList: null,
         userRolesList: null
@@ -201659,10 +201257,10 @@ Ext.define('CapsPay.util.Permission', {
     // function to check whether user has permission or not
     isUserAuthorized: function(menuName, delimiter) {
         if (Permission.getIsMasterAdmin()) {
-            //Admin role is authorized for everything
+            // Admin role is authorized for everything
             return true;
         } else {
-            //check through the list of secureables for this user
+            // check through the list of secureables for this user
             var userSecurables = this.getUserSecurablesList();
             if (userSecurables != null || userSecurables != undefined) {
                 for (var i = 0; i < userSecurables.length; i++) {
@@ -201682,7 +201280,7 @@ Ext.define('CapsPay.util.Permission', {
         return false;
     },
     isUserPermitable: function(menuName) {
-        //This is the default behavior - delimiter is "_".
+        // This is the default behavior - delimiter is "_".
         return this.isUserAuthorized(menuName, "_");
     },
     isUserAdmin: function(userRoles) {
@@ -201794,91 +201392,91 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     // applyStore, updateStore, updateColumns
     config: {
         /**
-         * @private
-         * @cfg {Ext.data.Store} store Automatically set from the parent grid
-         */
+		 * @private
+		 * @cfg {Ext.data.Store} store Automatically set from the parent grid
+		 */
         store: null,
         /**
-         * @private
-         * @cfg {Ext.grid.header.Column[]} columns Automatically
-         * set from the parent grid
-         */
+		 * @private
+		 * @cfg {Ext.grid.header.Column[]} columns Automatically
+		 * set from the parent grid
+		 */
         columns: null
     },
     /**
-     * @hide
-     * @private
-     * @cfg {String} layout
-     */
+	 * @hide
+	 * @private
+	 * @cfg {String} layout
+	 */
     layout: 'hbox',
     /**
-     * @hide
-     * @private
-     * @cfg {String} dock Determines where to put filter fields. The only tested
-     * and reasonable position is 'top'
-     */
+	 * @hide
+	 * @private
+	 * @cfg {String} dock Determines where to put filter fields. The only tested
+	 * and reasonable position is 'top'
+	 */
     dock: 'top',
     baseCls: 'saki-gms-ct',
     /**
-     * @cfg {Number}
-     * Time in milliseconds to wait after the user stops typing, before
-     * triggering the filtering
-     */
+	 * @cfg {Number}
+	 * Time in milliseconds to wait after the user stops typing, before
+	 * triggering the filtering
+	 */
     buffer: 1000,
     /**
-     * @cfg {String} clearItemIconCls CSS class to use for "Clear Filter" menu item.
-     */
+	 * @cfg {String} clearItemIconCls CSS class to use for "Clear Filter" menu item.
+	 */
     clearItemIconCls: 'icon-clear-filter',
     /**
-     * @cfg {String} clearItemT Text to use for "Clear Filter" menu item.
-     * This text can be localized by an override.
-     */
+	 * @cfg {String} clearItemT Text to use for "Clear Filter" menu item.
+	 * This text can be localized by an override.
+	 */
     clearItemT: 'Clear Filter',
     /**
-     * @cfg {Boolean}
-     * If true, filtering is not triggered as user types but
-     * after he presses Enter key
-     */
+	 * @cfg {Boolean}
+	 * If true, filtering is not triggered as user types but
+	 * after he presses Enter key
+	 */
     filterOnEnter: false,
     /**
-     * @cfg {Number}
-     * Height of the row with filter fields. Change this value depending on the
-     * theme you use in your application. The default value looks good with
-     * Ext 5 Crisp Theme. Set it to 21 for Ext 4 classic and gray themes.
-     */
+	 * @cfg {Number}
+	 * Height of the row with filter fields. Change this value depending on the
+	 * theme you use in your application. The default value looks good with
+	 * Ext 5 Crisp Theme. Set it to 21 for Ext 4 classic and gray themes.
+	 */
     height: 24,
     /**
-     * @cfg {Boolean}
-     * Set it to false if you do not want column with multisearch settings menu
-     */
+	 * @cfg {Boolean}
+	 * Set it to false if you do not want column with multisearch settings menu
+	 */
     iconColumn: true,
     /**
-     * @cfg {String} inSeparator Character used as separator to delimit "in" operator
-     * items.
-     */
+	 * @cfg {String} inSeparator Character used as separator to delimit "in" operator
+	 * items.
+	 */
     inSeparator: ',',
     /**
-     * @cfg {RegExp} operatorRe Regular expression of recognized operators
-     */
+	 * @cfg {RegExp} operatorRe Regular expression of recognized operators
+	 */
     operatorRe: /^(=|!=|<=|>=|<|>|in |like |range)/,
     /**
-     * @cfg {String} parseOperator Set it to false to not parse operator from the
-     * user-typed value. Normally, operator is sent to the server separate from the
-     * value, however, if you use the plugin with Ext 4.x, or if your server parses
-     * operators itself, set parseOperator to false.
-     */
+	 * @cfg {String} parseOperator Set it to false to not parse operator from the
+	 * user-typed value. Normally, operator is sent to the server separate from the
+	 * value, however, if you use the plugin with Ext 4.x, or if your server parses
+	 * operators itself, set parseOperator to false.
+	 */
     parseOperator: true,
     /**
-     * @cfg {Number}
-     * Must be high enough to render the filter row under the grid header
-     */
+	 * @cfg {Number}
+	 * Must be high enough to render the filter row under the grid header
+	 */
     weight: 1000,
     /**
-     * called from setStore
-     * @param {[Ext.data.Store]} store
-     * @returns {Ext.data.Store}
-     * @private
-     */
+	 * called from setStore
+	 * @param {[Ext.data.Store]} store
+	 * @returns {Ext.data.Store}
+	 * @private
+	 */
     applyStore: function(store) {
         store = store || this.grid.getStore();
         // Ext 4.x compatibility
@@ -201892,10 +201490,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function applyStore
     /**
-     * called from setStore
-     * @param {Ext.data.Store} newStore
-     * @param {Ext.data.Store} oldStore
-     */
+	 * called from setStore
+	 * @param {Ext.data.Store} newStore
+	 * @param {Ext.data.Store} oldStore
+	 */
     updateStore: function(newStore, oldStore) {
         // handling necessary on store change comes here
         var me = this,
@@ -201917,10 +201515,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // updateStore
     /**
-     * store filterchange handler. Updates filter form fields from
-     * filters applied to the store.
-     * @private
-     */
+	 * store filterchange handler. Updates filter form fields from
+	 * filters applied to the store.
+	 * @private
+	 */
     onStoreFilterChange: function() {
         var me = this;
         if (!me.filtering) {
@@ -201929,10 +201527,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function onStoreFilterChange
     /**
-     * Sets values of filter fields based on the
-     * filtering status of the store
-     * @private
-     */
+	 * Sets values of filter fields based on the
+	 * filtering status of the store
+	 * @private
+	 */
     setValuesFromStore: function() {
         var me = this,
             values = me.getStoreFilters();
@@ -201944,10 +201542,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function setValuesFromStore
     /**
-     * Iterates through store filters and creates the values object
-     * that is suitable as argument of setValues(values) call
-     * @returns {Object|null} values
-     */
+	 * Iterates through store filters and creates the values object
+	 * that is suitable as argument of setValues(values) call
+	 * @returns {Object|null} values
+	 */
     getStoreFilters: function() {
         var me = this,
             store = me.getStore(),
@@ -201975,9 +201573,9 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function getStoreFilters
     /**
-     * called from setColumns
-     * @private
-     */
+	 * called from setColumns
+	 * @private
+	 */
     updateColumns: function() {
         var me = this,
             headerCt = me.headerCt,
@@ -202014,10 +201612,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function updateColumns
     /**
-     * Called automatically by the framework as part of the plugins initialization.
-     * @private
-     * @param {Ext.grid.Panel} grid The grid this plugin is in.
-     */
+	 * Called automatically by the framework as part of the plugins initialization.
+	 * @private
+	 * @param {Ext.grid.Panel} grid The grid this plugin is in.
+	 */
     init: function(grid) {
         var me = this,
             headerCt = grid.getView().getHeaderCt(),
@@ -202071,10 +201669,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
         me.onReconfigure(grid, grid.store, grid.columns);
         // install convenience method(s) on the grid
         /**
-         * MultiSearch plugin getter
-         * @member Ext.grid.Panel
-         * @returns {Ext.saki.grid.MultiSearch}
-         */
+		 * MultiSearch plugin getter
+		 * @member Ext.grid.Panel
+		 * @returns {Ext.saki.grid.MultiSearch}
+		 */
         grid.getFilter = function() {
             return me;
         };
@@ -202107,12 +201705,12 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
         grid.component.up().doLayout();
     },
     /**
-     * Grid reconfigure event listener. Main entry point
-     * of the plugin creation and reconfiguration.
-     * @private
-     * @param {Ext.grid.column.Column[]} columns
-     * @param {Ext.data.Store} store
-     */
+	 * Grid reconfigure event listener. Main entry point
+	 * of the plugin creation and reconfiguration.
+	 * @private
+	 * @param {Ext.grid.column.Column[]} columns
+	 * @param {Ext.data.Store} store
+	 */
     onReconfigure: function(grid, store, columns) {
         // first we need to set new columns
         this.setColumns(columns);
@@ -202121,11 +201719,11 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function onReconfigure
     /**
-     * Generates array of instances of fields to be used as items
-     * in the filter row.
-     * @private
-     * @returns {Ext.form.Field[]} Array of instantiated fields
-     */
+	 * Generates array of instances of fields to be used as items
+	 * in the filter row.
+	 * @private
+	 * @returns {Ext.form.Field[]} Array of instantiated fields
+	 */
     getFields: function() {
         var me = this,
             items = [],
@@ -202198,10 +201796,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function getFields
     /**
-     * change handler. Triggers filtering and resets dirty state of the field.
-     * @private
-     * @param {Ext.form.Field} field Field firing the event
-     */
+	 * change handler. Triggers filtering and resets dirty state of the field.
+	 * @private
+	 * @param {Ext.form.Field} field Field firing the event
+	 */
     onChange: function(field) {
         var me = this;
         // do nothing if not dirty
@@ -202212,11 +201810,11 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function onChange
     /**
-     * Sets the underlying filter to the parsed value of the field.
-     * That can include adding an operator or removing the filter.
-     * @private
-     * @param {Ext.form.field.Field} field
-     */
+	 * Sets the underlying filter to the parsed value of the field.
+	 * That can include adding an operator or removing the filter.
+	 * @private
+	 * @param {Ext.form.field.Field} field
+	 */
     doFieldChange: function(field) {
         var me = this,
             value = field.getSubmitValue(),
@@ -202340,10 +201938,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
         }
     },
     /**
-     * Returns array of filter config objects from values in filter fields
-     * @private
-     * @returns {Ext.util.Filter[]} Config objects
-     */
+	 * Returns array of filter config objects from values in filter fields
+	 * @private
+	 * @returns {Ext.util.Filter[]} Config objects
+	 */
     getFilters: function() {
         var me = this,
             filters = [];
@@ -202360,11 +201958,11 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function getFilters
     /**
-     * Get filter configuration from the passed form field
-     * @private
-     * @param {Ext.form.field.Field} field
-     * @returns {null|Ext.util.Filter} Filter config object
-     */
+	 * Get filter configuration from the passed form field
+	 * @private
+	 * @param {Ext.form.field.Field} field
+	 * @returns {null|Ext.util.Filter} Filter config object
+	 */
     getFilterFromField: function(field) {
         var me = this,
             value = field.getSubmitValue(),
@@ -202378,17 +201976,17 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function getFilterFromField
     /**
-     * @private
-     * @param {Ext.util.Filter|Ext.util.Filter[]} filter Filter config object
-     * or array of them. If it is an array, existing filtering is cleared first
-     * before the passed array of filters is applied.
-     *
-     * When argument is a single (non-array) filter, it's value is checked and
-     * if empty then the the filter is removed. Otherwise it is added or updated.
-     *
-     * This method should not be called from outside as it does not update
-     * filter form fields. Use {@link #setValues setValues} instead.
-     */
+	 * @private
+	 * @param {Ext.util.Filter|Ext.util.Filter[]} filter Filter config object
+	 * or array of them. If it is an array, existing filtering is cleared first
+	 * before the passed array of filters is applied.
+	 *
+	 * When argument is a single (non-array) filter, it's value is checked and
+	 * if empty then the the filter is removed. Otherwise it is added or updated.
+	 *
+	 * This method should not be called from outside as it does not update
+	 * filter form fields. Use {@link #setValues setValues} instead.
+	 */
     setFilter: function(filter) {
         var me = this,
             store = me.getStore();
@@ -202416,11 +202014,11 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function setFilter
     /**
-     * Clears the passed field by setting its value to '' (empty string).
-     * It also triggers filtering unless prevented by the second argument.
-     * @param {Ext.form.Field} field
-     * @param {Boolean} preventFilter True to NOT trigger filtering
-     */
+	 * Clears the passed field by setting its value to '' (empty string).
+	 * It also triggers filtering unless prevented by the second argument.
+	 * @param {Ext.form.Field} field
+	 * @param {Boolean} preventFilter True to NOT trigger filtering
+	 */
     clearField: function(field, preventFilter) {
         var me = this;
         if (field && Ext.isFunction(field.setValue) && !field.readOnly && !field.disabled) {
@@ -202439,12 +202037,12 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function clearField
     /**
-     * Sets values of filter fields from the passed objects
-     * and, by default, filters the store accordingly
-     * @param {Object} values Object name/value pairs
-     * @param {Boolean} preventFilter Set it to true
-     * if you do not want to trigger the filtering
-     */
+	 * Sets values of filter fields from the passed objects
+	 * and, by default, filters the store accordingly
+	 * @param {Object} values Object name/value pairs
+	 * @param {Boolean} preventFilter Set it to true
+	 * if you do not want to trigger the filtering
+	 */
     setValues: function(values, preventFilter) {
         var me = this,
             field;
@@ -202466,10 +202064,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
         }
     },
     /**
-     * Clears values and, by default, clears also store filtering
-     * @param {Boolean} [preventFilter] True to prevent the
-     * actual filtering from occurring
-     */
+	 * Clears values and, by default, clears also store filtering
+	 * @param {Boolean} [preventFilter] True to prevent the
+	 * actual filtering from occurring
+	 */
     clearValues: function(preventFilter) {
         var me = this;
         me.items.each(function(field) {
@@ -202482,10 +202080,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     // eo function clearValues
     // ============================== UI related methods ==============================
     /**
-     * Installs event handler to handle scrolling caused
-     * by tabbing through filter fields
-     * @private
-     */
+	 * Installs event handler to handle scrolling caused
+	 * by tabbing through filter fields
+	 * @private
+	 */
     onAfterRender: function() {
         var me = this,
             scrollerEl, event;
@@ -202502,10 +202100,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function onAfterRender
     /**
-     * Called when tabbing-through-fields induced scrolling occurred.
-     * Scrolls grid view in sync with GMS scroll
-     * @private
-     */
+	 * Called when tabbing-through-fields induced scrolling occurred.
+	 * Scrolls grid view in sync with GMS scroll
+	 * @private
+	 */
     onFilterScroll: function() {
         var me = this,
             scrollLeft = me.getScrollerEl().getScrollLeft();
@@ -202517,12 +202115,12 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function onFilterScroll
     /**
-     * User can type operator and value in the filter form field.
-     * This method parses (optional) operator and value string
-     * returning {value:xxx, operator:yyy}
-     * @param {String} v The value to parse
-     * @returns {Object} Object with value and optional operator
-     */
+	 * User can type operator and value in the filter form field.
+	 * This method parses (optional) operator and value string
+	 * returning {value:xxx, operator:yyy}
+	 * @param {String} v The value to parse
+	 * @returns {Object} Object with value and optional operator
+	 */
     parseUserValue: function(v) {
         var me = this,
             re = me.operatorRe,
@@ -202555,11 +202153,11 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function parseUserValue
     /**
-     * specialkey hander. Used only if {@link #filterOnEnter filterOnEnter:true}
-     * @private
-     * @param {Ext.form.field.Field} field
-     * @param {Ext.EventObject} e
-     */
+	 * specialkey hander. Used only if {@link #filterOnEnter filterOnEnter:true}
+	 * @private
+	 * @param {Ext.form.field.Field} field
+	 * @param {Ext.EventObject} e
+	 */
     onSpecialKey: function(field, e) {
         var me = this;
         if (Ext.EventObject.ENTER === e.getKey()) {
@@ -202568,10 +202166,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function onSpecialKey
     /**
-     * click handler for icon column icon. Shows the filter menu.
-     * @private
-     * @param {Ext.EventObject} e
-     */
+	 * click handler for icon column icon. Shows the filter menu.
+	 * @private
+	 * @param {Ext.EventObject} e
+	 */
     onIconClick: function(e) {
         var me = this;
         if (me.filterMenu) {
@@ -202580,10 +202178,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function onIconClick
     /**
-     * Override it if you need a different icon column
-     * @template
-     * @returns {Object} Icon column config object
-     */
+	 * Override it if you need a different icon column
+	 * @template
+	 * @returns {Object} Icon column config object
+	 */
     getIconCol: function() {
         return {
             width: 21,
@@ -202598,12 +202196,12 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function getIconCol
     /**
-     * Override it if you need a different icon. For example,
-     * if you use Font Icons then you can override the icon configuration
-     * returned by this method.
-     * @template
-     * @returns {Object} Icon config object
-     */
+	 * Override it if you need a different icon. For example,
+	 * if you use Font Icons then you can override the icon configuration
+	 * returned by this method.
+	 * @template
+	 * @returns {Object} Icon config object
+	 */
     getIcon: function() {
         return {
             autoEl: {
@@ -202629,10 +202227,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function getIcon
     /**
-     * @private
-     * Creates filter control menu
-     * @todo: implement saving named filters
-     */
+	 * @private
+	 * Creates filter control menu
+	 * @todo: implement saving named filters
+	 */
     createFilterMenu: function() {
         var me = this,
             items = [];
@@ -202655,10 +202253,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function createFilterMenu
     /**
-     * Shows/hides clear icon in the passed field.
-     * @private
-     * @param {Ext.form.field.Field} field
-     */
+	 * Shows/hides clear icon in the passed field.
+	 * @private
+	 * @param {Ext.form.field.Field} field
+	 */
     updateClearIcon: function(field) {
         var me = this,
             cls = 'saki-gms-hasvalue',
@@ -202690,11 +202288,11 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function updateClearIcon
     /**
-     * Marks/unmarks grid column filtered by adding/removing
-     * css class to/from it
-     * @private
-     * @param {Ext.form.field.Field} field
-     */
+	 * Marks/unmarks grid column filtered by adding/removing
+	 * css class to/from it
+	 * @private
+	 * @param {Ext.form.field.Field} field
+	 */
     markFiltered: function(field) {
         var me = this,
             value = field.getValue ? field.getValue() : null,
@@ -202713,10 +202311,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function markFiltered
     /**
-     * Synchronizes UI of filter with actual state of filtering.
-     * It shows or hides field clear icon.
-     * @private
-     */
+	 * Synchronizes UI of filter with actual state of filtering.
+	 * It shows or hides field clear icon.
+	 * @private
+	 */
     syncUi: function() {
         var me = this;
         me.items.each(function(field) {
@@ -202728,10 +202326,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function syncUi
     /**
-     * Synchronizes widths of filter fields with
-     * widths of columns.
-     * @private
-     */
+	 * Synchronizes widths of filter fields with
+	 * widths of columns.
+	 * @private
+	 */
     syncCols: function() {
         var me = this,
             cols = me.headerCt.getGridColumns(),
@@ -202751,10 +202349,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function syncCols
     /**
-     * Grid view scroll event listener that synchronizes
-     * grid view, header and filters scrolling.
-     * @private
-     */
+	 * Grid view scroll event listener that synchronizes
+	 * grid view, header and filters scrolling.
+	 * @private
+	 */
     onGridScroll: function() {
         var me = this,
             scroll = me.grid.getView().getEl().getScroll(),
@@ -202763,10 +202361,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function onGridScroll
     /**
-     * Move column event listener that moves filter
-     * in sync with column moves
-     * @private
-     */
+	 * Move column event listener that moves filter
+	 * in sync with column moves
+	 * @private
+	 */
     onColumnMove: function() {
         var me = this;
         me.syncOrder();
@@ -202778,10 +202376,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function onColumnMove
     /**
-     * Synchronizes the order of filters with
-     * the order of the grid columns
-     * @private
-     */
+	 * Synchronizes the order of filters with
+	 * the order of the grid columns
+	 * @private
+	 */
     syncOrder: function() {
         var me = this,
             cols = me.headerCt.getGridColumns(),
@@ -202795,10 +202393,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function syncOrder
     /**
-     * Synchronizes columns and other UI features
-     * whenever the header changes layout
-     * @private
-     */
+	 * Synchronizes columns and other UI features
+	 * whenever the header changes layout
+	 * @private
+	 */
     afterHdLayout: function() {
         var me = this;
         if (!me.grid.reconfiguring) {
@@ -202808,10 +202406,10 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
     },
     // eo function afterHdLayout
     /**
-     * Runs once after grid header rendering. Adds gms to the
-     * grid header and performs other initialization.
-     * @private
-     */
+	 * Runs once after grid header rendering. Adds gms to the
+	 * grid header and performs other initialization.
+	 * @private
+	 */
     afterHdRender: function() {
         var me = this,
             grid = me.grid;
@@ -202839,6 +202437,7 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
 
 /**
  * this class or numberfield is configurable
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.view.common.CustomNumberField', {
@@ -202846,13 +202445,13 @@ Ext.define('CapsPay.view.common.CustomNumberField', {
     xtype: 'customnumberfield',
     selectOnFocus: true,
     minValue: 0,
-    //prevents negative numbers
+    // prevents negative numbers
     // Remove spinner buttons, and arrow key and mouse wheel listeners
     hideTrigger: true,
     keyNavEnabled: false,
     mouseWheelEnabled: false,
     value: 0,
-    //default value
+    // default value
     forcePrecision: true,
     // #defaults to false
     decimalPrecision: 2,
@@ -202908,19 +202507,20 @@ Ext.define('CapsPay.view.common.CustomNumberField', {
 
 /**
  * this class or numberfield is configurable
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.view.common.CustomNegitiveNumberField', {
     extend: Ext.form.field.Number,
     xtype: 'customnegitivenumberfield',
     selectOnFocus: true,
-    //    minValue : 0, //prevents negative numbers
+    // minValue : 0, //prevents negative numbers
     // Remove spinner buttons, and arrow key and mouse wheel listeners
     hideTrigger: true,
     keyNavEnabled: false,
     mouseWheelEnabled: false,
     value: 0,
-    //default value
+    // default value
     forcePrecision: true,
     // #defaults to false
     decimalPrecision: 2,
@@ -202992,9 +202592,7 @@ Ext.define('CapsPay.view.common.CustomTextArea', {
 });
 
 /**
- * this view/class is used to provide common functionality to any form like
- * save,clear,delete,duplicate just use xtype in page where you want to use
- * this.it is also customizable form
+ * this view/class is used to provide common functionality to any form like save,clear,delete,duplicate just use xtype in page where you want to use this.it is also customizable form
  * 
  * @author kshahu
  */
@@ -203035,7 +202633,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
     // is used to show toolbar button or not
     permissionType: '',
     initComponent: function() {
-        // checking permisstion to show  buttons
+        // checking permisstion to show buttons
         var me = this;
         var isPermitable = Permission.isUserAuthorized(me.permissionType, null);
         var tbarItems = [];
@@ -203101,7 +202699,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
             tbarItems.push({
                 xtype: 'button',
                 text: 'Turn Off PM Logon',
-                //				iconCls : 'delete-icon',
+                // iconCls : 'delete-icon',
                 disabled: true,
                 hidden: !isPermitable,
                 handler: 'onTurnOffPMLogonBtnClick'
@@ -203231,7 +202829,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
             {
                 xtype: 'toolbar',
                 dock: 'top',
-                //enableOverflow : true,
+                // enableOverflow : true,
                 items: tbarItems
             }
         ];
@@ -203278,7 +202876,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
     btnDuplicate: null,
     btnClearFilter: null,
     /* end */
-    //config property to enable  the pagination
+    // config property to enable the pagination
     enablePaging: {
         storeName: '',
         buttons: null
@@ -203312,13 +202910,13 @@ Ext.define('CapsPay.view.common.CustomGrid', {
         // add paging toolbar bottom
         if (me.enablePaging.storeName != '') {
             var pagingToolbar = null;
-            //code to add extra button in paging toolbar except default
+            // code to add extra button in paging toolbar except default
             if (me.enablePaging.buttons != null) {
                 pagingToolbar = Ext.create('Ext.PagingToolbar', {
                     bind: {
                         store: me.enablePaging.storeName
                     },
-                    //enableOverflow : true,
+                    // enableOverflow : true,
                     prependButtons: true,
                     cls: 'pagingCls',
                     layout: {
@@ -203334,7 +202932,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
                     bind: {
                         store: me.enablePaging.storeName
                     },
-                    //enableOverflow : true,
+                    // enableOverflow : true,
                     prependButtons: false,
                     cls: 'pagingCls',
                     layout: {
@@ -203347,29 +202945,11 @@ Ext.define('CapsPay.view.common.CustomGrid', {
             }
             me.bbar = pagingToolbar;
         }
-        /*// Apply grid column level filtering
-		if (me.enableGridFilter) {
-			// Add column level filter plugin in grid columns
-			me.plugins.push(Ext.create('Ext.grid.filters.Filters'));
-			if (me.columns.length >= 0) {
-				for (var i = 0; i < me.columns.length; i++) {
-					if (me.columns[i].xtype != 'rownumberer'
-							|| me.columns[i].xtype == undefined) {
-						if (me.columns[i].filter == undefined
-								|| me.columns[i].filter == null)
-							me.columns[i].filter = {
-								//type : 'string',
-								itemDefaults : {
-									emptyText : 'Search for...'
-								}
-							};
-					}
-				}
-			}
-		}
-		// End filetering
-*/
-        //Adding Toolbar items of grid based upon conditions
+        /*
+		 * // Apply grid column level filtering if (me.enableGridFilter) { // Add column level filter plugin in grid columns me.plugins.push(Ext.create('Ext.grid.filters.Filters')); if (me.columns.length >= 0) { for (var i = 0; i < me.columns.length; i++) { if (me.columns[i].xtype != 'rownumberer' ||
+		 * me.columns[i].xtype == undefined) { if (me.columns[i].filter == undefined || me.columns[i].filter == null) me.columns[i].filter = { //type : 'string', itemDefaults : { emptyText : 'Search for...' } }; } } } } // End filetering
+		 */
+        // Adding Toolbar items of grid based upon conditions
         var gridToolBarItems = [];
         if (me.titleText != '') {
             gridToolBarItems.push({
@@ -203387,7 +202967,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
                     me.addNew(btn, me);
                 }
             });
-            //gridToolBarItems.push('-');
+            // gridToolBarItems.push('-');
             gridToolBarItems.push(me.btnNew);
         }
         if (me.enableGridSaveBtn) {
@@ -203397,7 +202977,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
                     me.saveRecords(btn, me);
                 }
             });
-            //gridToolBarItems.push('-');
+            // gridToolBarItems.push('-');
             gridToolBarItems.push(me.btnSave);
         }
         if (me.enableGridDeleteBtn) {
@@ -203407,7 +202987,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
                     me.deleteCurrentRecord(btn, me);
                 }
             });
-            //gridToolBarItems.push('-');
+            // gridToolBarItems.push('-');
             gridToolBarItems.push(me.btnDelete);
         }
         if (me.enableGridDuplicateBtn) {
@@ -203417,7 +202997,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
                     me.createDuplicateRecord(btn, me);
                 }
             });
-            //gridToolBarItems.push('-');
+            // gridToolBarItems.push('-');
             gridToolBarItems.push(me.btnDuplicate);
         }
         if (me.enableGridCopyBtn) {
@@ -203427,7 +203007,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
                     me.createCopyOfExistingRecord(btn, me);
                 }
             });
-            //gridToolBarItems.push('-');
+            // gridToolBarItems.push('-');
             gridToolBarItems.push(me.btnCopy);
         }
         if (me.enableGridRefreshBtn) {
@@ -203437,52 +203017,40 @@ Ext.define('CapsPay.view.common.CustomGrid', {
                     me.refreshGridList(btn, me);
                 }
             });
-            //gridToolBarItems.push('-');
+            // gridToolBarItems.push('-');
             gridToolBarItems.push(me.btnRefresh);
         }
-        /*// Add clear filter button
-		if (me.enableGridFilter && me.isAllowGridClearFilter) {
-			  me.btnClearFilter =
-					{
-						xtype : 'button',
-						text : 'Clear Filter',
-						iconCls : 'clearFilter-icon',
-						iconAlign : 'left',
-						scale : 'small',
-						handler : function (btn){
-							//remove filters on clear filter btn Click
-							Helper.removeFilters(me);
-						}
-					};
-			  
-			 //gridToolBarItems.push('-');
-			 gridToolBarItems.push(me.btnClearFilter);
-		}*/
-        //end of clear filter button
+        /*
+		 * // Add clear filter button if (me.enableGridFilter && me.isAllowGridClearFilter) { me.btnClearFilter = { xtype : 'button', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', handler : function (btn){ //remove filters on clear filter btn Click
+		 * Helper.removeFilters(me); } };
+		 * 
+		 * //gridToolBarItems.push('-'); gridToolBarItems.push(me.btnClearFilter); }
+		 */
+        // end of clear filter button
         if (gridToolBarItems.length != 0) {
             if (me.tbar != null)  {
                 me.tbar = me.tbar.concat(gridToolBarItems);
             }
             else  {
-                //if already tbar items present in grid then add other items at the end of existing items
+                // if already tbar items present in grid then add other items at the end of existing items
                 me.tbar = gridToolBarItems;
             }
             
         }
-        //Add cell editing plugin
+        // Add cell editing plugin
         if (me.enableCellEditing) {
             me.plugins.push(Ext.create('Ext.grid.plugin.CellEditing', {
                 clicksToEdit: 1,
                 // errorSummary: false,
-                //revertInvalid: true,
+                // revertInvalid: true,
                 pluginId: 'cellplugin'
             }));
         }
-        //Add row editing plugin
+        // Add row editing plugin
         if (me.enableRowEditing) {
             me.plugins.push(Ext.create('Ext.grid.plugin.RowEditing', {
                 clicksToEdit: 1,
-                //errorSummary: false,
+                // errorSummary: false,
                 // revertInvalid: true,
                 pluginId: 'rowPlugin'
             }));
@@ -203502,31 +203070,16 @@ Ext.define('CapsPay.view.common.CustomGrid', {
         me.callParent();
     },
     // Apply grid column level filtering
-    /*if (me.enableGridFilter) {
-			// Add column level filter plugin in grid columns
-			me.plugins.push(Ext.create('Ext.grid.filters.Filters'));
-			if (me.columns.length >= 0) {
-				for (var i = 0; i < me.columns.length; i++) {
-					if (me.columns[i].xtype != 'rownumberer'
-							|| me.columns[i].xtype == undefined) {
-						if (me.columns[i].filter == undefined
-								|| me.columns[i].filter == null)
-							me.columns[i].filter = {
-								type : me.getFieldType(me,me.columns[i]), //'string',
-								itemDefaults : {
-									emptyText : 'Search for...'
-								}
-							};
-					}
-				}
-			}
-		}*/
+    /*
+		 * if (me.enableGridFilter) { // Add column level filter plugin in grid columns me.plugins.push(Ext.create('Ext.grid.filters.Filters')); if (me.columns.length >= 0) { for (var i = 0; i < me.columns.length; i++) { if (me.columns[i].xtype != 'rownumberer' || me.columns[i].xtype == undefined) {
+		 * if (me.columns[i].filter == undefined || me.columns[i].filter == null) me.columns[i].filter = { type : me.getFieldType(me,me.columns[i]), //'string', itemDefaults : { emptyText : 'Search for...' } }; } } } }
+		 */
     // End filetering
-    //		me.plugins=plugins;
+    // me.plugins=plugins;
     // End filetering
     getFieldType: function(me, column) {
         var model, field, type;
-        //modified the model creation
+        // modified the model creation
         if (me.modelName != undefined) {
             model = Ext.create(me.modelName, {
                 requires: [
@@ -203549,7 +203102,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
         return type;
     },
     addNew: function(btn, currentGrid) {
-        //get model of grid store
+        // get model of grid store
         var model = currentGrid.getStore().getModel().create();
         var fields = model.getFields();
         var emptyRecord = {};
@@ -203585,8 +203138,8 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 });
 
 /**
- * define view/class as common combo to avoid the write some property again and again like valuefield,displayfield,querymode
- * in combo instead of this just give xtype in form or panel for combo.
+ * define view/class as common combo to avoid the write some property again and again like valuefield,displayfield,querymode in combo instead of this just give xtype in form or panel for combo.
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.view.common.CustomCombo', {
@@ -204485,7 +204038,7 @@ Ext.define('CapsPay.model.setup.ProductLine', {
  */
 Ext.define('CapsPay.model.client.ParentClient', {
     extend: Ext.data.Model,
-    //	idProperty : 'clientId',
+    // idProperty : 'clientId',
     fields: [
         {
             name: 'clientId',
@@ -206434,10 +205987,9 @@ Ext.define('CapsPay.model.security.User', {
             name: 'email',
             type: 'string'
         },
-        /*{
-				name : 'flag', //
-				type : 'int'
-			},*/
+        /*
+	 * { name : 'flag', // type : 'int' },
+	 */
         {
             name: 'isSupervisorFlag',
             type: 'int'
@@ -207116,10 +206668,9 @@ Ext.define('CapsPay.model.client.ClientSalesperson', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+		 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+		*/
         {
             name: 'deleted',
             type: 'int'
@@ -207852,10 +207403,9 @@ Ext.define('CapsPay.model.client.ClientBillingSui', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'importDateTime',
             type: 'date'
@@ -210975,18 +210525,9 @@ Ext.define('CapsPay.model.system.OtherPayDefinition', {
         }
     ]
 });
-/*,
-			 Other Pay Scale Rate Details 
-			{
-				name : 'contractId',
-				type : 'int'
-			}, {
-				name : 'contractScaleRate',
-				type : 'float'
-			}, {
-				name : 'isAffectsOtRate',
-				type : 'int'
-			}*/
+/*
+		 * , Other Pay Scale Rate Details { name : 'contractId', type : 'int' }, { name : 'contractScaleRate', type : 'float' }, { name : 'isAffectsOtRate', type : 'int' }
+		 */
 
 /**
  * setup union model
@@ -211061,10 +210602,9 @@ Ext.define('CapsPay.model.setup.Union', {
             name: 'address2',
             type: 'string'
         },
-        /*{
-				name : 'checkMemo',
-				type : 'string'
-			},*/
+        /*
+	 * { name : 'checkMemo', type : 'string' },
+	 */
         {
             name: 'updateCount',
             type: 'int'
@@ -211084,7 +210624,7 @@ Ext.define('CapsPay.model.setup.Union', {
         {
             name: 'updateDatetime',
             type: 'date',
-            //format : 'Y-m-d',
+            // format : 'Y-m-d',
             convert: function(v, record) {
                 return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
             }
@@ -212231,7 +211771,7 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
         },
         {
             name: 'scheduleName',
-            //shedule
+            // shedule
             type: 'string'
         },
         {
@@ -217342,10 +216882,9 @@ Ext.define('CapsPay.model.client.ClientFee', {
                 return (record.data.notBeforePayDate == '1900-01-01') ? '' : ((record.data.notBeforePayDate == null) ? '' : record.data.notBeforePayDate);
             }
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.notBeforePayDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+	 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.notBeforePayDate), Helper.getDefaultDateFormat()); }
+	 */
         {
             name: 'updateUser',
             type: 'int'
@@ -217395,7 +216934,7 @@ Ext.define('CapsPay.model.setup.FeeType', {
         },
         {
             name: 'accountId',
-            //accountCode
+            // accountCode
             type: 'int'
         },
         {
@@ -221215,10 +220754,9 @@ Ext.define('CapsPay.model.rules.OtLongDayRuleDetail', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'bandNumber',
             type: 'int'
@@ -226466,9 +226004,9 @@ Ext.define('CapsPay.model.rules.MPRuleAssignment', {
             name: 'effectiveDate',
             type: 'date'
         },
-        /*convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+	 * convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+	 */
         {
             name: 'updateDatetime',
             type: 'date',
@@ -227207,7 +226745,7 @@ Ext.define('CapsPay.model.rules.ConsecDayRuleDetail', {
     extend: Ext.data.Model,
     idProperty: 'consecutiveDayRuleDetailId',
     fields: [
-        /* consec day rules details model  */
+        /* consec day rules details model */
         {
             name: 'consecutiveDayRuleDetailId',
             type: 'int'
@@ -227274,10 +226812,9 @@ Ext.define('CapsPay.model.rules.ConsecDayRuleDetail', {
         }
     ]
 });
-/*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+/*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
 
 Ext.define('CapsPay.model.rules.ConsecDayRules', {
     extend: Ext.data.Model,
@@ -229303,10 +228840,9 @@ Ext.define('CapsPay.model.rules.ConsecDayPayBandDetail', {
         }
     ]
 });
-/*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+/*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
 
 /**
  * Consec Day Pay Band view controller
@@ -231778,10 +231314,9 @@ Ext.define('CapsPay.model.rules.RestViolationRuleDetail', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'deleted',
             type: 'int'
@@ -235722,15 +235257,9 @@ Ext.define('CapsPay.model.rules.NightPremiumAssignment', {
             name: 'contractId',
             type: 'int'
         },
-        /*{
-				name : 'effectiveDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
-				}
-			},*/
+        /*
+	 * { name : 'effectiveDate', type : 'date', convert : function(v, record) { return Ext.util.Format.date(new Date( record.data.effectiveDate), Helper .getDefaultDateFormat()); } },
+	 */
         {
             name: 'contractUnionId',
             type: 'int'
@@ -237478,18 +237007,16 @@ Ext.define('CapsPay.model.rules.FringeRuleLineDetail', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'expiryDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.expiryDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.expiryDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'vendorId',
             type: 'int'
@@ -239459,10 +238986,9 @@ Ext.define('CapsPay.model.rules.FringeRuleAssignment', {
             name: 'fringeRuleId',
             type: 'int'
         },
-        /*{
-				name : 'ruleName',
-				type : 'string'
-			},*/
+        /*
+	 * { name : 'ruleName', type : 'string' },
+	 */
         {
             name: 'deleted',
             type: 'int'
@@ -240288,7 +239814,7 @@ Ext.define('CapsPay.model.rules.ChangeOfDayDetail', {
     extend: Ext.data.Model,
     idProperty: 'changeOfDayRuleDetailId',
     fields: [
-        /* Change Of Day Rule Datials*/
+        /* Change Of Day Rule Datials */
         {
             name: 'changeOfDayRuleDetailId',
             type: 'int'
@@ -240335,10 +239861,9 @@ Ext.define('CapsPay.model.rules.ChangeOfDayDetail', {
         }
     ]
 });
-/*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+/*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
 
 /**
  * Admin's rules - Change Of Day view controller
@@ -241542,11 +241067,9 @@ Ext.define('CapsPay.model.rules.ChangeOfDayAssignment', {
             name: 'contractUnionScheduleOccupationId',
             type: 'int'
         },
-        /*{
-				name : 'contractType',
-				type : 'string'
-			},
-			*/
+        /*
+	 * { name : 'contractType', type : 'string' },
+	 */
         {
             name: 'workZone',
             type: 'string'
@@ -243715,10 +243238,9 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'employeeMinimumWorkHours',
             type: 'int'
@@ -248267,14 +247789,9 @@ Ext.define('CapsPay.model.setup.ContractUnionDeduction', {
             name: 'capCheckAmount',
             type: 'float'
         },
-        /*	{
-				name : 'bankAccount',
-				type : 'string'
-			},
-			{
-				name : 'bankRoute',
-				type : 'string'
-			},*/
+        /*
+	 * { name : 'bankAccount', type : 'string' }, { name : 'bankRoute', type : 'string' },
+	 */
         {
             name: 'netCheckMinimum',
             type: 'float'
@@ -248291,10 +247808,9 @@ Ext.define('CapsPay.model.setup.ContractUnionDeduction', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'capYtdCatchupAmount',
             type: 'float'
@@ -248404,7 +247920,7 @@ Ext.define('CapsPay.model.setup.DeductionType', {
         },
         {
             name: 'payableAccount',
-            //glAccount
+            // glAccount
             type: 'string'
         },
         {
@@ -249723,9 +249239,9 @@ Ext.define('CapsPay.model.setup.ContractUnionBenefit', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+	 * convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+	 */
         {
             name: 'unionCode',
             type: 'string'
@@ -253188,10 +252704,9 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupationScale', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'importDatetime',
             type: 'date'
@@ -254721,10 +254236,9 @@ Ext.define('CapsPay.model.setup.HolidayDate', {
             name: 'holidayDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.holidayDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.holidayDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'holidayDefinitionId',
             type: 'int'
@@ -256926,10 +256440,9 @@ Ext.define('CapsPay.model.setup.WcGroupDetail', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'importDatetime',
             type: 'date'
@@ -258976,14 +258489,9 @@ Ext.define('CapsPay.model.setup.OverHeadType', {
         }
     ]
 });
-/*,
-			{
-				name : 'description',
-				type : 'string',
-				convert : function(v, record) {
-					return record.get('overheadType') + ' - ' + record.get('description');
-				}
-			}*/
+/*
+		 * , { name : 'description', type : 'string', convert : function(v, record) { return record.get('overheadType') + ' - ' + record.get('description'); } }
+		 */
 
 /**
  * Admin's setup - Over Head Type detail viewmodel
@@ -269916,10 +269424,9 @@ Ext.define('CapsPay.model.eor.EorSui', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'importDatetime',
             type: 'date'
@@ -270485,10 +269992,9 @@ Ext.define('CapsPay.model.eor.BillingSui', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'importDateTime',
             type: 'date'
@@ -271117,10 +270623,9 @@ Ext.define('CapsPay.model.eor.BankAccount', {
             name: 'prPositivePayDirectory',
             type: 'string'
         },
-        /*{
-				name : 'positivePayPrefix',
-				type : 'int'
-			},*/
+        /*
+	 * { name : 'positivePayPrefix', type : 'int' },
+	 */
         {
             name: 'nextPositivePayBatch',
             type: 'int'
@@ -272417,11 +271922,9 @@ Ext.define('CapsPay.model.eor.TaxPayment', {
     extend: Ext.data.Model,
     idProperty: 'taxTypeId',
     fields: [
-        /*{
-				name : 'taxPaymentId',
-				defaultValue : 0,
-				type : 'int'
-			},*/
+        /*
+	 * { name : 'taxPaymentId', defaultValue : 0, type : 'int' },
+	 */
         {
             name: 'taxTypeId',
             type: 'int'
@@ -277110,10 +276613,9 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'calculateOn',
             type: 'string'
@@ -284293,10 +283795,9 @@ Ext.define('CapsPay.model.client.ClientEmployee', {
             name: 'ssn',
             type: 'string'
         },
-        /*{
-				name : 'workersCompTypeCode',
-				type : 'string'
-			},*/
+        /*
+	 * { name : 'workersCompTypeCode', type : 'string' },
+	 */
         {
             name: 'amEmployeeNumber',
             type: 'string'
@@ -284345,6 +283846,7 @@ Ext.define('CapsPay.model.client.ClientEmployee', {
 
 /**
  * This class is the view model for the ClientEmployee view of client section in main app.
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeModel', {
@@ -284357,7 +283859,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: true,
             sorters: [
@@ -284688,7 +284190,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeModel', {
                     "iso": "US",
                     "name": "WYOMING"
                 },
-                // 	CANADIAN   //
+                // CANADIAN //
                 {
                     "state": "AB",
                     "iso": "CA",
@@ -284761,6 +284263,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeModel', {
 
 /**
  * view controller of ClientEmployee view
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController', {
@@ -284790,29 +284293,29 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
         me.reloadGrid(me.lookupReference('clientEmployeeGrid'), me.lookupReference('clientEmployeeForm'));
         eorEmployeeBn.disable();
     },
-    //		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
-    /*me.lookupReference('clientEmployeeGrid').getStore().removeAll();
-		me.lookupReference('clientEmployeeGrid').getStore().loadPage(1);
-		me.lookupReference('clientEmployeeForm').reset();*/
+    // var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
+    /*
+		 * me.lookupReference('clientEmployeeGrid').getStore().removeAll(); me.lookupReference('clientEmployeeGrid').getStore().loadPage(1); me.lookupReference('clientEmployeeForm').reset();
+		 */
     // Save Button
     /*onSaveBtnClick : function(btn) {
-		var me = this;
-		me.currentForm = me.lookupReference('clientEmployeeForm');
-		me.currentGrid = me.lookupReference('clientEmployeeGrid');
-		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var formFieldValues = me.currentForm.getValues();
-		// Need to be Changed
-		var txtSsn = me.lookupReference('txtSsn').getValue();
-		var txtSsn1 = txtSsn.replace("-", "");
-		formFieldValues.ssn = txtSsn1.replace("-", "");
-		formFieldValues.clientId = clientHeaderCmb.getValue();
-		
-		// Mixin - function to save the form/update the record
-		if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-		} else { // new record saving
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
-		}
+	var me = this;
+	me.currentForm = me.lookupReference('clientEmployeeForm');
+	me.currentGrid = me.lookupReference('clientEmployeeGrid');
+	var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+	var formFieldValues = me.currentForm.getValues();
+	// Need to be Changed
+	var txtSsn = me.lookupReference('txtSsn').getValue();
+	var txtSsn1 = txtSsn.replace("-", "");
+	formFieldValues.ssn = txtSsn1.replace("-", "");
+	formFieldValues.clientId = clientHeaderCmb.getValue();
+	
+	// Mixin - function to save the form/update the record
+	if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
+		me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+	} else { // new record saving
+		me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+	}
 	},*/
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         var me = this;
@@ -284830,7 +284333,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
         eorEmployeeBn.disable();
         me.lookupReference('clientEmployeeForm').reset();
     },
-    // EOR - Employee Button 
+    // EOR - Employee Button
     onEOREmpBtnClick: function(btn) {
         var me = this;
         var ssn = me.lookupReference('txtSsn').getValue();
@@ -284841,7 +284344,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
             if (employeeTab != undefined) {
                 tabPanel.remove(employeeTab);
             }
-            //To opens Eor Employee screen
+            // To opens Eor Employee screen
             Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, ssn);
             var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
             var employeeInquiryViewController = employeeInquiryView.getController();
@@ -284887,7 +284390,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
             fieldLabel: 'Last Name',
             maxWidth: 500,
             width: '100%',
-            //				allowBlank : false,
+            // allowBlank : false,
             reference: 'txtLastName',
             name: 'lastName',
             maxLength: 30
@@ -284897,7 +284400,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
             fieldLabel: 'First Name',
             maxWidth: 500,
             width: '100%',
-            //				allowBlank : false,
+            // allowBlank : false,
             name: 'firstName',
             maxLength: 30
         },
@@ -284911,7 +284414,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
                     maxWidth: 250,
                     width: '35%',
                     labelWidth: 125,
-                    //					allowBlank : false,
+                    // allowBlank : false,
                     name: 'ssn',
                     reference: 'txtSsn',
                     maskRe: /[+0-9]/,
@@ -285102,7 +284605,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
         {
             xtype: 'client-clientemployeeform',
             url: '',
-            //url : 'clientEmployeeController/saveOrUpdateClientEmployee',
+            // url : 'clientEmployeeController/saveOrUpdateClientEmployee',
             region: 'south',
             flex: 1,
             split: true,
@@ -285195,8 +284698,7 @@ Ext.define('CapsPay.model.client.AccruedFringes', {
 });
 
 /**
- * This class is the view model for the AccruedFringes view of client section in
- * main app.
+ * This class is the view model for the AccruedFringes view of client section in main app.
  * 
  * @author svangara
  */
@@ -285210,7 +284712,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: true,
             sorters: [
@@ -285262,8 +284764,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel', {
 Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -285445,13 +284946,9 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes', {
                     minWidth: 100,
                     hidden: true
                 },
-                /*{
-			text : 'Update Count',
-			dataIndex : 'updateCount',
-			minWidth : 100,
-			flex : 1,
-			hidden : true
-		},*/
+                /*
+			 * { text : 'Update Count', dataIndex : 'updateCount', minWidth : 100, flex : 1, hidden : true },
+			 */
                 {
                     text: 'Client',
                     dataIndex: 'clientName',
@@ -286014,8 +285511,7 @@ Ext.define('CapsPay.model.project.ProjectLocations', {
 });
 
 /**
- * This class is the view model for the Projects view of client section in main
- * app.
+ * This class is the view model for the Projects view of client section in main app.
  * 
  * @author svangara
  */
@@ -286029,7 +285525,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: true,
             sorters: [
@@ -286372,18 +285868,19 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 // ...
 
 /**
-* view controller of Projects view
-* @author svangara
-*/
+ * view controller of Projects view
+ * 
+ * @author svangara
+ */
 Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     extend: Ext.app.ViewController,
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+    /* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
     alias: 'controller.client-projects-viewctrl',
     onFindSignatoryBtnClick: function(btn) {
-        //To Open the Signatory search window
+        // To Open the Signatory search window
         var me = this;
         var projectSignatorySearchWindow = Ext.create('CapsPay.view.common.signatory.SignatorySearchWindow');
         var projectSignatorySearchViewController = projectSignatorySearchWindow.getController();
@@ -286527,26 +286024,26 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         }
         formFieldValues.userIdPrefix = userIdPrefix;
         formFieldValues.isExternalUser = Helper.isClientUser() ? 1 : 0;
-        //if External user then mail will send 
-        //Project Location 1 record
+        // if External user then mail will send
+        // Project Location 1 record
         if (me.lookupReference('cmbLocationId1').getSelectedRecord()) {
             formFieldValues.locationState1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('state');
             formFieldValues.locationGeocode1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('geocode');
             formFieldValues.locationCountry1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('country');
         }
-        //Project Location 2 record
+        // Project Location 2 record
         if (me.lookupReference('cmbLocationId2').getSelectedRecord()) {
             formFieldValues.locationState2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('state');
             formFieldValues.locationGeocode2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('geocode');
             formFieldValues.locationCountry2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('country');
         }
-        //Project Location 3 record
+        // Project Location 3 record
         if (me.lookupReference('cmbLocationId3').getSelectedRecord()) {
             formFieldValues.locationState3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('state');
             formFieldValues.locationGeocode3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('geocode');
             formFieldValues.locationCountry3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('country');
         }
-        //Project Location 4 record
+        // Project Location 4 record
         if (me.lookupReference('cmbLocationId4').getSelectedRecord()) {
             formFieldValues.locationState4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('state');
             formFieldValues.locationGeocode4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('geocode');
@@ -286562,37 +286059,37 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
             }
         }
     },
-    //common function to save/update the form
+    // common function to save/update the form
     saveFormDetails: function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh, isNew) {
         var me = this;
         formFieldValues.deleted = 0;
         if (!currentForm.isValid()) {
             return;
         }
-        if (isUpdate) {} else //Showing the progress bar
-        //me.showProgressWindow('Updating, please wait...', 'Updating...');
+        if (isUpdate) {} else // Showing the progress bar
+        // me.showProgressWindow('Updating, please wait...', 'Updating...');
         {}
-        //Showing the progress bar
-        //me.showProgressWindow('Saving, please wait...', 'Saving...');
-        //code to save record(create/update operation)
+        // Showing the progress bar
+        // me.showProgressWindow('Saving, please wait...', 'Saving...');
+        // code to save record(create/update operation)
         me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
     },
     submitFormDetails: function(operation, currentGrid, currentForm, formValues, isGridListRefresh, isNew) {
         // add login user id
         formValues.updateUser = Helper.getLoginUserId();
         var me = this;
-        //Ext.Ajax.setTimeout(360000);
+        // Ext.Ajax.setTimeout(360000);
         Ext.Ajax.request({
             url: currentForm.url,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: formValues,
             success: function(response) {
                 try {
                     var record = Ext.decode(response.responseText);
                     if (record != undefined) {
-                        //me.showPageSpecificMessageBasedUponUpdateCount(record);
+                        // me.showPageSpecificMessageBasedUponUpdateCount(record);
                         if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
                             if (currentGrid.modelName != undefined) {
                                 if (isGridListRefresh == null || !isGridListRefresh) {
@@ -286603,7 +286100,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
                                     var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
                                     me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
                                     me.reloadGrid(currentGrid, currentForm);
-                                    //call here to update the current client detail information
+                                    // call here to update the current client detail information
                                     var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
                                     var projectHeaderCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
                                     if (isNew) {
@@ -286623,28 +286120,28 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
                                 } else {
                                     // reload grid data if isGridListRefresh = true
                                     me.reloadGrid(currentGrid, currentForm);
-                                    //me.lookupReference(me.getView().gridReference).reload();
+                                    // me.lookupReference(me.getView().gridReference).reload();
                                     var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
                                     var projectHeaderCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
                                     headerController.clearStoreData(false, true, true);
                                     Helper.removeDependentTabItem('isProjectHeaderDependent');
                                     headerController.getAllProjectComboList(record.clientId, 0);
-                                    //									projectId = selectedRecord.projectId;
+                                    // projectId = selectedRecord.projectId;
                                     localStorage.setItem('projectId', record.projectId);
                                     Helper.setProjectId(record.projectId);
                                     projectHeaderCombo.setValue(record.projectId);
-                                    //load the tracking key detail
+                                    // load the tracking key detail
                                     headerController.getTrackingKeyDetail(record.clientId, record.projectId, record.trackingKeySetId);
                                 }
                                 me.clearFields();
                             } else {
-                                //Hide the progress bar upon success of operation
+                                // Hide the progress bar upon success of operation
                                 Ext.MessageBox.hide();
                             }
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -286677,7 +286174,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         store.loadPage(1);
         me.allComboReload();
         me.resetFormFields(me.lookupReference('projectsForm'));
-        /*me.reloadGrid(me.lookupReference('projectsGrid'),	me.lookupReference('projectsForm'));*/
+        /* me.reloadGrid(me.lookupReference('projectsGrid'), me.lookupReference('projectsForm')); */
         me.clearFields();
         me.hideTrackingKeys();
     },
@@ -286805,7 +286302,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     onProjectTypeSelect: function(cmb, record, eOpts) {
         var me = this;
         if (!Helper.isClientUser()) {
-            //			me.lookupReference('defaultWorkZoneCmb').setValue(cmb.getValue());
+            // me.lookupReference('defaultWorkZoneCmb').setValue(cmb.getValue());
             var workZoneStore = me.getStore('defaultWorkZoneComboList');
             workZoneStore.getProxy().setExtraParams({
                 'contractType': cmb.getRawValue(),
@@ -287062,7 +286559,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         var me = this;
         if (Helper.getCurrentClientData() != null) {
             me.lookupReference('trackingKeySetIdCmb').setValue(Helper.getCurrentClientData().trackingKeySetId);
-            //	    	me.lookupReference('trackingKeySetIdCmb').setValue(Helper.getCurrentClientData().wcompTypeCode);
+            // me.lookupReference('trackingKeySetIdCmb').setValue(Helper.getCurrentClientData().wcompTypeCode);
             me.lookupReference('projectSpecialRuleCb').setValue(Helper.getCurrentClientData().projectSpecialRuleId);
             me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentClientData().departmentId);
             me.lookupReference('isSickTimeAccrualCb').setValue(Helper.getCurrentClientData().isSickTimeAccrual);
@@ -287120,7 +286617,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     },
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me = this;
             me.currentForm = me.lookupReference('projectsForm');
             // load record in form
@@ -287320,7 +286817,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                     valueField: 'locationId',
                     displayField: 'locationName',
                     queryMode: 'local',
-                    //			forceSelection : true,
+                    // forceSelection : true,
                     listConfig: {
                         minWidth: 200
                     },
@@ -287552,7 +287049,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                     maxLength: 90,
                     vtype: 'email',
                     reference: 'txtContactEmail',
-                    //			allowBlank : false,
+                    // allowBlank : false,
                     name: 'contactEmail'
                 },
                 {
@@ -287637,7 +287134,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                 pack: 'start'
             },
             anchor: '100%',
-            //		padding : '5 5 0 0',
+            // padding : '5 5 0 0',
             defaults: {
                 labelAlign: 'top',
                 labelSeparator: '',
@@ -287907,7 +287404,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                             valueField: 'trackingKeySetId',
                             displayField: 'setName',
                             queryMode: 'local',
-                            //			allowBlank : false,
+                            // allowBlank : false,
                             bind: {
                                 store: '{trackingKeySetComboList}'
                             },
@@ -288075,7 +287572,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                             valueField: 'reportGroupId',
                             displayField: 'reportGroupCode',
                             queryMode: 'local',
-                            //			allowBlank : false,
+                            // allowBlank : false,
                             bind: {
                                 store: '{reportGroupComboList}'
                             },
@@ -289147,7 +288644,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
             },
             flex: 1
         },
-        //		split : true
+        // split : true
         {
             xtype: 'client-projectsform',
             url: 'projectController/saveOrUpdateProject',
@@ -289283,7 +288780,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
                         timecardController.onRefreshBtnClick();
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -289433,7 +288930,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeMatch', {
 
 Ext.define('CapsPay.model.batch.Timecard', {
     extend: Ext.data.Model,
-    //	idProperty : 'timecardHeaderId',
+    // idProperty : 'timecardHeaderId',
     fields: [
         {
             name: 'batchId',
@@ -289565,13 +289062,14 @@ Ext.define('CapsPay.model.batch.Timecard', {
 
 /**
  * Batch - Eor Employee Match Win viewmodel
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindowModel', {
     extend: Ext.app.ViewModel,
     alias: 'viewmodel.batch-employeematchwindow-viewmodel',
     stores: {
-        /*Eor Employee Match store declaration*/
+        /* Eor Employee Match store declaration */
         possibleEorEmployeeMatchList: {
             model: 'CapsPay.model.eor.EorEmployeeMatch',
             autoLoad: false,
@@ -289929,7 +289427,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWind
                         Helper.showMessage("Error", response.responseText, btn, Ext.MessageBox.ERROR);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -290121,7 +289619,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationW
                         timecardController.onRefreshBtnClick();
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -290494,12 +289992,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
             params: paramsObject,
             success: function(response) {
                 try {
-                    //var result = Ext.decode(response.responseText);
+                    // var result = Ext.decode(response.responseText);
                     me.parentViewController.getTimecardList();
                     Ext.MessageBox.hide();
                     me.parentViewController.setButtonsDisabled();
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -290575,7 +290073,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 
 Ext.define('CapsPay.model.project.LookupEmployee', {
     extend: Ext.data.Model,
-    //	idProperty : 'projectEmployeeId',
+    // idProperty : 'projectEmployeeId',
     fields: [
         /* Project Employees model for grid store */
         {
@@ -290693,7 +290191,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
     viewModel: {
         type: 'batch-lookupemployee-viewmodel'
     },
-    //parentViewController : null,
+    // parentViewController : null,
     xtype: 'lookupEmployeeWindow',
     gridReference: 'lookupEmployeeSearchGrid',
     layout: 'border',
@@ -291019,7 +290517,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 
             modelName: 'CapsPay.model.timecard.FringeError',
             flex: 1,
             autoScroll: true,
-            //		 title : 'Fringe Errors',
+            // title : 'Fringe Errors',
             columns: [
                 {
                     text: 'Message',
@@ -291556,8 +291054,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     /*
 	 * onCalcBillingBtnClick : function(btn) { // write code for calculate billing var me = this; if(me.checkBatchSelectedOrNot()) { if (me.checkStatusOpen()) { if(Ext.isEmpty(me.lookupReference('dspDueDate').getValue())) { Helper.showMessage("Error", "This batch has no Due Date. You must update
 	 * this before running billing.", btn, Ext.MessageBox.ERROR); return ; } if("Running" == me.processStatus) { Helper.showMessage("Warning", "Timecard status is currently 'Running' and must complete before it can be re-run", btn, Ext.MessageBox.WARNING); return ; } var batchRecord =
-	 * me.lookupReference('timecardGrid').getSelection()[0]; me.runConsolidateProcess(batchRecord, true); me.setButtonsDisabled(); } }
-	 *  },
+	 * me.lookupReference('timecardGrid').getSelection()[0]; me.runConsolidateProcess(batchRecord, true); me.setButtonsDisabled(); } } },
 	 */
     runConsolidateProcess: function(batchRecord, isBillingOnly) {
         var me = this;
@@ -293275,12 +292772,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	 * receivedByCapsBtn.setHidden(false); //me.lookupReference('tbReceivedByCapsBtnSep').show(); if (!Helper.isClientUser()) { moveCardsBtn.show(); //me.lookupReference('moveCardsBtnSep').show(); changeLocationBtn.show();// me.lookupReference('changeLocationBtnSep').show(); } } else if
 	 * ((batchStatus == 'Submitted')) { rejectBatchBtn.setHidden(false); // me.lookupReference('tbRejectBatchBtnSep').show(); displayReportBtn.setHidden(false); //me.lookupReference('tbDisplayReportBtnSep').show(); } else if (batchStatus == 'InReview' && isEtcBatch == 1) { rejectBatchBtn.show();
 	 * //me.lookupReference('tbRejectBatchBtnSep').show(); displayReportBtn.setHidden(true); //me.lookupReference('tbDisplayReportBtnSep').hide(); // reOpenBatchBtn.hide(); me.lookupReference('tbReOpenBatchBtnSep').hide(); receivedByCapsBtn.hide();
-	 * //me.lookupReference('tbReceivedByCapsBtnSep').hide();
-	 *  } } if ((batchStatus == 'Submitted' && isEtcBatch == 1) || (batchStatus == 'Sent to GL') || (batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' || (batchStatus == 'Approved' && isEtcBatch == 1) || batchStatus == 'Invoiced') {
-	 * newHourCardBtn.setDisabled(true); newTimeCardBtn.show(); //me.lookupReference('newTimecardBtnSep').show(); newTimeCardBtn.setDisabled(true); saveBtn.setDisabled(true); clearBtn.setDisabled(true); matchBtn.show(); //me.lookupReference('tbMatchBtnSep').show(); matchBtn.setDisabled(true);
-	 * reviewBatchBtn.show(); reviewBatchBtn.setDisabled(false); formSaveBtn.setDisabled(true); lookupEmployeeBtn.setDisabled(true); if (batchStatus == 'Submitted' && isEtcBatch == 1) { computeBatchBtn.show(); //me.lookupReference('tbComputeBatchBtnSep').show(); computeBatchBtn.setDisabled(true);
-	 * pointZeroBtn.setDisabled(true); reOpenBatchBtn.hide();// me.lookupReference('tbReOpenBatchBtnSep').hide(); receivedByCapsBtn.hide(); // me.lookupReference('tbReceivedByCapsBtnSep').hide();
-	 *  } if ((batchStatus == 'Approved' && isEtcBatch == 1)) { receivedByCapsBtn.hide(); //me.lookupReference('tbReceivedByCapsBtnSep').hide(); } if ((batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Sent to GL' || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' ||
+	 * //me.lookupReference('tbReceivedByCapsBtnSep').hide(); } } if ((batchStatus == 'Submitted' && isEtcBatch == 1) || (batchStatus == 'Sent to GL') || (batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' || (batchStatus == 'Approved' &&
+	 * isEtcBatch == 1) || batchStatus == 'Invoiced') { newHourCardBtn.setDisabled(true); newTimeCardBtn.show(); //me.lookupReference('newTimecardBtnSep').show(); newTimeCardBtn.setDisabled(true); saveBtn.setDisabled(true); clearBtn.setDisabled(true); matchBtn.show();
+	 * //me.lookupReference('tbMatchBtnSep').show(); matchBtn.setDisabled(true); reviewBatchBtn.show(); reviewBatchBtn.setDisabled(false); formSaveBtn.setDisabled(true); lookupEmployeeBtn.setDisabled(true); if (batchStatus == 'Submitted' && isEtcBatch == 1) { computeBatchBtn.show();
+	 * //me.lookupReference('tbComputeBatchBtnSep').show(); computeBatchBtn.setDisabled(true); pointZeroBtn.setDisabled(true); reOpenBatchBtn.hide();// me.lookupReference('tbReOpenBatchBtnSep').hide(); receivedByCapsBtn.hide(); // me.lookupReference('tbReceivedByCapsBtnSep').hide(); } if
+	 * ((batchStatus == 'Approved' && isEtcBatch == 1)) { receivedByCapsBtn.hide(); //me.lookupReference('tbReceivedByCapsBtnSep').hide(); } if ((batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Sent to GL' || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' ||
 	 * batchStatus == 'Invoiced') { computeBatchBtn.hide(); reviewBatchBtn.hide(); pointZeroBtn.setDisabled(false); reOpenBatchBtn.show(); //me.lookupReference('tbReOpenBatchBtnSep').show(); if (batchStatus == 'Approved') { preInvoiceBtn.show(); //me.lookupReference('tbPreInvoiceBtnSep').show(); }
 	 * if (batchStatus == 'Pre-Invoiced' || batchStatus == 'Invoiced' || batchStatus == 'Sent to GL') { reOpenBatchBtn.hide(); //me.lookupReference('tbReOpenBatchBtnSep').hide(); receivedByCapsBtn.hide(); //me.lookupReference('tbReceivedByCapsBtnSep').hide(); } } else {
 	 * computeBatchBtn.setDisabled(true); pointZeroBtn.setDisabled(true); } }
@@ -293289,9 +292785,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	 * //me.lookupReference('tbComputeAllBtnSep').show(); }
 	 * 
 	 * if (batchType == 'Accr-Payout') { newTimeCardBtn.setDisabled(true); //me.lookupReference('newTimecardBtnSep').hide(); newHourCardBtn.setDisabled(true); //me.lookupReference('newHourcardBtnSep').hide(); moveCardsBtn.hide(); //me.lookupReference('moveCardsBtnSep').hide();
-	 * changeLocationBtn.hide(); //me.lookupReference('changeLocationBtnSep').hide(); saveBtn.hide(); pointZeroBtn.hide();//me.lookupReference('tbPointZeroBtnSep').hide(); tcRptBtn.hide();//me.lookupReference('tbTCReportBtnSep').hide(); }
-	 *  // Based On client Type if (Helper.isCommercialClient() || batchType == 'EXTRAS' || Helper.isVenueClient()) { newTimeCardBtn.show(); //me.lookupReference('newTimecardBtnSep').show(); if (batchStatus == 'Open') { newTimeCardBtn.setDisabled(false); } if (!Helper.isVenueClient()) {
-	 * pointZeroBtn.setDisabled(false); //me.lookupReference('tbPointZeroBtnSep').show(); } } else { newTimeCardBtn.setDisabled(true); //me.lookupReference('newTimecardBtnSep').hide(); deleteTimecardBtn.setDisabled(true); //me.lookupReference('deleteTimecardBtnSep').hide(); moveCardsBtn.hide();
+	 * changeLocationBtn.hide(); //me.lookupReference('changeLocationBtnSep').hide(); saveBtn.hide(); pointZeroBtn.hide();//me.lookupReference('tbPointZeroBtnSep').hide(); tcRptBtn.hide();//me.lookupReference('tbTCReportBtnSep').hide(); } // Based On client Type if (Helper.isCommercialClient() ||
+	 * batchType == 'EXTRAS' || Helper.isVenueClient()) { newTimeCardBtn.show(); //me.lookupReference('newTimecardBtnSep').show(); if (batchStatus == 'Open') { newTimeCardBtn.setDisabled(false); } if (!Helper.isVenueClient()) { pointZeroBtn.setDisabled(false);
+	 * //me.lookupReference('tbPointZeroBtnSep').show(); } } else { newTimeCardBtn.setDisabled(true); //me.lookupReference('newTimecardBtnSep').hide(); deleteTimecardBtn.setDisabled(true); //me.lookupReference('deleteTimecardBtnSep').hide(); moveCardsBtn.hide();
 	 * //me.lookupReference('moveCardsBtnSep').hide(); changeLocationBtn.hide(); //me.lookupReference('changeLocationBtnSep').hide(); }
 	 * 
 	 * if (Helper.isClientUser()) { moveCardsBtn.hide(); //me.lookupReference('moveCardsBtnSep').hide(); changeLocationBtn.hide(); //me.lookupReference('changeLocationBtnSep').hide(); newHourCardBtn.hide(); }
@@ -293677,10 +293173,9 @@ Ext.define('CapsPay.model.project.ProjectEmployeeOccupation', {
             name: 'effectiveDate',
             type: 'string'
         },
-        /*,
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
+						 */
         {
             name: 'payRate',
             type: 'float'
@@ -293879,7 +293374,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
             autoDestroy: true,
             remoteSort: false,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: true,
             proxy: {
@@ -294124,8 +293619,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
                 ]
             },
             /*
-			 * ,
-			 *  { xtype : 'tbseparator', reference : 'changeLocationBtnSep' }
+			 * , { xtype : 'tbseparator', reference : 'changeLocationBtnSep' }
 			 */
             columns: [
                 {
@@ -294705,8 +294199,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeModel', {
 Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -294774,7 +294267,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
             params: {
                 'batchId': batchCmb.getValue()
             },
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     if (response.responseText.length > 0) {
@@ -294787,7 +294280,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -295990,9 +295483,8 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
     extend: Ext.app.ViewController,
     alias: 'controller.batch-batchdeduction-viewctrl',
     /*
-					 * this mixin provides the save/delete/update/clear/refresh
-					 * functionality on respective button click
-					 */
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
+	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -296031,32 +295523,13 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
             this.lookupReference('calculateRateField').setValue(record.get('calculateRate'));
         }
     },
-    /*onFindVendorBtnClick : function(btn) {
-						//To Open the vendor search window
-						var me = this ; 
-						var vendorSearchWindow = Ext.create('CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindow');
-						var vendorSearchViewController = vendorSearchWindow.getController();
-						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-						if (me.lookupReference('txtVendorNumber').getValue()) {
-							if (me.lookupReference('txtVendorNumber').getValue().trim() != '') {
-								vendorSearchViewController.lookupReference('txtVendorNumber').setValue(me.lookupReference('txtVendorNumber').getValue());
-								var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
-								vendorSearchStore.getProxy().setExtraParams({
-									'eorId' : eorCmb.getValue(),
-									'vendorNumber' : me.lookupReference('txtVendorNumber').getValue().trim()
-								});
-								vendorSearchStore.load(function(records,operation,success) {
-									if (success) {
-										if (vendorSearchStore.getCount() == 0) {
-											Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
-										}
-									}
-								});
-							}
-						}
-				    	// pass parent controller to pop up window
-						vendorSearchViewController.parentViewController = me;
-					},*/
+    /*
+	 * onFindVendorBtnClick : function(btn) { //To Open the vendor search window var me = this ; var vendorSearchWindow = Ext.create('CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindow'); var vendorSearchViewController = vendorSearchWindow.getController(); var eorCmb =
+	 * Ext.ComponentQuery.query('#headerEorComboItemId')[0]; if (me.lookupReference('txtVendorNumber').getValue()) { if (me.lookupReference('txtVendorNumber').getValue().trim() != '') {
+	 * vendorSearchViewController.lookupReference('txtVendorNumber').setValue(me.lookupReference('txtVendorNumber').getValue()); var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList'); vendorSearchStore.getProxy().setExtraParams({ 'eorId' : eorCmb.getValue(), 'vendorNumber' :
+	 * me.lookupReference('txtVendorNumber').getValue().trim() }); vendorSearchStore.load(function(records,operation,success) { if (success) { if (vendorSearchStore.getCount() == 0) { Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR); } } }); } } // pass
+	 * parent controller to pop up window vendorSearchViewController.parentViewController = me; },
+	 */
     // Saving/Updating the form
     onSaveBtnClick: function(btn) {
         var me = this;
@@ -296098,7 +295571,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
         }
     },
     onFindVendorBtnClick: function(btn) {
-        //To Open the vendor search window and populate vendor list
+        // To Open the vendor search window and populate vendor list
         var me = this;
         me.fetchVendorList();
     },
@@ -296144,7 +295617,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
             params: {
                 'batchId': batchCmb.getValue()
             },
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     if (response.responseText.length > 0) {
@@ -296157,7 +295630,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -296190,9 +295663,9 @@ Ext.define('CapsPay.model.batch.BatchDeduction', {
             name: 'deductionDate',
             type: 'string'
         },
-        /*convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.deductionDate), Helper.getDefaultDateFormat());
-				}*/
+        /*
+	 * convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.deductionDate), Helper.getDefaultDateFormat()); }
+	 */
         {
             name: 'deductionType',
             type: 'string'
@@ -296687,7 +296160,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeduction', {
     /* added property to get the grid object and form xtype dynamically */
     gridReference: 'batchDeductionGrid',
     formReference: 'batchDeductionForm',
-    /*            End              */
+    /* End */
     layout: {
         type: 'border',
         align: 'stretch',
@@ -296864,11 +296337,11 @@ Ext.define('CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWin
     addEmployeeToBatch: function() {},
     // write code here to add unclaimed timecard into batch
     updateUnclaimedTimecards: function(btn) {
-        //update count of unclaimed timecard
+        // update count of unclaimed timecard
         this.updateUnclaimedTimecardCount();
         // close other tabs except timecards screen
         this.closeOtherTabs();
-        //Open timecards screen if not opened on close
+        // Open timecards screen if not opened on close
         Helper.showScreen("Timecards", "Timecards", "timecards-icon", 'batch-timecard', this);
         // destroying the unclaimed timecard window
         this.getView().destroy();
@@ -296877,17 +296350,17 @@ Ext.define('CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWin
     // write code here to update count
     closeOtherTabs: function() {
         // write code here to close other tabs
-        //Get Tabpanel Object
+        // Get Tabpanel Object
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         for (var i = 0; i < tabPanel.items.items.length; i++) {
             var tabItem = tabPanel.items.items[i];
             if (tabItem.itemId == "Timecards") {
-                //Search item within tabpanel
+                // Search item within tabpanel
                 var timecardsTab = Ext.ComponentQuery.query('#Timecards', tabPanel)[0];
                 tabPanel.setActiveTab(timecardsTab);
-                //Get timecard grid Object
+                // Get timecard grid Object
                 var timecardsGrid = timecardsTab.lookupReference(timecardsTab.gridReference);
-                //Reload Grid's store
+                // Reload Grid's store
                 timecardsGrid.getStore().reload();
             } else {
                 // Removing other tab item
@@ -297204,7 +296677,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
         contractUnionComboListByContractId: {
             model: 'CapsPay.model.setup.ContractUnion',
             autoLoad: false,
-            //											autoDestroy : true,
+            // autoDestroy : true,
             proxy: {
                 type: 'ajax',
                 url: 'contractUnionController/getContractUnionComboListByContractId',
@@ -297316,8 +296789,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCodeController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -297326,16 +296798,10 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
     populateContractComboListForClient: function(cmb, rec, eOpts) {
         var me = this;
         me.loadContractCombo();
-        /*var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
-		var store = me.getStore('contractComboListForClient');
-		if (clientCmb.getValue()) {
-			store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'contractType' : contractType
-			});
-			store.load();
-		}*/
+        /*
+		 * var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0]; var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType'); var store = me.getStore('contractComboListForClient'); if (clientCmb.getValue()) {
+		 * store.getProxy().setExtraParams({ 'clientId' : clientCmb.getValue(), 'contractType' : contractType }); store.load(); }
+		 */
         Helper.setTrackingKeys(me);
     },
     loadContractCombo: function() {
@@ -297356,7 +296822,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
     },
     loadExpenseCostCodeMappingList: function(isGridListReload) {
         var me = this;
-        //clear dependent combo store
+        // clear dependent combo store
         me.clearComboStore(true, true, true, true);
         var contractNameCmb = this.lookupReference('contractComboForBatchExpenseCostCode');
         var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
@@ -297412,7 +296878,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
     },
     onContractUnionLocalSelect: function(cmb, rec, eOpts) {
         var me = this;
-        //clear dependent combo store
+        // clear dependent combo store
         me.clearComboStore(false, true, true, false);
         var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
         var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
@@ -297460,7 +296926,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
         if (selectedRecord != undefined) {
             Helper.showProgressWin('Loading...', 'Please wait...');
             this.selectedGridRecord = selectedRecord;
-            //Getting the current form object
+            // Getting the current form object
             this.currentForm = this.lookupReference('batchExpenseCostCodeForm');
             // load dependent combo and record in form
             this.loadDependentComboStore(selectedRecord);
@@ -297523,7 +296989,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
         me.loadExpenseCostCodeMappingList(true);
         me.loadAllCombos();
     },
-    //this.reloadGrid(this.lookupReference('batchExpenseCostCodeGrid'), this.lookupReference('batchExpenseCostCodeForm'));
+    // this.reloadGrid(this.lookupReference('batchExpenseCostCodeGrid'), this.lookupReference('batchExpenseCostCodeForm'));
     loadAllCombos: function() {
         var me = this;
         me.resetFormFields(me.lookupReference('batchExpenseCostCodeForm'));
@@ -297596,23 +297062,23 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
             }
         }
     },
-    //common function to save/update the form
+    // common function to save/update the form
     saveFormDetails: function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
         formFieldValues.deleted = 0;
         if (!currentForm.isValid()) {
             return;
         }
         if (isUpdate) {
-            //Showing the progress bar
+            // Showing the progress bar
             this.showProgressWindow('Updating, please wait...', 'Updating...');
         } else {
-            //Showing the progress bar
+            // Showing the progress bar
             this.showProgressWindow('Saving, please wait...', 'Saving...');
         }
-        //code to save record(create/update operation)
+        // code to save record(create/update operation)
         this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
     },
-    /*common code is used to provide the delete functionality in the any form*/
+    /* common code is used to provide the delete functionality in the any form */
     deleteFormDetails: function(currentGrid, currentForm, formFieldValues) {
         if (!currentForm.isValid()) {
             return;
@@ -297620,7 +297086,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
         formFieldValues.deleted = 1;
         this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
     },
-    //Common code to display the confirmation message before submision of form
+    // Common code to display the confirmation message before submision of form
     showConfirmation: function(confirmationMsg, title, operation, currentGrid, currentForm, formFieldValues, isGridListRefresh) {
         var me = this;
         Ext.Msg.show({
@@ -297630,9 +297096,9 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
             icon: Ext.Msg.QUESTION,
             fn: function(btn) {
                 if (btn === 'yes') {
-                    //Showing the progress bar
+                    // Showing the progress bar
                     me.showProgressWindow('Updating, please wait...', 'Updating...');
-                    //submiting the record
+                    // submiting the record
                     me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
                 } else {
                     return;
@@ -297640,12 +297106,12 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
             }
         });
     },
-    /*function is called to save/delete/update/duplicate the form */
+    /* function is called to save/delete/update/duplicate the form */
     submitFormDetails: function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
         // add login user id
         formValues.updateUser = Helper.getLoginUserId();
         var me = this;
-        //Validating form data
+        // Validating form data
         if (!currentForm.isValid()) {
             return;
         }
@@ -297653,14 +297119,14 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
         Ext.Ajax.request({
             url: currentForm.url,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: formValues,
             success: function(response) {
                 try {
                     var record = Ext.decode(response.responseText);
                     if (record != undefined) {
-                        //me.showPageSpecificMessageBasedUponUpdateCount(record);
+                        // me.showPageSpecificMessageBasedUponUpdateCount(record);
                         if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
                             if (currentGrid.modelName != undefined) {
                                 if (isGridListRefresh == null || !isGridListRefresh) {
@@ -297676,13 +297142,13 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
                                     me.reloadGrid(currentGrid, currentForm);
                                 }
                             } else {
-                                //Hide the progress bar upon success of operation
+                                // Hide the progress bar upon success of operation
                                 Ext.MessageBox.hide();
                             }
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -297712,16 +297178,16 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
     // initializing
     initViewModel: function(viewModel) {
         var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-        //var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+        // var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
         if (saveBtn != undefined)  {
             saveBtn.setDisabled(true);
         }
         
     }
 });
-/*if (refreshBtn != undefined) {
-			refreshBtn.setDisabled(true);
-		}*/
+/*
+		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
+		 */
 
 /**
  * Batch - Batch Expense Cost Code form view .
@@ -297742,7 +297208,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
         labelWidth: 120,
         anchor: '100%'
     },
-    //				maxWidth : 700
+    // maxWidth : 700
     items: [
         /* hidden field is used to save the form */
         {
@@ -297791,8 +297257,8 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
                 minWidth: 300
             },
             maxWidth: 400,
-            /*allowBlank : false,*/
-            //forceSelection : true,
+            /* allowBlank : false, */
+            // forceSelection : true,
             valueField: 'contractUnionScheduleId',
             displayField: 'scheduleCode',
             queryMode: 'local',
@@ -297813,8 +297279,8 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
                 minWidth: 300
             },
             maxWidth: 400,
-            /*allowBlank : false,*/
-            //forceSelection : true,
+            /* allowBlank : false, */
+            // forceSelection : true,
             valueField: 'contractUnionScheduleOccupationId',
             displayField: 'occupationCode',
             tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>'),
@@ -297916,7 +297382,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
                 pack: 'start'
             },
             anchor: '100%',
-            //				padding : '5 5 0 0',
+            // padding : '5 5 0 0',
             defaults: {
                 labelAlign: 'top',
                 labelSeparator: '',
@@ -298361,7 +297827,7 @@ Ext.define('CapsPay.model.batch.BatchGrossCostCode', {
         },
         {
             name: 'scheduleName',
-            //shedule
+            // shedule
             type: 'string'
         },
         {
@@ -298648,7 +298114,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeMo
         contractUnionComboListByContractId: {
             model: 'CapsPay.model.setup.ContractUnion',
             autoLoad: false,
-            //											autoDestroy : true,
+            // autoDestroy : true,
             proxy: {
                 type: 'ajax',
                 url: 'contractUnionController/getContractUnionComboListByContractId',
@@ -298693,9 +298159,8 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeMo
 Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeController', {
     extend: Ext.app.ViewController,
     /*
-					 * this mixin provides the save/delete/update/clear/refresh
-					 * functionality on respective button click
-					 */
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
+	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -298721,7 +298186,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeCo
             unionLocalStore.load(function(records, operation, success) {
                 if (success) {
                     if (unionLocalStore.getCount() == 1) {
-                        //me.lookupReference('contractUnoinLocalCmb').select(unionLocalStore.getAt(0));
+                        // me.lookupReference('contractUnoinLocalCmb').select(unionLocalStore.getAt(0));
                         var selectedRecord = unionLocalStore.getAt(0);
                         var unionCombo = me.lookupReference('contractUnoinLocalCmb');
                         unionCombo.select(selectedRecord);
@@ -298736,10 +298201,10 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeCo
         if (selectedRecord != undefined) {
             Helper.showProgressWin('Loading...', 'Please wait...');
             this.selectedGridRecord = selectedRecord;
-            //Getting the current form object
+            // Getting the current form object
             this.currentForm = this.lookupReference(this.getView().formReference);
             // load dependent combo and record in form
-            //this.currentForm.loadRecord(selectedRecord);
+            // this.currentForm.loadRecord(selectedRecord);
             this.loadDependentComboStore(selectedRecord);
             // calling this mixin function to enable the toolbar
             // buttons like save/delete/duplicate
@@ -298930,7 +298395,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
         labelWidth: 120,
         anchor: '100%'
     },
-    //				maxWidth : 700
+    // maxWidth : 700
     items: [
         /* hidden field is used to save the form */
         {
@@ -298982,7 +298447,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
                 minWidth: 300
             },
             maxWidth: 400,
-            //forceSelection : true,
+            // forceSelection : true,
             valueField: 'dayNumber',
             displayField: 'description',
             queryMode: 'local',
@@ -299015,7 +298480,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
                 minWidth: 300
             },
             maxWidth: 400,
-            //forceSelection : true,
+            // forceSelection : true,
             valueField: 'contractId',
             displayField: 'contractName',
             reference: 'contractNameCmb',
@@ -299033,14 +298498,14 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
                 minWidth: 300
             },
             maxWidth: 400,
-            //allowBlank : false,
+            // allowBlank : false,
             bind: {
                 store: '{contractUnionComboListByContractId}'
             },
             valueField: 'contractUnionId',
             displayField: 'unionId',
             queryMode: 'local',
-            //forceSelection : true,
+            // forceSelection : true,
             name: 'contractUnionId',
             reference: 'contractUnoinLocalCmb',
             listeners: {
@@ -299052,14 +298517,14 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
             selectOnFocus: true,
             fieldLabel: 'Schedule',
             maxWidth: 400,
-            //				allowBlank : false,
+            // allowBlank : false,
             bind: {
                 store: '{contractUnionScheduleComboListByUnionId}'
             },
             valueField: 'contractUnionScheduleId',
             displayField: 'scheduleCode',
             queryMode: 'local',
-            //forceSelection : true,
+            // forceSelection : true,
             name: 'contractUnionScheduleId',
             reference: 'contractUnoinScheduleCmb',
             listeners: {
@@ -299078,7 +298543,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
             displayField: 'occupationCode',
             tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>'),
             queryMode: 'local',
-            //forceSelection : true,
+            // forceSelection : true,
             reference: 'contractUnoinScheduleOccupationCmb',
             name: 'contractUnionScheduleOccupationId'
         },
@@ -299091,7 +298556,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
                 pack: 'start'
             },
             anchor: '100%',
-            //				padding : '5 5 0 0',
+            // padding : '5 5 0 0',
             defaults: {
                 labelAlign: 'top',
                 labelSeparator: '',
@@ -299622,7 +299087,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
         contractUnionComboListByContractId: {
             model: 'CapsPay.model.setup.ContractUnion',
             autoLoad: false,
-            //											autoDestroy : true,
+            // autoDestroy : true,
             proxy: {
                 type: 'ajax',
                 url: 'contractUnionController/getContractUnionComboListByContractId',
@@ -299734,8 +299199,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCostCodeController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -299774,7 +299238,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
     },
     loadOtherPayCostCodeMappingList: function(isGridListReload) {
         var me = this;
-        //clear dependent combo store
+        // clear dependent combo store
         me.clearComboStore(true, true, true, true);
         var contractNameCmb = this.lookupReference('contractComboForBatchOtherPayCostCode');
         var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
@@ -299830,7 +299294,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
     },
     onContractUnionLocalSelect: function(cmb, rec, eOpts) {
         var me = this;
-        //clear dependent combo store
+        // clear dependent combo store
         me.clearComboStore(false, true, true, false);
         var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
         var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
@@ -299878,7 +299342,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
         if (selectedRecord != undefined) {
             Helper.showProgressWin('Loading...', 'Please wait...');
             this.selectedGridRecord = selectedRecord;
-            //Getting the current form object
+            // Getting the current form object
             this.currentForm = this.lookupReference('batchOtherPayCostCodeForm');
             // load dependent combo and record in form
             this.loadDependentComboStore(selectedRecord);
@@ -299941,7 +299405,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
         me.loadOtherPayCostCodeMappingList(true);
         me.loadAllCombos();
     },
-    //this.reloadGrid(this.lookupReference('batchOtherPayCostCodeGrid'), this.lookupReference('batchOtherPayCostCodeForm'));
+    // this.reloadGrid(this.lookupReference('batchOtherPayCostCodeGrid'), this.lookupReference('batchOtherPayCostCodeForm'));
     loadAllCombos: function() {
         var me = this;
         me.resetFormFields(me.lookupReference('batchOtherPayCostCodeForm'));
@@ -300014,23 +299478,23 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
             }
         }
     },
-    //common function to save/update the form
+    // common function to save/update the form
     saveFormDetails: function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
         formFieldValues.deleted = 0;
         if (!currentForm.isValid()) {
             return;
         }
         if (isUpdate) {
-            //Showing the progress bar
+            // Showing the progress bar
             this.showProgressWindow('Updating, please wait...', 'Updating...');
         } else {
-            //Showing the progress bar
+            // Showing the progress bar
             this.showProgressWindow('Saving, please wait...', 'Saving...');
         }
-        //code to save record(create/update operation)
+        // code to save record(create/update operation)
         this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
     },
-    /*common code is used to provide the delete functionality in the any form*/
+    /* common code is used to provide the delete functionality in the any form */
     deleteFormDetails: function(currentGrid, currentForm, formFieldValues) {
         if (!currentForm.isValid()) {
             return;
@@ -300038,7 +299502,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
         formFieldValues.deleted = 1;
         this.showConfirmation('Are you sure you want to delete this row?', 'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
     },
-    //Common code to display the confirmation message before submision of form
+    // Common code to display the confirmation message before submision of form
     showConfirmation: function(confirmationMsg, title, operation, currentGrid, currentForm, formFieldValues, isGridListRefresh) {
         var me = this;
         Ext.Msg.show({
@@ -300048,9 +299512,9 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
             icon: Ext.Msg.QUESTION,
             fn: function(btn) {
                 if (btn === 'yes') {
-                    //Showing the progress bar
+                    // Showing the progress bar
                     me.showProgressWindow('Updating, please wait...', 'Updating...');
-                    //submiting the record
+                    // submiting the record
                     me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
                 } else {
                     return;
@@ -300058,12 +299522,12 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
             }
         });
     },
-    /*function is called to save/delete/update/duplicate the form */
+    /* function is called to save/delete/update/duplicate the form */
     submitFormDetails: function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
         // add login user id
         formValues.updateUser = Helper.getLoginUserId();
         var me = this;
-        //Validating form data
+        // Validating form data
         if (!currentForm.isValid()) {
             return;
         }
@@ -300071,14 +299535,14 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
         Ext.Ajax.request({
             url: currentForm.url,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: formValues,
             success: function(response) {
                 try {
                     var record = Ext.decode(response.responseText);
                     if (record != undefined) {
-                        //me.showPageSpecificMessageBasedUponUpdateCount(record);
+                        // me.showPageSpecificMessageBasedUponUpdateCount(record);
                         if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
                             if (currentGrid.modelName != undefined) {
                                 if (isGridListRefresh == null || !isGridListRefresh) {
@@ -300094,13 +299558,13 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
                                     me.reloadGrid(currentGrid, currentForm);
                                 }
                             } else {
-                                //Hide the progress bar upon success of operation
+                                // Hide the progress bar upon success of operation
                                 Ext.MessageBox.hide();
                             }
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -300130,16 +299594,16 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
     // initializing
     initViewModel: function(viewModel) {
         var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-        //var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+        // var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
         if (saveBtn != undefined)  {
             saveBtn.setDisabled(true);
         }
         
     }
 });
-/*if (refreshBtn != undefined) {
-			refreshBtn.setDisabled(true);
-		}*/
+/*
+		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
+		 */
 
 /**
  * Batch - Batch Other Pay Cost Code form view .
@@ -300160,7 +299624,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
         labelWidth: 120,
         anchor: '100%'
     },
-    //				maxWidth : 700
+    // maxWidth : 700
     items: [
         /* hidden field is used to save the form */
         {
@@ -300209,8 +299673,8 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
                 minWidth: 300
             },
             maxWidth: 400,
-            /*allowBlank : false,*/
-            //forceSelection : true,
+            /* allowBlank : false, */
+            // forceSelection : true,
             valueField: 'contractUnionScheduleId',
             displayField: 'scheduleCode',
             queryMode: 'local',
@@ -300231,8 +299695,8 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
                 minWidth: 300
             },
             maxWidth: 400,
-            /*allowBlank : false,*/
-            //forceSelection : true,
+            /* allowBlank : false, */
+            // forceSelection : true,
             valueField: 'contractUnionScheduleOccupationId',
             displayField: 'occupationCode',
             tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>'),
@@ -300334,7 +299798,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
                 pack: 'start'
             },
             anchor: '100%',
-            //				padding : '5 5 0 0',
+            // padding : '5 5 0 0',
             defaults: {
                 labelAlign: 'top',
                 labelSeparator: '',
@@ -300754,7 +300218,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
         }
     },
     // close the window
-    //			me.getView().destroy();
+    // me.getView().destroy();
     onEnterClick: function(button, e, options) {
         if (e.getKey() == e.ENTER) {
             this.onSearchLookupBtnClick(button, e, options);
@@ -300792,7 +300256,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
         }
     }
 });
-//						me.getView().destroy();
+// me.getView().destroy();
 
 Ext.define('CapsPay.model.project.ProjectEmployee', {
     extend: Ext.data.Model,
@@ -300916,8 +300380,9 @@ Ext.define('CapsPay.model.project.ProjectEmployee', {
         }
     ]
 });
-/*,
-	hasMany : 'CapsPay.model.project.ProjectEmployeeOccupation'*/
+/*
+ * , hasMany : 'CapsPay.model.project.ProjectEmployeeOccupation'
+ */
 
 /**
  * Admin's setup - cost group details viewmodel
@@ -300971,7 +300436,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
     viewModel: {
         type: 'project-projectemployee-lookupemployeesearch-viewmodel'
     },
-    //parentViewController : null,
+    // parentViewController : null,
     xtype: 'lookupEmployeeSearchWindow',
     gridReference: 'lookupEmployeeSearchGrid',
     layout: 'border',
@@ -301145,16 +300610,16 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
         var currentForm = me.lookupReference('expenseWindowForm');
         var currentGrid = me.lookupReference('expenseWindowGrid');
         var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
-        //disbale refresh button
+        // disbale refresh button
         if (refreshBtn != undefined) {
             refreshBtn.disable();
         }
-        //resetting the form on refresh button click
+        // resetting the form on refresh button click
         currentForm.reset();
-        //Disabling the buttons like delete and duplicate when list reload
+        // Disabling the buttons like delete and duplicate when list reload
         this.disableButtonsOnListReload(currentForm);
         // clearing the store of grid
-        //reload the store of grid
+        // reload the store of grid
         currentGrid.getStore().load(function() {
             if (refreshBtn != undefined) {
                 refreshBtn.enable();
@@ -301227,10 +300692,8 @@ Ext.define('CapsPay.model.project.ProjectEmployeeExpense', {
             type: 'int'
         },
         /*
-			{
-				name : 'expenseCode',
-				type : 'string'
-			},*/
+		 * { name : 'expenseCode', type : 'string' },
+		 */
         {
             name: 'expenseName',
             type: 'string'
@@ -301503,7 +300966,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
             hideCollapseTool: true,
             header: false,
             isCopyBtn: false,
-            //		permissionType : 'CcCostCode',
+            // permissionType : 'CcCostCode',
             reference: 'expenseWindowForm',
             layout: 'anchor',
             bodyPadding: 10,
@@ -301692,8 +301155,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     prevOccupationButton: 0,
     deleteOccupationBtn: '',
     /*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -301707,7 +301169,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         }
     },
     onReimbursementsBtnClick: function(btn) {
-        //To Open the Employee Expense search window
+        // To Open the Employee Expense search window
         var me = this;
         var expenseWindow = Ext.create('CapsPay.view.mainview.project.projectemployee.ExpenseWindow');
         var expenseController = expenseWindow.getController();
@@ -301734,7 +301196,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             if (clientEmployeeTab != undefined) {
                 tabPanel.remove(clientEmployeeTab);
             }
-            //Write code here for Client Emp
+            // Write code here for Client Emp
             Helper.showScreen("Client Employees", "Client Employees", "table-icon", 'client-clientemployee', me, txtLastName.getValue());
             var clientEmployeeView = Ext.ComponentQuery.query('client-clientemployee')[0];
             var clientEmployeeViewController = clientEmployeeView.getController();
@@ -301759,7 +301221,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             if (employeeTab != undefined) {
                 tabPanel.remove(employeeTab);
             }
-            //To opens Eor Employee screen
+            // To opens Eor Employee screen
             Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, ssn);
             var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
             var employeeInquiryViewController = employeeInquiryView.getController();
@@ -301771,7 +301233,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         var me = this;
         me.enableOrDisableButtons(true, true);
         var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-        /*var contractType = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getSelectedRecord().get('contractType');*/
+        /* var contractType = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getSelectedRecord().get('contractType'); */
         var contractType = Helper.getCurrentProjectData().contractType;
         var contractComboStore = me.getStore('contractComboListForClient');
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -301850,12 +301312,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         var contractUnoinSchedule = me.lookupReference('contractUnoinScheduleCmb');
         var rateUnits = me.lookupReference('rateUnitsCmb');
         if (contractUnoinSchedule.getSelectedRecord()) {
-            //			if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
+            // if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
             if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
                 tempHideGtyInd = true;
             }
         }
-        //			}
+        // }
         if (tempHideGtyInd) {
             var tempGty = contractUnoinSchedule.getSelectedRecord().get('guaranteeHours');
             if (tempGty > 24) {
@@ -301967,9 +301429,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         }
         if (tempHideGtyInd) {
             if (contractUnoinSchedule.getSelectedRecord().get('isExemptInd') == 1) {}
-            /*me.lookupReference('lblGtyHours').hide();
-			me.lookupReference('txtGuaranteeHours').hide();
-			me.lookupReference('txtDistantGuaranteeHours').hide();*/
+            /*
+				 * me.lookupReference('lblGtyHours').hide(); me.lookupReference('txtGuaranteeHours').hide(); me.lookupReference('txtDistantGuaranteeHours').hide();
+				 */
             if (rateUnits.getValue() == 'H') {
                 me.lookupReference('txtGuaranteeHours').setValue(0);
                 me.lookupReference('txtDistantGuaranteeHours').setValue(0);
@@ -302069,16 +301531,16 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         var occ7 = me.lookupReference('occ7');
         me.deleteOccupationBtn = occDelete;
         if ((me.occIndexMax == (me.occIndex)) && (me.modifiedRecords[me.occIndex] == undefined || me.modifiedRecords[me.occIndex].occupationId == '')) {
-            //last one, not saved, so just adjust max
+            // last one, not saved, so just adjust max
             me.occIndexMax--;
             me.occIndex--;
-            //reset the fields from the prev index
+            // reset the fields from the prev index
             if (me.modifiedRecords[me.occIndex + 1] != undefined) {
                 me.modifiedRecords.pop();
             }
-            /* else {
-				me.lookupReference('projectemployeeoccupationform').reset();	
-			}*/
+            /*
+				 * else { me.lookupReference('projectemployeeoccupationform').reset(); }
+				 */
             me.setOccButtons();
             me.onBtnClick(me.occIndex);
             me.deleteOccupationBtn = '';
@@ -302090,7 +301552,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 icon: Ext.Msg.QUESTION,
                 fn: function(btn) {
                     if (btn === 'yes') {
-                        //Showing the progress bar
+                        // Showing the progress bar
                         if (me.modifiedRecords[me.occIndex].data != undefined) {
                             me.modifiedRecords[me.occIndex].data.deleted = 1;
                             me.modifiedRecords[me.occIndex] = me.modifiedRecords[me.occIndex].data;
@@ -302140,7 +301602,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         var occ6 = me.lookupReference('occ6');
         var occ7 = me.lookupReference('occ7');
         if (me.occupationRowValidate(btnValue)) {
-            // load previous record before moving to new 
+            // load previous record before moving to new
             if (me.prevOccupationButton != null && me.prevOccupationButton != btnValue) {
                 if (me.deleteOccupationBtn != 'occDelete') {
                     me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
@@ -302228,7 +301690,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             deleteOcc.setHidden(false);
             deleteOcc.show();
             if (me.modifiedRecords != null || me.modifiedRecords[me.occIndex] != undefined) {
-                //occ notsaved, only allow delete on last one 
+                // occ notsaved, only allow delete on last one
                 if (me.occIndexMax != me.occIndex) {
                     deleteOcc.setDisabled(true);
                 } else {
@@ -302481,7 +301943,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         var me = this;
         if (Helper.getCurrentProjectData() != null) {
             me.lookupReference('hireLocationNameCmb').setValue(Helper.getCurrentProjectData().hireLocationId);
-            //me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
+            // me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
             me.lookupReference('cbAllowPayBelowScale').setValue(Helper.getCurrentProjectData().isAllowPayBelowScale);
             if (Helper.getCurrentProjectData().startOfProducersWeek != null) {
                 me.lookupReference('cbOnProducerWeek').setValue(true);
@@ -302503,7 +301965,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     },
     onContractSelect: function(cmb, rec, eOpts) {
         var me = this;
-        //clear dependent combo store
+        // clear dependent combo store
         me.clearComboStore(true, true, true);
         var contractNameCmb = this.lookupReference('contractNameCmb');
         var unionLocalStore = this.getStore('contractUnionComboListByContractId');
@@ -302526,7 +301988,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     },
     onContractUnionLocalSelect: function(cmb, rec, eOpts) {
         var me = this;
-        //clear dependent combo store
+        // clear dependent combo store
         me.clearComboStore(false, true, true);
         var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
         var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
@@ -302592,7 +302054,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     // On Grid Data selection populate detail form
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             Helper.showProgressWin('Loading...', 'Please wait...');
             var me = this;
             // store feeTypeId
@@ -302610,9 +302072,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             me.lookupReference('txtSSN').setReadOnly(true);
             me.lookupReference('btnReimbursement').show();
             if (selectedRecord.get('occupationInUse') == 1) {
-                /*me.lookupReference('contractNameCmb').setDisabled(true);
-				me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
-				me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);*/
+                /*
+				 * me.lookupReference('contractNameCmb').setDisabled(true); me.lookupReference('contractUnoinLocalCmb').setDisabled(true); me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
+				 */
                 me.lookupReference('contractNameCmb').hide();
                 me.lookupReference('contractUnoinLocalCmb').hide();
                 me.lookupReference('contractUnoinScheduleCmb').hide();
@@ -302657,7 +302119,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                     if (records.length > 0) {
                         var occMax = records.length - 1;
                         me.modifiedRecords = records;
-                        //populate the occupation list
+                        // populate the occupation list
                         me.lookupReference('projectemployeeoccupationform').reset();
                         for (var i = 0; i < me.modifiedRecords.length; i++) {
                             var occupationModel = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation');
@@ -302788,7 +302250,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         }
     },
     onLookupEmployeeBtnClick: function(btn) {
-        //To Open the Employee search window
+        // To Open the Employee search window
         var me = this;
         var lookupEmployeeSearchWindow = Ext.create('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow');
         var lookupEmployeeSearchViewController = lookupEmployeeSearchWindow.getController();
@@ -302821,9 +302283,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
-        //					lookupEmployeeSearchWindow.destroy();
-        //			}
-        //		}
+        // lookupEmployeeSearchWindow.destroy();
+        // }
+        // }
         // pass parent controller to pop up window
         lookupEmployeeSearchViewController.parentViewController = me;
     },
@@ -302861,7 +302323,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                     }
                     Ext.MessageBox.hide();
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -302877,7 +302339,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     },
     loadOccupationList: function(selectedRecord) {
         var me = this;
-        //Getting the current form object
+        // Getting the current form object
         Helper.showProgressWin('Loading...', 'Please wait...');
         // store feeTypeId
         me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
@@ -302893,19 +302355,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         me.lookupReference('txtFirstName').setReadOnly(true);
         me.lookupReference('txtSSN').setReadOnly(true);
         me.lookupReference('btnReimbursement').show();
-        /*if (selectedRecord.get('occupationInUse') == 1) {
-			me.lookupReference('contractNameCmb').setDisabled(true);
-			me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
-			me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
-		} else {
-			me.lookupReference('contractNameCmb').setDisabled(false);
-			me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-			me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
-		}*/
+        /*
+		 * if (selectedRecord.get('occupationInUse') == 1) { me.lookupReference('contractNameCmb').setDisabled(true); me.lookupReference('contractUnoinLocalCmb').setDisabled(true); me.lookupReference('contractUnoinScheduleCmb').setDisabled(true); } else {
+		 * me.lookupReference('contractNameCmb').setDisabled(false); me.lookupReference('contractUnoinLocalCmb').setDisabled(false); me.lookupReference('contractUnoinScheduleCmb').setDisabled(false); }
+		 */
         if (selectedRecord.get('occupationInUse') == 1) {
-            /*me.lookupReference('contractNameCmb').setDisabled(true);
-			me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
-			me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);*/
+            /*
+			 * me.lookupReference('contractNameCmb').setDisabled(true); me.lookupReference('contractUnoinLocalCmb').setDisabled(true); me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
+			 */
             me.lookupReference('contractNameCmb').hide();
             me.lookupReference('contractUnoinLocalCmb').hide();
             me.lookupReference('contractUnoinScheduleCmb').hide();
@@ -302950,7 +302407,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 if (records.length > 0) {
                     var occMax = records.length - 1;
                     me.modifiedRecords = records;
-                    //populate the occupation list
+                    // populate the occupation list
                     me.lookupReference('projectemployeeoccupationform').reset();
                     for (var i = 0; i < me.modifiedRecords.length; i++) {
                         var occupationModel = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation');
@@ -302990,9 +302447,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         me.lookupReference('txtLastName').setReadOnly(false);
         me.lookupReference('txtFirstName').setReadOnly(false);
         me.lookupReference('txtSSN').setReadOnly(false);
-        /*me.lookupReference('contractNameCmb').setDisabled(false);
-		me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);*/
+        /*
+		 * me.lookupReference('contractNameCmb').setDisabled(false); me.lookupReference('contractUnoinLocalCmb').setDisabled(false); me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+		 */
         me.checkContractUnionScheduleInUse();
         me.clearComboStore(true, true, true);
         me.enableOrDisableButtons(true, true);
@@ -303005,8 +302462,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         me.modifiedRecords = [];
         me.resetOccButtons();
     },
-    //		me.hideOccButtons();
-    /*me.lookupReference('occupationListGrid').getStore().removeAll();*/
+    // me.hideOccButtons();
+    /* me.lookupReference('occupationListGrid').getStore().removeAll(); */
     onRefreshBtnClick: function(btn) {
         var me = this;
         me.reloadGrid(this.lookupReference('projectEmployeeGrid'), this.lookupReference('projectEmployeeForm'));
@@ -303025,9 +302482,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         me.lookupReference('txtLastName').setReadOnly(false);
         me.lookupReference('txtFirstName').setReadOnly(false);
         me.lookupReference('txtSSN').setReadOnly(false);
-        /*me.lookupReference('contractNameCmb').setDisabled(false);
-		me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);*/
+        /*
+		 * me.lookupReference('contractNameCmb').setDisabled(false); me.lookupReference('contractUnoinLocalCmb').setDisabled(false); me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+		 */
         me.checkContractUnionScheduleInUse();
         me.clearComboStore(true, true, true);
         me.enableOrDisableButtons(true, true);
@@ -303040,25 +302497,25 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         me.modifiedRecords = [];
         me.resetOccButtons();
     },
-    //		me.hideOccButtons();
-    /*me.lookupReference('occupationListGrid').getStore().removeAll();*/
+    // me.hideOccButtons();
+    /* me.lookupReference('occupationListGrid').getStore().removeAll(); */
     reloadGrid: function(currentGrid, currentForm) {
-        //onRefreshBtnClick
+        // onRefreshBtnClick
         var me = this;
         var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
-        //disbale refresh button
+        // disbale refresh button
         if (refreshBtn != undefined) {
             refreshBtn.disable();
         }
         currentForm.reset();
-        //Disabling the buttons like delete and duplicate when list reload
+        // Disabling the buttons like delete and duplicate when list reload
         me.disableButtonsOnListReload(currentForm);
         // clearing the store of grid
         currentGrid.getStore().removeAll();
         // To remove the all filters from grid columns
         if (currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
             currentGrid.getStore().clearFilter();
-            //enable refresh button
+            // enable refresh button
             currentGrid.getStore().load(function() {
                 if (refreshBtn != undefined) {
                     refreshBtn.enable();
@@ -303079,7 +302536,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         me.currentGrid = me.lookupReference('projectEmployeeGrid');
         var formFieldValues = me.prepareRequestObject();
         formFieldValues.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
-        //Mixin - function to save the form
+        // Mixin - function to save the form
         if (me.currentForm.isValid() && me.occupationRowValidate()) {
             if (formFieldValues.projectEmployeeId != null && formFieldValues.projectEmployeeId != '') {
                 // update the record
@@ -303107,10 +302564,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
         var formValues = projectEmployeeForm;
         formValues.contractId = me.lookupReference('contractNameCmb').getValue();
-        //Union
+        // Union
         formValues.contractUnionId = me.lookupReference('contractUnoinLocalCmb').getValue();
         formValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
-        //schedule
+        // schedule
         formValues.contractUnionScheduleId = me.lookupReference('contractUnoinScheduleCmb').getValue();
         formValues.scheduleCode = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
         formValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
@@ -303160,7 +302617,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         formValues.updateUser = Helper.getLoginUserId();
         formValues.eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
         var me = this;
-        //Validating form data
+        // Validating form data
         if (!currentForm.isValid()) {
             return;
         }
@@ -303168,14 +302625,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         Ext.Ajax.request({
             url: currentForm.url,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: formValues,
             success: function(response) {
                 try {
                     var record = Ext.decode(response.responseText);
                     if (record != undefined) {
-                        //me.showPageSpecificMessageBasedUponUpdateCount(record);
+                        // me.showPageSpecificMessageBasedUponUpdateCount(record);
                         if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
                             if (currentGrid.modelName != undefined) {
                                 if (isGridListRefresh == null || !isGridListRefresh) {
@@ -303190,15 +302647,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                                     // reload grid data if isGridListRefresh = true
                                     me.reloadGrid(currentGrid, currentForm);
                                 }
-                            } else //me.lookupReference(me.getView().gridReference).reload();
+                            } else // me.lookupReference(me.getView().gridReference).reload();
                             {
-                                //Hide the progress bar upon success of operation
+                                // Hide the progress bar upon success of operation
                                 Ext.MessageBox.hide();
                             }
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -303214,210 +302671,49 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     },
     setTrackingKeys: function() {
         var me = this;
-        /*var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
-		if(trackingKeyRecord != undefined) {
-			
-			if(trackingKeyRecord.tk1Allow == 1) {
-				me.lookupReference('tk1Label').setText(trackingKeyRecord.tk1Name);
-				me.lookupReference('tk1DefaultColumn').setText(trackingKeyRecord.tk1Name);
-				me.lookupReference('tk1Label').show();
-				me.lookupReference('tk1Default').show();
-				me.lookupReference('distantTk1Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk1DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk1DefaultColumn').setText(trackingKeyRecord.tk1Name);
-				}
-				
-			} else {
-				me.lookupReference('tk1Label').hide();
-				me.lookupReference('tk1Default').hide();
-				me.lookupReference('distantTk1Default').hide();
-				me.lookupReference('tk1DefaultColumn').hide();
-				me.lookupReference('distantTk1DefaultColumn').hide();
-			}
-			
-			if(trackingKeyRecord.tk2Allow == 1) {
-				me.lookupReference('tk2Label').setText(trackingKeyRecord.tk2Name);
-				me.lookupReference('tk2DefaultColumn').setText(trackingKeyRecord.tk2Name);
-				me.lookupReference('tk2Label').show();
-				me.lookupReference('tk2Default').show();
-				me.lookupReference('distantTk2Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk2DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk2DefaultColumn').setText(trackingKeyRecord.tk2Name);
-				}
-				
-			} else {
-				me.lookupReference('tk2Label').hide();
-				me.lookupReference('tk2Default').hide();
-				me.lookupReference('distantTk2Default').hide();
-				me.lookupReference('tk2DefaultColumn').hide();
-				me.lookupReference('distantTk2DefaultColumn').hide();
-			}
-			
-			if(trackingKeyRecord.tk3Allow == 1) {
-				me.lookupReference('tk3Label').setText(trackingKeyRecord.tk3Name);
-				me.lookupReference('tk3DefaultColumn').setText(trackingKeyRecord.tk3Name);
-				me.lookupReference('tk3Label').show();
-				me.lookupReference('tk3Default').show();
-				me.lookupReference('distantTk3Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk3DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk3DefaultColumn').setText(trackingKeyRecord.tk3Name);
-				}
-				
-			} else {
-				me.lookupReference('tk3Label').hide();
-				me.lookupReference('tk3Default').hide();
-				me.lookupReference('distantTk3Default').hide();
-				me.lookupReference('tk3DefaultColumn').hide();
-				me.lookupReference('distantTk3DefaultColumn').hide();
-			}
-			
-			if(trackingKeyRecord.tk4Allow == 1) {
-				me.lookupReference('tk4Label').setText(trackingKeyRecord.tk4Name);
-				me.lookupReference('tk4DefaultColumn').setText(trackingKeyRecord.tk4Name);
-				me.lookupReference('tk4Label').show();
-				me.lookupReference('tk4Default').show();
-				me.lookupReference('distantTk4Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk4DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk4DefaultColumn').setText(trackingKeyRecord.tk4Name);
-				}
-				
-			} else {
-				me.lookupReference('tk4Label').hide();
-				me.lookupReference('tk4Default').hide();
-				me.lookupReference('distantTk4Default').hide();
-				me.lookupReference('tk4DefaultColumn').hide();
-				me.lookupReference('distantTk4DefaultColumn').hide();
-			}
-			
-			if(trackingKeyRecord.tk5Allow == 1) {
-				me.lookupReference('tk5Label').setText(trackingKeyRecord.tk5Name);
-				me.lookupReference('tk5DefaultColumn').setText(trackingKeyRecord.tk5Name);
-				me.lookupReference('tk5Label').show();
-				me.lookupReference('tk5Default').show();
-				me.lookupReference('distantTk5Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk5DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk5DefaultColumn').setText(trackingKeyRecord.tk5Name);
-				}
-				
-			} else {
-				me.lookupReference('tk5Label').hide();
-				me.lookupReference('tk5Default').hide();
-				me.lookupReference('distantTk5Default').hide();
-				me.lookupReference('tk5DefaultColumn').hide();
-				me.lookupReference('distantTk5DefaultColumn').hide();
-			}
-			
-			if(trackingKeyRecord.tk6Allow == 1) {
-				me.lookupReference('tk6Label').setText(trackingKeyRecord.tk6Name);
-				me.lookupReference('tk6DefaultColumn').setText(trackingKeyRecord.tk6Name);
-				me.lookupReference('tk6Label').show();
-				me.lookupReference('tk6Default').show();
-				me.lookupReference('distantTk6Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk6DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk6DefaultColumn').setText(trackingKeyRecord.tk6Name);
-				}
-				
-			} else {
-				me.lookupReference('tk6Label').hide();
-				me.lookupReference('tk6Default').hide();
-				me.lookupReference('distantTk6Default').hide();
-				me.lookupReference('tk6DefaultColumn').hide();
-				me.lookupReference('distantTk6DefaultColumn').hide();
-			}
-			
-			if(trackingKeyRecord.tk7Allow == 1) {
-				me.lookupReference('tk7Label').setText(trackingKeyRecord.tk7Name);
-				me.lookupReference('tk7DefaultColumn').setText(trackingKeyRecord.tk7Name);
-				me.lookupReference('tk7Label').show();
-				me.lookupReference('tk7Default').show();
-				me.lookupReference('distantTk7Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk7DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk7DefaultColumn').setText(trackingKeyRecord.tk7Name);
-				}
-				
-			} else {
-				me.lookupReference('tk7Label').hide();
-				me.lookupReference('tk7Default').hide();
-				me.lookupReference('distantTk7Default').hide();
-				me.lookupReference('tk7DefaultColumn').hide();
-				me.lookupReference('distantTk7DefaultColumn').hide();
-			}
-			
-			if(trackingKeyRecord.tk8Allow == 1) {
-				me.lookupReference('tk8Label').setText(trackingKeyRecord.tk8Name);
-				me.lookupReference('tk8DefaultColumn').setText(trackingKeyRecord.tk8Name);
-				me.lookupReference('tk8Label').show();
-				me.lookupReference('tk8Default').show();
-				me.lookupReference('distantTk8Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk8DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk8DefaultColumn').setText(trackingKeyRecord.tk8Name);
-				}
-				
-			} else {
-				me.lookupReference('tk8Label').hide();
-				me.lookupReference('tk8Default').hide();
-				me.lookupReference('distantTk8Default').hide();
-				me.lookupReference('tk8DefaultColumn').hide();
-				me.lookupReference('distantTk8DefaultColumn').hide();
-			}
-			
-			if(trackingKeyRecord.tk9Allow == 1) {
-				me.lookupReference('tk9Label').setText(trackingKeyRecord.tk9Name);
-				me.lookupReference('tk9DefaultColumn').setText(trackingKeyRecord.tk9Name);
-				me.lookupReference('tk9Label').show();
-				me.lookupReference('tk9Default').show();
-				me.lookupReference('distantTk9Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk9DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk9DefaultColumn').setText(trackingKeyRecord.tk9Name);
-				}
-				
-			} else {
-				me.lookupReference('tk9Label').hide();
-				me.lookupReference('tk9Default').hide();
-				me.lookupReference('distantTk9Default').hide();
-				me.lookupReference('tk9DefaultColumn').hide();
-				me.lookupReference('distantTk9DefaultColumn').hide();
-			}
-			
-			if(trackingKeyRecord.tk10Allow == 1) {
-				me.lookupReference('tk10Label').setText(trackingKeyRecord.tk10Name);
-				me.lookupReference('tk10DefaultColumn').setText(trackingKeyRecord.tk10Name);
-				me.lookupReference('tk10Label').show();
-				me.lookupReference('tk10Default').show();
-				me.lookupReference('distantTk10Default').show();
-				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
-					me.lookupReference('distantTk10DefaultColumn').hide();
-				} else {
-					me.lookupReference('distantTk10DefaultColumn').setText(trackingKeyRecord.tk10Name);
-				}
-				
-			} else {
-				me.lookupReference('tk10Label').hide();
-				me.lookupReference('tk10Default').hide();
-				me.lookupReference('distantTk10Default').hide();
-				me.lookupReference('tk10DefaultColumn').hide();
-				me.lookupReference('distantTk10DefaultColumn').hide();
-			}
-		}
-*/
+        /*
+		 * var trackingKeyRecord = Helper.getCurrentTrackingKeyData(); if(trackingKeyRecord != undefined) {
+		 * 
+		 * if(trackingKeyRecord.tk1Allow == 1) { me.lookupReference('tk1Label').setText(trackingKeyRecord.tk1Name); me.lookupReference('tk1DefaultColumn').setText(trackingKeyRecord.tk1Name); me.lookupReference('tk1Label').show(); me.lookupReference('tk1Default').show();
+		 * me.lookupReference('distantTk1Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk1DefaultColumn').hide(); } else { me.lookupReference('distantTk1DefaultColumn').setText(trackingKeyRecord.tk1Name); }
+		 *  } else { me.lookupReference('tk1Label').hide(); me.lookupReference('tk1Default').hide(); me.lookupReference('distantTk1Default').hide(); me.lookupReference('tk1DefaultColumn').hide(); me.lookupReference('distantTk1DefaultColumn').hide(); }
+		 * 
+		 * if(trackingKeyRecord.tk2Allow == 1) { me.lookupReference('tk2Label').setText(trackingKeyRecord.tk2Name); me.lookupReference('tk2DefaultColumn').setText(trackingKeyRecord.tk2Name); me.lookupReference('tk2Label').show(); me.lookupReference('tk2Default').show();
+		 * me.lookupReference('distantTk2Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk2DefaultColumn').hide(); } else { me.lookupReference('distantTk2DefaultColumn').setText(trackingKeyRecord.tk2Name); }
+		 *  } else { me.lookupReference('tk2Label').hide(); me.lookupReference('tk2Default').hide(); me.lookupReference('distantTk2Default').hide(); me.lookupReference('tk2DefaultColumn').hide(); me.lookupReference('distantTk2DefaultColumn').hide(); }
+		 * 
+		 * if(trackingKeyRecord.tk3Allow == 1) { me.lookupReference('tk3Label').setText(trackingKeyRecord.tk3Name); me.lookupReference('tk3DefaultColumn').setText(trackingKeyRecord.tk3Name); me.lookupReference('tk3Label').show(); me.lookupReference('tk3Default').show();
+		 * me.lookupReference('distantTk3Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk3DefaultColumn').hide(); } else { me.lookupReference('distantTk3DefaultColumn').setText(trackingKeyRecord.tk3Name); }
+		 *  } else { me.lookupReference('tk3Label').hide(); me.lookupReference('tk3Default').hide(); me.lookupReference('distantTk3Default').hide(); me.lookupReference('tk3DefaultColumn').hide(); me.lookupReference('distantTk3DefaultColumn').hide(); }
+		 * 
+		 * if(trackingKeyRecord.tk4Allow == 1) { me.lookupReference('tk4Label').setText(trackingKeyRecord.tk4Name); me.lookupReference('tk4DefaultColumn').setText(trackingKeyRecord.tk4Name); me.lookupReference('tk4Label').show(); me.lookupReference('tk4Default').show();
+		 * me.lookupReference('distantTk4Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk4DefaultColumn').hide(); } else { me.lookupReference('distantTk4DefaultColumn').setText(trackingKeyRecord.tk4Name); }
+		 *  } else { me.lookupReference('tk4Label').hide(); me.lookupReference('tk4Default').hide(); me.lookupReference('distantTk4Default').hide(); me.lookupReference('tk4DefaultColumn').hide(); me.lookupReference('distantTk4DefaultColumn').hide(); }
+		 * 
+		 * if(trackingKeyRecord.tk5Allow == 1) { me.lookupReference('tk5Label').setText(trackingKeyRecord.tk5Name); me.lookupReference('tk5DefaultColumn').setText(trackingKeyRecord.tk5Name); me.lookupReference('tk5Label').show(); me.lookupReference('tk5Default').show();
+		 * me.lookupReference('distantTk5Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk5DefaultColumn').hide(); } else { me.lookupReference('distantTk5DefaultColumn').setText(trackingKeyRecord.tk5Name); }
+		 *  } else { me.lookupReference('tk5Label').hide(); me.lookupReference('tk5Default').hide(); me.lookupReference('distantTk5Default').hide(); me.lookupReference('tk5DefaultColumn').hide(); me.lookupReference('distantTk5DefaultColumn').hide(); }
+		 * 
+		 * if(trackingKeyRecord.tk6Allow == 1) { me.lookupReference('tk6Label').setText(trackingKeyRecord.tk6Name); me.lookupReference('tk6DefaultColumn').setText(trackingKeyRecord.tk6Name); me.lookupReference('tk6Label').show(); me.lookupReference('tk6Default').show();
+		 * me.lookupReference('distantTk6Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk6DefaultColumn').hide(); } else { me.lookupReference('distantTk6DefaultColumn').setText(trackingKeyRecord.tk6Name); }
+		 *  } else { me.lookupReference('tk6Label').hide(); me.lookupReference('tk6Default').hide(); me.lookupReference('distantTk6Default').hide(); me.lookupReference('tk6DefaultColumn').hide(); me.lookupReference('distantTk6DefaultColumn').hide(); }
+		 * 
+		 * if(trackingKeyRecord.tk7Allow == 1) { me.lookupReference('tk7Label').setText(trackingKeyRecord.tk7Name); me.lookupReference('tk7DefaultColumn').setText(trackingKeyRecord.tk7Name); me.lookupReference('tk7Label').show(); me.lookupReference('tk7Default').show();
+		 * me.lookupReference('distantTk7Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk7DefaultColumn').hide(); } else { me.lookupReference('distantTk7DefaultColumn').setText(trackingKeyRecord.tk7Name); }
+		 *  } else { me.lookupReference('tk7Label').hide(); me.lookupReference('tk7Default').hide(); me.lookupReference('distantTk7Default').hide(); me.lookupReference('tk7DefaultColumn').hide(); me.lookupReference('distantTk7DefaultColumn').hide(); }
+		 * 
+		 * if(trackingKeyRecord.tk8Allow == 1) { me.lookupReference('tk8Label').setText(trackingKeyRecord.tk8Name); me.lookupReference('tk8DefaultColumn').setText(trackingKeyRecord.tk8Name); me.lookupReference('tk8Label').show(); me.lookupReference('tk8Default').show();
+		 * me.lookupReference('distantTk8Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk8DefaultColumn').hide(); } else { me.lookupReference('distantTk8DefaultColumn').setText(trackingKeyRecord.tk8Name); }
+		 *  } else { me.lookupReference('tk8Label').hide(); me.lookupReference('tk8Default').hide(); me.lookupReference('distantTk8Default').hide(); me.lookupReference('tk8DefaultColumn').hide(); me.lookupReference('distantTk8DefaultColumn').hide(); }
+		 * 
+		 * if(trackingKeyRecord.tk9Allow == 1) { me.lookupReference('tk9Label').setText(trackingKeyRecord.tk9Name); me.lookupReference('tk9DefaultColumn').setText(trackingKeyRecord.tk9Name); me.lookupReference('tk9Label').show(); me.lookupReference('tk9Default').show();
+		 * me.lookupReference('distantTk9Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk9DefaultColumn').hide(); } else { me.lookupReference('distantTk9DefaultColumn').setText(trackingKeyRecord.tk9Name); }
+		 *  } else { me.lookupReference('tk9Label').hide(); me.lookupReference('tk9Default').hide(); me.lookupReference('distantTk9Default').hide(); me.lookupReference('tk9DefaultColumn').hide(); me.lookupReference('distantTk9DefaultColumn').hide(); }
+		 * 
+		 * if(trackingKeyRecord.tk10Allow == 1) { me.lookupReference('tk10Label').setText(trackingKeyRecord.tk10Name); me.lookupReference('tk10DefaultColumn').setText(trackingKeyRecord.tk10Name); me.lookupReference('tk10Label').show(); me.lookupReference('tk10Default').show();
+		 * me.lookupReference('distantTk10Default').show(); if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) { me.lookupReference('distantTk10DefaultColumn').hide(); } else { me.lookupReference('distantTk10DefaultColumn').setText(trackingKeyRecord.tk10Name); }
+		 *  } else { me.lookupReference('tk10Label').hide(); me.lookupReference('tk10Default').hide(); me.lookupReference('distantTk10Default').hide(); me.lookupReference('tk10DefaultColumn').hide(); me.lookupReference('distantTk10DefaultColumn').hide(); } }
+		 */
         var trackingKeyRecord = Helper.getCurrentProjectData();
         if (trackingKeyRecord != undefined) {
             if (trackingKeyRecord.tk1Allow == 1) {
@@ -303621,7 +302917,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: true,
             sorters: [
@@ -303652,7 +302948,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
         occupationListStore: {
             model: 'CapsPay.model.project.ProjectEmployeeOccupation',
             autoLoad: false,
-            //	        autoSync: true,
+            // autoSync: true,
             autoDestroy: true,
             proxy: {
                 type: 'ajax',
@@ -303663,10 +302959,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
                 }
             }
         },
-        /*data : [{occupationId : 0}],
-	        proxy: {
-	            type: 'memory'
-	        }*/
+        /*
+		 * data : [{occupationId : 0}], proxy: { type: 'memory' }
+		 */
         // am Dept combo list from lookup by AM-DEPARTMENT
         amDepartmentList: {
             model: 'CapsPay.model.system.LookUpTable',
@@ -303683,7 +302978,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
                 }
             }
         },
-        //for hire location combo list
+        // for hire location combo list
         hireLocationComboList: {
             model: 'CapsPay.model.system.HireLocation',
             autoLoad: true,
@@ -303711,7 +303006,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
         contractUnionComboListByContractId: {
             model: 'CapsPay.model.setup.ContractUnion',
             autoLoad: false,
-            //							autoDestroy : true,
+            // autoDestroy : true,
             proxy: {
                 type: 'ajax',
                 url: 'contractUnionController/getContractUnionComboListByContractId',
@@ -303798,7 +303093,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupationForm', {
     extend: Ext.form.Panel,
     xtype: 'project-projectemployeeoccupationform',
-    //	bodyPadding : '5 10 5 10',
+    // bodyPadding : '5 10 5 10',
     autoScroll: true,
     defaults: {
         xtype: 'customtextfield',
@@ -304573,8 +303868,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
             reference: 'projectemployeesform',
             items: [
                 /*
-						 * hidden field value is used to save the form
-						 */
+		 * hidden field value is used to save the form
+		 */
                 {
                     xtype: 'hiddenfield',
                     fieldLabel: 'Project Employee Id',
@@ -304797,28 +304092,13 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             reference: 'hireLocationNameCmb',
                             name: 'hireLocationId'
                         },
-                        /*,
-										listeners : {
-											change : 'onHireLocationSelect'
-										}*/
-                        /*{
-										xtype : 'combo',
-										selectOnFocus : true,
-										allowBlank : false,
-										fieldLabel : 'AM Dept',
-										labelWidth : 130,
-										margin : '0 0 0 10',
-										width : '35%',
-										maxWidth : 130,
-										valueField : 'lookupId',
-										displayField : 'value',
-										queryMode : 'local',
-										bind : {
-											store : '{amDepartmentList}'
-										},
-										reference : 'amDepartmentCmb',
-										name : 'departmentId'
-									},*/
+                        /*
+										 * , listeners : { change : 'onHireLocationSelect' }
+										 */
+                        /*
+			 * { xtype : 'combo', selectOnFocus : true, allowBlank : false, fieldLabel : 'AM Dept', labelWidth : 130, margin : '0 0 0 10', width : '35%', maxWidth : 130, valueField : 'lookupId', displayField : 'value', queryMode : 'local', bind : { store : '{amDepartmentList}' }, reference :
+			 * 'amDepartmentCmb', name : 'departmentId' },
+			 */
                         {
                             xtype: 'customtextfield',
                             fieldLabel: 'Card Number',
@@ -304896,7 +304176,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             reference: 'occ0',
                             text: '1',
                             value: 0,
-                            //			                    enableToggle: true,
+                            // enableToggle: true,
                             listeners: {
                                 click: 'onOcc0BtnClick'
                             }
@@ -304906,7 +304186,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             text: '+',
                             value: 1,
                             reference: 'occ1',
-                            //			                    enableToggle: true,
+                            // enableToggle: true,
                             margin: '0 0 0 5',
                             listeners: {
                                 click: 'onOcc1BtnClick'
@@ -304918,7 +304198,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             value: 2,
                             reference: 'occ2',
                             hidden: true,
-                            //								enableToggle: true,
+                            // enableToggle: true,
                             margin: '0 0 0 5',
                             listeners: {
                                 click: 'onOcc2BtnClick'
@@ -304930,7 +304210,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             value: 3,
                             reference: 'occ3',
                             hidden: true,
-                            //								enableToggle: true,
+                            // enableToggle: true,
                             margin: '0 0 0 5',
                             listeners: {
                                 click: 'onOcc3BtnClick'
@@ -304942,7 +304222,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             value: 4,
                             reference: 'occ4',
                             hidden: true,
-                            //								enableToggle: true,
+                            // enableToggle: true,
                             margin: '0 0 0 5',
                             listeners: {
                                 click: 'onOcc4BtnClick'
@@ -304954,7 +304234,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             value: 5,
                             reference: 'occ5',
                             hidden: true,
-                            //								enableToggle: true,
+                            // enableToggle: true,
                             margin: '0 0 0 5',
                             listeners: {
                                 click: 'onOcc5BtnClick'
@@ -304966,7 +304246,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             value: 6,
                             reference: 'occ6',
                             hidden: true,
-                            //								enableToggle: true,
+                            // enableToggle: true,
                             margin: '0 0 0 5',
                             listeners: {
                                 click: 'onOcc6BtnClick'
@@ -304978,7 +304258,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             value: 7,
                             reference: 'occ7',
                             hidden: true,
-                            //								enableToggle: true,
+                            // enableToggle: true,
                             margin: '0 0 0 5',
                             listeners: {
                                 click: 'onOcc7BtnClick'
@@ -305073,7 +304353,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee', {
             enableGridFilter: true,
             modelName: 'CapsPay.model.project.ProjectEmployee',
             reference: 'projectEmployeeGrid',
-            //titleText : 'Project Employees',
+            // titleText : 'Project Employees',
             enablePaging: {
                 storeName: '{projectEmployeesList}'
             },
@@ -305598,6 +304878,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee', {
 
 /**
  * This class is the view model for the ProjectLocations view of project section in main app.
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsModel', {
@@ -305945,7 +305226,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsModel
                     "iso": "US",
                     "name": "WYOMING"
                 },
-                //CANADIAN
+                // CANADIAN
                 {
                     "state": "AB",
                     "iso": "CA",
@@ -306018,12 +305299,13 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsModel
 // ...
 
 /**
-* view controller of ProjectLocations view
-* @author svangara
-*/
+ * view controller of ProjectLocations view
+ * 
+ * @author svangara
+ */
 Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsController', {
     extend: Ext.app.ViewController,
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+    /* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -306075,7 +305357,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
     },
     onAddAllLocationsBtnClick: function() {
         var me = this;
-        //copyPreviousYear
+        // copyPreviousYear
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
         var store = me.getStore('projectLocationsList');
         var updateUser = Helper.getLoginUserId();
@@ -306086,7 +305368,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
             icon: Ext.Msg.QUESTION,
             fn: function(btn) {
                 if (btn === 'yes') {
-                    //Showing the progress bar
+                    // Showing the progress bar
                     store.getProxy().setExtraParams({
                         'projectId': projectCmb.getValue(),
                         'isCopyLocations': true,
@@ -306102,7 +305384,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         if (selectedRecord != undefined) {
             var me = this;
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('projectLocationsForm');
             me.getStore('stateComboList').filter('iso', selectedRecord.get('country'));
             // load record in form
@@ -306291,7 +305573,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
         },
         {
             xtype: 'fieldcontainer',
-            //anchor : '80%',
+            // anchor : '80%',
             layout: 'hbox',
             items: [
                 {
@@ -306322,7 +305604,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
                     padding: '0 0 0 15',
                     labelWidth: 30,
                     maxLength: 10,
-                    //minLength : 5,
+                    // minLength : 5,
                     name: 'zip',
                     reference: 'txtZip'
                 }
@@ -306351,7 +305633,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
             xtype: 'displayfield',
             fieldLabel: 'Geocode',
             reference: 'geoCodeField',
-            //anchor : '50%',
+            // anchor : '50%',
             name: 'geocode'
         },
         {
@@ -306411,7 +305693,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
             xtype: 'customgrid',
             enableGridFilter: true,
             modelName: 'CapsPay.model.project.ProjectLocations',
-            /*		titleText : 'ProjectLocations',*/
+            /* titleText : 'ProjectLocations', */
             reference: 'projectLocationsGrid',
             region: 'center',
             columns: [
@@ -306479,7 +305761,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
                 {
                     text: 'Zip',
                     dataIndex: 'zip',
-                    //			hidden : true,
+                    // hidden : true,
                     minWidth: 100,
                     flex: 1,
                     filterField: true
@@ -306552,8 +305834,9 @@ Ext.define('CapsPay.model.project.BatchDefault', {
             name: 'shootDate',
             type: 'string'
         },
-        /*,
-				dateFormat : 'm/d/Y - D'*/
+        /*
+						 * , dateFormat : 'm/d/Y - D'
+						 */
         {
             name: 'workZone',
             type: 'string'
@@ -306661,8 +305944,7 @@ Ext.define('CapsPay.model.project.BatchDefault', {
 });
 
 /**
- * This class is the view model for the Batches view of project section in main
- * app.
+ * This class is the view model for the Batches view of project section in main app.
  * 
  * @author svangara
  */
@@ -306685,7 +305967,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
         batchDefaultListStore: {
             model: 'CapsPay.model.project.BatchDefault',
             autoLoad: false,
-            //	        autoSync: true,
+            // autoSync: true,
             autoDestroy: true,
             proxy: {
                 type: 'ajax',
@@ -306696,10 +305978,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
                 }
             }
         },
-        /*data : [{batchDefaultId : 0}],
-	        proxy: {
-	            type: 'memory'
-	        }*/
+        /*
+		 * data : [{batchDefaultId : 0}], proxy: { type: 'memory' }
+		 */
         projectLocationComboList: {
             model: 'CapsPay.model.project.ProjectLocationCombo',
             autoLoad: false,
@@ -306949,8 +306230,8 @@ Ext.define('CapsPay.view.mainview.project.batches.CopyToDiffProjectWindowControl
         me.parentViewController.onCopyTimeCardsBtnClick(true, diffBatch, batchType, copyWindowController);
     }
 });
-//		me.onCancelBtnClick();
-//		me.parentViewController.onWorkBatchBtnClick(null, diffBatch, batchType);
+// me.onCancelBtnClick();
+// me.parentViewController.onWorkBatchBtnClick(null, diffBatch, batchType);
 
 /**
  * project - Batches model
@@ -307091,8 +306372,8 @@ Ext.define('CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow', {
                     },
                     items: [
                         /*
-								 * { xtype : 'tbfill' },
-								 */
+						 * { xtype : 'tbfill' },
+						 */
                         {
                             xtype: 'button',
                             text: 'Copy',
@@ -307118,17 +306399,18 @@ Ext.define('CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow', {
 
 /**
  * view controller of Batches view
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
     extend: Ext.app.ViewController,
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+    /* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
     alias: 'controller.project-batches-viewctrl',
     onFindSignatoryBtnClick: function(btn) {
-        //To Open the Signatory search window
+        // To Open the Signatory search window
         var me = this;
         var batchSignatorySearchWindow = Ext.create('CapsPay.view.common.signatory.SignatorySearchWindow');
         var batchSignatorySearchViewController = batchSignatorySearchWindow.getController();
@@ -307156,9 +306438,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         var me = this;
         me.onWorkBatchBtnClick();
     },
-    //null, record.batchIdTo, record.batchType, record.projectId
+    // null, record.batchIdTo, record.batchType, record.projectId
     onWorkBatchBtnClick: function(btn) {
-        //Write code here for Work Batch 
+        // Write code here for Work Batch
         var me = this;
         var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
         var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
@@ -307173,12 +306455,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         var field = headerBatchCombo;
         headerController.loadClientAndProject(field);
     },
-    /*headerBatchCombo.setValue(batchNumber);
-		localStorage.setItem('batchId', batchNumber);
-		Helper.removeDependentTabItem('isBatchHeaderDependent');
-		Helper.setBatchId(batchNumber);
-		Helper.setBatchType(batchType);
-		headerController.openTimecardScreen();*/
+    /*
+		 * headerBatchCombo.setValue(batchNumber); localStorage.setItem('batchId', batchNumber); Helper.removeDependentTabItem('isBatchHeaderDependent'); Helper.setBatchId(batchNumber); Helper.setBatchType(batchType); headerController.openTimecardScreen();
+		 */
     onCopyTimeCardsBtnClick: function(isCopyDiffProject, diffBatch, batchType, copyWindowController) {
         var me = this;
         var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -307228,9 +306507,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             icon: Ext.Msg.QUESTION,
             fn: function(btn) {
                 if (btn === 'yes') {
-                    //Showing the progress bar
+                    // Showing the progress bar
                     me.showProgressWindow('Updating, please wait...', 'Updating...');
-                    //submiting the record
+                    // submiting the record
                     me.copyTimecards(operation, currentGrid, currentForm, formFieldValues, copyWindowController);
                 } else {
                     return;
@@ -307242,7 +306521,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         // add login user id
         formValues.updateUser = Helper.getLoginUserId();
         var me = this;
-        //Validating form data
+        // Validating form data
         if (!currentForm.isValid()) {
             return;
         }
@@ -307256,8 +306535,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                     var record = Ext.decode(response.responseText);
                     var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
                     if (record != undefined) {
-                        //me.onWorkBatchBtnClick(null, record.batchIdTo, record.batchType, record.projectId);
-                        //Helper.showMessage("Info", "Timecards were copied Successfully.", Helper.COPY_OPERATION, Ext.MessageBox.INFO);
+                        // me.onWorkBatchBtnClick(null, record.batchIdTo, record.batchType, record.projectId);
+                        // Helper.showMessage("Info", "Timecards were copied Successfully.", Helper.COPY_OPERATION, Ext.MessageBox.INFO);
                         var batchNumber = record.batchIdTo;
                         var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
                         if (copyWindowController == null || copyWindowController == undefined || copyWindowController == false) {
@@ -307268,7 +306547,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                             me.getView().destroy();
                             // close Batches form
                             Ext.MessageBox.hide();
-                            // Load target batch work batch 
+                            // Load target batch work batch
                             headerBatchCombo.setValue(batchNumber);
                             localStorage.setItem('batchId', batchNumber);
                             Helper.removeDependentTabItem('isBatchHeaderDependent');
@@ -307279,7 +306558,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -307309,8 +306588,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         copyToDiffProjectController.lookupReference('dspBatchTypeMsg').setText(batchTypeMsg);
         var bottomMsg = "When you click 'Copy', all the cards in batch " + batchNumber + " will be moved to the selected batch";
         copyToDiffProjectController.lookupReference('dspBottomMessage').setText(bottomMsg);
-        //copyToDiffProjectController.lookupReference('txtSelectedBatchId').setValue(me.lookupReference('batchNumber').getValue());
-        //To load batch combo in copy diff project
+        // copyToDiffProjectController.lookupReference('txtSelectedBatchId').setValue(me.lookupReference('batchNumber').getValue());
+        // To load batch combo in copy diff project
         var copyToDiffProjectComboStore = copyToDiffProjectController.getStore('targetedBatchComboList');
         copyToDiffProjectComboStore.getProxy().setExtraParams({
             'batchId': batchNumber,
@@ -307365,7 +306644,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             });
             batchStore.load();
         }
-        //to load project location combo
+        // to load project location combo
         if (projectCmb.getValue()) {
             projectLocationStore.getProxy().setExtraParams({
                 'projectId': projectCmb.getValue()
@@ -307486,7 +306765,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
     setForVenue: function() {
         var me = this;
         me.lookupReference('shootDateCol').setText('Date');
-        //		me.lookupReference('shootDatefield').setDisabled(true);
+        // me.lookupReference('shootDatefield').setDisabled(true);
         me.lookupReference('workZoneCol').hide();
         me.lookupReference('crewCallTimeCol').hide();
         me.lookupReference('isNdbFlagCol').hide();
@@ -307582,7 +306861,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
     },
     onShootDaysSelect: function() {
         var me = this;
-        //		me.isValidWorkStartDate();
+        // me.isValidWorkStartDate();
         var workStartDate = me.lookupReference('txtWorkStartDate');
         if (workStartDate.getRawValue().length < 10) {
             Helper.showMessage('Error', 'You must enter a start date for the batch before adding shoot days', null, Ext.MessageBox.ERROR);
@@ -307612,13 +306891,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                 }
             }
             me.lookupReference('txtWorkStartDate').setDisabledDays(disabledDays);
-        } else //			me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week must start on a Sunday");
+        } else // me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week must start on a Sunday");
         {
             me.lookupReference('txtWorkStartDate').setDisabledDays();
-            if (Helper.getCurrentClientData().timeCardSow == 'SUNPRIOR') {} else //				me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week will start on the Sunday prior to the day you choose");
+            if (Helper.getCurrentClientData().timeCardSow == 'SUNPRIOR') {} else // me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week will start on the Sunday prior to the day you choose");
             {}
         }
-        //				me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week may start on any day");
+        // me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week may start on any day");
         me.lookupReference('txtWorkStartDate').setVisible(true);
     },
     onworkStartDateChange: function(field, newValue, oldValue) {
@@ -307635,31 +306914,31 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         var newRows = shootDays - gridRows;
         var newRec = null;
         var tempDate = new Date();
-        //        Date d = new Date();
+        // Date d = new Date();
         var workStartDate = new Date(this.lookupReference('txtWorkStartDate').getValue());
         if (gridRows == 0) {
             tempDate = Ext.util.Format.date(workStartDate, 'm-d-Y');
             tempDate = new Date((workStartDate.getTime() - (24 * 3600000)));
-        } else //back one day so that first row is correct
+        } else // back one day so that first row is correct
         {
             newRec = store.getAt(gridRows - 1);
-            //get last record in grid
+            // get last record in grid
             tempDate = new Date(newRec.data.shootDate.substring(0, 10));
         }
         if (tempDate == null) {
             tempDate = Ext.util.Format.date(new Date('01/01/2009'), 'm-d-Y');
         }
         tempDate = new Date(tempDate.getTime() + (4 * 3600000));
-        //add 4 hours to deal with time of day issues
+        // add 4 hours to deal with time of day issues
         if (newRows > 0) {
             for (var i = 0; i < newRows; i++) {
                 tempDate = new Date(tempDate.getTime() + (24 * 3600000));
-                //add a day for each row
+                // add a day for each row
                 if (Helper.isVenueClient()) {
                     var shootDateFormat = Ext.util.Format.date(tempDate, 'm/d/Y - D');
                     if ((i) <= newRows) {
                         var newBatchDefault = Ext.create('CapsPay.model.project.BatchDefault', {});
-                        //                        	batchDefaultId : 0
+                        // batchDefaultId : 0
                         this.isNewRecord = true;
                         this.newRecordId = newBatchDefault.get('batchDefaultId');
                         newBatchDefault.data.batchDefaultId = 0;
@@ -307671,14 +306950,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                     rowEditing.cancelEdit();
                     // Create a model instance
                     var newBatchDefault = Ext.create('CapsPay.model.project.BatchDefault', {});
-                    //                	batchDefaultId : 0
+                    // batchDefaultId : 0
                     this.isNewRecord = true;
                     this.newRecordId = newBatchDefault.get('batchDefaultId');
                     newBatchDefault.data.batchDefaultId = 0;
                     store.insert(store.getCount(), newBatchDefault);
                 }
             }
-        } else //                rowEditing.startEdit(0, 0);
+        } else // rowEditing.startEdit(0, 0);
         {
             for (var i = gridRows - 1; i >= shootDays; i--) {
                 newRec = store.getAt(i);
@@ -307729,7 +307008,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                 }
             }
             var isIgnorePremiumOTCb = me.lookupReference('isIgnorePremiumOTCb').getValue() ? 1 : 0;
-            if (("COMMERCIAL" == Helper.getCurrentClientData().clientType.toUpperCase()) && (isIgnorePremiumOTCb != null) && //					&& (isIgnorePremiumOTCb.length > 0)
+            if (("COMMERCIAL" == Helper.getCurrentClientData().clientType.toUpperCase()) && (isIgnorePremiumOTCb != null) && // && (isIgnorePremiumOTCb.length > 0)
             (isIgnorePremiumOTCb == 0)) {
                 me.lookupReference('payPremiumOvertimeCb').show();
                 me.lookupReference('dspNote').show();
@@ -307739,12 +307018,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             }
             me.lookupReference('isAllowWalkingMealsCb').setValue(Helper.getCurrentProjectData().isAllowWalkingMeals);
             me.lookupReference('isUseFrenchHoursCb').setValue(Helper.getCurrentProjectData().isUseFrenchHours);
-            //			me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData());
+            // me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData());
             me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData().projectLocationId);
             me.lookupReference('projectSpecialRuleIdCmb').setValue(Helper.getCurrentProjectData().projectSpecialRuleId);
             me.lookupReference('isTravelAtOTPremRateCb').setValue(Helper.getCurrentProjectData().isTravelAtOTpremiumRate);
             me.lookupReference('isDefaultOnProdCb').setValue(Helper.getCurrentProjectData().isDefaulOnProd);
-            //			me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
+            // me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
             me.setDefaultCPJN(Helper.getCurrentProjectData().clientProductionJobNumberId);
             me.lookupReference('txtSignatoryNumber').setValue(Helper.getCurrentProjectData().signatoryNumber);
             me.lookupReference('cbIsCfwtExempt').setValue(Helper.getCurrentProjectData().isCFWTExempt);
@@ -307800,8 +307079,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         } else {
             ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.getData().shootDate, 'm/d/Y'));
         }
-        //	    var sdate = this.changeShootDateFormat(ctx.record.getData().shootDate);
-        //	    ctx.record.set('shootDate', sdate);
+        // var sdate = this.changeShootDateFormat(ctx.record.getData().shootDate);
+        // ctx.record.set('shootDate', sdate);
         me.isNewRecord = false;
         me.newRecordId = null;
     },
@@ -307818,7 +307097,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
     },
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             Helper.showProgressWin('Loading...', 'Please wait...');
             var me = this;
             // store feeTypeId
@@ -307831,13 +307110,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             } else {
                 me.lookupReference('BatchTypeCmb').enable();
             }
-            //			if ((selectedRecord.get('batchStatus') != null) && Helper.isOpen(selectedRecord.get('batchStatus'))) {
+            // if ((selectedRecord.get('batchStatus') != null) && Helper.isOpen(selectedRecord.get('batchStatus'))) {
             if (selectedRecord.get('notes') > 0) {
                 me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
             } else {
                 me.lookupReference('txtNoteMessage').setText('');
             }
-            //			}
+            // }
             // calling this mixin function to enable the toolbar
             // buttons like save/delete/duplicate
             Ext.MessageBox.hide();
@@ -307865,10 +307144,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             });
         }
     },
-    //						var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
-    //						rowEditing.cancelEdit();
+    // var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
+    // rowEditing.cancelEdit();
     //
-    //				        rowEditing.startEdit(0, 0);
+    // rowEditing.startEdit(0, 0);
     onClearBtnClick: function() {
         var me = this;
         me.resetFormFields(me.lookupReference('batchesForm'));
@@ -307900,7 +307179,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         me.currentForm = me.lookupReference('batchesForm');
         me.currentGrid = me.lookupReference('batchesGrid');
         var formFieldValues = me.prepareRequestObject();
-        //Mixin - function to save the form
+        // Mixin - function to save the form
         if (me.currentForm.isValid() && me.isBatchValid()) {
             if (formFieldValues.batchId != null && formFieldValues.batchId != '') {
                 // update the record
@@ -307911,7 +307190,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             }
         }
     },
-    //common function to save/update the form
+    // common function to save/update the form
     saveFormDetails: function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh, isNew) {
         var me = this;
         formFieldValues.deleted = 0;
@@ -307919,20 +307198,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             return;
         }
         if (isUpdate) {
-            //Showing the progress bar
+            // Showing the progress bar
             me.showProgressWindow('Updating, please wait...', 'Updating...');
         } else {
-            //Showing the progress bar
+            // Showing the progress bar
             me.showProgressWindow('Saving, please wait...', 'Saving...');
         }
-        //code to save record(create/update operation)
+        // code to save record(create/update operation)
         me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
     },
     submitFormDetails: function(operation, currentGrid, currentForm, formValues, isGridListRefresh, isNew) {
         // add login user id
         formValues.updateUser = Helper.getLoginUserId();
         var me = this;
-        //Ext.Ajax.setTimeout(360000);
+        // Ext.Ajax.setTimeout(360000);
         Ext.Ajax.request({
             url: currentForm.url,
             timeout: 360000,
@@ -307942,7 +307221,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                 try {
                     var record = Ext.decode(response.responseText);
                     if (record != undefined) {
-                        //me.showPageSpecificMessageBasedUponUpdateCount(record);
+                        // me.showPageSpecificMessageBasedUponUpdateCount(record);
                         if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
                             if (currentGrid.modelName != undefined) {
                                 if (isGridListRefresh == null || !isGridListRefresh) {
@@ -307953,7 +307232,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                                     var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
                                     me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
                                     me.reloadGrid(currentGrid, currentForm);
-                                    //call here to update the current client detail information
+                                    // call here to update the current client detail information
                                     var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
                                     var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
                                     if (isNew) {
@@ -307978,13 +307257,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                                 me.setShootDateField();
                                 me.setFieldValues();
                             } else {
-                                //Hide the progress bar upon success of operation
+                                // Hide the progress bar upon success of operation
                                 Ext.MessageBox.hide();
                             }
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -308029,13 +307308,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         }
         formValues.projectId = headerProjectCombo.getValue();
         formValues.batchIdTo = headerBatchCombo.getValue();
-        //		formValues.clientId = Helper.getCurrentClientData().clientId;
+        // formValues.clientId = Helper.getCurrentClientData().clientId;
         var batchDefaultGrid = me.lookupReference('batchDefaultListGrid');
         var batchDefaultStore = batchDefaultGrid.getStore();
         var batchDefaultDtoList = [];
         for (var i = 0; i < batchDefaultStore.data.items.length; i++) {
             var record = batchDefaultStore.data.items[i].getData();
-            //batchDefaultStore.data.items[i];
+            // batchDefaultStore.data.items[i];
             var sdate = me.changeShootDateFormat(record.shootDate.substring(0, 10));
             record.shootDate = sdate;
             record.isNdbFlag = record.isNdbFlag ? 1 : 0;
@@ -308090,7 +307369,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         var store = this.lookupReference('batchDefaultListGrid').getStore();
         var gridRows = store.getCount();
         var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
-        //        var newRows = shootDays - gridRows;
+        // var newRows = shootDays - gridRows;
         var selRow = 0;
         if (gridRows > 0) {
             var i = 0;
@@ -308156,7 +307435,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
         {
             xtype: 'toolbar',
             dock: 'top',
-            //enableOverflow : true,
+            // enableOverflow : true,
             defaults: {
                 xtype: 'button'
             },
@@ -308241,14 +307520,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
             border: false,
             reference: 'batchesForm1',
             items: [
-                /*{
-							xtype : 'customtextfield',
-							fieldLabel : 'Batch Id',
-							anchor : '40%',
-							maxLength : 15,
-							hidden : true,
-							name : 'batchId'
-						},*/
+                /*
+		 * { xtype : 'customtextfield', fieldLabel : 'Batch Id', anchor : '40%', maxLength : 15, hidden : true, name : 'batchId' },
+		 */
                 {
                     xtype: 'customtextfield',
                     fieldLabel: 'UpdateCount',
@@ -308409,7 +307683,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
         },
         // width : '25%',
         // maxWidth : 170
-        //batchDafaultForm
+        // batchDafaultForm
         {
             xtype: 'form',
             border: false,
@@ -308463,11 +307737,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                                     hidden: true
                                 },
                                 {
-                                    //									xtype: 'datecolumn',
+                                    // xtype: 'datecolumn',
                                     text: 'Shoot Date',
                                     dataIndex: 'shootDate',
                                     reference: 'shootDateCol',
-                                    //									renderer: Ext.util.Format.dateRenderer('m/d/Y - D'),
+                                    // renderer: Ext.util.Format.dateRenderer('m/d/Y - D'),
                                     flex: 1,
                                     editor: {
                                         xtype: 'datefield',
@@ -308521,12 +307795,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                                     dataIndex: 'isNdbFlag',
                                     flex: 1
                                 },
-                                /*editor : {
-										xtype : 'checkbox',
-										name : 'isNdbFlag',
-										reference : 'isNdbFlagCb',
-										cls : 'x-grid-checkheader-editor'
-									}*/
+                                /*
+				 * editor : { xtype : 'checkbox', name : 'isNdbFlag', reference : 'isNdbFlagCb', cls : 'x-grid-checkheader-editor' }
+				 */
                                 {
                                     xtype: 'checkcolumn',
                                     text: 'Walking Meal',
@@ -308534,12 +307805,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                                     dataIndex: 'isWalkingMeal',
                                     flex: 1
                                 },
-                                /*editor : {
-										xtype : 'checkbox',
-										name : 'isWalkingMeal',
-										reference : 'isWalkingMealCb',
-										cls : 'x-grid-checkheader-editor'
-									}*/
+                                /*
+				 * editor : { xtype : 'checkbox', name : 'isWalkingMeal', reference : 'isWalkingMealCb', cls : 'x-grid-checkheader-editor' }
+				 */
                                 {
                                     xtype: 'checkcolumn',
                                     text: 'Grace Meal1',
@@ -308547,12 +307815,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                                     dataIndex: 'isGraceMeal1',
                                     flex: 1
                                 },
-                                /*editor : {
-										xtype : 'checkbox',
-										name : 'isGraceMeal1',
-										reference : 'isGraceMeal1Cb',
-										cls : 'x-grid-checkheader-editor'
-									}*/
+                                /*
+				 * editor : { xtype : 'checkbox', name : 'isGraceMeal1', reference : 'isGraceMeal1Cb', cls : 'x-grid-checkheader-editor' }
+				 */
                                 {
                                     xtype: 'checkcolumn',
                                     text: 'Grace Meal2',
@@ -308560,12 +307825,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                                     dataIndex: 'isGraceMeal2',
                                     flex: 1
                                 },
-                                /*editor : {
-										xtype : 'checkbox',
-										name : 'isGraceMeal2',
-										reference : 'isGraceMeal2Cb',
-										cls : 'x-grid-checkheader-editor'
-									}*/
+                                /*
+				 * editor : { xtype : 'checkbox', name : 'isGraceMeal2', reference : 'isGraceMeal2Cb', cls : 'x-grid-checkheader-editor' }
+				 */
                                 {
                                     xtype: 'checkcolumn',
                                     text: 'Grace Wrap',
@@ -308573,12 +307835,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                                     dataIndex: 'isGraceWrap',
                                     flex: 1
                                 },
-                                /*editor : {
-										xtype : 'checkbox',
-										name : 'isGraceWrap',
-										reference : 'isGraceWrapCb',
-										cls : 'x-grid-checkheader-editor'
-									}*/
+                                /*
+				 * editor : { xtype : 'checkbox', name : 'isGraceWrap', reference : 'isGraceWrapCb', cls : 'x-grid-checkheader-editor' }
+				 */
                                 {
                                     text: 'Time In',
                                     reference: 'timeInCol',
@@ -308756,7 +308015,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                 tag: 'hr'
             }
         },
-        //batchesForm2
+        // batchesForm2
         {
             xtype: 'form',
             border: false,
@@ -308873,7 +308132,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                                     valueField: 'lookupId',
                                     displayField: 'value',
                                     queryMode: 'local',
-                                    //										forceSelection : true,
+                                    // forceSelection : true,
                                     listConfig: {
                                         minWidth: 200
                                     },
@@ -309161,7 +308420,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                                     valueField: 'clientProductionJobNumberId',
                                     displayField: 'productionJobNumberDescription',
                                     queryMode: 'local',
-                                    //										forceSelection : true,
+                                    // forceSelection : true,
                                     bind: {
                                         store: '{clientProdJobNumberComboList}'
                                     },
@@ -309350,7 +308609,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
                 {
                     text: 'Batch Num',
                     dataIndex: 'batchId',
-                    //idbatch
+                    // idbatch
                     minWidth: 100,
                     filterField: true
                 },
@@ -309741,6 +309000,7 @@ Ext.define('CapsPay.model.project.ProjectAccrued', {
 
 /**
  * This class is the view model for the ProjectAccrued view of project section in main app.
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedModel', {
@@ -309753,7 +309013,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: false,
             sorters: [
@@ -309798,12 +309058,13 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedModel', {
 });
 
 /**
-* view controller of ProjectAccrued view
-* @author svangara
-*/
+ * view controller of ProjectAccrued view
+ * 
+ * @author svangara
+ */
 Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedController', {
     extend: Ext.app.ViewController,
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+    /* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -309822,7 +309083,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
             Helper.showMessage('Error', 'You must select a new payout batch in the header.', null, Ext.MessageBox.ERROR);
         } else {
             var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-            //Helper.showConfirmation('Do you want to payout the selected accruals to batch' +batchCmb.getValue()+' ?', 'Confirm', me.getPayOut());
+            // Helper.showConfirmation('Do you want to payout the selected accruals to batch' +batchCmb.getValue()+' ?', 'Confirm', me.getPayOut());
             Ext.Msg.show({
                 title: 'Confirm',
                 msg: 'Do you want to payout the selected accruals to batch ' + batchCmb.getValue() + ' ?',
@@ -309837,15 +309098,15 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
             });
         }
     },
-    /*else {
-						return;
-					}*/
+    /*
+						 * else { return; }
+						 */
     getPayOut: function() {
         var me = this;
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
         var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
         var currentForm = me.lookupReference('projectAccruedForm').getValues();
-        //var selectedRecord  = me.lookupReference('projectAccForm').getSelectionModel().getSelection()[0].data;
+        // var selectedRecord = me.lookupReference('projectAccForm').getSelectionModel().getSelection()[0].data;
         if (projectCmb.getValue() != null) {
             var paramsObject = {
                     projectId: projectCmb.getValue(),
@@ -309887,18 +309148,15 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
         });
         projectAccuredStore.load();
     },
-    //On Grid Data selection populate detail form
+    // On Grid Data selection populate detail form
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         if (selectedRecord != undefined) {}
     }
 });
-/*//Getting the current form object
-		this.currentForm = this.lookupReference(this.getView().formReference);
-		// load record in form
-		this.currentForm.loadRecord(selectedRecord);
-		// calling this mixin function to enable the toolbar
-		// buttons like save/delete/duplicate
-		this.enableButtonsOnRecordSelection(this.currentForm);*/
+/*
+			 * //Getting the current form object this.currentForm = this.lookupReference(this.getView().formReference); // load record in form this.currentForm.loadRecord(selectedRecord); // calling this mixin function to enable the toolbar // buttons like save/delete/duplicate
+			 * this.enableButtonsOnRecordSelection(this.currentForm);
+			 */
 
 /**
  * Main's project - Project Accrued view
@@ -310117,7 +309375,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
             bind: {
                 store: '{projectAccruedList}'
             },
-            //flex : 1,
+            // flex : 1,
             split: true
         }
     ],
@@ -310133,7 +309391,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
  */
 Ext.define('CapsPay.model.project.ProjectReportGroupDetail', {
     extend: Ext.data.Model,
-    //idProperty : 'reportGroupDetailProjectId',
+    // idProperty : 'reportGroupDetailProjectId',
     fields: [
         {
             name: 'reportGroupDetailProjectId',
@@ -310222,8 +309480,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -310233,7 +309490,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
         var me = this;
         var reportGroupName = Helper.getCurrentProjectData().reportGroupName;
         me.lookupReference('reportGroupDspField').setValue(reportGroupName);
-        //load report list
+        // load report list
         var reportGroupStore = me.getStore('reportGroupDetailProjectList');
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
         reportGroupStore.getProxy().setExtraParams({
@@ -310245,7 +309502,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('projectReportGroupDetailForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
@@ -310263,22 +309520,21 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
     enbaleDisableButtons: function(isEnabled) {
         var me = this;
         var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-        //var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
+        // var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
         var resetToDefaultBtn = Ext.ComponentQuery.query('button[text="Reset to Default"]', me.getView())[0];
         if (saveBtn) {
             // enabling save button
             saveBtn.setDisabled(isEnabled);
         }
-        /*if (refreshBtn) {
-			// enabling save button
-			refreshBtn.setDisabled(isEnabled);
-		}*/
+        /*
+		 * if (refreshBtn) { // enabling save button refreshBtn.setDisabled(isEnabled); }
+		 */
         if (resetToDefaultBtn) {
             // enabling save button
             resetToDefaultBtn.setDisabled(isEnabled);
         }
     },
-    //overriding save functionality
+    // overriding save functionality
     onSaveBtnClick: function(btn) {
         var me = this;
         var form = me.lookupReference('projectReportGroupDetailForm');
@@ -310293,7 +309549,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
             formFieldValues.reportCode = selectedRecord.get('reportCode');
             formFieldValues.projectId = projectCmb.getValue();
         }
-        //Mixin - function to save the form
+        // Mixin - function to save the form
         // update the record
         if (form.isValid()) {
             if (formFieldValues.reportGroupDetailProjectId != 0 && formFieldValues.reportGroupDetailProjectId != '') {
@@ -310320,7 +309576,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
             icon: Ext.Msg.QUESTION,
             fn: function(btn) {
                 if (btn === 'yes') {
-                    //Showing the progress bar
+                    // Showing the progress bar
                     me.showProgressWindow('Updating, please wait...', 'Updating...');
                     me.resetToDefaults();
                 } else {
@@ -310341,8 +309597,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
         me.enbaleDisableButtons(true);
     },
     /*
-	 * used this viewmodel initialization function to disable the save
-	 * button when viewmodel is initializing
+	 * used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	 */
     initViewModel: function(viewModel) {
         var me = this;
@@ -310620,9 +309875,8 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroupController', {
     extend: Ext.app.ViewController,
     /*
-					 * this mixin provides the save/delete/update/clear/refresh
-					 * functionality on respective button click
-					 */
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
+	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -310903,8 +310157,7 @@ Ext.define('CapsPay.model.project.ProjectBenefitGroup', {
 });
 
 /**
- * This class is the view model for the project - ProjectBenefitGroup view in
- * Main app.
+ * This class is the view model for the project - ProjectBenefitGroup view in Main app.
  * 
  * @author svangara
  */
@@ -311282,8 +310535,7 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeModel',
 Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -312329,9 +311581,8 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractModel',
 Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractController', {
     extend: Ext.app.ViewController,
     /*
-			 * this mixin provides the save/delete/update/clear/refresh
-			 * functionality on respective button click
-			 */
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
+	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -312388,7 +311639,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
             this.lookupReference('txtContractType').setValue(field.getSelectedRecord().get('contractType'));
         }
     },
-    //overriding save functionality
+    // overriding save functionality
     onSaveBtnClick: function(btn) {
         this.currentForm = this.lookupReference('projectContractForm');
         this.currentGrid = this.lookupReference('projectContractGrid');
@@ -312397,7 +311648,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
         var formFieldValues = this.currentForm.getValues();
         formFieldValues.projectId = projectCmb.getValue();
         formFieldValues.contractName = cmbContract;
-        //Mixin - function to save the form
+        // Mixin - function to save the form
         if (formFieldValues.projectContractId != null && formFieldValues.projectContractId != '') {
             // update the record
             this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
@@ -312444,7 +311695,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
             formFieldValues.projectId = projectHeaderCmb.getValue();
             formFieldValues.projectContractId = null;
             formFieldValues.copyTargetOverwrite = false;
-            //					formFieldValues.copyTargetHasContracts = false;
+            // formFieldValues.copyTargetHasContracts = false;
             formFieldValues.updateUser = Helper.getLoginUserId();
             Helper.showProgressWin('Copying...', 'Please wait...');
             me.submitAjaxRequest(formFieldValues);
@@ -312459,7 +311710,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
         Ext.Ajax.request({
             url: 'projectContractController/saveOrUpdateProjectContract',
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: formValues,
             success: function(response) {
@@ -312592,7 +311843,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
                     labelWidth: 240,
                     labelSeparator: '',
                     width: '80%',
-                    //			allowBlank : false,
+                    // allowBlank : false,
                     forceSelection: true,
                     valueField: 'projectId',
                     displayField: 'projectName',
@@ -312765,6 +312016,7 @@ Ext.define('CapsPay.model.inquiry.MonthlyWageCount', {
 
 /**
  * This class is the view model for the MonthlyWageCount view of inquiry section in main app.
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountModel', {
@@ -312787,12 +312039,13 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountModel
 });
 
 /**
-* view controller of MonthlyWageCount view
-* @author svangara
-*/
+ * view controller of MonthlyWageCount view
+ * 
+ * @author svangara
+ */
 Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountController', {
     extend: Ext.app.ViewController,
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+    /* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -312831,15 +312084,15 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
         me.fetchMonthlyWageCountList();
     },
     /*me.lookupReference('cbAllCheckDates').setValue(false);
-    		me.lookupReference('cbAllWorkDates').setValue(false);
-    		me.lookupReference('workEndDate').setDisabled(true);
-			me.lookupReference('workStartDate').setDisabled(true);
-			me.lookupReference('checkDateFrom').setDisabled(true);
-			me.lookupReference('checkDateTo').setDisabled(true);
-    		me.lookupReference('checkDateFrom').setValue('');
-    		me.lookupReference('checkDateTo').setValue('');
-    		me.lookupReference('workStartDate').setValue('');
-    		me.lookupReference('workEndDate').setValue('');*/
+		me.lookupReference('cbAllWorkDates').setValue(false);
+		me.lookupReference('workEndDate').setDisabled(true);
+		me.lookupReference('workStartDate').setDisabled(true);
+		me.lookupReference('checkDateFrom').setDisabled(true);
+		me.lookupReference('checkDateTo').setDisabled(true);
+		me.lookupReference('checkDateFrom').setValue('');
+		me.lookupReference('checkDateTo').setValue('');
+		me.lookupReference('workStartDate').setValue('');
+		me.lookupReference('workEndDate').setValue('');*/
     onSearchBtnClick: function(btn) {
         var me = this;
         me.fetchMonthlyWageCountList();
@@ -313108,10 +312361,9 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
         }
     ]
 });
-/*,
-	listeners : {
-		afterrender : 'fetchMonthlyWageCountList'
-	}*/
+/*
+ * , listeners : { afterrender : 'fetchMonthlyWageCountList' }
+ */
 
 /**
  * inquiry - Employee model
@@ -313239,8 +312491,7 @@ Ext.define('CapsPay.model.inquiry.Employee', {
 });
 
 /**
- * This class is the view model for the Employee view of inquiry section in main
- * app.
+ * This class is the view model for the Employee view of inquiry section in main app.
  * 
  * @author svangara
  */
@@ -313254,7 +312505,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: false,
             sorters: [
@@ -313479,9 +312730,9 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
         var me = this;
         me.loadEorEmployeeList();
     },
-    /*var employeeSearchStore = me.getStore('eorEmpolyeeSearchList');
-		employeeSearchStore.getProxy().setExtraParams({});
-		employeeSearchStore.load();*/
+    /*
+		 * var employeeSearchStore = me.getStore('eorEmpolyeeSearchList'); employeeSearchStore.getProxy().setExtraParams({}); employeeSearchStore.load();
+		 */
     onEnterKeyPressed: function(field, e) {
         var me = this;
         if (e.getKey() == e.ENTER) {
@@ -313494,7 +312745,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
             var eorEmployeeId = selectedRecord.get('eorEmployeeId');
             me.parentViewController.eorEmployeeId = eorEmployeeId;
             if (me.parentViewController.type == 'batch-hourtimecard-viewctrl') {
-                //Hour Timecard
+                // Hour Timecard
                 me.parentViewController.onEmployeeSelect(selectedRecord);
             } else if (me.parentViewController.type == 'crewtimecard-viewctrl') {
                 // Crew timecard
@@ -313536,7 +312787,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
             } else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') {
                 // Eor Employee
                 if (me.isTargetSsn == true) {
-                    //var eorEmployeeId = selectedRecord.get('eorEmployeeId');
+                    // var eorEmployeeId = selectedRecord.get('eorEmployeeId');
                     me.parentViewController.lookupReference('txtTargetssn').setValue(selectedRecord.get('ssn'));
                     if (me.parentViewController.lookupReference('txtTargetEorEmployeeId') != null) {
                         me.parentViewController.lookupReference('txtTargetEorEmployeeId').setValue(eorEmployeeId);
@@ -313618,7 +312869,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
             params.searchBy = ssn + '' + lastName;
             me.getEorEmployeeList(params);
         }
-        //ssn n lastname
+        // ssn n lastname
         else if (searchType == "Phone") {
             var phone = me.lookupReference('txtEmployee').getValue();
             params.searchBy = phone;
@@ -313642,11 +312893,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
         var me = this;
         var employeeSearchCombo = me.lookupReference('empSearchCombo');
         var searchType = employeeSearchCombo.getValue();
-        //		Helper.showProgressWin('Loading...','Please wait...');
+        // Helper.showProgressWin('Loading...','Please wait...');
         var employeeSearchStore = me.getStore('eorEmpolyeeSearchList');
         employeeSearchStore.getProxy().setExtraParams(params);
         employeeSearchStore.load(function(records, operation, success) {
-            //			Ext.MessageBox.hide();
+            // Ext.MessageBox.hide();
             if (success) {
                 var selectedRecord = employeeSearchStore.getAt(0);
                 if (employeeSearchStore.getCount() == 0) {
@@ -313670,7 +312921,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
                         me.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
                     }
                     if (me.parentViewController.type == 'batch-hourtimecard-viewctrl') {
-                        //Hour Timecard
+                        // Hour Timecard
                         // close the window
                         try {
                             me.parentViewController.onEmployeeSelect(selectedRecord);
@@ -313682,14 +312933,10 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
                         // Crew timecard
                         me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
                     }
-                    /*else {
-						var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
-						me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
-						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
-						// close the window
-						eorEmployeeSearchWindow.destroy();
-					}*/
+                    /*
+					 * else { var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName'); me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn')); me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
+					 * me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName')); // close the window eorEmployeeSearchWindow.destroy(); }
+					 */
                     me.parentViewController.eorEmployeeId = selectedRecord.get('eorEmployeeId');
                 } else {
                     var ssn = me.lookupReference('txtSSN').getValue();
@@ -313725,7 +312972,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
                     var selectedRecord = eorEmployeeExternalSearchStore.getAt(0);
                     me.parentViewController.isExternalUser = 0;
                     me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-                    //populate the defaults for this employee
+                    // populate the defaults for this employee
                     me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
                 }
             }
@@ -313877,7 +313124,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: true,
             sorters: [
@@ -313961,7 +313208,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
                     valueField: 'searchType',
                     displayField: 'searchBy',
                     reference: 'empSearchCombo',
-                    //value : 'SSN',
+                    // value : 'SSN',
                     queryMode: 'local',
                     forceSelection: true,
                     listConfig: {
@@ -314071,7 +313318,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
                 {
                     text: 'State',
                     dataIndex: 'state',
-                    //flex : 1,
+                    // flex : 1,
                     width: 60
                 },
                 {
@@ -314148,13 +313395,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
         me.lookupReference('totalPaid').setValue(0);
         var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
         me.getStore('employeeList').totalCount = me.getStore('employeeList').count();
-        //update the totalCount property of Store
+        // update the totalCount property of Store
         pagingToolbar.onLoad();
         pagingToolbar.updateInfo();
     },
-    //code to reset the paging toolbar
-    //		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
-    //		pagingToolbar.updateInfo();
+    // code to reset the paging toolbar
+    // var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
+    // pagingToolbar.updateInfo();
     clearCombo: function() {
         var me = this;
         me.getStore('clientComboList').removeAll();
@@ -314164,25 +313411,25 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
         me.getStore('performanceTypeCmb').removeAll();
         me.getStore('payTypeCmb').removeAll();
     },
-    //Drill down functionality
+    // Drill down functionality
     onRowDoubleClick: function() {
         var me = this;
         // To Open timecard Detail window
-        //Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
+        // Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this); var me = this;
         var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
         var currentForm = me.lookupReference('employeeSearchForm').getValues();
         var selectedRecord = me.lookupReference('employeeGrid').getSelectionModel().getSelection()[0].data;
         var drillId = currentForm.drillId;
         var batchNumber = selectedRecord.batchId;
         var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-        //var batchType = me.lookupReference('BatchTypeCmb').getValue();
+        // var batchType = me.lookupReference('BatchTypeCmb').getValue();
         if (drillId == '1') {
-            // Load target batch work batch 
+            // Load target batch work batch
             headerBatchCombo.setValue(batchNumber);
             localStorage.setItem('batchId', batchNumber);
             Helper.removeDependentTabItem('isBatchHeaderDependent');
             Helper.setBatchId(batchNumber);
-            //Helper.setBatchType(batchType);
+            // Helper.setBatchType(batchType);
             var field = headerBatchCombo;
             headerController.loadClientAndProject(field);
         } else if (drillId == '2') {
@@ -314194,9 +313441,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
                 if (employeeTab != undefined) {
                     tabPanel.remove(employeeTab);
                 }
-                //Write code here for Client Emp
+                // Write code here for Client Emp
                 Helper.showScreen("Employee Check", "Employee Check", "table-icon", 'inquiry-employeecheck', me, ssn);
-                //var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+                // var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
                 var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employeecheck')[0];
                 var employeeInquiryViewController = employeeInquiryView.getController();
                 employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -314211,9 +313458,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
                 if (employeeTab != undefined) {
                     tabPanel.remove(employeeTab);
                 }
-                //Write code here for Client Emp
+                // Write code here for Client Emp
                 Helper.showScreen("Payroll History", "Payroll History", "table-icon", 'inquiry-payrollhistory', me, ssn);
-                //var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+                // var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
                 var employeeInquiryView = Ext.ComponentQuery.query('inquiry-payrollhistory')[0];
                 var employeeInquiryViewController = employeeInquiryView.getController();
                 employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -314228,9 +313475,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
                 if (employeeTab != undefined) {
                     tabPanel.remove(employeeTab);
                 }
-                //Write code here for Client Emp
+                // Write code here for Client Emp
                 Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, ssn);
-                //var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+                // var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
                 var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
                 var employeeInquiryViewController = employeeInquiryView.getController();
                 employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -314314,7 +313561,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
             }
         } else if (searchType == "SSN4LastName" && checkNum == "") {
             var ssn = me.lookupReference('txtEmployee').getValue();
-            //var lastName = me.lookupReference('txtEmployee1').getValue();
+            // var lastName = me.lookupReference('txtEmployee1').getValue();
             if ((ssn == null || ssn == "")) {
                 Helper.showMessage('Error', "You must enter either an SSN or a check number or a batch number.", null, Ext.MessageBox.ERROR);
                 return false;
@@ -314333,16 +313580,15 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
             }
         } else if (searchType == "Names" && checkNum == "") {
             var param1Value = me.lookupReference('txtEmployee').getValue();
-            //var param2Value = me.lookupReference('txtEmployee1').getValue();
+            // var param2Value = me.lookupReference('txtEmployee1').getValue();
             if ((param1Value.trim() == "")) {
                 Helper.showMessage('Error', "You must enter either an SSN or a check number or a batch number.", null, Ext.MessageBox.ERROR);
                 return false;
             }
         }
-        /*if(me.eorEmployeeId == null && checkNum == "") {
-			Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
-			return false;
-		}*/
+        /*
+		 * if(me.eorEmployeeId == null && checkNum == "") { Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR); return false; }
+		 */
         return true;
     },
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {},
@@ -314422,7 +313668,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
     getClientList: function(eorEmployeeId) {
         var me = this;
         var employeeClientListStore = me.getStore('clientComboList');
-        //		var currentForm = me.lookupReference('employeeSearchForm').getValues();
+        // var currentForm = me.lookupReference('employeeSearchForm').getValues();
         employeeClientListStore.getProxy().setExtraParams({
             'eorEmployeeId': eorEmployeeId
         });
@@ -314480,7 +313726,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
         var me = this;
         var employeeBatchListStore = me.getStore('batchComboList');
         var currentForm = me.lookupReference('employeeSearchForm').getValues();
-        //		if (currentForm.projectId != null && currentForm.projectId != "") {
+        // if (currentForm.projectId != null && currentForm.projectId != "") {
         employeeBatchListStore.getProxy().setExtraParams({
             'eorEmployeeId': currentForm.eorEmployeeId,
             'clientId': currentForm.clientId,
@@ -314488,7 +313734,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
         });
         employeeBatchListStore.load();
     },
-    //		}
+    // }
     onBatchSelect: function() {
         var me = this;
         me.getEmployeeDetails();
@@ -314595,7 +313841,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
             params.searchBy = ssn + '' + lastName;
             me.getEorEmployeeList(params);
         }
-        //ssn n lastname
+        // ssn n lastname
         else if (searchType == "Phone") {
             var phone = me.lookupReference('txtEmployee').getValue();
             params.searchBy = phone;
@@ -314634,7 +313880,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
                 var selectedRecord = eorEmployeeSearchStore.getAt(0);
                 if (eorEmployeeSearchStore.getCount() == 0) {
                     eorEmployeeSearchWindow.destroy();
-                    //Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+                    // Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
                     if (searchType == "SSN") {
                         Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
                     } else if (searchType == "SSN4LastName") {
@@ -314661,7 +313907,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
                         me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
                         me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
                         // close the window
-                        //						eorEmployeeSearchWindow.destroy();
+                        // eorEmployeeSearchWindow.destroy();
                         me.getEmployeeDetails();
                         me.getClientList(selectedRecord.get('eorEmployeeId'));
                         me.lookupReference('clientCmb').clearValue();
@@ -314738,11 +313984,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
                 labelSeparator: ''
             },
             items: [
-                /*{
-			xtype : 'form',
-			reference : 'employeeForm',
-			items : [*/
-                //////////////////////////////First column starts here //////////////////////////////////////////  
+                /*
+					 * { xtype : 'form', reference : 'employeeForm', items : [
+					 */
+                // ////////////////////////////First column starts here //////////////////////////////////////////
                 {
                     columnWidth: 0.5,
                     xtype: 'container',
@@ -314951,7 +314196,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
                         }
                     ]
                 },
-                //////////////////////////////Second column starts here //////////////////////////////////////////
+                // ////////////////////////////Second column starts here //////////////////////////////////////////
                 {
                     columnWidth: 0.6,
                     xtype: 'container',
@@ -315196,9 +314441,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
             },
             modelName: 'CapsPay.model.inquiry.Employee',
             reference: 'employeeGrid',
-            /*enablePaging : {
-			storeName : '{employeeList}'
-		},*/
+            /*
+		 * enablePaging : { storeName : '{employeeList}' },
+		 */
             tbar: [
                 {
                     xtype: 'button',
@@ -315503,10 +314748,9 @@ Ext.define('CapsPay.model.inquiry.Batch', {
             name: 'productionCompany',
             type: 'string'
         },
-        /*			{
-				name : 'signatory',
-				type : 'int'
-			},*/
+        /*
+	 * { name : 'signatory', type : 'int' },
+	 */
         {
             name: 'company',
             type: 'int'
@@ -315554,8 +314798,7 @@ Ext.define('CapsPay.model.inquiry.Batch', {
 });
 
 /**
- * This class is the view model for the Batch view of inquiry section in main
- * app.
+ * This class is the view model for the Batch view of inquiry section in main app.
  * 
  * @author svangara
  */
@@ -315662,19 +314905,19 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 
 /**
  * view controller of Batch view
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
     extend: Ext.app.ViewController,
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+    /* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
     alias: 'controller.inquiry-batch-viewctrl',
-    /*	requires : [
-				'CapsPay.view.mainview.batch.timecards.NoteWin',
-				'CapsPay.view.mainview.eor.errorwin.ErrorWin',
-				'CapsPay.model.eor.GtnMessage' ],*/
+    /*
+	 * requires : [ 'CapsPay.view.mainview.batch.timecards.NoteWin', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage' ],
+	 */
     checkPreviledgeBeforeViewRender: function() {},
     // Write code here to enable /hide any button based upon priviledge
     onBatchInquiryViewRender: function() {
@@ -315682,7 +314925,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
         var me = this;
         var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
         me.getClientList(eorCmb.getValue(), "", 0);
-        //load office list
+        // load office list
         var batchInquiryOfficeStore = me.getStore('OfficeComboList');
         batchInquiryOfficeStore.load(function(records, operation, success) {
             if (success && records.length > 0) {
@@ -315715,7 +314958,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
         var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
         var clientCombo = me.lookupReference('clientCombo');
         if (Helper.getClientId() > 0) {
-            //if user locked to one client, don't fetch data
+            // if user locked to one client, don't fetch data
             var clientStore = me.getStore('clientComboList');
             // search for client name in existing store data if not find then make remote method call to fetch client list
             var recordIndex = clientStore.findExact('clientName', clientCombo.getRawValue(), 0, true, false, false);
@@ -315788,8 +315031,9 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
             if (success) {}
         });
     },
-    /*if (records.length > 0)
-    			 me.lookupReference('headerProjectCombo').setValue(projectComboStore.first().data.projectId);*/
+    /*
+				 * if (records.length > 0) me.lookupReference('headerProjectCombo').setValue(projectComboStore.first().data.projectId);
+				 */
     onOfficeSelect: function(combo, record, eOpts) {
         // write code here on office selection
         var me = this;
@@ -315839,10 +315083,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
         me.lookupReference('dspTotalPayroll').setValue(0);
         me.lookupReference('dspTotalInvoice').setValue(0);
         me.lookupReference('dspTotalPaid').setValue(0);
-        //code to reset the paging toolbar
+        // code to reset the paging toolbar
         var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
         me.getStore('batchInquiryList').totalCount = me.getStore('batchInquiryList').count();
-        //update the totalCount property of Store
+        // update the totalCount property of Store
         pagingToolbar.onLoad();
         pagingToolbar.updateInfo();
         var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -315952,7 +315196,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
                                     valueField: 'clientId',
                                     displayField: 'clientName',
                                     queryMode: 'local',
-                                    //forceSelection : true,
+                                    // forceSelection : true,
                                     itemId: 'clientCombo',
                                     reference: 'clientCombo',
                                     listConfig: {
@@ -316244,7 +315488,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
                                     maxWidth: 100,
                                     disabled: true,
                                     format: Helper.getDefaultDateFormat(),
-                                    //value : new Date(),
+                                    // value : new Date(),
                                     padding: '0 0 0 10',
                                     reference: 'toDueDate',
                                     name: 'dueDateTo',
@@ -316405,12 +315649,9 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
                     renderer: Ext.util.Format.numberRenderer('0.00'),
                     minWidth: 100
                 },
-                /*{
-			text : 'Amount Paid',
-			dataIndex : 'amountPaid',
-			// flex : 1,
-			minWidth : 70
-		},*/
+                /*
+			 * { text : 'Amount Paid', dataIndex : 'amountPaid', // flex : 1, minWidth : 70 },
+			 */
                 {
                     text: 'Client Name',
                     dataIndex: 'clientName',
@@ -316584,30 +315825,13 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
         }
     ]
 });
-/*,
-			{
-				name : 'deleted',
-				type : 'int'
-			},
-			{
-				name : 'updateCount',
-				type : 'int'
-			},
-			{
-				name : 'updateUser',
-				type : 'int'
-			},
-			{
-				name : 'updateDatetime',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
-				}
-			}*/
+/*
+		 * , { name : 'deleted', type : 'int' }, { name : 'updateCount', type : 'int' }, { name : 'updateUser', type : 'int' }, { name : 'updateDatetime', type : 'date', convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.updateDatetime),
+		 * Helper.getDefaultDateTimeFormat()); } }
+		 */
 
 /**
- * This class is the view model for the EmployeeCheck view of inquiry section in
- * main app.
+ * This class is the view model for the EmployeeCheck view of inquiry section in main app.
  * 
  * @author svangara
  */
@@ -316621,7 +315845,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: false,
             sorters: [
@@ -316771,8 +315995,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -316783,34 +316006,34 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         var me = this;
         var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
         if (selectedCheck != undefined) {
-            /*			var checkStubWin = Ext.create('Ext.window.Window', {
-				width : 250,
-				height : 120,
-				closable : true,
-				autoShow : true,
-				layout : 'vbox',
-				title : 'Check Stub',
-				defaults : {
-					labeWidth : 80
-				},
-				items : [{
-					xtype : 'displayfield',
-					itemId : 'checkNumberitemId',
-					fieldLabel : 'Check #'
-				},{
-					xtype : 'displayfield',
-					itemId : 'checkDateitemId',
-					fieldLabel : 'Check Date'
-				},{
-					xtype : 'displayfield',
-					itemId : 'payeeNameitemId',
-					fieldLabel : 'Name'
-				}]
-			});
-			
-			checkStubWin.down('#checkNumberitemId').setValue(selectedCheck.get('checkNumber'));
-			checkStubWin.down('#checkDateitemId').setValue(selectedCheck.get('checkDate'));
-			checkStubWin.down('#payeeNameitemId').setValue(selectedCheck.get('payeeName'));*/
+            /*var checkStubWin = Ext.create('Ext.window.Window', {
+			width : 250,
+			height : 120,
+			closable : true,
+			autoShow : true,
+			layout : 'vbox',
+			title : 'Check Stub',
+			defaults : {
+				labeWidth : 80
+			},
+			items : [{
+				xtype : 'displayfield',
+				itemId : 'checkNumberitemId',
+				fieldLabel : 'Check #'
+			},{
+				xtype : 'displayfield',
+				itemId : 'checkDateitemId',
+				fieldLabel : 'Check Date'
+			},{
+				xtype : 'displayfield',
+				itemId : 'payeeNameitemId',
+				fieldLabel : 'Name'
+			}]
+		});
+		
+		checkStubWin.down('#checkNumberitemId').setValue(selectedCheck.get('checkNumber'));
+		checkStubWin.down('#checkDateitemId').setValue(selectedCheck.get('checkDate'));
+		checkStubWin.down('#payeeNameitemId').setValue(selectedCheck.get('payeeName'));*/
             Helper.showMessage("Info", "Check# " + selectedCheck.get('checkNumber') + " is generating. Please wait ", btn, Ext.MessageBox.INFO);
             var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
             var clientId = selectedCheck.get('clientId');
@@ -316836,7 +316059,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
             headers: {
                 "Accept": "application/json"
             },
-            //jsonData:paramsObject,
+            // jsonData:paramsObject,
             params: paramsObject,
             success: function(response) {
                 try {
@@ -316849,7 +316072,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
                         me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -316885,10 +316108,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         return;
     },
     PostToTarget: function(data, target, url) {
-        /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
-        /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
-        /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
-        //Reuse the Form also
+        // / <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
+        // / <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
+        // / <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
+        // Reuse the Form also
         try {
             var pForm = $j('#formPost');
             pForm.remove();
@@ -316928,7 +316151,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
     openFormrDetails: function(view, record, item, index, e, eOpts) {
         var me = this;
         // To Open timecard Detail window
-        //Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
+        // Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this); var me = this;
         var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
         var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
         var currentForm = me.lookupReference('empCheckForm').getValues();
@@ -316936,25 +316159,20 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         var drillId = currentForm.drillId;
         if (drillId == '1') {
             var batchNumber = selectedRecord.batchId;
-            //var batchType = me.lookupReference('BatchTypeCmb').getValue();
+            // var batchType = me.lookupReference('BatchTypeCmb').getValue();
             headerBatchCombo.setValue(batchNumber);
             localStorage.setItem('batchId', batchNumber);
             Helper.removeDependentTabItem('isBatchHeaderDependent');
             Helper.setBatchId(batchNumber);
-            //Helper.setBatchType(batchType);
+            // Helper.setBatchType(batchType);
             var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
             headerController.getBatchDetailByBatchNumber(batchNumber, eorId, 0);
         }
-        //    		headerController.openTimecardScreen(); 
-        /*var batchNumber = selectedRecord.batchId;
-		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
-		headerBatchCombo.setValue(batchNumber);
-		localStorage.setItem('batchId', batchNumber);
-		Helper.removeDependentTabItem('isBatchHeaderDependent');
-    	Helper.setBatchId(batchNumber);
-    	//Helper.setBatchType(batchType);
-		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-		headerController.openTimecardScreen();   */
+        // headerController.openTimecardScreen();
+        /*
+			 * var batchNumber = selectedRecord.batchId; //var batchType = me.lookupReference('BatchTypeCmb').getValue(); headerBatchCombo.setValue(batchNumber); localStorage.setItem('batchId', batchNumber); Helper.removeDependentTabItem('isBatchHeaderDependent'); Helper.setBatchId(batchNumber);
+			 * //Helper.setBatchType(batchType); var headerController = Ext.ComponentQuery.query('app-header')[0].getController(); headerController.openTimecardScreen();
+			 */
         else if (drillId == '2') {
             var ssn = currentForm.ssn;
             var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
@@ -316964,9 +316182,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
                 if (employeeTab != undefined) {
                     tabPanel.remove(employeeTab);
                 }
-                //Write code here for Client Emp
+                // Write code here for Client Emp
                 Helper.showScreen("Employee", "Employee", "table-icon", 'inquiry-employee', me, ssn);
-                //var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+                // var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
                 var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employee')[0];
                 var employeeInquiryViewController = employeeInquiryView.getController();
                 employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -316982,9 +316200,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
                 if (employeeTab != undefined) {
                     tabPanel.remove(employeeTab);
                 }
-                //Write code here for Client Emp
+                // Write code here for Client Emp
                 Helper.showScreen("Payroll History", "Payroll History", "table-icon", 'inquiry-payrollhistory', me, ssn);
-                //var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+                // var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
                 var employeeInquiryView = Ext.ComponentQuery.query('inquiry-payrollhistory')[0];
                 var employeeInquiryViewController = employeeInquiryView.getController();
                 employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -317000,9 +316218,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
                 if (employeeTab != undefined) {
                     tabPanel.remove(employeeTab);
                 }
-                //Write code here for Client Emp
+                // Write code here for Client Emp
                 Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, ssn);
-                //var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+                // var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
                 var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
                 var employeeInquiryViewController = employeeInquiryView.getController();
                 employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -317015,10 +316233,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         me.lookupReference('empCheckForm').reset();
         me.getStore('employeeCheckList').removeAll();
         me.lookupReference('paidAmmount').setValue(0);
-        //code to reset the paging toolbar
+        // code to reset the paging toolbar
         var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
         me.getStore('employeeCheckList').totalCount = me.getStore('employeeCheckList').count();
-        //update the totalCount property of Store
+        // update the totalCount property of Store
         pagingToolbar.onLoad();
         pagingToolbar.updateInfo();
     },
@@ -317044,8 +316262,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         var me = this;
         var currentForm = me.lookupReference('empCheckForm').getValues();
         var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-        /*		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
-		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();*/
+        /*
+		 * var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(); var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		 */
         me.getStore('employeeCheckList').removeAll();
         var employeeCheckListStore = me.getStore('employeeCheckList');
         var eorEmployeeId = currentForm.eorEmployeeId;
@@ -317172,7 +316391,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
             params.searchBy = ssn + '' + lastName;
             me.getEorEmployeeList(params);
         }
-        //ssn n lastname
+        // ssn n lastname
         else if (searchType == "Phone") {
             var phone = me.lookupReference('txtEmployee').getValue();
             params.searchBy = phone;
@@ -317211,7 +316430,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
             }
         } else if (searchType == "SSN4LastName" && checkNum == "") {
             var ssn = me.lookupReference('txtEmployee').getValue();
-            //var lastName = me.lookupReference('txtEmployee1').getValue();
+            // var lastName = me.lookupReference('txtEmployee1').getValue();
             if ((ssn == null || ssn == "")) {
                 Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
                 return false;
@@ -317230,16 +316449,15 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
             }
         } else if (searchType == "Names" && checkNum == "") {
             var param1Value = me.lookupReference('txtEmployee').getValue();
-            //var param2Value = me.lookupReference('txtEmployee1').getValue();
+            // var param2Value = me.lookupReference('txtEmployee1').getValue();
             if ((param1Value.trim() == "")) {
                 Helper.showMessage('Error', "You must provide an SSN or a check number..", null, Ext.MessageBox.ERROR);
                 return false;
             }
         }
-        /*if(me.eorEmployeeId == null && checkNum == "") {
-			Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
-			return false;
-		}*/
+        /*
+		 * if(me.eorEmployeeId == null && checkNum == "") { Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR); return false; }
+		 */
         return true;
     },
     getEorEmployeeList: function(params) {
@@ -317261,7 +316479,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
                 var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
                 if (eorEmployeeCheckSearchStore.getCount() == 0) {
                     eorEmployeeCheckSearchWindow.destroy();
-                    //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+                    // Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
                     if (searchType == "SSN") {
                         Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
                     } else if (searchType == "SSN4LastName") {
@@ -317288,7 +316506,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
                         me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
                         me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
                         // close the window
-                        //						eorEmployeeCheckSearchWindow.destroy();
+                        // eorEmployeeCheckSearchWindow.destroy();
                         me.getEmployeeCheckList();
                     }
                 } else {
@@ -317349,7 +316567,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
             layout: 'column',
             bodyPadding: 5,
             items: [
-                //////////////////////////////First column starts here //////////////////////////////////////////  
+                // ////////////////////////////First column starts here //////////////////////////////////////////
                 {
                     columnWidth: 0.4,
                     xtype: 'container',
@@ -317394,7 +316612,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                                 },
                                 {
                                     columnWidth: 0.25,
-                                    //width : 100,
+                                    // width : 100,
                                     xtype: 'textfield',
                                     margin: '0 0 0 10',
                                     reference: 'txtSSN',
@@ -317501,30 +316719,16 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                         }
                     ]
                 },
-                /*,
-					{
-						xtype : 'radiogroup',
-						width : '100%',
-						fieldLabel : '',
-						layout : 'hbox',
-						items : [ {
-							boxLabel : 'Display W-2 Adj',
-							name : 'displayw2',
-							inputValue : 'displayw2Adj',
-							checked : true
-						}, {
-							boxLabel : 'Do not Display W-2 Adj',
-							name : 'displayw2',
-							margin : '0 0 0 10',
-							inputValue : 'notdisplayw2Adj'
-						} ]
-					}*/
-                //////////////////////////////Second column starts here //////////////////////////////////////////
+                /*
+				 * , { xtype : 'radiogroup', width : '100%', fieldLabel : '', layout : 'hbox', items : [ { boxLabel : 'Display W-2 Adj', name : 'displayw2', inputValue : 'displayw2Adj', checked : true }, { boxLabel : 'Do not Display W-2 Adj', name : 'displayw2', margin : '0 0 0 10', inputValue :
+				 * 'notdisplayw2Adj' } ] }
+				 */
+                // ////////////////////////////Second column starts here //////////////////////////////////////////
                 {
                     columnWidth: 0.6,
                     xtype: 'container',
                     margin: '0 0 0 10',
-                    //maxWidth : 500,
+                    // maxWidth : 500,
                     layout: {
                         type: 'vbox',
                         align: 'stretch',
@@ -317539,7 +316743,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                                     columnWidth: 1,
                                     maxWidth: 320,
                                     xtype: 'fieldcontainer',
-                                    //margin:'0 0 0 20',
+                                    // margin:'0 0 0 20',
                                     layout: 'vbox',
                                     defaults: {
                                         // labelWidth : 100,
@@ -317588,7 +316792,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                         {
                             xtype: 'fieldcontainer',
                             fieldLabel: 'Check Date',
-                            //cls : 'tbLblCls',
+                            // cls : 'tbLblCls',
                             cls: 'fieldContainerCls',
                             labelWidth: 120,
                             fieldDefaults: {
@@ -317618,7 +316822,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                                     maxWidth: 100,
                                     disabled: true,
                                     format: Helper.getDefaultDateFormat(),
-                                    //value : new Date(),
+                                    // value : new Date(),
                                     fieldLabel: 'From',
                                     labelAlign: 'top',
                                     padding: '0 0 0 5',
@@ -317636,7 +316840,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                                     maxWidth: 100,
                                     disabled: true,
                                     format: Helper.getDefaultDateFormat(),
-                                    //value : new Date(),
+                                    // value : new Date(),
                                     fieldLabel: 'To',
                                     labelAlign: 'top',
                                     padding: '0 0 0 10',
@@ -317653,7 +316857,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                             defaultType: 'radiofield',
                             cls: 'empCheckRadio',
                             margin: '0 0 0 -3',
-                            //width:'60%',
+                            // width:'60%',
                             defaults: {
                                 maxWidth: 40,
                                 labelSeparator: ''
@@ -317665,7 +316869,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                                     selectOnFocus: true,
                                     labelWidth: 115,
                                     fieldLabel: 'Tax Year',
-                                    /*width : '35%',*/
+                                    /* width : '35%', */
                                     maxWidth: 200,
                                     labelWidth: 120,
                                     valueField: 'yearId',
@@ -317776,358 +316980,30 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                 }
             ]
         },
-        ///////kamal//////   
-        /* {
-		region : 'north',
-		maxHeight : 210,
-		height : '40%',
-		layout : 'vbox',
-		defaults : {
-			// labelWidth : 100,
-			width : '100%'
-		},
-		bodyPadding : 10,
-		flex : 1,
-		items : [ {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-				// labelWidth : 100,
-				xtype : 'combo'
-			},
-			items : [ {
-				xtype : 'fieldcontainer',
-				layout : {
-					type : 'column',
-					pack : 'start'
-				},
-				items : [ {
-					columnWidth : .02,
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'empSearch',
-					displayField : 'empSearchParam',
-					reference : 'empSearchCmb',
-					value : 'SSN',
-					queryMode : 'local',
-					forceSelection : true,
-					listConfig : {
-						minWidth : 300
-					},
-					bind : {
-						store : '{empSearchComboList}'
-					},
-					name : '',
-					listeners : {
-						select : 'onEmpSearchComboSelect'
-					}
-				}, {
-					columnWidth : .01,
-					// width : 100,
-					xtype : 'textfield',
-					margin : '0 0 0 10',
-					reference : 'txtSSN',
-					// vtype : 'ssn',
-					// plugins: [new Ux.InputTextMask('(99) 9999-9999')]
-					// value:'___-__-____',
-					width : '100%',
-					maxWidth : 100,
-					name : ''
-				}, {
-					columnWidth : .01,
-					xtype : 'textfield',
-					margin : '0 0 0 10',
-					reference : 'txtEmployee',
-					hidden : true,
-					width : '100%',
-					maxWidth : 100,
-					name : ''
-				}, {
-					columnWidth : .01,
-					xtype : 'textfield',
-					margin : '0 0 0 10',
-					reference : 'txtEmployee1',
-					hidden : true,
-					width : '100%',
-					maxWidth : 100,
-					name : ''
-				}, ]
-			}, {
-				xtype : 'fieldcontainer',
-				margin : '0 0 0 20',
-				layout : 'vbox',
-				defaults : {
-					// labelWidth : 100,
-					xtype : 'combo'
-				},
-				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Current Employee',
-					labelWidth : 130,
-					name : ''
-				// labelStyle : 'visibility:hidden;'
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Current Corporation',
-					labelWidth : 130,
-					margin : '-10 0 0 0',
-					name : ''
-				// labelStyle : 'visibility:hidden;'
-				} ]
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Drill Down to',
-				labelWidth : 100,
-				valueField : 'drillId',
-				displayField : 'drillIdDescription',
-				reference : 'drillIdCmb',
-				value : '1',
-				queryMode : 'local',
-				forceSelection : true,
-				listConfig : {
-					minWidth : 300
-				},
-				bind : {
-					store : '{drillIdComboList}'
-				},
-				name : ''
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			} ]
-		},
-		{
-    		xtype:'fieldcontainer',
-    		layout:'hbox',
-//    		labelWidth:80,
-    		defaults:{
-    			labelSeparator:'',
-//    			labelAlign:'top'
-    		},
-    		items:[{
-    			xtype:'customtextfield',
-    			fieldLabel:'Check #',
-    			anchor : '35%',
-				maxWidth : 300,
-    			name : 'check'
-    		},
-    		 {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, 
-    		{
-        		xtype:'fieldcontainer',
-        		layout:'hbox',
-        		fieldLabel:'Check Date',
-        		cls : 'fieldContainerCls',
-        		labelWidth:80,
-        		defaults:{
-        			labelSeparator:'',
-        			labelAlign:'top'
-        		},
-        		items:[{
-        			xtype:'checkbox',
-        			fieldLabel:'All',
-        			reference:'chkAll',
-        			checked:true
-        		},{
-        			xtype:'datefield',
-        			fieldLabel:'From',
-        			value: new Date(),
-        			format: Helper.getDefaultDateFormat(),
-        			margin:'0 0 0 10',
-        			maxWidth:100,
-        			bind:{
-        				disabled:'{chkAll.checked}'
-        			}
-        		},
-        		{
-        			xtype:'datefield',
-        			fieldLabel:'To',
-        			value: new Date(),
-        			format: Helper.getDefaultDateFormat(),
-        			margin:'0 0 0 10',
-        			maxWidth:100,
-        			bind:{
-        				disabled:'{chkAll.checked}'
-        			}
-        		}]
-        	}
-    		]
-    	},
-		{
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-			// labelWidth : 100,
-			// xtype : 'customtextfield'
-			},
-			items : [ {
-				xtype : 'radiogroup',
-				anchor : '35%',
-				fieldLabel : '',
-				// Arrange radio buttons into two columns, distributed
-				// vertically
-				// columns : 3,
-				vertical : true,
-				items : [ {
-					boxLabel : 'All Checks',
-					name : 'checks',
-					inputValue : 'allChecks',
-					checked : true
-				}, {
-					boxLabel : 'Active Checks',
-					name : 'checks',
-					inputValue : 'activeChecks'
-				}, {
-					boxLabel : 'Voided Checks',
-					name : 'checks',
-					inputValue : 'voidedChecks'
-				} ]
-			}, {
-				xtype : 'tbspacer',
-				width : 50
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				margin : '0 0 0 10',
-				labelWidth : 80,
-//				labelAlign : 'right',
-				fieldLabel : 'Tax Year',
-				width : '25%',
-				maxWidth : 150,
-				valueField : 'yearId',
-				displayField : 'yearValue',
-				bind : {
-					store : '{taxYearList}'
-				},
-				name : '',
-				value : '2015'
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : '',
-				anchor : '35%',
-				maxWidth : 100,
-				name : '',
-				value : '2015'
-			}, 
-			{
-				xtype : 'fieldcontainer',
-				defaultType : 'radiofield',
-				width:'60%',
-				defaults : {
-					//flex : 1,
-					maxWidth:40,
-					margin : '0 0 0 10'
-				},
-				layout : 'hbox',
-				items : [{
-					xtype : 'combo',
-					selectOnFocus : true,
-					margin : '0 0 0 10',
-					labelWidth : 80,
-//					labelAlign : 'right',
-					fieldLabel : 'Tax Year',
-					width : '25%',
-					maxWidth : 150,
-					valueField : 'yearId',
-					displayField : 'yearValue',
-					bind : {
-						store : '{taxYearList}'
-					},
-					name : '',
-					value : '2015'
-				} ,{
-					boxLabel : 'YTD',
-					name : 'taxCalPeriod',
-					checked : true,
-					inputValue : 1,
-					maxWidth:50,
-//					id : 'ytdCalc'
-				}, {
-					xtype : 'displayfield',
-					width : null,
-					labelWidth : 25,
-					fieldLabel : 'QTR'
-				}, {
-					boxLabel : '1st',
-					name : 'taxCalPeriod',
-					inputValue : 2,
-//					id : '1stQtr'
-				}, {
-					boxLabel : '2nd',
-					name : 'taxCalPeriod',
-					inputValue : 3,
-					margin : '0 0 0 10',
-//					id : '2ndQtr'
-				}, {
-					boxLabel : '3rd',
-					name : 'taxCalPeriod',
-					inputValue : 4,
-//					id : '3rdQtr'
-				}, {
-					boxLabel : '4th',
-					name : 'taxCalPeriod',
-					inputValue : 5,
-//					id : '4thQtr'
-				} ]
-			}
-			]
-		}, {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-				// labelWidth : 100,
-				xtype : 'combo'
-			},
-			items : [ {
-				xtype : 'radiogroup',
-				anchor : '35%',
-				fieldLabel : '',
-				// Arrange radio buttons into two columns, distributed
-				// vertically
-				columns : 2,
-				vertical : true,
-				items : [ {
-					boxLabel : 'Display W-2 Adj',
-					name : 'displayw2',
-					inputValue : 'displayw2Adj',
-					checked : true
-				}, {
-					boxLabel : 'Do not Display W-2 Adj',
-					name : 'displayw2',
-					inputValue : 'notdisplayw2Adj'
-				} ]
-			}, {
-				xtype : 'tbspacer',
-				width : 130
-			}, {
-				xtype : 'button',
-				text : 'Check Stub',
-				// margin : '25 10 0 10',
-				listeners : {
-					click : 'onCheckStubBtnClick'
-				}
-			} ]
-		} ]
-	},*/
-        /*List  Grid starts here*/
+        // /////kamal//////
+        /*
+	 * { region : 'north', maxHeight : 210, height : '40%', layout : 'vbox', defaults : { // labelWidth : 100, width : '100%' }, bodyPadding : 10, flex : 1, items : [ { xtype : 'fieldcontainer', layout : 'hbox', defaults : { // labelWidth : 100, xtype : 'combo' }, items : [ { xtype :
+	 * 'fieldcontainer', layout : { type : 'column', pack : 'start' }, items : [ { columnWidth : .02, xtype : 'combo', selectOnFocus : true, valueField : 'empSearch', displayField : 'empSearchParam', reference : 'empSearchCmb', value : 'SSN', queryMode : 'local', forceSelection : true, listConfig : {
+	 * minWidth : 300 }, bind : { store : '{empSearchComboList}' }, name : '', listeners : { select : 'onEmpSearchComboSelect' } }, { columnWidth : .01, // width : 100, xtype : 'textfield', margin : '0 0 0 10', reference : 'txtSSN', // vtype : 'ssn', // plugins: [new Ux.InputTextMask('(99)
+	 * 9999-9999')] // value:'___-__-____', width : '100%', maxWidth : 100, name : '' }, { columnWidth : .01, xtype : 'textfield', margin : '0 0 0 10', reference : 'txtEmployee', hidden : true, width : '100%', maxWidth : 100, name : '' }, { columnWidth : .01, xtype : 'textfield', margin : '0 0 0
+	 * 10', reference : 'txtEmployee1', hidden : true, width : '100%', maxWidth : 100, name : '' }, ] }, { xtype : 'fieldcontainer', margin : '0 0 0 20', layout : 'vbox', defaults : { // labelWidth : 100, xtype : 'combo' }, items : [ { xtype : 'displayfield', fieldLabel : 'Current Employee',
+	 * labelWidth : 130, name : '' // labelStyle : 'visibility:hidden;' }, { xtype : 'displayfield', fieldLabel : 'Current Corporation', labelWidth : 130, margin : '-10 0 0 0', name : '' // labelStyle : 'visibility:hidden;' } ] }, { xtype : 'displayfield', fieldLabel : 'Blank', labelWidth : 100,
+	 * labelStyle : 'visibility:hidden;' }, { xtype : 'combo', selectOnFocus : true, fieldLabel : 'Drill Down to', labelWidth : 100, valueField : 'drillId', displayField : 'drillIdDescription', reference : 'drillIdCmb', value : '1', queryMode : 'local', forceSelection : true, listConfig : { minWidth :
+	 * 300 }, bind : { store : '{drillIdComboList}' }, name : '' }, { xtype : 'displayfield', fieldLabel : 'Blank', labelWidth : 100, labelStyle : 'visibility:hidden;' }, { xtype : 'displayfield', fieldLabel : 'Blank', labelWidth : 100, labelStyle : 'visibility:hidden;' } ] }, {
+	 * xtype:'fieldcontainer', layout:'hbox', // labelWidth:80, defaults:{ labelSeparator:'', // labelAlign:'top' }, items:[{ xtype:'customtextfield', fieldLabel:'Check #', anchor : '35%', maxWidth : 300, name : 'check' }, { xtype : 'displayfield', fieldLabel : 'Blank', labelWidth : 100, labelStyle :
+	 * 'visibility:hidden;' }, { xtype:'fieldcontainer', layout:'hbox', fieldLabel:'Check Date', cls : 'fieldContainerCls', labelWidth:80, defaults:{ labelSeparator:'', labelAlign:'top' }, items:[{ xtype:'checkbox', fieldLabel:'All', reference:'chkAll', checked:true },{ xtype:'datefield',
+	 * fieldLabel:'From', value: new Date(), format: Helper.getDefaultDateFormat(), margin:'0 0 0 10', maxWidth:100, bind:{ disabled:'{chkAll.checked}' } }, { xtype:'datefield', fieldLabel:'To', value: new Date(), format: Helper.getDefaultDateFormat(), margin:'0 0 0 10', maxWidth:100, bind:{
+	 * disabled:'{chkAll.checked}' } }] } ] }, { xtype : 'fieldcontainer', layout : 'hbox', defaults : { // labelWidth : 100, // xtype : 'customtextfield' }, items : [ { xtype : 'radiogroup', anchor : '35%', fieldLabel : '', // Arrange radio buttons into two columns, distributed // vertically //
+	 * columns : 3, vertical : true, items : [ { boxLabel : 'All Checks', name : 'checks', inputValue : 'allChecks', checked : true }, { boxLabel : 'Active Checks', name : 'checks', inputValue : 'activeChecks' }, { boxLabel : 'Voided Checks', name : 'checks', inputValue : 'voidedChecks' } ] }, {
+	 * xtype : 'tbspacer', width : 50 }, { xtype : 'combo', selectOnFocus : true, margin : '0 0 0 10', labelWidth : 80, // labelAlign : 'right', fieldLabel : 'Tax Year', width : '25%', maxWidth : 150, valueField : 'yearId', displayField : 'yearValue', bind : { store : '{taxYearList}' }, name : '',
+	 * value : '2015' }, { xtype : 'combo', selectOnFocus : true, fieldLabel : '', anchor : '35%', maxWidth : 100, name : '', value : '2015' }, { xtype : 'fieldcontainer', defaultType : 'radiofield', width:'60%', defaults : { //flex : 1, maxWidth:40, margin : '0 0 0 10' }, layout : 'hbox', items : [{
+	 * xtype : 'combo', selectOnFocus : true, margin : '0 0 0 10', labelWidth : 80, // labelAlign : 'right', fieldLabel : 'Tax Year', width : '25%', maxWidth : 150, valueField : 'yearId', displayField : 'yearValue', bind : { store : '{taxYearList}' }, name : '', value : '2015' } ,{ boxLabel : 'YTD',
+	 * name : 'taxCalPeriod', checked : true, inputValue : 1, maxWidth:50, // id : 'ytdCalc' }, { xtype : 'displayfield', width : null, labelWidth : 25, fieldLabel : 'QTR' }, { boxLabel : '1st', name : 'taxCalPeriod', inputValue : 2, // id : '1stQtr' }, { boxLabel : '2nd', name : 'taxCalPeriod',
+	 * inputValue : 3, margin : '0 0 0 10', // id : '2ndQtr' }, { boxLabel : '3rd', name : 'taxCalPeriod', inputValue : 4, // id : '3rdQtr' }, { boxLabel : '4th', name : 'taxCalPeriod', inputValue : 5, // id : '4thQtr' } ] } ] }, { xtype : 'fieldcontainer', layout : 'hbox', defaults : { //
+	 * labelWidth : 100, xtype : 'combo' }, items : [ { xtype : 'radiogroup', anchor : '35%', fieldLabel : '', // Arrange radio buttons into two columns, distributed // vertically columns : 2, vertical : true, items : [ { boxLabel : 'Display W-2 Adj', name : 'displayw2', inputValue : 'displayw2Adj',
+	 * checked : true }, { boxLabel : 'Do not Display W-2 Adj', name : 'displayw2', inputValue : 'notdisplayw2Adj' } ] }, { xtype : 'tbspacer', width : 130 }, { xtype : 'button', text : 'Check Stub', // margin : '25 10 0 10', listeners : { click : 'onCheckStubBtnClick' } } ] } ] },
+	 */
+        /* List Grid starts here */
         {
             xtype: 'customgrid',
             region: 'center',
@@ -318139,9 +317015,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
                 {
                     xtype: 'toolbar',
                     dock: 'bottom',
-                    //layout : 'hbox',
+                    // layout : 'hbox',
                     style: 'background-color:white;',
-                    //padding : '5 0 0 0',
+                    // padding : '5 0 0 0',
                     // anchor : '80%',
                     layout: {
                         pack: 'left'
@@ -318317,7 +317193,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
  */
 Ext.define('CapsPay.model.inquiry.DuplicatePayments', {
     extend: Ext.data.Model,
-    //idProperty : 'timecardHeaderId',
+    // idProperty : 'timecardHeaderId',
     fields: [
         {
             name: 'timecardHeaderId',
@@ -318391,6 +317267,7 @@ Ext.define('CapsPay.model.inquiry.DuplicatePayments', {
 
 /**
  * This class is the view model for the DuplicatePayments view of inquiry section in main app.
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsModel', {
@@ -318428,12 +317305,13 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsMod
 });
 
 /**
-* view controller of DuplicatePayments view
-* @author svangara
-*/
+ * view controller of DuplicatePayments view
+ * 
+ * @author svangara
+ */
 Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsController', {
     extend: Ext.app.ViewController,
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+    /* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -318895,8 +317773,7 @@ Ext.define('CapsPay.model.inquiry.EmployeeWorkedByState', {
 });
 
 /**
- * This class is the view model for the EmployeeWorkedByState view of inquiry section in main
- * app.
+ * This class is the view model for the EmployeeWorkedByState view of inquiry section in main app.
  * 
  * @author svangara
  */
@@ -318910,7 +317787,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: false,
             sorters: [
@@ -319328,7 +318205,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                     "iso": "US",
                     "name": "WYOMING"
                 },
-                //CANADIAN
+                // CANADIAN
                 {
                     "state": "AB",
                     "iso": "CA",
@@ -319408,8 +318285,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedByStateController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -319430,11 +318306,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
         });
     },
     // set Default value for office combo
-    //me.lookupReference('batchInquiryOfficeCombo').setValue(0);
+    // me.lookupReference('batchInquiryOfficeCombo').setValue(0);
     onRowDoubleClick: function() {
         var me = this;
         // To Open timecard Detail window
-        //Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
+        // Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this); var me = this;
         var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
         var selectedRecord = me.lookupReference('employeeWorkedByStateGrid').getSelectionModel().getSelection()[0].data;
         var workStartDate = selectedRecord.workStartDate;
@@ -319450,9 +318326,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                 if (employeeTab != undefined) {
                     tabPanel.remove(employeeTab);
                 }
-                //Write code here for Client Emp
+                // Write code here for Client Emp
                 Helper.showScreen("Employee", "Employee", "table-icon", 'inquiry-employee', me);
-                //var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+                // var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
                 var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employee')[0];
                 var employeeInquiryViewController = employeeInquiryView.getController();
                 employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -319470,9 +318346,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                 if (employeeTab != undefined) {
                     tabPanel.remove(employeeTab);
                 }
-                //Write code here for Client Emp
+                // Write code here for Client Emp
                 Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me);
-                //var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+                // var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
                 var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
                 var employeeInquiryViewController = employeeInquiryView.getController();
                 employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -319505,11 +318381,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
         var me = this;
         me.getEmployeeWorkedByStateList();
     },
-    /*    onSelectWeek : function() {
-    	var me = this;
-    	me.getEmployeeWorkedByStateList();
-    	
-    },*/
+    /*
+	 * onSelectWeek : function() { var me = this; me.getEmployeeWorkedByStateList();
+	 *  },
+	 */
     onSelectWeek: function(field, newValue, oldValue, eOpts) {
         var me = this;
         if (newValue) {
@@ -319526,10 +318401,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
         me.lookupReference('dspTotalDays').setValue(0);
         me.lookupReference('dspTaxable').setValue(0);
         me.lookupReference('dspNonTaxable').setValue(0);
-        //code to reset the paging toolbar
+        // code to reset the paging toolbar
         var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
         me.getStore('employeeWorkedByStateList').totalCount = me.getStore('employeeWorkedByStateList').count();
-        //update the totalCount property of Store
+        // update the totalCount property of Store
         pagingToolbar.onLoad();
         pagingToolbar.updateInfo();
     },
@@ -319653,7 +318528,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
             params.searchBy = ssn + '' + lastName;
             me.getEorEmployeeList(params);
         }
-        //ssn n lastname
+        // ssn n lastname
         else if (searchType == "Phone") {
             var phone = me.lookupReference('txtEmployee').getValue();
             params.searchBy = phone;
@@ -319691,7 +318566,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
             }
         } else if (searchType == "SSN4LastName") {
             var ssn = me.lookupReference('txtEmployee').getValue();
-            //var lastName = me.lookupReference('txtEmployee1').getValue();
+            // var lastName = me.lookupReference('txtEmployee1').getValue();
             if ((ssn == null || ssn == "")) {
                 Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
                 return false;
@@ -319710,7 +318585,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
             }
         } else if (searchType == "Names") {
             var param1Value = me.lookupReference('txtEmployee').getValue();
-            //var param2Value = me.lookupReference('txtEmployee1').getValue();
+            // var param2Value = me.lookupReference('txtEmployee1').getValue();
             if ((param1Value.trim() == "")) {
                 Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
                 return false;
@@ -319737,7 +318612,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                 var selectedRecord = eorEmployeeWorkedSearchStore.getAt(0);
                 if (eorEmployeeWorkedSearchStore.getCount() == 0) {
                     eorEmployeeWorkedSearchWindow.destroy();
-                    //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+                    // Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
                     if (searchType == "SSN") {
                         Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
                     } else if (searchType == "SSN4LastName") {
@@ -319764,7 +318639,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                         me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
                         me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
                         // close the window
-                        //						eorEmployeeWorkedSearchWindow.destroy();
+                        // eorEmployeeWorkedSearchWindow.destroy();
                         me.getEmployeeWorkedByStateList();
                     }
                 } else {
@@ -319823,7 +318698,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
             reference: 'empWorkedByStateForm',
             layout: 'column',
             items: [
-                //////////////////////////////First column starts here //////////////////////////////////////////  
+                // ////////////////////////////First column starts here //////////////////////////////////////////
                 {
                     columnWidth: 0.4,
                     xtype: 'container',
@@ -319866,7 +318741,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                                 },
                                 {
                                     columnWidth: 0.25,
-                                    //width : 100,
+                                    // width : 100,
                                     xtype: 'textfield',
                                     margin: '0 0 0 10',
                                     reference: 'txtSSN',
@@ -319971,14 +318846,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                         },
                         {
                             xtype: 'radiogroup',
-                            //anchor : '35%',
+                            // anchor : '35%',
                             fieldLabel: 'None',
                             labelStyle: 'visibility : hidden;',
                             labelWidth: 95,
                             // Arrange radio buttons into 3 columns, distributed
                             // vertically
-                            //columns : 3,
-                            //vertical : true,
+                            // columns : 3,
+                            // vertical : true,
                             layout: 'hbox',
                             items: [
                                 {
@@ -320001,12 +318876,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                         }
                     ]
                 },
-                //////////////////////////////Second column starts here //////////////////////////////////////////
+                // ////////////////////////////Second column starts here //////////////////////////////////////////
                 {
                     columnWidth: 0.6,
                     xtype: 'container',
                     margin: '5 0 0 10',
-                    //maxWidth : 500,
+                    // maxWidth : 500,
                     layout: {
                         type: 'vbox',
                         align: 'stretch',
@@ -320021,7 +318896,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                                     columnWidth: 1,
                                     maxWidth: 320,
                                     xtype: 'fieldcontainer',
-                                    //margin:'0 0 0 20',
+                                    // margin:'0 0 0 20',
                                     layout: 'vbox',
                                     defaults: {
                                         // labelWidth : 100,
@@ -320083,7 +318958,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                                     checked: true,
                                     name: 'isWorkStartDate',
                                     fieldLabel: 'All',
-                                    //cls : 'tbLblCls',
+                                    // cls : 'tbLblCls',
                                     labelSeparator: '',
                                     labelAlign: 'top',
                                     reference: 'cbWorkStartDate',
@@ -320100,11 +318975,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                                     maxWidth: 100,
                                     padding: '0 0 0 5',
                                     fieldLabel: 'From',
-                                    //cls : 'tbLblCls',
+                                    // cls : 'tbLblCls',
                                     labelSeparator: '',
                                     labelAlign: 'top',
                                     format: Helper.getDefaultDateFormat(),
-                                    //value : new Date(),
+                                    // value : new Date(),
                                     reference: 'fromWorkStartDate',
                                     name: 'workDateFrom',
                                     listeners: {
@@ -320119,11 +318994,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                                     maxWidth: 100,
                                     fieldLabel: 'To',
                                     labelAlign: 'top',
-                                    //cls : 'tbLblCls',
+                                    // cls : 'tbLblCls',
                                     labelSeparator: '',
                                     disabled: true,
                                     format: Helper.getDefaultDateFormat(),
-                                    //value : new Date(),
+                                    // value : new Date(),
                                     padding: '0 0 0 10',
                                     reference: 'toWorkStartDate',
                                     name: 'workDateTo',
@@ -320136,7 +319011,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                         {
                             xtype: 'fieldcontainer',
                             fieldLabel: 'Check Date',
-                            //cls : 'tbLblCls',
+                            // cls : 'tbLblCls',
                             labelWidth: 120,
                             labelSeparator: '',
                             layout: 'hbox',
@@ -320162,7 +319037,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                                     maxWidth: 100,
                                     disabled: true,
                                     format: Helper.getDefaultDateFormat(),
-                                    //value : new Date(),
+                                    // value : new Date(),
                                     padding: '0 0 0 5',
                                     reference: 'fromCheckDate',
                                     name: 'fromCheckDate'
@@ -320175,7 +319050,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                                     maxWidth: 100,
                                     disabled: true,
                                     format: Helper.getDefaultDateFormat(),
-                                    //value : new Date(),
+                                    // value : new Date(),
                                     padding: '0 0 0 10',
                                     reference: 'toCheckDate',
                                     name: 'toCheckDate'
@@ -320184,7 +319059,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                         },
                         {
                             xtype: 'radiogroup',
-                            //anchor : '35%',
+                            // anchor : '35%',
                             fieldLabel: 'End of Week',
                             labelSeparator: '',
                             labelWidth: 115,
@@ -320247,7 +319122,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                 }
             ]
         },
-        /*Grid List Starts here*/
+        /* Grid List Starts here */
         {
             xtype: 'customgrid',
             viewConfig: {
@@ -320282,9 +319157,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                     layout: 'hbox',
                     style: 'background-color:white;',
                     padding: '5 0 0 0',
-                    /*defaults:{
-				labelSeparator : ''
-			},*/
+                    /*
+			 * defaults:{ labelSeparator : '' },
+			 */
                     items: [
                         {
                             xtype: 'displayfield',
@@ -320338,25 +319213,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
                     xtype: 'rownumberer',
                     minWidth: 40
                 },
-                /*{
-			text : 'IdEorEmployee',
-			dataIndex : 'id',
-			minWidth : 100,
-			// flex : 1,
-			hidden : true
-		}, {
-			text : 'Is Adjustment',
-			dataIndex : 'isAdjustment',
-			minWidth : 100,
-			// flex : 1,
-			hidden : true
-		}, {
-			text : 'Check Numbers Assigned',
-			dataIndex : 'isCheckNumbersAssigned',
-			minWidth : 100,
-			// flex : 1,
-			hidden : true
-		},*/
+                /*
+			 * { text : 'IdEorEmployee', dataIndex : 'id', minWidth : 100, // flex : 1, hidden : true }, { text : 'Is Adjustment', dataIndex : 'isAdjustment', minWidth : 100, // flex : 1, hidden : true }, { text : 'Check Numbers Assigned', dataIndex : 'isCheckNumbersAssigned', minWidth : 100, //
+			 * flex : 1, hidden : true },
+			 */
                 {
                     text: 'First Work Date',
                     dataIndex: 'workStartDate',
@@ -320414,7 +319274,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
             listeners: {
                 itemdblclick: 'onRowDoubleClick'
             },
-            //flex : 1,
+            // flex : 1,
             split: true
         }
     ],
@@ -320502,9 +319362,9 @@ Ext.define('CapsPay.model.inquiry.LocalTax', {
 Ext.define('CapsPay.model.inquiry.Deduction', {
     extend: Ext.data.Model,
     fields: [
-        /*	{
-				name : 'id'
-			},*/
+        /*
+	 * { name : 'id' },
+	 */
         {
             name: 'deductionCode',
             type: 'string'
@@ -320901,10 +319761,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
     ]
 });
 /*
-		    ,
-			bind : {
-				store : '{employeeEftAccountList}'
-			}*/
+		 * , bind : { store : '{employeeEftAccountList}' }
+		 */
 
 /**
  * Main's inquiry - Payroll History viewcontroller
@@ -320945,20 +319803,20 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
     },
     onClearBtnClick: function(btn) {
         var me = this;
-        //reset the north region form
+        // reset the north region form
         me.lookupReference('northEmpSearchForm').reset();
         me.lookupReference('earningsForm').reset();
         me.lookupReference('federalForm').reset();
-        //		me.lookupReference('clientEmployeeGrid').getStore().removeAll()
+        // me.lookupReference('clientEmployeeGrid').getStore().removeAll()
         me.lookupReference('stateTaxGrid').getStore().removeAll();
         me.lookupReference('localTaxGrid').getStore().removeAll();
         me.lookupReference('deductionGrid').getStore().removeAll();
     },
-    //		me.resetEarnings();
+    // me.resetEarnings();
     onCheckInquiryBtnClick: function(btn) {
         var me = this;
-        //Write code here for CheckInquiry
-        //Open timecards screen if not opened on close
+        // Write code here for CheckInquiry
+        // Open timecards screen if not opened on close
         var currentForm = me.lookupReference('northEmpSearchForm').getValues();
         var ssn = currentForm.ssn;
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
@@ -320968,9 +319826,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
             if (employeeTab != undefined) {
                 tabPanel.remove(employeeTab);
             }
-            //Write code here for Client Emp
+            // Write code here for Client Emp
             Helper.showScreen("Employee Check", "Employee Check", "table-icon", 'inquiry-employeecheck', me, ssn);
-            //var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+            // var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
             var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employeecheck')[0];
             var employeeInquiryViewController = employeeInquiryView.getController();
             employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -321013,7 +319871,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
                     me.getStore('localTaxList').loadData(result.payrollHistoryLocal);
                     me.getStore('stateTaxList').loadData(result.payrollHistoryState);
                     me.lookupReference('federalTaxTotal').setValue(result.payrollHistoryFedaral.totalFederal);
-                    //					me.lookupReference('federalTotal').setValue(result.federalTaxTotal);
+                    // me.lookupReference('federalTotal').setValue(result.federalTaxTotal);
                     me.lookupReference('localTaxTotal').setValue(result.localTaxTotal ? result.localTaxTotal : 0);
                     me.lookupReference('stateTaxTotal').setValue(result.stateTaxTotal ? result.stateTaxTotal : 0);
                     me.lookupReference('deductionsTotal').setValue(result.deductionsTotal ? result.deductionsTotal : 0);
@@ -321022,7 +319880,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
                     } else {
                         me.lookupReference('wagesTotal').setValue('');
                     }
-                    //					me.lookupReference('earningHours').setValue(result.hoursTotal ? result.hoursTotal : 0.00);
+                    // me.lookupReference('earningHours').setValue(result.hoursTotal ? result.hoursTotal : 0.00);
                     var wageTotal = me.lookupReference('wagesTotal').getValue();
                     var deductionsTotal = me.lookupReference('deductionsTotal').getValue();
                     var federalTaxTotal = me.lookupReference('federalTaxTotal').getValue();
@@ -321038,11 +319896,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
                         me.lookupReference('wagesTotal').setValue('');
                     }
                     me.lookupReference('netAmountfield').setValue(netAmount);
-                    //					me.lookupReference('earningWages').setValue(result.earningWages > 0 ? result.earningWages : 0.00);
+                    // me.lookupReference('earningWages').setValue(result.earningWages > 0 ? result.earningWages : 0.00);
                     var federalRecord = Ext.create('Ext.data.Model', {});
                     Ext.apply(federalRecord.data, result.payrollHistoryFedaral);
                     Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(federalRecord);
-                    //me.lookupReference('federalTaxTotal').setValue(result.federalTaxTotal);
+                    // me.lookupReference('federalTaxTotal').setValue(result.federalTaxTotal);
                     var employerContributionRecord = Ext.create('Ext.data.Model', {});
                     Ext.apply(employerContributionRecord.data, result.payrollHistoryEmployerContribution);
                     Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(employerContributionRecord);
@@ -321061,14 +319919,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
                         me.resetEarnings();
                     }
                 } /*
-					if(isReloadGrid)
-						viewController.reloadGrid(currentGrid,	currentForm);
-					if(message != '' && message != null) {
-						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
-					}
-				*/
+					 * if(isReloadGrid) viewController.reloadGrid(currentGrid, currentForm); if(message != '' && message != null) { Helper.showMessage('Information', message, null, Ext.MessageBox.INFO); }
+					 */
                 catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -321102,7 +319956,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
         me.lookupReference('otherNonTaxableWages').setValue('0.00');
     },
     onW4InfoBtnClick: function(btn) {
-        //Write code here for w4 info
+        // Write code here for w4 info
         var me = this;
         var w4Window = Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin');
         var w4Record = Ext.create('Ext.data.Model', {});
@@ -321111,15 +319965,15 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
         w4Window.down('#nameItemId').setValue(me.lookupReference('dspCurrentEmployee').getValue());
     },
     onEFTInfoBtnClick: function(btn) {
-        //Write code here for EFT info 
+        // Write code here for EFT info
         var me = this;
         var eFTWindow = Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo');
         eFTWindow.down('#eftDetailWinGridItemId').getStore().loadData(me.employeePayrollHistoryResult.payrollHistoryEftInformation);
         eFTWindow.down('#nameItemId').setValue(me.lookupReference('dspCurrentEmployee').getValue());
     },
-    //		var eftRecord = Ext.create('Ext.data.Model',{});
-    //		Ext.apply(eftRecord.data, me.employeePayrollHistoryResult.payrollHistoryEftInformation[0]);
-    //		eFTWindow.down('#eftDetailItemId').loadRecord(eftRecord);
+    // var eftRecord = Ext.create('Ext.data.Model',{});
+    // Ext.apply(eftRecord.data, me.employeePayrollHistoryResult.payrollHistoryEftInformation[0]);
+    // eFTWindow.down('#eftDetailItemId').loadRecord(eftRecord);
     onEnterKeyPressed: function(field, e) {
         var me = this;
         if (e.getKey() == e.ENTER) {
@@ -321172,7 +320026,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
             params.searchBy = ssn + '' + lastName;
             me.getEorEmployeeList(params);
         }
-        //ssn n lastname
+        // ssn n lastname
         else if (searchType == "Phone") {
             var phone = me.lookupReference('txtEmployee').getValue();
             params.searchBy = phone;
@@ -321211,7 +320065,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
                 var selectedRecord = eorEmployeeSearchStore.getAt(0);
                 if (eorEmployeeSearchStore.getCount() == 0) {
                     payrollEmployeeSearchWindow.destroy();
-                    //									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+                    // Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
                     if (searchType == "SSN") {
                         Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
                     } else if (searchType == "SSN4LastName") {
@@ -321238,7 +320092,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
                         me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
                         me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
                         // close the window
-                        //						payrollEmployeeSearchWindow.destroy();
+                        // payrollEmployeeSearchWindow.destroy();
                         me.getPayrollHistory();
                     }
                 } else {
@@ -321294,7 +320148,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                     },
                     defaults: {
                         labelSeparator: '',
-                        //cls:'lbl-cls',
+                        // cls:'lbl-cls',
                         style: {
                             'font-size': '32px'
                         }
@@ -321438,7 +320292,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                         {
                             xtype: 'displayfield',
                             name: 'totalEarningHours',
-                            //'hoursTotal',
+                            // 'hoursTotal',
                             reference: 'earningHours',
                             renderer: Ext.util.Format.numberRenderer('0.00')
                         },
@@ -321508,7 +320362,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                         {
                             xtype: 'displayfield',
                             name: 'totalEarningWages',
-                            //'earningWages',
+                            // 'earningWages',
                             reference: 'earningWages',
                             renderer: Ext.util.Format.numberRenderer('0.00')
                         },
@@ -321994,8 +320848,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                                     xtype: 'datefield',
                                     fieldLabel: 'From',
                                     value: new Date(),
-                                    /*format : Helper
-															.getDefaultDateFormat(),*/
+                                    /*
+					 * format : Helper .getDefaultDateFormat(),
+					 */
                                     margin: '0 0 0 10',
                                     maxWidth: 100,
                                     name: 'checkDateFrom',
@@ -322010,8 +320865,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                                     xtype: 'datefield',
                                     fieldLabel: 'To',
                                     value: new Date(),
-                                    /*format : Helper
-															.getDefaultDateFormat(),*/
+                                    /*
+					 * format : Helper .getDefaultDateFormat(),
+					 */
                                     margin: '0 0 0 10',
                                     maxWidth: 100,
                                     name: 'checkDateTo',
@@ -322102,7 +320958,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                                     name: 'taxCalPeriod',
                                     inputValue: 5,
                                     maxWidth: 50,
-                                    //id : 'ytdCalculation',
+                                    // id : 'ytdCalculation',
                                     checked: true
                                 },
                                 {
@@ -322116,31 +320972,31 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                                     name: 'taxCalPeriod',
                                     inputValue: 1
                                 },
-                                //,
-                                //id : 'firstQtr'
+                                // ,
+                                // id : 'firstQtr'
                                 {
                                     boxLabel: '2nd',
                                     name: 'taxCalPeriod',
                                     inputValue: 2,
                                     margin: '0 0 0 10'
                                 },
-                                //,
-                                //id : 'secondQtr'
+                                // ,
+                                // id : 'secondQtr'
                                 {
                                     boxLabel: '3rd',
                                     name: 'taxCalPeriod',
                                     inputValue: 3
                                 },
-                                //,
-                                //id : 'thirdQtr'
+                                // ,
+                                // id : 'thirdQtr'
                                 {
                                     boxLabel: '4th',
                                     name: 'taxCalPeriod',
                                     inputValue: 4
                                 }
                             ],
-                            //,
-                            //id : 'fourthQtr'
+                            // ,
+                            // id : 'fourthQtr'
                             listeners: {
                                 change: 'onDataSelect'
                             }
@@ -322232,17 +321088,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                                     renderer: Ext.util.Format.numberRenderer('0.00')
                                 }
                             ],
-                            /*, {
-							text : 'Other Taxable',
-							minWidth : 100,
-							dataIndex : 'stateOtherTaxableGross',
-							renderer : Ext.util.Format.numberRenderer('0.00')
-						}, {
-							text : 'Other W/H',
-							minWidth : 100,
-							dataIndex : 'stateOtherWh',
-							renderer : Ext.util.Format.numberRenderer('0.00')
-						}*/
+                            /*
+					 * , { text : 'Other Taxable', minWidth : 100, dataIndex : 'stateOtherTaxableGross', renderer : Ext.util.Format.numberRenderer('0.00') }, { text : 'Other W/H', minWidth : 100, dataIndex : 'stateOtherWh', renderer : Ext.util.Format.numberRenderer('0.00') }
+					 */
                             bind: {
                                 store: '{stateTaxList}'
                             }
@@ -322527,7 +321375,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindow', {
     viewModel: {
         type: 'eor-eoremployee-vendorsearch-viewmodel'
     },
-    //parentViewController : null,
+    // parentViewController : null,
     xtype: 'vendorSearchWindow',
     gridReference: 'vendorSearchGrid',
     layout: 'border',
@@ -323120,7 +321968,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
                 return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
             }
         },
-        //Permanent Address fields
+        // Permanent Address fields
         {
             name: 'pEorEmployeeAddressId',
             type: 'int'
@@ -323196,7 +322044,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
                 return Ext.util.Format.date(new Date(record.data.pUpdateDatetime), Helper.getDefaultDateTimeFormat());
             }
         },
-        //Mailing Address fields
+        // Mailing Address fields
         {
             name: 'mailingEorEmployeeAddressId',
             type: 'int'
@@ -323272,7 +322120,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
                 return Ext.util.Format.date(new Date(record.data.mailingUpdateDatetime), Helper.getDefaultDateTimeFormat());
             }
         },
-        //W4 Federal fields
+        // W4 Federal fields
         {
             name: 'eorEmployeeW4FederalId',
             type: 'int'
@@ -323639,7 +322487,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeDeduction', {
  */
 Ext.define('CapsPay.model.eor.EorEmployeeDeductionUnion', {
     extend: Ext.data.Model,
-    //	idProperty : 'unionLocalId',
+    // idProperty : 'unionLocalId',
     fields: [
         {
             name: 'unionLocalId',
@@ -323705,10 +322553,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeDeductionUnion', {
             name: 'address2',
             type: 'string'
         },
-        /*{
-				name : 'checkMemo',
-				type : 'string'
-			},*/
+        /*
+	 * { name : 'checkMemo', type : 'string' },
+	 */
         {
             name: 'updateCount',
             type: 'int'
@@ -323728,7 +322575,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeDeductionUnion', {
         {
             name: 'updateDatetime',
             type: 'date',
-            //format : 'Y-m-d',
+            // format : 'Y-m-d',
             convert: function(v, record) {
                 return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
             }
@@ -324710,7 +323557,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                 }
             ]
         },
-        //Eor Employee Data Tab
+        // Eor Employee Data Tab
         /* Employee Data store */
         eorEmployeeDataNoteList: {
             model: 'CapsPay.model.common.Notes',
@@ -324725,7 +323572,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                 }
             }
         },
-        //For Eor Employee Client Rehire Combo List
+        // For Eor Employee Client Rehire Combo List
         eorEmployeeClientRehireComboList: {
             model: 'CapsPay.model.eor.EorEmployeeClientRehire',
             autoLoad: false,
@@ -324739,7 +323586,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                 }
             }
         },
-        //For Employee Type Combo List
+        // For Employee Type Combo List
         employeeTypeComboList: {
             model: 'CapsPay.model.common.EmployeeType',
             autoLoad: true,
@@ -325203,7 +324050,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                     "iso": "US",
                     "name": "WYOMING"
                 },
-                //CANADIAN
+                // CANADIAN
                 {
                     "state": "AB",
                     "iso": "CA",
@@ -325574,7 +324421,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                     "iso": "US",
                     "name": "WYOMING"
                 },
-                //CANADIAN
+                // CANADIAN
                 {
                     "state": "AB",
                     "iso": "CA",
@@ -325644,11 +324491,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
         },
         // ...
         // Eor Employee Data Tab ends
-        //Client Tab Starts
+        // Client Tab Starts
         /* clients store declaration */
         eorEmployeeClientListTab: {
             fields: [
-                /*{name:'ssn',type : 'string'},*/
+                /* {name:'ssn',type : 'string'}, */
                 {
                     name: 'clientName',
                     type: 'string'
@@ -325665,7 +324512,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                 }
             }
         },
-        //Client Tab Ends
+        // Client Tab Ends
         // Eor Deduction Tab Starts
         // Deduction Store Declaration
         eorEmployeeDeductionListTab: {
@@ -325857,7 +324704,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
         },
         // ...
         // Eor Deduction Tab ends
-        //	Direct Deposit Starts
+        // Direct Deposit Starts
         eorEmployeeDirectDepositListTab: {
             model: 'CapsPay.model.eor.EorEmployeeDirectDeposit',
             autoLoad: false,
@@ -325884,7 +324731,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                 }
             }
         },
-        //	Direct Deposit ends
+        // Direct Deposit ends
         // For Employee Corp State Status Combo List
         employeeCorpStatusList: {
             fields: [
@@ -326153,11 +325000,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                 }
             }
         },
-        /* TrustFund store  Starts*/
+        /* TrustFund store Starts */
         eorEmployeeTrustFundListTab: {
             model: 'CapsPay.model.eor.EorEmployeeMinorTrustFund',
             autoLoad: false,
-            //autoDestroy : true,
+            // autoDestroy : true,
             proxy: {
                 type: 'ajax',
                 url: 'eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId',
@@ -326193,7 +325040,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                 }
             }
         },
-        /* TrustFund store  ends*/
+        /* TrustFund store ends */
         /* A documents Data store */
         eorEmployeeADocumentsList: {
             fields: [
@@ -326365,17 +325212,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                             xtype: 'hiddenfield',
                                             name: 'isSsnVerified'
                                         },
-                                        /*{
-														xtype : 'textfield',
-														fieldLabel : 'SSN',
-														maxWidth : 210,
-														allowBlank : false,
-														maskType : 'ssn',
-														maskRe : /[+0-9]/,
-														reference : 'txtEmployeeDataSSN',
-														name : 'ssn',
-														tabIndex: 1
-													},*/
+                                        /*
+					 * { xtype : 'textfield', fieldLabel : 'SSN', maxWidth : 210, allowBlank : false, maskType : 'ssn', maskRe : /[+0-9]/, reference : 'txtEmployeeDataSSN', name : 'ssn', tabIndex: 1 },
+					 */
                                         {
                                             xtype: 'fieldcontainer',
                                             layout: 'hbox',
@@ -326476,9 +325315,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                             allowBlank: false,
                                             format: Helper.getDefaultDateFormat(),
                                             maxValue: new Date(),
-                                            //																		itemId : 'birthDate',
-                                            //																		endDateField : 'eorHireDate',
-                                            //																		vtype : 'daterange',
+                                            // itemId : 'birthDate',
+                                            // endDateField : 'eorHireDate',
+                                            // vtype : 'daterange',
                                             reference: 'dtEmployeeBirthDate',
                                             name: 'birthDate',
                                             listeners: {
@@ -326683,9 +325522,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                             allowBlank: false,
                                             format: Helper.getDefaultDateFormat(),
                                             maxValue: new Date(),
-                                            //																		itemId : 'eorHireDate',
-                                            //																		vtype : 'daterange',
-                                            //																		startDateField : 'birthDate',
+                                            // itemId : 'eorHireDate',
+                                            // vtype : 'daterange',
+                                            // startDateField : 'birthDate',
                                             reference: 'dtEorHireDate',
                                             name: 'eorHireDate',
                                             listeners: {
@@ -327111,10 +325950,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                                     name: 'mailingZip',
                                                     tabIndex: 14
                                                 },
-                                                /*		{
-															xtype : 'displayfield',
-															cls : 'eorEmpDisplayfieldCls'
-														},*/
+                                                /*
+						 * { xtype : 'displayfield', cls : 'eorEmpDisplayfieldCls' },
+						 */
                                                 {
                                                     xtype: 'displayfield',
                                                     fieldLabel: 'Update Userid',
@@ -327320,7 +326158,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                                     fieldLabel: 'Num Allowances',
                                                     hideTrigger: true,
                                                     maxWidth: 210,
-                                                    //																			disabled : true,
+                                                    // disabled : true,
                                                     decimalPrecision: 0,
                                                     reference: 'nfNumAllowances',
                                                     name: 'w4FederalNumAllowances',
@@ -327565,8 +326403,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
     extend: Ext.container.Container,
     xtype: 'eoremployee-i9',
     // added property to get the grid object and form dynamically
-    //	gridReference : 'eoremployeei9Grid',
-    //	formReference : 'eoremployeei9Form',
+    // gridReference : 'eoremployeei9Grid',
+    // formReference : 'eoremployeei9Form',
     bodyPadding: '10 10 20 10',
     autoScroll: true,
     // End
@@ -327600,7 +326438,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
                 },
                 {
                     xtype: 'label',
-                    //					margin : '10 0 10 0',
+                    // margin : '10 0 10 0',
                     html: '<br>List A - Documents that Establish Both Identity and Employment Eligibility'
                 },
                 {
@@ -327610,7 +326448,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
                     valueField: 'documentId',
                     displayField: 'documentDescription',
                     queryMode: 'local',
-                    //					forceSelection : true,
+                    // forceSelection : true,
                     anchor: '40%',
                     maxWidth: 300,
                     margin: '5 0 0 0',
@@ -327683,7 +326521,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
                     valueField: 'documentId',
                     displayField: 'documentDescription',
                     queryMode: 'local',
-                    //					forceSelection : true,
+                    // forceSelection : true,
                     anchor: '40%',
                     maxWidth: 300,
                     margin: '5 0 0 0',
@@ -327696,14 +326534,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
                     },
                     name: 'documentB'
                 },
-                /*{
-					xtype : 'displayfield',
-					fieldLabel : 'Description',
-					cls : 'displayfieldCls',
-					labelWidth : 90,
-					reference : 'descriptionDisplayField',
-					name : 'documentDescription'
-				},*/
+                /*
+		 * { xtype : 'displayfield', fieldLabel : 'Description', cls : 'displayfieldCls', labelWidth : 90, reference : 'descriptionDisplayField', name : 'documentDescription' },
+		 */
                 {
                     xtype: 'customtextfield',
                     fieldLabel: 'Issuing Authority',
@@ -327743,7 +326576,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
                     valueField: 'documentId',
                     displayField: 'documentDescription',
                     queryMode: 'local',
-                    //					forceSelection : true,
+                    // forceSelection : true,
                     anchor: '40%',
                     maxWidth: 300,
                     margin: '5 0 0 0',
@@ -327880,7 +326713,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState', {
  */
 Ext.define('CapsPay.model.eor.StateParams', {
     extend: Ext.data.Model,
-    //	idProperty : 'agentId',
+    // idProperty : 'agentId',
     fields: [
         {
             name: 'internalParamName',
@@ -327972,8 +326805,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     extend: Ext.app.ViewController,
     alias: 'controller.eor-eoremployee-viewctrl',
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -328001,7 +326833,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 if (me.isEorEmployeeModified(newTab.getReference())) {
                     if (me.isEorEmployeeI9Modified(newTab.getReference())) {
                         if (newTab.getReference() == "deductionsTab") {
-                            //				me.lookupReference('tbSaveBtn').setDisabled(true);
+                            // me.lookupReference('tbSaveBtn').setDisabled(true);
                             var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
                             var clientStore = me.getStore('clientTKComboList');
                             clientStore.getProxy().setExtraParams({
@@ -328012,31 +326844,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                             me.loadEorEmployeeDeductionNoteTabList();
                             me.lookupReference('deductionTypeCombo').getStore().load();
                         } else if (newTab.getReference() == "directDepositTab") {
-                            //				me.lookupReference('tbSaveBtn').setDisabled(true);
+                            // me.lookupReference('tbSaveBtn').setDisabled(true);
                             me.loadEorEmployeeDirectDepositTabList();
                             me.loadEorEmployeeDirectDepositNoteTabList();
                         } else if (newTab.getReference() == "garnishmentsTab") {
-                            //				me.lookupReference('tbSaveBtn').setDisabled(true);
+                            // me.lookupReference('tbSaveBtn').setDisabled(true);
                             me.loadEorEmployeeGarnishmentTabList();
                             me.loadEorEmployeeGarnishmentNoteTabList();
                         } else if (newTab.getReference() == "stateW4Tab") {
-                            //				me.lookupReference('tbSaveBtn').setDisabled(true);
+                            // me.lookupReference('tbSaveBtn').setDisabled(true);
                             me.loadEorEmployeeStateW4TabList();
                         } else if (newTab.getReference() == "eorEmployeeTrustFund") {
-                            //				me.lookupReference('tbSaveBtn').setDisabled(true);
+                            // me.lookupReference('tbSaveBtn').setDisabled(true);
                             me.loadEorEmployeeTrustFundTabList();
                             me.loadEorEmployeeMinorTrustFundNoteTabList();
                         } else if (newTab.getReference() == "eorEmployeeData") {}
-                        //				me.lookupReference('tbSaveBtn').setDisabled(false);
+                        // me.lookupReference('tbSaveBtn').setDisabled(false);
                         else if (newTab.getReference() == "eorEmployeeCorporation") {}
-                        //				me.lookupReference('tbSaveBtn').setDisabled(false);
-                        /*if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
-								me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
-							}*/
+                        // me.lookupReference('tbSaveBtn').setDisabled(false);
+                        /*
+							 * if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) { me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId')); }
+							 */
                         else if (newTab.getReference() == "eorEmployeeI9") {}
-                        /*if (me.isEorEmployeeI9Modified) {
-								
-							}*/
+                        /*
+							 * if (me.isEorEmployeeI9Modified) {
+							 *  }
+							 */
                         else if (newTab.getReference() == "eorEmployeeClientsTab") {
                             me.loadEorEmployeeClientTabList();
                         }
@@ -328298,7 +327131,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             title: '<b>' + msgTitle,
             msg: validateMsg,
             buttons: Ext.Msg.YESNOCANCEL,
-            //			icon : Ext.Msg.QUESTION,
+            // icon : Ext.Msg.QUESTION,
             fn: function(btn) {
                 if (btn === 'yes') {
                     me.eorEMployeeSaveModifiedData();
@@ -328402,7 +327235,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 params.searchBy = ssn + '' + lastName;
                 me.getEorEmployeeList(params);
             }
-            //ssn n lastname
+            // ssn n lastname
             else if (searchType == "Phone") {
                 var phone = me.lookupReference('txtEmployee').getValue();
                 params.searchBy = phone;
@@ -328457,7 +327290,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     ssn = ssn.replace(/-/g, "");
                     if (eorEmployeeSearchStore.getCount() == 0) {
                         eorEmployeeSearchWindow.destroy();
-                        //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+                        // Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
                         if (searchType == "SSN") {
                             Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
                         } else if (searchType == "SSN4LastName") {
@@ -328513,7 +327346,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     },
     onReloadEmployeeBtnClick: function() {
         var me = this;
-        //Reset Granshinment form
+        // Reset Granshinment form
         me.onClearEorEmployeeGarnishmentBtnClick();
         me.lookupReference('stateW4Cmb').reset();
         me.loadEorEmployeeData();
@@ -328570,7 +327403,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         me.clearEorEmployeeAfterDelete();
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -328598,7 +327431,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         me.lookupReference('tbDeleteBtn').setDisabled(true);
         me.getStore('eorEmployeeDataNoteList').removeAll();
         me.lookupReference('eorEmployeeI9Form').reset();
-        /*me.lookupReference('eorEmployeeStateW4Form').reset();*/
+        /* me.lookupReference('eorEmployeeStateW4Form').reset(); */
         me.lookupReference('stateW4Cmb').reset();
         me.lookupReference('eorEmployeeGarnishmentsForm').reset();
         me.onClearEorEmployeeGarnishmentBtnClick();
@@ -328682,7 +327515,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
                     me.lookupReference('tbDeleteBtn').setDisabled(false);
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -328857,11 +327690,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         me.setEorEmployeeI9(eorEmployeeI9Record.data);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                 }
             },
-            //					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+            // Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
             failure: function(response) {
                 if (response.responseText) {
                     Ext.Msg.alert('Error', response.responseText);
@@ -328938,7 +327771,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         }
                     });
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -329025,9 +327858,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
         var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
         delete currentForm.unlockSSN;
-        //Corporation Tab data
+        // Corporation Tab data
         if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
-            //			if (me.isEorCorpTabValid()) {
+            // if (me.isEorCorpTabValid()) {
             w4FederalIsLatest = false;
             var eorEmployeeCorp = me.lookupReference('eorEmployeeCorporationForm').getValues();
             eorEmployeeCorp.eorId = eorId;
@@ -329049,7 +327882,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     return false;
                 }
             }
-            // for existing corp state list deleting 
+            // for existing corp state list deleting
             if (me.deleteCorpState.length > 0) {
                 for (var i = 0; i < me.deleteCorpState.length; i++) {
                     eorEmployeeCorporationStateDtoList.push(me.deleteCorpState[i]);
@@ -329058,8 +327891,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
             currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
         }
-        //			}
-        //I9 Tab data
+        // }
+        // I9 Tab data
         if (currentForm.eorEmployeeId != "") {
             if (me.prevEorEmployeeI9 != null) {
                 var eorEmployeeI9Form = me.currentEorEmployeeI9List();
@@ -329113,7 +327946,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
                         me.lookupReference('tbDeleteBtn').setDisabled(false);
                     } catch (ex) {
-                        //Hide the progress bar upon success of operation
+                        // Hide the progress bar upon success of operation
                         Ext.MessageBox.hide();
                         Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                     }
@@ -329200,7 +328033,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     onEorEmployeeDataNoteSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('eorEmployeeDataNoteForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
@@ -329280,7 +328113,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             var tab = me.lookupReference('eorEmployeeTabPanel');
             if (tab.getActiveTab().getReference() != 'eorEmployeeCorporation') {
                 Helper.showMessage('Corporation Error', "A valid corporation is required to save a new Employee as a Corporation.", null, Ext.MessageBox.INFO);
-                //				me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeCorporation'),true);
+                // me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeCorporation'),true);
                 return false;
             }
         } else {
@@ -329333,7 +328166,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -329420,9 +328253,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
         var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
         delete currentForm.unlockSSN;
-        //Corporation Tab data
+        // Corporation Tab data
         if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
-            //			if (me.isEorCorpTabValid()) {
+            // if (me.isEorCorpTabValid()) {
             w4FederalIsLatest = false;
             var eorEmployeeCorp = me.lookupReference('eorEmployeeCorporationForm').getValues();
             eorEmployeeCorp.eorId = eorId;
@@ -329444,7 +328277,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     return false;
                 }
             }
-            // for existing corp state list deleting 
+            // for existing corp state list deleting
             if (me.deleteCorpState.length > 0) {
                 for (var i = 0; i < me.deleteCorpState.length; i++) {
                     eorEmployeeCorporationStateDtoList.push(me.deleteCorpState[i]);
@@ -329453,8 +328286,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
             currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
         }
-        //			}
-        //I9 Tab data		
+        // }
+        // I9 Tab data
         if (me.prevEorEmployeeI9 != null) {
             var eorEmployeeI9Form = me.currentEorEmployeeI9List();
             if (!Ext.Object.equals(me.prevEorEmployeeI9, eorEmployeeI9Form)) {
@@ -329539,9 +328372,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         }
                         me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
                         me.lookupReference('tbDeleteBtn').setDisabled(false);
-                    } //					me.onReloadEmployeeBtnClick();
+                    } // me.onReloadEmployeeBtnClick();
                     catch (ex) {
-                        //Hide the progress bar upon success of operation
+                        // Hide the progress bar upon success of operation
                         Ext.MessageBox.hide();
                         Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                     }
@@ -329580,7 +328413,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             return false;
         }
         if ((employeeCitizen.getValue() == 'N') && (eorEmployeeType.getRawValue() == 'Foreigner - Only allowed for work outside US')) {
-            //Check if ssn starts with 000 or 666 or 00 or 123-45-6789
+            // Check if ssn starts with 000 or 666 or 00 or 123-45-6789
             if ((txtEmployeeSSN.getValue().substring(0, 3) == '000') || (txtEmployeeSSN.getValue().substring(0, 3) == '666')) {
                 Helper.showMessage('Employee Data Error', "SSN should not contain 000/666 at 1-3 position", null, Ext.MessageBox.INFO);
                 txtEmployeeSSN.focus();
@@ -329617,7 +328450,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             txtFirstName.focus();
             return false;
         }
-        //Check if Employee Status is 'Terminated' , must have a valid Term Date
+        // Check if Employee Status is 'Terminated' , must have a valid Term Date
         if ((employeeStatus.getValue() == "T") && (termDate.getValue() == null)) {
             Helper.showMessage('Employee Data Error', "You must have a valid Term Date if Employee Status is 'Terminated'.", null, Ext.MessageBox.INFO);
             termDate.focus();
@@ -329630,13 +328463,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 return false;
             }
         }
-        //Check if Employee Types for a Citizen or Green Card are "W2" or "Corp".
+        // Check if Employee Types for a Citizen or Green Card are "W2" or "Corp".
         if (((employeeCitizen.getValue() == 'C') || (employeeCitizen.getValue() == 'G')) && (eorEmployeeType.getRawValue() != 'W2 Employee') && (eorEmployeeType.getRawValue() != 'Corporation')) {
             Helper.showMessage('Employee Data Error', "The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp'.", null, Ext.MessageBox.INFO);
             eorEmployeeType.focus();
             return false;
         }
-        //Check if Employee Types for a Non-Res Alien start with "NRA..."
+        // Check if Employee Types for a Non-Res Alien start with "NRA..."
         if ((employeeCitizen.getValue() == 'A') && (!eorEmployeeType.getRawValue().startsWith("NRA"))) {
             Helper.showMessage('Employee Data Error', "The only valid Employee Types for a Non-Res Alien start with 'NRA...'.", null, Ext.MessageBox.INFO);
             eorEmployeeType.focus();
@@ -329654,7 +328487,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             me.lookupReference('dtEorHireDate').focus();
             return false;
         }
-        //Check if Pay to Agent is selected so there must be a valid Agent Number.
+        // Check if Pay to Agent is selected so there must be a valid Agent Number.
         if (cbPayToAgent.getValue()) {
             if (nfAgentNumber.getValue() == null) {
                 Helper.showMessage('Employee Data Error', "Pay to Agent is selected so there must be a valid Agent Number.", null, Ext.MessageBox.INFO);
@@ -329745,7 +328578,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             }
             if (clientHireDate != null && hireDate != null) {
                 if (clientHireDate < hireDate) {
-                    //				if (((me.lookupReference('dfClientHireDate').getRawValue()).compareTo(me.lookupReference('dtEorHireDate').getRawValue())) < 0) {
+                    // if (((me.lookupReference('dfClientHireDate').getRawValue()).compareTo(me.lookupReference('dtEorHireDate').getRawValue())) < 0) {
                     Helper.showMessage('Employee Data Error', "Client-Hire Date must be Same/After EOR Hire Date.", null, Ext.MessageBox.INFO);
                     me.lookupReference('dfClientHireDate').focus();
                     return false;
@@ -329758,24 +328591,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     return false;
                 }
             }
-        } else /*if (clientHireDate != null) {
-				if ((clientHireDate == hireDate) >= 0) {
-					return true;
-				} else {
-					Helper.showMessage('Employee Data Error', "Client Hire Date must be Same/After EOR Hire Date.", null, Ext.MessageBox.INFO);
-					me.lookupReference('dfClientHireDate').focus();
-					return false;
-				}
-			}*/
-        /*if (rehireDate != null) {
-				if (((rehireDate.getTime() - clientHireDate.getTime()) / (1000 * 60 * 60 * 20) > 30)) {
-					return true;
-				} else {
-					Helper.showMessage('Employee Data Error', "Client Re-Hire Date must be after 30 days of Client Hire Date.", null, Ext.MessageBox.INFO);
-					me.lookupReference('dtRehireDate').focus();
-					return false;
-				}
-			}*/
+        } else /*
+			 * if (clientHireDate != null) { if ((clientHireDate == hireDate) >= 0) { return true; } else { Helper.showMessage('Employee Data Error', "Client Hire Date must be Same/After EOR Hire Date.", null, Ext.MessageBox.INFO); me.lookupReference('dfClientHireDate').focus(); return false; } }
+			 */
+        /*
+			 * if (rehireDate != null) { if (((rehireDate.getTime() - clientHireDate.getTime()) / (1000 * 60 * 60 * 20) > 30)) { return true; } else { Helper.showMessage('Employee Data Error', "Client Re-Hire Date must be after 30 days of Client Hire Date.", null, Ext.MessageBox.INFO);
+			 * me.lookupReference('dtRehireDate').focus(); return false; } }
+			 */
         {
             return true;
         }
@@ -329823,11 +328645,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
         return true;
     },
-    /*I9 validation */
+    /* I9 validation */
     isEorEmployeeI9Valid: function() {
         var me = this;
         if (me.listAIsEmpty() && me.listBIsEmpty() && me.listCIsEmpty()) {
-            //Allow completely empty I-9, GTN will catch after 1st Payment Day	
+            // Allow completely empty I-9, GTN will catch after 1st Payment Day
             return true;
         }
         var listAIsValid = me.listAIsValid();
@@ -329843,7 +328665,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             return false;
         }
         if (!me.listCIsEmpty() && listCIsValid && me.isMinor()) {
-            //Allow empty A & B for a minor (or entered A & B)	
+            // Allow empty A & B for a minor (or entered A & B)
             return true;
         }
         if (me.listAIsEmpty() && (me.listBIsEmpty() || me.listCIsEmpty())) {
@@ -329880,7 +328702,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             me.lookupReference('listAExpiryDate').setValue('');
             return true;
         } else {
-            //Final check if the date is required and if so is valid
+            // Final check if the date is required and if so is valid
             var requireExpiryDate = false;
             if (!Ext.isEmpty(me.lookupReference('listADocumentCombo').getValue())) {
                 if (me.lookupReference('listADocumentCombo').getSelectedRecord() != null) {
@@ -329911,7 +328733,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             me.lookupReference('listBExpiryDate').setValue('');
             return true;
         } else {
-            //Final check if the date is required and if so is valid
+            // Final check if the date is required and if so is valid
             var requireExpiryDate = false;
             if (!Ext.isEmpty(me.lookupReference('listBDocumentCombo').getValue())) {
                 if (me.lookupReference('listBDocumentCombo').getSelectedRecord() != null) {
@@ -329942,7 +328764,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             me.lookupReference('listCExpiryDate').setValue('');
             return true;
         } else {
-            //Final check if the date is required and if so is valid
+            // Final check if the date is required and if so is valid
             var requireExpiryDate = false;
             if (!Ext.isEmpty(me.lookupReference('listCDocumentCombo').getValue())) {
                 if (me.lookupReference('listCDocumentCombo').getSelectedRecord() != null) {
@@ -330046,7 +328868,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     me.lookupReference('tbDeleteBtn').setDisabled(true);
                     me.getStore('eorEmployeeDataNoteList').removeAll();
                     me.lookupReference('eorEmployeeI9Form').reset();
-                    /*me.lookupReference('eorEmployeeStateW4Form').reset();*/
+                    /* me.lookupReference('eorEmployeeStateW4Form').reset(); */
                     me.lookupReference('stateW4Cmb').reset();
                     me.lookupReference('eorEmployeeGarnishmentsForm').reset();
                     me.onClearEorEmployeeGarnishmentBtnClick();
@@ -330204,7 +329026,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
     },
     loadCorpUi: function(i) {
-        //Ext.create('Ext.form.Panel', {
+        // Ext.create('Ext.form.Panel', {
         var genericCorpState = Ext.create('Ext.form.Panel', {
                 border: false,
                 reference: 'eorEmployeeCorporationStateForm' + i,
@@ -330238,7 +329060,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         displayField: 'name',
                         queryMode: 'local',
                         forceSelection: true,
-                        //				width : '20%',
+                        // width : '20%',
                         maxWidth: 150,
                         margin: '0 0 0 10',
                         bind: {
@@ -330253,7 +329075,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     {
                         xtype: 'customtextfield',
                         margin: '0 0 0 15',
-                        //				width : '35%',
+                        // width : '35%',
                         maxWidth: 200,
                         reference: 'corpStateRegistrationTxt' + i,
                         name: 'stateRegistrationId'
@@ -330266,7 +329088,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         emptyText: 'Pick from List',
                         queryMode: 'local',
                         forceSelection: true,
-                        //				width : '30%',
+                        // width : '30%',
                         maxWidth: 150,
                         margin: '0 0 0 5',
                         bind: {
@@ -330312,21 +329134,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var nfNumAllowances = me.lookupReference('nfNumAllowances');
         var cbFwtExempt = me.lookupReference('cbFwtExempt');
         var dtExemptExpiry = me.lookupReference('dtExemptExpiry');
-        //		cmbFilingStatus.enable();
-        //		nfNumAllowances.enable();
-        //		cbFwtExempt.enable();
-        //		dtExemptExpiry.enable();
+        // cmbFilingStatus.enable();
+        // nfNumAllowances.enable();
+        // cbFwtExempt.enable();
+        // dtExemptExpiry.enable();
         if (employeeType === 'CORP') {
-            //When Corp is selected
+            // When Corp is selected
             me.lookupReference('eorEmployeeTabPanel').insert(3, Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
                 title: 'Corp',
                 reference: 'eorEmployeeCorporation'
             }));
             var fieldSet = me.lookupReference('fieldSetCorpState');
             for (var i = 0; i < 10; i++) {
-                //				fieldSet.add({
-                //					xtype : 'eor-eoremployee-corpstate'
-                //				});
+                // fieldSet.add({
+                // xtype : 'eor-eoremployee-corpstate'
+                // });
                 var fields = me.loadCorpUi(i);
                 fieldSet.add(fields);
             }
@@ -330388,7 +329210,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             me.lookupReference('nfNumAllowances').setDisabled(false);
         }
     },
-    /*Deduction Tab Starts*/
+    /* Deduction Tab Starts */
     onClientEnter: function(field, e) {
         if (e.getKey() == e.ENTER) {
             Helper.setClientId(0);
@@ -330400,7 +329222,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
         var clientCombo = me.lookupReference('clientCombo');
         if (Helper.getClientId() > 0) {
-            //if user locked to one client, don't fetch data
+            // if user locked to one client, don't fetch data
             var clientStore = this.getStore('clientTKComboList');
             // search for client name in existing store data if not find then make remote method call to feth client list
             var recordIndex = clientStore.findExact('clientName', clientCombo.getRawValue(), 0, true, false, false);
@@ -330436,17 +329258,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     if (me.isBillableDeduction) {
                         me.loadClientTkComboFields();
                     }
-                } else //me.setTKValues(selectedRecord);
+                } else // me.setTKValues(selectedRecord);
                 {
                     if (records.length == 1) {
-                        //if only one record is there then select the client automatically
+                        // if only one record is there then select the client automatically
                         var selectedRecord = clientStore.getAt(0);
                         var clientCombo = me.lookupReference('clientCombo');
                         clientCombo.select(selectedRecord);
                         clientCombo.fireEvent('select', clientCombo, selectedRecord);
                     } else if (records.length == 0) {
                         Helper.showMessage('Information', 'The client you entered does not exist.', null, Ext.MessageBox.INFO);
-                        //if client is not there then load default client list
+                        // if client is not there then load default client list
                         me.getClientList(eorId, '', 0);
                     }
                 }
@@ -330469,14 +329291,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         unionStore.load(function(records, operation, success) {
             if (success) {
                 if (records.length == 1) {
-                    //if only one record is there then select the client automatically
+                    // if only one record is there then select the client automatically
                     var selectedRecord = unionStore.getAt(0);
                     var unionCombo = me.lookupReference('unionLocalCombo');
                     unionCombo.select(selectedRecord);
                     unionCombo.fireEvent('select', unionCombo, selectedRecord);
                 } else if (records.length == 0) {
                     Helper.showMessage('Information', 'The union you entered does not exist.', null, Ext.MessageBox.INFO);
-                    //if client is not there then load default client list
+                    // if client is not there then load default client list
                     me.getUnionList('', 0);
                 }
             }
@@ -330486,7 +329308,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     onEorEmployeeDeductionGridSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.lookupReference('eorEmployeeDeductionForm').reset();
             me.currentForm = me.lookupReference('eorEmployeeDeductionForm');
             // load record in form
@@ -330497,7 +329319,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
             if (me.lookupReference('clientCombo').getValue() == null) {
                 me.getClientList(eorCombo.getValue(), '', selectedRecord.get('clientId'), selectedRecord, true);
-            } else //				me.setTKValues(selectedRecord);
+            } else // me.setTKValues(selectedRecord);
             {
                 if (me.isBillableDeduction) {
                     me.loadClientTkComboFields();
@@ -330521,7 +329343,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     },
     onEorEmployeeDeductionTypeSelect: function(cmb, record, eOpts) {
         var me = this;
-        //		me.getStore('clientTKComboList').reset();
+        // me.getStore('clientTKComboList').reset();
         var deductionType = cmb.getSelectedRecord();
         if (deductionType) {
             me.lookupReference('payCycleCmb').setValue('AP');
@@ -330768,11 +329590,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     }
                 }
             }
-            /*if (!me.checkPrioities()) {
-				Helper.showMessage('Deduction Alert', "An existing Deduction with the same Priority and Effective Date exists and cannot be duplicated.<br/>Please use a different Priority or Effective Date.", null, Ext.MessageBox.INFO);
-				me.lookupReference('deductionPriority').focus();
-				return false;
-			}*/
+            /*
+			 * if (!me.checkPrioities()) { Helper.showMessage('Deduction Alert', "An existing Deduction with the same Priority and Effective Date exists and cannot be duplicated.<br/>Please use a different Priority or Effective Date.", null, Ext.MessageBox.INFO);
+			 * me.lookupReference('deductionPriority').focus(); return false; }
+			 */
             return true;
         }
     },
@@ -330940,7 +329761,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             me.lookupReference('deductionInActiveReasonCmb').enable();
         }
     },
-    //To get note list in deduction tab
+    // To get note list in deduction tab
     loadEorEmployeeDeductionNoteTabList: function() {
         var me = this;
         var EorEmployeeDeductionNoteStore = me.getStore('eorEmployeeDeductionNoteList');
@@ -330985,15 +329806,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     onEorEmployeeDeductionNoteSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('eorEmployeeDeductionNoteForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
             me.lookupReference('deleteEorEmployeeDeductionNote').setDisabled(false);
         }
     },
-    /*Deduction Tab ends*/
-    /*Direct Deposit Starts*/
+    /* Deduction Tab ends */
+    /* Direct Deposit Starts */
     loadEorEmployeeDirectDepositTabList: function() {
         var me = this;
         var eorEmployeeDirectDepositStore = me.getStore('eorEmployeeDirectDepositListTab');
@@ -331007,7 +329828,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     onEorEmployeeDirectDepositGridSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
@@ -331086,7 +329907,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         for (var i = 0; i < recordCount; i++) {
             var record = gridListStore.data.items[i];
             if ((formFieldValues.bankName == record.get('bankName')) && (formFieldValues.bankRoute == record.get('bankRoute')) && (formFieldValues.bankAccount == record.get('bankAccount'))) {
-                //				Helper.showMessage('Error','Only one Main contact type can exist.',null,Ext.MessageBox.ERROR);
+                // Helper.showMessage('Error','Only one Main contact type can exist.',null,Ext.MessageBox.ERROR);
                 return true;
             }
         }
@@ -331120,7 +329941,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
         return true;
     },
-    //To get note list in DirectDeposit tab
+    // To get note list in DirectDeposit tab
     loadEorEmployeeDirectDepositNoteTabList: function() {
         var me = this;
         var EorEmployeeDirectDepositNoteStore = me.getStore('eorEmployeeDirectDepositNoteList');
@@ -331165,15 +329986,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     onEorEmployeeDirectDepositNoteSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('eorEmployeeDirectDepositNoteForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
             me.lookupReference('deleteEorEmployeeDirectDepositNote').setDisabled(false);
         }
     },
-    /*Direct Deposit Ends*/
-    /*Garnishment Starts*/
+    /* Direct Deposit Ends */
+    /* Garnishment Starts */
     onGarnishTypeComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var garnishType = cmb.getRawValue();
@@ -331223,21 +330044,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     onEorEmployeeGarnishmentGridSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             if (selectedRecord.get('garnishmentTypeId') == '2') {
-                //IRS_LEVY
+                // IRS_LEVY
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsIRSLevyForm');
             } else if (selectedRecord.get('garnishmentTypeId') == '5') {
-                //CHILD_SUPPORT
+                // CHILD_SUPPORT
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsChildSupportForm');
             } else if (selectedRecord.get('garnishmentTypeId') == '1') {
-                //BANKRUPTCY
+                // BANKRUPTCY
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm');
             } else if (selectedRecord.get('garnishmentTypeId') == '4') {
-                //STATE
+                // STATE
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsStateForm');
             } else if (selectedRecord.get('garnishmentTypeId') == '3') {
-                //OTHER
+                // OTHER
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsOtherForm');
             }
             // load record in form
@@ -331330,7 +330151,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     },
     onDeleteEorEmployeeGarnishmentBtnClick: function(btn) {
         var me = this;
-        //		var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
+        // var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
         me.currentForm = me.loadGarnishmentTypeForm();
         me.currentGrid = me.lookupReference('eorEmployeeGarnishmentGrid');
         var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
@@ -331338,7 +330159,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         selectedRecord.createDatetime = null;
         me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
     },
-    //To get note list in Garnishment tab
+    // To get note list in Garnishment tab
     loadEorEmployeeGarnishmentNoteTabList: function() {
         var me = this;
         me.getStore('eorEmployeeGarnishmentNoteList').removeAll();
@@ -331384,7 +330205,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     onEorEmployeeGarnishmentNoteSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('eorEmployeeGarnishmentNoteForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
@@ -331425,22 +330246,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
         return true;
     },
-    /*isSpousalSupportValid : function() {
-		var me = this;
-		if (!me.lookupReference('rfSpousalSupportActive').getValue()) {
-			if (me.lookupReference('spousalSupportInActiveReason').getValue() == null) {
-				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
-				me.lookupReference('spousalSupportInActiveReason').focus();
-				return false;
-			}
-		}
-		if (me.lookupReference('spousalSupportCaseIdentifier').getValue() == '' && me.lookupReference('spousalSupportOrderIdentifier').getValue() == '') {
-			Helper.showMessage('Garnishment Error', "Either Order Identifier OR Case Identifier must have a value.", null, Ext.MessageBox.INFO);
-			me.lookupReference('spousalSupportCaseIdentifier').focus();
-			return false;
-		}
-		return true;
-	},*/
+    /*
+	 * isSpousalSupportValid : function() { var me = this; if (!me.lookupReference('rfSpousalSupportActive').getValue()) { if (me.lookupReference('spousalSupportInActiveReason').getValue() == null) { Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not
+	 * checked!", null, Ext.MessageBox.INFO); me.lookupReference('spousalSupportInActiveReason').focus(); return false; } } if (me.lookupReference('spousalSupportCaseIdentifier').getValue() == '' && me.lookupReference('spousalSupportOrderIdentifier').getValue() == '') {
+	 * Helper.showMessage('Garnishment Error', "Either Order Identifier OR Case Identifier must have a value.", null, Ext.MessageBox.INFO); me.lookupReference('spousalSupportCaseIdentifier').focus(); return false; } return true; },
+	 */
     isBankruptcyValid: function() {
         var me = this;
         if (!me.lookupReference('rfBankruptcyActive').getValue()) {
@@ -331479,8 +330289,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
         return true;
     },
-    /*Garnishment ends*/
-    /*State W4 Starts*/
+    /* Garnishment ends */
+    /* State W4 Starts */
     loadEorEmployeeStateW4TabList: function() {
         var me = this;
         var stateW4ComboStore = me.getStore('stateW4ComboList');
@@ -331491,8 +330301,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             stateW4ComboStore.load();
         }
     },
-    /*State W4 ends*/
-    /*Trust Fund Starts*/
+    /* State W4 ends */
+    /* Trust Fund Starts */
     loadEorEmployeeTrustFundTabList: function() {
         var me = this;
         var eorEmployeeTrustFundStore = me.getStore('eorEmployeeTrustFundListTab');
@@ -331506,7 +330316,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     onEorEmployeeMinorTrustFundGridSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
@@ -331591,7 +330401,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
         return true;
     },
-    //To get note list in Garnishment tab
+    // To get note list in Garnishment tab
     loadEorEmployeeMinorTrustFundNoteTabList: function() {
         var me = this;
         var eorEmployeeMinorTrustFundNoteStore = me.getStore('eorEmployeeMinorTrustFundNoteList');
@@ -331636,15 +330446,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     onEorEmployeeMinorTrustFundNoteSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundNoteForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
             me.lookupReference('deleteEorEmployeeMinorTrustFundNote').setDisabled(false);
         }
     },
-    /*Trust Fund ends*/
-    /*State W4 Starts*/
+    /* Trust Fund ends */
+    /* State W4 Starts */
     onStateW4ComboSelect: function(cmb, record, eopts) {
         var me = this;
         // write code here after report combo select
@@ -331675,7 +330485,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         });
     },
     buildStateParamsUI: function(paramsList) {
-        //		var selectedReport = this.lookupReference('stateW4Cmb').getSelection();
+        // var selectedReport = this.lookupReference('stateW4Cmb').getSelection();
         var stateParamsFieldSet = this.lookupReference('fieldSetStateW4Param');
         var hiddenfield = Ext.create('Ext.container.Container', {
                 items: [
@@ -331842,9 +330652,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     },
     // this.lookupReference('formSubmitReport').doLayout();
     // build dependency
-    //		this.buildDependencies();
+    // this.buildDependencies();
     createUpdateUser: function(record, i, defaultValues) {
-        //		var me = this;
+        // var me = this;
         var updateDatetime = record.get('updateDatetime').substring(0, 10);
         if (updateDatetime == '1970-01-01') {
             updateDatetime = '';
@@ -331893,7 +330703,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         xtype: 'customtextfield',
                         fieldLabel: 'eorEmployeeW4State Id',
                         hidden: true,
-                        //				reference : 'eorEmployeeW4StateId'+i,
+                        // reference : 'eorEmployeeW4StateId'+i,
                         value: record.get('eorEmployeeW4StateId'),
                         name: 'eorEmployeeW4StateId',
                         anchor: '70%'
@@ -331902,7 +330712,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         xtype: 'customtextfield',
                         fieldLabel: 'internalParamName',
                         hidden: true,
-                        //				reference : 'internalParamName'+i,
+                        // reference : 'internalParamName'+i,
                         name: 'internalParamName',
                         value: record.get('internalParamName'),
                         anchor: '70%'
@@ -331915,21 +330725,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         selectOnFocus: true,
                         minWidth: 500,
                         margin: '5 0 0 0',
-                        //valueField : 'sourceStateValue',
-                        //displayField : 'sourceStateValue',
+                        // valueField : 'sourceStateValue',
+                        // displayField : 'sourceStateValue',
                         value: record.get('defaultValue'),
                         queryMode: 'local',
                         store: me.populateStore(record),
                         name: 'paramValue',
                         itemId: 'combo' + i
                     },
-                    //				reference : 'combo' + i
+                    // reference : 'combo' + i
                     {
                         xtype: 'image',
                         width: 17,
                         margin: '10 0 0 2',
                         src: '../CapsPay/resources/images/Info.png',
-                        //Helper.getTooltip(),
+                        // Helper.getTooltip(),
                         listeners: {
                             render: function(p) {
                                 var theElem = p.getEl();
@@ -331978,7 +330788,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         xtype: 'customtextfield',
                         fieldLabel: 'internalParamName',
                         hidden: true,
-                        //					reference : 'internalParamName'+i,
+                        // reference : 'internalParamName'+i,
                         name: 'internalParamName',
                         value: record.get('internalParamName'),
                         anchor: '70%'
@@ -331997,13 +330807,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         name: 'paramValue',
                         itemId: 'nf' + i
                     },
-                    //						reference : 'nf' + i 
+                    // reference : 'nf' + i
                     {
                         xtype: 'image',
                         width: 17,
                         margin: '10 0 0 2',
                         src: '../CapsPay/resources/images/Info.png',
-                        //Helper.getTooltip(),
+                        // Helper.getTooltip(),
                         listeners: {
                             render: function(p) {
                                 var theElem = p.getEl();
@@ -332051,7 +330861,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         xtype: 'customtextfield',
                         fieldLabel: 'internalParamName',
                         hidden: true,
-                        //				reference : 'internalParamName'+i,
+                        // reference : 'internalParamName'+i,
                         name: 'internalParamName',
                         value: record.get('internalParamName'),
                         anchor: '70%'
@@ -332067,13 +330877,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         name: 'paramValue',
                         itemId: 'customnf' + i
                     },
-                    //						reference : 'customnf' + i
+                    // reference : 'customnf' + i
                     {
                         xtype: 'image',
                         width: 17,
                         margin: '10 0 0 2',
                         src: '../CapsPay/resources/images/Info.png',
-                        //Helper.getTooltip(),
+                        // Helper.getTooltip(),
                         listeners: {
                             render: function(p) {
                                 var theElem = p.getEl();
@@ -332121,7 +330931,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         xtype: 'customtextfield',
                         fieldLabel: 'internalParamName',
                         hidden: true,
-                        //				reference : 'internalParamName'+i,
+                        // reference : 'internalParamName'+i,
                         name: 'internalParamName',
                         value: record.get('internalParamName'),
                         anchor: '70%'
@@ -332154,9 +330964,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     }
                 ]
             });
-        //		if(record.get('paramValue') != '') {
-        //			Ext.ComponentQuery.query('#rdgrp'+i)[0].setValue(record.get('paramValue'));
-        //		}
+        // if(record.get('paramValue') != '') {
+        // Ext.ComponentQuery.query('#rdgrp'+i)[0].setValue(record.get('paramValue'));
+        // }
         return cmb;
     },
     populateStore: function(record) {
@@ -332301,7 +331111,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             icon: Ext.Msg.QUESTION,
             fn: function(btn) {
                 if (btn === 'yes') {
-                    //submiting the record
+                    // submiting the record
                     if (me.lookupReference('stateW4Cmb').getValue()) {
                         me.onEorEmployeeW4StateAddUpdateBtnClick(1);
                     }
@@ -332325,8 +331135,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             eorEmployeeW4StateForm.updateUser = Helper.getLoginUserId();
             eorEmployeeW4StateList.push(eorEmployeeW4StateForm);
         }
-        //		if (me.lookupReference('eorEmployeeW4StateForm').isValid()) {
-        //		currentForm.updateUser = Helper.getLoginUserId();
+        // if (me.lookupReference('eorEmployeeW4StateForm').isValid()) {
+        // currentForm.updateUser = Helper.getLoginUserId();
         this.showProgressWindow('Updating, please wait...', 'Updating...');
         if (deleted == 0) {
             Ext.Ajax.request({
@@ -332346,7 +331156,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         me.loadEorEmployeeStateW4TabList();
                         me.lookupReference('stateW4Cmb').setValue(record[0].state);
                     } catch (ex) {
-                        //Hide the progress bar upon success of operation
+                        // Hide the progress bar upon success of operation
                         Ext.MessageBox.hide();
                         Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                     }
@@ -332368,7 +331178,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 jsonData: eorEmployeeW4StateList,
                 success: function(response) {
                     try {
-                        //						var record = Ext.decode(response.responseText);
+                        // var record = Ext.decode(response.responseText);
                         Ext.MessageBox.hide();
                         me.getStore('stateW4ComboList').removeAll();
                         me.lookupReference('fieldSetStateW4Param').removeAll(true);
@@ -332378,7 +331188,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         me.loadEorEmployeeStateW4TabList();
                         me.lookupReference('stateW4Cmb').reset();
                     } catch (ex) {
-                        //Hide the progress bar upon success of operation
+                        // Hide the progress bar upon success of operation
                         Ext.MessageBox.hide();
                         Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                     }
@@ -332400,7 +331210,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             me.lookupReference('stateW4Cmb').reset();
         }
     },
-    //	}
+    // }
     onVendorNumberChange: function(field, newValue, oldValue) {
         var me = this;
         var refVendorName = null;
@@ -332462,7 +331272,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
     },
     onFindVendorBtnClick: function(btn) {
-        //To Open the vendor search window and populate vendor list
+        // To Open the vendor search window and populate vendor list
         var me = this;
         me.fetchVendorList();
     },
@@ -332473,7 +331283,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
     },
     onFindVendor2BtnClick: function(btn) {
-        //To Open the vendor search window and populate vendor list
+        // To Open the vendor search window and populate vendor list
         var me = this;
         me.fetchVendorList(2);
     },
@@ -332484,7 +331294,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
     },
     fetchVendorList: function(vendor2) {
-        //To Open the vendor search window
+        // To Open the vendor search window
         var me = this;
         var vendorSearchWindow = Ext.create('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindow');
         var vendorSearchViewController = vendorSearchWindow.getController();
@@ -332576,7 +331386,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
     },
     onFindAgentBtnClick: function(btn) {
-        //To Open the Agent search window and populate vendor list
+        // To Open the Agent search window and populate vendor list
         var me = this;
         me.fetchAgentList();
     },
@@ -332587,7 +331397,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
     },
     fetchAgentList: function() {
-        //To Open the agent search window
+        // To Open the agent search window
         var me = this;
         var agentSearchWindow = Ext.create('CapsPay.view.mainview.eor.eoremployee.AgentSearchWindow');
         var agentSearchViewController = agentSearchWindow.getController();
@@ -332972,17 +331782,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
         }
     ]
 });
-/*xtype : 'form',
-			border : false,
-			reference : 'eorEmployeeCorporationStateForm',
-			bodyPadding : 5,
-			margin : '5 0 0 0',
-			layout : {
-				type : 'vbox',
-				pack : 'start',
-				align : 'stretch'
-			},
-			items : []*/
+/*
+		 * xtype : 'form', border : false, reference : 'eorEmployeeCorporationStateForm', bodyPadding : 5, margin : '5 0 0 0', layout : { type : 'vbox', pack : 'start', align : 'stretch' }, items : []
+		 */
 
 /**
  * Main's eor - Eor Employee -> TrustFund view
@@ -333414,61 +332216,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
                                 }
                             ]
                         },
-                        /*{
-				xtype : 'fieldcontainer',
-				layout : {
-					type : 'hbox',
-					pack : 'start'
-				},
-				defaults : {
-					labelSeparator : ''
-				},
-				items : [ {
-					xtype : 'numberfield',
-					fieldLabel : 'Vendor Number',
-					labelWidth : 120,
-					hideTrigger : true,
-					// margin : '0 0 0 10',
-					maxWidth : 200,
-					name : 'vendorNumber'
-				}, {
-					xtype : 'button',
-					iconCls : 'magnifier-icon',
-					tooltip : 'Find Vendor',
-					listeners : {
-						click : 'onFindVendorBtnClick'
-					}
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Vendor Name',
-					labelWidth : 100,
-					maxWidth : 500,
-					margin : '0 0 0 10',
-					name : 'vendorName'
-				}, {
-					xtype : 'numberfield',
-					fieldLabel : 'Vendor2 Number',
-					labelWidth : 120,
-					hideTrigger : true,
-					// margin : '0 0 0 10',
-					maxWidth : 200,
-					name : 'vendor2Number'
-				}, {
-					xtype : 'button',
-					iconCls : 'magnifier-icon',
-					tooltip : 'Find Vendor',
-					listeners : {
-						click : 'onFindVendorBtnClick'
-					}
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Vendor2 Name',
-					labelWidth : 100,
-					maxWidth : 350,
-					margin : '0 0 0 10',
-					name : 'vendor2Name'
-				} ]
-			},*/
+                        /*
+			 * { xtype : 'fieldcontainer', layout : { type : 'hbox', pack : 'start' }, defaults : { labelSeparator : '' }, items : [ { xtype : 'numberfield', fieldLabel : 'Vendor Number', labelWidth : 120, hideTrigger : true, // margin : '0 0 0 10', maxWidth : 200, name : 'vendorNumber' }, { xtype :
+			 * 'button', iconCls : 'magnifier-icon', tooltip : 'Find Vendor', listeners : { click : 'onFindVendorBtnClick' } }, { xtype : 'displayfield', fieldLabel : 'Vendor Name', labelWidth : 100, maxWidth : 500, margin : '0 0 0 10', name : 'vendorName' }, { xtype : 'numberfield', fieldLabel :
+			 * 'Vendor2 Number', labelWidth : 120, hideTrigger : true, // margin : '0 0 0 10', maxWidth : 200, name : 'vendor2Number' }, { xtype : 'button', iconCls : 'magnifier-icon', tooltip : 'Find Vendor', listeners : { click : 'onFindVendorBtnClick' } }, { xtype : 'displayfield', fieldLabel :
+			 * 'Vendor2 Name', labelWidth : 100, maxWidth : 350, margin : '0 0 0 10', name : 'vendor2Name' } ] },
+			 */
                         {
                             xtype: 'container',
                             layout: 'hbox',
@@ -333726,12 +332479,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                     flex: 1,
                     split: true
                 },
-                /*{
-			xtype : 'form',
-			border : false,
-			reference : 'eorEmployeeGarnishmentForm',
-			url : 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment',
-			items : [*/
+                /*
+			 * { xtype : 'form', border : false, reference : 'eorEmployeeGarnishmentForm', url : 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment', items : [
+			 */
                 {
                     xtype: 'fieldcontainer',
                     anchor: '100%',
@@ -335312,471 +334062,49 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                 // Fieldset in Other, OTHER_IRS, OTHER_STATE - end
                 /*------------------------------------------*/
                 // Fieldset in Credit - Start
-                /*{
-			// Fieldset in Credit
-			xtype : 'fieldset',
-			title : 'Credit',
-			reference : 'rfCredit',
-			hidden : true,
-			margin : '0 0 0 50',
-			collapsible : false,
-			cls : 'garnishmentTab',
-			width : '70%',
-			items : [ {
-				xtype : 'form',
-				border : false,
-				reference : 'eorEmployeeGarnishmentsCreditForm',
-				url : 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment',
-				layout : {
-					type : 'column',
-					pack : 'start'
-				},
-				items : [ {
-					xtype : 'fieldcontainer',
-					anchor : '100%',
-					layout : {
-						type : 'vbox',
-						pack : 'start'
-					},
-					defaults : {
-						labelWidth : 130,
-						labelSeparator : ''
-					},
-					items : [ {
-						xtype : 'customtextfield',
-						fieldLabel : 'eorEmployeeGarnishment Id',
-						hidden : true,
-						name : 'eorEmployeeGarnishmentId',
-						anchor : '70%'
-					}, {
-						xtype : 'customtextfield',
-						fieldLabel : 'UpdateCount',
-						hidden : true,
-						name : 'updateCount',
-						anchor : '70%'
-					},{
-						xtype : 'checkbox',
-						fieldLabel : 'Active',
-						inputValue : 1,
-						uncheckedValue : 0,
-						// margin : '5 0 0 0',
-						maxWidth : 300,
-						checked : true,
-						reference : 'rfCreditActive',
-						name : 'isActive'
-					}, {
-						xtype : 'customtextfield',
-						fieldLabel : 'Identifier',
-						// margin : '5 0 0 0',
-						maxWidth : 300,
-						allowBlank : false,
-						name : 'identifier'
-					}, {
-						xtype : 'customnumberfield',
-						fieldLabel : 'Credit',
-						// margin : '5 0 0 0',
-						maxWidth : 250,
-						allowBlank : false,
-						name : 'creditAmount'
-					}, {
-						xtype : 'fieldcontainer',
-						anchor : '100%',
-						layout : {
-							type : 'hbox',
-							pack : 'start'
-						},
-						defaults : {
-							labelSeparator : ''
-						},
-						items : [{
-							xtype : 'customtextfield',
-							fieldLabel : 'Vendor Id',
-							labelWidth : 130,
-							// margin : '0 0 0 10',
-							maxWidth : 220,
-							hidden : true,
-							reference : 'creditVendorId',
-							name : 'vendorId'
-						}, {
-							xtype : 'customtextfield',
-							fieldLabel : 'Vendor Number',
-							labelWidth : 130,
-							hideTrigger : true,
-							// margin : '0 0 0 10',
-							maxWidth : 230,
-							reference : 'creditVendorNumber',
-							name : 'vendorNumber',
-							listeners : {
-								change : 'onVendorNumberChange',
-								specialkey : 'onVendorNumberEnterClick'
-							}
-						}, {
-							xtype : 'button',
-							iconCls : 'magnifier-icon',
-							tooltip : 'Find Vendor',
-							listeners : {
-								click : 'onFindVendorBtnClick'
-							}
-						} ]
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Update User',
-						maxWidth : 300,
-						// margin : '0 0 0 10',
-						name : 'userId'
-					} ]
-				}, {
-					xtype : 'fieldcontainer',
-					anchor : '100%',
-					layout : {
-						type : 'vbox',
-						pack : 'start'
-					},
-					defaults : {
-						labelWidth : 130,
-						labelSeparator : ''
-					},
-					items : [ {
-						xtype : 'datefield',
-						fieldLabel : 'Effective Date',
-						margin : '0 0 0 10',
-						maxWidth : 250,
-						format : Helper.getDefaultDateFormat(),
-						value : new Date(),
-						allowBlank : false,
-						name : 'effectiveDate'
-					}, {
-						xtype : 'combo',
-						selectOnFocus : true,
-						fieldLabel : 'Garnishment Type',
-						valueField : 'garnishmentTypeId',
-						displayField : 'garnishmentType',
-						queryMode : 'local',
-						forceSelection : true,
-						allowBlank : false,
-						maxWidth : 300,
-						margin : '5 0 0 10',
-						bind : {
-							store : '{creditGarnishmentTypeComboList}'
-						},
-						name : 'creditGarnishmentTypeId'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Blank',
-						labelStyle : 'visibility:hidden',
-						margin : '0 0 0 10'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Vendor Name',
-						maxWidth : 300,
-						margin : '5 0 0 10',
-						reference : 'creditVendorName',
-						name : 'vendorName'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Update Date',
-						maxWidth : 300,
-						margin : '0 0 0 10',
-						name : 'updateDatetime'
-					} ]
-				} ]
-			} ]
-		},*/
+                /*
+		 * { // Fieldset in Credit xtype : 'fieldset', title : 'Credit', reference : 'rfCredit', hidden : true, margin : '0 0 0 50', collapsible : false, cls : 'garnishmentTab', width : '70%', items : [ { xtype : 'form', border : false, reference : 'eorEmployeeGarnishmentsCreditForm', url :
+		 * 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment', layout : { type : 'column', pack : 'start' }, items : [ { xtype : 'fieldcontainer', anchor : '100%', layout : { type : 'vbox', pack : 'start' }, defaults : { labelWidth : 130, labelSeparator : '' }, items : [ { xtype :
+		 * 'customtextfield', fieldLabel : 'eorEmployeeGarnishment Id', hidden : true, name : 'eorEmployeeGarnishmentId', anchor : '70%' }, { xtype : 'customtextfield', fieldLabel : 'UpdateCount', hidden : true, name : 'updateCount', anchor : '70%' },{ xtype : 'checkbox', fieldLabel : 'Active',
+		 * inputValue : 1, uncheckedValue : 0, // margin : '5 0 0 0', maxWidth : 300, checked : true, reference : 'rfCreditActive', name : 'isActive' }, { xtype : 'customtextfield', fieldLabel : 'Identifier', // margin : '5 0 0 0', maxWidth : 300, allowBlank : false, name : 'identifier' }, { xtype :
+		 * 'customnumberfield', fieldLabel : 'Credit', // margin : '5 0 0 0', maxWidth : 250, allowBlank : false, name : 'creditAmount' }, { xtype : 'fieldcontainer', anchor : '100%', layout : { type : 'hbox', pack : 'start' }, defaults : { labelSeparator : '' }, items : [{ xtype :
+		 * 'customtextfield', fieldLabel : 'Vendor Id', labelWidth : 130, // margin : '0 0 0 10', maxWidth : 220, hidden : true, reference : 'creditVendorId', name : 'vendorId' }, { xtype : 'customtextfield', fieldLabel : 'Vendor Number', labelWidth : 130, hideTrigger : true, // margin : '0 0 0 10',
+		 * maxWidth : 230, reference : 'creditVendorNumber', name : 'vendorNumber', listeners : { change : 'onVendorNumberChange', specialkey : 'onVendorNumberEnterClick' } }, { xtype : 'button', iconCls : 'magnifier-icon', tooltip : 'Find Vendor', listeners : { click : 'onFindVendorBtnClick' } } ] }, {
+		 * xtype : 'displayfield', fieldLabel : 'Update User', maxWidth : 300, // margin : '0 0 0 10', name : 'userId' } ] }, { xtype : 'fieldcontainer', anchor : '100%', layout : { type : 'vbox', pack : 'start' }, defaults : { labelWidth : 130, labelSeparator : '' }, items : [ { xtype :
+		 * 'datefield', fieldLabel : 'Effective Date', margin : '0 0 0 10', maxWidth : 250, format : Helper.getDefaultDateFormat(), value : new Date(), allowBlank : false, name : 'effectiveDate' }, { xtype : 'combo', selectOnFocus : true, fieldLabel : 'Garnishment Type', valueField :
+		 * 'garnishmentTypeId', displayField : 'garnishmentType', queryMode : 'local', forceSelection : true, allowBlank : false, maxWidth : 300, margin : '5 0 0 10', bind : { store : '{creditGarnishmentTypeComboList}' }, name : 'creditGarnishmentTypeId' }, { xtype : 'displayfield', fieldLabel :
+		 * 'Blank', labelStyle : 'visibility:hidden', margin : '0 0 0 10' }, { xtype : 'displayfield', fieldLabel : 'Vendor Name', maxWidth : 300, margin : '5 0 0 10', reference : 'creditVendorName', name : 'vendorName' }, { xtype : 'displayfield', fieldLabel : 'Update Date', maxWidth : 300, margin :
+		 * '0 0 0 10', name : 'updateDatetime' } ] } ] } ] },
+		 */
                 // Fieldset in Credit - end
                 /*------------------------------------------*/
                 // Fieldset in Spousal Support - Start
-                /*{
-			// Fieldset in Spousal Support
-			xtype : 'fieldset',
-			title : 'Spousal Support',
-			reference : 'rfSpousalSupport',
-			hidden : true,
-			margin : '0 0 0 50',
-			collapsible : false,
-			cls : 'garnishmentTab',
-			width : '70%',
-			items : [ {
-				xtype : 'form',
-				border : false,
-				reference : 'eorEmployeeGarnishmentsSpousalSupportForm',
-				url : 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment',
-				
-				layout : {
-					type : 'hbox',
-					pack : 'start'
-				},
-				items : [ {
-					xtype : 'fieldcontainer',
-					anchor : '100%',
-					layout : {
-						type : 'vbox',
-						pack : 'start'
-					},
-					defaults : {
-						labelWidth : 150,
-						labelSeparator : ''
-					},
-					items : [ {
-						xtype : 'customtextfield',
-						fieldLabel : 'eorEmployeeGarnishment Id',
-						hidden : true,
-						name : 'eorEmployeeGarnishmentId',
-						anchor : '70%'
-					}, {
-						xtype : 'customtextfield',
-						fieldLabel : 'UpdateCount',
-						hidden : true,
-						name : 'updateCount',
-						anchor : '70%'
-					},{
-						xtype : 'customnumberfield',
-						fieldLabel : 'Priority',
-						hideTrigger : true,
-						// margin : '5 0 0 0',
-						maxWidth : 200,
-						decimalPrecision : 0,
-						minValue : 1,
-						maxValue : 100,
-						name : 'priority'
-					}, {
-						xtype : 'checkbox',
-						fieldLabel : 'Active',
-						inputValue : 1,
-						uncheckedValue : 0,
-						// margin : '5 0 0 0',
-						maxWidth : 300,
-						checked : true,
-						reference : 'rfSpousalSupportActive',
-						name : 'isActive'
-					}, {
-						xtype : 'datefield',
-						fieldLabel : 'Effective Date',
-						// margin : '5 0 0 0',
-						maxWidth : 260,
-						format : Helper.getDefaultDateFormat(),
-						value : new Date(),
-						allowBlank : false,
-						name : 'effectiveDate'
-					}, {
-						xtype : 'combo',
-						selectOnFocus : true,
-						fieldLabel : 'State',
-						valueField : 'state',
-						displayField : 'name',
-						queryMode : 'local',
-						forceSelection : true,
-						allowBlank : false,
-						maxWidth : 260,
-						// margin : '5 0 0 0',
-						bind : {
-							store : '{stateList}'
-						},
-						listConfig : {
-							minWidth : 200
-						},
-						name : 'state'
-					}, {
-						xtype : 'customtextfield',
-						fieldLabel : 'Case Identifier',
-						// margin : '5 0 0 0',
-						maxWidth : 300,
-						reference : 'spousalSupportCaseIdentifier',
-						name : 'caseIdentifier'
-					}, {
-						xtype : 'customtextfield',
-						fieldLabel : 'Doc Tracking Id',
-						// margin : '5 0 0 0',
-						maxWidth : 300,
-						name : 'docId'
-					}, {
-						xtype : 'combo',
-						selectOnFocus : true,
-						fieldLabel : 'Pay Cycle',
-						valueField : 'payFrequencyId',
-						displayField : 'payFrequencyValue',
-						queryMode : 'local',
-						forceSelection : true,
-						allowBlank : false,
-						maxWidth : 260,
-						// margin : '5 0 0 0',
-						bind : {
-							store : '{garnishmentPayCycleList}'
-						},
-						value : 'W',
-						name : 'payCycle'
-					}, {
-						xtype : 'customnumberfield',
-						fieldLabel : 'CCPA Max %',
-						// margin : '5 0 0 0',
-						decimalPrecision : 4,
-						maxWidth : 260,
-						allowBlank : false,
-						name : 'ccpaMax'
-					}, {
-						xtype : 'fieldcontainer',
-						fieldLabel : 'Exclude From Disposable',
-						labelWidth : 150,
-						layout : 'hbox',
-						items : [ {
-							xtype : 'fieldcontainer',
-							defaultType : 'checkbox',
-							layout : 'hbox',
-							items : [ {
-								boxLabel : 'S125',
-								name : 'excludeS125',
-								inputValue : 1,
-								uncheckedValue : 0
-							}, {
-								boxLabel : '401K',
-								margin : '0 0 0 10',
-								name : 'isExclude401K',
-								inputValue : 1,
-								uncheckedValue : 0
-							} ]
-						} ]
-					}, {
-						xtype : 'fieldcontainer',
-						anchor : '100%',
-						layout : {
-							type : 'hbox',
-							pack : 'start'
-						},
-						defaults : {
-							labelSeparator : ''
-						},
-						items : [ {
-							xtype : 'customtextfield',
-							fieldLabel : 'Vendor Id',
-							labelWidth : 130,
-							// margin : '0 0 0 10',
-							maxWidth : 220,
-							hidden : true,
-							reference : 'spousalVendorId',
-							name : 'vendorId'
-						}, {
-							xtype : 'customtextfield',
-							fieldLabel : 'Vendor Number',
-							labelWidth : 150,
-							// margin : '0 0 0 10',
-							maxWidth : 240,
-							reference : 'spousalVendorNumber',
-							name : 'vendorNumber',
-							listeners : {
-								change : 'onVendorNumberChange',
-								specialkey : 'onVendorNumberEnterClick'
-							}
-						}, {
-							xtype : 'button',
-							iconCls : 'magnifier-icon',
-							tooltip : 'Find Vendor',
-							listeners : {
-								click : 'onFindVendorBtnClick'
-							}
-						} ]
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Update User',
-						maxWidth : 300,
-						// margin : '0 0 0 10',
-						name : 'userId'
-					} ]
-				}, {
-					xtype : 'fieldcontainer',
-					anchor : '100%',
-					layout : {
-						type : 'vbox',
-						pack : 'start'
-					},
-					defaults : {
-						labelWidth : 130,
-						labelSeparator : ''
-					},
-					items : [ {
-						xtype : 'displayfield',
-						fieldLabel : 'Outstanding Credit',
-						margin : '0 0 0 10',
-						maxWidth : 300,
-						value : '$0',
-						reference : 'spousalSupportOutstandingCredit',
-						name : 'outstandingCredit'
-					}, {
-						xtype : 'combo',
-						selectOnFocus : true,
-						fieldLabel : 'Inactive Reason',
-						valueField : 'inactive',
-						displayField : 'inactiveDescription',
-						queryMode : 'local',
-						maxWidth : 300,
-						margin : '0 0 0 10',
-						bind : {
-							store : '{garnishmentInactiveReasonList}',
-							disabled : '{rfSpousalSupportActive.checked}'
-						},
-						listConfig : {
-							minWidth : 200
-						},
-						reference : 'spousalSupportInActiveReason',
-						name : 'inactiveReason'
-					}, {
-						xtype : 'datefield',
-						fieldLabel : 'Expiry Date',
-						format : Helper.getDefaultDateFormat(),
-						margin : '5 0 0 10',
-						maxWidth : 240,
-						name : 'expiryDate'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Blank',
-						labelStyle : 'visibility:hidden',
-						margin : '0 0 0 10'
-					}, {
-						xtype : 'customtextfield',
-						fieldLabel : 'Order Identifier',
-						margin : '6 0 0 10',
-						maxWidth : 300,
-						reference : 'spousalSupportOrderIdentifier',
-						name : 'orderIdentifier'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Blank',
-						labelStyle : 'visibility:hidden',
-						margin : '0 0 0 10'
-					}, {
-						xtype : 'customnumberfield',
-						fieldLabel : 'Period Amount',
-						margin : '7 0 0 10',
-						maxWidth : 240,
-						allowBlank : false,
-						name : 'payPeriodAmount'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Blank',
-						labelStyle : 'visibility:hidden',
-						margin : '0 0 0 10'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Blank',
-						labelStyle : 'visibility:hidden',
-						margin : '0 0 0 10'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Vendor Name',
-						maxWidth : 300,
-						margin : '10 0 0 10',
-						reference : 'spousalVendorName',
-						name : 'vendorName'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Update Date',
-						maxWidth : 300,
-						margin : '0 0 0 10',
-						name : 'updateDatetime'
-					} ]
-				} ]
-			} ]
-		},*/
+                /*
+		 * { // Fieldset in Spousal Support xtype : 'fieldset', title : 'Spousal Support', reference : 'rfSpousalSupport', hidden : true, margin : '0 0 0 50', collapsible : false, cls : 'garnishmentTab', width : '70%', items : [ { xtype : 'form', border : false, reference :
+		 * 'eorEmployeeGarnishmentsSpousalSupportForm', url : 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment',
+		 * 
+		 * layout : { type : 'hbox', pack : 'start' }, items : [ { xtype : 'fieldcontainer', anchor : '100%', layout : { type : 'vbox', pack : 'start' }, defaults : { labelWidth : 150, labelSeparator : '' }, items : [ { xtype : 'customtextfield', fieldLabel : 'eorEmployeeGarnishment Id', hidden :
+		 * true, name : 'eorEmployeeGarnishmentId', anchor : '70%' }, { xtype : 'customtextfield', fieldLabel : 'UpdateCount', hidden : true, name : 'updateCount', anchor : '70%' },{ xtype : 'customnumberfield', fieldLabel : 'Priority', hideTrigger : true, // margin : '5 0 0 0', maxWidth : 200,
+		 * decimalPrecision : 0, minValue : 1, maxValue : 100, name : 'priority' }, { xtype : 'checkbox', fieldLabel : 'Active', inputValue : 1, uncheckedValue : 0, // margin : '5 0 0 0', maxWidth : 300, checked : true, reference : 'rfSpousalSupportActive', name : 'isActive' }, { xtype :
+		 * 'datefield', fieldLabel : 'Effective Date', // margin : '5 0 0 0', maxWidth : 260, format : Helper.getDefaultDateFormat(), value : new Date(), allowBlank : false, name : 'effectiveDate' }, { xtype : 'combo', selectOnFocus : true, fieldLabel : 'State', valueField : 'state', displayField :
+		 * 'name', queryMode : 'local', forceSelection : true, allowBlank : false, maxWidth : 260, // margin : '5 0 0 0', bind : { store : '{stateList}' }, listConfig : { minWidth : 200 }, name : 'state' }, { xtype : 'customtextfield', fieldLabel : 'Case Identifier', // margin : '5 0 0 0', maxWidth :
+		 * 300, reference : 'spousalSupportCaseIdentifier', name : 'caseIdentifier' }, { xtype : 'customtextfield', fieldLabel : 'Doc Tracking Id', // margin : '5 0 0 0', maxWidth : 300, name : 'docId' }, { xtype : 'combo', selectOnFocus : true, fieldLabel : 'Pay Cycle', valueField :
+		 * 'payFrequencyId', displayField : 'payFrequencyValue', queryMode : 'local', forceSelection : true, allowBlank : false, maxWidth : 260, // margin : '5 0 0 0', bind : { store : '{garnishmentPayCycleList}' }, value : 'W', name : 'payCycle' }, { xtype : 'customnumberfield', fieldLabel : 'CCPA
+		 * Max %', // margin : '5 0 0 0', decimalPrecision : 4, maxWidth : 260, allowBlank : false, name : 'ccpaMax' }, { xtype : 'fieldcontainer', fieldLabel : 'Exclude From Disposable', labelWidth : 150, layout : 'hbox', items : [ { xtype : 'fieldcontainer', defaultType : 'checkbox', layout :
+		 * 'hbox', items : [ { boxLabel : 'S125', name : 'excludeS125', inputValue : 1, uncheckedValue : 0 }, { boxLabel : '401K', margin : '0 0 0 10', name : 'isExclude401K', inputValue : 1, uncheckedValue : 0 } ] } ] }, { xtype : 'fieldcontainer', anchor : '100%', layout : { type : 'hbox', pack :
+		 * 'start' }, defaults : { labelSeparator : '' }, items : [ { xtype : 'customtextfield', fieldLabel : 'Vendor Id', labelWidth : 130, // margin : '0 0 0 10', maxWidth : 220, hidden : true, reference : 'spousalVendorId', name : 'vendorId' }, { xtype : 'customtextfield', fieldLabel : 'Vendor
+		 * Number', labelWidth : 150, // margin : '0 0 0 10', maxWidth : 240, reference : 'spousalVendorNumber', name : 'vendorNumber', listeners : { change : 'onVendorNumberChange', specialkey : 'onVendorNumberEnterClick' } }, { xtype : 'button', iconCls : 'magnifier-icon', tooltip : 'Find Vendor',
+		 * listeners : { click : 'onFindVendorBtnClick' } } ] }, { xtype : 'displayfield', fieldLabel : 'Update User', maxWidth : 300, // margin : '0 0 0 10', name : 'userId' } ] }, { xtype : 'fieldcontainer', anchor : '100%', layout : { type : 'vbox', pack : 'start' }, defaults : { labelWidth :
+		 * 130, labelSeparator : '' }, items : [ { xtype : 'displayfield', fieldLabel : 'Outstanding Credit', margin : '0 0 0 10', maxWidth : 300, value : '$0', reference : 'spousalSupportOutstandingCredit', name : 'outstandingCredit' }, { xtype : 'combo', selectOnFocus : true, fieldLabel :
+		 * 'Inactive Reason', valueField : 'inactive', displayField : 'inactiveDescription', queryMode : 'local', maxWidth : 300, margin : '0 0 0 10', bind : { store : '{garnishmentInactiveReasonList}', disabled : '{rfSpousalSupportActive.checked}' }, listConfig : { minWidth : 200 }, reference :
+		 * 'spousalSupportInActiveReason', name : 'inactiveReason' }, { xtype : 'datefield', fieldLabel : 'Expiry Date', format : Helper.getDefaultDateFormat(), margin : '5 0 0 10', maxWidth : 240, name : 'expiryDate' }, { xtype : 'displayfield', fieldLabel : 'Blank', labelStyle :
+		 * 'visibility:hidden', margin : '0 0 0 10' }, { xtype : 'customtextfield', fieldLabel : 'Order Identifier', margin : '6 0 0 10', maxWidth : 300, reference : 'spousalSupportOrderIdentifier', name : 'orderIdentifier' }, { xtype : 'displayfield', fieldLabel : 'Blank', labelStyle :
+		 * 'visibility:hidden', margin : '0 0 0 10' }, { xtype : 'customnumberfield', fieldLabel : 'Period Amount', margin : '7 0 0 10', maxWidth : 240, allowBlank : false, name : 'payPeriodAmount' }, { xtype : 'displayfield', fieldLabel : 'Blank', labelStyle : 'visibility:hidden', margin : '0 0 0
+		 * 10' }, { xtype : 'displayfield', fieldLabel : 'Blank', labelStyle : 'visibility:hidden', margin : '0 0 0 10' }, { xtype : 'displayfield', fieldLabel : 'Vendor Name', maxWidth : 300, margin : '10 0 0 10', reference : 'spousalVendorName', name : 'vendorName' }, { xtype : 'displayfield',
+		 * fieldLabel : 'Update Date', maxWidth : 300, margin : '0 0 0 10', name : 'updateDatetime' } ] } ] } ] },
+		 */
                 // Fieldset in Spousal Support - end
-                //]},
+                // ]},
                 {
                     xtype: 'grid',
                     reference: 'eorEmployeeGarnishmentNoteGrid',
@@ -335929,7 +334257,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
         {
             xtype: 'form',
             border: false,
-            //		reference : 'eorEmployeeDeductionsForm',
+            // reference : 'eorEmployeeDeductionsForm',
             bodyPadding: 5,
             margin: '5 0 0 0',
             defaults: {
@@ -336623,7 +334951,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
                             displayField: 'description',
                             queryMode: 'local',
                             labelWidth: 150,
-                            //				forceSelection : true,
+                            // forceSelection : true,
                             anchor: '40%',
                             maxWidth: 400,
                             bind: {
@@ -337032,7 +335360,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
                         },
                         {
                             xtype: 'container',
-                            //				anchor : '100%',
+                            // anchor : '100%',
                             layout: {
                                 type: 'hbox',
                                 pack: 'start'
@@ -337053,7 +335381,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
                                         {
                                             xtype: 'customtextfield',
                                             fieldLabel: 'Bank Account',
-                                            //						anchor : '40%',
+                                            // anchor : '40%',
                                             minWidth: 295,
                                             maxLength: 20,
                                             allowBlank: false,
@@ -337062,7 +335390,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
                                         {
                                             xtype: 'customnumberfield',
                                             fieldLabel: 'Limit Amount',
-                                            //						anchor : '40%',
+                                            // anchor : '40%',
                                             maxWidth: 300,
                                             reference: 'limitAmount',
                                             name: 'limitAmount'
@@ -337089,7 +335417,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
                                             displayField: 'accTypeDesc',
                                             queryMode: 'local',
                                             forceSelection: true,
-                                            //						anchor : '25%',
+                                            // anchor : '25%',
                                             maxWidth: 220,
                                             margin: '0 0 0 10',
                                             bind: {
@@ -337100,7 +335428,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
                                         {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Prenote Status',
-                                            //						anchor : '25%',
+                                            // anchor : '25%',
                                             maxWidth: 220,
                                             margin: '5 0 0 10',
                                             name: 'preNoteStatus'
@@ -337132,7 +335460,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
                                         {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Prenote Status Date',
-                                            //						anchor : '30%',
+                                            // anchor : '30%',
                                             labelWidth: 130,
                                             minWidth: 300,
                                             margin: '5 0 0 10',
@@ -337318,12 +335646,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients', {
                     xtype: 'rownumberer',
                     width: 40
                 },
-                /*{
-			text : 'Employee Num',
-			minWidth : 200,
-			flex : 1,
-			dataIndex : 'ssn'
-		}, */
+                /*
+			 * { text : 'Employee Num', minWidth : 200, flex : 1, dataIndex : 'ssn' },
+			 */
                 {
                     text: 'Client Name',
                     minWidth: 200,
@@ -337367,11 +335692,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
                 labelSeparator: ''
             },
             items: [
-                /*{
-			xtype : 'form',
-			reference : 'employeeForm',
-			items : [*/
-                //////////////////////////////First column starts here //////////////////////////////////////////  
+                /*
+					 * { xtype : 'form', reference : 'employeeForm', items : [
+					 */
+                // ////////////////////////////First column starts here //////////////////////////////////////////
                 {
                     columnWidth: 0.7,
                     xtype: 'container',
@@ -337463,7 +335787,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
                         }
                     ]
                 },
-                //////////////////////////////Second column starts here //////////////////////////////////////////
+                // ////////////////////////////Second column starts here //////////////////////////////////////////
                 {
                     columnWidth: 0.6,
                     xtype: 'container',
@@ -337524,7 +335848,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
                 {
                     xtype: 'toolbar',
                     dock: 'top',
-                    //enableOverflow : true,
+                    // enableOverflow : true,
                     defaults: {
                         xtype: 'button'
                     },
@@ -337614,7 +335938,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
  */
 Ext.define('CapsPay.model.eor.Consolidate', {
     extend: Ext.data.Model,
-    /*idProperty : 'consolidateId',*/
+    /* idProperty : 'consolidateId', */
     fields: [
         {
             name: 'officeName',
@@ -337713,9 +336037,8 @@ Ext.define('CapsPay.model.eor.Consolidate', {
 Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
     extend: Ext.app.ViewController,
     /*
-					 * this mixin provides the save/delete/update/clear/refresh
-					 * functionality on respective button click
-					 */
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
+	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -337737,12 +336060,12 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
                 me.lookupReference('cmbInvoiceOffice').setValue(1);
             }
         });
-        //populate client billing pool combo list
+        // populate client billing pool combo list
         clientBillingPoolComboStore.getProxy().setExtraParams({
             'eorId': eorCmb.getValue()
         });
         clientBillingPoolComboStore.load();
-        //populate cost group combo list
+        // populate cost group combo list
         clientParentComboStore.getProxy().setExtraParams({
             'eorId': eorCmb.getValue()
         });
@@ -337771,7 +336094,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
     onConsolidateBatchesSelection: function(selModel, selected, eOpts) {
         var me = this;
         me.lookupReference('invoiceDate').setValue(new Date());
-        // to enable buttons on record selection 
+        // to enable buttons on record selection
         me.enableDisablebuttons(selected);
     },
     enableDisablebuttons: function(selected) {
@@ -337847,7 +336170,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
             }
             // Add code here for generating invoice
             if (me.lookupReference('consolidateForm').isValid()) {
-                //var numberOfBatches = me.lookupReference('consolidateListGrid').getSelection().length;
+                // var numberOfBatches = me.lookupReference('consolidateListGrid').getSelection().length;
                 Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
                 btn.disable();
                 me.lookupReference('consolidateBottomToolbar').disable();
@@ -337890,7 +336213,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
         Ext.Ajax.request({
             url: 'gtnController/performConsolidateGtnProcess',
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             params: paramsObject,
             success: function(response) {
@@ -337899,7 +336222,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
                     viewController.reloadGrid(currentGrid, currentForm);
                     Helper.showMessage('Info', "Batch(es) " + result.batchList + " are now Invoice Group " + result.invoiceGroupId, null, Ext.MessageBox.ALERT);
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -337925,20 +336248,12 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
         }
         return (status + notes);
     },
-    /*isOpen : function(status) {
-						if (status != null
-								&& status != undefined
-								&& status.length > 0
-								&& (status.toLowerCase().indexOf('open') != -1 || (!Helper
-										.isClientUser() && (status
-										.toLowerCase().indexOf('submitted') != -1 || status
-										.toLowerCase().indexOf(
-												"InReview".toLowerCase()) != -1)))) {
-							return true;
-						}
-
-						return false;
-					},*/
+    /*
+	 * isOpen : function(status) { if (status != null && status != undefined && status.length > 0 && (status.toLowerCase().indexOf('open') != -1 || (!Helper .isClientUser() && (status .toLowerCase().indexOf('submitted') != -1 || status .toLowerCase().indexOf( "InReview".toLowerCase()) != -1)))) {
+	 * return true; }
+	 * 
+	 * return false; },
+	 */
     fetchConsolidateList: function() {
         var me = this;
         var currentForm = me.lookupReference('panelConsolidateSearch').getValues();
@@ -337981,13 +336296,12 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: false,
-            /*					sorters : [ {
-						property : 'agentName',
-						direction : 'asc'
-					} ],*/
+            /*
+			 * sorters : [ { property : 'agentName', direction : 'asc' } ],
+			 */
             proxy: {
                 type: 'ajax',
                 url: 'consolidateController/getConsolidatedBatchList',
@@ -338277,9 +336591,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
                                     xtype: 'datefield',
                                     fieldLabel: 'From Due Date',
                                     format: Helper.getDefaultDateFormat(),
-                                    //'m/d/Y'
+                                    // 'm/d/Y'
                                     name: 'fromDate',
-                                    /*value : new Date(),*/
+                                    /* value : new Date(), */
                                     reference: 'fromDate'
                                 },
                                 {
@@ -338287,7 +336601,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
                                     fieldLabel: 'To Due Date',
                                     format: Helper.getDefaultDateFormat(),
                                     name: 'toDate',
-                                    /*value : new Date(),*/
+                                    /* value : new Date(), */
                                     reference: 'toDate'
                                 }
                             ]
@@ -338309,15 +336623,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
                     ]
                 }
             ],
-            /*, {
-					xtype : 'button',
-					margin : '5 0 0 0',
-					text : 'Clear Filter',
-					iconCls : 'clearFilter-icon',
-					iconAlign : 'left',
-					scale : 'small',
-					handler : 'onConsolidateClearFilterBtnClick'
-				} */
+            /*
+				 * , { xtype : 'button', margin : '5 0 0 0', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', handler : 'onConsolidateClearFilterBtnClick' }
+				 */
             selType: 'checkboxmodel',
             // for checkbox selection model
             // for paging
@@ -338512,7 +336820,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
     extend: Ext.app.ViewController,
     alias: 'controller.batch-popupwin-viewctrl',
-    /*Timecard Notes section*/
+    /* Timecard Notes section */
     onRefreshNoteBtnClick: function(btn) {
         this.lookupReference('timecardNoteForm').reset();
         this.getStore('timecardNoteList').load();
@@ -338520,19 +336828,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
     onAddNoteBtnClick: function(btn) {
         alert('onEorEmployeeMatchBtnClick');
     },
-    /*End of Timecard Notes section*/
-    /* Move Timecard Section*/
+    /* End of Timecard Notes section */
+    /* Move Timecard Section */
     onMoveBtnClick: function(btn) {},
-    //Add code here for move time card
+    // Add code here for move time card
     onCancelBtnClick: function(btn) {
         this.getView().destroy();
     },
-    /* End of Move Timecard Section*/
-    /* Change location Timecard Section*/
+    /* End of Move Timecard Section */
+    /* Change location Timecard Section */
     onChangeLocationBtnClick: function(btn) {},
-    //Add code here for change location timecard
-    /* End of Change location Timecard Section*/
-    /*Timecard EorEmployee Match Section*/
+    // Add code here for change location timecard
+    /* End of Change location Timecard Section */
+    /* Timecard EorEmployee Match Section */
     onEorEmployeeRefreshBtnClick: function(btn) {
         var isChecked = false;
         if (this.lookupReference('cbFirstName').getValue()) {
@@ -338577,7 +336885,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
         }
     }
 });
-/*End of Eor Employee Match Section*/
+/* End of Eor Employee Match Section */
 
 /**
  * Batch - Note model
@@ -338823,8 +337131,7 @@ Ext.define('CapsPay.view.mainview.eor.errorwin.ErrorWin', {
 Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -338855,7 +337162,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
     onPreInvoiceGroupSelection: function(selModel, selected, eOpts) {
         var me = this;
         me.lookupReference('invoiceDate').setValue(new Date());
-        // to enable buttons on record selection 
+        // to enable buttons on record selection
         me.enableDisablebuttons(selected);
     },
     enableDisablebuttons: function(selected) {
@@ -338925,20 +337232,19 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         me.lookupReference('fromPayDate').reset();
         me.lookupReference('toPayDate').reset();
         me.lookupReference('invoiceDate').setValue(new Date());
-        //me.lookupReference('preInvoiceAuditListGrid').getStore().removeAll();
-        //preInvoiceGroupListStore.getProxy()
+        // me.lookupReference('preInvoiceAuditListGrid').getStore().removeAll();
+        // preInvoiceGroupListStore.getProxy()
         me.getStore('preInvoiceGroupList').removeAll();
         me.getStore('preInvoiceGroupList').currentPage = 1;
-        //me.getStore('preInvoiceGroupList').getProxy().setExtraParam('page', 1);
+        // me.getStore('preInvoiceGroupList').getProxy().setExtraParam('page', 1);
         me.fetchPreInvoiceGroupList();
         me.enableDisablebuttons(null);
     },
-    //me.lookupReference('preInvoiceAuditListGrid').getStore().loadPage(1);
-    /*me.lookupReference('preInvoiceAuditForm').reset();*/
-    /*onNotesBtnClick : function(btn) {
-		// Open Notes window
-		Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
-	},*/
+    // me.lookupReference('preInvoiceAuditListGrid').getStore().loadPage(1);
+    /* me.lookupReference('preInvoiceAuditForm').reset(); */
+    /*
+	 * onNotesBtnClick : function(btn) { // Open Notes window Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin'); },
+	 */
     onUpdateDueDateBtnClick: function(btn) {
         var me = this;
         if (me.lookupReference('invoiceDate').getRawValue() == '') {
@@ -338964,7 +337270,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
             Helper.showMessage('', "Invoice Group status is Running and unable to unconsolidate.", btn, Ext.Msg.ALERT);
             return;
         } else {
-            //			Helper.showConfirmation('Are you sure you want to unconsolidate this row?', 'Confirm', me.consolidateInvoice);
+            // Helper.showConfirmation('Are you sure you want to unconsolidate this row?', 'Confirm', me.consolidateInvoice);
             Ext.Msg.show({
                 title: 'Confirm',
                 msg: 'Are you sure you want to unconsolidate this row?',
@@ -339030,7 +337336,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                             }
                         });
                     } catch (ex) {
-                        //Hide the progress bar upon success of operation
+                        // Hide the progress bar upon success of operation
                         Ext.MessageBox.hide();
                         Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                     }
@@ -339079,7 +337385,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
             var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex);
             me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
             me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
-            //						me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
+            // me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
             Ext.Ajax.setTimeout(600000);
             Ext.Ajax.request({
                 url: 'gtnController/rerunInvoiceGroup',
@@ -339102,7 +337408,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                                     icon: null,
                                     fn: function(btn) {
                                         if (btn === 'ok') {
-                                            //											Ext.MessageBox.hide();
+                                            // Ext.MessageBox.hide();
                                             var batchesView = Ext.ComponentQuery.query('project-batches')[0];
                                             if (batchesView != undefined) {
                                                 var batchesController = batchesView.getController();
@@ -339117,7 +337423,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                             }
                         }
                     } catch (ex) {
-                        //Hide the progress bar upon success of operation
+                        // Hide the progress bar upon success of operation
                         Ext.MessageBox.hide();
                         Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                     }
@@ -339147,8 +337453,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                 updateUser: Helper.getLoginUserId(),
                 date: payDate
             };
-        /*,
- 		   	    isConsolidate : 1*/
+        /*
+		 * , isConsolidate : 1
+		 */
         var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
         var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex);
         me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
@@ -339168,8 +337475,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                     isCheckReissue: selectedRecord.isCheckReissue,
                     userId: Helper.getLoginUserId()
                 };
-            /*,
-	 		   		isConsolidate : 1*/
+            /*
+			 * , isConsolidate : 1
+			 */
             var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
             var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex);
             me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
@@ -339180,24 +337488,20 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
             me.sendAjaxRequestForRegenerateReport('gtnController/generateReports', paramsObject, preInvoiceStore);
         }
     },
-    /*if (selectedRecord.length > 0) {
-			if (selectedRecord.invoiceGroupStatus == "Running") {
-				Helper.showMessage('ERROR', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ERROR);
-			} else {
-				Helper.showMessage(' ', "Invoice Group" + selectedRecord.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.INFO);
-				me.processInvoiceGrp(btn);
-			}
-		}*/
+    /*
+		 * if (selectedRecord.length > 0) { if (selectedRecord.invoiceGroupStatus == "Running") { Helper.showMessage('ERROR', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ERROR); } else { Helper.showMessage(' ', "Invoice Group" + selectedRecord.invoiceGroupId + "
+		 * has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.INFO); me.processInvoiceGrp(btn); } }
+		 */
     sendAjaxRequestForRegenerateReport: function(serviceUrl, paramsObject, preInvoiceStore) {
         var me = this;
         Ext.Ajax.setTimeout(360000);
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     var result = Ext.decode(response.responseText);
@@ -339205,7 +337509,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                         me.onRefreshBtnClick();
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -339233,10 +337537,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     var result = Ext.decode(response.responseText);
@@ -339246,7 +337550,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                         preInvoiceStore.commit();
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -339275,10 +337579,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'GET',
             params: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     var result = response.responseText;
@@ -339292,7 +337596,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                         Helper.showMessage('', "The report could not be found in the database. Please confirm the report was processed and resubmit.", Ext.Msg.ALERT);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -339307,10 +337611,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         });
     },
     PostToTarget: function(data, target, url) {
-        /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
-        /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
-        /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
-        //Reuse the Form also
+        // / <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
+        // / <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
+        // / <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
+        // Reuse the Form also
         try {
             var pForm = $('#formPost');
             pForm.remove();
@@ -339360,7 +337664,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
             if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED') {
                 Helper.showMessage('', 'Invoice Group status is Errored, Finalize request rejected');
             } else if (selectedRecord.warnings > 0) {
-                //								Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
+                // Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
                 Ext.Msg.show({
                     title: 'Confirm',
                     msg: 'Invoice Group has Warnings - Are you sure you want to finalize ' + selectedRecord.invoiceGroupId + ' ?',
@@ -339377,7 +337681,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                     }
                 });
             } else {
-                //								Helper.showConfirmation('Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
+                // Helper.showConfirmation('Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
                 Ext.Msg.show({
                     title: 'Confirm',
                     msg: 'Are you sure you want to finalize Invoice Group ' + selectedRecord.invoiceGroupId + ' ?',
@@ -339415,14 +337719,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         Ext.Ajax.request({
             url: 'gtnController/finalizeInvoiceGroup',
             timeout: 600000,
-            //10  min
+            // 10 min
             method: 'POST',
             jsonData: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     var result = Ext.decode(response.responseText);
-                    //					me.onRefreshBtnClick();
+                    // me.onRefreshBtnClick();
                     var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
                     if (invoiceView != undefined) {
                         var invoiceController = invoiceView.getController();
@@ -339442,7 +337746,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                         batchesController.refreshGrid();
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -339477,7 +337781,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
     onNotesBtnClick: function(btn) {
         var me = this;
         var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-        //						var preInvoiceNotesStore = me.getStore('timecardNoteList');
+        // var preInvoiceNotesStore = me.getStore('timecardNoteList');
         if (selectedRecord.invoiceGroupId > 0) {
             var notesWindow = Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
             var notesWindowController = notesWindow.getController();
@@ -339511,7 +337815,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
         if (me.lookupReference('panelPreInvoiceSearch').isValid()) {
             if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
-                //preInvoiceGroupListStore.getProxy().jsonData = true;
+                // preInvoiceGroupListStore.getProxy().jsonData = true;
                 preInvoiceGroupListStore.getProxy().setExtraParams({
                     'eorId': eorId,
                     'invoiceGroupId': currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
@@ -339659,7 +337963,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel', {
             autoDestroy: true,
             remoteSort: false,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: false,
             proxy: {
@@ -339733,37 +338037,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel', {
                 }
             ]
         },
-        /*preInvoiceGroupList : {
-					model : 'CapsPay.model.eor.PreInvoice',
-					autoLoad : false,
-					autoDestroy : true,
-					remoteSort : false,
-					pageSize : 100,//Helper.getDefaultPageSize(),
-					startIndex : 0,
-					remoteFilter : true,
-					sorters : [ {
-						property : 'glAccount',
-						direction : 'asc'
-					} ],
-					proxy : {
-						type : 'ajax',
-						url : 'glAccountController/getGLAccountList',
-						simpleSortMode : true,
-						startParam : 'startIndex',
-						limitParam : 'pageSize',
-						sortParam : 'sortColumn',
-						directionParam : 'sortDirection',
-						actionMethods : {
-							read : 'GET'
-						},
-						jsonData : true,
-						reader : {
-							type : 'json',
-							rootProperty : 'data',
-							totalProperty : 'total'
-						}
-					}
-				},*/
+        /*
+		 * preInvoiceGroupList : { model : 'CapsPay.model.eor.PreInvoice', autoLoad : false, autoDestroy : true, remoteSort : false, pageSize : 100,//Helper.getDefaultPageSize(), startIndex : 0, remoteFilter : true, sorters : [ { property : 'glAccount', direction : 'asc' } ], proxy : { type :
+		 * 'ajax', url : 'glAccountController/getGLAccountList', simpleSortMode : true, startParam : 'startIndex', limitParam : 'pageSize', sortParam : 'sortColumn', directionParam : 'sortDirection', actionMethods : { read : 'GET' }, jsonData : true, reader : { type : 'json', rootProperty : 'data',
+		 * totalProperty : 'total' } } },
+		 */
         preInvoiceOfficeComboList: {
             model: 'CapsPay.model.eor.PreInvoice',
             autoLoad: false,
@@ -339826,12 +338104,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
             reference: 'invoiceDate',
             name: 'invoiceDate'
         },
-        /*listeners : {
-				       blur : function(field) {
-				       field.setValue(new Date());
-				       }
-				    } 
-*/
+        /*
+	 * listeners : { blur : function(field) { field.setValue(new Date()); } }
+	 */
         {
             xtype: 'button',
             text: 'Show Errors/Warnings',
@@ -340004,7 +338279,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
                                     valueField: 'batchType',
                                     reference: 'batchType',
                                     displayField: 'batchTypeName',
-                                    /*forceSelection : true,*/
+                                    /* forceSelection : true, */
                                     listConfig: {
                                         minWidth: 100
                                     },
@@ -340045,7 +338320,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
                                     valueField: 'status',
                                     reference: 'statusCombo',
                                     displayField: 'statusName',
-                                    /*forceSelection : true,*/
+                                    /* forceSelection : true, */
                                     listConfig: {
                                         minWidth: 100
                                     },
@@ -340286,41 +338561,41 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
                             text: 'Update Due Date',
                             iconCls: 'save-icon',
                             reference: 'btnUpdateDueDate',
-                            //												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+                            // hidden : Permission.isUserAuthorized("PreInvAudit", null),
                             handler: 'onUpdateDueDateBtnClick'
                         },
                         {
                             xtype: 'button',
                             text: 'Un-Consolidate',
                             reference: 'btnUnConsolidate',
-                            //												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+                            // hidden : Permission.isUserAuthorized("PreInvAudit", null),
                             handler: 'onUnConsolidateBtnClick'
                         },
                         {
                             xtype: 'button',
                             text: 'Re-Run Invoicing',
                             reference: 'btnReRunInvoicing',
-                            //												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+                            // hidden : Permission.isUserAuthorized("PreInvAudit", null),
                             handler: 'onReRunInvoiceBtnClick'
                         },
                         {
                             xtype: 'button',
                             text: 'Regenerate Reports',
                             reference: 'btnRegenerateReports',
-                            //												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+                            // hidden : Permission.isUserAuthorized("PreInvAudit", null),
                             handler: 'onRegenerateReportBtnClick'
                         },
                         {
                             xtype: 'button',
                             text: 'Display Reports',
                             reference: 'btnPreInvoiceDisplayReports',
-                            //												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+                            // hidden : Permission.isUserAuthorized("PreInvAudit", null),
                             handler: 'onDisplayReportBtnClick'
                         },
                         {
                             xtype: 'button',
                             text: 'Batch Entry Audit',
-                            //												iconCls : 'btnDisplayReports',
+                            // iconCls : 'btnDisplayReports',
                             reference: 'btnBatchAuditEntryReport',
                             handler: 'onBatchEntryAuditReportBtnClick'
                         },
@@ -340328,14 +338603,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
                             xtype: 'button',
                             text: 'Client Batch Entry Audit',
                             reference: 'btnClientBatchAuditEntryReport',
-                            //												iconCls : 'btnDisplayReports',
+                            // iconCls : 'btnDisplayReports',
                             handler: 'onBatchEntryAuditReportBtnClick'
                         },
                         {
                             xtype: 'button',
                             text: 'Finalize',
                             reference: 'btnFinalize',
-                            //												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+                            // hidden : Permission.isUserAuthorized("PreInvAudit", null),
                             handler: 'onFinalizeBtnClick'
                         },
                         {
@@ -340354,16 +338629,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
                     ]
                 }
             ],
-            /*,
-											{
-												xtype : 'button',
-												text : 'Clear Filter',
-												iconCls : 'clearFilter-icon',
-												iconAlign : 'left',
-												scale : 'small',
-												disabled : true,
-												handler : 'onClearFilterBtnClick'
-											}*/
+            /*
+			 * , { xtype : 'button', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', disabled : true, handler : 'onClearFilterBtnClick' }
+			 */
             region: 'south',
             url: 'preInvoiceAuditController/updateDueDateOfInvoiceGroup',
             flex: 1,
@@ -340412,7 +338680,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
         me.parentViewController.getStore('invoiceList').getAt(selectionIndex).commit();
         me.getView().destroy();
         me.parentViewController.enableDisablebuttons(null);
-        // write Ajay request 
+        // write Ajay request
         me.sendAjaxRequest('gtnController/generateReports', paramsObject, invoiceStore);
         var selectedId = "";
         for (var i = 0; i < selectedRecord.getSelection().length; i++) {
@@ -340438,10 +338706,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     var result = Ext.decode(response.responseText);
@@ -340449,7 +338717,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
                         me.parentViewController.onRefreshBtnClick();
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -340605,7 +338873,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindowController', {
         me.getView().destroy();
         me.parentViewController.enableDisablebuttons();
         Helper.showMessage('Printing', 'This Reprint check has been submitted for printing.', null, Ext.MessageBox.ALERT);
-        // write Ajay request 
+        // write Ajay request
         me.sendAjaxRequest('gtnController/printChecks', me.printJobs);
     },
     sendAjaxRequest: function(serviceUrl, printJobs) {
@@ -340628,7 +338896,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindowController', {
                         Helper.showMessage('Printing', msg, null, Ext.MessageBox.ALERT);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -340652,9 +338920,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindowController', {
 Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindow', {
     extend: Ext.window.Window,
     controller: 'eor-invoicing-checknumberwindow-viewctrl',
-    //	viewModel : {
-    //		type : 'project-batches-copytodiffprojectwindow-viewmodel'
-    //	},
+    // viewModel : {
+    // type : 'project-batches-copytodiffprojectwindow-viewmodel'
+    // },
     modal: true,
     autoShow: true,
     width: 300,
@@ -340713,8 +338981,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindow', {
 Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -340730,7 +338997,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                 me.lookupReference('holdFromGLBtn').setText('Hold from GL');
             }
             if (count == 1) {
-                // to enable buttons on record selection 
+                // to enable buttons on record selection
                 me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
                 var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
                 if (invoiceGroupStatus == 'Sent to GL') {
@@ -340781,7 +339048,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                 me.lookupReference('btnPrintReports').enable();
                 me.lookupReference('btnExportReports').enable();
                 me.lookupReference('btnNotes').disable();
-                //me.lookupReference('holdFromGLBtn').disable();
+                // me.lookupReference('holdFromGLBtn').disable();
                 me.lookupReference('btnShowErrorWarnings').disable();
             }
         }
@@ -340871,7 +339138,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     },
     populateCheckPrinter: function() {
         var me = this;
-        //		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
+        // var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
         var checkPrinterStore = me.getStore('checkPrinterList');
         checkPrinterStore.getProxy().setExtraParams({
             'officeId': officeId,
@@ -340881,7 +339148,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     },
     populateReportPrinter: function() {
         var me = this;
-        //		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
+        // var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
         var reportPrinterStore = me.getStore('reportPrinterList');
         reportPrinterStore.getProxy().setExtraParams({
             'officeId': officeId,
@@ -340898,11 +339165,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         });
         bankAccountStore.load();
     },
-    /*onInvoiceGroupSelection : function(selModel, selected, eOpts) {
-		var me = this;					
-		// to enable buttons on record selection 
-		me.enableDisablebuttons(selected);
-	},*/
+    /*
+	 * onInvoiceGroupSelection : function(selModel, selected, eOpts) { var me = this; // to enable buttons on record selection me.enableDisablebuttons(selected); },
+	 */
     enableDisablebuttons: function(selected) {
         var me = this;
         if (selected != null) {
@@ -340972,25 +339237,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         var me = this;
         me.enableDisablebuttons(null);
     },
-    /*onUnFinalizeBtnClick : function(btn){
-		// write unfinalize code here 
-		var me = this;
-		var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-		if (selectedRecord.isChecksPrinted > 0) {							
-			Helper.showConfirmation('WARNING: Checks have been printed for Invoice Group ' +selectedRecord.invoiceGroupId+ ' Are you sure you want to unfinalize this invoice group'+' ?', 'Confirm', me.unFinalizeInvoice(me));
-		}
-		else{
-			me.unFinalizeInvoice(me);
-		}
-		if (selectedRecord.isSentToAccounting > 0) {							
-			Helper.showMessage('Invoice Group '+selectedRecord.invoiceGroupId+' has been sent to accounting and cannot be unfinalized.');
-			 me.unFinalizeInvoice;
-		}
-	 else {
-		return;
-	}
-		
-	},*/
+    /*
+	 * onUnFinalizeBtnClick : function(btn){ // write unfinalize code here var me = this; var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data; if (selectedRecord.isChecksPrinted > 0) { Helper.showConfirmation('WARNING: Checks have been printed
+	 * for Invoice Group ' +selectedRecord.invoiceGroupId+ ' Are you sure you want to unfinalize this invoice group'+' ?', 'Confirm', me.unFinalizeInvoice(me)); } else{ me.unFinalizeInvoice(me); } if (selectedRecord.isSentToAccounting > 0) { Helper.showMessage('Invoice Group
+	 * '+selectedRecord.invoiceGroupId+' has been sent to accounting and cannot be unfinalized.'); me.unFinalizeInvoice; } else { return; }
+	 *  },
+	 */
     onUnFinalizeBtnClick: function(btn) {
         var me = this;
         var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
@@ -341006,7 +339258,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                     icon: Ext.Msg.QUESTION,
                     fn: function(btn) {
                         if (btn === 'yes') {
-                            /*Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in PreInvoicing.');*/
+                            /* Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in PreInvoicing.'); */
                             me.unFinalizeInvoice(me);
                             me.enableDisablebuttons(null);
                         } else {
@@ -341039,7 +339291,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                     icon: Ext.Msg.QUESTION,
                     fn: function(btn) {
                         if (btn === 'yes') {
-                            /*Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in Invoicing.');*/
+                            /* Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in Invoicing.'); */
                             me.unFinalizeInvoice(me);
                             me.enableDisablebuttons(null);
                         } else {
@@ -341061,7 +339313,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                     invoiceGroupId: selectedRecord.invoiceGroupId
                 };
             // update the due date
-            //			me.sendAjaxRequestUnFinalize(me,'invoiceController/unFinalizeInvoice',paramsObject,me.lookupReference('invoiceGroupForm'),me.lookupReference('invoiceGroupListGrid'),true, '', false);
+            // me.sendAjaxRequestUnFinalize(me,'invoiceController/unFinalizeInvoice',paramsObject,me.lookupReference('invoiceGroupForm'),me.lookupReference('invoiceGroupListGrid'),true, '', false);
             Ext.Ajax.setTimeout(360000);
             Ext.Ajax.request({
                 url: 'invoiceController/unFinalizeInvoice',
@@ -341072,13 +339324,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                     try {
                         var result = Ext.decode(response.responseText);
                         me.onRefreshBtnClick();
-                        //preInvoice will Refresh
+                        // preInvoice will Refresh
                         var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
                         if (preInvoiceView != undefined) {
                             var preInvoiceController = preInvoiceView.getController();
                             preInvoiceController.onRefreshBtnClick();
                         }
-                        //timeCard will Refresh
+                        // timeCard will Refresh
                         var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
                         if (timecardView != undefined) {
                             var timecardController = timecardView.getController();
@@ -341108,7 +339360,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             params: paramsObject,
             success: function(response) {
@@ -341131,7 +339383,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                         
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -341146,10 +339398,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         });
     },
     onRecalcFeesBtnClick: function(btn) {},
-    // write recal fees code here 
+    // write recal fees code here
     onAdjustTaxesBtnClick: function(btn) {
         var me = this;
-        // write Adjust tax code here 
+        // write Adjust tax code here
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         var eorTaxesTab = Ext.ComponentQuery.query('main-eor-invoice-adjusttaxes-eortaxes', tabPanel)[0];
         if (eorTaxesTab != undefined) {
@@ -341179,15 +339431,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         });
         adjustBilling.load();
     },
-    //      employeeInquiryViewController.loadEorEmployeeList();
+    // employeeInquiryViewController.loadEorEmployeeList();
     /*
-		
-		// Open Billing AdjustMent 
-		var me = this;
-		Helper.showScreen("AdjustBilling", "AdjustBilling", '', 'main-eor-invoice-adjustBilling', me, '');
-	*/
+		 *  // Open Billing AdjustMent var me = this; Helper.showScreen("AdjustBilling", "AdjustBilling", '', 'main-eor-invoice-adjustBilling', me, '');
+		 */
     onPrintChecksBtnClick: function(btn) {
-        // write Print checks code here 
+        // write Print checks code here
         var me = this;
         var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
         var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
@@ -341260,7 +339509,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             }
         }
         if (!reprintChecks) {
-            //get sort order if first-time 
+            // get sort order if first-time
             if ((me.lookupReference('cmbCheckSortOrder').getValue() == null) || (Ext.isEmpty(me.lookupReference('cmbCheckSortOrder').getValue()))) {
                 Helper.showMessage('Alert', 'A Check sort order must be selected.', null, Ext.MessageBox.ALERT);
                 me.lookupReference('cmbCheckSortOrder').focus();
@@ -341268,8 +339517,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             }
         }
         if (reprintChecks) {
-            //only one IG if reprinting checks
-            //			me.lookupReference('cmbBankName').setValue(selectedRecord[0].get('bankId'));
+            // only one IG if reprinting checks
+            // me.lookupReference('cmbBankName').setValue(selectedRecord[0].get('bankId'));
             Ext.Msg.show({
                 title: 'Confirm',
                 msg: 'Checks have already been printed for Invoice Group ' + selectedRecord[0].get('invoiceGroupId') + '.  Are you sure you want to re-print checks?.',
@@ -341285,10 +339534,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             });
         } else {
             var selectionRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
-            /*for(var i = 0; i <selectionRecord.length  ;i++) {
-				currentForm.invoiceGroupId = selectionRecord[i].get('invoiceGroupId');
-				printJobs.push(currentForm);
-			}*/
+            /*
+			 * for(var i = 0; i <selectionRecord.length ;i++) { currentForm.invoiceGroupId = selectionRecord[i].get('invoiceGroupId'); printJobs.push(currentForm); }
+			 */
             // for update status to RUNNING
             for (var i = 0; i < selectionRecord.length; i++) {
                 var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectionRecord[i]);
@@ -341336,10 +339584,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                             title: 'Printing',
                             msg: msg,
                             buttons: Ext.Msg.OK,
-                            //							icon : Ext.Msg.QUESTION,
+                            // icon : Ext.Msg.QUESTION,
                             fn: function(btn) {
                                 if (btn === 'ok') {
-                                    //timeCard will Refresh
+                                    // timeCard will Refresh
                                     me.onRefreshBtnClick();
                                     var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
                                     if (timecardView != undefined) {
@@ -341354,7 +339602,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                             }
                         });
                     } catch (ex) {
-                        //Hide the progress bar upon success of operation
+                        // Hide the progress bar upon success of operation
                         Ext.MessageBox.hide();
                         Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                     }
@@ -341379,15 +339627,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         checkNumberController.parentViewController = me;
     },
     onPrintReportsBtnClick: function(btn) {},
-    // write print report code here 
+    // write print report code here
     onExportReportsBtnClick: function(btn) {},
-    // write export report code here 
+    // write export report code here
     onHoldfromGLBtnClick: function(btn) {
-        // write hold from gl code here 
-        // write unfinalize code here 
+        // write hold from gl code here
+        // write unfinalize code here
         var me = this;
         var isOnHold = 0;
-        // var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+        // var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
         var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
         var countInvoiceGroupsInSet = 0;
         var invoiceGroups = '';
@@ -341415,10 +339663,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             params: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     if (isReloadGrid) {
@@ -341433,7 +339681,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                         Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -341463,7 +339711,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             'parentTable': parentTable
         });
         noteStore.load();
-        //hide add note button
+        // hide add note button
         var noteAddBtn = Ext.ComponentQuery.query('button[text="Add note"]', invoicingNoteWindow)[0];
         noteAddBtn.hide();
         // pass parent controller to pop up window
@@ -341482,7 +339730,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         }
     },
     // write code here to regenerate report
-    //		this.processInvoiceGrp(btn);
+    // this.processInvoiceGrp(btn);
     processInvoiceGrp: function(btn) {
         var selectedInvoiceGrp = this.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
         if (selectedInvoiceGrp.length > 0) {
@@ -341504,10 +339752,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'GET',
             params: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     var result = response.responseText;
@@ -341519,7 +339767,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                         me.sendAjaxRequestforDisplayReport('gtnController/displayReport', param);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -341534,10 +339782,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         });
     },
     PostToTarget: function(data, target, url) {
-        /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
-        /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
-        /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
-        //Reuse the Form also
+        // / <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
+        // / <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
+        // / <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
+        // Reuse the Form also
         try {
             var pForm = $('#formPost');
             pForm.remove();
@@ -341580,30 +339828,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
         return;
     },
-    /*onFinalizeBtnClick : function(btn) {
-		// write code here to finalize
-		var selectedInvoiceGrp = this.lookupReference(
-				'invoiceGroupListGrid').getSelectionModel()
-				.getSelection();
-		if (selectedInvoiceGrp.length > 0) {
-			var invoiceGrpId = selectedInvoiceGrp[0].data.idInvoiceGroup;
-			this.showConfirmation(
-					'Are you sure you want to finalize Invoice Group '
-							+ invoiceGrpId + '?', 'Confirm?',
-					this.finalizeInvoiceGrp(invoiceGrpId));
-		}
-	},*/
-    /*finalizeInvoiceGrp : function(invoiceGrpId) {
-		Helper
-				.showMessage(
-						'',
-						"Invoice Group"
-								+ invoiceGrpId
-								+ " has been submitted for finalization."
-								+ " When the process is completed"
-								+ " the Invoice Group will appear in Invoicing.",
-						btn, Ext.Msg.INFO);
-	},*/
+    /*
+	 * onFinalizeBtnClick : function(btn) { // write code here to finalize var selectedInvoiceGrp = this.lookupReference( 'invoiceGroupListGrid').getSelectionModel() .getSelection(); if (selectedInvoiceGrp.length > 0) { var invoiceGrpId = selectedInvoiceGrp[0].data.idInvoiceGroup;
+	 * this.showConfirmation( 'Are you sure you want to finalize Invoice Group ' + invoiceGrpId + '?', 'Confirm?', this.finalizeInvoiceGrp(invoiceGrpId)); } },
+	 */
+    /*
+	 * finalizeInvoiceGrp : function(invoiceGrpId) { Helper .showMessage( '', "Invoice Group" + invoiceGrpId + " has been submitted for finalization." + " When the process is completed" + " the Invoice Group will appear in Invoicing.", btn, Ext.Msg.INFO); },
+	 */
     onInvoiceSearchBtnClick: function(btn) {
         // Add search button click code
         this.fetchInvoiceList();
@@ -341624,14 +339855,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     },
     // Add code here for showing the error and warnings
     // Get the error store and pass that into error window
-    /*var errorStore = Helper.getStoreObject(
-				'invoiceController/getInvoiceErrors',
-				'CapsPay.model.eor.GtnMessage', null, true);
-		Ext.create(
-				'CapsPay.view.mainview.eor.errorwin.ErrorWin',
-				{
-					dynamicStore : errorStore
-				});*/
+    /*
+		 * var errorStore = Helper.getStoreObject( 'invoiceController/getInvoiceErrors', 'CapsPay.model.eor.GtnMessage', null, true); Ext.create( 'CapsPay.view.mainview.eor.errorwin.ErrorWin', { dynamicStore : errorStore });
+		 */
     renderInvoiceGroupStatus: function(value, metaData, record, rowIndex, colIndex, store, view) {
         // renderer for batch status
         var notes = "";
@@ -341670,7 +339896,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
         var invoiceListStore = me.getStore('invoiceList');
         if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
-            //							invoiceListStore.getProxy().jsonData = true;
+            // invoiceListStore.getProxy().jsonData = true;
             invoiceListStore.getProxy().setExtraParams({
                 'eorId': eorId,
                 'invoiceGroupId': currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
@@ -341882,15 +340108,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
             }
         },
         /*
-		 * pageLimit : 100,//Helper.getDefaultPageSize(), pageOffset : 0,
-		 * remoteFilter : false, sorters : [ { property : 'invoiceGroupId',
-		 * direction : 'asc' } ], proxy : { type : 'ajax', url :
-		 * 'invoiceController/getInvoiceList', rsimpleSortMode : false,
-		 * startParam : 'pageOffset', limitParam : 'pageLimit', startParam :
-		 * 'startIndex', limitParam : 'pageSize', sortParam : 'sortColumn',
-		 * directionParam : 'sortDirection', actionMethods : { read : 'GET' },
-		 * jsonData : true, reader : { type : 'json', rootProperty : 'data',
-		 * totalProperty : 'total' } }
+		 * pageLimit : 100,//Helper.getDefaultPageSize(), pageOffset : 0, remoteFilter : false, sorters : [ { property : 'invoiceGroupId', direction : 'asc' } ], proxy : { type : 'ajax', url : 'invoiceController/getInvoiceList', rsimpleSortMode : false, startParam : 'pageOffset', limitParam :
+		 * 'pageLimit', startParam : 'startIndex', limitParam : 'pageSize', sortParam : 'sortColumn', directionParam : 'sortDirection', actionMethods : { read : 'GET' }, jsonData : true, reader : { type : 'json', rootProperty : 'data', totalProperty : 'total' } }
 		 */
         invoiceOfficeComboList: {
             model: 'CapsPay.model.eor.PreInvoice',
@@ -342139,7 +340358,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
                     valueField: 'checkSortOrder',
                     displayField: 'description',
                     queryMode: 'local',
-                    //forceSelection : true,
+                    // forceSelection : true,
                     value: 'Last, First',
                     reference: 'cmbCheckSortOrder',
                     bind: {
@@ -342403,7 +340622,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                                     valueField: 'batchType',
                                     displayField: 'batchTypeName',
                                     reference: 'batchType',
-                                    /*forceSelection : true,*/
+                                    /* forceSelection : true, */
                                     listConfig: {
                                         minWidth: 100
                                     },
@@ -342411,10 +340630,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                                     bind: {
                                         store: '{batchTypesList}'
                                     },
-                                    /*reference : 'cmbInvoiceOffice',
-						listeners : {
-							select : 'onInvoiceOfficeSelect'
-						},*/
+                                    /*
+					 * reference : 'cmbInvoiceOffice', listeners : { select : 'onInvoiceOfficeSelect' },
+					 */
                                     name: 'batchType'
                                 }
                             ]
@@ -342453,7 +340671,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                                     valueField: 'status',
                                     reference: 'statusCombo',
                                     displayField: 'statusName',
-                                    /*forceSelection : true,*/
+                                    /* forceSelection : true, */
                                     listConfig: {
                                         minWidth: 100
                                     },
@@ -342461,10 +340679,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                                     bind: {
                                         store: '{statusList}'
                                     },
-                                    /*reference : 'cmbInvoiceOffice',
-					listeners : {
-						select : 'onInvoiceOfficeSelect'
-					},*/
+                                    /*
+					 * reference : 'cmbInvoiceOffice', listeners : { select : 'onInvoiceOfficeSelect' },
+					 */
                                     name: 'status'
                                 }
                             ]
@@ -342513,7 +340730,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                                     format: Helper.getDefaultDateFormat(),
                                     // 'm/d/Y'
                                     name: 'fromPayDate',
-                                    /*value : new Date(),*/
+                                    /* value : new Date(), */
                                     reference: 'fromPayDate'
                                 },
                                 {
@@ -342522,7 +340739,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                                     reference: 'toPayDate',
                                     format: Helper.getDefaultDateFormat(),
                                     name: 'toPayDate',
-                                    /*value : new Date(),*/
+                                    /* value : new Date(), */
                                     reference: 'toPayDate'
                                 }
                             ]
@@ -342545,16 +340762,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                     ]
                 }
             ],
-            /*, {
-					xtype : 'button',
-					margin : '5 0 0 0',
-					text : 'Clear Filter',
-					iconCls : 'clearFilter-icon',
-					iconAlign : 'left',
-					scale : 'small',
-					handler : 'onInvoiceClearFilterBtnClick'
-				}*/
-            //		selType : 'checkboxmodel', // for checkbox selection model
+            /*
+				 * , { xtype : 'button', margin : '5 0 0 0', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', handler : 'onInvoiceClearFilterBtnClick' }
+				 */
+            // selType : 'checkboxmodel', // for checkbox selection model
             selModel: {
                 selType: 'checkboxmodel'
             },
@@ -342563,9 +340774,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                 storeName: '{invoiceList}'
             },
             columns: [
-                /*{
-			xtype : 'rownumberer'
-		},*/
+                /*
+					 * { xtype : 'rownumberer' },
+					 */
                 {
                     text: 'Update Count',
                     minWidth: 100,
@@ -342797,7 +341008,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                 {
                     xtype: 'toolbar',
                     dock: 'top',
-                    //enableOverflow : true,
+                    // enableOverflow : true,
                     reference: 'invoiceBottomToolbar',
                     items: [
                         {
@@ -342809,7 +341020,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                             xtype: 'button',
                             text: 'UnFinalize',
                             reference: 'btnUnFinalize',
-                            /*hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null),*/
+                            /* hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null), */
                             handler: 'onUnFinalizeBtnClick'
                         },
                         {
@@ -342837,7 +341048,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                             xtype: 'button',
                             text: 'Adjust Billing',
                             reference: 'btnAdjustBilling',
-                            //hidden : !Permission.isUserAuthorized("InvoiceAdjustBilling",null),
+                            // hidden : !Permission.isUserAuthorized("InvoiceAdjustBilling",null),
                             handler: 'onAdjustBillingBtnClick'
                         },
                         {
@@ -342850,7 +341061,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                             xtype: 'button',
                             text: 'Print Checks',
                             reference: 'btnPrintChecks',
-                            //				hidden : (!Permission.isUserAuthorized("InvoicePrintChecks",null) || !Permission.isUserAuthorized("InvoiceReprintChecks",null)),
+                            // hidden : (!Permission.isUserAuthorized("InvoicePrintChecks",null) || !Permission.isUserAuthorized("InvoiceReprintChecks",null)),
                             handler: 'onPrintChecksBtnClick'
                         },
                         {
@@ -342877,7 +341088,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                             xtype: 'button',
                             text: 'Hold from GL',
                             reference: 'holdFromGLBtn',
-                            /*hidden : !Permission.isUserAuthorized("InvoiceHoldFromGL",null),*/
+                            /* hidden : !Permission.isUserAuthorized("InvoiceHoldFromGL",null), */
                             handler: 'onHoldfromGLBtnClick'
                         },
                         {
@@ -342889,16 +341100,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                     ]
                 }
             ],
-            /*,
-			{
-				xtype : 'button',
-				text : 'Clear Filter',
-				iconCls : 'clearFilter-icon',
-				iconAlign : 'left',
-				scale : 'small',
-				disabled : true,
-				handler : 'onClearFilterBtnClick'
-			}*/
+            /*
+				 * , { xtype : 'button', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', disabled : true, handler : 'onClearFilterBtnClick' }
+				 */
             region: 'south',
             url: '',
             flex: 1,
@@ -343158,7 +341362,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel', {
 Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', {
     extend: Ext.app.ViewController,
     alias: 'controller.eor-voidadjustment-viewctrl',
-    //					requires : [ 'CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin' ],
+    // requires : [ 'CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin' ],
     initViewModel: function(viewModel) {
         var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
         var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -343192,20 +341396,17 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
     },
     onsSearchBtnClick: function(btn) {
         var me = this;
-        //						var currentForm = me.lookupReference('northVoidAdjustmentForm').getValues();
+        // var currentForm = me.lookupReference('northVoidAdjustmentForm').getValues();
         me.getVoidAdjustmentList();
     },
-    //						Ext.Msg.alert('Void/Adjustment Search Error', 'At least one search parameter must be submitted.');
+    // Ext.Msg.alert('Void/Adjustment Search Error', 'At least one search parameter must be submitted.');
     onTargetEorEmployeeBtnClick: function(btn) {
         var me = this;
         me.loadEorEmployeeList(true);
     },
-    /*var empSearchComboStore = me.getStore('empSearchComboList');
-		// open Eor Employee search window
-		Ext.create('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin',
-						{
-							staticStoreData : empSearchComboStore
-						});*/
+    /*
+		 * var empSearchComboStore = me.getStore('empSearchComboList'); // open Eor Employee search window Ext.create('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin', { staticStoreData : empSearchComboStore });
+		 */
     onCheckCashedCorrectChange: function(field, newVal, oldVal) {
         var me = this;
         if (field.getValue()) {
@@ -343267,10 +341468,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             var processingYear = selectedRecord.payDate.substring(0, 4);
             if (selectedRecord != undefined) {
                 if (adjustmentType == 'WAGE_MOVE') {
-                    /*if (selectedRecord == undefined) {
-						Ext.Msg.alert("Error","You must select one row in order to perform a wage move - all pay for that employee will be moved!");
-					} 
-					else*/
+                    /*
+					 * if (selectedRecord == undefined) { Ext.Msg.alert("Error","You must select one row in order to perform a wage move - all pay for that employee will be moved!"); } else
+					 */
                     if (selectedRecord.ssn == targetssn) {
                         Ext.Msg.alert("Error", "For a Wage Move, the SSNs must be different!");
                     } else if (selectedRecord.paymentStatus != 'C') {
@@ -343293,37 +341493,15 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     }
                 }
                 if (adjustmentType == null || adjustmentType != 'WAGE_MOVE') {
-                    /*if (selectedRecord.paymentStatus != null) {
-						if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) {
-							Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
-						} 
-						else if (rdVoidCheck.getValue() == true	&& (selectedRecord.paymentType != 'D') && (selectedRecord.paymentStatus != null) && (selectedRecord.paymentStatus != "")) {
-							Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
-						} 
-						else if (selectedRecord.payDate.substring(0,4) < previousYear) {
-							Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
-						}
-						else if (adjustmentType != 'REISSUE_CHECK' && selectedRecord.eorStatus == 'Closed') {
-							Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
-						}
-						else if (processingYear != selectedRecord.payDate.substring(0,4)) {
-							Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
-						}
-						else {
-							if (me.isValidVoidAdjust()) {
-								me.performVoidAdjustment(me);
-							}
-						} 
-					} else if (newBatchId == null) {
-						Ext.Msg.alert("Error","Please select a valid Adjustment Batch.");
-					}
-					else {
-						if (me.isValidVoidAdjust()) {
-							me.performVoidAdjustment(me);
-						}
-					}*/
+                    /*
+					 * if (selectedRecord.paymentStatus != null) { if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) { Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared."); } else if (rdVoidCheck.getValue() == true &&
+					 * (selectedRecord.paymentType != 'D') && (selectedRecord.paymentStatus != null) && (selectedRecord.paymentStatus != "")) { Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided."); } else if (selectedRecord.payDate.substring(0,4) < previousYear) {
+					 * Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear); } else if (adjustmentType != 'REISSUE_CHECK' && selectedRecord.eorStatus == 'Closed') { Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period."); } else if (processingYear !=
+					 * selectedRecord.payDate.substring(0,4)) { Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period."); } else { if (me.isValidVoidAdjust()) { me.performVoidAdjustment(me); } } } else if (newBatchId == null) { Ext.Msg.alert("Error","Please select a valid Adjustment
+					 * Batch."); } else { if (me.isValidVoidAdjust()) { me.performVoidAdjustment(me); } }
+					 */
                     var selectedRecord = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();
-                    //[0].data;
+                    // [0].data;
                     var isValidVoid = false;
                     var paymentTypeArr = [];
                     for (var i = 0; i < selectedRecord.length; i++) {
@@ -343367,7 +341545,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
     },
     performVoidAdjustment: function(me) {
         var selectedRecords = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();
-        //[0].data;
+        // [0].data;
         var paySheetIds = "";
         for (var i = 0; i < selectedRecords.length; i++) {
             if (selectedRecords[i].get('paySheetId')) {
@@ -343382,8 +341560,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         var targetEmployeeId = me.lookupReference('dspTargetEmployee').getValue();
         var voidCheckRd = me.lookupReference('rdVoidCheck').getValue() == true ? 1 : 0;
         var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect').getValue() == true ? 1 : 0;
-        /*var isAdjustBilling = me.lookupReference('cbBilling').getValue() == true ? 1 : 0;
-		var isAdjustEor = me.lookupReference('cbEOR').getValue() == true ? 1 : 0;*/
+        /*
+		 * var isAdjustBilling = me.lookupReference('cbBilling').getValue() == true ? 1 : 0; var isAdjustEor = me.lookupReference('cbEOR').getValue() == true ? 1 : 0;
+		 */
         var isUseOriginalResidentGeoCode = me.lookupReference('cbOrigResidentAddress').getValue() == true ? 1 : 0;
         var isUseOriginalFederalStateW4 = me.lookupReference('cbOrigFedStateW4').getValue() == true ? 1 : 0;
         var isRefundOriginalFees = me.lookupReference('cbRefundOrigFees').getValue() == true ? 1 : 0;
@@ -343406,7 +341585,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         }
         if (adjustmentType == 'WAGE_MOVE') {
             var paramsObject = {
-                    //paySheetId : selectedRecord.paySheetId,
+                    // paySheetId : selectedRecord.paySheetId,
                     paySheetIds: paySheetIds,
                     newBatchId: newBatchId,
                     userId: Helper.getLoginUserId(),
@@ -343416,7 +341595,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             me.sendAjaxRequest('voidAdjustmentController/saveOrUpdateVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
         } else {
             var paramsObject = {
-                    //paySheetId : selectedRecord.paySheetId,
+                    // paySheetId : selectedRecord.paySheetId,
                     paySheetIds: paySheetIds,
                     batchId: newBatchId,
                     userId: Helper.getLoginUserId(),
@@ -343432,7 +341611,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     isReduceFwtToAvoidRecoup: isReduceFwtToAvoidRecoup,
                     isReduceSwtToAvoidRecoup: isReduceSwtToAvoidRecoup,
                     isCheckReissue: isCheckReissue,
-                    //isCheckReissue,
+                    // isCheckReissue,
                     isNetReturned: isNetReturned,
                     targetEmployeeId: null,
                     // targetEmployeeId,
@@ -343468,14 +341647,14 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
     },
     sendPerformVoidAdjustAjaxRequest: function(serviceUrl, paramsObject, currentForm, currentGrid, newBatchId) {
         var me = this;
-        ///Ext.Ajax.setTimeout(360000);
+        // /Ext.Ajax.setTimeout(360000);
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             params: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 var result = null;
                 if (response.responseText != "") {
@@ -343496,7 +341675,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                         }
                     });
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -343512,19 +341691,19 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
     },
     reloadGrid: function(grid, form) {
         grid.getStore().loadPage(1);
-        //						me.lookupReference('voidAdjustmentGrid').getStore().load();
+        // me.lookupReference('voidAdjustmentGrid').getStore().load();
         form.reset();
     },
     sendAjaxRequest: function(serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid) {
         var me = this;
-        ///Ext.Ajax.setTimeout(360000);
+        // /Ext.Ajax.setTimeout(360000);
         Ext.Ajax.request({
             url: serviceUrl,
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             params: paramsObject,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 var result = null;
                 if (response.responseText != "") {
@@ -343540,7 +341719,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -343557,8 +341736,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
     onAdjustmentTypeComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var adjustmentType = cmb.getValue();
-        /*var cbBilling = me.lookupReference('cbBilling');
-		var cbEOR = me.lookupReference('cbEOR');*/
+        /*
+		 * var cbBilling = me.lookupReference('cbBilling'); var cbEOR = me.lookupReference('cbEOR');
+		 */
         var cbForceGarnishmentsRefund = me.lookupReference('cbForceGarnishmentsRefund');
         var cbOrigFedStateW4 = me.lookupReference('cbOrigFedStateW4');
         var cbRefundOrigFees = me.lookupReference('cbRefundOrigFees');
@@ -343580,10 +341760,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             targetSSNAllowed.hide();
         }
         if (adjustmentType == 'CUSTOMER_VOID') {
-            /*cbBilling.disable();
-			cbBilling.setValue(true);
-			cbEOR.disable();
-			cbEOR.setValue(true);*/
+            /*
+			 * cbBilling.disable(); cbBilling.setValue(true); cbEOR.disable(); cbEOR.setValue(true);
+			 */
             cbOrigFedStateW4.enable();
             cbOrigFedStateW4.setValue(true);
             cbRefundOrigFees.disable();
@@ -343606,10 +341785,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             cbForceGarnishmentsRefund.setValue(false);
             me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
         } else if (adjustmentType == 'CREDIT_DEBIT') {
-            /*cbBilling.enable();
-			cbBilling.setValue(true);
-			cbEOR.enable();
-			cbEOR.setValue(true);*/
+            /*
+			 * cbBilling.enable(); cbBilling.setValue(true); cbEOR.enable(); cbEOR.setValue(true);
+			 */
             cbOrigFedStateW4.enable();
             cbOrigFedStateW4.setValue(true);
             cbRefundOrigFees.enable();
@@ -343632,10 +341810,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             cbForceGarnishmentsRefund.setValue(false);
             me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
         } else if (adjustmentType == 'REISSUE_CHECK') {
-            /*cbBilling.disable();
-			cbBilling.setValue(false);
-			cbEOR.disable();
-			cbEOR.setValue(false);*/
+            /*
+			 * cbBilling.disable(); cbBilling.setValue(false); cbEOR.disable(); cbEOR.setValue(false);
+			 */
             cbOrigFedStateW4.enable();
             cbOrigFedStateW4.setValue(false);
             cbRefundOrigFees.disable();
@@ -343658,10 +341835,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             cbForceGarnishmentsRefund.setValue(false);
             me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
         } else if (adjustmentType == 'WRONG_EMPLOYEE') {
-            /*cbBilling.enable();
-			cbBilling.setValue(true);
-			cbEOR.enable();
-			cbEOR.setValue(true);*/
+            /*
+			 * cbBilling.enable(); cbBilling.setValue(true); cbEOR.enable(); cbEOR.setValue(true);
+			 */
             cbOrigFedStateW4.enable();
             cbOrigFedStateW4.setValue(true);
             cbRefundOrigFees.enable();
@@ -343685,10 +341861,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             cbForceGarnishmentsRefund.setValue(false);
             me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
         } else if (adjustmentType == 'WAGE_MOVE') {
-            /*cbBilling.disable();
-			cbBilling.setValue(false);
-			cbEOR.disable();
-			cbEOR.setValue(true);*/
+            /*
+			 * cbBilling.disable(); cbBilling.setValue(false); cbEOR.disable(); cbEOR.setValue(true);
+			 */
             cbOrigFedStateW4.disable();
             cbOrigFedStateW4.setValue(false);
             cbRefundOrigFees.disable();
@@ -343747,10 +341922,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         if (!Ext.isEmpty(currentForm.payDateFrom) && Ext.isEmpty(currentForm.payDateTo)) {
             currentForm.payDateTo = currentForm.payDateFrom;
         }
-        //if (me.lookupReference('txtEorEmployeeId').getValue() > 0) {
+        // if (me.lookupReference('txtEorEmployeeId').getValue() > 0) {
         if (clientCmb) {
             voidAdjustmentListStore.getProxy().setExtraParams({
-                //'ssn' : me.lookupReference('txtSSN').getValue(), // '569858015',
+                // 'ssn' : me.lookupReference('txtSSN').getValue(), // '569858015',
                 'eorEmployeeId': me.lookupReference('txtEorEmployeeId').getValue(),
                 'clientId': clientCmb.getValue(),
                 'projectId': currentForm.projectId,
@@ -343788,9 +341963,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             voidAdjustmentListStore.removeAll();
         }
     },
-    /*} else {
-			Helper.showMessage('Error', "You must select an SSN", null, Ext.MessageBox.ERROR);
-		}*/
+    /*
+		 * } else { Helper.showMessage('Error', "You must select an SSN", null, Ext.MessageBox.ERROR); }
+		 */
     onEmpSearchComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var empSerch = cmb.getValue();
@@ -343866,7 +342041,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                 params.searchBy = ssn + '' + lastName;
                 me.getEorEmployeeList(params, false);
             }
-            //ssn n lastname
+            // ssn n lastname
             else if (searchType == "Phone") {
                 var phone = me.lookupReference('txtEmployee').getValue();
                 params.searchBy = phone;
@@ -343906,7 +342081,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             }
         } else if (searchType == "SSN4LastName" && checkNum == "") {
             var ssn = me.lookupReference('txtEmployee').getValue();
-            //var lastName = me.lookupReference('txtEmployee1').getValue();
+            // var lastName = me.lookupReference('txtEmployee1').getValue();
             if ((ssn == null || ssn == "")) {
                 Helper.showMessage('Error', "You must provide an SSN", null, Ext.MessageBox.ERROR);
                 return false;
@@ -343925,16 +342100,15 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             }
         } else if (searchType == "Names" && checkNum == "") {
             var param1Value = me.lookupReference('txtEmployee').getValue();
-            //var param2Value = me.lookupReference('txtEmployee1').getValue();
+            // var param2Value = me.lookupReference('txtEmployee1').getValue();
             if ((param1Value.trim() == "")) {
                 Helper.showMessage('Error', "You must provide an SSN..", null, Ext.MessageBox.ERROR);
                 return false;
             }
         }
-        /*if(me.eorEmployeeId == null && checkNum == "") {
-			Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
-			return false;
-		}*/
+        /*
+		 * if(me.eorEmployeeId == null && checkNum == "") { Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR); return false; }
+		 */
         return true;
     },
     getEorEmployeeList: function(params, isTargetssn) {
@@ -343948,7 +342122,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         if (params.searchType == "SSN") {
             eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
         }
-        //						ssn = ssn.replace(/-/g, "");
+        // ssn = ssn.replace(/-/g, "");
         var regExp = /^\d{9}$/;
         if (regExp.test(params.searchBy)) {
             Helper.showProgressWin('Loading...', 'Please wait...');
@@ -343961,7 +342135,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                         Ext.MessageBox.hide();
                         if (!isTargetssn) {
                             eorEmployeeCheckSearchWindow.destroy();
-                            //									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+                            // Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
                             if (searchType == "SSN") {
                                 Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
                             } else if (searchType == "SSN4LastName") {
@@ -344010,7 +342184,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                                 me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
                                 me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
                                 // close the window
-                                //													eorEmployeeCheckSearchWindow.destroy();
+                                // eorEmployeeCheckSearchWindow.destroy();
                                 me.getVoidAdjustmentList();
                             }
                         }
@@ -344192,10 +342366,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin', {
         }
     ]
 });
-/*,
-		bind : {
-			store : '{vendorSearchList}'
-		}*/
+/*
+	 * , bind : { store : '{vendorSearchList}' }
+	 */
 
 Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
     extend: Ext.container.Container,
@@ -344271,7 +342444,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                 },
                                 {
                                     columnWidth: 0.25,
-                                    //width : 100,
+                                    // width : 100,
                                     xtype: 'textfield',
                                     margin: '0 0 0 10',
                                     reference: 'txtSSN',
@@ -344891,62 +343064,14 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                         }
                                     ]
                                 },
-                                /*,
-															{
-																boxLabel : 'Billing',
-																width : 180,
-																inputValue : '1',
-																disabled : true,
-																reference : 'cbBilling',
-																checked : true
-															},*/
-                                /*{
-																boxLabel : 'Billing',
-																width : 180,
-																inputValue : '1',
-																disabled : true,
-																reference : 'cbBilling',
-																checked : true
-															},
-															{
-																boxLabel : 'Use Original Fed/State W4s',
-																width : 180,
-																inputValue : '4',
-																disabled : true,
-																reference : 'cbOrigFedStateW4',
-																checked : true
-															},
-															{
-																boxLabel : 'EOR',
-																width : 200,
-																inputValue : '2',
-																disabled : true,
-																reference : 'cbEOR',
-																checked : true
-															},
-															{
-																boxLabel : 'Refund Original Handling Fees',
-																width : 200,
-																disabled : true,
-																reference : 'cbRefundOrigFees',
-																inputValue : '5'
-															},
-															{
-																boxLabel : 'Use Original Resident Address',
-																width : 190,
-																inputValue : '3',
-																disabled : true,
-																reference : 'cbOrigResidentAddress',
-																checked : true
-															},
-															{
-																boxLabel : 'Force MTF Refund',
-																width : 190,
-																inputValue : '3',
-																disabled : true,
-																reference : 'cbForceMTFRefund',
-																checked : false
-															}*/
+                                /*
+						 * , { boxLabel : 'Billing', width : 180, inputValue : '1', disabled : true, reference : 'cbBilling', checked : true },
+						 */
+                                /*
+					 * { boxLabel : 'Billing', width : 180, inputValue : '1', disabled : true, reference : 'cbBilling', checked : true }, { boxLabel : 'Use Original Fed/State W4s', width : 180, inputValue : '4', disabled : true, reference : 'cbOrigFedStateW4', checked : true }, { boxLabel : 'EOR',
+					 * width : 200, inputValue : '2', disabled : true, reference : 'cbEOR', checked : true }, { boxLabel : 'Refund Original Handling Fees', width : 200, disabled : true, reference : 'cbRefundOrigFees', inputValue : '5' }, { boxLabel : 'Use Original Resident Address', width : 190,
+					 * inputValue : '3', disabled : true, reference : 'cbOrigResidentAddress', checked : true }, { boxLabel : 'Force MTF Refund', width : 190, inputValue : '3', disabled : true, reference : 'cbForceMTFRefund', checked : false }
+					 */
                                 {
                                     xtype: 'fieldcontainer',
                                     layout: 'hbox',
@@ -345167,7 +343292,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: true,
             sorters: [
@@ -345510,7 +343635,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceModel', {
                     "iso": "US",
                     "name": "WYOMING"
                 },
-                //CANADIAN
+                // CANADIAN
                 {
                     "state": "AB",
                     "iso": "CA",
@@ -345590,8 +343715,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceModel', {
 Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -345600,7 +343724,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         if (selectedRecord != undefined) {
             var me = this;
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('agentMaintenanceForm');
             me.getStore('stateComboList').filter('iso', selectedRecord.get('country'));
             // load record in form
@@ -345641,13 +343765,13 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
         // pass parent controller to pop up window
         agentNoteController.parentViewController = me;
     },
-    //overriding save functionality
+    // overriding save functionality
     onSaveBtnClick: function(btn) {
         var me = this;
         me.currentForm = me.lookupReference('agentMaintenanceForm');
         me.currentGrid = me.lookupReference('agentMaintenanceGrid');
         var formFieldValues = me.currentForm.getValues();
-        //Mixin - function to save the form
+        // Mixin - function to save the form
         if (me.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('countryCombo'), me.lookupReference('stateCombo'), me.lookupReference('txtZip'))) {
             if (formFieldValues.agentId != null && formFieldValues.agentId != '') {
                 // update the record
@@ -346099,7 +344223,7 @@ Ext.define('CapsPay.model.reports.ReportManager', {
         },
         {
             name: 'userId',
-            //idSecurity_user
+            // idSecurity_user
             type: 'string'
         },
         {
@@ -346186,6 +344310,7 @@ Ext.define('CapsPay.model.reports.ReportManager', {
 
 /**
  * This class is the view model for the ReportManager view of reports section in main app.
+ * 
  * @author svangara
  */
 Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
@@ -346316,12 +344441,13 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
 // ...
 
 /**
-* view controller of ReportManager view
-* @author svangara
-*/
+ * view controller of ReportManager view
+ * 
+ * @author svangara
+ */
 Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController', {
     extend: Ext.app.ViewController,
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+    /* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -346360,10 +344486,10 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController'
         me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
     },
     PostToTarget: function(data, target, url) {
-        /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
-        /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
-        /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
-        //Reuse the Form also
+        // / <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
+        // / <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
+        // / <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
+        // Reuse the Form also
         try {
             var pForm = $j('#formPost');
             pForm.remove();
@@ -346471,7 +344597,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
                     reference: 'gridReportIntervalCmb',
                     valueField: 'interval',
                     displayField: 'intervalDescription',
-                    /*value : 'DAY_5',*/
+                    /* value : 'DAY_5', */
                     queryMode: 'local',
                     forceSelection: true,
                     labelSeparator: '',
@@ -346501,9 +344627,9 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
                             displayField: 'optionDescription',
                             queryMode: 'local',
                             forceSelection: true,
-                            //				listConfig : {
-                            //					minWidth : 200
-                            //				},
+                            // listConfig : {
+                            // minWidth : 200
+                            // },
                             bind: {
                                 store: '{reportSearchComboList}'
                             },
@@ -346641,9 +344767,9 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
                 {
                     text: 'Parameters',
                     dataIndex: 'params',
-                    /*renderer: function(value,metaTd){
-				return "<span onmouseover='javascript:showParams(this);' onmouseout='javascript:hideParams(this)'>"+value+"</span>";
-			},*/
+                    /*
+			 * renderer: function(value,metaTd){ return "<span onmouseover='javascript:showParams(this);' onmouseout='javascript:hideParams(this)'>"+value+"</span>"; },
+			 */
                     minWidth: 100
                 },
                 {
@@ -346819,10 +344945,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                     };
                     break;
                 /*
-			 * case 'LOOKUPRANGEV': fields =
-			 * this.createRangeCombo(paramsList[i],i); break;
-			 * 
-			 */
+				 * case 'LOOKUPRANGEV': fields = this.createRangeCombo(paramsList[i],i); break;
+				 * 
+				 */
                 case 'LOOKUPCOMBO':
                     fields = this.createCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
                     break;
@@ -346937,8 +345062,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
-                        //checked : defaultValues == null ? false: true,
-                        //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+                        // checked : defaultValues == null ? false: true,
+                        // checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
                         reference: 'cbRange' + i,
                         itemId: 'cbRange' + i,
                         listeners: {
@@ -346963,9 +345088,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 displayField: 'sourceDisplayValue',
                                 name: name + '_from',
                                 queryMode: 'local',
-                                //multiSelect : true,
+                                // multiSelect : true,
                                 disabled: true,
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 store: me.populateStore(record),
                                 reference: 'fromRange' + i,
                                 listConfig: {
@@ -347030,7 +345155,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             }
         }
     },
-    //		return store;
+    // return store;
     createRangeCombo: function(record, i, defaultValues, name) {
         var me = this;
         var lookupRangeCmb = Ext.create('Ext.container.Container', {
@@ -347055,8 +345180,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
-                        //checked : defaultValues == null ? false: true,
-                        //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+                        // checked : defaultValues == null ? false: true,
+                        // checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
                         reference: 'cbRange' + i,
                         itemId: 'cbRange' + i,
                         listeners: {
@@ -347081,9 +345206,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 displayField: 'sourceDisplayValue',
                                 name: name + '_from',
                                 queryMode: 'local',
-                                //multiSelect : true,
+                                // multiSelect : true,
                                 disabled: true,
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 store: me.populateStore(record),
                                 reference: 'fromRange' + i,
                                 listConfig: {
@@ -347134,14 +345259,14 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         }
                     }
                 }
-                /*if(this.lookupReference(toRange).getValue()) {
-					this.lookupReference(toRange).setValue('');
-				}*/
+                /*
+				 * if(this.lookupReference(toRange).getValue()) { this.lookupReference(toRange).setValue(''); }
+				 */
                 this.lookupReference(fromRange).disable();
             }
         }
     },
-    //this.lookupReference(toRange).disable();
+    // this.lookupReference(toRange).disable();
     createCombo: function(record, i, defaultValues, name) {
         var me = this;
         var cmb = Ext.create('Ext.container.Container', {
@@ -347165,7 +345290,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
-                        //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+                        // checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
                         reference: 'cbLookup' + i,
                         listeners: {
                             change: 'onLookupComboCheckBoxClick'
@@ -347189,7 +345314,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 displayField: 'sourceDisplayValue',
                                 queryMode: 'local',
                                 disabled: true,
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 store: me.populateStore(record),
                                 reference: 'cmbLookup' + i
                             }
@@ -347243,8 +345368,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
-                        //checked : defaultValues.toDate == null ? false : true,
-                        //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+                        // checked : defaultValues.toDate == null ? false : true,
+                        // checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
                         reference: cbReference,
                         listeners: {
                             change: 'onDateRangeCheckBoxClick'
@@ -347266,8 +345391,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 name: name + '_from',
                                 format: Helper.getDefaultDateFormat(),
                                 disabled: true,
-                                //value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 reference: 'fromDate' + i,
                                 listeners: {
                                     blur: 'updateFromToValue'
@@ -347291,8 +345416,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 format: Helper.getDefaultDateFormat(),
                                 name: name + '_to',
                                 disabled: true,
-                                //value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 reference: 'toDate' + i
                             }
                         ]
@@ -347340,7 +345465,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         var radioGrp = Ext.create('Ext.form.FieldSet', {
                 title: record.get('parameterPrompt'),
                 autoHeight: true,
-                //layout : 'hbox',
+                // layout : 'hbox',
                 items: [
                     {
                         xtype: 'radiogroup',
@@ -347372,7 +345497,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         name: record.get('parameterName'),
                         boxLabel: records[i].get('sourceDisplayValue'),
                         inputValue: records[i].get('sourceReportValue'),
-                        /*inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1,*/
+                        /* inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1, */
                         uncheckedValue: 0,
                         checked: records[i].get('sourceReportValue') == records[i].get('defaultValue') ? true : false
                     });
@@ -347429,8 +345554,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
-                        //checked : defaultValues == null ? false	: true,
-                        //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+                        // checked : defaultValues == null ? false : true,
+                        // checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
                         reference: 'cbGenericTextField' + i,
                         listeners: {
                             change: 'onGenericTextCheckBoxClick'
@@ -347450,7 +345575,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 margin: '0 0 0 10',
                                 value: defaultValues == null ? '' : defaultValues,
                                 disabled: true,
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 reference: 'txtGeneric' + i
                             }
                         ]
@@ -347500,11 +345625,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         columnWidth: 0.1,
                         maxWidth: 15,
                         xtype: 'checkbox',
-                        //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+                        // checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
                         margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
-                        //checked : defaultValues.to == null ? false : true,
+                        // checked : defaultValues.to == null ? false : true,
                         reference: 'cbTextFieldRange' + i,
                         listeners: {
                             change: 'onGenericTextFieldRangeCheckBoxClick'
@@ -347526,7 +345651,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 maskType: 'ssn',
                                 maskRe: /[+0-9]/,
                                 disabled: true,
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 value: defaultValues.from == null ? '' : defaultValues.from,
                                 reference: 'searchFrom' + i
                             }
@@ -347548,7 +345673,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 maskType: 'ssn',
                                 maskRe: /[+0-9]/,
                                 disabled: true,
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 value: defaultValues.to == null ? '' : defaultValues.to,
                                 reference: 'searchTo' + i
                             }
@@ -347580,11 +345705,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         columnWidth: 0.1,
                         maxWidth: 15,
                         xtype: 'checkbox',
-                        //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+                        // checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
                         margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
-                        //checked : defaultValues.to == null ? false : true,
+                        // checked : defaultValues.to == null ? false : true,
                         reference: 'cbTextFieldRange' + i,
                         listeners: {
                             change: 'onGenericTextFieldRangeCheckBoxClick'
@@ -347604,7 +345729,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 margin: '0 0 0 10',
                                 name: name + '_from',
                                 disabled: true,
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 value: defaultValues.from == null ? '' : defaultValues.from,
                                 reference: 'searchFrom' + i
                             }
@@ -347624,7 +345749,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 margin: '0 0 0 20',
                                 name: name + '_to',
                                 disabled: true,
-                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                // disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 value: defaultValues.to == null ? '' : defaultValues.to,
                                 reference: 'searchTo' + i
                             }
@@ -347718,7 +345843,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             headers: {
                 "Accept": "application/json"
             },
-            //jsonData:paramsObject,
+            // jsonData:paramsObject,
             params: paramsObject,
             success: function(response) {
                 try {
@@ -347737,7 +345862,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         Ext.MessageBox.hide();
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -347752,10 +345877,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         });
     },
     PostToTarget: function(data, target, url) {
-        /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
-        /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
-        /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
-        //Reuse the Form also
+        // / <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
+        // / <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
+        // / <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
+        // Reuse the Form also
         try {
             var pForm = $j('#formPost');
             pForm.remove();
@@ -348135,16 +346260,16 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
             } else {
                 for (var i = 0; i < noOfModifiedRecords.length; i++) {
                     noOfModifiedRecords[i].set('updateUser', Helper.getLoginUserId());
-                    //noOfModifiedRecords[i].commit();
+                    // noOfModifiedRecords[i].commit();
                     me.modifiedRecords.push(noOfModifiedRecords[i].getData());
                 }
                 me.saveFringeData(me.modifiedRecords);
             }
         }
     },
-    //me.reconfigureFringeGrid(false);
+    // me.reconfigureFringeGrid(false);
     saveFringeData: function(modifiedRecords) {
-        //write code here to save the fringe data
+        // write code here to save the fringe data
         var me = this;
         Ext.Ajax.request({
             url: 'fringeController/saveOrUpdateFringes',
@@ -348156,12 +346281,11 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
                     me.modifiedRecords = [];
                     me.lookupReference('timecardFringeGrid').getStore().removeAll();
                     me.getFringeList(1);
-                } /*var records = Ext.decode(response.responseText);
-					if(records.length > 0) {
-						me.lookupReference('timecardFringeGrid').getStore().loadData(records);
-					}*/
+                } /*
+					 * var records = Ext.decode(response.responseText); if(records.length > 0) { me.lookupReference('timecardFringeGrid').getStore().loadData(records); }
+					 */
                 catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -348263,7 +346387,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
                     text: 'Calc By',
                     dataIndex: 'calculatedBy',
                     align: 'right',
-                    //renderer : 'comboValueRenderer',
+                    // renderer : 'comboValueRenderer',
                     flex: 1,
                     minWidth: 100,
                     editor: {
@@ -348431,8 +346555,8 @@ Ext.define('CapsPay.view.timecard.fringe.Fringe', {
                 store: '{timecardFringeList}'
             },
             /*
-						 * listeners : { itemclick : 'onEmployeeSelect' },
-						 */
+		 * listeners : { itemclick : 'onEmployeeSelect' },
+		 */
             dockedItems: [
                 {
                     xtype: 'toolbar',
@@ -348460,7 +346584,7 @@ Ext.define('CapsPay.view.timecard.fringe.Fringe', {
                             reference: 'fringeEditBtn',
                             enableToggle: true,
                             hidden: true,
-                            //hidden : ((sessionStorage.getItem("tc_editFringe") == "1") || (sessionStorage.getItem("tc_isMasterAdmin") == "1")) ? false : true,
+                            // hidden : ((sessionStorage.getItem("tc_editFringe") == "1") || (sessionStorage.getItem("tc_isMasterAdmin") == "1")) ? false : true,
                             listeners: {
                                 'toggle': 'onFringeEditBtnClick'
                             }
@@ -348482,7 +346606,7 @@ Ext.define('CapsPay.view.timecard.fringe.Fringe', {
  */
 Ext.define('CapsPay.model.timecard.Deduction', {
     extend: Ext.data.Model,
-    //	idProperty : 'timecardDeductionId',
+    // idProperty : 'timecardDeductionId',
     fields: [
         {
             name: 'timecardDeductionId',
@@ -348806,7 +346930,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
         me.lookupReference('deductionTypeCombo').show();
         me.lookupReference('deductionTypeCombo').enable();
     },
-    //		Helper.setTrackingKeys(me);
+    // Helper.setTrackingKeys(me);
     onVendorNumberChange: function(field, newValue, oldValue) {
         var me = this;
         if (newValue.length <= 0) {
@@ -348841,14 +346965,14 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
             me.lookupReference('amountField').setValue('0.00');
         } else {
             me.lookupReference('rateField').enable();
-            //me.lookupReference('calculatedOnCombo').enable();
+            // me.lookupReference('calculatedOnCombo').enable();
             if (me.lookupReference('calculatedOnCombo').getValue() == 'F') {
                 me.lookupReference('calculateByCombo').setValue('F');
                 me.lookupReference('calculateByCombo').disable();
             } else {}
         }
     },
-    //me.lookupReference('calculateByCombo').enable();
+    // me.lookupReference('calculateByCombo').enable();
     onCalculateOnSelect: function(combo, record) {
         var me = this;
         if (combo.getValue() == "F" || me.lookupReference('zeroNetCheckBox').getValue()) {
@@ -348856,7 +346980,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
             me.lookupReference('calculateByCombo').disable();
         } else {}
     },
-    //me.lookupReference('calculateByCombo').enable();
+    // me.lookupReference('calculateByCombo').enable();
     onDeductionSelect: function(view, selectedRecord, item, index, event) {
         var me = this;
         me.currentForm = me.lookupReference('timecardDeductionForm');
@@ -348865,22 +346989,19 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
                 me.lookupReference('calculateByCombo').setValue('F');
                 me.lookupReference('calculateByCombo').disable();
             }
-            /*else {
-				me.lookupReference('calculateByCombo').enable();
-			}*/
+            /*
+				 * else { me.lookupReference('calculateByCombo').enable(); }
+				 */
             if (selectedRecord.get('timecardDeductionType') == "EOR" || selectedRecord.get('timecardDeductionType') == "UNION") {
                 me.lookupReference('deductionTypeCombo').disable();
-            } else //				me.lookupReference('dspDescription').disable();
+            } else // me.lookupReference('dspDescription').disable();
             {
                 me.lookupReference('deductionTypeCombo').enable();
             }
-            /*if(((selectedRecord.get('contractUnionDeductionId') != null && selectedRecord.get('contractUnionDeductionId') > 0) ||
-					(selectedRecord.get('contractUnionDeductionId') != null && selectedRecord.get('contractUnionDeductionId') > 0)) && (selectedRecord.get('batchType').toLowerCase() != 'adjustment')
-			) {
-				me.lookupReference('calculatedOnCombo').disable();
-			} else {
-				me.lookupReference('calculatedOnCombo').enable();
-			}*/
+            /*
+			 * if(((selectedRecord.get('contractUnionDeductionId') != null && selectedRecord.get('contractUnionDeductionId') > 0) || (selectedRecord.get('contractUnionDeductionId') != null && selectedRecord.get('contractUnionDeductionId') > 0)) && (selectedRecord.get('batchType').toLowerCase() !=
+			 * 'adjustment') ) { me.lookupReference('calculatedOnCombo').disable(); } else { me.lookupReference('calculatedOnCombo').enable(); }
+			 */
             if (selectedRecord.get('isBillableDeduction') == 1) {
                 me.lookupReference('trackingKeysFieldSet').show();
                 Helper.setTrackingKeys(me);
@@ -348907,9 +347028,9 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
                 me.lookupReference('calculateByCombo').setValue('F');
                 me.lookupReference('calculateByCombo').disable();
             }
-            /*else {
-				me.lookupReference('calculateByCombo').enable();
-			}*/
+            /*
+				 * else { me.lookupReference('calculateByCombo').enable(); }
+				 */
             if (selectedRecord.get('isBillableDeduction') == 1) {
                 me.lookupReference('billableDeduction').setValue(selectedRecord.get('isBillableDeduction') == 1 ? 'Yes' : 'No');
             }
@@ -348928,7 +347049,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
             me.lookupReference('deleteButton').disable();
         }
         me.lookupReference('deductionTypeCombo').enable();
-        //		me.lookupReference('calculatedOnCombo').enable();
+        // me.lookupReference('calculatedOnCombo').enable();
         if (me.isNegativeTimeCard == true) {
             me.lookupReference('saveButton').disable();
             me.lookupReference('deleteButton').disable();
@@ -349017,9 +347138,9 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
                                 me.timecardController.tempDeductionList.splice(selectedIndex, 1);
                                 me.onClearBtnClick();
                             } else {
-                                //Showing the progress bar
+                                // Showing the progress bar
                                 me.showProgressWindow('Updating, please wait...', 'Updating...');
-                                //submiting the record
+                                // submiting the record
                                 selectedRecord.deleted = formFieldValues.deleted;
                                 me.submitFormDetails(Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, selectedRecord, false);
                             }
@@ -349028,19 +347149,20 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
                         }
                     }
                 });
-            } else /*formFieldValues.timecardHeaderId = me.timecardHeaderId;
-				this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, formFieldValues, false);*/
+            } else /*
+				 * formFieldValues.timecardHeaderId = me.timecardHeaderId; this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, formFieldValues, false);
+				 */
             {
                 Helper.showMessage('Information', "You can only delete One-Time Deductions on this screen, use the 'Not Taken' Checkbox to disable a regular Deduction for this Timecard", null, Ext.MessageBox.INFO);
             }
         }
     },
-    /*function is called to save/delete/update/duplicate the form */
+    /* function is called to save/delete/update/duplicate the form */
     submitFormDetails: function(operation, currentGrid, currentForm, formValues) {
         // add login user id
         formValues.updateUser = Helper.getLoginUserId();
         var me = this;
-        //Validating form data
+        // Validating form data
         if (!currentForm.isValid()) {
             return;
         }
@@ -349062,12 +347184,12 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
                             me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
                             me.reloadGrid(currentGrid, currentForm);
                         } else {
-                            //Hide the progress bar upon success of operation
+                            // Hide the progress bar upon success of operation
                             Ext.MessageBox.hide();
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -349148,7 +347270,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
         me.lookupReference('timecardDeductionForm').reset();
         me.getDeductionList(me.timecardHeaderId);
         me.lookupReference('deductionTypeCombo').enable();
-        //		me.lookupReference('calculatedOnCombo').enable();
+        // me.lookupReference('calculatedOnCombo').enable();
         if (me.isNegativeTimeCard == true) {
             me.lookupReference('saveButton').disable();
             me.lookupReference('deleteButton').disable();
@@ -349182,12 +347304,12 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
     onVendorEnter: function(field, e) {
         var me = this;
         if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-            //open vendor name search window
+            // open vendor name search window
             me.openVendorSearchWindow();
         }
     },
     onFindVendorBtnClick: function(btn) {
-        //open vendor name search window
+        // open vendor name search window
         var me = this;
         me.openVendorSearchWindow();
     },
@@ -349914,30 +348036,17 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
                 },
                 {
                     xtype: 'fieldcontainer',
-                    //anchor : '100%',
+                    // anchor : '100%',
                     layout: 'hbox',
                     defaults: {
                         labelSeparator: '',
                         margin: '0 0 0 0'
                     }
                 },
-                /*,
-													items : [ {
-														xtype : 'textfield',
-														labelWidth : 120,
-														fieldLabel : 'Bank Account',
-														width : '35%',
-														maxWidth : 275,
-														name : 'bankAccount'
-													}, {
-														xtype : 'textfield',
-														labelWidth : 120,
-														margin : '0 0 0 10',
-														fieldLabel : 'Bank Route',
-														width : '35%',
-														maxWidth : 250,
-														name : 'bankRoute'
-													}]*/
+                /*
+						 * , items : [ { xtype : 'textfield', labelWidth : 120, fieldLabel : 'Bank Account', width : '35%', maxWidth : 275, name : 'bankAccount' }, { xtype : 'textfield', labelWidth : 120, margin : '0 0 0 10', fieldLabel : 'Bank Route', width : '35%', maxWidth : 250,
+						 * name : 'bankRoute' }]
+						 */
                 {
                     xtype: 'fieldcontainer',
                     anchor: '100%',
@@ -349960,7 +348069,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
                                     xtype: 'textfield',
                                     labelWidth: 120,
                                     fieldLabel: 'Vendor Number',
-                                    //width : '35%',
+                                    // width : '35%',
                                     reference: 'txtVendorNumber',
                                     maxWidth: 250,
                                     name: 'vendorNumber',
@@ -350745,7 +348854,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeErrorWindow', {
             modelName: 'CapsPay.model.timecard.FringeError',
             flex: 1,
             autoScroll: true,
-            //		 title : 'Fringe Errors',
+            // title : 'Fringe Errors',
             columns: [
                 {
                     text: 'Message',
@@ -350771,13 +348880,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
-    //timecardController : null,            
-    /*	currentClientData : null,
-	currentProjectData : null,
-	loginData : null,*/
+    // 'CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe',
+    // 'CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction',
+    // timecardController : null,
+    /*
+	 * currentClientData : null, currentProjectData : null, loginData : null,
+	 */
     hourcardHeaderDetail: null,
     modifiedRecords: [],
-    //isNew : false,
+    // isNew : false,
     isEnableFringes: true,
     payTypeInformation: null,
     timecardHeaderId: null,
@@ -350880,7 +348991,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             params.searchBy = ssn + '' + lastName;
             me.getEorEmployeeList(params);
         }
-        //ssn n lastname
+        // ssn n lastname
         else if (searchType == "Phone") {
             var phone = me.lookupReference('txtEmployee').getValue();
             params.searchBy = phone;
@@ -350918,7 +349029,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 Ext.MessageBox.hide();
                 if (eorEmployeeCheckSearchStore.getCount() == 0) {
                     hourCardEmployeeSearchWindow.destroy();
-                    //									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+                    // Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
                     if (searchType == "SSN") {
                         Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
                     } else if (searchType == "SSN4LastName") {
@@ -350941,7 +349052,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         hourCardEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
                     } else {
                         me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-                        //										me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+                        // me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
                         // close the window
                         try {
                             me.onEmployeeSelect(selectedRecord);
@@ -350968,9 +349079,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     },
     loadHourcard: function(timecardHeaderId, batchStatus, hourcardController) {
         var me = hourcardController;
-        //hide the emplyee search panel if it is existing timecard
+        // hide the emplyee search panel if it is existing timecard
         me.lookupReference('employeeDetailPanel').hide();
-        //resetting the modified gross records
+        // resetting the modified gross records
         me.timecardHeaderId = timecardHeaderId;
         me.batchStatus = batchStatus;
         me.modifiedRecords = [];
@@ -350989,7 +349100,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                     }
                     me.loadDetail(hourcardDetail);
                     if (hourcardDetail.prevTypeCardTypeId != null) {
-                        /*if (hourcardDetail.prevTypeCardTypeId == 3) {*/
+                        /* if (hourcardDetail.prevTypeCardTypeId == 3) { */
                         me.prevTypeCardTypeId = hourcardDetail.prevTypeCardTypeId;
                         me.lookupReference('revertToCrewButton').show();
                     }
@@ -351001,9 +349112,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     },
     loadHourcardOverrideDetails: function(timecardHeaderId, batchStatus, hourcardController) {
         var me = hourcardController;
-        //hide the emplyee search panel if it is existing timecard
+        // hide the emplyee search panel if it is existing timecard
         me.lookupReference('employeeDetailPanel').hide();
-        //resetting the modified gross records
+        // resetting the modified gross records
         me.timecardHeaderId = timecardHeaderId;
         me.batchStatus = batchStatus;
         me.modifiedRecords = [];
@@ -351042,8 +349153,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             if (hourcardDetail.batchStatus == 'Open') {
                 me.isNegativeTimeCard = false;
                 me.lookupReference('saveHourcardButton').enable();
-                /*me.lookupReference('updateButton').enable();
-				me.lookupReference('deleteButton').enable();*/
+                /*
+				 * me.lookupReference('updateButton').enable(); me.lookupReference('deleteButton').enable();
+				 */
                 me.lookupReference('saveAsNewButton').enable();
                 me.lookupReference('recalculateFringeButton').enable();
             }
@@ -351053,7 +349165,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         var me = this;
         me.hourcardHeaderDetail = Ext.create('CapsPay.model.timecard.HourTimecard');
         Ext.apply(me.hourcardHeaderDetail.data, hourcardDetail);
-        //me.hourcardHeaderDetail = hourcardDetail;
+        // me.hourcardHeaderDetail = hourcardDetail;
         if (hourcardDetail == null) {
             Helper.showMessage('ERROR', "There was an error loading this Timecard.\nPlease resubmit.", null, Ext.MessageBox.ERROR);
             me.getView().destroy();
@@ -351077,7 +349189,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         if (hourcardDetail.isCfwtExemptForBatch == 1) {
             me.lookupReference('isCwftExemptCheckBox').show();
             me.lookupReference('isCwftExemptCheckBox').setValue(true);
-        } else //me.lookupReference('isCwftExemptCheckBox').setValue((hourcardDetail.isCfwtExempt == 1 ? true : false));
+        } else // me.lookupReference('isCwftExemptCheckBox').setValue((hourcardDetail.isCfwtExempt == 1 ? true : false));
         {
             me.lookupReference('isCwftExemptCheckBox').hide();
             me.lookupReference('isCwftExemptCheckBox').setValue(false);
@@ -351101,11 +349213,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             me.lookupReference('corporationNameField').setValue('');
             me.lookupReference('corporationNameField').hide();
         }
-        //initialize revert button
+        // initialize revert button
         me.initializeRevertButton(hourcardDetail.prevTimecardType, hourcardDetail.prevTimecardType);
-        //setting the project info
+        // setting the project info
         me.setProjectInfo(hourcardDetail);
-        //load hourcard detail
+        // load hourcard detail
         me.loadHourcardDetail(hourcardDetail);
     },
     onFirstBtnClick: function() {
@@ -351128,7 +349240,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     },
     getHourTimecardFromBatch: function(type) {
         var me = this;
-        //load hourtimecard from timecard List screen
+        // load hourtimecard from timecard List screen
         var timecardsView = Ext.ComponentQuery.query('batch-timecard')[0];
         var timecardController = timecardsView.getController();
         var timecardsGrid = timecardController.lookupReference('timecardGrid');
@@ -351171,7 +349283,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             me.timecardHeaderId = null;
             return;
         }
-        //load hourcard detail
+        // load hourcard detail
         if (me.timecardHeaderId != null) {
             Helper.showProgressWin('Loading...', 'Please wait...');
             me.loadHourcard(me.timecardHeaderId, me.batchStatus, me);
@@ -351232,7 +349344,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
     },
     onHourCardRetainBtnClick: function() {
-        // write code  here to retain the hour timecard
+        // write code here to retain the hour timecard
         var me = this;
         if (me.modifiedRecords.length > 0) {
             Ext.Msg.show({
@@ -351251,7 +349363,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
     },
     onHourCardRemoveBtnClick: function() {
-        // write code  here to remove the hour timecard
+        // write code here to remove the hour timecard
         var me = this;
         if (me.modifiedRecords.length > 0) {
             Ext.Msg.show({
@@ -351270,7 +349382,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
     },
     onRevertToCrewBtnClick: function() {
-        //TO-DO revert to crew 
+        // TO-DO revert to crew
         var me = this;
         var timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
         var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
@@ -351281,16 +349393,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             // Get crewtimecard controller
             var oneDaySagTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
             var oneDaySagTimecardController = oneDaySagTimecardView.getController();
-            //Load crewtimecard detail
+            // Load crewtimecard detail
             Helper.showProgressWin('Loading...', 'Please wait...');
-            //crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
+            // crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
             oneDaySagTimecardController.loadSagOrExtraExistingTimecard(timecardHeaderId, '1DSAG');
         } else {
             // open Crew Timecard view
             timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "CREW", 0);
             var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
             var crewTimecardController = crewTimecardView.getController();
-            //Load crewtimecard detail
+            // Load crewtimecard detail
             Helper.showProgressWin('Loading...', 'Please wait...');
             crewTimecardController.timecardType = 'CREW';
             crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
@@ -351298,17 +349410,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     },
     onContractNameSelect: function(combo, record) {
         var me = this;
-        //me.clearComboStore(true, true, true, true, true);
+        // me.clearComboStore(true, true, true, true, true);
         me.loadComboStore(record.get('contractId'), null, null, record.get('contractType'), "");
     },
     onUnionLocalSelect: function(combo, record) {
         var me = this;
-        //me.clearComboStore(false, true, true, true, true);
+        // me.clearComboStore(false, true, true, true, true);
         me.loadComboStore(null, record.get('contractUnionId'), null, me.lookupReference('contractCombo').getSelectedRecord().get('contractType'), record.get('unionId'));
     },
     onScheduleSelect: function(combo, record) {
         var me = this;
-        //me.clearComboStore(false, false, true, false, false);
+        // me.clearComboStore(false, false, true, false, false);
         me.loadComboStore(null, null, record.get('contractUnionScheduleId'), null, null);
     },
     onJobTitleSelect: function(combo, record) {
@@ -351360,7 +349472,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         if (scale.getValue() == null || parseFloat(scale.getValue()) == 0 || payUnits.getValue() == null || parseFloat(payUnits.getValue()) == 0 || payAmount.getValue() == null || parseFloat(payAmount.getValue()) == 0) {
             return "0.00";
         }
-        //var scaleVal = parseFloat(scale.getValue());
+        // var scaleVal = parseFloat(scale.getValue());
         var payUnitsVal = parseFloat(payUnits.getValue());
         var payAmountVal = parseFloat(payAmount.getValue());
         var scaleVal = parseFloat(scale.getValue());
@@ -351416,7 +349528,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
     },
     onHideRateChange: function() {
-        //alert('onHideRateChange');
+        // alert('onHideRateChange');
         var me = this;
         var overrideAmountField = me.lookupReference('overrideAmountCheckBox');
         var isOverrideAmount = overrideAmountField.getValue();
@@ -351428,13 +349540,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             if (isOverrideAmount) {
                 isOverrideAmount ? payAmountField.enable() : payAmountField.disable();
                 if (!isOverrideAmount) {
-                    //recalculate calcRate from payRate/hourlyRate
+                    // recalculate calcRate from payRate/hourlyRate
                     calculateRateField.setValue(calculateRateField.getValue());
                     payAmountField.setValue(me.calculatePayAmount(calculateRateField, me.lookupReference('scaleField'), me.lookupReference('payUnitsField')));
                 }
             }
-        } else //negRate.setValue(currPcPayCardGrossRow.getHourlyPayRate());
-        //payAmount.setValue(calcPayAmount());
+        } else // negRate.setValue(currPcPayCardGrossRow.getHourlyPayRate());
+        // payAmount.setValue(calcPayAmount());
         {
             overrideAmountField.setValue(false);
             payAmountField.disable();
@@ -351463,7 +349575,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
     },
     onOverrideSickTimeHoursChange: function() {
-        //alert('onOverrideSickTimeHoursChange');
+        // alert('onOverrideSickTimeHoursChange');
         var me = this;
         var sickTimeHoursField = me.lookupReference('sickTimeHoursField');
         var isOverrideSickTimeHours = me.lookupReference('overrideSickTimeHours').getValue();
@@ -351527,13 +349639,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
     },
     onSaveAsNewBtnClick: function() {
-        //alert('onSaveAsNewBtnClick');
+        // alert('onSaveAsNewBtnClick');
         var me = this;
-        //me.isNew = true;
+        // me.isNew = true;
         me.saveHourcardGross(false, true);
     },
-    //						me.lookupReference('hourcardForm').reset();
-    //						me.lookupReference('workStartDateField').focus();
+    // me.lookupReference('hourcardForm').reset();
+    // me.lookupReference('workStartDateField').focus();
     saveHourcardGross: function(isUpdateClick, isSaveAsNewClick) {
         var me = this;
         var form = me.lookupReference('hourcardForm');
@@ -351581,7 +349693,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         hourcardGross.set('payTypeCodeDescription', me.lookupReference('payTypeTxtField').getValue() + ' - ' + me.lookupReference('payTypeDescription').getValue());
                     } else {
                         hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());
-                        //me.lookupReference('payTypeDescription').getValue());
+                        // me.lookupReference('payTypeDescription').getValue());
                         hourcardGross.set('payTypeCodeDescription', me.lookupReference('payTypeTxtField').getValue() + ' - ' + me.lookupReference('payTypeDescription').getValue());
                     }
                     hourcardGross.set('revMask', me.payTypeInformation.revMask);
@@ -351611,15 +349723,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                     }
                     hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
                 } else /*
-				 if(me.lookupReference('sickTimeAccrualCheckBox') != undefined) { 
-				  if(me.lookupReference('sickTimeAccrualCheckBox').getValue()) {
-				  hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue()); 
-				  }
-				  else { 
-				  	hourcardGross.set('sickTimeHours', "0.00");
-				   } 
-				  }
-				 */
+					 * if(me.lookupReference('sickTimeAccrualCheckBox') != undefined) { if(me.lookupReference('sickTimeAccrualCheckBox').getValue()) { hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue()); } else { hourcardGross.set('sickTimeHours', "0.00"); } }
+					 */
                 {
                     if (me.lookupReference('hourcardGrid').getSelectionModel().getSelection() != null && me.lookupReference('hourcardGrid').getSelectionModel().getSelection() != undefined) {
                         var selectedGridRecord = me.lookupReference('hourcardGrid').getSelectionModel().getSelection()[0].getData();
@@ -351668,13 +349773,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 } else {
                     hourcardGross.set('pensionHours', "0.00");
                 }
-                /* if(form.getValues().timecardGrossId != '' && form.getValues().timecardGrossId != 0) {
-				 Ext.apply(hourcardGross.data, form.getValues());
-			 } else {
-				 hourcardGross.set('timecardGrossId' , new Date().getTime());
-				 Ext.apply(hourcardGross.data, form.getValues());
-			 }*/
-                //							Ext.apply(hourcardGross.data, form.getValues());
+                /*
+				 * if(form.getValues().timecardGrossId != '' && form.getValues().timecardGrossId != 0) { Ext.apply(hourcardGross.data, form.getValues()); } else { hourcardGross.set('timecardGrossId' , new Date().getTime()); Ext.apply(hourcardGross.data, form.getValues()); }
+				 */
+                // Ext.apply(hourcardGross.data, form.getValues());
                 hourcardGross.commit();
                 me.validateWorkStartAndEndDate(hourcardGross, isUpdateClick, isSaveAsNewClick);
                 me.renderColor();
@@ -351784,7 +349886,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             hourcardGrossStore.removeAt(recordIndex);
             hourcardGross.set('id', id);
             hourcardGrossStore.insert(recordIndex, hourcardGross);
-            //select record after update
+            // select record after update
             me.lookupReference('hourcardGrid').getSelectionModel().select(recordIndex);
         }
         for (var i = 0; i < me.modifiedRecords.length; i++) {
@@ -351792,7 +349894,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 me.modifiedRecords.splice(i, 1);
             }
         }
-        //set totals
+        // set totals
         me.setTotals(hourcardGrossStore);
         me.modifiedRecords.push(hourcardGross);
         me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
@@ -351886,16 +349988,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     },
     onUpdateBtnClick: function() {
         var me = this;
-        //me.isNew = false;
+        // me.isNew = false;
         me.saveHourcardGross(true);
     },
-    //me.setDefaultValues(true);
+    // me.setDefaultValues(true);
     onDeleteBtnClick: function() {
         var me = this;
         var hourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
         if (hourcardGross != null) {
-            //me.isNew = false;
-            //Remove the hourcard gross
+            // me.isNew = false;
+            // Remove the hourcard gross
             var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
             var hourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
             var recordIndex = hourcardGrossStore.findExact('id', hourcardGross.get('id'));
@@ -351952,8 +350054,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         Helper.showProgressWin('Loading...', 'Please wait...');
         // write code here to populate the default values
         var me = this;
-        //me.lookupReference('hourcardForm').reset();
-        //me.lookupReference('workStartDateField').focus();
+        // me.lookupReference('hourcardForm').reset();
+        // me.lookupReference('workStartDateField').focus();
         me.lookupReference('updateButton').disable();
         me.lookupReference('deleteButton').disable();
         if (me.hourcardHeaderDetail != null) {
@@ -351962,7 +350064,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
             }
             if (!isUpdateClick && !isSaveAsNewClick) {
-                /*me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId, hourcardHeader.getData().locationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);*/
+                /*
+				 * me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId,
+				 * hourcardHeader.getData().locationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);
+				 */
                 me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId, hourcardHeader.getData().projectLocationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);
             }
         }
@@ -352008,10 +350113,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         me.hourcardHeaderDetail.set('eorEmployeeId', me.lookupReference('eorEmployeeIdField').getValue());
         var hourcardGrossList = [];
         var count = me.modifiedRecords.length;
-        //me.lookupReference('hourcardGrid').getStore().getCount();
+        // me.lookupReference('hourcardGrid').getStore().getCount();
         for (var i = 0; i < count; i++) {
             var hourcardGross = me.modifiedRecords[i].getData();
-            //me.lookupReference('hourcardGrid').getStore().getAt(i).getData();
+            // me.lookupReference('hourcardGrid').getStore().getAt(i).getData();
             delete hourcardGross['id'];
             if (me.keepHourcardGrossList == true) {
                 hourcardGross.timecardDayId = 0;
@@ -352030,10 +350135,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
         delete hourTimecardDto['id'];
         hourTimecardDto.isEnableFringes = me.isEnableFringes == true ? 0 : 1;
-        //hourTimecardDto.set('isEnableFringes', me.isEnableFringes == true ? 0 : 1);
+        // hourTimecardDto.set('isEnableFringes', me.isEnableFringes == true ? 0 : 1);
         hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
-        //						hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
-        //reseting the modified records on save
+        // hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
+        // reseting the modified records on save
         me.modifiedRecords = [];
         me.saveHourTimecard(hourTimecardDto, "hourTimecardController/saveOrUpdateHourTimecard");
     },
@@ -352048,9 +350153,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             jsonData: formValues,
             success: function(response) {
                 try {
-                    //set compute flag to auto refresh timecard screen
+                    // set compute flag to auto refresh timecard screen
                     Helper.setComputeFlag(true);
-                    //reseting the modified records on save
+                    // reseting the modified records on save
                     me.modifiedRecords = [];
                     if (response != undefined) {
                         var hourcardDetail = Ext.decode(response.responseText);
@@ -352064,7 +350169,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         me.prevTypeCardTypeId = null;
                         me.rateUnits = '';
                         Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
-                        //						Ext.MessageBox.hide(); 
+                        // Ext.MessageBox.hide();
                         if (hourcardDetail.fringeStatus == 'fringeError') {
                             Ext.MessageBox.hide();
                             var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
@@ -352079,15 +350184,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         }
                     }
                 } catch (ex) {
-                    //set compute flag to auto refresh timecard screen
+                    // set compute flag to auto refresh timecard screen
                     Helper.setComputeFlag(false);
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
             },
             failure: function(response) {
-                //set compute flag to auto refresh timecard screen
+                // set compute flag to auto refresh timecard screen
                 Helper.setComputeFlag(false);
                 if (response.responseText) {
                     Ext.Msg.alert('Error', response.responseText);
@@ -352104,7 +350209,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             fringeView.getController().timecardHeaderId = me.hourcardHeaderDetail.data.timecardHeaderId;
             fringeView.getController().isShowEmployeeFringes = 1;
             fringeView.getController().getFringeList(1);
-            //if batch type is accrual payout or batch is not open then hide edit fringes button
+            // if batch type is accrual payout or batch is not open then hide edit fringes button
             var fringeEditButton = Ext.ComponentQuery.query('#fringeEditBtnItemId', fringeView)[0];
             if (fringeEditButton != null) {
                 if (Helper.isAccrualPayoutBatch(Helper.getBatchType()) || !me.isOpen()) {
@@ -352121,7 +350226,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             Helper.showMessage('Information', "The HourCard has changes that must be Saved to recalculate fringes.", null, Ext.MessageBox.INFO);
             return;
         }
-        //Recalculate fringes
+        // Recalculate fringes
         if (me.hourcardHeaderDetail != null)  {
             me.recalculateFringes(me.hourcardHeaderDetail);
         }
@@ -352160,7 +350265,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         fringeErrorStore.load();
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -352174,40 +350279,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             }
         });
     },
-    /*var storeObject = Helper.getStoreObject('hourTimecardController/recalculateFringes' , 'CapsPay.model.timecard.HourTimecard', params, false);
-		storeObject.load(function(records, operation, success) {
-			if(success) {
-				var timecardHeaderId = me.getStore('hourTimecardList').getData().items[0].get('timecardHeaderId');
-				var hourcardDetail = Ext.decode(operation._response.responseText);
-				if (!hourcardDetail) {
-					var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
-					var fringeErrorViewController = fringeErrorWindow.getController();
-					
-					var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
-					fringeErrorStore.getProxy().setExtraParams({
-						'timecardHeaderId' : timecardHeaderId
-					});
-					fringeErrorStore.load();
-				}
-//				var hourcardDetail = Ext.decode(operation._response.responseText);
-//				if( hourcardDetail.message != '' || hourcardDetail.message == null) {
-//					Helper.showMessage('Error', hourcardDetail.message , null, Ext.MessageBox.ERROR);
-//				} else {
-//					// load hourcard list
-//					me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
-//             		me.setTotals(me.lookupReference('hourcardGrid').getStore());
-//				}
-//				// code to show fringe errors window
-//				if(hourcardDetail.status == 'FRINGE ERROR') {
-//					// WRITE CODE HER TO SHOW THE FRINGE ERROR WINDOW
-//				}
-			}
-		});*/
+    /*
+		 * var storeObject = Helper.getStoreObject('hourTimecardController/recalculateFringes' , 'CapsPay.model.timecard.HourTimecard', params, false); storeObject.load(function(records, operation, success) { if(success) { var timecardHeaderId =
+		 * me.getStore('hourTimecardList').getData().items[0].get('timecardHeaderId'); var hourcardDetail = Ext.decode(operation._response.responseText); if (!hourcardDetail) { var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow'); var fringeErrorViewController =
+		 * fringeErrorWindow.getController();
+		 * 
+		 * var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList'); fringeErrorStore.getProxy().setExtraParams({ 'timecardHeaderId' : timecardHeaderId }); fringeErrorStore.load(); } // var hourcardDetail = Ext.decode(operation._response.responseText); // if(
+		 * hourcardDetail.message != '' || hourcardDetail.message == null) { // Helper.showMessage('Error', hourcardDetail.message , null, Ext.MessageBox.ERROR); // } else { // // load hourcard list // me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList); //
+		 * me.setTotals(me.lookupReference('hourcardGrid').getStore()); // } // // code to show fringe errors window // if(hourcardDetail.status == 'FRINGE ERROR') { // // WRITE CODE HER TO SHOW THE FRINGE ERROR WINDOW // } } });
+		 */
     onViewDeductionsBtnClick: function() {
         var me = this;
         var deductionView = null;
         deductionView = Ext.create('CapsPay.view.timecard.deduction.Deduction');
-        //deductionView.getController().setTrackingKeys();
+        // deductionView.getController().setTrackingKeys();
         if (me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.get('timecardHeaderId') != null && me.hourcardHeaderDetail.get('timecardHeaderId') >= 0) {
             deductionView.getController().timecardController = me;
             deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
@@ -352265,7 +350350,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             isEtcBatch = batchInformation.get('isEtcBatch') == 1 ? true : false;
         } else {
             status = me.hourcardHeaderDetail.batchStatus;
-            //If the pay amount for the hourcard gross is negative
+            // If the pay amount for the hourcard gross is negative
             isNegativeAdjustment = me.hourcardHeaderDetail.isNegativeAdjustment == 1 ? true : false;
         }
         if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isClientUser() && ((isEtcBatch == false && status.toLowerCase() == 'submitted') || status.toLowerCase() == 'inreview'))) && (!isNegativeAdjustment)) {
@@ -352305,21 +350390,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 me.lookupReference('viewFringeButton').disable();
                 me.lookupReference('recalculateFringeButton').disable();
             }
-            /*if(timecardGrossId != null && timecardGrossId != 0) {
-								me.lookupReference('updateButton').enable();
-								me.lookupReference('deleteButton').enable();
-								me.lookupReference('saveAsNewButton').enable();
-								me.lookupReference('viewDeductionButton').enable();
-								me.lookupReference('viewFringeButton').enable();
-								me.lookupReference('recalculateFringeButton').enable();
-							} else {
-//								me.lookupReference('updateButton').disable();
-//								me.lookupReference('deleteButton').disable();
-								me.lookupReference('saveAsNewButton').enable();
-								me.lookupReference('viewDeductionButton').disable();
-								me.lookupReference('viewFringeButton').disable();
-								me.lookupReference('recalculateFringeButton').disable();
-							}*/
+            /*
+			 * if(timecardGrossId != null && timecardGrossId != 0) { me.lookupReference('updateButton').enable(); me.lookupReference('deleteButton').enable(); me.lookupReference('saveAsNewButton').enable(); me.lookupReference('viewDeductionButton').enable();
+			 * me.lookupReference('viewFringeButton').enable(); me.lookupReference('recalculateFringeButton').enable(); } else { // me.lookupReference('updateButton').disable(); // me.lookupReference('deleteButton').disable(); me.lookupReference('saveAsNewButton').enable();
+			 * me.lookupReference('viewDeductionButton').disable(); me.lookupReference('viewFringeButton').disable(); me.lookupReference('recalculateFringeButton').disable(); }
+			 */
             if (isFringeDeductionDisable) {
                 me.lookupReference('recalculateFringeButton').disable();
             } else {
@@ -352347,7 +350422,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             return true;
         }
     },
-    //me.closeHourcardWindow();
+    // me.closeHourcardWindow();
     closeHourcardWindow: function() {
         var me = this;
         if (me.modifiedRecords.length > 0) {
@@ -352367,9 +350442,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             me.getView().destroy();
         }
     },
-    /*onFringeCloseBtnClick : function() {
-		alert('onFringeCloseBtnClick');
-	},*/
+    /*
+	 * onFringeCloseBtnClick : function() { alert('onFringeCloseBtnClick'); },
+	 */
     onEnableFringesBtnClick: function(button, pressed, eOpts) {
         var me = this;
         if (me.lookupReference('enablefringeBtn').getText() == 'Enable Fringes') {
@@ -352556,7 +350631,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         me.lookupReference('payTypeDescription').setValue("");
                     }
                 }
-                //						me.lookupReference('payTypeTxtField').focus();
+                // me.lookupReference('payTypeTxtField').focus();
                 me.lookupReference('overrideSickTimeHours').getValue() ? me.lookupReference('sickTimeHoursField').enable() : me.lookupReference('sickTimeHoursField').disable();
             });
         } else {
@@ -352566,10 +350641,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
     },
     onPayTypeValueChange: function(field, newVal, oldValue) {},
-    /*var me = this;
-		me.lookupReference('payTypeIdTxtField').setValue('');
-		me.lookupReference('payTypeTxtField').setValue('');
-		me.lookupReference('payTypeDescription').setValue('');*/
+    /*
+		 * var me = this; me.lookupReference('payTypeIdTxtField').setValue(''); me.lookupReference('payTypeTxtField').setValue(''); me.lookupReference('payTypeDescription').setValue('');
+		 */
     enableDisableFields: function(isDisabled) {
         var me = this;
         var hourTimecardForm = me.lookupReference('hourTimecardForm');
@@ -352593,14 +350667,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             me.lookupReference('computedByInfoLbl').setValue("");
         } else {
             projectInfo = "Last Computed" + (Helper.getLoginData().userId == null ? "" : " By: " + hourcardHeader.userId) + "  On: " + new Date(hourcardHeader.updateDatetime);
-            //Ext.util.Format.date(new Date(hourcardHeader.updateDatetime), Helper.getDefaultDateTimeFormat());
+            // Ext.util.Format.date(new Date(hourcardHeader.updateDatetime), Helper.getDefaultDateTimeFormat());
             me.lookupReference('computedByInfoLbl').setValue(projectInfo);
         }
     },
     onEmployeeSelect: function(selectedRecord) {
-        //this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
+        // this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
         var me = this;
-        //initially enable all fields in timecardheader
+        // initially enable all fields in timecardheader
         me.enableDisableFields(false);
         Helper.showProgressWin('Loading...', 'Please wait...');
         me.lookupReference('employeePanel').loadRecord(selectedRecord);
@@ -352645,38 +350719,29 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             if (success) {
                 if (operation._response.responseText != "") {
                     var hourcardHeader = Ext.decode(operation._response.responseText);
-                    /*me.hourcardHeaderDetail.set('contractId', hourcardHeader.contractId);
-					me.hourcardHeaderDetail.set('contractUnionId', hourcardHeader.contractUnionId);
-					me.hourcardHeaderDetail.set('contractUnionScheduleId', hourcardHeader.contractUnionScheduleId);
-					me.hourcardHeaderDetail.set('contractUnionScheduleOccupationId', hourcardHeader.contractUnionScheduleOccupationId);
-					me.hourcardHeaderDetail.set('eorEmployeeId', hourcardHeader.eorEmployeeId);
-					me.hourcardHeaderDetail.set('locationId', hourcardHeader.locationId);
-					me.hourcardHeaderDetail.set('otPremiumBasedOn', hourcardHeader.otPremiumBasedOn);
-					me.hourcardHeaderDetail.set('rateUnits', hourcardHeader.rateUnits);
-					me.hourcardHeaderDetail.set('unionId', hourcardHeader.unionId);
-					me.hourcardHeaderDetail.set('workStartWeek', hourcardHeader.workStartWeek);*/
+                    /*
+					 * me.hourcardHeaderDetail.set('contractId', hourcardHeader.contractId); me.hourcardHeaderDetail.set('contractUnionId', hourcardHeader.contractUnionId); me.hourcardHeaderDetail.set('contractUnionScheduleId', hourcardHeader.contractUnionScheduleId);
+					 * me.hourcardHeaderDetail.set('contractUnionScheduleOccupationId', hourcardHeader.contractUnionScheduleOccupationId); me.hourcardHeaderDetail.set('eorEmployeeId', hourcardHeader.eorEmployeeId); me.hourcardHeaderDetail.set('locationId', hourcardHeader.locationId);
+					 * me.hourcardHeaderDetail.set('otPremiumBasedOn', hourcardHeader.otPremiumBasedOn); me.hourcardHeaderDetail.set('rateUnits', hourcardHeader.rateUnits); me.hourcardHeaderDetail.set('unionId', hourcardHeader.unionId); me.hourcardHeaderDetail.set('workStartWeek',
+					 * hourcardHeader.workStartWeek);
+					 */
                     Ext.apply(me.hourcardHeaderDetail.data, hourcardHeader);
                     me.loadHourcardDetailFromSSN(hourcardHeader);
                 }
             }
         });
     },
-    /*onWorkStartDateChange : function() {
-		var me = this;
-		var workStartDate = me.lookupReference('workStartDate');
-		var workEndDate = me.lookupReference('workEndDate');
-		if (workStartDate != undefined) {
-			workEndDate.setValue(workStartDate.getValue());
-		}
-	},*/
+    /*
+	 * onWorkStartDateChange : function() { var me = this; var workStartDate = me.lookupReference('workStartDate'); var workEndDate = me.lookupReference('workEndDate'); if (workStartDate != undefined) { workEndDate.setValue(workStartDate.getValue()); } },
+	 */
     loadHourcardDetailFromSSN: function(hourcardHeader) {
         var me = this;
-        //var isOverrideSickTimeHours = me.lookupReference('overrideSickTimeHours').getValue();
+        // var isOverrideSickTimeHours = me.lookupReference('overrideSickTimeHours').getValue();
         var sickTimeHoursField = me.lookupReference('sickTimeHoursField');
         if (hourcardHeader == "" && hourcardHeader == null) {
             Helper.showMessage("Error", "There was an error loading this " + hourcardHeader.ssn + ".\nPlease resubmit.", null, Ext.MessageBox.ERROR);
         }
-        // code for  (hourcard retain button) /hourcard remove button
+        // code for (hourcard retain button) /hourcard remove button
         if (me.keepHourcardGrossList == true) {
             var timecardGrossList = me.getStore('hourTimecardList');
             for (var i = 0; i < timecardGrossList.getCount(); i++) {
@@ -352695,11 +350760,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             me.timecardHeaderId = null;
             me.modifiedRecords = [];
         }
-        //initialize revert button
+        // initialize revert button
         me.initializeRevertButton(null, hourcardHeader.prevTimecardType);
         // setting project info
         me.setProjectInfo(hourcardHeader);
-        //loading hour card detail
+        // loading hour card detail
         me.loadHourcardDetail(hourcardHeader);
         me.lookupReference('isCwftExemptCheckBox').setValue(hourcardHeader.isCfwtExemptForBatch == 1 ? 1 : 0);
         if (hourcardHeader.isCfwtExemptForBatch == 1) {
@@ -352719,15 +350784,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             me.lookupReference('overrideSickTimeHours').hide();
             sickTimeHoursField.disable();
         }
-        //me.lookupReference('sickTimeAccrualCheckBox').setValue(hourcardHeader.isSickTimeAccrualForProject == 1 ? 1 : 0);
-        /*if(hourcardHeader.isSickTimeAccrualForProject == 1) {
-			me.lookupReference('sickTimeHoursField').disable();
-			me.lookupReference('sickTimeAccrualCheckBox').show();
-			me.lookupReference('sickTimeAccrualCheckBox').setValue(Permission.getIsMasterAdmin());
-		} else {
-			me.lookupReference('sickTimeAccrualCheckBox').hide();
-			me.lookupReference('sickTimeAccrualCheckBox').setValue(false);
-		}*/
+        // me.lookupReference('sickTimeAccrualCheckBox').setValue(hourcardHeader.isSickTimeAccrualForProject == 1 ? 1 : 0);
+        /*
+		 * if(hourcardHeader.isSickTimeAccrualForProject == 1) { me.lookupReference('sickTimeHoursField').disable(); me.lookupReference('sickTimeAccrualCheckBox').show(); me.lookupReference('sickTimeAccrualCheckBox').setValue(Permission.getIsMasterAdmin()); } else {
+		 * me.lookupReference('sickTimeAccrualCheckBox').hide(); me.lookupReference('sickTimeAccrualCheckBox').setValue(false); }
+		 */
         me.lookupReference('workStartDateField').focus();
     },
     initializeRevertButton: function(timecardType, prevTimecardType) {
@@ -352742,7 +350803,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     revertTimecardType: function(timecardHeaderId) {},
     loadHourcardDetail: function(hourcardHeader) {
         var me = this;
-        //initially enable all fields in timecardheader
+        // initially enable all fields in timecardheader
         me.enableDisableFields(false);
         if (me.hourcardHeaderDetail == null) {
             return;
@@ -352751,28 +350812,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         if (hourcardHeader.contractType == null) {
             hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
         }
-        /*me.loadDependentComboStore(hourcardHeader.unionLocalId, hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.locationId, hourcardHeader.clientProductionJobNumberId, hourcardHeader.workZoneId, hourcardHeader.workStatus, hourcardHeader.contractType, null);*/
+        /*
+		 * me.loadDependentComboStore(hourcardHeader.unionLocalId, hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.locationId, hourcardHeader.clientProductionJobNumberId,
+		 * hourcardHeader.workZoneId, hourcardHeader.workStatus, hourcardHeader.contractType, null);
+		 */
         me.loadDependentComboStore(hourcardHeader.unionLocalId, hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.projectLocationId, hourcardHeader.clientProductionJobNumberId, hourcardHeader.workZoneId, hourcardHeader.workStatus, hourcardHeader.contractType, null);
         if (hourcardHeader.workStartWeek != null) {
             me.lookupReference('startOfWeekField').setValue(hourcardHeader.workStartWeek);
         }
-        /*me.lookupReference('workLocationCombo').setValue(hourcardHeader.locationId);*/
+        /* me.lookupReference('workLocationCombo').setValue(hourcardHeader.locationId); */
         me.lookupReference('workLocationCombo').setValue(hourcardHeader.projectLocationId);
         if (me.lookupReference('workLocationCombo').getSelectedRecord() != undefined) {
             me.lookupReference('expenseLocationField').setValue(me.lookupReference('workLocationCombo').getSelectedRecord().get('locationName'));
         }
-        /*if(hourcardHeader.contractUnionId != null) {
-			me.lookupReference('unionLocalCombo').setValue(hourcardHeader.contractUnionId);
-		}
-		if(hourcardHeader.contractUnionScheduleId != null) {
-			me.lookupReference('scheduleCombo').setValue(hourcardHeader.contractUnionScheduleId );
-		}
-		if(hourcardHeader.contractUnionScheduleOccupationId != null) {
-			me.lookupReference('jobTitleCombo').setValue(hourcardHeader.contractUnionScheduleOccupationId);
-		}
-		if(hourcardHeader.contractId != null) {
-			me.lookupReference('contractCombo').setValue(hourcardHeader.contractId);
-		}*/
+        /*
+		 * if(hourcardHeader.contractUnionId != null) { me.lookupReference('unionLocalCombo').setValue(hourcardHeader.contractUnionId); } if(hourcardHeader.contractUnionScheduleId != null) { me.lookupReference('scheduleCombo').setValue(hourcardHeader.contractUnionScheduleId ); }
+		 * if(hourcardHeader.contractUnionScheduleOccupationId != null) { me.lookupReference('jobTitleCombo').setValue(hourcardHeader.contractUnionScheduleOccupationId); } if(hourcardHeader.contractId != null) { me.lookupReference('contractCombo').setValue(hourcardHeader.contractId); }
+		 */
         if (hourcardHeader.payRate != null) {
             me.lookupReference('calculateRateField').setValue(hourcardHeader.payRate);
         }
@@ -352787,22 +350843,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         me.lookupReference('scaleField').setValue("0.00");
         me.lookupReference('expenseLocationField').setValue("");
         me.lookupReference('expenseLocationField').hide();
-        /*me.lookupReference('isCwftExemptCheckBox').setValue(hourcardHeader.isCfwtExemptForBatch == 1 ? 1 : 0);
-		if(hourcardHeader.isCfwtExemptForBatch == 1) {
-			me.lookupReference('isCwftExemptCheckBox').show();
-			me.lookupReference('isCwftExemptCheckBox').setValue(1);
-		} else {
-			me.lookupReference('isCwftExemptCheckBox').hide();
-		}
-		
-		me.lookupReference('sickTimeAccrualCheckBox').setValue(hourcardHeader.isSickTimeAccrualForProject == 1 ? 1 : 0);
-		if(hourcardHeader.isSickTimeAccrualForProject == 1) {
-			me.lookupReference('sickTimeAccrualCheckBox').show();
-			me.lookupReference('sickTimeAccrualCheckBox').setValue(Permission.getIsMasterAdmin());
-		} else {
-			me.lookupReference('sickTimeAccrualCheckBox').hide();
-			me.lookupReference('sickTimeAccrualCheckBox').setValue(false);
-		}*/
+        /*
+		 * me.lookupReference('isCwftExemptCheckBox').setValue(hourcardHeader.isCfwtExemptForBatch == 1 ? 1 : 0); if(hourcardHeader.isCfwtExemptForBatch == 1) { me.lookupReference('isCwftExemptCheckBox').show(); me.lookupReference('isCwftExemptCheckBox').setValue(1); } else {
+		 * me.lookupReference('isCwftExemptCheckBox').hide(); }
+		 * 
+		 * me.lookupReference('sickTimeAccrualCheckBox').setValue(hourcardHeader.isSickTimeAccrualForProject == 1 ? 1 : 0); if(hourcardHeader.isSickTimeAccrualForProject == 1) { me.lookupReference('sickTimeAccrualCheckBox').show();
+		 * me.lookupReference('sickTimeAccrualCheckBox').setValue(Permission.getIsMasterAdmin()); } else { me.lookupReference('sickTimeAccrualCheckBox').hide(); me.lookupReference('sickTimeAccrualCheckBox').setValue(false); }
+		 */
         //
         var timecardGrossId = null;
         if (hourcardHeader.hourTimecardGrossList != undefined && hourcardHeader.hourTimecardGrossList != null) {
@@ -352826,9 +350873,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
                 hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
                 hourcardGrossRecord.commit();
-                /*if (hourcardGrossRecord.getData().payTypeCode == null) {
-					me.lookupReference('payTypeDescription').setValue(hourcardGrossRecord.getData().payTypeCode);
-				}*/
+                /*
+				 * if (hourcardGrossRecord.getData().payTypeCode == null) { me.lookupReference('payTypeDescription').setValue(hourcardGrossRecord.getData().payTypeCode); }
+				 */
                 if (hourcardGrossRecord.get('contractType') == null) {
                     hourcardGrossRecord.set('contractType', Helper.getCurrentProjectData().contractType);
                 }
@@ -352852,11 +350899,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                     me.lookupReference('expenseLocationField').setValue('');
                 }
                 // enable disable hourcard buttons
-                //							me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
-                //me.lookupReference('hourcardForm').loadRecord(hourcardGrossRecord);
-                /*me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
-						hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('locationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
-						hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);*/
+                // me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
+                // me.lookupReference('hourcardForm').loadRecord(hourcardGrossRecord);
+                /*
+				 * me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'), hourcardGrossRecord.get('contractUnionScheduleOccupationId'),
+				 * hourcardGrossRecord.get('locationId'), hourcardGrossRecord.get('clientProductionJobNumberId'), hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
+				 */
                 me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'), hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('projectLocationId'), hourcardGrossRecord.get('clientProductionJobNumberId'), hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'), hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
                 if (batchStatus == 'Open' || batchStatus == 'Submitted') {
                     if (me.isNegativeTimeCard == false) {
@@ -352864,9 +350912,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         me.lookupReference('deleteButton').enable();
                         me.lookupReference('recalculateFringeButton').enable();
                     }
-                    /*me.lookupReference('updateButton').enable();
-					me.lookupReference('deleteButton').enable();
-					me.lookupReference('recalculateFringeButton').enable();*/
+                    /*
+					 * me.lookupReference('updateButton').enable(); me.lookupReference('deleteButton').enable(); me.lookupReference('recalculateFringeButton').enable();
+					 */
                     me.lookupReference('viewDeductionButton').enable();
                     me.lookupReference('viewFringeButton').enable();
                 }
@@ -352895,7 +350943,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     },
     initViewModel: function(viewModel) {
         var me = this;
-        //initially disable all fields in timecardheader
+        // initially disable all fields in timecardheader
         me.enableDisableFields(true);
         var clientId = Helper.getCurrentProjectData().clientId;
         var projectId = Helper.getCurrentProjectData().projectId;
@@ -352903,12 +350951,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         var contractType = Helper.getCurrentProjectData().contractType;
         var clientType = Helper.getClientType();
         me.modifiedRecords = [];
-        //var contractCombo = me.lookupReference('contractCombo');
-        /*var contractId = 474;
-		var contractUnionId = 1187;
-		var contractUnionScheduleId = 3513;
-		var unionId = '600';
-		var locationId = Helper.getCurrentProjectData().locationId;*/
+        // var contractCombo = me.lookupReference('contractCombo');
+        /*
+		 * var contractId = 474; var contractUnionId = 1187; var contractUnionScheduleId = 3513; var unionId = '600'; var locationId = Helper.getCurrentProjectData().locationId;
+		 */
         me.lookupReference('sickTimeHoursField').hide();
         me.lookupReference('payAmountField').disable();
         me.lookupReference('updateButton').disable();
@@ -352921,7 +350967,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
         workLocationStore.getProxy().setExtraParams({
             'projectId': projectId,
-            //Helper.getProjectId(),
+            // Helper.getProjectId(),
             'isExternalUser': (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
         });
         // that is based upon external user
@@ -352944,7 +350990,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         Helper.setTrackingKeys(me);
         me.lookupReference('trackingKeysFieldSet').updateLayout();
     },
-    //me.loadDependentComboStore(contractId, contractUnionId, contractUnionScheduleId, 0, parseInt(locationId), 0, 0, 0, contractType, null);
+    // me.loadDependentComboStore(contractId, contractUnionId, contractUnionScheduleId, 0, parseInt(locationId), 0, 0, 0, contractType, null);
     loadDependentComboStore: function(unionLocalId, contractId, contractUnionId, contractUnionScheduleId, contractUnionScheduleOccupationId, projectLocationId, clientProductionJobNumberId, workZoneId, workStatus, contractType, selectedRecord) {
         var me = this;
         var unionStore = me.getStore('unionLocalComboList');
@@ -353068,12 +351114,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                                                                         me.lookupReference('jobTitleCombo').reset();
                                                                     }
                                                                 }
-                                                                /*if(locationId > 0) {
-																var locationRecord = me.getStore('workLocationComboList').findRecord('locationId', locationId);
-																if(locationRecord != null) {
-																	me.lookupReference('workLocationCombo').setValue(locationId);
-																}
-															}*/
+                                                                /*
+																 * if(locationId > 0) { var locationRecord = me.getStore('workLocationComboList').findRecord('locationId', locationId); if(locationRecord != null) { me.lookupReference('workLocationCombo').setValue(locationId); } }
+																 */
                                                                 if (projectLocationId > 0) {
                                                                     var locationRecord = me.getStore('workLocationComboList').findRecord('projectLocationId', projectLocationId);
                                                                     if (locationRecord != null) {
@@ -353116,7 +351159,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     },
     loadComboStore: function(contractId, contractUnionId, contractUnionScheduleId, contractType, unionId) {
         var me = this;
-        //me.clearComboStore(true, true, true, true, true);
+        // me.clearComboStore(true, true, true, true, true);
         if (contractId != null) {
             me.clearComboStore(true, true, true, true, true);
             var unionStore = me.getStore('unionLocalComboList');
@@ -353315,10 +351358,9 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
         },
         {
             name: 'payTypeCode',
-            /*persist : false,
-		convert : function(v, record) {
-			return record.get('payType') == "" || Ext.isEmpty('payType') ? "" : record.get('payType') + " - " + record.get('payTypeDescription');
-		},*/
+            /*
+		 * persist : false, convert : function(v, record) { return record.get('payType') == "" || Ext.isEmpty('payType') ? "" : record.get('payType') + " - " + record.get('payTypeDescription'); },
+		 */
             type: 'string'
         },
         {
@@ -353422,10 +351464,9 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
             name: 'voucherNumber',
             type: 'string'
         },
-        /*{
-		name : 'workStatusId',
-		type : 'int'
-	},*/
+        /*
+		 * { name : 'workStatusId', type : 'int' },
+		 */
         {
             name: 'workStatus',
             type: 'string'
@@ -353542,7 +351583,7 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 });
 
 /**
- * Hour Timecard  viewModel
+ * Hour Timecard viewModel
  * 
  * @author kshahu
  */
@@ -353563,10 +351604,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
                 }
             }
         },
-        /*hourTimecardList : {
-			model : 'CapsPay.model.timecard.HourTimecardGross',
-			data : [{'workStartDate' : 'Fri 11/27/2015','workEndDate' : 'Fri 11/27/2015','workLocation': 'OR', 'unionLocal' : 'NON','jobTitle' : 'TOUR MANAGER','payType':'6-BONUS','productionJobNumber' : '','scale' : '1.0000','calculateRate' : '1000.0000','payUnits' : '1.0000','payAmount' : '1000.00','pensionHours' : '1.00'}]
-		},*/
+        /*
+		 * hourTimecardList : { model : 'CapsPay.model.timecard.HourTimecardGross', data : [{'workStartDate' : 'Fri 11/27/2015','workEndDate' : 'Fri 11/27/2015','workLocation': 'OR', 'unionLocal' : 'NON','jobTitle' : 'TOUR MANAGER','payType':'6-BONUS','productionJobNumber' : '','scale' :
+		 * '1.0000','calculateRate' : '1000.0000','payUnits' : '1.0000','payAmount' : '1000.00','pensionHours' : '1.00'}] },
+		 */
         // for Employee Search Combo
         eorEmployeeSearchComboList: {
             fields: [
@@ -353600,43 +351641,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
                 }
             ]
         },
-        /*eorEmpolyeeSearchList1 : {
-			model : 'CapsPay.model.eor.EorEmployee',
-			autoLoad : true,
-			autoDestroy : true,
-			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
-			startIndex : 0,
-			remoteFilter : true,
-			sorters : [ {
-				property : "lastName",
-				direction : "asc"
-			} ],
-			proxy : {
-				type : 'ajax',
-				extraParams : {
-					'eorId' : 1,
-					'ssn' : "111111111",
-					'searchType':'',
-					'lastName':'',
-					'clientEmployeeId': 0,
-					'phone':'',
-					'corporation':'',
-					'corporationFedId':'',
-					'firstName' : ''
-				},
-				url : 'eorEmployeeController/getEorEmpolyeeSearchList',
-				simpleSortMode : true,
-				startParam : 'startIndex',
-				limitParam : 'pageSize',
-				sortParam : 'sortColumn',
-				directionParam : 'sortDirection',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},*/
+        /*
+		 * eorEmpolyeeSearchList1 : { model : 'CapsPay.model.eor.EorEmployee', autoLoad : true, autoDestroy : true, remoteSort : true, pageSize : 100,//Helper.getDefaultPageSize(), startIndex : 0, remoteFilter : true, sorters : [ { property : "lastName", direction : "asc" } ], proxy : { type :
+		 * 'ajax', extraParams : { 'eorId' : 1, 'ssn' : "111111111", 'searchType':'', 'lastName':'', 'clientEmployeeId': 0, 'phone':'', 'corporation':'', 'corporationFedId':'', 'firstName' : '' }, url : 'eorEmployeeController/getEorEmpolyeeSearchList', simpleSortMode : true, startParam :
+		 * 'startIndex', limitParam : 'pageSize', sortParam : 'sortColumn', directionParam : 'sortDirection', reader : { type : 'json', rootProperty : '' } } },
+		 */
         workLocationComboList: {
             fields: [
                 'projectLocationId',
@@ -353755,7 +351764,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
     viewModel: {
         type: 'batch-hourtimecard-viewmodel'
     },
-    //plugins : 'viewport',
+    // plugins : 'viewport',
     layout: 'border',
     tbar: [
         {
@@ -354005,7 +352014,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                     value: 0,
                                                     name: 'timecardDayId'
                                                 },
-                                                //End
+                                                // End
                                                 {
                                                     xtype: 'datefield',
                                                     fieldLabel: 'Start of Week',
@@ -354024,9 +352033,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                     allowBlank: false,
                                                     reference: 'workStartDateField',
                                                     name: 'workStartDate',
-                                                    /*itemId: 'workStartDateField',
-													        vtype: 'daterange',
-													        endDateField: 'workEndDateField', */
+                                                    /*
+							 * itemId: 'workStartDateField', vtype: 'daterange', endDateField: 'workEndDateField',
+							 */
                                                     listeners: {
                                                         blur: 'onBlur',
                                                         focus: 'onFocus'
@@ -354045,10 +352054,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                 }
                                             ]
                                         },
-                                        /*	,
-															itemId: 'workEndDateField',
-													        vtype: 'daterange',
-													        startDateField: 'workStartDateField' */
+                                        /*
+						 * , itemId: 'workEndDateField', vtype: 'daterange', startDateField: 'workStartDateField'
+						 */
                                         {
                                             xtype: 'combo',
                                             selectOnFocus: true,
@@ -354056,7 +352064,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                             displayField: 'locationCode',
                                             queryMode: 'local',
                                             margin: '0 0 0 10',
-                                            //labelWidth : 90,
+                                            // labelWidth : 90,
                                             forceSelection: true,
                                             allowBlank: false,
                                             fieldLabel: 'Work Location',
@@ -354123,7 +352131,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                         {
                                             xtype: 'combo',
                                             margin: '0 0 0 10',
-                                            //labelWidth : 90,
+                                            // labelWidth : 90,
                                             fieldLabel: 'Union Local',
                                             selectOnFocus: true,
                                             allowBlank: false,
@@ -354196,13 +352204,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                     },
                                                     valueField: 'contractUnionScheduleOccupationId',
                                                     displayField: 'description',
-                                                    /*tpl: Ext.create('Ext.XTemplate',
-													                  '<tpl for=".">',
-													                   '<div class="x-boundlist-item">',
-													                     '{occupationCode} - {description}',
-													                   '</div>',
-													                  '</tpl>'
-															),*/
+                                                    /*
+							 * tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>' ),
+							 */
                                                     queryMode: 'local',
                                                     name: 'contractUnionScheduleOccupationId',
                                                     listeners: {
@@ -354215,7 +352219,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                             xtype: 'checkbox',
                                             margin: '0 0 0 10',
                                             width: 120,
-                                            //labelWidth : 90,
+                                            // labelWidth : 90,
                                             fieldLabel: 'Hide Rate',
                                             inputValue: 1,
                                             uncheckedValue: 0,
@@ -354295,7 +352299,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                 {
                                                     xtype: 'textfield',
                                                     fieldLabel: 'Pay Type',
-                                                    //labelWidth : 90,
+                                                    // labelWidth : 90,
                                                     width: 205,
                                                     reference: 'payTypeTxtField',
                                                     name: 'payType',
@@ -354323,62 +352327,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                 }
                                             ]
                                         },
-                                        /*, {
-															xtype : 'hiddenfield',
-															fieldLabel :'revMask',
-															reference : 'revMask',
-															name : 'revMask'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'revMaskCorp',
-															reference : 'revMaskCorp',
-															name : 'revMaskCorp'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'expMask',
-															reference : 'expMask',
-															name : 'expMask'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'expMaskCorp',
-															reference : 'expMaskCorp',
-															name : 'expMaskCorp'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'isCommissionable',
-															reference : 'isCommissionable',
-															name : 'isCommissionable'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'isFeesable',
-															reference : 'isFeesable',
-															name : 'isFeesable'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'isMisc',
-															reference : 'isMisc',
-															name : 'isMisc'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'isSession',
-															reference : 'isSession',
-															name : 'isSession'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'isSupplementalPay',
-															reference : 'isSupplementalPay',
-															name : 'isSupplementalPay'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'isMisc',
-															reference : 'isMisc',
-															name : 'isMisc'
-														}, {
-															xtype : 'hiddenfield',
-															fieldLabel :'isCompable',
-															reference : 'isCompable',
-															name : 'isCompable'
-														}*/
+                                        /*
+							 * , { xtype : 'hiddenfield', fieldLabel :'revMask', reference : 'revMask', name : 'revMask' }, { xtype : 'hiddenfield', fieldLabel :'revMaskCorp', reference : 'revMaskCorp', name : 'revMaskCorp' }, { xtype : 'hiddenfield', fieldLabel :'expMask', reference : 'expMask',
+							 * name : 'expMask' }, { xtype : 'hiddenfield', fieldLabel :'expMaskCorp', reference : 'expMaskCorp', name : 'expMaskCorp' }, { xtype : 'hiddenfield', fieldLabel :'isCommissionable', reference : 'isCommissionable', name : 'isCommissionable' }, { xtype : 'hiddenfield',
+							 * fieldLabel :'isFeesable', reference : 'isFeesable', name : 'isFeesable' }, { xtype : 'hiddenfield', fieldLabel :'isMisc', reference : 'isMisc', name : 'isMisc' }, { xtype : 'hiddenfield', fieldLabel :'isSession', reference : 'isSession', name : 'isSession' }, { xtype :
+							 * 'hiddenfield', fieldLabel :'isSupplementalPay', reference : 'isSupplementalPay', name : 'isSupplementalPay' }, { xtype : 'hiddenfield', fieldLabel :'isMisc', reference : 'isMisc', name : 'isMisc' }, { xtype : 'hiddenfield', fieldLabel :'isCompable', reference :
+							 * 'isCompable', name : 'isCompable' }
+							 */
                                         {
                                             xtype: 'displayfield',
                                             margin: '0 0 0 10',
@@ -354391,36 +352346,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                         {
                                             xtype: 'hiddenfield',
                                             name: 'payTypeCodeDescription',
-                                            //'payTypeCode',
+                                            // 'payTypeCode',
                                             reference: 'formPayTypeCodeDescription'
                                         }
                                     ]
                                 },
-                                //width : 140
-                                /*{
-														xtype : 'customnumberfield',
-														margin : '0 0 0 10',
-														width : 150,
-														labelWidth : 70,
-														fieldLabel : 'Pay Amount'
-													},{
-														xtype : 'checkbox',
-														width : 120,
-														margin : '0 0 0 10',
-														fieldLabel :'Override Amount'
-													},{
-														xtype : 'customnumberfield',
-														margin : '0 0 0 10',
-														width : 130,
-														labelWidth : 100,
-														fieldLabel : 'Pension Hours'
-													},{
-														xtype : 'customnumberfield',
-														margin : '0 0 0 10',
-														width : 150,
-														labelWidth : 100,
-														fieldLabel : 'Sick Time Hours'
-													}*/
+                                // width : 140
+                                /*
+					 * { xtype : 'customnumberfield', margin : '0 0 0 10', width : 150, labelWidth : 70, fieldLabel : 'Pay Amount' },{ xtype : 'checkbox', width : 120, margin : '0 0 0 10', fieldLabel :'Override Amount' },{ xtype : 'customnumberfield', margin : '0 0 0 10', width : 130, labelWidth :
+					 * 100, fieldLabel : 'Pension Hours' },{ xtype : 'customnumberfield', margin : '0 0 0 10', width : 150, labelWidth : 100, fieldLabel : 'Sick Time Hours' }
+					 */
                                 {
                                     xtype: 'fieldcontainer',
                                     layout: 'hbox',
@@ -354512,6 +352447,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                     layout: 'hbox',
                                                     defaults: {
                                                         labelSeparator: '',
+                                                        xtype: 'customtextfield',
                                                         labelAlign: 'top',
                                                         margin: '0 5 0 0',
                                                         style: 'border-color:red',
@@ -354519,31 +352455,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                     },
                                                     items: [
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK1',
                                                             reference: 'tk1Name',
                                                             name: 'tk1Value'
                                                         },
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK2',
                                                             reference: 'tk2Name',
                                                             name: 'tk2Value'
                                                         },
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK3',
                                                             reference: 'tk3Name',
                                                             name: 'tk3Value'
                                                         },
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK4',
                                                             reference: 'tk4Name',
                                                             name: 'tk4Value'
                                                         },
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK5',
                                                             reference: 'tk5Name',
                                                             name: 'tk5Value'
@@ -354555,6 +352486,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                     layout: 'hbox',
                                                     defaults: {
                                                         labelSeparator: '',
+                                                        xtype: 'customtextfield',
                                                         labelAlign: 'top',
                                                         margin: '0 5 0 0',
                                                         style: 'border-color:red',
@@ -354562,31 +352494,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                     },
                                                     items: [
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK6',
                                                             reference: 'tk6Name',
                                                             name: 'tk6Value'
                                                         },
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK7',
                                                             reference: 'tk7Name',
                                                             name: 'tk7Value'
                                                         },
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK8',
                                                             reference: 'tk8Name',
                                                             name: 'tk8Value'
                                                         },
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK9',
                                                             reference: 'tk9Name',
                                                             name: 'tk9Value'
                                                         },
                                                         {
-                                                            xtype: 'textfield',
                                                             fieldLabel: 'TK10',
                                                             reference: 'tk10Name',
                                                             name: 'tk10Value'
@@ -354641,13 +352568,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                             },
                                                             valueField: 'workZone',
                                                             displayField: 'workZoneDescription',
-                                                            /*tpl: Ext.create('Ext.XTemplate',
-														                  '<tpl for=".">',
-														                   '<div class="x-boundlist-item">',
-														                     '{workZone} - {workZoneDescription}',
-														                   '</div>',
-														                  '</tpl>'
-																),*/
+                                                            /*
+								 * tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{workZone} - {workZoneDescription}', '</div>', '</tpl>' ),
+								 */
                                                             queryMode: 'local',
                                                             name: 'workZone'
                                                         },
@@ -354677,7 +352600,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                         {
                                                             xtype: 'combo',
                                                             fieldLabel: 'Work Status',
-                                                            //selectOnFocus : true,
+                                                            // selectOnFocus : true,
                                                             reference: 'workStatusCombo',
                                                             bind: {
                                                                 store: '{workStatusComboList}'
@@ -354687,20 +352610,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                                             },
                                                             valueField: 'workStatus',
                                                             displayField: 'workStatusDescription',
-                                                            /*tpl: Ext.create('Ext.XTemplate',
-														                  '<tpl for=".">',
-														                   '<div class="x-boundlist-item">',
-														                     '{workStatus} - {workStatusDescription}',
-														                   '</div>',
-														                  '</tpl>'
-																),*/
+                                                            /*
+								 * tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{workStatus} - {workStatusDescription}', '</div>', '</tpl>' ),
+								 */
                                                             queryMode: 'local',
                                                             name: 'workStatus'
                                                         },
                                                         {
                                                             xtype: 'numberfield',
                                                             minValue: 0,
-                                                            //prevents negative numbers
+                                                            // prevents negative numbers
                                                             // Remove spinner buttons, and arrow key and mouse wheel listeners
                                                             hideTrigger: true,
                                                             keyNavEnabled: false,
@@ -354721,7 +352640,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                                 {
                                     xtype: 'panel',
                                     margin: '5 0 5 0',
-                                    //flex : 1,
+                                    // flex : 1,
                                     width: '100%',
                                     buttonAlign: 'center',
                                     buttons: [
@@ -354761,19 +352680,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                         store: '{hourTimecardList}'
                     },
                     reference: 'hourcardGrid',
-                    /*viewConfig : {
-											// based upon adjustment change the row
-											// color of grid row
-											getRowClass : function(record, rowIndex, rowParams, store) {
-												if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && record.get('payTypeCode').startsWith('FR-') && me.isEnableFringes) {
-													return 'bw-TextField-Disabled';
-												} else if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && !record.get('payTypeCode').startsWith('FR-') && !me.isEnableFringes) {
-													return 'bw-TextField-Disabled';
-												} else {
-													return 'bw-TextField';
-												}
-											}
-										},*/
+                    /*
+			 * viewConfig : { // based upon adjustment change the row // color of grid row getRowClass : function(record, rowIndex, rowParams, store) { if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && record.get('payTypeCode').startsWith('FR-') && me.isEnableFringes) { return
+			 * 'bw-TextField-Disabled'; } else if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && !record.get('payTypeCode').startsWith('FR-') && !me.isEnableFringes) { return 'bw-TextField-Disabled'; } else { return 'bw-TextField'; } } },
+			 */
                     columns: [
                         {
                             text: 'Work Start Date',
@@ -354817,7 +352727,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                         {
                             text: 'Pay Type',
                             dataIndex: 'payTypeCodeDescription',
-                            //'payTypeCode',
+                            // 'payTypeCode',
                             width: 140
                         },
                         {
@@ -354986,14 +352896,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                             xtype: 'button',
                             text: 'View Fringes',
                             reference: 'viewFringeButton',
-                            //hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
+                            // hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
                             handler: 'onViewFringesBtnClick'
                         },
                         {
                             xtype: 'button',
                             text: 'Recalc Fringes',
                             reference: 'recalculateFringeButton',
-                            //hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
+                            // hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
                             handler: 'onRecalcFringesBtnClick'
                         },
                         {
@@ -355012,7 +352922,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                             enableToggle: true,
                             text: 'Enable Fringes',
                             reference: 'enablefringeBtn',
-                            //hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
+                            // hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
                             listeners: {
                                 toggle: 'onEnableFringesBtnClick'
                             }
@@ -355065,7 +352975,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 Ext.define('CapsPay.model.timecard.CrewTimecard', {
     extend: Ext.data.Model,
     fields: [
-        //timecard header information
+        // timecard header information
         {
             name: 'timecardHeaderId',
             type: 'int'
@@ -355198,7 +353108,7 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
             name: 'dayOverride',
             type: 'float'
         },
-        //batch information
+        // batch information
         {
             name: 'batchId',
             type: 'int'
@@ -355275,7 +353185,7 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
             name: 'isUseCostcodeMapping',
             type: 'int'
         },
-        //Employee information
+        // Employee information
         {
             name: 'eorEmployeeId',
             type: 'int'
@@ -355322,7 +353232,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
-    //requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow'],
+    // requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow'],
     crewTimecardController: null,
     timecardHeaderId: null,
     contractId: null,
@@ -355352,9 +353262,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
             });
         }
         Helper.setTrackingKeys(me);
-        //load location combo
+        // load location combo
         me.loadWorkLocations();
-        //load expense combo
+        // load expense combo
         me.loadExpenseDefinitions();
         me.lookupReference('deleteButton').disable();
     },
@@ -355381,7 +353291,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                     workLocationCombo.select(selectedRecord);
                     workLocationCombo.fireEvent('select', workLocationCombo, selectedRecord);
                 } else {
-                    //set default value of location combo
+                    // set default value of location combo
                     var projectLocationId = null;
                     if (me.isOneDaySag == null) {
                         projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
@@ -355423,25 +353333,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
             me.lookupReference('expenseLocationField').hide();
         }
     },
-    /*onExpenseRateEnter : function(field, e) {
-		var me = this;
-		 if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-			 me.computeTotal();
-		 }
-	},
-	
-	// Compute total.
-	computeTotal : function() {
-		var me = this;
-		var expenseQuantity = parseFloat(me.lookupReference('expenseQuantityField').getValue());
-		var expenseRate = parseFloat(me.lookupReference('expenseRateField').getValue());
-		var expenseTaxable = parseFloat(me.lookupReference('expenseTaxableField').getValue());
-		if(expenseQuantity > 0 && expenseRate > 0 && expenseTaxable <= 0) {
-			//entered qty and rate, not total, so calc total
-			var expenseTaxable = expenseQuantity*expenseRate*100.000;
-			me.lookupReference('expenseTaxableField').setValue(expenseTaxable/100);
-		}
-	},*/
+    /*
+	 * onExpenseRateEnter : function(field, e) { var me = this; if (e.getKey() == e.ENTER || e.getKey() == e.TAB) { me.computeTotal(); } },
+	 *  // Compute total. computeTotal : function() { var me = this; var expenseQuantity = parseFloat(me.lookupReference('expenseQuantityField').getValue()); var expenseRate = parseFloat(me.lookupReference('expenseRateField').getValue()); var expenseTaxable =
+	 * parseFloat(me.lookupReference('expenseTaxableField').getValue()); if(expenseQuantity > 0 && expenseRate > 0 && expenseTaxable <= 0) { //entered qty and rate, not total, so calc total var expenseTaxable = expenseQuantity*expenseRate*100.000;
+	 * me.lookupReference('expenseTaxableField').setValue(expenseTaxable/100); } },
+	 */
     onCalculateAmount: function() {
         var me = this;
         var txtQuantity = me.lookupReference('expenseQuantityField').getValue();
@@ -355459,10 +353356,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
         Ext.Ajax.request({
             url: 'expenseController/getContractExpenseScaleRate',
             timeout: 360000,
-            //120 seconds
+            // 120 seconds
             method: 'GET',
             params: params,
-            //jsonData : formValues,
+            // jsonData : formValues,
             success: function(response) {
                 try {
                     if (response.responseText != '') {
@@ -355470,7 +353367,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                         me.lookupReference('expenseRateField').setValue(result);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -355491,14 +353388,14 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
     resetToDefaults: function() {
         var me = this;
         me.lookupReference('timecardExpenseForm').reset();
-        //set default value of location combo
+        // set default value of location combo
         if (me.crewTimecardController.lookupReference('workLocationCombo')) {
             var projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
             if (projectLocationId != null) {
                 me.lookupReference('locationCombo').setValue(projectLocationId);
             }
         }
-        //set default expense date 
+        // set default expense date
         me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
         if (me.crewTimecardController.isOpen(me.batchStatus)) {
             me.lookupReference('saveButton').enable();
@@ -355592,9 +353489,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                         me.calculateBeforeCompute();
                         me.onClearBtnClick();
                     } else {
-                        //Showing the progress bar
+                        // Showing the progress bar
                         me.showProgressWindow('Updating, please wait...', 'Updating...');
-                        //submiting the record
+                        // submiting the record
                         me.submitFormDetails(Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, selectedRecord);
                     }
                 } else {
@@ -355616,15 +353513,14 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
     isValidContent: function() {
         var me = this;
         if (parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0 && parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) <= 0) {
-            //entered total and qty, not rate, so calc rate
+            // entered total and qty, not rate, so calc rate
             var rate = parseInt(parseFloat(me.lookupReference('expenseTaxableField').getValue()) / parseFloat(me.lookupReference('expenseQuantityField').getValue()) * 100 + 0.5001);
             rate = rate / 100;
             me.lookupReference('expenseRateField').setValue(rate);
         }
-        /*if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) {
-			//if entered qty and rate, not total, calc total
-			me.computeTotal();
-		}*/
+        /*
+		 * if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) { //if entered qty and rate, not total, calc total me.computeTotal(); }
+		 */
         if (parseFloat(me.lookupReference('expenseQuantityField').getValue()) <= 0) {
             Helper.showMessage("Error", "Quantity is required", me.getView(), Ext.MessageBox.ERROR);
             me.lookupReference('expenseQuantityField').focus();
@@ -355635,18 +353531,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
             me.lookupReference('expenseRateField').focus();
             return false;
         }
-        /*if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0) {
-			//entered rate, qty, and total - check they make sense
-			var amount1 = parseInt(parseFloat(me.lookupReference('expenseTaxableField').getValue())*100.0000 +  0.5001);
-			var amount2 = parseInt(parseFloat(me.lookupReference('expenseQuantityField').getValue()) * parseFloat(me.lookupReference('expenseRateField').getValue()) *100.0000 +  0.5001); 
-			
-			if(amount1 != amount2) { 
-				var result = amount1/100;
-				Helper.showMessage("Error", "Amount (" + result + ") does not equal Quantity * Rate", me.getView(), Ext.MessageBox.ERROR);
-				me.lookupReference('expenseTaxableField').focus();
-				return false;
-			}
-		}*/
+        /*
+		 * if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0) { //entered rate, qty, and total - check they make sense var amount1 =
+		 * parseInt(parseFloat(me.lookupReference('expenseTaxableField').getValue())*100.0000 + 0.5001); var amount2 = parseInt(parseFloat(me.lookupReference('expenseQuantityField').getValue()) * parseFloat(me.lookupReference('expenseRateField').getValue()) *100.0000 + 0.5001);
+		 * 
+		 * if(amount1 != amount2) { var result = amount1/100; Helper.showMessage("Error", "Amount (" + result + ") does not equal Quantity * Rate", me.getView(), Ext.MessageBox.ERROR); me.lookupReference('expenseTaxableField').focus(); return false; } }
+		 */
         if (parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) {
             Helper.showMessage("Error", "Expense Amount is required", me.getView(), Ext.MessageBox.ERROR);
             me.lookupReference('expenseTaxableField').focus();
@@ -355717,7 +353607,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
     },
     onRefreshListBtnClick: function(btn) {
         var me = this;
-        //me.lookupReference('timecardExpenseForm').reset();
+        // me.lookupReference('timecardExpenseForm').reset();
         me.resetToDefaults();
         me.lookupReference('deleteButton').disable();
         me.getExpenseList(me.timecardHeaderId);
@@ -355737,12 +353627,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
             expenseListStore.load();
         }
     },
-    /*function is called to save/delete/update/duplicate the form */
+    /* function is called to save/delete/update/duplicate the form */
     submitFormDetails: function(operation, currentGrid, currentForm, formValues) {
         // add login user id
         formValues.updateUser = Helper.getLoginUserId();
         var me = this;
-        //Validating form data
+        // Validating form data
         if (!currentForm.isValid()) {
             return;
         }
@@ -355776,12 +353666,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                                 Helper.showMessage('Warning', record.message, me.getView(), Ext.MessageBox.ALERT);
                             }
                         } else {
-                            //Hide the progress bar upon success of operation
+                            // Hide the progress bar upon success of operation
                             Ext.MessageBox.hide();
                         }
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -355815,7 +353705,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                         crewTimecardViewController.lookupReference('employeeGrossField').setValue(result);
                     }
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -355838,7 +353728,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
  */
 Ext.define('CapsPay.model.timecard.Expense', {
     extend: Ext.data.Model,
-    //	idProperty : 'timecardExpenseId',
+    // idProperty : 'timecardExpenseId',
     fields: [
         {
             name: 'timecardExpenseId',
@@ -356063,7 +353953,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
             reference: 'timecardExpenseGrid',
             flex: 1,
             autoScroll: true,
-            //title : 'TimeCard Deductions',
+            // title : 'TimeCard Deductions',
             columns: [
                 {
                     xtype: 'rownumberer',
@@ -356286,7 +354176,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                         margin: '0 0 0 0'
                     },
                     items: [
-                        //hidden field used for save/update operation
+                        // hidden field used for save/update operation
                         {
                             xtype: 'hiddenfield',
                             name: 'timecardExpenseId'
@@ -356295,7 +354185,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                             xtype: 'hiddenfield',
                             name: 'updateCount'
                         },
-                        //end
+                        // end
                         {
                             xtype: 'combo',
                             selectOnFocus: true,
@@ -356306,7 +354196,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                             queryMode: 'local',
                             fieldLabel: 'Expense',
                             width: 330,
-                            //maxWidth : 250,
+                            // maxWidth : 250,
                             reference: 'expenseCombo',
                             name: 'expenseDefinitionId',
                             bind: {
@@ -356369,7 +354259,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                 },
                 {
                     xtype: 'fieldcontainer',
-                    //anchor : '100%',
+                    // anchor : '100%',
                     layout: 'hbox',
                     defaults: {
                         labelSeparator: '',
@@ -356689,7 +354579,7 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetailController', {
                 if (success) {
                     if (operation._response.responseText != "") {
                         var timecardDetailsData = Ext.decode(operation._response.responseText);
-                        //load timecard details
+                        // load timecard details
                         detailsStore.loadData(timecardDetailsData);
                     }
                 }
@@ -356853,7 +354743,7 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
  */
 Ext.define('CapsPay.view.timecard.total.TimecardTotal', {
     extend: Ext.window.Window,
-    //	controller : 'timecard-detail-viewctrl',
+    // controller : 'timecard-detail-viewctrl',
     modal: true,
     autoShow: true,
     width: 600,
@@ -362977,13 +360867,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
             },
             type: 'int'
         },
-        /*{
-		name : 'workStatusId',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : value;
-		},
-		type : 'int'
-	},*/
+        /*
+	 * { name : 'workStatusId', convert : function(value) { return (value == null || value == 0) ? "" : value; }, type : 'int' },
+	 */
         {
             name: 'workStatus',
             type: 'string'
@@ -363063,19 +360949,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
             },
             type: 'int'
         },
-        /*{
-		name : 'isWaiveNp',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	}, {
-		name : 'isWaive150',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	},*/
+        /*
+		 * { name : 'isWaiveNp', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' }, { name : 'isWaive150', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' },
+		 */
         {
             name: 'isApplyGracePeriod1',
             convert: function(value) {
@@ -363132,19 +361008,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
             },
             type: 'int'
         },
-        /*{
-		name : 'isWorkZone',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	}, {
-		name : 'isTravelToLeave',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	},*/
+        /*
+	 * { name : 'isWorkZone', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' }, { name : 'isTravelToLeave', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' },
+	 */
         {
             name: 'travelToLeave',
             convert: function(value) {
@@ -363152,13 +361018,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
             },
             type: 'float'
         },
-        /*{
-		name : 'isTravelToArrive',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	},*/
+        /*
+	 * { name : 'isTravelToArrive', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' },
+	 */
         {
             name: 'travelToArrive',
             convert: function(value) {
@@ -363166,13 +361028,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
             },
             type: 'float'
         },
-        /*{
-		name : 'isUnPaidTravelHoursTo',
-		convert : function(value) {
-			return (value == null || value == 0) ? false : true;
-		},
-		type : 'int'
-	},*/
+        /*
+	 * { name : 'isUnPaidTravelHoursTo', convert : function(value) { return (value == null || value == 0) ? false : true; }, type : 'int' },
+	 */
         {
             name: 'unPaidTravelHoursTo',
             convert: function(value) {
@@ -363461,10 +361319,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
             },
             type: 'float'
         },
-        /*{
-		name : 'isStuntAdjustment',
-		type : 'int'
-	},*/
+        /*
+	 * { name : 'isStuntAdjustment', type : 'int' },
+	 */
         {
             name: 'isDayEndedInGold',
             type: 'int'
@@ -363851,12 +361708,15 @@ Ext.define('CapsPay.model.timecard.TimecardOccupation', {
 });
 
 /**
- * Crew Timecard  viewModel
+ * Crew Timecard viewModel
  * 
  * @author kshahu
  */
 Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
     extend: Ext.app.ViewModel,
+    //'CapsPay.model.setup.Contracts', 
+    //'CapsPay.model.setup.ContractUnionScheduleOccupation',
+    //'CapsPay.model.setup.ContractUnionSchedule',
     alias: 'viewmodel.crewtimecard-viewmodel',
     stores: {
         /* Crew Timecard store declaration */
@@ -363959,18 +361819,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
                 }
             }
         },
-        /*TimecardOccupationComboList : {
-			model : 'CapsPay.model.timecard.TimecardOccupation',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'crewTimecardController/getProjectEmployeeOccupationComboListForTimecard',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},*/
+        /*
+		 * TimecardOccupationComboList : { model : 'CapsPay.model.timecard.TimecardOccupation', autoLoad : false, proxy : { type : 'ajax', url : 'crewTimecardController/getProjectEmployeeOccupationComboListForTimecard', reader : { type : 'json', rootProperty : '' } } },
+		 */
         unionLocalComboList: {
             model: 'CapsPay.model.setup.Union',
             autoLoad: false,
@@ -364876,7 +362727,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                             },
                             // reference : 'trackingKeysSetField',
                             defaults: {
-                                xtype: 'textfield',
+                                xtype: 'customtextfield',
                                 labelAlign: 'top',
                                 labelStyle: 'font-weight : bold;',
                                 labelSeparator: "",
@@ -366596,7 +364447,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
     extend: Ext.data.Model,
     fields: [
-        //timecard header information
+        // timecard header information
         {
             name: 'timecardHeaderId',
             type: 'int'
@@ -366729,7 +364580,7 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
             name: 'dayOverride',
             type: 'float'
         },
-        //batch information
+        // batch information
         {
             name: 'batchId',
             type: 'int'
@@ -366806,7 +364657,7 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
             name: 'isUseCostcodeMapping',
             type: 'int'
         },
-        //Employee information
+        // Employee information
         {
             name: 'eorEmployeeId',
             type: 'int'
@@ -366839,7 +364690,7 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
             name: 'isCorp',
             type: 'int'
         },
-        //OneDaySag
+        // OneDaySag
         {
             name: 'workLocation',
             type: 'string'
@@ -366930,18 +364781,16 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
             name: 'workStartingTime',
             type: 'float'
         },
-        /*,
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		}*/
+        /*
+						 * , convert : function(value) { return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00"); }
+						 */
         {
             name: 'workEndTime',
             type: 'float'
         },
-        /*,
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		}*/
+        /*
+						 * , convert : function(value) { return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00"); }
+						 */
         {
             name: 'wardrobe',
             type: 'float',
@@ -366994,7 +364843,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     },
     loadSagOrExtraExistingTimecard: function(timecardHeaderId, timecardType, request) {
         var me = this;
-        /*hide the emplyee search panel if it is existing timecard*/
+        /* hide the emplyee search panel if it is existing timecard */
         me.lookupReference('employeeDetailPanel').hide();
         me.lookupReference('oneDaySagVoucherForm').enable();
         me.timecardHeaderId = timecardHeaderId;
@@ -367004,12 +364853,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             }, false);
         storeObject.load(function(records, operation, success) {
             if (success) {
-                //                	Ext.MessageBox.hide();
-                //                    var sagTimecardDetail = Ext.decode(operation._response.responseText);
+                // Ext.MessageBox.hide();
+                // var sagTimecardDetail = Ext.decode(operation._response.responseText);
                 var sagTimecardDetail = records[0].data;
                 if (sagTimecardDetail != undefined) {
                     me.sagTimecardData = sagTimecardDetail;
-                    //load sag/extra timecard
+                    // load sag/extra timecard
                     me.loadTimecard(sagTimecardDetail, request);
                 }
             }
@@ -367033,13 +364882,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             var storeObject = Helper.getStoreObject("oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.OneDaySagTimecard', extraParams, false);
             storeObject.load(function(records, operation, success) {
                 if (success) {
-                    //					Ext.MessageBox.hide();
+                    // Ext.MessageBox.hide();
                     if (operation._response.responseText != "") {
                         me.lookupReference('oneDaySagVoucherForm').enable();
-                        /*var sagTimecardData = Ext.decode(operation._response.responseText);*/
+                        /* var sagTimecardData = Ext.decode(operation._response.responseText); */
                         var sagTimecardData = records[0].data;
                         me.sagTimecardData = sagTimecardData;
-                        //load crew timecard
+                        // load crew timecard
                         me.loadTimecard(sagTimecardData, 'Read');
                     }
                 }
@@ -367052,7 +364901,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     },
     onSaveOnlyBtnClick: function() {},
     onComputeAndSaveClick: function(btn) {
-        //write code here to save the crew timecard 
+        // write code here to save the crew timecard
         var me = this;
         try {
             var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
@@ -367064,27 +364913,27 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 oneDaySagHeaderDto.firstName = me.lookupReference('firstNameField').getValue();
                 oneDaySagHeaderDto.projectName = me.lookupReference('projectNameField').getValue();
                 oneDaySagHeaderDto.basicWageRate = me.lookupReference('basicWageRateField').getValue();
-                //Client info
+                // Client info
                 oneDaySagHeaderDto.clientId = Helper.getClientId();
                 oneDaySagHeaderDto.clientType = Helper.getClientType();
                 // Project Info
                 oneDaySagHeaderDto.projectId = Helper.getProjectId();
-                //Batch information
+                // Batch information
                 if (headerBatchCombo.getRawValue().trim() != '') {
                     var batchRecord = headerBatchCombo.getSelectedRecord();
                     oneDaySagHeaderDto.batchId = batchRecord.get('batchId');
                     oneDaySagHeaderDto.batchStatus = batchRecord.get('batchStatus');
                     oneDaySagHeaderDto.batchType = Helper.getBatchType();
                 }
-                //projectLocation Info
+                // projectLocation Info
                 if (me.lookupReference('workLocationField').getValue().trim() != "") {
                     oneDaySagHeaderDto.projectLocationId = me.sagTimecardData.projectLocationId;
                     oneDaySagHeaderDto.locationId = me.sagTimecardData.locationId;
                     oneDaySagHeaderDto.workLocation = me.sagTimecardData.workLocation;
                     oneDaySagHeaderDto.workState = me.sagTimecardData.workState;
                 }
-                //					oneDaySagHeaderDto.geocode = locationRecord.get('geocode');
-                //Union Local info
+                // oneDaySagHeaderDto.geocode = locationRecord.get('geocode');
+                // Union Local info
                 if (me.lookupReference('unionLocalCombo').getRawValue().trim() != "") {
                     var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
                     if (unionRecord != null) {
@@ -367092,7 +364941,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         oneDaySagHeaderDto.unionId = unionRecord.get('unionId');
                     }
                 }
-                //timecard type
+                // timecard type
                 if (me.timecardType != null) {
                     oneDaySagHeaderDto.timecardType = me.timecardType;
                     oneDaySagHeaderDto.timecardTypeId = me.getTimecardTypeId(me.timecardType);
@@ -367110,7 +364959,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 oneDaySagHeaderDto.updateUser = Helper.getLoginUserId();
                 oneDaySagHeaderDto.startOfWeek = Ext.Date.format(new Date(oneDaySagHeaderDto.startOfWeek), 'Y-m-d');
                 oneDaySagHeaderDto.rateUnit = 'D';
-                //send Expense list if TC computing first time 
+                // send Expense list if TC computing first time
                 if (me.expenseList.length > 0) {
                     for (var i = 0; i < me.expenseList.length; i++) {
                         me.expenseList[i].timecardExpenseId = 0;
@@ -367118,7 +364967,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                     }
                     oneDaySagHeaderDto.expenseList = me.expenseList;
                 }
-                //send Deduction list if TC computing first time 
+                // send Deduction list if TC computing first time
                 if (me.tempDeductionList.length > 0) {
                     for (var i = 0; i < me.tempDeductionList.length; i++) {
                         me.tempDeductionList[i].timecardDeductionId = 0;
@@ -367136,13 +364985,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         }
     },
     saveOneDaySagTimecard: function(oneDaySagHeaderDto, url) {
-        // write code here to save crewtimecard 
+        // write code here to save crewtimecard
         var me = this;
         Helper.showProgressWin('Computing...', 'Please wait...');
         Ext.Ajax.request({
             url: url,
             timeout: 460000,
-            //120 seconds
+            // 120 seconds
             method: 'POST',
             jsonData: oneDaySagHeaderDto,
             success: function(response) {
@@ -367171,13 +365020,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         fringeErrorStore.load();
                     }
                     if (responseObj.isSuccess == 1) {
-                        //set compute flag to auto refresh timecard screen
+                        // set compute flag to auto refresh timecard screen
                         Helper.setComputeFlag(true);
                         me.sagTimecardData = responseObj;
                         me.expenseList = [];
                         me.tempDeductionList = [];
-                        //load crew timecard
-                        //	                	me.loadTimecard(responseObj, "Read");
+                        // load crew timecard
+                        // me.loadTimecard(responseObj, "Read");
                         me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
                     } else {
                         if (isMsgBoxHidden == false) {
@@ -367186,15 +365035,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         }
                     }
                 } catch (ex) {
-                    //set compute flag to auto refresh timecard screen
+                    // set compute flag to auto refresh timecard screen
                     Helper.setComputeFlag(false);
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
             },
             failure: function(response) {
-                //set compute flag to auto refresh timecard screen
+                // set compute flag to auto refresh timecard screen
                 Helper.setComputeFlag(false);
                 if (response.responseText) {
                     Ext.Msg.alert('Error', response.responseText);
@@ -367240,7 +365089,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             isEtcBatch = batchInformation.get('isEtcBatch') == 1 ? true : false;
         } else {
             status = me.sagTimecardData.batchStatus;
-            //If the pay amount for the hourcard gross is negative
+            // If the pay amount for the hourcard gross is negative
             isNegativeAdjustment = me.sagTimecardData.isNegativeAdjustment == 1 ? true : false;
         }
         if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isClientUser() && ((isEtcBatch == false && status.toLowerCase() == 'submitted') || status.toLowerCase() == 'inreview'))) && (!isNegativeAdjustment)) {
@@ -367292,7 +365141,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                     me.lookupReference('txtSSN').focus();
                 } else if (eorEmployeeSearchList.getCount() == 1) {
                     var selectedRecord = eorEmployeeSearchList.getAt(0);
-                    //populate the defaults for this employee
+                    // populate the defaults for this employee
                     me.getSagTimecardDefaultsSettingBySsn(selectedRecord);
                 }
             }
@@ -367301,19 +365150,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     loadTimecard: function(sagTimecardData, request) {
         var me = this;
         /*
-		//enable fields and button
-		me.enableDisableFields(false);*/
-        //load header detail
+						 * //enable fields and button me.enableDisableFields(false);
+						 */
+        // load header detail
         me.loadDependentCombo(sagTimecardData, request);
         me.showTotals();
     },
-    //		me.loadDetail(sagTimecardData, request);
+    // me.loadDetail(sagTimecardData, request);
     loadDetail: function(sagTimecardData, request) {
         var me = this;
         Ext.MessageBox.hide();
-        //to clear expense list
+        // to clear expense list
         me.expenseList = [];
-        //to clear deduction list
+        // to clear deduction list
         me.tempDeductionList = [];
         if (me.isOpen()) {
             me.lookupReference('saveOnlyButton').enable();
@@ -367328,7 +365177,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 me.lookupReference('duplicateEmployeeAndTimesToFollowingday').disable();
             }
         } else {
-            //Don't allow any changes if Batch not in "Open" Status
+            // Don't allow any changes if Batch not in "Open" Status
             me.lookupReference('saveOnlyButton').disable();
             me.lookupReference('computeAndSaveButton').disable();
             me.lookupReference('duplicateEmployeeToFollowingdayButton').disable();
@@ -367343,17 +365192,17 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         if (Helper.getCurrentClientData().isForceNoFringeCalc == 1) {
             me.lookupReference('fringesButton').disable();
         }
-        //setting timecard type
+        // setting timecard type
         me.timecardType = sagTimecardData.timecardType;
         me.prevTimecardType = sagTimecardData.prevTimecardType;
         // end of timecard type
-        //load combos
-        /*me.loadCombos(sagTimecardData);*/
+        // load combos
+        /* me.loadCombos(sagTimecardData); */
         // load form
         var oneDaySagRecord = Ext.create('Ext.data.Model');
         Ext.apply(oneDaySagRecord.data, sagTimecardData);
         me.lookupReference('oneDaySagVoucherForm').loadRecord(oneDaySagRecord);
-        //load detail
+        // load detail
         me.lookupReference('workLocationField').setValue(Ext.util.Format.ellipsis(oneDaySagRecord.get('workLocation'), 30));
         var unionLocalStore = me.getStore('unionLocalComboList');
         var unionLocalRecord = unionLocalStore.findRecord('unionId', oneDaySagRecord.get('unionId'));
@@ -367425,15 +365274,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     },
     loadCombos: function(sagTimecardData) {
         var me = this;
-        //load union local Combos
+        // load union local Combos
         if (sagTimecardData.unionLocalList.length > 0) {
             me.lookupReference('unionLocalCombo').getStore().loadData(sagTimecardData.unionLocalList);
         }
-        //load occupation Combos
+        // load occupation Combos
         if (sagTimecardData.workStatusList.length > 0) {
             me.lookupReference('workStatusCombo').getStore().loadData(sagTimecardData.workStatusList);
         }
-        //load work status Combos
+        // load work status Combos
         if (sagTimecardData.occupationList.length > 0) {
             me.lookupReference('jobTitleCombo').getStore().loadData(sagTimecardData.occupationList);
         }
@@ -367449,7 +365298,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             me.lookupReference('dailyPayField').setFieldLabel('Daily Pay');
             me.lookupReference('guaranteeHoursField').show();
         }
-        //load job Titles
+        // load job Titles
         me.loadJobTitles(me.sagTimecardData.locationId, record.get('unionId'));
     },
     loadDependentCombo: function(sagTimecardData, request) {
@@ -367469,7 +365318,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 unionLocalStore.load(function(records, operation, success) {
                     if (success) {
                         if (sagTimecardData.unionId != null) {
-                            //load work status
+                            // load work status
                             me.loadWorkStatus(sagTimecardData.unionId);
                             var jobTitleStore = me.getStore('jobTitleComboList');
                             jobTitleStore.getProxy().setExtraParams({
@@ -367502,14 +365351,14 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                                 }
                             });
                         } else {
-                            //load work status
+                            // load work status
                             me.loadWorkStatus(sagTimecardData.unionId);
                             me.loadDetail(sagTimecardData, request);
                         }
                     }
                 });
             } else {
-                //load work status
+                // load work status
                 me.loadWorkStatus(sagTimecardData.unionId);
                 me.loadDetail(sagTimecardData, request);
             }
@@ -367584,7 +365433,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             icon: Ext.Msg.QUESTION,
             fn: function(btn) {
                 if (btn === 'yes') {
-                    //Showing the progress bar
+                    // Showing the progress bar
                     Helper.showProgressWin('Loading...', 'Please wait...');
                     if (me.timecardHeaderId != null && me.timecardType != undefined) {
                         me.loadSagOrExtraExistingTimecard(me.timecardHeaderId, me.timecardType, "Refresh");
@@ -367608,7 +365457,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         Helper.showProgressWin('Loading...', 'Please wait...');
         hourcardController.loadHourcardOverrideDetails(timecardHeaderId, "Open", hourcardController);
     },
-    //Navigation buttons handler
+    // Navigation buttons handler
     onFirstBtnClick: function(btn) {
         var me = this;
         me.getTimecardFromBatch("first");
@@ -367636,7 +365485,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     getTimecardFromBatch: function(type) {
         var me = this;
         try {
-            //load crewtimecard from timecard List screen
+            // load crewtimecard from timecard List screen
             var timecardsView = Ext.ComponentQuery.query('batch-timecard')[0];
             var timecardController = timecardsView.getController();
             var timecardsGrid = timecardController.lookupReference('timecardGrid');
@@ -367716,7 +365565,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 me.timecardHeaderId = null;
                 return;
             }
-            //load 1DSAG detail
+            // load 1DSAG detail
             if (me.timecardHeaderId != null) {
                 Helper.showProgressWin('Loading...', 'Please wait...');
                 me.loadSagOrExtraExistingTimecard(currentTimecard.get('timecardHeaderId'), currentTimecard.get('timecardType'), 'Read');
@@ -367774,7 +365623,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             expenseViewController.batchStatus = me.sagTimecardData.batchStatus;
             expenseViewController.defaultExpenseDate = me.lookupReference('startOfWeekField').getValue();
             expenseViewController.isOneDaySag = 1;
-            //set default expense date 
+            // set default expense date
             expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
             expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.projectLocationId);
             if (me.sagTimecardData.timecardHeaderId == null || me.sagTimecardData.timecardHeaderId == 0) {
@@ -367799,24 +365648,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             throw e;
         }
     },
-    /*getLastWorkedDate : function() {
-		var me = this;
-		try {
-			var gridDate = '';
-			var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
-			for(var i = 0 ; i < timecardDayList.getCount(); i++) {
-				var timecardDayRecord = timecardDayList.getAt(i);
-				if((timecardDayRecord.get('workStatusDescription') != null && timecardDayRecord.get('workStatusDescription').length > 0) ||( timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
-					gridDate = timecardDayRecord.get('gridDate');
-				}
-			}
-			return gridDate;
-		} catch (e) {
-		 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
-		 throw e;
-		}
-		
-	},*/
+    /*
+	 * getLastWorkedDate : function() { var me = this; try { var gridDate = ''; var timecardDayList = me.lookupReference('crewTimecardGrid').getStore(); for(var i = 0 ; i < timecardDayList.getCount(); i++) { var timecardDayRecord = timecardDayList.getAt(i);
+	 * if((timecardDayRecord.get('workStatusDescription') != null && timecardDayRecord.get('workStatusDescription').length > 0) ||( timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) { gridDate =
+	 * timecardDayRecord.get('gridDate'); } } return gridDate; } catch (e) { Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message); throw e; }
+	 *  },
+	 */
     onRulesBtnClick: function(btn) {
         var me = this;
         me.showRules();
@@ -368119,7 +365956,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 });
 
 /**
- * Crew Timecard  viewModel
+ * Crew Timecard viewModel
  * 
  * @author kshahu
  */
@@ -368134,7 +365971,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', {
             autoDestroy: true,
             remoteSort: true,
             pageSize: 100,
-            //Helper.getDefaultPageSize(),
+            // Helper.getDefaultPageSize(),
             startIndex: 0,
             remoteFilter: true,
             sorters: [
@@ -368251,7 +366088,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
         {
             xtype: 'form',
             reference: 'oneDaySagVoucherForm',
-            //						frame : true,
+            // frame : true,
             width: 892,
             layout: {
                 type: 'vbox'
@@ -368407,13 +366244,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     },
                                     valueField: 'occupationCode',
                                     displayField: 'description',
-                                    /*tpl: Ext.create('Ext.XTemplate',
-												                  '<tpl for=".">',
-												                   '<div class="x-boundlist-item">',
-												                     '{occupationCode} - {description}',
-												                   '</div>',
-												                  '</tpl>'
-														),*/
+                                    /*
+					 * tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>' ),
+					 */
                                     queryMode: 'local',
                                     name: 'occupationCode',
                                     reference: 'jobTitleCombo'
@@ -368425,15 +366258,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     reference: 'dailyPayField',
                                     fieldLabel: 'Daily Pay'
                                 },
-                                /*,
-														hideTrigger: true,
-												        keyNavEnabled: false,
-												        mouseWheelEnabled: false,
-												        allowNegative: false,
-												        allowDecimals : true,
-												        decimalSeparator : '.',
-														decimalPrecision : 2,
-														renderer : Ext.util.Format.numberRenderer('0.00')*/
+                                /*
+											 * , hideTrigger: true, keyNavEnabled: false, mouseWheelEnabled: false, allowNegative: false, allowDecimals : true, decimalSeparator : '.', decimalPrecision : 2, renderer : Ext.util.Format.numberRenderer('0.00')
+											 */
                                 {
                                     xtype: 'customnumberfield',
                                     name: 'guaranteeHours',
@@ -368446,15 +366273,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                         }
                     ]
                 },
-                /*,
-														hideTrigger: true,
-												        keyNavEnabled: false,
-												        mouseWheelEnabled: false,
-												        allowNegative: false,
-												        allowDecimals : true,
-												        decimalSeparator : '.',
-														decimalPrecision : 2,
-														renderer : Ext.util.Format.numberRenderer('0.00')*/
+                /*
+											 * , hideTrigger: true, keyNavEnabled: false, mouseWheelEnabled: false, allowNegative: false, allowDecimals : true, decimalSeparator : '.', decimalPrecision : 2, renderer : Ext.util.Format.numberRenderer('0.00')
+											 */
                 {
                     xtype: 'fieldset',
                     title: 'Day Information',
@@ -368467,8 +366288,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                 labelSeparator: '',
                                 labelAlign: 'top'
                             },
-                            //,
-                            //margin : '0 0 0 10'
+                            // ,
+                            // margin : '0 0 0 10'
                             items: [
                                 {
                                     xtype: 'fieldset',
@@ -368610,12 +366431,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     xtype: 'fieldset',
                                     title: 'Travel after work',
                                     layout: 'hbox',
-                                    //bodyStyle : 'background : #F6F6F6',
+                                    // bodyStyle : 'background : #F6F6F6',
                                     defaults: {
                                         labelSeparator: '',
                                         labelAlign: 'top'
                                     },
-                                    //,
+                                    // ,
                                     // margin : '0 0 0 5'
                                     items: [
                                         {
@@ -368774,12 +366595,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     margin: '0 0 0 5',
                                     labelWidth: 50,
                                     labelStyle: 'vertical-align: bottom;',
-                                    //bodyStyle : 'background : #F6F6F6',
+                                    // bodyStyle : 'background : #F6F6F6',
                                     defaults: {
                                         labelSeparator: '',
                                         labelAlign: 'top'
                                     },
-                                    //,
+                                    // ,
                                     // margin : '0 0 0 5'
                                     items: [
                                         {
@@ -368820,12 +366641,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     margin: '0 0 0 5',
                                     labelWidth: 30,
                                     labelStyle: 'vertical-align: bottom;',
-                                    //bodyStyle : 'background : #F6F6F6',
+                                    // bodyStyle : 'background : #F6F6F6',
                                     defaults: {
                                         labelSeparator: '',
                                         labelAlign: 'top'
                                     },
-                                    //,
+                                    // ,
                                     // margin : '0 0 0 5'
                                     items: [
                                         {
@@ -368855,11 +366676,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                 },
                                 {
                                     xtype: 'fieldcontainer',
-                                    //title : 'Auto',
+                                    // title : 'Auto',
                                     layout: 'hbox',
                                     width: 280,
                                     margin: '0 0 0 5',
-                                    //bodyStyle : 'background : #F6F6F6',
+                                    // bodyStyle : 'background : #F6F6F6',
                                     defaults: {
                                         labelSeparator: '',
                                         labelAlign: 'top',
@@ -369038,12 +366859,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     flex: 1,
                                     dataIndex: 'keyField'
                                 },
-                                /*dataIndex : 'payDetails'*/
+                                /* dataIndex : 'payDetails' */
                                 {
                                     text: 'Amount',
                                     dataIndex: 'valueField'
                                 },
-                                /*dataIndex : 'amount'*/
+                                /* dataIndex : 'amount' */
                                 {
                                     text: 'Account',
                                     dataIndex: 'account'
@@ -369095,7 +366916,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     reference: 'forwardFlaggedButton',
                                     tooltip: "Get next 'Flagged' Time Card in Batch",
                                     margin: '0 0 0 5',
-                                    //hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
+                                    // hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
                                     handler: 'onNextFlaggedBtnClick'
                                 },
                                 {
@@ -369299,13 +367120,9 @@ Ext.define('CapsPay.model.eor.EorTaxes', {
                 return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
             }
         },
-        /*{
-				name : 'createDatetime',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
-				}
-			},*/
+        /*
+		 * { name : 'createDatetime', type : 'date', convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat()); } },
+		 */
         {
             name: 'updateUser',
             type: 'int'
@@ -369425,8 +367242,7 @@ Ext.define('CapsPay.model.eor.EorTaxes', {
 Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController', {
     extend: Ext.app.ViewController,
     /*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
@@ -369537,7 +367353,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
     onAdujustTaxesNoteSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('adujustTaxesNoteForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
@@ -369611,8 +367427,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
             recoupTotal = 0;
         }
         /*
-		var netTotalNum = netTotal;
-		var recoupTotalNum = recoupTotal;*/
+		 * var netTotalNum = netTotal; var recoupTotalNum = recoupTotal;
+		 */
         me.lookupReference('eorTaxesNetTotal').setValue('US$' + netTotal);
         me.lookupReference('eorTaxesRecoupTotal').setValue('US$' + recoupTotal);
     },
@@ -369627,7 +367443,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
                     var record = Ext.decode(response.responseText);
                     if (record != undefined) {}
                 } catch (ex) {
-                    //Hide the progress bar upon success of operation
+                    // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
                 }
@@ -369656,40 +367472,41 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
                     }
                 }
             });
-        } else //me.lookupReference('cmbEmployee').reset();
+        } else // me.lookupReference('cmbEmployee').reset();
         {
             me.reloadGrid(me.lookupReference('eorTaxesListGrid'), me.lookupReference('eorTaxesForm'));
         }
     },
-    //me.lookupReference('cmbEmployee').reset();
+    // me.lookupReference('cmbEmployee').reset();
     reloadGrid: function(currentGrid, currentForm) {
-        //onRefreshBtnClick
-        /*//Showing the progress bar
-		this.showProgressWindow('Loading, please wait...', 'Loading...');*/
+        // onRefreshBtnClick
+        /*
+		 * //Showing the progress bar this.showProgressWindow('Loading, please wait...', 'Loading...');
+		 */
         var me = this;
         var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
-        //disbale refresh button
+        // disbale refresh button
         if (refreshBtn != undefined) {
             refreshBtn.disable();
         }
-        //resetting the form on refresh button click
+        // resetting the form on refresh button click
         currentForm.reset();
         this.disableButtonsOnListReload(currentForm);
         // clearing the store of grid
         currentGrid.getStore().removeAll();
         // To remove the all filters from grid columns
         if (currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
-            //currentGrid.clearFilters(true);
-            //enable refresh button
+            // currentGrid.clearFilters(true);
+            // enable refresh button
             if (refreshBtn != undefined) {
                 refreshBtn.enable();
             }
-        } else //Hide the progress bar upon success of operation
+        } else // Hide the progress bar upon success of operation
         {
-            //currentGrid.clearFilters(true);
-            //reload the store of grid
+            // currentGrid.clearFilters(true);
+            // reload the store of grid
             currentGrid.getStore().load(function() {
-                //enable refresh button
+                // enable refresh button
                 if (refreshBtn != undefined) {
                     refreshBtn.enable();
                 }
@@ -370091,8 +367908,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
                 {
                     xtype: 'toolbar',
                     dock: 'top',
-                    //enableOverflow : true,
-                    //			reference : 'invoiceBottomToolbar',
+                    // enableOverflow : true,
+                    // reference : 'invoiceBottomToolbar',
                     items: [
                         {
                             xtype: 'button',
@@ -370178,7 +367995,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('adjustBillingForm');
             // load record in form
             me.lookupReference('adjustBillingForm1').loadRecord(selectedRecord);
@@ -370210,7 +368027,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
                 // update the record
                 me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
             } else {
-                //me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+                // me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
                 Helper.showMessage('Error', 'Please Select the record first.', null, Ext.MessageBox.ERROR);
             }
         }
@@ -370250,7 +368067,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
     adjustBillingNoteSelection: function(view, selectedRecord, item, index, event) {
         var me = this;
         if (selectedRecord != undefined) {
-            //Getting the current form object
+            // Getting the current form object
             me.currentForm = me.lookupReference('adjustBillingNoteForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
@@ -370349,7 +368166,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
         }
     }
 });
-//, 
+// ,
 
 Ext.define('CapsPay.model.eor.AdjustBilling', {
     extend: Ext.data.Model,
@@ -370372,10 +368189,9 @@ Ext.define('CapsPay.model.eor.AdjustBilling', {
             // Job title
             type: 'string'
         },
-        /*{
-				name : 'billingType',
-				type  : 'string'
-			},*/
+        /*
+	 * { name : 'billingType', type : 'string' },
+	 */
         {
             name: 'taxRate',
             type: 'float'
@@ -370592,7 +368408,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
                                     width: 150,
                                     name: 'lineTypeDescription'
                                 },
-                                //				reference : 'lineTypeField'
+                                // reference : 'lineTypeField'
                                 {
                                     xtype: 'displayfield',
                                     fieldLabel: 'Fee Type',
@@ -370640,8 +368456,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
                                 {
                                     xtype: 'datefield',
                                     fieldLabel: 'Work Date',
-                                    //				width : '100%',
-                                    //				maxWidth : 210,
+                                    // width : '100%',
+                                    // maxWidth : 210,
                                     maxLength: 10,
                                     value: Ext.util.Format.date(new Date(), 'm-d-Y'),
                                     name: 'workDate'
@@ -370772,13 +368588,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
                             items: [
                                 {},
                                 /*
-				xtype : 'displayfield',
-				fieldLabel : 'Line',
-				width : 150,
-				name : 'line',
-//				value : 1,
-				reference : 'lineField'
-			*/
+							 * xtype : 'displayfield', fieldLabel : 'Line', width : 150, name : 'line', // value : 1, reference : 'lineField'
+							 */
                                 {
                                     xtype: 'displayfield',
                                     fieldLabel: 'DeductionType',
@@ -370809,8 +368620,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
                         {
                             columnWidth: 0.25,
                             xtype: 'container',
-                            //			maxWidth : 750,
-                            //			margin : '0 0 0 10',
+                            // maxWidth : 750,
+                            // margin : '0 0 0 10',
                             layout: {
                                 type: 'vbox',
                                 align: 'stretch',
@@ -371040,7 +368851,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
                     },
                     items: [
                         {
-                            //				columnWidth : 0.25,
+                            // columnWidth : 0.25,
                             xtype: 'fieldcontainer',
                             layout: 'vbox',
                             defaults: {
@@ -371050,7 +368861,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
                                 {
                                     xtype: 'displayfield',
                                     fieldLabel: 'Invoice Group',
-                                    //					labelWidth : 120,
+                                    // labelWidth : 120,
                                     reference: 'eorBillingInvoiceGroup',
                                     name: 'invoiceGroupId'
                                 },
@@ -371066,7 +368877,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
                                     queryMode: 'local',
                                     fieldLabel: 'Employee (search using Last name)',
                                     cls: 'tbLblCls',
-                                    //					minWidth : 350,
+                                    // minWidth : 350,
                                     forceSelection: true,
                                     reference: 'employeeNameCombo',
                                     name: 'eorEmployeeId',
@@ -371080,20 +368891,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
                     ]
                 }
             ],
-            /*, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				padding : '27 0 0 30px',
-				fieldLabel : 'Billing Type',
-				valueField : 'BillingTypeId',
-				displayField : 'Description',
-				queryMode : 'local',
-				cls : 'tbLblCls',
-				name : 'BillingTypeId',
-				reference : 'billingTypeCombo',
-				labelWidth : 50,
-				anchor : '25%'
-			}*/
+            /*
+				 * , { xtype : 'combo', selectOnFocus : true, padding : '27 0 0 30px', fieldLabel : 'Billing Type', valueField : 'BillingTypeId', displayField : 'Description', queryMode : 'local', cls : 'tbLblCls', name : 'BillingTypeId', reference : 'billingTypeCombo', labelWidth : 50, anchor :
+				 * '25%' }
+				 */
             columns: [
                 {
                     xtype: 'rownumberer'
@@ -371171,7 +368972,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
                 {
                     xtype: 'toolbar',
                     dock: 'top',
-                    //enableOverflow : true,
+                    // enableOverflow : true,
                     reference: 'adjustBilling',
                     items: [
                         {
