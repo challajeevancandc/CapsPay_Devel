@@ -5,7 +5,7 @@ GO
 
 UPDATE CapsPay.Pr_Tax_States
 SET State_Name = REPLACE(State_Name,' ','')
-
+GO
 
 CREATE TABLE [CapsPay].[Rp_Submit_Report_Audit](
 	[Report_Audit_Id] [INT] IDENTITY(7731459,1) PRIMARY KEY,
@@ -33,176 +33,176 @@ CREATE TABLE [CapsPay].[Rp_Submit_Report_Audit](
 	[Batch_Id] [BIGINT] NULL,
 	[Is_Error] [BIT] NULL
 ) ON [PRIMARY]
-
+GO
 
 UPDATE CapsPay.Cl_Client
 SET Start_Of_Producers_Week=NULL
 WHERE YEAR(Start_Of_Producers_Week)<1970
-
+GO
 
 UPDATE CapsPay.Hg_Ot_Rule_Detail
 SET Is_Travel_In_Min_Call = COALESCE(Is_Travel_In_Min_Call, 0), Is_Apply_Ot_Ceiling = COALESCE(Is_Apply_Ot_Ceiling, 0),
 Is_Travel_Outside_Mc_Counts_To_Gold = COALESCE(Is_Travel_Outside_Mc_Counts_To_Gold, 0)
-
+GO
 
 UPDATE CapsPay.Eo_Eor_Employee_W4_Fed
 SET Sui_State=NULL
 WHERE (Sui_State='' OR Sui_State=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_W4_Fed
 SET Filing_Status=NULL
 WHERE (Filing_Status='' OR Filing_Status=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Master
 SET Ethnicity=NULL
 WHERE (Ethnicity='' OR Ethnicity=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Address
 SET State=NULL
 WHERE (State='' OR State=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Address
 SET Country=NULL
 WHERE (Country='' OR Country=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Master
 SET Citizen_Status=NULL
 WHERE (Citizen_Status='' OR Citizen_Status=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee
 SET Status=NULL
 WHERE (Status='' OR Status=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET A_Document=NULL
 WHERE (A_Document='' OR A_Document=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET B_Document=NULL
 WHERE (B_Document='' OR B_Document=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET C_Document=NULL
 WHERE (C_Document='' OR C_Document=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_W4_State
 SET State=NULL
 WHERE (State='' OR State=' ')
-
+GO
 
 UPDATE CapsPay.Eo_Eor_Employee_Master
 SET Phone1 = NULL
 WHERE (Phone1='' OR Phone1=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Master
 SET Phone2 = NULL
 WHERE (Phone2='' OR Phone2=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Master
 SET Email = NULL
 WHERE (Email='' OR Email=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Master
 SET Home_Venue = NULL
 WHERE (Home_Venue='' OR Home_Venue=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Master
 SET Home_Division = NULL
 WHERE (Home_Division='' OR Home_Division=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Master
 SET Home_Department = NULL
 WHERE (Home_Department='' OR Home_Department=' ')
-
+GO
 
 UPDATE CapsPay.Eo_Eor_Employee_Master
 SET Middle_Initial = NULL
 WHERE (Middle_Initial='' OR Middle_Initial=' ')
-
+GO
 
 UPDATE CapsPay.Eo_Eor_Employee
 SET Warning_Message = NULL
 WHERE (Warning_Message='' OR Warning_Message=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee
 SET Check_Memo = NULL
 WHERE (Check_Memo='' OR Check_Memo=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Address
 SET Addr_Line_1 = NULL
 WHERE (Addr_Line_1='' OR Addr_Line_1=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_Address
 SET Addr_Line_2 = NULL
 WHERE (Addr_Line_2='' OR Addr_Line_2=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET A_Document = NULL
 WHERE (A_Document='' OR A_Document=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET B_Document = NULL
 WHERE (B_Document='' OR B_Document=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET C_Document = NULL
 WHERE (C_Document='' OR C_Document=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET A_Issuing_Authority = NULL
 WHERE (A_Issuing_Authority='' OR A_Issuing_Authority=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET B_Issuing_Authority = NULL
 WHERE (B_Issuing_Authority='' OR B_Issuing_Authority=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET C_Issuing_Authority = NULL
 WHERE (C_Issuing_Authority='' OR C_Issuing_Authority=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET A_Document_Num = NULL
 WHERE (A_Document_Num='' OR A_Document_Num=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET B_Document_Num = NULL
 WHERE (B_Document_Num='' OR B_Document_Num=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET C_Document_Num = NULL
 WHERE (C_Document_Num='' OR C_Document_Num=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET A_Document = NULL
 WHERE (A_Document='' OR A_Document=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET B_Document = NULL
 WHERE (B_Document='' OR B_Document=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET C_Document = NULL
 WHERE (C_Document='' OR C_Document=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET A_Issuing_Authority = NULL
 WHERE (A_Issuing_Authority='' OR A_Issuing_Authority=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET B_Issuing_Authority = NULL
 WHERE (B_Issuing_Authority='' OR B_Issuing_Authority=' ')
-
+GO
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET C_Issuing_Authority = NULL
 WHERE (C_Issuing_Authority='' OR C_Issuing_Authority=' ')
-
+GO
 DROP TABLE CapsPay.Tc_Timecard_Billing_Fringe
-
+GO
 
 UPDATE CapsPay.rp_report_param SET Is_Deleted=1 WHERE Report_Id =994 AND Param_Id=52
-
+GO
 UPDATE CapsPay.rp_report_param SET Is_Deleted=1 WHERE Report_Id =997 AND Param_Id=16
-
+GO
 
 UPDATE CapsPay.Rp_Param Set Filter= 'aa_bank.Bank_Id' Where Filter='aa_bank.bank_no'
 UPDATE CapsPay.Rp_Param Set Filter= 'aa_employee_type.employee_type_id' Where Filter='aa_employee_type.employee_type'
@@ -307,7 +307,7 @@ CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
 [Work_Start_Date] [date] NULL,
 [Work_End_Date] [date] NULL,
 [Week_Start_Date] [date] NULL,
-[Ssn] [varchar] (10)  NOT NULL,
+[Ssn] [varchar] (11)  NOT NULL,
 [Work_Department] [varchar] (10)  NOT NULL,
 [Work_Division] [varchar] (10)  NOT NULL,
 [Project_Gl] [varchar] (12)  NOT NULL,
@@ -788,106 +788,106 @@ AND ISNULL(Batch_Status,'')<>'Invoiced'
 CREATE INDEX Ix_pa_batch_batch_id
   ON #tmp_batch_id(batch_id)
 
-UPDATE Capspay.Pa_Batch
-SET    is_deleted = 1
-WHERE  is_deleted = 0
-       AND YEAR(created_on) < 2014
+    UPDATE Capspay.Pa_Batch
+    SET    is_deleted = 1
+    WHERE  is_deleted = 0
+		 AND YEAR(created_on) < 2014
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Timecard_Gross tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Timecard_Gross tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Timecard_Day tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Timecard_Day tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Timecard_Deduction tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Timecard_Deduction tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Expense tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Expense tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Other_Pay tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Other_Pay tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Fringe tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Fringe tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Timecard_Header_Adjustment tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Timecard_Header_Adjustment tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Timecard_Header_Tk tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Timecard_Header_Tk tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Timecard_Billing_Deduction tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Timecard_Billing_Deduction tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Timecard_Billing_Fee tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Timecard_Billing_Fee tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Timecard_Billing_Tax tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Timecard_Billing_Tax tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
-UPDATE tcg
-SET    Is_Deleted = 1
-FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcg
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                    AND tch.is_deleted = 0
-       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
-WHERE  tcg.is_deleted = 0
+    UPDATE tcg
+    SET    Is_Deleted = 1
+    FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcg
+		 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+											 AND tch.is_deleted = 0
+		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+    WHERE  tcg.is_deleted = 0
 
 ALTER TABLE [CapsPay].Tc_Timecard_Deduction_Alloc
 ADD CONSTRAINT PK_Tc_Timecard_Deduction_Alloc PRIMARY KEY (Timecard_Deduction_Alloc_Id);
@@ -1014,3 +1014,10 @@ ALTER TABLE CapsPay.Rp_Submit_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_S
 GO
 ALTER TABLE CapsPay.Rp_Submit_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Submit_Report_Audit_Viewer_Id_Sys_Security_User FOREIGN KEY (Viewer_Id) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
 GO
+
+IF EXISTS(SELECT 1 FROM capspay.rp_report WHERE report_code = 'TJ_MOUNION' AND Is_Deleted=0 AND File_name != 'monthly_union.jasper')
+	UPDATE capspay.rp_report SET File_Name = 'monthly_union.jasper' WHERE report_code = 'TJ_MOUNION' AND Is_Deleted = 0 AND File_name != 'monthly_union.jasper'
+ELSE
+	PRINT 'Not updated:  TJ_MOUNION was already updated with the jasper report:  monthly_union.jasper'
+
+
