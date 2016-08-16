@@ -214,7 +214,7 @@ Alter table Aa_Eor_Invoice_Num Alter Column Last_Invoice_Num bigint
 GO
 Alter table Aa_Eor_Invoice_Num Alter Column Lock_Datetime datetime
 GO
-Alter table Aa_Eor_Invoice_Num Alter Column Lock_Number int
+Alter table Aa_Eor_Invoice_Num Alter Column Lock_Number BIGINT
 GO
 Alter table Aa_Eor_Invoice_Num Alter Column Lock_User int
 GO
@@ -7512,9 +7512,9 @@ Alter table Pr_Tax_Limits Alter Column Tax_Type_Id INT
 GO
 Alter table Pr_Tax_Limits Alter Column City_Tax_Type_Id INT
 GO
-Alter table Ps_Deduction Alter Column Is_Void BIT
-GO
-ALTER TABLE Ps_Deduction ADD CONSTRAINT DF_Ps_Deduction_Is_Void DEFAULT 0 FOR Is_Void
-GO
-UPDATE dbo.ps_deduction
-SET is_void=ISNULL(is_void,0)
+--Alter table Ps_Deduction Alter Column Is_Void BIT
+--GO
+--ALTER TABLE Ps_Deduction ADD CONSTRAINT DF_Ps_Deduction_Is_Void DEFAULT 0 FOR Is_Void
+--GO
+--UPDATE dbo.ps_deduction
+--SET is_void=ISNULL(is_void,0)
