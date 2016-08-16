@@ -24,6 +24,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
+import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
@@ -41,6 +42,7 @@ import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
+import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
@@ -540,6 +542,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	public void updatePsPaySheetForGarnishmentCredits(List<GtnGarnishmentCreditDto> employeeGarnishments) {
+		logger.info("GtnCalculationDaoImpl -> updatePsPaySheetForGarnishment");
+		sessionTemplate.update("gtnCalculationSqlMap.updatePsPaySheetForGarnishmentCredits", employeeGarnishments);
+	}
+	
+	@Override
 	public void updatePsPaymentForGarnishment(List<GtnPsPaymentDto> savedPsPayments) {
 		logger.info("GtnCalculationDaoImpl -> updatePsPaySheetForGarnishment");
 		sessionTemplate.update("gtnCalculationSqlMap.updatePsPaymentForGarnishment", savedPsPayments);
@@ -570,6 +578,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		auditRow = entityManager.merge(auditRow);
 		entityManager.flush();
 		return auditRow;
+	}
+	
+	@Override
+	public void saveGarnishmentCredit(GarnishmentCredit garnishmentCredit) {
+		logger.info("GtnCalculationDaoImpl -> saveGarnishmentCredit");
+		entityManager.persist(garnishmentCredit);
+		entityManager.flush();
 	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {

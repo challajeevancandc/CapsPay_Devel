@@ -11,6 +11,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
+import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
@@ -28,6 +29,7 @@ import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
+import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
@@ -152,5 +154,9 @@ public interface GtnCalculationDao {
 	List<GtnGarnishmentWorkPeriod> getGarnishmentWorkPeriodList(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeGarnishmentId);
 
 	void processVoidAdjustments(Long invoiceGroupId, Integer updateUser, String voidType, int isNetReturned);
+
+	void saveGarnishmentCredit(GarnishmentCredit garnishmentCredit);
+
+	void updatePsPaySheetForGarnishmentCredits(List<GtnGarnishmentCreditDto> employeeGarnishments);
 	
 }

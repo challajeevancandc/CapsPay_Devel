@@ -110,6 +110,7 @@ public class HtgServiceImpl implements HtgService
 		htgDetails.setTotalElapsedHours(BigDecimal.ZERO);
 		htgDetails.setIsCodChange(0);
 		
+		System.out.println(timecardDay.getWorkStatus());
 		HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
 		
 		List<HtgDayPunchData> actualPunchList = new ArrayList<HtgDayPunchData>();

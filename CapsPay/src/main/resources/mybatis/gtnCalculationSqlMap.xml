@@ -413,4 +413,12 @@
 	 <update id="processVoidAdjustments" parameterType="java.util.Map">
 	 	EXEC [CapsPay].[usp_gtn_process_void_adjustment] #{invoiceGroupId}, #{updateUser}, #{voidType}, #{isNetReturned}
 	 </update>
+	 
+	 <update id="updatePsPaySheetForGarnishmentCredits" parameterType="java.util.List">
+	 	<foreach collection="list" item="sheet"  separator=";">
+			UPDATE CapsPay.Ps_Pay_Sheet
+			SET Net_Amount = Net_Amount + #{sheet.amount}
+			WHERE Pay_Sheet_Id = #{sheet.paySheetId}
+		</foreach>
+	 </update>
 </mapper>

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
@@ -44,6 +45,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 			List<GtnGarnishmentDto> garnishmentList = gtnCalculationService.getGarnishmentList(invoiceGroupId, payDate);
 			
 			List <GtnPsDeductionDto> employeeGarnishments = new ArrayList<GtnPsDeductionDto>();
+			
+			List<GtnGarnishmentCreditDto> employeeGarnishmentCredits = new ArrayList<GtnGarnishmentCreditDto>();
 			
 			if (garnishmentList != null && !garnishmentList.isEmpty()) {
 				Iterator<GtnGarnishmentDto> iterator = garnishmentList.iterator();
@@ -80,6 +83,36 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								if (netAmount.subtract(garnishmentAmount).compareTo(garnishmentDto.getFedMinWage()) < 0) {
 									// Reduce garnishment amount
 									garnishmentAmount = netAmount.subtract(garnishmentDto.getFedMinWage());
+								}
+								
+								// Check for any garnishment credit
+								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
+									
+									BigDecimal creditAmount = BigDecimal.ZERO;
+									
+									if (garnishmentDto.getGarnishmentCreditAmount().compareTo(garnishmentAmount) >= 0) {
+										// If more credit amount, take full garnishment.
+										creditAmount = garnishmentAmount;
+										garnishmentAmount = BigDecimal.ZERO;
+									} else {
+										// if garnishment amount is more than credit amount, take full credit amount
+										creditAmount = garnishmentDto.getGarnishmentCreditAmount();
+										garnishmentAmount = garnishmentAmount.subtract(garnishmentDto.getGarnishmentCreditAmount());
+									}
+
+									// update credit amount
+									garnishmentDto.setGarnishmentCreditAmount(garnishmentDto.getGarnishmentCreditAmount().subtract(creditAmount));
+											
+									GtnGarnishmentCreditDto garnishmentCreditDto = new GtnGarnishmentCreditDto();
+									garnishmentCreditDto.setTimecardDeductionId(null);
+									garnishmentCreditDto.setAmount(creditAmount.negate());
+									garnishmentCreditDto.setInvoiceGroupId(invoiceGroupId);
+									garnishmentCreditDto.setIsDeleted(0);
+									garnishmentCreditDto.setUpdateCount(0);
+									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+									garnishmentCreditDto.setUpdatedBy(updateUser);
+									employeeGarnishmentCredits.add(garnishmentCreditDto);
 								}
 								
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
@@ -139,6 +172,38 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 										 garnishmentAmount = BigDecimal.ZERO;
 									 }
 								}
+
+								// Check for any garnishment credit
+								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
+									
+									BigDecimal creditAmount = BigDecimal.ZERO;
+									
+									if (garnishmentDto.getGarnishmentCreditAmount().compareTo(garnishmentAmount) >= 0) {
+										// If more credit amount, take full garnishment.
+										creditAmount = garnishmentAmount;
+										garnishmentAmount = BigDecimal.ZERO;
+									} else {
+										// if garnishment amount is more than credit amount, take full credit amount
+										creditAmount = garnishmentDto.getGarnishmentCreditAmount();
+										garnishmentAmount = garnishmentAmount.subtract(garnishmentDto.getGarnishmentCreditAmount());
+									}
+
+									// update credit amount
+									garnishmentDto.setGarnishmentCreditAmount(garnishmentDto.getGarnishmentCreditAmount().subtract(creditAmount));
+											
+									GtnGarnishmentCreditDto garnishmentCreditDto = new GtnGarnishmentCreditDto();
+									garnishmentCreditDto.setTimecardDeductionId(null);
+									garnishmentCreditDto.setAmount(creditAmount.negate());
+									garnishmentCreditDto.setInvoiceGroupId(invoiceGroupId);
+									garnishmentCreditDto.setIsDeleted(0);
+									garnishmentCreditDto.setUpdateCount(0);
+									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+									garnishmentCreditDto.setUpdatedBy(updateUser);
+									garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
+									employeeGarnishmentCredits.add(garnishmentCreditDto);
+								}
+								
 								
 
 								// Proceed only if it has garnishment amount
@@ -177,9 +242,14 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 			}
 			
 			
-			if (!employeeGarnishments.isEmpty()) {
+			if (employeeGarnishments != null && !employeeGarnishments.isEmpty()) {
 				// insert garnishments and update ps_paysheet and ps_payment
 				gtnService.processGarnishments(invoiceGroupId, employeeGarnishments);
+			}
+			
+			if (employeeGarnishmentCredits != null && !employeeGarnishmentCredits.isEmpty()) {
+				// insert garnishments credits and update ps_paysheet and ps_payment
+				gtnService.processGarnishmentCredits(invoiceGroupId, employeeGarnishmentCredits);
 			}
 			logger.info("processEmployeeGarnishments - completed");
 			return true;
