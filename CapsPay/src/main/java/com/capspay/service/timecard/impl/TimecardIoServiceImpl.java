@@ -66,7 +66,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		NoteDto noteDto = new NoteDto(); 
 		noteDto.setNote(crewTimecardDto.getNotes());
 		TimecardHeaderTrackingKeys timecardHeaderTrackingKeys = new TimecardHeaderTrackingKeys();
-        TimecardHeaderTrackingKeysDto timecardHeaderTrackingKeysDto = new TimecardHeaderTrackingKeysDto(); 
         BigDecimal totalExpenses = BigDecimal.ZERO;
         BigDecimal totalHours = BigDecimal.ZERO;
         int numberOfTimeCards = 0;
@@ -196,24 +195,23 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		if (crewTimecardDto.getClientType().equals("FEATURE")) {
 
-			timecardHeaderTrackingKeysDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+			timecardHeaderTrackingKeys.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 			
-			timecardHeaderTrackingKeysDto.setTk1Value(StringUtils.isBlank(crewTimecardDto.getTk1Value()) ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk2Value(StringUtils.isBlank(crewTimecardDto.getTk2Value()) ? null : crewTimecardDto.getTk2Value());
-			timecardHeaderTrackingKeysDto.setTk3Value(StringUtils.isBlank(crewTimecardDto.getTk3Value()) ? null : crewTimecardDto.getTk3Value());
-			timecardHeaderTrackingKeysDto.setTk4Value(StringUtils.isBlank(crewTimecardDto.getTk4Value()) ? null : crewTimecardDto.getTk4Value());
-			timecardHeaderTrackingKeysDto.setTk5Value(StringUtils.isBlank(crewTimecardDto.getTk5Value()) ? null : crewTimecardDto.getTk5Value());
-			timecardHeaderTrackingKeysDto.setTk6Value(StringUtils.isBlank(crewTimecardDto.getTk6Value()) ? null : crewTimecardDto.getTk6Value());
-			timecardHeaderTrackingKeysDto.setTk7Value(StringUtils.isBlank(crewTimecardDto.getTk7Value()) ? null : crewTimecardDto.getTk7Value());
-			timecardHeaderTrackingKeysDto.setTk8Value(StringUtils.isBlank(crewTimecardDto.getTk8Value()) ? null : crewTimecardDto.getTk8Value());
-			timecardHeaderTrackingKeysDto.setTk9Value(StringUtils.isBlank(crewTimecardDto.getTk9Value()) ? null : crewTimecardDto.getTk9Value());
-			timecardHeaderTrackingKeysDto.setTk10Value(StringUtils.isBlank(crewTimecardDto.getTk10Value()) ? null : crewTimecardDto.getTk10Value());
+			timecardHeaderTrackingKeys.setTk1Value(StringUtils.isBlank(crewTimecardDto.getTk1Value()) ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeys.setTk2Value(StringUtils.isBlank(crewTimecardDto.getTk2Value()) ? null : crewTimecardDto.getTk2Value());
+			timecardHeaderTrackingKeys.setTk3Value(StringUtils.isBlank(crewTimecardDto.getTk3Value()) ? null : crewTimecardDto.getTk3Value());
+			timecardHeaderTrackingKeys.setTk4Value(StringUtils.isBlank(crewTimecardDto.getTk4Value()) ? null : crewTimecardDto.getTk4Value());
+			timecardHeaderTrackingKeys.setTk5Value(StringUtils.isBlank(crewTimecardDto.getTk5Value()) ? null : crewTimecardDto.getTk5Value());
+			timecardHeaderTrackingKeys.setTk6Value(StringUtils.isBlank(crewTimecardDto.getTk6Value()) ? null : crewTimecardDto.getTk6Value());
+			timecardHeaderTrackingKeys.setTk7Value(StringUtils.isBlank(crewTimecardDto.getTk7Value()) ? null : crewTimecardDto.getTk7Value());
+			timecardHeaderTrackingKeys.setTk8Value(StringUtils.isBlank(crewTimecardDto.getTk8Value()) ? null : crewTimecardDto.getTk8Value());
+			timecardHeaderTrackingKeys.setTk9Value(StringUtils.isBlank(crewTimecardDto.getTk9Value()) ? null : crewTimecardDto.getTk9Value());
+			timecardHeaderTrackingKeys.setTk10Value(StringUtils.isBlank(crewTimecardDto.getTk10Value()) ? null : crewTimecardDto.getTk10Value());
 			
-			timecardHeaderTrackingKeysDto.setUpdateDatetime(new Date());
-			timecardHeaderTrackingKeysDto.setUpdateUser(crewTimecardDto.getUpdateUser());
-			BeanUtils.copyProperties(timecardHeaderTrackingKeys, timecardHeaderTrackingKeysDto);
-
-			if (timecardHeaderTrackingKeys.getTimecardHeaderId() == null || timecardHeaderTrackingKeys.getTimecardHeaderId() == 0) {
+			timecardHeaderTrackingKeys.setUpdateDatetime(DateUtil.getFullDate());
+			timecardHeaderTrackingKeys.setUpdateUser(crewTimecardDto.getUpdateUser());
+			
+			if (timecardHeaderTrackingKeys.getTimecardHeaderTkId() == null || timecardHeaderTrackingKeys.getTimecardHeaderTkId() == 0) {
 				timecardHeaderTrackingKeys.setTimecardHeaderId(null);
 			}
 			

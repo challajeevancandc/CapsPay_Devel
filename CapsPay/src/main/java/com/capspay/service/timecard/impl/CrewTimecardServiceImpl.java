@@ -1406,6 +1406,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		params.put("scheduleOccCode", tch.getOccupationCode());
 		params.put("contractType", tch.getContractType());
 		params.put("hireLocationId", tch.getHireLocationId());
+		params.put("unionId", tch.getUnionId());
 		
 		if (tch.getMessageList() == null) {
 			tch.setMessageList(new ArrayList<MessageDto>());
@@ -1414,7 +1415,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		List<Integer> contractIds = null;
 		
-		if ("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) {
+		if (("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) && tch.getIsEtcTimecard() == 0) {
 			
 				if (tch.getHireLocationId() != null && tch.getHireLocationId() != 0) {
 					contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);

@@ -443,6 +443,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private List<ExpenseDto> expenseList;
 	
 	List<TimecardDeductionDto> deductions;
+	
+	private int isEtcTimecard = 0;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -2123,6 +2125,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setDeductions(List<TimecardDeductionDto> deductions) {
 		this.deductions = deductions;
+	}
+
+	public int getIsEtcTimecard() {
+		return isEtcTimecard;
+	}
+
+	public void setIsEtcTimecard(int isEtcTimecard) {
+		this.isEtcTimecard = isEtcTimecard;
 	}
 	
 }
