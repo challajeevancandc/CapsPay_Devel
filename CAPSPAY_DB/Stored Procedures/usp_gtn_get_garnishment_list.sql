@@ -375,7 +375,7 @@ AS
                      COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
                      (grs.totalgross - tax.totaltax) AS disposibleIncome,
                      COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount,
-				 ISNULL(emp_garn_credit.amount,0) AS garishmentnCreditAmount
+                     isnull(emp_garn_credit.amount, 0) AS garishmentnCreditAmount
           FROM       (SELECT *
                       FROM   #temp_garn
                       UNION ALL
@@ -447,11 +447,16 @@ AS
                                            AND sheet.pay_period_sa = t1.workperiod))
                       GROUP      BY
                        sheet.eor_employee_id) periodNet ON periodNet.eor_employee_id = garn.eoremployeeid
-          LEFT JOIN  (SELECT garn_cred.eor_employee_garnishment_id,
-                             SUM(garn_cred.amount) AS amount
-                      FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
-                      GROUP  BY
-                       garn_cred.eor_employee_garnishment_id) emp_garn_credit ON garn.eoremployeegarnishmentid = emp_garn_credit.Eor_employee_garnishment_id
+          LEFT JOIN  (SELECT     garn_cred.eor_employee_garnishment_id,
+                                 SUM(garn_cred.amount) AS amount
+                      FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
+                      INNER JOIN Capspay.Eo_Eor_Employee_Garnishment garn ON garn.eor_employee_garnishment_id = garn_cred.eor_employee_garnishment_id
+                                                                             AND garn.is_deleted = 0
+                      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.eor_employee_id = garn.eor_employee_id
+                                                            AND ps.is_deleted = 0
+                      WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+                      GROUP      BY
+                       garn_cred.eor_employee_garnishment_id) emp_garn_credit ON garn.eoremployeegarnishmentid = emp_garn_credit.eor_employee_garnishment_id
           ORDER      BY
             garn.eoremployeeid,
             -- garn.garnishmenttype,
