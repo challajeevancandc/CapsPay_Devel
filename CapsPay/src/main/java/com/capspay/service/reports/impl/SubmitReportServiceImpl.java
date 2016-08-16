@@ -47,7 +47,7 @@ import net.sf.jasperreports.engine.export.JRXlsExporter;
 import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
 import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
 import net.sf.jasperreports.engine.util.JRLoader;
-
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -367,7 +367,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			auditRow.setReportAuditId(reportAudit.getReportAuditId());
 		}
 		// Update params with the newly created id
-		parameters.put("reportAuditId", auditRow.getReportAuditId() + "");
+		parameters.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		ReportEvent buildStartEvent = new ReportEvent("'" + reportName + "' Build Start");
@@ -404,7 +404,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					continue;
 				}
 				String parameterValue = parameters.get(parameter.getName());
-				if ((paramName1 == null || paramValue1 == null) && (parameter.getName().endsWith("_from") || parameter.getName().endsWith("_to")) && parameterValue != null && !parameter.getValueClass().equals(Date.class)) {
+				if ((paramName1 == null || paramValue1 == null) && (parameter.getName().endsWith("_from") || parameter.getName().endsWith("_to")) && parameterValue != null && !parameter.getValueClass().equals(Date.class) 
+						&& !parameter.getName().contains("Client") && !parameter.getName().contains("Project")) {
 					paramName1 = parameter.getName();
 					paramValue1 = parameterValue;
 				} 
@@ -414,11 +415,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						parameterValue = paramValue1;
 						paramValue1 = null;
 						paramName1 = null;
-					} /*else if (paramName1!= null && paramValue1 != null && parameter.getName().endsWith("_to") && paramName1.substring(0, paramName1.length() - 5).equals(parameter.getName().substring(0, parameter.getName().length() - 3))) {
-						parameterValue = paramValue1;
-						paramValue1 = null;
-						paramName1 = null;
-					}*/
+					} 
 				}
 				if (parameterValue == null) {
 					// fillParams.put(param.getName(),null);
@@ -550,7 +547,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 
 				// TODO: will need to handle user viewerable options.
-				results.put("reportAuditId", auditRow.getReportAuditId() + "");
+				results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			}
 			results.put("reportFormat", parameters.get("fileExt"));
 		} catch (JRException e) {
@@ -639,7 +636,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			auditRow.setReportAuditId(reportAudit.getReportAuditId());
 		}
 		// Update params with the newly created id
-		paramsCopy.put("reportAuditId", auditRow.getReportAuditId() + "");
+		paramsCopy.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		ReportEvent buildStart = new ReportEvent("'" + rptName + "' Build Start");
@@ -749,7 +746,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			buildStart.setEndTime();
 
 			// TODO: will need to handle user viewerable options.
-			results.put("reportAuditId", auditRow.getReportAuditId() + "");
+			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			results.put("fileExt", paramsCopy.get("fileExt"));
 
 			}
@@ -1038,13 +1035,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					} else {
 						
 						parameters = new HashMap<String, String>();
-						parameters.put("reportGroupId", reportGroupId + "");
-						parameters.put("idProject", projectId + "");
-						parameters.put("idInvoiceGroup", invoiceGroupId + "");
-						parameters.put("pInvoiceGroup_to", invoiceGroupId + "");
-						parameters.put("pInvoiceGroup_from", invoiceGroupId + "");
-						parameters.put("peor", invoiceGroup.getEorId() + "");
-						parameters.put("pUserId", preInvoiceAudit.getUserId() + "");
+						parameters.put("reportGroupId", reportGroupId + EMPTY_STRING);
+						parameters.put("idProject", projectId + EMPTY_STRING);
+						parameters.put("idInvoiceGroup", invoiceGroupId + EMPTY_STRING);
+						parameters.put("pInvoiceGroup_to", invoiceGroupId + EMPTY_STRING);
+						parameters.put("pInvoiceGroup_from", invoiceGroupId + EMPTY_STRING);
+						parameters.put("peor", invoiceGroup.getEorId() + EMPTY_STRING);
+						parameters.put("pUserId", preInvoiceAudit.getUserId() + EMPTY_STRING);
 						parameters.put("pPrintParams", "false");
 						parameters.put("pdfOnly", "1");
 						parameters.put("userViewable", "0"); // default for the reports to be built to collated
@@ -1060,7 +1057,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						parameters.put("uniqFilename", collatedName);
 						parameters.put("fileExt", "pdf");
 						parameters.put("reportName", collatedName);
-						parameters.put("idProject", projectId + "");
+						parameters.put("idProject", projectId + EMPTY_STRING);
 						parameters.put("isCrystal", "0");
 
 						// use the first report to build collate filename to begin the ReportEvents
@@ -1434,7 +1431,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 
 		parameters.put("reportName", reportName);
-		parameters.put("reportId", report.getReportId() + "");
+		parameters.put("reportId", report.getReportId() + EMPTY_STRING);
 		parameters.put("pIsGtnProcess", "true");
 		parameters.put("idCrystal", "0");
 		parameters.put("fileExt", "jprint");
@@ -1444,7 +1441,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		boolean userViewable = auditRowDto.isUserViewable();
 		auditRowDto.setUserViewable(false);
 		auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
-		parameters.put("reportAuditId", auditRowDto.getReportAuditId() + "");
+		parameters.put("reportAuditId", auditRowDto.getReportAuditId() + EMPTY_STRING);
 
 		File sourceFile = new File(environment.getProperty("FILESERVER_RPTPATH"), fileName);
 		if (!sourceFile.exists()) {
@@ -1525,7 +1522,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			// intermediate is deleted
 			Map<String, String> deleteParams = new HashMap<String, String>();
 			deleteParams.put("userId", parameters.get("pUserId"));
-			deleteParams.put("reportAuditId", auditRowDto.getReportAuditId() + "");
+			deleteParams.put("reportAuditId", auditRowDto.getReportAuditId() + EMPTY_STRING);
 
 			// ****Do the PDF
 			// Log the new PDF file
