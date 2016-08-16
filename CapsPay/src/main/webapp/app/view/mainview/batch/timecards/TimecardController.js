@@ -2051,6 +2051,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var computeBatchBtn = Ext.ComponentQuery.query('button[text="Compute Batch"]', me.getView())[0];
 		var moveCardsBtn = Ext.ComponentQuery.query('button[text="Move Cards"]', me.getView())[0];
 		var changeLocationBtn = Ext.ComponentQuery.query('button[text="Change Location"]', me.getView())[0];
+		var completeBatchBtn = Ext.ComponentQuery.query('button[text="Batch is Complete"]', me.getView())[0];
 		approveBatchBtn.hide();
 		batchCompleteBtn.hide();
 		receivedByCapsBtn.hide();
@@ -2168,7 +2169,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						receivedByCapsBtn.hide();
 					}
 				}
-
+				
 			} else {
 				if (me.lookupReference('checkMemoTxt')) {
 					me.lookupReference('checkMemoTxt').hide();
@@ -2193,7 +2194,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						receivedByCapsBtn.show();
 						reOpenBatchBtn.show();
 					}
+					batchCompleteBtn.hide();
 				}
+				
 				if (batchStatus == "Submitted") {
 					if (me.isHasPermissionForBatchApproval()) {
 						approveBatchBtn.show();
@@ -2617,7 +2620,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbComputeBatchBtn').show();
 			me.lookupReference('tbPointZeroBtn').show();
 			me.lookupReference('tbTCReportBtn').show();
-			me.lookupReference('tbBatchCompleteBtn').show();
 			me.lookupReference('batchEntryAuditBtn').hide();
 		}
 	},

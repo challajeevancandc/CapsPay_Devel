@@ -204,6 +204,17 @@
 		     
      </update>
      
+     <update id="completeBatch" parameterType = "java.util.Map">
+
+		UPDATE  CapsPay.pa_batch
+		SET     batch_status = 'Completed',
+		        is_rxd_from_client = 0,
+		        updated_on = GETDATE(),
+		        updated_by = #{updateUser}
+		WHERE   batch_id = #{batchId}; 
+		     
+     </update>
+     
      <select id ="getErrors" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
 		SELECT  DISTINCT
 		        COALESCE(t1.batch_id, 0) AS batchId,
