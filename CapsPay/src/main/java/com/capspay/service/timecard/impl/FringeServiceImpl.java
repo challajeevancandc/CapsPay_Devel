@@ -186,9 +186,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				}
 				if (!result && calculationError != 1) {
 					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
-				} /*else {
-					updateTimecardHeaderErrorFlag(timecardHeaderId, false);
-				}*/
+				} 
 			}
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
