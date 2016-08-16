@@ -1,6 +1,7 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
                                                           @P_Pay_Date         DATE
@@ -148,19 +149,17 @@ AS
           INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                                     AND inv.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
-                                                 AND pb.is_deleted = 0													
+                                                 AND pb.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
-															AND tch.batch_id = pb.batch_id
-															AND Ps.eor_employee_id = tch.eor_employee_id														
+                                                            AND tch.batch_id = pb.batch_id
+                                                            AND Ps.eor_employee_id = tch.eor_employee_id
           LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
-																		
-                                                                        AND ISNULL(tcha.is_negative_adjustment,0) = 0
+                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR tcha.is_adjust_eor = 1)
                                                                         AND tch.is_deleted = 0
-
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
@@ -186,7 +185,7 @@ AS
           LEFT OUTER JOIN Capspay.Hg_State_Min_Wage min_wage ON min_wage.state_code = 'FED'
                                                                 AND min_wage.is_deleted = 0
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
-						  AND isnull(tcha.is_negative_adjustment, 0) = 0
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND isnull(garn_type.garnishment_type, '') != 'IRS_LEVY'
                           AND isnull(garn_type.garnishment_type, '') != 'Support'
                           AND ig.is_deleted = 0
@@ -308,15 +307,15 @@ AS
                                                     AND inv.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
-															AND Ps.eor_employee_id = tch.eor_employee_id	
+                                                            AND Ps.eor_employee_id = tch.eor_employee_id
           LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
-                                                                        AND ISNULL(tcha.is_negative_adjustment,0) = 0
+                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR tcha.is_adjust_eor = 1)
                                                                         AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-												 AND inv.invoice_id = pb.invoice_id
+                                                 AND inv.invoice_id = pb.invoice_id
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
@@ -343,7 +342,7 @@ AS
           LEFT OUTER JOIN Capspay.Hg_State_Min_Wage min_wage ON min_wage.state_code = 'FED'
                                                                 AND min_wage.is_deleted = 0
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
-					 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND isnull(garn_type.garnishment_type, '') IN ('IRS_LEVY', 'Support')
                           AND ig.is_deleted = 0
                           AND emp_garn.eor_employee_garnishment_id = (SELECT    TOP(1) emp_Garn2.eor_employee_garnishment_id
@@ -375,7 +374,8 @@ AS
           SELECT     garn.*,
                      COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
                      (grs.totalgross - tax.totaltax) AS disposibleIncome,
-                     COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount
+                     COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount,
+				 ISNULL(emp_garn_credit.amount,0) AS garishmentnCreditAmount
           FROM       (SELECT *
                       FROM   #temp_garn
                       UNION ALL
@@ -385,11 +385,12 @@ AS
                                  SUM(tcg.g_gross) AS totalGross
                       FROM       Capspay.Tc_Timecard_Gross tcg
                       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted = 0
+                      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                               AND tcha.is_deleted = 0
                       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
                       WHERE      tcg.is_deleted = 0
                                  AND tch.is_deleted = 0
-						   AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
                                  AND sheet.is_deleted = 0
                                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
                                  AND tcg.is_taxable = 1
@@ -399,11 +400,12 @@ AS
                                  SUM(tax.amount) AS totalTax
                       FROM       Capspay.Ps_Eor_Tax tax
                       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
-				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted = 0
+                      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                               AND tcha.is_deleted = 0
                       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
                       WHERE      tax.is_deleted = 0
                                  AND tch.is_deleted = 0
-						   AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
                                  AND sheet.is_deleted = 0
                                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
                                  AND tax.is_employee_tax = 1
@@ -445,6 +447,11 @@ AS
                                            AND sheet.pay_period_sa = t1.workperiod))
                       GROUP      BY
                        sheet.eor_employee_id) periodNet ON periodNet.eor_employee_id = garn.eoremployeeid
+          LEFT JOIN  (SELECT garn_cred.eor_employee_garnishment_id,
+                             SUM(garn_cred.amount) AS amount
+                      FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
+                      GROUP  BY
+                       garn_cred.eor_employee_garnishment_id) emp_garn_credit ON garn.eoremployeegarnishmentid = garn_cred.Eor_employee_garnishment_id
           ORDER      BY
             garn.eoremployeeid,
             -- garn.garnishmenttype,
@@ -457,5 +464,6 @@ AS
 
           RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
       END Catch
-  END 
-GO
+  END
+
+Go 
