@@ -353,6 +353,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						totalHours = totalHours.add(hourlyRate);
 					}
 				}
+				timecardDay.setIsNdb(timecardDayDto.getIsNdb() == 0 ? 0 : 1) ;
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 				numberOfTimeCards = numberOfTimeCards + 1;
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
