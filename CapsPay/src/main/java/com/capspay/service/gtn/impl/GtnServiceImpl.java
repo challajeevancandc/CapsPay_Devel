@@ -684,7 +684,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			// Load ps_payment tables
 			List<GtnPsPaymentDto> psPaymentDtoList = gtnCalculationDao.getGtnPaymentList(employeeGarnishment.getPaySheetId());
 			
-			while (employeeGarnishment != null && !employeeGarnishment.getPaySheetId().equals(prePaySheetId)) {
+			while (employeeGarnishment != null && employeeGarnishment.getPaySheetId().equals(prePaySheetId)) {
 				// INSERT PS DEDUCTIONS
 				PsDeduction garnishmentDeduction = new PsDeduction();
 				BeanUtils.copyProperties(garnishmentDeduction, employeeGarnishment);
@@ -741,7 +741,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			// Load ps_payment tables
 			List<GtnPsPaymentDto> psPaymentDtoList = gtnCalculationDao.getGtnPaymentList(employeeGarnishmentCreditDto.getPaySheetId());
 			
-			while (employeeGarnishmentCreditDto != null && !employeeGarnishmentCreditDto.getPaySheetId().equals(prePaySheetId)) {
+			while (employeeGarnishmentCreditDto != null && employeeGarnishmentCreditDto.getPaySheetId().equals(prePaySheetId)) {
 				// INSERT Garnishment credit
 				GarnishmentCredit garnishmentCredit = new GarnishmentCredit();
 				BeanUtils.copyProperties(garnishmentCredit, employeeGarnishmentCreditDto);
