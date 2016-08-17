@@ -346,9 +346,7 @@ public class TimecardController extends ErrorHandlingController {
 				}
 				// save HTG messages
 				if (messageList != null && !messageList.isEmpty()) {
-					for (TimeCardMessageDto msg : messageList) {
-						timecardService.insertHtgMessages(msg);
-					}
+					timecardService.insertHtgMessages(messageList);
 				}
 				
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {

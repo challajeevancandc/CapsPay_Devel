@@ -53,5 +53,5 @@ public interface TimecardService {
 	
 	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception;
 	
-	TimeCardMessageDto insertHtgMessages(TimeCardMessageDto timecardMessageDto) throws Exception;
+	void insertHtgMessages(List<TimeCardMessageDto> timecardMessageList) throws Exception;
 }
