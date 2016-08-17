@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id INT,
+CREATE PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id INT,
                                                             @P_User_Id          INT,
                                                             @P_Message          VARCHAR(500) Output
 AS
@@ -589,8 +589,7 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by,
-				   is_amount_adjusted)
+                       updated_by)
           SELECT     DISTINCT
                      pd.eor_employee_minor_trust_fund_id,
                      @P_Invoice_Group_Id AS Invoice_Group_Id,
@@ -600,8 +599,7 @@ AS
                      0 AS Update_Count,
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
-                     @P_User_Id AS Updated_By,
-				 0
+                     @P_User_Id AS Updated_By
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_negative_pay_sheets ps ON ps.orig_pay_sheet_id = pd.pay_sheet_id
           INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ps.orig_pay_sheet_id
@@ -619,8 +617,7 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by,
-				   is_amount_adjusted)
+                       updated_by)
           SELECT     DISTINCT
                      pd.eor_employee_garnishment_id,
                      @P_Invoice_Group_Id AS Invoice_Group_Id,
@@ -630,8 +627,7 @@ AS
                      0 AS Update_Count,
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
-                     @P_User_Id AS Updated_By,
-				 0
+                     @P_User_Id AS Updated_By
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_negative_pay_sheets ps ON ps.orig_pay_sheet_id = pd.pay_sheet_id
           INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ps.orig_pay_sheet_id
@@ -945,6 +941,7 @@ AS
 
           IF OBJECT_ID('tempdb..#zz_wrong_employee_net') IS NOT NULL
             DROP TABLE #zz_wrong_employee_net;
+
 
           --
           SET @V_Bad_Rows = 0
