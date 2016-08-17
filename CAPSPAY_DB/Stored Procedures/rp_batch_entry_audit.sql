@@ -505,7 +505,8 @@ AS
                                   OR (Cpjn.client_prod_job_num_id IN (SELECT *
                                                                       FROM   #tmp_client_prod_job_num_id)))
                             AND (@P_Invoice_Date_From IS NULL
-                                  OR (Ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
+                                  OR (Ig.pay_date >= @P_Invoice_Date_From AND Ig.pay_date <=@P_Invoice_Date_To))
+
                             AND emp.eor_id = @P_Eor_Id
                             AND Pb.is_deleted = 0
         END
