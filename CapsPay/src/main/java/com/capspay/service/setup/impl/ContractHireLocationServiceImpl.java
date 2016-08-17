@@ -1,16 +1,14 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import org.springframework.transaction.annotation.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.ContractHireLocationDao;
 import com.capspay.dto.setup.ContractHireLocationDto;
@@ -22,27 +20,18 @@ import com.capspay.service.setup.ContractHireLocationService;
 @Service(value = "contractHireLocationService")
 @Transactional
 public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceUtility implements ContractHireLocationService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ContractHireLocationServiceImpl.class);
 
 	@Autowired
 	ContractHireLocationDao contractHireLocationDao;
 
 	@Override
-	public List<ContractHireLocationDto> getContractHireLocationsList(Integer contractId) throws Exception {
+	public List<ContractHireLocationDto> getContractHireLocationsList(Integer contractId, Integer isAddAllLocations, Integer updateUser) throws Exception {
 		logger.info("ContractHireLocationServiceImpl -> getContractHireLocationsList");
 		try {
-			List<ContractHireLocation> contractHireLocationList = contractHireLocationDao.getContractHireLocationsList(contractId);
-			List<ContractHireLocationDto> result = new ArrayList<ContractHireLocationDto>();
-			for (ContractHireLocation contractHireLocation : contractHireLocationList) {
-				ContractHireLocationDto contractHireLocationDto = new ContractHireLocationDto();
-				BeanUtils.copyProperties(contractHireLocation, contractHireLocationDto);
-
-				HireLocation hireLocation = contractHireLocation.getHireLocationObj();
-				contractHireLocationDto.setHireLocationCode(hireLocation.getHireLocationCode());
-				contractHireLocationDto.setHireLocationName(hireLocation.getHireLocationName());
-				result.add(contractHireLocationDto);
-			}
-			return result;
+			List<ContractHireLocationDto> contractHireLocationList = contractHireLocationDao.getContractHireLocationsList(contractId, isAddAllLocations, updateUser);
+			return contractHireLocationList;
 		} catch (Exception e) {
 			throw e;
 		}

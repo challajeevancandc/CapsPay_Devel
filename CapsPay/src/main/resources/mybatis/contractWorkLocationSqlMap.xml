@@ -19,10 +19,11 @@
 		        con_loc.Updated_On AS updateDatetime,
 		        con_loc.Updated_By AS updateUser,
 			    sec_user.User_Id  AS userId,
-			    loc.Loc_Code AS locationCode
-		FROM    CapsPay.Hg_Contract_Work_Location con_loc
-		LEFT JOIN CapsPay.Sys_Security_User sec_user ON sec_user.Updated_By = con_loc.Updated_By AND sec_user.Is_Deleted = 0
-		LEFT JOIN CapsPay.Su_Location loc ON loc.Location_Id = con_loc.Location_Id AND loc.Is_Deleted = 0 
+			    loc.Loc_Code AS locationCode,
+	   			loc.Loc_Name AS locationName
+		FROM    CapsPay.Hg_Contract_Work_Location con_loc WITH (NOLOCK)
+		LEFT JOIN CapsPay.Sys_Security_User sec_user WITH (NOLOCK) ON sec_user.Security_User_Id = con_loc.Updated_By AND sec_user.Is_Deleted = 0
+		LEFT JOIN CapsPay.Su_Location loc WITH (NOLOCK) ON loc.Location_Id = con_loc.Location_Id AND loc.Is_Deleted = 0 
 		WHERE   con_loc.Contract_Id = #{contractId}
 		        AND con_loc.Is_Deleted = 0;	
 	
