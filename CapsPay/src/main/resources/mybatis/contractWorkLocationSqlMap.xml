@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="contractWorkLocationSqlMap">
+
+
+    <insert id="addAllContractWorkLocations" parameterType="java.util.Map">
+		EXECUTE capspay.usp_copy_contract_work_locations #{contractId}, #{updateUser};
+	</insert>
+	
+	<select id="getContractWorkLocationsList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.ContractWorkLocationDto">
+	
+		SELECT  con_loc.Contract_Work_Location_Id AS contractWorkLocationId,
+		        con_loc.Location_Id AS locationId,
+		        con_loc.Contract_Id AS contractId,
+		        con_loc.Is_Deleted AS deleted,
+		        con_loc.Update_Count AS updateCount,
+		        con_loc.Updated_On AS updateDatetime,
+		        con_loc.Updated_By AS updateUser,
+			    sec_user.User_Id  AS userId,
+			    loc.Loc_Code AS locationCode
+		FROM    CapsPay.Hg_Contract_Work_Location con_loc
+		LEFT JOIN CapsPay.Sys_Security_User sec_user ON sec_user.Updated_By = con_loc.Updated_By AND sec_user.Is_Deleted = 0
+		LEFT JOIN CapsPay.Su_Location loc ON loc.Location_Id = con_loc.Location_Id AND loc.Is_Deleted = 0 
+		WHERE   con_loc.Contract_Id = #{contractId}
+		        AND con_loc.Is_Deleted = 0;	
+	
+	</select>
+
+</mapper>

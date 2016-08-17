@@ -16,6 +16,7 @@ public class ContractWorkLocationDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String userId;
 
 	public Integer getContractWorkLocationId() {
 		return contractWorkLocationId;
@@ -87,6 +88,14 @@ public class ContractWorkLocationDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
