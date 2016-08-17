@@ -3283,16 +3283,16 @@ public class HtgServiceImpl implements HtgService
 				
 			} else if ("1xWrk".equals(otRule.getWeekTotalCalcMethod()) && TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
 				
-				if (htgDetails.getPrevious1xWeekHours().compareTo(otRule.getWeekOtAfter()) >= 0) {
+				if (htgDetails.getPrevious1xWeekWorkHours().compareTo(otRule.getWeekOtAfter()) >= 0) {
 					//  check whether previous total hours already crossed weekly OT
-					htgDetails.setPrevious1xWeekHours(htgDetails.getPrevious1xWeekHours().add(htgDayPunchData.getPunchTime()));
+					htgDetails.setPrevious1xWeekWorkHours(htgDetails.getPrevious1xWeekWorkHours().add(htgDayPunchData.getPunchTime()));
 					punchData.setIsWeeklyOt(1);
 					punchData.setMultiplier(MULTIPLIER_150X);
 					htgDayPunchData.setIsCalculated(1);
 					continue;
-				} else if (htgDayPunchData.getPunchTime().add(htgDetails.getPrevious1xWeekHours()).compareTo(otRule.getWeekOtAfter()) <= 0) {
+				} else if (htgDayPunchData.getPunchTime().add(htgDetails.getPrevious1xWeekWorkHours()).compareTo(otRule.getWeekOtAfter()) <= 0) {
 					// check current punch data + previous hours is less than the weekly OT
-					htgDetails.setPrevious1xWeekHours(htgDetails.getPrevious1xWeekHours().add(htgDayPunchData.getPunchTime()));
+					htgDetails.setPrevious1xWeekWorkHours(htgDetails.getPrevious1xWeekWorkHours().add(htgDayPunchData.getPunchTime()));
 					htgDayPunchData.setIsCalculated(1);
 					continue;
 				} else {
@@ -3306,11 +3306,11 @@ public class HtgServiceImpl implements HtgService
 						e.printStackTrace();
 					}
 					
-					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPrevious1xWeekHours()).subtract(otRule.getWeekOtAfter());
+					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPrevious1xWeekWorkHours()).subtract(otRule.getWeekOtAfter());
 					
 					punchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));						
 					punchData.setEndTime(punchData.getEndTime().add(temp));
-					htgDetails.setPrevious1xWeekHours(htgDetails.getPrevious1xWeekHours().add(punchData.getPunchTime()));
+					htgDetails.setPrevious1xWeekWorkHours(htgDetails.getPrevious1xWeekWorkHours().add(punchData.getPunchTime()));
 					
 					// Remove partial allocated hours from punch data and continue to iterate.
 					newPunchData.setMultiplier(MULTIPLIER_150X);
@@ -3319,7 +3319,7 @@ public class HtgServiceImpl implements HtgService
 					newPunchData.setStartTime(punchData.getEndTime());
 					newPunchData.setStartTime(htgDayPunchData.getEndTime());
 					
-					htgDetails.setPrevious1xWeekHours(htgDetails.getPrevious1xWeekHours().add(temp));
+					htgDetails.setPrevious1xWeekWorkHours(htgDetails.getPrevious1xWeekWorkHours().add(temp));
 					
 					htgDayPunchData.setIsCalculated(1);
 					
@@ -3374,16 +3374,16 @@ public class HtgServiceImpl implements HtgService
 			} else if ("ALLWk".equals(otRule.getWeekTotalCalcMethod()) && TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
 
 				// Include All pay code
-				if (htgDetails.getPreviousWeekHours().compareTo(otRule.getWeekOtAfter()) >= 0) {
+				if (htgDetails.getPreviousWeekWorkHours().compareTo(otRule.getWeekOtAfter()) >= 0) {
 					//  check whether previous total hours already crossed weekly OT
-					htgDetails.setPreviousWeekHours(htgDetails.getPreviousWeekHours().add(htgDayPunchData.getPunchTime()));
+					htgDetails.setPreviousWeekWorkHours(htgDetails.getPreviousWeekWorkHours().add(htgDayPunchData.getPunchTime()));
 					punchData.setMultiplier(MULTIPLIER_150X);
 					punchData.setIsWeeklyOt(1);
 					htgDayPunchData.setIsCalculated(1);
 					continue;
-				} else if (htgDayPunchData.getPunchTime().add(htgDetails.getPreviousWeekHours()).compareTo(otRule.getWeekOtAfter()) <= 0) {
+				} else if (htgDayPunchData.getPunchTime().add(htgDetails.getPreviousWeekWorkHours()).compareTo(otRule.getWeekOtAfter()) <= 0) {
 					// check current punch data + previous hours is less than the weekly OT
-					htgDetails.setPreviousWeekHours(htgDetails.getPreviousWeekHours().add(htgDayPunchData.getPunchTime()));
+					htgDetails.setPreviousWeekWorkHours(htgDetails.getPreviousWeekWorkHours().add(htgDayPunchData.getPunchTime()));
 					htgDayPunchData.setIsCalculated(1);
 					continue;
 				} else {
@@ -3397,11 +3397,11 @@ public class HtgServiceImpl implements HtgService
 						e.printStackTrace();
 					}
 					
-					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPreviousWeekHours()).subtract(otRule.getWeekOtAfter());
+					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPreviousWeekWorkHours()).subtract(otRule.getWeekOtAfter());
 					
 					punchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));						
 					punchData.setEndTime(punchData.getEndTime().add(temp));
-					htgDetails.setPreviousWeekHours(htgDetails.getPreviousWeekHours().add(punchData.getPunchTime()));
+					htgDetails.setPreviousWeekWorkHours(htgDetails.getPreviousWeekWorkHours().add(punchData.getPunchTime()));
 					
 					// Remove partial allocated hours from punch data and continue to iterate.
 					newPunchData.setMultiplier(MULTIPLIER_150X);
@@ -3410,7 +3410,7 @@ public class HtgServiceImpl implements HtgService
 					newPunchData.setStartTime(punchData.getEndTime());
 					newPunchData.setStartTime(htgDayPunchData.getEndTime());
 					
-					htgDetails.setPreviousWeekHours(htgDetails.getPreviousWeekHours().add(temp));
+					htgDetails.setPreviousWeekWorkHours(htgDetails.getPreviousWeekWorkHours().add(temp));
 					
 					htgDayPunchData.setIsCalculated(1);
 					

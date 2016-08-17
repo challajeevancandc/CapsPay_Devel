@@ -86,5 +86,6 @@ public interface HtgCalculationDao {
 	
 	List<HtgStateMinimumWage> getStateMinimumWage(Integer locationId, String effectiveDate, String workState);
 	
-	
+	HtgPreviousTcDayDetails getPreviousTotalHours(Integer projectEmployeeId, Long timecardHeaderId, int dayNumber,
+			String startOfWeek);
 }
