@@ -46,6 +46,11 @@ public class HtgPreviousTcDayDetails implements Serializable {
 	private BigDecimal prevRate;
 	
 	private Long timecardDayId;
+	
+	private BigDecimal totalHours = BigDecimal.ZERO;
+	private BigDecimal total1xHours = BigDecimal.ZERO;
+	private BigDecimal totalWorkedHours = BigDecimal.ZERO;
+	private BigDecimal totalWorked1xHours = BigDecimal.ZERO;
 
 	public Date getGridDate() {
 		return gridDate;
@@ -197,6 +202,38 @@ public class HtgPreviousTcDayDetails implements Serializable {
 
 	public void setPrevRate(BigDecimal prevRate) {
 		this.prevRate = prevRate;
+	}
+
+	public BigDecimal getTotalHours() {
+		return totalHours;
+	}
+
+	public void setTotalHours(BigDecimal totalHours) {
+		this.totalHours = totalHours;
+	}
+
+	public BigDecimal getTotal1xHours() {
+		return total1xHours;
+	}
+
+	public void setTotal1xHours(BigDecimal total1xHours) {
+		this.total1xHours = total1xHours;
+	}
+
+	public BigDecimal getTotalWorkedHours() {
+		return totalWorkedHours;
+	}
+
+	public void setTotalWorkedHours(BigDecimal totalWorkedHours) {
+		this.totalWorkedHours = totalWorkedHours;
+	}
+
+	public BigDecimal getTotalWorked1xHours() {
+		return totalWorked1xHours;
+	}
+
+	public void setTotalWorked1xHours(BigDecimal totalWorked1xHours) {
+		this.totalWorked1xHours = totalWorked1xHours;
 	}
 
 }

@@ -325,10 +325,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 
-		int prevWeekDayGap = 0;
 		// if producer start of week not applied. Determine start of week
 		if (!isProdStartWeekApplied && tch.getDayOverride() == 0) {
-			prevWeekDayGap = determineStartOfWeek(tch, htgDetails, firstDataEntryDay);
+			determineStartOfWeek(tch, htgDetails, firstDataEntryDay);
 		} else if (tch.getDayOverride() != 0) {
 			tcd.setGridConsecutiveDay(tch.getDayOverride() - 1);
 			tcd.setGridDayNumber(tch.getDayOverride() - 1);
@@ -337,14 +336,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		dayNumber = tcd.getGridDayNumber();
 		consecutiveDayNumber = tcd.getGridConsecutiveDay();
 		
-		int startIndex = firstDataEntryDay;
-		
-		if (prevWeekDayGap == 1) {
-			startIndex = 0;
-		}
-		
-		// Iterate all day data
-		// Determine day numbering
+		// Iterate all day data, determine day numbering
 		htgDetails.setIsPreviousDayIdle(0);
 		
 		for (int i = firstDataEntryDay; i < timecardDayCount; i++) {
@@ -472,6 +464,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// tcd.setGridDayOfWeek(tcd.getGridConsecutiveDay());
 			if (TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())) {
 				htgDetails.setNumberOfDaysWorked(htgDetails.getNumberOfDaysWorked() + 1);
+			}
+			
+			if (TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus()) && cdRule.getIsIncludeInWeeklyOt() == 1) {
+				tcd.setIsWorkTotalIncludeTravel(1);
 			}
 		}
 		
@@ -2157,7 +2153,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			htgDetails.setIdleDays(prevTcd.getDayGap() * -1);
 
 			// Idle Day counts across TCs
-
 			if (prevTcd.getDayGap() == -1) {
 				// One day Gap
 				// Check CD rule for down day
@@ -2195,12 +2190,23 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			
 			// Previous day multiplier
-			
 			HtgPreviousTcDayDetails prevMultipliers = htgCalculationDao.getPreviousDayMultiplier(prevTcd.getTimecardDayId());
 			if (prevMultipliers != null) {
 				htgDetails.setPreviousDayTimeOut(prevMultipliers.getPrevTimeOut());
 				htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
 				htgDetails.setPreviousDayRate(prevMultipliers.getPrevRate());	
+			}
+			
+			if (tcd.getGridDayNumber() > 0) {
+				// Get previous week total worked hours 
+				HtgPreviousTcDayDetails prevTotalHours = htgCalculationDao.getPreviousTotalHours(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getTimecardHeaderId(), tcd.getGridDayNumber(), tcd.getGridDate());
+				
+				if (prevTotalHours != null) {
+					htgDetails.setPreviousWeekHours(prevTotalHours.getTotalHours());
+					htgDetails.setPrevious1xWeekHours(prevTotalHours.getTotal1xHours());
+					htgDetails.setPrevious1xWeekWorkHours(prevTotalHours.getTotalWorked1xHours());
+					htgDetails.setPreviousWeekWorkHours(prevTotalHours.getTotalWorkedHours());
+				}
 			}
 			
 			return prevTcd.getDayGap() * -1;

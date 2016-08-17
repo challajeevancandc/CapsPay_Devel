@@ -206,5 +206,15 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("workState", workState);
 		return sessionTemplate.selectList("htgCalculationSqlMap.getStateMinimumWage", params);
 	}
+
+	@Override
+	public HtgPreviousTcDayDetails getPreviousTotalHours(Integer projectEmployeeId, Long timecardHeaderId, int dayNumber, String startOfWeek) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("dayNumber", dayNumber);
+		params.put("startOfWeek", startOfWeek);
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getPreviousTotalHours", params);
+	}
 	
 }
