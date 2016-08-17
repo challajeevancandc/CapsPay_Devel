@@ -322,7 +322,6 @@ public class TimecardController extends ErrorHandlingController {
 							// read HTG messages
 							htgMessageList = resultCrewTimecardDto.getMessageList();
 							TimeCardMessageDto htgDto;
-							isErrored = true;
 							for (MessageDto htgMessage : htgMessageList) {
 								htgDto = new TimeCardMessageDto();
 								htgDto.setBatchId(crewTimecardDto.getBatchId());
@@ -332,6 +331,7 @@ public class TimecardController extends ErrorHandlingController {
 								htgDto.setProcessType("HTG");
 								if (htgMessage.getIsError() == 1) {
 									htgDto.setSeverity("E");
+									isErrored = true;
 								} else {
 									htgDto.setSeverity("W");
 								}
