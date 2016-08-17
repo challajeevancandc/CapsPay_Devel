@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_unconsol_invoice_group] @P_Invoice_Group_Id BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_unconsol_invoice_group] @P_Invoice_Group_Id BIGINT,
                                                         @P_User_Id          INT,
                                                         @P_Row_Count_Op     INT Output
 AS
@@ -253,7 +253,7 @@ AS
           SET    is_deleted = 0
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tc_ded.timecard_header_id
-                                                      AND tc_ded.is_deleted = 1 -- or 0?
+                                                      AND tc_ded.is_deleted = 1
                  INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
                                                                   AND ded_type.is_deleted = 0
                  INNER JOIN Capspay.Su_Lookup lkp ON ded_type.deduction_type = lkp.value
