@@ -43,7 +43,7 @@ public class HtgTimecardDayDto implements Serializable {
 
 	private int isHalfDay;
 
-	private BigDecimal travelHours = BigDecimal.ZERO;  // Drive Time
+	private BigDecimal travelHours = BigDecimal.ZERO; // Drive Time
 	private BigDecimal unPaidTravelHoursFrom = BigDecimal.ZERO;
 	private BigDecimal unPaidTravelHoursTo = BigDecimal.ZERO;
 	private BigDecimal travelFromLeave = BigDecimal.ZERO;
@@ -133,11 +133,14 @@ public class HtgTimecardDayDto implements Serializable {
 	private Integer locationId;
 
 	private BigDecimal actualUnPaidTravelHours;
-	
+
 	private List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
-	
+
 	private int isRateLessThanScale;
 	private int isRateLessThanStateMinWage;
+
+	private int isMeal1Ignored = 0;
+	private int isMeal2Ignored = 0;
 
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
@@ -890,4 +893,21 @@ public class HtgTimecardDayDto implements Serializable {
 	public void setActualUnPaidTravelHours(BigDecimal actualUnPaidTravelHours) {
 		this.actualUnPaidTravelHours = actualUnPaidTravelHours;
 	}
+
+	public int getIsMeal1Ignored() {
+		return isMeal1Ignored;
+	}
+
+	public void setIsMeal1Ignored(int isMeal1Ignored) {
+		this.isMeal1Ignored = isMeal1Ignored;
+	}
+
+	public int getIsMeal2Ignored() {
+		return isMeal2Ignored;
+	}
+
+	public void setIsMeal2Ignored(int isMeal2Ignored) {
+		this.isMeal2Ignored = isMeal2Ignored;
+	}
+
 }

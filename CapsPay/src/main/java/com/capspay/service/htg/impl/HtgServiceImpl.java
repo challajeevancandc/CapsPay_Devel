@@ -444,7 +444,15 @@ public class HtgServiceImpl implements HtgService
 			totalHours = tch.getGuaranteeHours();
 		}
 	
-		timecardDay.setActaulHours(totalHours.subtract(meal1Hours).subtract(meal2Hours));
+		timecardDay.setActaulHours(totalHours);
+		if (timecardDay.getIsMeal1Ignored() == 0) {
+			timecardDay.setActaulHours(timecardDay.getActaulHours().subtract(meal1Hours));
+		}
+		
+		if (timecardDay.getIsMeal2Ignored() == 0) {
+			timecardDay.setActaulHours(timecardDay.getActaulHours().subtract(meal2Hours));
+		}
+		
 		timecardDay.setDeficitHours(totalHours.subtract(totalWorkedHours));
 		
 		// meal1hours > MP rule's allowed meal hours		
@@ -2464,6 +2472,7 @@ public class HtgServiceImpl implements HtgService
 					elapsedMinHours = mpRule.getMealDetailList().get(1).getElapsedMinHours();
 				}
 			} else {
+				tcd.setIsMeal1Ignored(1);
 				tch.getMessageList().add(new MessageDto(1, "Meal 1 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate()));
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
@@ -2509,7 +2518,7 @@ public class HtgServiceImpl implements HtgService
 					}
 				} else {
 					tch.getMessageList().add( new MessageDto(1, "Meal 2 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate()));
-
+					tcd.setIsMeal2Ignored(1);
 					punchData.setPunchType(punchType);
 					punchData.setIsActualWork(1);	
 					punchData.setIsGuaranteedWork(1);
