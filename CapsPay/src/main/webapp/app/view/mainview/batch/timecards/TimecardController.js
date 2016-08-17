@@ -2208,13 +2208,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.lookupReference('lookupEmployeeBtn').disable();
 				}
 				deleteTimecardBtn.disable();
-				if (batchStatus == "Completed") {
-					if (Helper.isClientUser() && !Helper.isProjectUser()) {
-						receivedByCapsBtn.show();
-						reOpenBatchBtn.show();
-					}
-					batchCompleteBtn.hide();
-				}
 
 				if (batchStatus == "Submitted") {
 					if (me.isHasPermissionForBatchApproval()) {
@@ -2244,6 +2237,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 				}
 
+				if (batchStatus == "Completed") {
+					if (Helper.isClientUser() && !Helper.isProjectUser()) {
+						receivedByCapsBtn.show();
+						reOpenBatchBtn.show();
+					}
+					batchCompleteBtn.hide();
+				}
+				
 				if (batchStatus == "Approved" && !Helper.isClientUser()) {
 					preInvoiceBtn.show();
 					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase()) {
