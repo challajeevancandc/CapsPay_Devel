@@ -28,3 +28,5 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Vendor_State] ON [CapsPay].[Pr_Vendor] ([State]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Vendor_Updated_On] ON [CapsPay].[Pr_Vendor] ([Updated_On])
 GO
+ALTER TABLE [CapsPay].[Pr_Vendor] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Vendor_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
+GO

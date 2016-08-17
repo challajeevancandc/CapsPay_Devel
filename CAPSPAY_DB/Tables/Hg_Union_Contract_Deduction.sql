@@ -35,3 +35,9 @@ CREATE TABLE [CapsPay].[Hg_Union_Contract_Deduction]
 GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract_Deduction] ADD CONSTRAINT [PK_Hg_Union_Contract_Deduction] PRIMARY KEY CLUSTERED  ([Union_Contract_Deduction_Id])
 GO
+ALTER TABLE [CapsPay].[Hg_Union_Contract_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Deduction_Deduction_Type_Id_Pr_Deduction_Type] FOREIGN KEY ([Deduction_Type_Id]) REFERENCES [CapsPay].[Pr_Deduction_Type] ([Deduction_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Hg_Union_Contract_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Deduction_Pr_Vendor_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
+GO
+ALTER TABLE [CapsPay].[Hg_Union_Contract_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Deduction_Union_Contract_Id_Hg_Union_Contract] FOREIGN KEY ([Union_Contract_Id]) REFERENCES [CapsPay].[Hg_Union_Contract] ([Union_Contract_Id])
+GO

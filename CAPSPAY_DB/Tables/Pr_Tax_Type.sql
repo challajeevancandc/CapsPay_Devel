@@ -31,7 +31,7 @@ CREATE TABLE [CapsPay].[Pr_Tax_Type]
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Type] ADD CONSTRAINT [PK_Pr_Tax_Type] PRIMARY KEY CLUSTERED  ([Tax_Type_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_Is_Deleted] ON [CapsPay].[Pr_Tax_Type] ([Is_Deleted]) INCLUDE ([Description], [Sort_Order], [Tax_Type_Id])
+CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_Is_Deleted] ON [CapsPay].[Pr_Tax_Type] ([Is_Deleted]) INCLUDE ([Description], [Sort_Order], [State], [Tax_Type_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_Is_Employer_Is_Fed_Is_Deleted_Overhead_Type] ON [CapsPay].[Pr_Tax_Type] ([Is_Employer], [Is_Fed], [Is_Deleted], [Overhead_Type]) INCLUDE ([Tax_Type], [Tax_Type_Id])
 GO

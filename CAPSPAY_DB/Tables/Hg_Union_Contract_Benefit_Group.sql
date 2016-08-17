@@ -16,3 +16,7 @@ CREATE TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group]
 GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group] ADD CONSTRAINT [PK_Hg_Union_Contract_Benefit_Group] PRIMARY KEY CLUSTERED  ([Union_Contract_Benefit_Group_Id])
 GO
+ALTER TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Benefit_Group_Benefit_Group_Id_Cc_Benefit_Group] FOREIGN KEY ([Benefit_Group_Id]) REFERENCES [CapsPay].[Cc_Benefit_Group] ([Benefit_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Benefit_Group_Union_Contract_Id_Hg_Union_Contract] FOREIGN KEY ([Union_Contract_Id]) REFERENCES [CapsPay].[Hg_Union_Contract] ([Union_Contract_Id])
+GO

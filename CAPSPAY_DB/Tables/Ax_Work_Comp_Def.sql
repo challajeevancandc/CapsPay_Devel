@@ -12,3 +12,5 @@ CREATE TABLE [CapsPay].[Ax_Work_Comp_Def]
 GO
 ALTER TABLE [CapsPay].[Ax_Work_Comp_Def] ADD CONSTRAINT [PK_Ax_Work_Comp_Def] PRIMARY KEY CLUSTERED  ([Ax_Work_Comp_Def_Id])
 GO
+ALTER TABLE [CapsPay].[Ax_Work_Comp_Def] WITH NOCHECK ADD CONSTRAINT [FK_Ax_Work_Comp_Def_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
+GO

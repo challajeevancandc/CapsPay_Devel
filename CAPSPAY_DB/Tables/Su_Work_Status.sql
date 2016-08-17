@@ -14,3 +14,7 @@ CREATE TABLE [CapsPay].[Su_Work_Status]
 GO
 ALTER TABLE [CapsPay].[Su_Work_Status] ADD CONSTRAINT [PK_Su_Work_Status] PRIMARY KEY CLUSTERED  ([Work_Status_Id])
 GO
+ALTER TABLE [CapsPay].[Su_Work_Status] WITH NOCHECK ADD CONSTRAINT [FK_Su_Work_Status_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Su_Work_Status] WITH NOCHECK ADD CONSTRAINT [FK_Su_Work_Status_Union_Local_Id_Ax_Union_Local] FOREIGN KEY ([Union_Local_Id]) REFERENCES [CapsPay].[Ax_Union_Local] ([Union_Local_Id])
+GO

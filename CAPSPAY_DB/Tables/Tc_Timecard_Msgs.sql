@@ -1,7 +1,7 @@
 CREATE TABLE [CapsPay].[Tc_Timecard_Msgs]
 (
 [Message_Id] [bigint] NOT NULL IDENTITY(2083251, 1) NOT FOR REPLICATION,
-[Batch_Id] [int] NULL,
+[Batch_Id] [bigint] NULL,
 [Timecard_Header_Id] [bigint] NULL,
 [SSN] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Created_On] [datetime] NULL,
@@ -19,4 +19,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Msgs_Is_Deleted_process_type] ON [CapsPay].[Tc_Timecard_Msgs] ([Is_Deleted], [Process_Type]) INCLUDE ([Batch_Id], [Compute_Msg], [Severity], [Timecard_Header_Id], [Updated_By])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Msgs_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Msgs] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Batch_Id], [Compute_Msg], [Process_Type], [Severity], [Updated_By])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Msgs] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Msgs_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Msgs] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Msgs_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO

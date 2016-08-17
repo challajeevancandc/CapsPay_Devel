@@ -32,7 +32,11 @@ ALTER TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping] ADD CONSTRAINT [PK_Pa_
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Expense_Costcode_Mapping_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
+ALTER TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Expense_Costcode_Mapping_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
+GO
 ALTER TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Expense_Costcode_Mapping_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Expense_Costcode_Mapping_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Expense_Costcode_Mapping_Expense_Definition_Id_As_Expense_Definition] FOREIGN KEY ([Expense_Definition_Id]) REFERENCES [CapsPay].[As_Expense_Definition] ([Expense_Definition_Id])
 GO

@@ -12,5 +12,7 @@ CREATE TABLE [CapsPay].[Rp_Report_Category]
 GO
 ALTER TABLE [CapsPay].[Rp_Report_Category] ADD CONSTRAINT [PK_Rp_Report_Category] PRIMARY KEY CLUSTERED  ([Report_Category_Id])
 GO
+ALTER TABLE [CapsPay].[Rp_Report_Category] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Category_Category_Id_Rp_Category] FOREIGN KEY ([Category_Id]) REFERENCES [CapsPay].[Rp_Category] ([Category_Id])
+GO
 ALTER TABLE [CapsPay].[Rp_Report_Category] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Category_Report_Id_Rp_Report] FOREIGN KEY ([Report_Id]) REFERENCES [CapsPay].[Rp_Report] ([Report_Id])
 GO

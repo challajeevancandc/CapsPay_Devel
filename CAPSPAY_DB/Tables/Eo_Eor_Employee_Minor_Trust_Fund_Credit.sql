@@ -16,3 +16,7 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] ADD CONSTRAINT [
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Credit_Eor_Employee_Minor_Trust_Fund_Id_Eo_Eor_Employee_Minor_Trust_Fund] FOREIGN KEY ([Eor_Employee_Minor_Trust_Fund_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] ([Eor_Employee_Minor_Trust_Fund_Id])
 GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Credit_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Credit_Timecard_Deduction_Id_Tc_Timecard_Deduction] FOREIGN KEY ([Timecard_Deduction_Id]) REFERENCES [CapsPay].[Tc_Timecard_Deduction] ([Timecard_Deduction_Id])
+GO

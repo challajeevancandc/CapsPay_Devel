@@ -9,10 +9,15 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Garnishment_Credit]
 [Update_Count] [int] NULL CONSTRAINT [DF_Eo_Eor_Employee_Garnishment_Credit_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[is_amount_adjusted] [bit] NULL
 )
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment_Credit] ADD CONSTRAINT [PK_Eo_Eor_Employee_Garnishment_Credit] PRIMARY KEY CLUSTERED  ([Eor_Employee_Garnishment_Credit_Id])
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Garnishment_Credit_Eor_Employee_Garnishment_Id_Eo_Eor_Employee_Garnishment] FOREIGN KEY ([Eor_Employee_Garnishment_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Garnishment] ([Eor_Employee_Garnishment_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Garnishment_Credit_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment_Credit] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Garnishment_Credit_Timecard_Deduction_Id_Tc_Timecard_Deduction] FOREIGN KEY ([Timecard_Deduction_Id]) REFERENCES [CapsPay].[Tc_Timecard_Deduction] ([Timecard_Deduction_Id])
 GO

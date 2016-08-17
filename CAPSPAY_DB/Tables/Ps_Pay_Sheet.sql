@@ -53,15 +53,35 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Invoice_Group_Id_Eor_Employee_Id] ON 
 GO
 CREATE NONCLUSTERED INDEX [Ix_ps_pay_sheet_invoice_group_id_is_deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Invoice_Group_Id], [Is_Deleted]) INCLUDE ([Eor_Employee_Address_Res_Id], [Eor_Employee_Id], [Eor_Employee_W4_Fed_Id], [Is_Pay_To_Agent], [Net_Amount], [Pay_Date], [Ssn], [State_W4_Effective_Date])
 GO
-CREATE NONCLUSTERED INDEX [Ix_ps_pay_sheet_is_deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Is_Deleted]) INCLUDE ([Check_Number], [Eor_Employee_Id], [Eor_Loan_Out_Corp_Id], [Invoice_Group_Id], [Pay_Date], [Pay_Frequency], [Pay_Sheet_Id], [Pay_Year_Month])
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Is_Deleted]) INCLUDE ([Agent_Id], [Check_Number], [Eor_Employee_Id], [First_Name], [Invoice_Group_Id], [Last_Name], [Middle_Initial], [Pay_Date], [Pay_Frequency], [Pay_Sheet_Id], [Pay_Year_Month], [Payee], [Project_Employee_Id])
+GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Is_Deleted_Net_Amount] ON [CapsPay].[Ps_Pay_Sheet] ([Is_Deleted], [Net_Amount]) INCLUDE ([Eor_Employee_Id], [Invoice_Group_Id], [Pay_Sheet_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Pay_Date_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Pay_Date], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Pay_Sheet_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Pay_Sheet_Reprint_Id_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Pay_Sheet_Reprint_Id], [Is_Deleted]) INCLUDE ([Pay_Sheet_Id])
 GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Payee_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Payee], [Is_Deleted])
+GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Ssn_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Ssn], [Is_Deleted]) INCLUDE ([Employee_Type_Id], [Eor_Employee_Id], [Invoice_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Agent_Id_Ax_Agent] FOREIGN KEY ([Agent_Id]) REFERENCES [CapsPay].[Ax_Agent] ([Agent_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Employee_Type_Id_Aa_Employee_Type] FOREIGN KEY ([Employee_Type_Id]) REFERENCES [CapsPay].[Aa_Employee_Type] ([Employee_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Eor_Employee_Address_Mail_Id_Eo_Eor_Employee_Address] FOREIGN KEY ([Eor_Employee_Address_Mail_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Address] ([Eor_Employee_Address_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Eor_Employee_Address_Res_Id_Eo_Eor_Employee_Address] FOREIGN KEY ([Eor_Employee_Address_Res_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Address] ([Eor_Employee_Address_Id])
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
+ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Eor_Employee_W4_Fed_Id_Eo_Eor_Employee_W4_Fed] FOREIGN KEY ([Eor_Employee_W4_Fed_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Eor_Employee_W4_Fed_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Eor_Loan_Out_Corp_Id_Eo_Eor_Loan_Out_Corp] FOREIGN KEY ([Eor_Loan_Out_Corp_Id]) REFERENCES [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Eor_Loan_Out_Corp_Id])
+GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Pay_Sheet_Reprint_Id_Ps_Pay_Sheet] FOREIGN KEY ([Pay_Sheet_Reprint_Id]) REFERENCES [CapsPay].[Ps_Pay_Sheet] ([Pay_Sheet_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Project_Employee_Id_Em_Project_Employee] FOREIGN KEY ([Project_Employee_Id]) REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])
 GO

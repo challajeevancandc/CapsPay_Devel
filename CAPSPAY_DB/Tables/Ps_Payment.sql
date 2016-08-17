@@ -34,11 +34,15 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Created_On] ON [CapsPay].[Ps_Payment] (
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Pay_Sheet_Id_Check_Number] ON [CapsPay].[Ps_Payment] ([Is_Deleted]) INCLUDE ([Check_Number], [Pay_Sheet_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Is_Deleted]) INCLUDE ([Amount], [Bank_Id], [Check_Number], [Cleared_Datetime], [Pay_Sheet_Id], [Payment_Status], [Payment_Type], [Ps_Payment_Id], [Ps_Payment_Reissue_From_Id], [Ps_Payment_Void_From_Id])
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Is_Deleted]) INCLUDE ([Amount], [Bank_Id], [Bank_Name], [Check_Number], [Cleared_Datetime], [Memo_Line], [Pay_Sheet_Id], [Payment_Number], [Payment_Status], [Payment_Type], [Ps_Payment_Id], [Ps_Payment_Reissue_From_Id], [Ps_Payment_Void_From_Id])
+GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Is_Deleted_Cleared_Datetime] ON [CapsPay].[Ps_Payment] ([Is_Deleted], [Cleared_Datetime]) INCLUDE ([Pay_Sheet_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Is_Sep_Expense_Is_Deleted_Payment_Status] ON [CapsPay].[Ps_Payment] ([Is_Sep_Expense], [Is_Deleted], [Payment_Status]) INCLUDE ([Amount], [Pay_Sheet_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Pay_Sheet_Id] ON [CapsPay].[Ps_Payment] ([Pay_Sheet_Id]) INCLUDE ([Acct_Type], [Amount], [Bank_Acct], [Bank_Id], [Bank_Name], [Bank_Route], [Check_Number], [Cleared_Datetime], [Created_On], [Is_Deleted], [Is_Sep_Expense], [Limit_Amount], [Memo_Line], [Payment_Number], [Payment_Status], [Payment_Type], [Ps_Payment_Id], [Ps_Payment_Reissue_From_Id], [Ps_Payment_Void_From_Id], [Update_Count], [Updated_By], [Updated_On])
+GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Payment_Status_Cleared_Datetime] ON [CapsPay].[Ps_Payment] ([Payment_Status], [Cleared_Datetime]) INCLUDE ([Pay_Sheet_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Payment_Status_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Payment_Status], [Is_Deleted])
 GO
@@ -50,7 +54,17 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Ps_Payment_Void_From_Id_Is_Deleted] ON 
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Ps_Payment_Void_From_Id_Payment_Type_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Ps_Payment_Void_From_Id], [Payment_Type], [Is_Deleted]) INCLUDE ([Amount], [Check_Number], [Pay_Sheet_Id], [Payment_Status], [Ps_Payment_Id])
 GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Updated_By] ON [CapsPay].[Ps_Payment] ([Updated_By]) INCLUDE ([Acct_Type], [Amount], [Bank_Acct], [Bank_Id], [Bank_Name], [Bank_Route], [Check_Number], [Cleared_Datetime], [Created_On], [Is_Deleted], [Is_Sep_Expense], [Limit_Amount], [Memo_Line], [Pay_Sheet_Id], [Payment_Number], [Payment_Status], [Payment_Type], [Ps_Payment_Id], [Ps_Payment_Reissue_From_Id], [Ps_Payment_Void_From_Id], [Timecard_Header_Void_Id], [Update_Count], [Updated_On])
+GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Updated_On] ON [CapsPay].[Ps_Payment] ([Updated_On]) INCLUDE ([Ps_Payment_Id], [Updated_By])
 GO
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Bank_Id_Aa_Bank] FOREIGN KEY ([Bank_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
+GO
 ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Pay_Sheet_Id_Ps_Pay_Sheet] FOREIGN KEY ([Pay_Sheet_Id]) REFERENCES [CapsPay].[Ps_Pay_Sheet] ([Pay_Sheet_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment] FOREIGN KEY ([Ps_Payment_Reissue_From_Id]) REFERENCES [CapsPay].[Ps_Payment] ([Ps_Payment_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Ps_Payment_Void_From_Id_Ps_Payment] FOREIGN KEY ([Ps_Payment_Void_From_Id]) REFERENCES [CapsPay].[Ps_Payment] ([Ps_Payment_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Timecard_Header_Void_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Void_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO

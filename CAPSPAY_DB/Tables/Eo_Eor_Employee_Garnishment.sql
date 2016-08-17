@@ -34,24 +34,30 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Garnishment]
 [Is_Min_Wage_X30] [bit] NULL,
 [Min_Wage_Multiplier] [int] NULL,
 [Credit_Amt] [decimal] (9, 2) NULL,
-[Drop_Credit_Garnishment_Type] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Active] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Garnishment_Is_Active] DEFAULT ((1)),
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Garnishment_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Eo_Eor_Employee_Garnishment_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Credit_Garnishment_Type_Id] [int] NULL,
-[Garnishment_Type_Id] [tinyint] NULL
+[Credit_Garnishment_Type_Id] [tinyint] NULL,
+[Garnishment_Type_Id] [tinyint] NULL,
+[Employee_Ganishment_Description] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 )
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Garnishment] PRIMARY KEY CLUSTERED  ([Eor_Employee_Garnishment_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Garnishment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Garnishment] ([Eor_Employee_Id], [Is_Deleted])
 GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Garnishment_Is_Active_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Garnishment] ([Is_Active], [Is_Deleted]) INCLUDE ([Amt_Due], [Effective_Date], [Eor_Employee_Id], [Expiry_Date], [Garnishment_Type_Id])
+GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Garnishment_State] ON [CapsPay].[Eo_Eor_Employee_Garnishment] ([State])
 GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Garnishment_Credit_Garnishment_Type_Id_Pr_Garnishment_Type] FOREIGN KEY ([Credit_Garnishment_Type_Id]) REFERENCES [CapsPay].[Pr_Garnishment_Type] ([Garnishment_Type_Id])
+GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Garnishment_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Garnishment_Garnishment_Type_Id_Pr_Garnishment_Type] FOREIGN KEY ([Garnishment_Type_Id]) REFERENCES [CapsPay].[Pr_Garnishment_Type] ([Garnishment_Type_Id])
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Garnishment_Pr_Vendor_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
 GO

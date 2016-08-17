@@ -39,9 +39,9 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_State] ON [CapsPay].[Ps_Eor_Tax] ([Stat
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Tax_Rate_Is_Deleted_Tax_Type_Id] ON [CapsPay].[Ps_Eor_Tax] ([Tax_Rate], [Is_Deleted], [Tax_Type_Id]) INCLUDE ([Ps_Eor_Tax_Id], [Timecard_Header_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Tax_Type_Is_Deleted] ON [CapsPay].[Ps_Eor_Tax] ([Tax_Type], [Is_Deleted]) INCLUDE ([Amount], [Amount_Calculated_On], [Country], [Created_On], [Geocode], [Is_Employee_Tax], [Is_Pending], [Is_Supplemental_Pay], [Orig_Pay_Year_Month], [Pay_Year_Month], [Ps_Eor_Tax_Id], [State], [State_W4_Effective_Date], [Tax_Rate], [Tax_Type_Id], [Taxable_Amount], [Timecard_Header_Id], [Timecard_Header_Void_Id], [Update_Count], [Updated_By], [Updated_On])
+CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Tax_Type_Id] ON [CapsPay].[Ps_Eor_Tax] ([Tax_Type_Id]) INCLUDE ([Amount], [Amount_Calculated_On], [Country], [Created_On], [Geocode], [Is_Deleted], [Is_Employee_Tax], [Is_Pending], [Is_Supplemental_Pay], [Orig_Pay_Year_Month], [Pay_Year_Month], [Ps_Eor_Tax_Id], [State], [State_W4_Effective_Date], [Tax_Rate], [Tax_Type], [Taxable_Amount], [Timecard_Header_Id], [Timecard_Header_Void_Id], [Update_Count], [Updated_By], [Updated_On])
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Tax_Type_Id_Is_Deleted] ON [CapsPay].[Ps_Eor_Tax] ([Tax_Type_Id], [Is_Deleted]) INCLUDE ([State])
+CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Tax_Type_Id_Is_Employee_Tax_Is_Deleted] ON [CapsPay].[Ps_Eor_Tax] ([Tax_Type_Id], [Is_Employee_Tax], [Is_Deleted]) INCLUDE ([Amount], [Timecard_Header_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Ps_Eor_Tax] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Amount], [Amount_Calculated_On], [Country], [Geocode], [Is_Employee_Tax], [Is_Supplemental_Pay], [State], [Tax_Type_Id], [Taxable_Amount])
 GO
@@ -51,5 +51,9 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Timecard_Header_Id_Is_Employee_Tax_Is_D
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Timecard_Header_Id_Tax_Rate_Is_Deleted_Tax_Type_Id] ON [CapsPay].[Ps_Eor_Tax] ([Timecard_Header_Id], [Tax_Rate], [Is_Deleted], [Tax_Type_Id]) INCLUDE ([Ps_Eor_Tax_Id])
 GO
+ALTER TABLE [CapsPay].[Ps_Eor_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Eor_Tax_Tax_Type_Id_Pr_Tax_Type] FOREIGN KEY ([Tax_Type_Id]) REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])
+GO
 ALTER TABLE [CapsPay].[Ps_Eor_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Eor_Tax_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Eor_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Eor_Tax_Timecard_Header_Void_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Void_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO

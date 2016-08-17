@@ -9,7 +9,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Type]
 [Updated_On] [datetime] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Tc_Timecard_Type] ADD CONSTRAINT [PK__Tc_Timec__D808A7D86919751C] PRIMARY KEY CLUSTERED  ([Timecard_Type_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Type] ADD CONSTRAINT [PK__Tc_Timec__D808A7D84C68C2B9] PRIMARY KEY CLUSTERED  ([Timecard_Type_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Type_Is_Deleted] ON [CapsPay].[Tc_Timecard_Type] ([Is_Deleted]) INCLUDE ([Timecard_Type])
 GO

@@ -18,7 +18,7 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Invoice_Group_Id_Is_Deleted] ON [CapsPa
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Invoice_Id_Is_Deleted] ON [CapsPay].[Pr_Invoice] ([Invoice_Id], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Invoice_Num])
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Invoice_Num] ON [CapsPay].[Pr_Invoice] ([Invoice_Num]) INCLUDE ([Invoice_Group_Id], [Invoice_Id], [Is_Deleted])
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Invoice_Num] ON [CapsPay].[Pr_Invoice] ([Invoice_Num])
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Is_Deleted] ON [CapsPay].[Pr_Invoice] ([Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Invoice_Id], [Invoice_Num])
 GO

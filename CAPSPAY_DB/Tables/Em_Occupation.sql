@@ -62,6 +62,8 @@ CREATE NONCLUSTERED INDEX [IX_Em_Occupation_Schedule_Occupation_Id] ON [CapsPay]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Occupation_Schedule_Occupation_Id_Is_Deleted] ON [CapsPay].[Em_Occupation] ([Schedule_Occupation_Id], [Is_Deleted]) INCLUDE ([Occupation_Id])
 GO
+CREATE NONCLUSTERED INDEX [IX_Em_Occupation_Updated_By] ON [CapsPay].[Em_Occupation] ([Updated_By]) INCLUDE ([Distant_Guarantee_Days], [Distant_Guarantee_Hours], [Distant_Hourly_Ot_Rate], [Distant_Hourly_Pay_Rate], [Distant_Ot_Premium_Based_On], [Distant_Pay_Rate], [Distant_Prod_Fee], [Distant_Prod_Fee_Cap], [Distant_Tk1_Default], [Distant_Tk10_Default], [Distant_Tk2_Default], [Distant_Tk3_Default], [Distant_Tk4_Default], [Distant_Tk5_Default], [Distant_Tk6_Default], [Distant_Tk7_Default], [Distant_Tk8_Default], [Distant_Tk9_Default], [Effective_Date], [Guarantee_Days], [Guarantee_Hours], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Is_Deleted], [Is_Pay_Premium_Ot], [Min_Call_Hrs], [Occupation_Id], [Ot_Premium_Based_On], [Pay_Rate], [Prod_Fee], [Prod_Fee_Cap], [Prod_Fee_Units], [Project_Employee_Id], [Rate_Units], [Schedule_Occupation_Id], [Tk1_Default], [Tk10_Default], [Tk2_Default], [Tk3_Default], [Tk4_Default], [Tk5_Default], [Tk6_Default], [Tk7_Default], [Tk8_Default], [Tk9_Default], [Update_Count], [Updated_On])
+GO
 CREATE NONCLUSTERED INDEX [IX_Em_Occupation_Updated_On] ON [CapsPay].[Em_Occupation] ([Updated_On])
 GO
 ALTER TABLE [CapsPay].[Em_Occupation] WITH NOCHECK ADD CONSTRAINT [FK_Em_Occupation_Project_Employee_Id_Em_Project_Employee] FOREIGN KEY ([Project_Employee_Id]) REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])

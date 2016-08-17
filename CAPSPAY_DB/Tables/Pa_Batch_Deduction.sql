@@ -30,3 +30,7 @@ ALTER TABLE [CapsPay].[Pa_Batch_Deduction] ADD CONSTRAINT [PK_Pa_Batch_Deduction
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Deduction_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
+ALTER TABLE [CapsPay].[Pa_Batch_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Deduction_Deduction_Type_Id_Pr_Deduction_Type] FOREIGN KEY ([Deduction_Type_Id]) REFERENCES [CapsPay].[Pr_Deduction_Type] ([Deduction_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Deduction_Pr_Vendor_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
+GO

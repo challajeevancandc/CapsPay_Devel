@@ -13,3 +13,7 @@ CREATE TABLE [CapsPay].[Pr_Gl_Acct]
 GO
 ALTER TABLE [CapsPay].[Pr_Gl_Acct] ADD CONSTRAINT [PK_Pr_Gl_Acct] PRIMARY KEY CLUSTERED  ([Glacct_Id])
 GO
+ALTER TABLE [CapsPay].[Pr_Gl_Acct] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Gl_Acct_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
+GO
+ALTER TABLE [CapsPay].[Pr_Gl_Acct] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Gl_Acct_Overhead_Type_Id_Cc_Overhead_Type] FOREIGN KEY ([Overhead_Type_Id]) REFERENCES [CapsPay].[Cc_Overhead_Type] ([Overhead_Type_Id])
+GO

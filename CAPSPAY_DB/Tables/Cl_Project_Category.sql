@@ -10,5 +10,5 @@ CREATE TABLE [CapsPay].[Cl_Project_Category]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Cl_Project_Category] ADD CONSTRAINT [PK__Cl_Proje__17A1F7A6A06DD500] PRIMARY KEY CLUSTERED  ([Project_Category_Id])
+ALTER TABLE [CapsPay].[Cl_Project_Category] ADD CONSTRAINT [PK__Cl_Proje__17A1F7A6AA38192A] PRIMARY KEY CLUSTERED  ([Project_Category_Id])
 GO

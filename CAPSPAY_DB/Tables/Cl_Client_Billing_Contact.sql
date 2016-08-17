@@ -21,7 +21,14 @@ CREATE TABLE [CapsPay].[Cl_Client_Billing_Contact]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Am_Customer_Num] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Am_Customer_Num] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[WORKSITE_EMPLOYER] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_Addr_Line_1] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_Addr_Line_2] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_City] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_State] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_Zip] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_Country] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 )
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Billing_Contact] ADD CONSTRAINT [PK_Cl_Client_Billing_Contact] PRIMARY KEY CLUSTERED  ([Client_Billing_Contact_Id])
@@ -31,4 +38,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Billing_Contact] ([Client_Id], [Is_Deleted])
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_State] ON [CapsPay].[Cl_Client_Billing_Contact] ([State])
+GO
+ALTER TABLE [CapsPay].[Cl_Client_Billing_Contact] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Billing_Contact_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO

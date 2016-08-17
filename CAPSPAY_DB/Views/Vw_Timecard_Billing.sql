@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE VIEW [CapsPay].[Vw_Timecard_Billing]
 AS
@@ -180,4 +177,5 @@ AS
          'W' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Workers_Comp
 
-Go 
+
+GO

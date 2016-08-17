@@ -33,7 +33,13 @@ ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] ADD CONSTRAINT [PK_P
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Other_Pay_Costcode_Mapping_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
+ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Other_Pay_Costcode_Mapping_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
+GO
 ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Other_Pay_Costcode_Mapping_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Other_Pay_Costcode_Mapping_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Other_Pay_Costcode_Mapping_Hire_Location_Id_Su_Hire_Location] FOREIGN KEY ([Hire_Location_Id]) REFERENCES [CapsPay].[Su_Hire_Location] ([Hire_Location_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Other_Pay_Costcode_Mapping_Other_Pay_Definition_Id_As_Other_Pay_Definition] FOREIGN KEY ([Other_Pay_Definition_Id]) REFERENCES [CapsPay].[As_Other_Pay_Definition] ([Other_Pay_Definition_Id])
 GO

@@ -59,7 +59,8 @@ CREATE TABLE [CapsPay].[Hg_Schedule]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Timecard_Type_Id] [tinyint] NULL
+[Timecard_Type_Id] [tinyint] NULL,
+[is_show_daily_rate] [bit] NOT NULL CONSTRAINT [DF__Hg_Schedu__is_sh__1BA1FD5E] DEFAULT ((0))
 )
 GO
 ALTER TABLE [CapsPay].[Hg_Schedule] ADD CONSTRAINT [PK_Hg_Schedule] PRIMARY KEY CLUSTERED  ([Schedule_Id])
@@ -71,6 +72,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Timecard_Type_Id] ON [CapsPay].[Hg_Schedule] ([Timecard_Type_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Union_Contract_Id_Is_Deleted] ON [CapsPay].[Hg_Schedule] ([Union_Contract_Id], [Is_Deleted])
+GO
+ALTER TABLE [CapsPay].[Hg_Schedule] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Schedule_Timecard_Type_Id_Tc_Timecard_Type] FOREIGN KEY ([Timecard_Type_Id]) REFERENCES [CapsPay].[Tc_Timecard_Type] ([Timecard_Type_Id])
 GO
 ALTER TABLE [CapsPay].[Hg_Schedule] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Schedule_Union_Contract_Id_Hg_Union_Contract] FOREIGN KEY ([Union_Contract_Id]) REFERENCES [CapsPay].[Hg_Union_Contract] ([Union_Contract_Id])
 GO

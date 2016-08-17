@@ -20,11 +20,16 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
+[Nra_Expiry_Date] [date] NULL,
 [Eor_Employee_Master_Id] [int] NULL,
 [Source] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 )
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] ADD CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED  ([Eor_Employee_Id])
+GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Created_On] ON [CapsPay].[Eo_Eor_Employee] ([Created_On])
+GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Employee_Type_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee] ([Employee_Type_Id], [Is_Deleted]) INCLUDE ([Agent_Commission], [Agent_Id], [Check_Memo], [Created_On], [Eor_Employee_Id], [Eor_Employee_Master_Id], [Eor_Hire_Date], [Eor_Id], [Eor_Loan_Out_Corp_Id], [Is_Direct_Deposit], [Is_Expense_On_Sep_Check], [Is_Pay_To_Agent], [Pay_Frequency], [Source], [Status], [Term_Date], [Update_Count], [Updated_By], [Updated_On], [Warning_Message])
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Eor_Employee_Master_Id] ON [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Master_Id]) INCLUDE ([Agent_Commission], [Agent_Id], [Check_Memo], [Created_On], [Employee_Type_Id], [Eor_Employee_Id], [Eor_Hire_Date], [Eor_Id], [Eor_Loan_Out_Corp_Id], [Is_Deleted], [Is_Direct_Deposit], [Is_Expense_On_Sep_Check], [Is_Pay_To_Agent], [Pay_Frequency], [Term_Date], [Update_Count], [Updated_By], [Updated_On], [Warning_Message])
 GO
@@ -48,9 +53,11 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Is_Direct_Deposit_Is_Deleted] ON [
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Status_Is_Deleted_Eor_Employee_Id] ON [CapsPay].[Eo_Eor_Employee] ([Status], [Is_Deleted], [Eor_Employee_Id]) INCLUDE ([Eor_Loan_Out_Corp_Id])
 GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Agent_Id_Ax_Agent] FOREIGN KEY ([Agent_Id]) REFERENCES [CapsPay].[Ax_Agent] ([Agent_Id])
+GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Employee_Type_Id_Aa_Employee_Type] FOREIGN KEY ([Employee_Type_Id]) REFERENCES [CapsPay].[Aa_Employee_Type] ([Employee_Type_Id])
 GO
-ALTER TABLE [CapsPay].[Eo_Eor_Employee] ADD CONSTRAINT [FK_eo_eor_employee_Eor_Employee_Master_Id] FOREIGN KEY ([Eor_Employee_Master_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Master] ([Eor_Employee_Master_Id])
+ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Eor_Employee_Master_Id_Eo_Eor_Employee_Master] FOREIGN KEY ([Eor_Employee_Master_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Master] ([Eor_Employee_Master_Id])
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO

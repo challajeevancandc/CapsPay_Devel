@@ -1,13 +1,8 @@
-Go
-
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
-CREATE FUNCTION CapsPay.[fn_w4_state_tax_info]
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE FUNCTION [CapsPay].[fn_w4_state_tax_info]
 (
 	-- Add the parameters for the function here
 	@p_ideor_employee int,
@@ -41,3 +36,5 @@ RETURN @returnStr;
 	--RETURN <@ResultVar, sysname, @Result>
 
 END
+
+GO

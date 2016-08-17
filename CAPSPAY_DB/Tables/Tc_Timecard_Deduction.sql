@@ -39,9 +39,13 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Deduction]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] ADD CONSTRAINT [PK_Tc_Timecard_Deduction] PRIMARY KEY CLUSTERED  ([Timecard_Deduction_Id])
 GO
-CREATE NONCLUSTERED INDEX [Ix_tc_timecard_deduction_batch_deduction_id_is_deleted_update_count] ON [CapsPay].[Tc_Timecard_Deduction] ([Batch_Deduction_Id], [Is_Deleted], [Update_Count]) INCLUDE ([Amount], [Amount_Calculated_On], [Calc_By], [Calc_Rate], [Deduction_Date], [Deduction_Type_Id], [Pr_Vendor_Id], [Timecard_Deduction_Id], [Timecard_Header_Id], [Updated_By], [Updated_On])
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Batch_Deduction_Id_Is_Deleted_Update_Count] ON [CapsPay].[Tc_Timecard_Deduction] ([Batch_Deduction_Id], [Is_Deleted], [Update_Count]) INCLUDE ([Amount], [Amount_Calculated_On], [Calc_By], [Calc_Rate], [Deduction_Date], [Deduction_Type_Id], [Pr_Vendor_Id], [Timecard_Deduction_Id], [Timecard_Header_Id], [Updated_By], [Updated_On])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Created_On] ON [CapsPay].[Tc_Timecard_Deduction] ([Created_On])
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Deduction_Type_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Deduction_Type_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id])
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Deduction_Type_Id_Is_Not_Taken_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Deduction_Type_Id], [Is_Not_Taken], [Is_Deleted]) INCLUDE ([Timecard_Header_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Eor_Employee_Deduction_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Eor_Employee_Deduction_Id], [Is_Deleted]) INCLUDE ([Amount], [Amount_Calculated_On], [Calc_By], [Calc_Rate], [Client_Prod_Job_Num_Id], [Created_On], [Deduction_Date], [Deduction_Type_Id], [Eor_Employee_Garnishment_Id], [Eor_Employee_Minor_Trust_Fund_Id], [Is_Not_Taken], [Is_One_Time_Deduction], [Is_Split], [Is_Zero_Net], [Note], [Pr_Vendor_Id], [Timecard_Deduction_Id], [Timecard_Header_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Union_Contract_Deduction_Id], [Update_Count], [Updated_By], [Updated_On])
 GO
@@ -59,5 +63,21 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Union_Contract_Deduction_Id_
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Updated_On] ON [CapsPay].[Tc_Timecard_Deduction] ([Updated_On]) INCLUDE ([Timecard_Deduction_Id], [Updated_By])
 GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Batch_Deduction_Id_Pa_Batch_Deduction] FOREIGN KEY ([Batch_Deduction_Id]) REFERENCES [CapsPay].[Pa_Batch_Deduction] ([Batch_Deduction_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Deduction_Type_Id_Pr_Deduction_Type] FOREIGN KEY ([Deduction_Type_Id]) REFERENCES [CapsPay].[Pr_Deduction_Type] ([Deduction_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Eor_Employee_Deduction_Id_Eo_Eor_Employee_Deduction] FOREIGN KEY ([Eor_Employee_Deduction_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Deduction] ([Eor_Employee_Deduction_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Eor_Employee_Garnishment_Id_Eo_Eor_Employee_Garnishment] FOREIGN KEY ([Eor_Employee_Garnishment_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Garnishment] ([Eor_Employee_Garnishment_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Eor_Employee_Minor_Trust_Fund_Id_Eo_Eor_Employee_Minor_Trust_Fund] FOREIGN KEY ([Eor_Employee_Minor_Trust_Fund_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] ([Eor_Employee_Minor_Trust_Fund_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Pr_Vendor_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
+GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Union_Contract_Deduction_Id_Hg_Union_Contract_Deduction] FOREIGN KEY ([Union_Contract_Deduction_Id]) REFERENCES [CapsPay].[Hg_Union_Contract_Deduction] ([Union_Contract_Deduction_Id])
 GO

@@ -33,5 +33,7 @@ CREATE NONCLUSTERED INDEX [IX_Hg_Scale_Rate_Schedule_Occupation_Id_Is_Deleted] O
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Scale_Rate_Schedule_Occupation_Id_Is_Deleted_Effective_Date] ON [CapsPay].[Hg_Scale_Rate] ([Schedule_Occupation_Id], [Is_Deleted], [Effective_Date])
 GO
+ALTER TABLE [CapsPay].[Hg_Scale_Rate] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Scale_Rate_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
+GO
 ALTER TABLE [CapsPay].[Hg_Scale_Rate] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Scale_Rate_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY ([Schedule_Occupation_Id]) REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
 GO

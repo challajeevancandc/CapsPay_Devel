@@ -5,7 +5,6 @@ CREATE TABLE [CapsPay].[Aa_Eor_Sui]
 [State] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Year] [int] NULL,
 [Rate] [decimal] (11, 6) NULL,
-[Drop_Is_Include_Other_State_Sui_Wages_In_Ytd] [bit] NULL,
 [Effective_Date] [date] NULL CONSTRAINT [DF_Aa_Eor_Sui_Effective_Date] DEFAULT ('2001-01-01'),
 [Import_Datetime] [datetime] NULL,
 [Import_File_Name] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,

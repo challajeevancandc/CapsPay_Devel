@@ -49,22 +49,24 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Is_Reviewed] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Reviewed] DEFAULT ((0)),
 [Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Cfwt_Exempt] DEFAULT ((0)),
 [Project_Special_Rule_Id] [smallint] NULL,
-[Source] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Source] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 )
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Batch_Status_Is_Deleted] ON [CapsPay].[Pa_Batch] ([Batch_Status], [Is_Deleted]) INCLUDE ([Batch_Description], [Batch_Id], [Batch_Type], [Due_Date], [Invoice_Office_Id], [Office_Id], [Project_Id], [Update_Count], [Updated_By], [Work_Start_Date])
 GO
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Batch_Status_Is_Deleted_Is_Etc_Batch] ON [CapsPay].[Pa_Batch] ([Batch_Status], [Is_Deleted], [Is_Etc_Batch]) INCLUDE ([Am_Transaction_Num], [Batch_Description], [Batch_Id], [Batch_Type], [Check_Memo], [Check_Pay_Period_Override], [Client_Prod_Job_Num_Id], [Created_On], [Default_Work_Zone], [Due_Date], [French_Hours_Day_1], [French_Hours_Day_2], [French_Hours_Day_3], [French_Hours_Day_4], [French_Hours_Day_5], [French_Hours_Day_6], [French_Hours_Day_7], [Invoice_Id], [Invoice_Office_Id], [Is_Allow_Premium_Ot], [Is_Allow_Walking_Meals], [Is_Cfwt_Exempt], [Is_Default_On_Prod], [Is_Ignore_Premium_Ot], [Is_Ignore_Producers_Week], [Is_Internal_Use], [Is_Reviewed], [Is_Rxd_From_Client], [Is_Suppress_Reg_Pay], [Is_Travel_At_Ot_Prem_Rate], [Is_Use_French_Hours], [Is_Waive_Mp], [Location_Id], [Office_Id], [Pay_Date], [Pre_Consol_Status], [Process_Status], [Project_Id], [Project_Location_Id], [Project_Special_Rule_Id], [Signatory_Account], [Signatory_Number], [Source], [Update_Count], [Updated_By], [Updated_On], [Work_Start_Date])
+GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Batch_Type_Is_Deleted] ON [CapsPay].[Pa_Batch] ([Batch_Type], [Is_Deleted]) INCLUDE ([Batch_Id], [Project_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Invoice_Id_Is_Deleted] ON [CapsPay].[Pa_Batch] ([Invoice_Id], [Is_Deleted]) INCLUDE ([Batch_Id], [Batch_Status], [Batch_Type], [Project_Id], [Work_Start_Date])
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Invoice_Id_Is_Deleted] ON [CapsPay].[Pa_Batch] ([Invoice_Id], [Is_Deleted]) INCLUDE ([Batch_Id], [Batch_Status], [Batch_Type], [Client_Prod_Job_Num_Id], [Project_Id], [Work_Start_Date])
 GO
-CREATE NONCLUSTERED INDEX [Ix_pa_batch_is_deleted] ON [CapsPay].[Pa_Batch] ([Is_Deleted]) INCLUDE ([Batch_Id], [Batch_Status], [Created_On], [Due_Date], [Invoice_Id], [Office_Id], [Pay_Date], [Project_Id], [Updated_On])
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted] ON [CapsPay].[Pa_Batch] ([Is_Deleted]) INCLUDE ([Batch_Description], [Batch_Id], [Batch_Status], [Batch_Type], [Check_Memo], [Check_Pay_Period_Override], [Client_Prod_Job_Num_Id], [Created_On], [Default_Work_Zone], [Due_Date], [French_Hours_Day_1], [French_Hours_Day_2], [French_Hours_Day_3], [French_Hours_Day_4], [French_Hours_Day_5], [French_Hours_Day_6], [French_Hours_Day_7], [Invoice_Id], [Invoice_Office_Id], [Is_Allow_Premium_Ot], [Is_Allow_Walking_Meals], [Is_Cfwt_Exempt], [Is_Default_On_Prod], [Is_Etc_Batch], [Is_Ignore_Premium_Ot], [Is_Ignore_Producers_Week], [Is_Internal_Use], [Is_Reviewed], [Is_Suppress_Reg_Pay], [Is_Travel_At_Ot_Prem_Rate], [Is_Use_French_Hours], [Is_Waive_Mp], [Location_Id], [Office_Id], [Pay_Date], [Project_Id], [Project_Location_Id], [Project_Special_Rule_Id], [Signatory_Account], [Signatory_Number], [Update_Count], [Updated_By], [Updated_On], [Work_Start_Date])
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted_Batch_Status] ON [CapsPay].[Pa_Batch] ([Is_Deleted], [Batch_Status]) INCLUDE ([Batch_Id], [Batch_Type], [Invoice_Id], [Project_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted_Batch_Type] ON [CapsPay].[Pa_Batch] ([Is_Deleted], [Batch_Type]) INCLUDE ([Batch_Id], [Project_Id])
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted_Batch_Type] ON [CapsPay].[Pa_Batch] ([Is_Deleted], [Batch_Type]) INCLUDE ([Batch_Id], [Batch_Status], [Project_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Location_Id_Batch_Type_Work_Start_Date_Is_Internal_Use_Is_Deleted_Batch_Status] ON [CapsPay].[Pa_Batch] ([Location_Id], [Batch_Type], [Work_Start_Date], [Is_Internal_Use], [Is_Deleted], [Batch_Status]) INCLUDE ([Batch_Description], [Batch_Id], [Project_Id], [Update_Count], [Updated_By])
 GO
@@ -72,11 +74,19 @@ CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Project_Id_Is_Deleted] ON [CapsPay].[Pa_B
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Project_Location_Id] ON [CapsPay].[Pa_Batch] ([Project_Location_Id]) INCLUDE ([Batch_Id])
 GO
+ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
+GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Invoice_Id_Pr_Invoice] FOREIGN KEY ([Invoice_Id]) REFERENCES [CapsPay].[Pr_Invoice] ([Invoice_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Invoice_Office_Id_Ax_Office] FOREIGN KEY ([Invoice_Office_Id]) REFERENCES [CapsPay].[Ax_Office] ([Office_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Location_Id_Su_Location] FOREIGN KEY ([Location_Id]) REFERENCES [CapsPay].[Su_Location] ([Location_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Office_Id_Ax_Office] FOREIGN KEY ([Office_Id]) REFERENCES [CapsPay].[Ax_Office] ([Office_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Project_Id_Cl_Project] FOREIGN KEY ([Project_Id]) REFERENCES [CapsPay].[Cl_Project] ([Project_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Project_Location_Id_Cl_Project_Location] FOREIGN KEY ([Project_Location_Id]) REFERENCES [CapsPay].[Cl_Project_Location] ([Project_Location_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Project_Special_Rule_Id_Cl_Project_Special_Rule] FOREIGN KEY ([Project_Special_Rule_Id]) REFERENCES [CapsPay].[Cl_Project_Special_Rule] ([Project_Special_Rule_Id])
 GO

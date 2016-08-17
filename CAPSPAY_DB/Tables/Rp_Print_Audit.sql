@@ -16,3 +16,9 @@ CREATE TABLE [CapsPay].[Rp_Print_Audit]
 GO
 ALTER TABLE [CapsPay].[Rp_Print_Audit] ADD CONSTRAINT [PK_Rp_Print_Audit] PRIMARY KEY CLUSTERED  ([Print_Audit_Id])
 GO
+ALTER TABLE [CapsPay].[Rp_Print_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Print_Audit_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Rp_Print_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Print_Audit_Office_Id_Ax_Office] FOREIGN KEY ([Office_Id]) REFERENCES [CapsPay].[Ax_Office] ([Office_Id])
+GO
+ALTER TABLE [CapsPay].[Rp_Print_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Print_Audit_Report_Audit_Id_Rp_Report_Audit] FOREIGN KEY ([Report_Audit_Id]) REFERENCES [CapsPay].[Rp_Report_Audit] ([Report_Audit_Id])
+GO

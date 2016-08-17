@@ -17,6 +17,8 @@ CREATE TABLE [CapsPay].[Rp_Report_Group_Detail_Project]
 GO
 ALTER TABLE [CapsPay].[Rp_Report_Group_Detail_Project] ADD CONSTRAINT [PK_Rp_Report_Group_Detail_Project] PRIMARY KEY CLUSTERED  ([Report_Group_Detail_Project_Id])
 GO
+ALTER TABLE [CapsPay].[Rp_Report_Group_Detail_Project] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Group_Detail_Project_Project_Id_Cl_Project] FOREIGN KEY ([Project_Id]) REFERENCES [CapsPay].[Cl_Project] ([Project_Id])
+GO
 ALTER TABLE [CapsPay].[Rp_Report_Group_Detail_Project] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Group_Detail_Project_Report_Group_Id_Rp_Report_Group] FOREIGN KEY ([Report_Group_Id]) REFERENCES [CapsPay].[Rp_Report_Group] ([Report_Group_Id])
 GO
 ALTER TABLE [CapsPay].[Rp_Report_Group_Detail_Project] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Group_Detail_Project_Report_Id_Rp_Report] FOREIGN KEY ([Report_Id]) REFERENCES [CapsPay].[Rp_Report] ([Report_Id])

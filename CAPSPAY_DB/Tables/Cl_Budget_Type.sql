@@ -10,5 +10,5 @@ CREATE TABLE [CapsPay].[Cl_Budget_Type]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Cl_Budget_Type] ADD CONSTRAINT [PK__Cl_Budge__DADF542D3E0E39A5] PRIMARY KEY CLUSTERED  ([Budget_Type_Id])
+ALTER TABLE [CapsPay].[Cl_Budget_Type] ADD CONSTRAINT [PK__Cl_Budge__DADF542D18CAE398] PRIMARY KEY CLUSTERED  ([Budget_Type_Id])
 GO

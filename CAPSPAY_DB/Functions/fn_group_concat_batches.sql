@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE FUNCTION [CapsPay].[fn_group_concat_batches] (@P_Invoice_Group_Id INT)
 Returns VARCHAR(Max)
@@ -34,4 +31,5 @@ AS
       RETURN LEFT(@Return_Val, LEN(@Return_Val) - 1);
   END
 
-Go 
+
+GO

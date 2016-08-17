@@ -60,3 +60,17 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Deduction_Is_Active_Is_Deleted] ON
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Deduction_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Deduction] ([Is_Deleted]) INCLUDE ([Calc_By], [Cap_Check_Amt], [Cap_Lifetime_Amt], [Cap_Ytd_Amt], [Client_Id], [Deduction_Type_Id], [Description], [Effective_Date], [Eor_Employee_Deduction_Id], [Eor_Employee_Id], [Invoice_Group_Id], [Pay_Cycle], [Pr_Vendor_Id], [Union_Local_Id])
 GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Deduction_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Deduction_Deduction_Type_Id_Pr_Deduction_Type] FOREIGN KEY ([Deduction_Type_Id]) REFERENCES [CapsPay].[Pr_Deduction_Type] ([Deduction_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Deduction_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Deduction_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Deduction_Pr_Vendor_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Deduction_Union_Contract_Id_Hg_Union_Contract] FOREIGN KEY ([Union_Contract_Id]) REFERENCES [CapsPay].[Hg_Union_Contract] ([Union_Contract_Id])
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Deduction_Union_Local_Id_Ax_Union_Local] FOREIGN KEY ([Union_Local_Id]) REFERENCES [CapsPay].[Ax_Union_Local] ([Union_Local_Id])
+GO

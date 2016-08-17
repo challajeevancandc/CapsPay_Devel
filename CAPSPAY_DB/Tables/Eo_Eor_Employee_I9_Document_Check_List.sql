@@ -10,5 +10,5 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_I9_Document_Check_List]
 [Updated_ON] [datetime] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Eo_Eor_Employee_I9_Document_Check_List] ADD CONSTRAINT [PK__Eo_Eor_E__0D7BA4859626E8CF] PRIMARY KEY CLUSTERED  ([Eor_Employee_I9_Document_Check_List_Id])
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_I9_Document_Check_List] ADD CONSTRAINT [PK__Eo_Eor_E__0D7BA485CBB8AA85] PRIMARY KEY CLUSTERED  ([Eor_Employee_I9_Document_Check_List_Id])
 GO

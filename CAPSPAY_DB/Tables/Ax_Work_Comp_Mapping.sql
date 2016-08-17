@@ -7,14 +7,12 @@ CREATE TABLE [CapsPay].[Ax_Work_Comp_Mapping]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Wc_Code_Id] [smallint] NULL,
-[Sub_Wc_Code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Updated_By] [int] NULL
 )
 GO
 ALTER TABLE [CapsPay].[Ax_Work_Comp_Mapping] ADD CONSTRAINT [PK_Ax_Work_Comp_Mapping] PRIMARY KEY CLUSTERED  ([Ax_Work_Comp_Mapping_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Ax_Work_Comp_Mapping_Ax_Work_Comp_Def_Id_Is_Deleted] ON [CapsPay].[Ax_Work_Comp_Mapping] ([Ax_Work_Comp_Def_Id], [Is_Deleted]) INCLUDE ([State])
+CREATE NONCLUSTERED INDEX [IX_Ax_Work_Comp_Mapping_Ax_Work_Comp_Def_Id_Is_Deleted] ON [CapsPay].[Ax_Work_Comp_Mapping] ([Ax_Work_Comp_Def_Id], [Is_Deleted]) INCLUDE ([Am_Wcomp_Code], [State])
 GO
 CREATE NONCLUSTERED INDEX [IX_Ax_Work_Comp_Mapping_State_Is_Deleted] ON [CapsPay].[Ax_Work_Comp_Mapping] ([State], [Is_Deleted]) INCLUDE ([Ax_Work_Comp_Def_Id])
 GO

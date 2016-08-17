@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE VIEW [CapsPay].[vwtb_InvoiceListAggregateConcatenated]
 AS
@@ -21,4 +18,5 @@ AS
     inv_grp.invoice_group_id,
     inv_grp.is_sent_to_accounting;
 
-Go 
+
+GO

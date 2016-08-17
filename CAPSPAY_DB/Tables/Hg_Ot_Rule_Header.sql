@@ -1,7 +1,7 @@
 CREATE TABLE [CapsPay].[Hg_Ot_Rule_Header]
 (
 [Ot_Rule_Header_Id] [bigint] NOT NULL IDENTITY(414, 1) NOT FOR REPLICATION,
-[Ot_Rule_Id] [bigint] NULL,
+[Ot_Rule_Id] [smallint] NULL,
 [Rule_Long_Day_Id] [int] NULL,
 [Effective_Date] [date] NULL,
 [Wk_Tot_1X] [decimal] (9, 2) NULL,
@@ -23,17 +23,21 @@ CREATE TABLE [CapsPay].[Hg_Ot_Rule_Header]
 [Updated_By] [int] NULL
 )
 GO
+ALTER TABLE [CapsPay].[Hg_Ot_Rule_Header] ADD CONSTRAINT [PK_Hg_Ot_Rule_Header] PRIMARY KEY CLUSTERED  ([Ot_Rule_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Hg_Ot_Rule_Header] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Ot_Rule_Header_Ot_Rule_Id_Hg_Ot_Rule] FOREIGN KEY ([Ot_Rule_Id]) REFERENCES [CapsPay].[Hg_Ot_Rule] ([Ot_Rule_Id])
+GO
 ALTER TABLE [CapsPay].[Hg_Ot_Rule_Header] WITH NOCHECK ADD CONSTRAINT [FK_hg_ot_rule_header_Rule_Long_Day_Id_Hg_Rule_Long_Day] FOREIGN KEY ([Rule_Long_Day_Id]) REFERENCES [CapsPay].[Hg_Rule_Long_Day] ([Rule_Long_Day_Id])
 GO
-EXEC sp_addextendedproperty N'MS_Description', N'calc OT hours by elapsed time Y/N.  if N, then use worked time', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Is_Ot_Calc_Elapsed'
+EXEC sp_addextendedproperty N'MS_Description', 'calc OT hours by elapsed time Y/N.  if N, then use worked time', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Is_Ot_Calc_Elapsed'
 GO
-EXEC sp_addextendedproperty N'MS_Description', N'look back at prev week to see if the first day of this week is not the first day worked after a two-day break', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Is_Prev_Wk_Consec_Days'
+EXEC sp_addextendedproperty N'MS_Description', 'look back at prev week to see if the first day of this week is not the first day worked after a two-day break', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Is_Prev_Wk_Consec_Days'
 GO
-EXEC sp_addextendedproperty N'MS_Description', N'if Y, then day 7 rule is for Sunday', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Is_Sunday_Is_Day_7'
+EXEC sp_addextendedproperty N'MS_Description', 'if Y, then day 7 rule is for Sunday', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Is_Sunday_Is_Day_7'
 GO
-EXEC sp_addextendedproperty N'MS_Description', N'overall OT rule calc - only one now known, but room to expand', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Rule_Calc_Method'
+EXEC sp_addextendedproperty N'MS_Description', 'overall OT rule calc - only one now known, but room to expand', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Rule_Calc_Method'
 GO
-EXEC sp_addextendedproperty N'MS_Description', N'total hours at 1x', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Wk_Tot_1X'
+EXEC sp_addextendedproperty N'MS_Description', 'total hours at 1x', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Wk_Tot_1X'
 GO
-EXEC sp_addextendedproperty N'MS_Description', N'calc over 40 based on 1x time, or total worked hours', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Wk_Tot_Calc_Method'
+EXEC sp_addextendedproperty N'MS_Description', 'calc over 40 based on 1x time, or total worked hours', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Wk_Tot_Calc_Method'
 GO

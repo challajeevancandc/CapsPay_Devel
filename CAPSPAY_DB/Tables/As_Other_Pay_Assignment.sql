@@ -30,9 +30,13 @@ CREATE TABLE [CapsPay].[As_Other_Pay_Assignment]
 GO
 ALTER TABLE [CapsPay].[As_Other_Pay_Assignment] ADD CONSTRAINT [PK_As_Other_Pay_Assignment] PRIMARY KEY CLUSTERED  ([Other_Pay_Assignment_Id])
 GO
+ALTER TABLE [CapsPay].[As_Other_Pay_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Other_Pay_Assignment_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
+GO
 ALTER TABLE [CapsPay].[As_Other_Pay_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Other_Pay_Assignment_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[As_Other_Pay_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Other_Pay_Assignment_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
+GO
+ALTER TABLE [CapsPay].[As_Other_Pay_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Other_Pay_Assignment_Hire_Location_Id_Su_Hire_Location] FOREIGN KEY ([Hire_Location_Id]) REFERENCES [CapsPay].[Su_Hire_Location] ([Hire_Location_Id])
 GO
 ALTER TABLE [CapsPay].[As_Other_Pay_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Other_Pay_Assignment_Other_Pay_Definition_Id_As_Other_Pay_Definition] FOREIGN KEY ([Other_Pay_Definition_Id]) REFERENCES [CapsPay].[As_Other_Pay_Definition] ([Other_Pay_Definition_Id])
 GO

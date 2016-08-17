@@ -11,5 +11,5 @@ CREATE TABLE [CapsPay].[Pr_Garnishment_Type]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Pr_Garnishment_Type] ADD CONSTRAINT [PK__Pr_Garni__69C1F90DA551F692] PRIMARY KEY CLUSTERED  ([Garnishment_Type_Id])
+ALTER TABLE [CapsPay].[Pr_Garnishment_Type] ADD CONSTRAINT [PK__Pr_Garni__69C1F90DB840B8A1] PRIMARY KEY CLUSTERED  ([Garnishment_Type_Id])
 GO
