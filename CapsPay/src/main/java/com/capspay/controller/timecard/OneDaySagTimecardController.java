@@ -29,6 +29,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.ApplicationConstants;
 
 @RestController
 public class OneDaySagTimecardController extends ErrorHandlingController {
@@ -132,7 +133,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		try {
 			oneDaySagHeaderDto = oneDaySagTimecardService.getTimecardHeaderDetail(timecardHeaderId, timecardType);
 			if (oneDaySagHeaderDto != null) {
-				workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), "");
+				workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), EMPTY_STRING);
 				oneDaySagHeaderDto.setWorkStatusList(workStatusComboDtoList);
 				unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getProjectId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
 				oneDaySagHeaderDto.setUnionLocalList(unionComboDtoList);

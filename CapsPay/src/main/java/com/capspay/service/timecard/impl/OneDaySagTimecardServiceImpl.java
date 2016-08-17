@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.FringeDao;
@@ -153,7 +154,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				oneDaySagHeaderDto.setProjectEmployeeId(0);
 				oneDaySagHeaderDto.setNegotiationRate(BigDecimal.ZERO); 
 				oneDaySagHeaderDto.setHourlyPayRate(BigDecimal.ZERO);
-				oneDaySagHeaderDto.setRateUnit("");
+				oneDaySagHeaderDto.setRateUnit(EMPTY_STRING);
 				//oneDaySagHeaderDto.setIsPayPremiumOt(oneDaySagHeaderDto.getIsAllowPremiumOT());  //Use Batch Default 
 				oneDaySagHeaderDto.setPayPremiumOTBasedOn(BigDecimal.ZERO);
 				//oneDaySagHeaderDto.setHourlyOTRate(BigDecimal.ZERO);
@@ -165,14 +166,14 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		}
 		
 		if(!isEmployeeTimecardExist) {
-			oneDaySagHeaderDto.setUnionId("");
+			oneDaySagHeaderDto.setUnionId(EMPTY_STRING);
 			oneDaySagHeaderDto.setEmployeeId(0);
 			oneDaySagHeaderDto.setContractUnionId(0);
 			oneDaySagHeaderDto.setProjectEmployeeId(0);
 			oneDaySagHeaderDto.setContractUnionScheduleOccupationId(0);
 			oneDaySagHeaderDto.setNegotiationRate(BigDecimal.ZERO); 
 			oneDaySagHeaderDto.setHourlyPayRate(BigDecimal.ZERO);
-			oneDaySagHeaderDto.setRateUnit("");
+			oneDaySagHeaderDto.setRateUnit(EMPTY_STRING);
 			//oneDaySagHeaderDto.setIsPayPremiumOt(oneDaySagHeaderDto.getIsAllowPremiumOT());  //Use Batch Default 
 			oneDaySagHeaderDto.setPayPremiumOTBasedOn(BigDecimal.ZERO);
 			//oneDaySagHeaderDto.setHourlyOTRate(BigDecimal.ZERO);
@@ -791,7 +792,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					OneDayPayAssignmentDto oneDayPayAssignmentDto = new OneDayPayAssignmentDto();
 					OneDayPayAssignmentDto oneDayAssignmentDto = new OneDayPayAssignmentDto();
 					grossDto.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-					grossDto.setTimecardDayId(oneDaySagHeaderDto.getTimecardDayId());
+					grossDto.setTimecardDayId(timecardDay.getTimecardDayId());
 					grossDto.setContractId(oneDaySagHeaderDto.getContractId());
 					grossDto.setUnionId(oneDaySagHeaderDto.getUnionId());
 					grossDto.setUnionLocalId(oneDaySagHeaderDto.getUnionLocalId());
