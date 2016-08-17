@@ -219,7 +219,7 @@ AS
                             AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
                             OR (@P_Invoice_Num_From IS NOT NULL
                                 AND @P_Invoice_Num_From = @P_Invoice_Num_To)))
-                 AND (NOT(isnull(tchavoid.is_void_check, 0) = 1
+                 AND (NOT(isnull(tcha.is_void_check, 0) = 1
                           AND ((@P_Invoice_Group_Id_From IS NOT NULL
                                 AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
                                 OR (@P_Invoice_Num_From IS NOT NULL
