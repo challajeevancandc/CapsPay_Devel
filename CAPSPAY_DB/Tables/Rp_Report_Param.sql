@@ -24,5 +24,7 @@ CREATE NONCLUSTERED INDEX [IX_Rp_Report_Param_Param_Id_Is_Deleted] ON [CapsPay].
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Param_Report_Id_Is_Deleted] ON [CapsPay].[Rp_Report_Param] ([Report_Id], [Is_Deleted]) INCLUDE ([Default_Sql], [Display_Order], [Is_Ignore_If_Empty], [Param_Id], [Param_Prompt], [Source_Sql])
 GO
+ALTER TABLE [CapsPay].[Rp_Report_Param] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Param_Param_Id_Rp_Param] FOREIGN KEY ([Param_Id]) REFERENCES [CapsPay].[Rp_Param] ([Param_Id])
+GO
 ALTER TABLE [CapsPay].[Rp_Report_Param] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Param_Report_Id_Rp_Report] FOREIGN KEY ([Report_Id]) REFERENCES [CapsPay].[Rp_Report] ([Report_Id])
 GO

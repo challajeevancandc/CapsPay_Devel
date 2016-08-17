@@ -37,7 +37,7 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Fr_Fringe_Line_Id_Is_Deleted] ON [CapsPa
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Id_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Fr_Fringe_Line_Id], [Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Fringe_Amount])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Fr_Fringe_Line_Id], [Fringe_Amount], [Fringe_Effective_Date], [Fringe_Quantity], [Fringe_Rate], [Multiplier_Code], [Schedule_Occupation_Id], [Tc_Fringe_Id], [Timecard_Day_Id], [Timecard_Header_Id], [Tk1_Val], [Tk1_Val_Fringe], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val])
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Is_Deleted]) INCLUDE ([Fr_Fringe_Line_Id], [Fringe_Amount], [Timecard_Header_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Is_Deleted], [Fringe_Amount]) INCLUDE ([Fr_Fringe_Line_Id], [Tc_Fringe_Id], [Timecard_Day_Id])
 GO
@@ -47,7 +47,11 @@ CREATE NONCLUSTERED INDEX [Ix_tc_fringe_timecard_header_id_is_deleted] ON [CapsP
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Timecard_Header_Id], [Is_Deleted], [Fringe_Amount]) INCLUDE ([Calc_By], [Fr_Fringe_Line_Id], [Fringe_Effective_Date], [Fringe_Quantity], [Fringe_Rate], [Multiplier_Code], [Schedule_Occupation_Id], [Tc_Fringe_Id], [Timecard_Day_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On])
 GO
+ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
+GO
 ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Fr_Fringe_Line_Id_Fr_Fringe_Line] FOREIGN KEY ([Fr_Fringe_Line_Id]) REFERENCES [CapsPay].[Fr_Fringe_Line] ([Fr_Fringe_Line_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY ([Schedule_Occupation_Id]) REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
 GO
 ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Timecard_Day_Id_Tc_Timecard_Day] FOREIGN KEY ([Timecard_Day_Id]) REFERENCES [CapsPay].[Tc_Timecard_Day] ([Timecard_Day_Id])
 GO

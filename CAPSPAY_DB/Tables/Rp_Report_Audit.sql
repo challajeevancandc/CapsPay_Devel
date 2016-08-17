@@ -40,3 +40,19 @@ CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Remove_Datetime_File_Name] ON [Cap
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Security_User_Id_Is_User_Viewable_Remove_Datetime] ON [CapsPay].[Rp_Report_Audit] ([Security_User_Id], [Is_User_Viewable], [Remove_Datetime]) INCLUDE ([Batch_Id], [Build_Elap_Time], [Created_On], [Eor_Id], [File_Ext], [File_Name], [Invoice_Group_Id], [Is_Crystal], [Is_Error], [Is_Pdf_Only], [Project_Id], [Report_Audit_Id], [Report_Complete_Datetime], [Report_Group_Id], [Report_Id], [Report_Name_Id], [Report_Params], [Report_Submit_Type], [Viewed_Count], [Viewed_Datetime], [Viewer_Id])
 GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Audit_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
+GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Audit_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
+GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Audit_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Audit_Project_Id_Cl_Project] FOREIGN KEY ([Project_Id]) REFERENCES [CapsPay].[Cl_Project] ([Project_Id])
+GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Audit_Report_Group_Id_Rp_Report_Group] FOREIGN KEY ([Report_Group_Id]) REFERENCES [CapsPay].[Rp_Report_Group] ([Report_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Audit_Report_Id_Rp_Report] FOREIGN KEY ([Report_Id]) REFERENCES [CapsPay].[Rp_Report] ([Report_Id])
+GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Audit_Security_User_Id_Sys_Security_User] FOREIGN KEY ([Security_User_Id]) REFERENCES [CapsPay].[Sys_Security_User] ([Security_User_Id])
+GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Audit_Viewer_Id_Sys_Security_User] FOREIGN KEY ([Viewer_Id]) REFERENCES [CapsPay].[Sys_Security_User] ([Security_User_Id])
+GO

@@ -29,3 +29,11 @@ CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Is_Deleted] O
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Updated_On] ON [CapsPay].[Cc_Cost_Group_Overhead] ([Updated_On])
 GO
+ALTER TABLE [CapsPay].[Cc_Cost_Group_Overhead] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cost_Group_Overhead_Cat_Type_Id_Cc_Cat_Type] FOREIGN KEY ([Cat_Type_Id]) REFERENCES [CapsPay].[Cc_Cat_Type] ([Cat_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Cc_Cost_Group_Overhead] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cost_Group_Overhead_Cost_Group_Id_Cc_Cost_Group] FOREIGN KEY ([Cost_Group_Id]) REFERENCES [CapsPay].[Cc_Cost_Group] ([Cost_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Cc_Cost_Group_Overhead] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cost_Group_Overhead_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
+GO
+ALTER TABLE [CapsPay].[Cc_Cost_Group_Overhead] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cost_Group_Overhead_Overhead_Type_Id_Cc_Overhead_Type] FOREIGN KEY ([Overhead_Type_Id]) REFERENCES [CapsPay].[Cc_Overhead_Type] ([Overhead_Type_Id])
+GO

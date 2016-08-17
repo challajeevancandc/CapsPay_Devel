@@ -19,5 +19,13 @@ ALTER TABLE [CapsPay].[Cl_Project_Benefit_Grp] ADD CONSTRAINT [PK_Cl_Project_Ben
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Benefit_Grp_Project_Id_Is_Deleted] ON [CapsPay].[Cl_Project_Benefit_Grp] ([Project_Id], [Is_Deleted])
 GO
+ALTER TABLE [CapsPay].[Cl_Project_Benefit_Grp] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Benefit_Grp_Benefit_Group_Id_Cc_Benefit_Group] FOREIGN KEY ([Benefit_Group_Id]) REFERENCES [CapsPay].[Cc_Benefit_Group] ([Benefit_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Project_Benefit_Grp] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group] FOREIGN KEY ([Benefit_Group_Id]) REFERENCES [CapsPay].[Cc_Benefit_Group] ([Benefit_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Project_Benefit_Grp] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Benefit_Grp_Benefit_Project_Id_Cl_Benefit_Project_Mapping] FOREIGN KEY ([Benefit_Project_Id]) REFERENCES [CapsPay].[Cl_Benefit_Project_Mapping] ([Benefit_Project_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Project_Benefit_Grp] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Benefit_Grp_Benefit_Sub_Project_Id_Cl_Benefit_Sub_Project_Mapping] FOREIGN KEY ([Benefit_Sub_Project_Id]) REFERENCES [CapsPay].[Cl_Benefit_Sub_Project_Mapping] ([Benefit_Sub_Project_Id])
+GO
 ALTER TABLE [CapsPay].[Cl_Project_Benefit_Grp] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Benefit_Grp_Project_Id_Cl_Project] FOREIGN KEY ([Project_Id]) REFERENCES [CapsPay].[Cl_Project] ([Project_Id])
 GO

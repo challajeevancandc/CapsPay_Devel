@@ -32,7 +32,9 @@ CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Eor_Id_Tk1_Val_Is_Deleted] ON [CapsPa
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Is_Deleted] ON [CapsPay].[Cc_Cost_Code] ([Is_Deleted]) INCLUDE ([Acct_Type], [Cost_Code_Id], [Eor_Id], [Tk1_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val])
 GO
-CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Tk1_Val] ON [CapsPay].[Cc_Cost_Code] ([Tk1_Val])
+CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Tk1_Val_Is_Deleted] ON [CapsPay].[Cc_Cost_Code] ([Tk1_Val], [Is_Deleted]) INCLUDE ([Cost_Code_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Updated_On] ON [CapsPay].[Cc_Cost_Code] ([Updated_On])
+GO
+ALTER TABLE [CapsPay].[Cc_Cost_Code] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cost_Code_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO

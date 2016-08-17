@@ -21,9 +21,9 @@ CREATE TABLE [CapsPay].[Pr_Tax_Payment]
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Payment] ADD CONSTRAINT [PK_Pr_Tax_Payment] PRIMARY KEY CLUSTERED  ([Tax_Payment_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Payment_Eor_Id_Is_Deleted_Tax_Year_Month] ON [CapsPay].[Pr_Tax_Payment] ([Eor_Id], [Is_Deleted], [Tax_Year_Month]) INCLUDE ([Amount], [Tax_Type_Id])
+ALTER TABLE [CapsPay].[Pr_Tax_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Payment_Bank_Id_Aa_Bank] FOREIGN KEY ([Bank_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Payment_Eor_Id_Tax_Year_Month_Is_Deleted] ON [CapsPay].[Pr_Tax_Payment] ([Eor_Id], [Tax_Year_Month], [Is_Deleted]) INCLUDE ([Amount], [Tax_Type_Id])
+ALTER TABLE [CapsPay].[Pr_Tax_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Payment_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Payment_Tax_Type_Id_Eor_Id_Is_Deleted_Tax_Year_Month] ON [CapsPay].[Pr_Tax_Payment] ([Tax_Type_Id], [Eor_Id], [Is_Deleted], [Tax_Year_Month]) INCLUDE ([Amount])
+ALTER TABLE [CapsPay].[Pr_Tax_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Payment_Tax_Type_Id_Pr_Tax_Type] FOREIGN KEY ([Tax_Type_Id]) REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])
 GO

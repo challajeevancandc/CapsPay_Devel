@@ -45,21 +45,21 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [Project_Employee_Id] [int] NULL,
 [Eor_Employee_Id] [int] NULL,
 [Timecard_Header_Adjusted_From_Id] [bigint] NULL,
-[Is_Reduce_Fwt_To_Avoid_Recoup] [bit] NULL CONSTRAINT [DF__tc_timeca__Is_Re__6B7D1D99] DEFAULT ((1)),
-[Is_Reduce_Swt_To_Avoid_Recoup] [bit] NULL CONSTRAINT [DF__tc_timeca__Is_Re__6C7141D2] DEFAULT ((1)),
+[Is_Reduce_Fwt_To_Avoid_Recoup] [bit] NULL CONSTRAINT [DF__tc_timeca__Is_Re__4FB5D2EA] DEFAULT ((1)),
+[Is_Reduce_Swt_To_Avoid_Recoup] [bit] NULL CONSTRAINT [DF__tc_timeca__Is_Re__50A9F723] DEFAULT ((1)),
 [Resident_Geocode] [varchar] (40) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Work_Period_D] [int] NULL CONSTRAINT [DF__tc_timeca__Work___6D65660B] DEFAULT ((0)),
-[Work_Period_W] [int] NULL CONSTRAINT [DF__tc_timeca__Work___6E598A44] DEFAULT ((0)),
-[Work_Period_Bw] [int] NULL CONSTRAINT [DF__tc_timeca__Work___6F4DAE7D] DEFAULT ((0)),
-[Work_Period_Sm] [int] NULL CONSTRAINT [DF__tc_timeca__Work___7041D2B6] DEFAULT ((0)),
-[Work_Period_M] [int] NULL CONSTRAINT [DF__tc_timeca__Work___7135F6EF] DEFAULT ((0)),
-[Work_Period_Q] [int] NULL CONSTRAINT [DF__tc_timeca__Work___722A1B28] DEFAULT ((0)),
-[Work_Period_Sa] [int] NULL CONSTRAINT [DF__tc_timeca__Work___731E3F61] DEFAULT ((0)),
-[Work_Period_A] [int] NULL CONSTRAINT [DF__tc_timeca__Work___7412639A] DEFAULT ((0)),
+[Work_Period_D] [int] NULL CONSTRAINT [DF__tc_timeca__Work___519E1B5C] DEFAULT ((0)),
+[Work_Period_W] [int] NULL CONSTRAINT [DF__tc_timeca__Work___52923F95] DEFAULT ((0)),
+[Work_Period_Bw] [int] NULL CONSTRAINT [DF__tc_timeca__Work___538663CE] DEFAULT ((0)),
+[Work_Period_Sm] [int] NULL CONSTRAINT [DF__tc_timeca__Work___547A8807] DEFAULT ((0)),
+[Work_Period_M] [int] NULL CONSTRAINT [DF__tc_timeca__Work___556EAC40] DEFAULT ((0)),
+[Work_Period_Q] [int] NULL CONSTRAINT [DF__tc_timeca__Work___5662D079] DEFAULT ((0)),
+[Work_Period_Sa] [int] NULL CONSTRAINT [DF__tc_timeca__Work___5756F4B2] DEFAULT ((0)),
+[Work_Period_A] [int] NULL CONSTRAINT [DF__tc_timeca__Work___584B18EB] DEFAULT ((0)),
 [Check_Memo] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Flagged] [bit] NULL,
-[Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF__tc_timeca__Is_Cf__750687D3] DEFAULT ((0)),
-[Is_Sick_Time_Accrual] [bit] NULL CONSTRAINT [DF__tc_timeca__Is_Si__75FAAC0C] DEFAULT ((1)),
+[Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF__tc_timeca__Is_Cf__593F3D24] DEFAULT ((0)),
+[Is_Sick_Time_Accrual] [bit] NULL CONSTRAINT [DF__tc_timeca__Is_Si__5A33615D] DEFAULT ((1)),
 [Union_Local_Id] [int] NULL,
 [Timecard_Type_Id] [tinyint] NULL,
 [Prev_Timecard_Type_Id] [tinyint] NULL,
@@ -76,9 +76,11 @@ CREATE NONCLUSTERED INDEX [Ix_tc_timecard_header_is_deleted] ON [CapsPay].[Tc_Ti
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Batch_Id] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted], [Batch_Id]) INCLUDE ([Is_Calc_Error], [Is_Flagged])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Eor_Employee_Id] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted], [Eor_Employee_Id]) INCLUDE ([Batch_Id], [Check_Memo], [Client_Prod_Job_Num_Id], [Contract_Id], [Created_By], [Estimated_Gross], [Guarantee_Days], [Guarantee_Hours], [Hire_Location_Id], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Is_Allow_Partial_Work_Week], [Is_Calc_Error], [Is_Cfwt_Exempt], [Is_Deductions_Calced], [Is_Flagged], [Is_Fringes_Calced], [Is_New_Commercial], [Is_No_Pension], [Is_Override_Consec_Days], [Is_Pay_Premium_Ot], [Is_Payout_Holiday], [Is_Payout_Ot_Only], [Is_Payout_St_Only], [Is_Payout_Vacation], [Is_Reduce_Fwt_To_Avoid_Recoup], [Is_Reduce_Swt_To_Avoid_Recoup], [Is_Sick_Time_Accrual], [Location_Id], [Min_Call_Hrs], [Occupation_Id], [Ot_Premium_Based_On], [Pay_Freq], [Pay_Rate], [Pay_Sheet_Id], [Prev_Timecard_Type_Id], [Prior_Period_Work_Days], [Project_Employee_Id], [Project_Location_Id], [Rate_Units], [Resident_Geocode], [Start_Of_Week], [Temp_Id], [Timecard_Header_Adjusted_From_Id], [Timecard_Header_Id], [Timecard_Type_Id], [Total_Expenses], [Total_Gross], [Total_Otherpay], [Union_Local_Id], [Update_Count], [Updated_By], [Updated_On], [Voucher_Number], [Work_Period_A], [Work_Period_Bw], [Work_Period_D], [Work_Period_M], [Work_Period_Q], [Work_Period_Sa], [Work_Period_Sm], [Work_Period_W])
+CREATE NONCLUSTERED INDEX [Ix_tc_timecard_header_is_deleted_eor_employee_id] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted], [Eor_Employee_Id]) INCLUDE ([Batch_Id], [Check_Memo], [Client_Prod_Job_Num_Id], [Contract_Id], [Created_By], [Estimated_Gross], [Guarantee_Days], [Guarantee_Hours], [Hire_Location_Id], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Is_Allow_Partial_Work_Week], [Is_Calc_Error], [Is_Cfwt_Exempt], [Is_Deductions_Calced], [Is_Flagged], [Is_Fringes_Calced], [Is_New_Commercial], [Is_No_Pension], [Is_Override_Consec_Days], [Is_Pay_Premium_Ot], [Is_Payout_Holiday], [Is_Payout_Ot_Only], [Is_Payout_St_Only], [Is_Payout_Vacation], [Is_Reduce_Fwt_To_Avoid_Recoup], [Is_Reduce_Swt_To_Avoid_Recoup], [Is_Sick_Time_Accrual], [Location_Id], [Min_Call_Hrs], [Occupation_Id], [Ot_Premium_Based_On], [Pay_Freq], [Pay_Rate], [Pay_Sheet_Id], [Prev_Timecard_Type_Id], [Prior_Period_Work_Days], [Project_Employee_Id], [Project_Location_Id], [Rate_Units], [Resident_Geocode], [Start_Of_Week], [Temp_Id], [Timecard_Header_Adjusted_From_Id], [Timecard_Header_Id], [Timecard_Type_Id], [Total_Expenses], [Total_Gross], [Total_Otherpay], [Union_Local_Id], [Update_Count], [Updated_By], [Updated_On], [Voucher_Number], [Work_Period_A], [Work_Period_Bw], [Work_Period_D], [Work_Period_M], [Work_Period_Q], [Work_Period_Sa], [Work_Period_Sm], [Work_Period_W])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Eor_Employee_Id_Pay_Sheet_Id] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted], [Eor_Employee_Id], [Pay_Sheet_Id])
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Is_Calc_Error] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted], [Is_Calc_Error]) INCLUDE ([Batch_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Project_Employee_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header] ([Is_Deleted], [Project_Employee_Id]) INCLUDE ([Batch_Id], [Occupation_Id])
 GO
@@ -96,11 +98,37 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Project_Location_Id_Is_Deleted]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Temp_Id] ON [CapsPay].[Tc_Timecard_Header] ([Temp_Id]) INCLUDE ([Timecard_Header_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Timecard_Header_Adjusted_From_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Adjusted_From_Id], [Is_Deleted]) INCLUDE ([Batch_Id], [Check_Memo], [Client_Prod_Job_Num_Id], [Contract_Id], [Created_By], [Estimated_Gross], [Guarantee_Days], [Guarantee_Hours], [Hire_Location_Id], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Is_Allow_Partial_Work_Week], [Is_Calc_Error], [Is_Cfwt_Exempt], [Is_Deductions_Calced], [Is_Flagged], [Is_Fringes_Calced], [Is_New_Commercial], [Is_No_Pension], [Is_Override_Consec_Days], [Is_Pay_Premium_Ot], [Is_Payout_Holiday], [Is_Payout_Ot_Only], [Is_Payout_St_Only], [Is_Payout_Vacation], [Is_Reduce_Fwt_To_Avoid_Recoup], [Is_Reduce_Swt_To_Avoid_Recoup], [Is_Sick_Time_Accrual], [Location_Id], [Min_Call_Hrs], [Occupation_Id], [Ot_Premium_Based_On], [Pay_Freq], [Pay_Rate], [Pay_Sheet_Id], [Prev_Timecard_Type_Id], [Prior_Period_Work_Days], [Project_Employee_Id], [Project_Location_Id], [Rate_Units], [Resident_Geocode], [Start_Of_Week], [Temp_Id], [Timecard_Header_Id], [Timecard_Type_Id], [Total_Expenses], [Total_Gross], [Total_Otherpay], [Union_Local_Id], [Update_Count], [Updated_By], [Updated_On], [Voucher_Number], [Work_Period_A], [Work_Period_Bw], [Work_Period_D], [Work_Period_M], [Work_Period_Q], [Work_Period_Sa], [Work_Period_Sm], [Work_Period_W])
+CREATE NONCLUSTERED INDEX [Ix_tc_timecard_header_timecard_header_adjusted_from_id_is_deleted] ON [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Adjusted_From_Id], [Is_Deleted]) INCLUDE ([Batch_Id], [Check_Memo], [Client_Prod_Job_Num_Id], [Contract_Id], [Created_By], [Estimated_Gross], [Guarantee_Days], [Guarantee_Hours], [Hire_Location_Id], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Is_Allow_Partial_Work_Week], [Is_Calc_Error], [Is_Cfwt_Exempt], [Is_Deductions_Calced], [Is_Flagged], [Is_Fringes_Calced], [Is_New_Commercial], [Is_No_Pension], [Is_Override_Consec_Days], [Is_Pay_Premium_Ot], [Is_Payout_Holiday], [Is_Payout_Ot_Only], [Is_Payout_St_Only], [Is_Payout_Vacation], [Is_Reduce_Fwt_To_Avoid_Recoup], [Is_Reduce_Swt_To_Avoid_Recoup], [Is_Sick_Time_Accrual], [Location_Id], [Min_Call_Hrs], [Occupation_Id], [Ot_Premium_Based_On], [Pay_Freq], [Pay_Rate], [Pay_Sheet_Id], [Prev_Timecard_Type_Id], [Prior_Period_Work_Days], [Project_Employee_Id], [Project_Location_Id], [Rate_Units], [Resident_Geocode], [Start_Of_Week], [Temp_Id], [Timecard_Header_Id], [Timecard_Type_Id], [Total_Expenses], [Total_Gross], [Total_Otherpay], [Union_Local_Id], [Update_Count], [Updated_By], [Updated_On], [Voucher_Number], [Work_Period_A], [Work_Period_Bw], [Work_Period_D], [Work_Period_M], [Work_Period_Q], [Work_Period_Sa], [Work_Period_Sm], [Work_Period_W])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Timecard_Type_Id] ON [CapsPay].[Tc_Timecard_Header] ([Timecard_Type_Id])
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Timecard_Type_Id] ON [CapsPay].[Tc_Timecard_Header] ([Timecard_Type_Id]) INCLUDE ([Batch_Id], [Check_Memo], [Client_Prod_Job_Num_Id], [Contract_Id], [Created_By], [Eor_Employee_Id], [Estimated_Gross], [Guarantee_Days], [Guarantee_Hours], [Hire_Location_Id], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Is_Allow_Partial_Work_Week], [Is_Calc_Error], [Is_Cfwt_Exempt], [Is_Deductions_Calced], [Is_Deleted], [Is_Flagged], [Is_Fringes_Calced], [Is_New_Commercial], [Is_No_Pension], [Is_Override_Consec_Days], [Is_Pay_Premium_Ot], [Is_Payout_Holiday], [Is_Payout_Ot_Only], [Is_Payout_St_Only], [Is_Payout_Vacation], [Is_Reduce_Fwt_To_Avoid_Recoup], [Is_Reduce_Swt_To_Avoid_Recoup], [Is_Sick_Time_Accrual], [Location_Id], [Min_Call_Hrs], [Occupation_Id], [Ot_Premium_Based_On], [Pay_Freq], [Pay_Rate], [Pay_Sheet_Id], [Prev_Timecard_Type_Id], [Prior_Period_Work_Days], [Project_Employee_Id], [Project_Location_Id], [Rate_Units], [Resident_Geocode], [Start_Of_Week], [Temp_Id], [Timecard_Header_Adjusted_From_Id], [Timecard_Header_Id], [Total_Expenses], [Total_Gross], [Total_Otherpay], [Union_Local_Id], [Update_Count], [Updated_By], [Updated_On], [Voucher_Number], [Work_Period_A], [Work_Period_Bw], [Work_Period_D], [Work_Period_M], [Work_Period_Q], [Work_Period_Sa], [Work_Period_Sm], [Work_Period_W])
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Updated_By] ON [CapsPay].[Tc_Timecard_Header] ([Updated_By]) INCLUDE ([Batch_Id], [Check_Memo], [Client_Prod_Job_Num_Id], [Contract_Id], [Created_By], [Eor_Employee_Id], [Estimated_Gross], [Guarantee_Days], [Guarantee_Hours], [Hire_Location_Id], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Is_Allow_Partial_Work_Week], [Is_Calc_Error], [Is_Cfwt_Exempt], [Is_Deductions_Calced], [Is_Deleted], [Is_Flagged], [Is_Fringes_Calced], [Is_New_Commercial], [Is_No_Pension], [Is_Override_Consec_Days], [Is_Pay_Premium_Ot], [Is_Payout_Holiday], [Is_Payout_Ot_Only], [Is_Payout_St_Only], [Is_Payout_Vacation], [Is_Reduce_Fwt_To_Avoid_Recoup], [Is_Reduce_Swt_To_Avoid_Recoup], [Is_Sick_Time_Accrual], [Location_Id], [Min_Call_Hrs], [Occupation_Id], [Ot_Premium_Based_On], [Pay_Freq], [Pay_Rate], [Pay_Sheet_Id], [Prev_Timecard_Type_Id], [Prior_Period_Work_Days], [Project_Employee_Id], [Project_Location_Id], [Rate_Units], [Resident_Geocode], [Start_Of_Week], [Temp_Id], [Timecard_Header_Adjusted_From_Id], [Timecard_Header_Id], [Timecard_Type_Id], [Total_Expenses], [Total_Gross], [Total_Otherpay], [Union_Local_Id], [Update_Count], [Updated_On], [Voucher_Number], [Work_Period_A], [Work_Period_Bw], [Work_Period_D], [Work_Period_M], [Work_Period_Q], [Work_Period_Sa], [Work_Period_Sm], [Work_Period_W])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Hire_Location_Id_Su_Hire_Location] FOREIGN KEY ([Hire_Location_Id]) REFERENCES [CapsPay].[Su_Hire_Location] ([Hire_Location_Id])
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Location_Id_Su_Location] FOREIGN KEY ([Location_Id]) REFERENCES [CapsPay].[Su_Location] ([Location_Id])
 GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Occupation_Id_Em_Occupation] FOREIGN KEY ([Occupation_Id]) REFERENCES [CapsPay].[Em_Occupation] ([Occupation_Id])
+GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Pay_Sheet_Id_Ps_Pay_Sheet] FOREIGN KEY ([Pay_Sheet_Id]) REFERENCES [CapsPay].[Ps_Pay_Sheet] ([Pay_Sheet_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Prev_Timecard_Type_Id_Tc_Timecard_Type] FOREIGN KEY ([Prev_Timecard_Type_Id]) REFERENCES [CapsPay].[Tc_Timecard_Type] ([Timecard_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Project_Employee_Id_Em_Project_Employee] FOREIGN KEY ([Project_Employee_Id]) REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Project_Location_Id_Cl_Project_Location] FOREIGN KEY ([Project_Location_Id]) REFERENCES [CapsPay].[Cl_Project_Location] ([Project_Location_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Timecard_Header_Adjusted_From_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Adjusted_From_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Timecard_Type_Id_Tc_Timecard_Type] FOREIGN KEY ([Timecard_Type_Id]) REFERENCES [CapsPay].[Tc_Timecard_Type] ([Timecard_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Union_Local_Id_Ax_Union_Local] FOREIGN KEY ([Union_Local_Id]) REFERENCES [CapsPay].[Ax_Union_Local] ([Union_Local_Id])
 GO

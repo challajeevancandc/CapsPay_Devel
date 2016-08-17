@@ -16,6 +16,8 @@ CREATE NONCLUSTERED INDEX [IX_Ax_Union_Holiday_Contract_Id_Is_Deleted] ON [CapsP
 GO
 CREATE NONCLUSTERED INDEX [IX_Ax_Union_Holiday_Contract_Id_Union_Local_Id_Is_Deleted] ON [CapsPay].[Ax_Union_Holiday] ([Contract_Id], [Union_Local_Id], [Is_Deleted])
 GO
+CREATE NONCLUSTERED INDEX [IX_Ax_Union_Holiday_Holiday_Def_Id_Is_Deleted] ON [CapsPay].[Ax_Union_Holiday] ([Holiday_Def_Id], [Is_Deleted]) INCLUDE ([Contract_Id], [Union_Holiday_Id], [Union_Local_Id], [Update_Count], [Updated_By], [Updated_On])
+GO
 CREATE NONCLUSTERED INDEX [IX_Ax_Union_Holiday_Is_Deleted] ON [CapsPay].[Ax_Union_Holiday] ([Is_Deleted]) INCLUDE ([Holiday_Def_Id], [Union_Local_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Ax_Union_Holiday_Union_Local_Id_Is_Deleted] ON [CapsPay].[Ax_Union_Holiday] ([Union_Local_Id], [Is_Deleted]) INCLUDE ([Holiday_Def_Id])

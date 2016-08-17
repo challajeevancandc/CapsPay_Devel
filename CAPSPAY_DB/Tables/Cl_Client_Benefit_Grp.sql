@@ -13,5 +13,9 @@ CREATE TABLE [CapsPay].[Cl_Client_Benefit_Grp]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Benefit_Grp] ADD CONSTRAINT [PK_Cl_Client_Benefit_Grp] PRIMARY KEY CLUSTERED  ([Client_Benefit_Grp_Id])
 GO
+ALTER TABLE [CapsPay].[Cl_Client_Benefit_Grp] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Benefit_Grp_Benefit_Group_Id_Cc_Benefit_Group] FOREIGN KEY ([Benefit_Group_Id]) REFERENCES [CapsPay].[Cc_Benefit_Group] ([Benefit_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client_Benefit_Grp] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group] FOREIGN KEY ([Benefit_Group_Id]) REFERENCES [CapsPay].[Cc_Benefit_Group] ([Benefit_Group_Id])
+GO
 ALTER TABLE [CapsPay].[Cl_Client_Benefit_Grp] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Benefit_Grp_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO

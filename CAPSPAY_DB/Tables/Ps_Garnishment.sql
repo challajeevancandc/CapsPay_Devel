@@ -16,5 +16,7 @@ CREATE TABLE [CapsPay].[Ps_Garnishment]
 GO
 ALTER TABLE [CapsPay].[Ps_Garnishment] ADD CONSTRAINT [PK_Ps_Garnishment] PRIMARY KEY CLUSTERED  ([Ps_Garnishment_Id])
 GO
+ALTER TABLE [CapsPay].[Ps_Garnishment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Garnishment_Eor_Employee_Garnishment_Id_Eo_Eor_Employee_Garnishment] FOREIGN KEY ([Eor_Employee_Garnishment_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Garnishment] ([Eor_Employee_Garnishment_Id])
+GO
 ALTER TABLE [CapsPay].[Ps_Garnishment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Garnishment_Pay_Sheet_Id_Ps_Pay_Sheet] FOREIGN KEY ([Pay_Sheet_Id]) REFERENCES [CapsPay].[Ps_Pay_Sheet] ([Pay_Sheet_Id])
 GO

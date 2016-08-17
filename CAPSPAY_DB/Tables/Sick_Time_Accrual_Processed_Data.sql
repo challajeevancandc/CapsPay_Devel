@@ -19,3 +19,7 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data] ADD CONSTRAINT [PK_Sick_Time_Accrual_Processed_Data] PRIMARY KEY CLUSTERED  ([Employee_Accrual_Id])
 GO
+ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data] WITH NOCHECK ADD CONSTRAINT [FK_Sick_Time_Accrual_Processed_Data_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
+GO
+ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data] WITH NOCHECK ADD CONSTRAINT [FK_Sick_Time_Accrual_Processed_Data_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
+GO

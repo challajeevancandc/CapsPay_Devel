@@ -9,5 +9,5 @@ CREATE TABLE [CapsPay].[Hg_Ot_Rule_Multiplier]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Hg_Ot_Rule_Multiplier] ADD CONSTRAINT [PK__Hg_Ot_Ru__057A72C2FC9A1C7E] PRIMARY KEY CLUSTERED  ([Ot_Rule_Multiplier_Id])
+ALTER TABLE [CapsPay].[Hg_Ot_Rule_Multiplier] ADD CONSTRAINT [PK_Hg_Ot_Rule_Multiplier] PRIMARY KEY CLUSTERED  ([Ot_Rule_Multiplier_Id])
 GO

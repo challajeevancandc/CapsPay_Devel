@@ -29,3 +29,13 @@ CREATE TABLE [CapsPay].[Cl_Client_Costcode_Mapping]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Costcode_Mapping] ADD CONSTRAINT [PK_Cl_Client_Costcode_Mapping] PRIMARY KEY CLUSTERED  ([Client_Costcode_Mapping_Id])
 GO
+ALTER TABLE [CapsPay].[Cl_Client_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Costcode_Mapping_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Costcode_Mapping_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Costcode_Mapping_Schedule_Id_Hg_Schedule] FOREIGN KEY ([Schedule_Id]) REFERENCES [CapsPay].[Hg_Schedule] ([Schedule_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Costcode_Mapping_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY ([Schedule_Occupation_Id]) REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Costcode_Mapping_Union_Contract_Id_Hg_Union_Contract] FOREIGN KEY ([Union_Contract_Id]) REFERENCES [CapsPay].[Hg_Union_Contract] ([Union_Contract_Id])
+GO

@@ -29,7 +29,17 @@ ALTER TABLE [CapsPay].[Hg_Min_Call_Assignment] ADD CONSTRAINT [PK_Hg_Min_Call_As
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Min_Call_Assignment_Contract_Id_Is_Deleted] ON [CapsPay].[Hg_Min_Call_Assignment] ([Contract_Id], [Is_Deleted])
 GO
+ALTER TABLE [CapsPay].[Hg_Min_Call_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Min_Call_Assignment_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
+GO
 ALTER TABLE [CapsPay].[Hg_Min_Call_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Min_Call_Assignment_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
+GO
+ALTER TABLE [CapsPay].[Hg_Min_Call_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Min_Call_Assignment_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Hg_Min_Call_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Min_Call_Assignment_Hire_Location_Id_Su_Hire_Location] FOREIGN KEY ([Hire_Location_Id]) REFERENCES [CapsPay].[Su_Hire_Location] ([Hire_Location_Id])
+GO
+ALTER TABLE [CapsPay].[Hg_Min_Call_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Min_Call_Assignment_Project_Category_Id_Cl_Project_Category] FOREIGN KEY ([Project_Category_Id]) REFERENCES [CapsPay].[Cl_Project_Category] ([Project_Category_Id])
+GO
+ALTER TABLE [CapsPay].[Hg_Min_Call_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Min_Call_Assignment_Project_Special_Rule_Id_Cl_Project_Special_Rule] FOREIGN KEY ([Project_Special_Rule_Id]) REFERENCES [CapsPay].[Cl_Project_Special_Rule] ([Project_Special_Rule_Id])
 GO
 ALTER TABLE [CapsPay].[Hg_Min_Call_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Min_Call_Assignment_Schedule_Id_Hg_Schedule] FOREIGN KEY ([Schedule_Id]) REFERENCES [CapsPay].[Hg_Schedule] ([Schedule_Id])
 GO

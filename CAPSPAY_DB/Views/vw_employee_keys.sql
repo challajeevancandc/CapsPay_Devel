@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE VIEW [CapsPay].[vw_employee_keys]
 AS
@@ -32,4 +29,5 @@ AS
   INNER JOIN       Capspay.Em_Project_Employee proj_emp ON proj_emp.employee_id = cl_emp.employee_id
                                                            AND proj_emp.is_deleted = 0
 
-Go 
+
+GO

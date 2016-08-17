@@ -64,6 +64,12 @@ ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUS
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Am_Customer_Num] ON [CapsPay].[Cl_Client] ([Am_Customer_Num])
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Billing_Pool_Id] ON [CapsPay].[Cl_Client] ([Client_Billing_Pool_Id]) INCLUDE ([Client_Id], [Update_Count], [Updated_By], [Updated_On])
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Billing_Pool_Id_Client_Id] ON [CapsPay].[Cl_Client] ([Client_Billing_Pool_Id], [Client_Id]) INCLUDE ([Update_Count], [Updated_By], [Updated_On])
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Name] ON [CapsPay].[Cl_Client] ([Client_Name])
+GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Client_Billing_Pool_Id_Is_Deleted] ON [CapsPay].[Cl_Client] ([Eor_Id], [Client_Billing_Pool_Id], [Is_Deleted]) INCLUDE ([Am_Customer_Num], [Client_Id], [Client_Name], [Tracking_Key_Set_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Is_Active] ON [CapsPay].[Cl_Client] ([Eor_Id], [Is_Active]) INCLUDE ([Client_Parent_Id])
@@ -74,21 +80,39 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Is_Deleted] ON [CapsPay].[Cl_Clie
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Is_Deleted_Client_Billing_Pool_Id] ON [CapsPay].[Cl_Client] ([Eor_Id], [Is_Deleted], [Client_Billing_Pool_Id]) INCLUDE ([Am_Customer_Num], [Client_Id], [Client_Name], [Tracking_Key_Set_Id])
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Is_Deleted_Department_Id] ON [CapsPay].[Cl_Client] ([Eor_Id], [Is_Deleted], [Department_Id]) INCLUDE ([Am_Customer_Num], [Check_Stub_Detail], [Client_Billing_Pool_Id], [Client_Coordinator_Email], [Client_Id], [Client_Name], [Client_Parent_Id], [Client_Prod_Id], [Client_R10_Id], [Client_Type_Id], [Cost_Group_Id], [Created_On], [Credit_Limit], [Credit_Terms], [Disk_Format_Id], [External_Client_Id], [External_Client_Id_Len], [Fein_Number], [Has_Outstanding_Balance], [Home_Venue], [Ignore_Premium_Ot], [Is_Active], [Is_Allow_Client_Use], [Is_Allow_Employee_Punches], [Is_Auto_Timecard_Refresh], [Is_Calc_Taxes], [Is_Egnyte], [Is_Force_No_Fringe_Calc], [Is_Force_Sui_On_Res], [Is_Force_Wc_On_Res], [Is_Hide_Gross_From_Project_User], [Is_No_Bill_Futa_Cr], [Is_No_Billing_Cutoffs], [Is_Send_Check_To_Client], [Is_Sick_Time_Accrual], [Is_Unlock_Comm_Occ_Pay_Rates], [Is_Use_Costcode_Mapping], [Is_Wage_Base_Per_Client], [Is_Waive_Mp], [Max_Invoice_Amt], [Producers_Week_Sow], [Product_Line_Id], [Project_Special_Rule_Id], [Report_Group_Id], [Start_Of_Producers_Week], [Start_Of_Work_Period], [Time_Card_Sow], [Tracking_Key_Set_Id], [Update_Count], [Updated_By], [Updated_On], [User_Id_Prefix], [Wc_Group_Id], [Wcomp_Type_Code])
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Fein_Number] ON [CapsPay].[Cl_Client] ([Fein_Number]) INCLUDE ([Client_Name], [Is_Deleted])
+GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted]) INCLUDE ([Am_Customer_Num], [Client_Id], [Client_Name])
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_Client_Type_Id] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Client_Type_Id]) INCLUDE ([Client_Name])
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_Cost_Group_Id] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Cost_Group_Id]) INCLUDE ([Client_Id], [Client_Type_Id], [Eor_Id], [Tracking_Key_Set_Id])
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_Fein_Number] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Fein_Number]) INCLUDE ([Client_Name])
+GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Billing_Pool_Id_Cl_Client_Billing_Pool] FOREIGN KEY ([Client_Billing_Pool_Id]) REFERENCES [CapsPay].[Cl_Client_Billing_Pool] ([Client_Billing_Pool_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Parent_Id_Cl_Client] FOREIGN KEY ([Client_Parent_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Type_Id_Cl_Client_Type] FOREIGN KEY ([Client_Type_Id]) REFERENCES [CapsPay].[Cl_Client_Type] ([Client_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Cost_Group_Id_Cc_Cost_Group] FOREIGN KEY ([Cost_Group_Id]) REFERENCES [CapsPay].[Cc_Cost_Group] ([Cost_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Department_Id_Cl_Department] FOREIGN KEY ([Department_Id]) REFERENCES [CapsPay].[Cl_Department] ([Department_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Disk_Format_Id_Ax_Disk_Format] FOREIGN KEY ([Disk_Format_Id]) REFERENCES [CapsPay].[Ax_Disk_Format] ([Disk_Format_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Product_Line_Id_Ax_Product_Line] FOREIGN KEY ([Product_Line_Id]) REFERENCES [CapsPay].[Ax_Product_Line] ([Product_Line_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Project_Special_Rule_Id_Cl_Project_Special_Rule] FOREIGN KEY ([Project_Special_Rule_Id]) REFERENCES [CapsPay].[Cl_Project_Special_Rule] ([Project_Special_Rule_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Report_Group_Id_Rp_Report_Group] FOREIGN KEY ([Report_Group_Id]) REFERENCES [CapsPay].[Rp_Report_Group] ([Report_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Tracking_Key_Set_Id_Su_Tracking_Key_Set] FOREIGN KEY ([Tracking_Key_Set_Id]) REFERENCES [CapsPay].[Su_Tracking_Key_Set] ([Tracking_Key_Set_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
 GO

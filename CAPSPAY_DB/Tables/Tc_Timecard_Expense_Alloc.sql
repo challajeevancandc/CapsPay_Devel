@@ -22,3 +22,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Expense_Alloc]
 [Updated_By] [int] NOT NULL
 )
 GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Expense_Alloc] ADD CONSTRAINT [PK_Tc_Timecard_Expense_Alloc] PRIMARY KEY CLUSTERED  ([Timecard_Expense_Alloc_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Expense_Alloc] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Expense_Alloc_Timecard_Expense_Id_Tc_Expense] FOREIGN KEY ([Timecard_Expense_Id]) REFERENCES [CapsPay].[Tc_Expense] ([Timecard_Expense_Id])
+GO

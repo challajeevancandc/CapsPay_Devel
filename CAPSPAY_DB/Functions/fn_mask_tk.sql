@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE FUNCTION [CapsPay].[fn_mask_tk] (@P_Tk   VARCHAR(25),
                                         @P_Mask VARCHAR(25))
@@ -55,4 +52,5 @@ AS
       RETURN @Returnstr;
   END
 
-Go 
+
+GO

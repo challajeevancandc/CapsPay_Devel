@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE VIEW [CapsPay].[vw_project]
 AS
@@ -16,4 +13,5 @@ AS
   WHERE  proj.is_deleted = 0
          AND proj.is_active = 1
 
-Go 
+
+GO

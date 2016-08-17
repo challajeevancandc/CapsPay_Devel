@@ -17,7 +17,11 @@ CREATE TABLE [CapsPay].[Hg_Ot_Rule_Detail]
 [Is_Multi_Gold_Time_Rule] [bit] NULL CONSTRAINT [DF_hg_ot_rule_detail_Has_Multi_Gold_Time_Rule] DEFAULT ((0))
 )
 GO
+ALTER TABLE [CapsPay].[Hg_Ot_Rule_Detail] ADD CONSTRAINT [PK_Hg_Ot_Rule_Detail] PRIMARY KEY CLUSTERED  ([Ot_Rule_Detail_Id])
+GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Ot_Rule_Detail_Ot_Rule_Detail_Id_Is_Deleted] ON [CapsPay].[Hg_Ot_Rule_Detail] ([Ot_Rule_Detail_Id], [Is_Deleted])
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Ot_Rule_Detail_Ot_Rule_Header_Id] ON [CapsPay].[Hg_Ot_Rule_Detail] ([Ot_Rule_Header_Id]) INCLUDE ([Day_Code], [Gold_Time_After], [Is_Apply_Ot_Ceiling], [Is_Gold_Time_Round_1St_Hour], [Is_Multi_Gold_Time_Rule], [Is_Travel_In_Min_Call], [Is_Travel_Outside_Mc_Counts_To_Gold], [Ot_Premium], [Ot_Rule_Detail_Id], [Short_Week_Proration_Percent], [Travel_Max_Mult], [Travel_Min_Mult])
+GO
+ALTER TABLE [CapsPay].[Hg_Ot_Rule_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Ot_Rule_Detail_Ot_Rule_Header_Id_Hg_Ot_Rule_Header] FOREIGN KEY ([Ot_Rule_Header_Id]) REFERENCES [CapsPay].[Hg_Ot_Rule_Header] ([Ot_Rule_Header_Id])
 GO

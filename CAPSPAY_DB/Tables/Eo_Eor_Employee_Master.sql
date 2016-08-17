@@ -16,7 +16,6 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Home_Division] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Home_Department] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Ssn_Verified] [bit] NULL,
-[Nra_Expiry_Date] [date] NULL,
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Created_On] [datetime] NULL,
@@ -24,11 +23,11 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EB0A00B692] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id])
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EBB239190D] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_First_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([First_Name]) INCLUDE ([Eor_Employee_Master_Id], [Last_Name], [Phone1], [Phone2], [SSN])
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Master] ([Is_Deleted]) INCLUDE ([Eor_Employee_Master_Id], [SSN])
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Master] ([Is_Deleted]) INCLUDE ([Eor_Employee_Master_Id], [First_Name], [Last_Name], [SSN])
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Last_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([Last_Name]) INCLUDE ([Eor_Employee_Master_Id], [First_Name], [Phone1], [Phone2], [SSN])
 GO

@@ -12,3 +12,5 @@ CREATE TABLE [CapsPay].[Cc_Overhead_Type]
 GO
 ALTER TABLE [CapsPay].[Cc_Overhead_Type] ADD CONSTRAINT [PK_Cc_Overhead_Type] PRIMARY KEY CLUSTERED  ([Overhead_Type_Id])
 GO
+ALTER TABLE [CapsPay].[Cc_Overhead_Type] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Overhead_Type_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
+GO

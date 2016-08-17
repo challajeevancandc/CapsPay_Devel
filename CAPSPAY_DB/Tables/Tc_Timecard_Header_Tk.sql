@@ -22,3 +22,5 @@ ALTER TABLE [CapsPay].[Tc_Timecard_Header_Tk] ADD CONSTRAINT [PK_Tc_Timecard_Hea
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Tk_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header_Tk] ([Timecard_Header_Id], [Is_Deleted])
 GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Header_Tk] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Tk_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO

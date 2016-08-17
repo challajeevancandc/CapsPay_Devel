@@ -18,7 +18,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Latest] [bit] NULL CONSTRAINT [DF__eo_eor_em__Is_La__67AC8CB5] DEFAULT ((1))
+[Is_Latest] [bit] NULL CONSTRAINT [DF__eo_eor_em__Is_La__4AF11DCD] DEFAULT ((1))
 )
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed] ADD CONSTRAINT [PK_Eo_Eor_Employee_W4_Fed] PRIMARY KEY CLUSTERED  ([Eor_Employee_W4_Fed_Id])
@@ -29,7 +29,7 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Effective_Date] ON [CapsPay
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Additional_Wh], [Filing_Status], [Num_Allowances], [Res_State], [Sui_State])
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Is_Deleted]) INCLUDE ([Additional_Wh], [Eor_Employee_Id], [Filing_Status], [Num_Allowances], [Res_State], [Sui_State])
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Is_Deleted]) INCLUDE ([Additional_Wh], [Effective_Date], [Eor_Employee_Id], [Filing_Status], [Is_Latest], [Num_Allowances], [Res_State], [Sui_State])
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO

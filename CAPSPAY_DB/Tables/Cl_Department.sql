@@ -10,5 +10,5 @@ CREATE TABLE [CapsPay].[Cl_Department]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Cl_Department] ADD CONSTRAINT [PK__Cl_Depar__151675F101EBABED] PRIMARY KEY CLUSTERED  ([Department_Id])
+ALTER TABLE [CapsPay].[Cl_Department] ADD CONSTRAINT [PK__Cl_Depar__151675F1873F99EB] PRIMARY KEY CLUSTERED  ([Department_Id])
 GO

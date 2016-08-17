@@ -12,3 +12,5 @@ CREATE TABLE [CapsPay].[Pr_Tax_Type_Rate]
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Type_Rate] ADD CONSTRAINT [PK_Pr_Tax_Type_Rate] PRIMARY KEY CLUSTERED  ([Tax_Type_Rates_Id])
 GO
+ALTER TABLE [CapsPay].[Pr_Tax_Type_Rate] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Type_Rate_Tax_Type_Id_Pr_Tax_Type] FOREIGN KEY ([Tax_Type_Id]) REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])
+GO

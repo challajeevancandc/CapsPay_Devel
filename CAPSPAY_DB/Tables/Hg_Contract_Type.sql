@@ -10,5 +10,5 @@ CREATE TABLE [CapsPay].[Hg_Contract_Type]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Hg_Contract_Type] ADD CONSTRAINT [PK__Hg_Contr__460358E3030F5085] PRIMARY KEY CLUSTERED  ([Contract_Type_Id])
+ALTER TABLE [CapsPay].[Hg_Contract_Type] ADD CONSTRAINT [PK__Hg_Contr__460358E374249847] PRIMARY KEY CLUSTERED  ([Contract_Type_Id])
 GO

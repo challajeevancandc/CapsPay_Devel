@@ -30,5 +30,11 @@ CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Is_Deleted
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Is_Deleted_Effective_Date] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Fr_Fringe_Line_Id], [Is_Deleted], [Effective_Date])
 GO
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Is_Deleted_Amount] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Is_Deleted], [Amount]) INCLUDE ([Cap_Annual], [Cap_Annual_Per_Client], [Cap_Daily], [Cap_Episode], [Cap_Project], [Effective_Date], [Expiry_Date], [Fr_Fringe_Line_Detail_Id], [Fr_Fringe_Line_Id], [Max_Units], [Max_Units_Daily], [Min_Units], [Multiplier_Code], [Rounding_Code])
+GO
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Multiplier_Code_Is_Deleted] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Multiplier_Code], [Is_Deleted]) INCLUDE ([Fr_Fringe_Line_Id])
+GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Line_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Fr_Fringe_Line] FOREIGN KEY ([Fr_Fringe_Line_Id]) REFERENCES [CapsPay].[Fr_Fringe_Line] ([Fr_Fringe_Line_Id])
+GO
+ALTER TABLE [CapsPay].[Fr_Fringe_Line_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Line_Detail_Pr_Vendor_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
 GO

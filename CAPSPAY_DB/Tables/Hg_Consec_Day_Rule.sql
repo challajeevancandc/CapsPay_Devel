@@ -1,7 +1,7 @@
 CREATE TABLE [CapsPay].[Hg_Consec_Day_Rule]
 (
 [Hg_Consec_Day_Rule_Id] [int] NOT NULL IDENTITY(252, 1) NOT FOR REPLICATION,
-[Rule_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Rule_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Description] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Any_2_Idle_Days_Break_Wk] [bit] NULL,
 [Must_Work_Before] [smallint] NULL CONSTRAINT [DF_Hg_Consec_Day_Rule_Must_Work_Before] DEFAULT ((0)),

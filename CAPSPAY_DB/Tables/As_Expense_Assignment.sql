@@ -30,6 +30,8 @@ CREATE TABLE [CapsPay].[As_Expense_Assignment]
 GO
 ALTER TABLE [CapsPay].[As_Expense_Assignment] ADD CONSTRAINT [PK_As_Expense_Assignment] PRIMARY KEY CLUSTERED  ([Expense_Assignment_Id])
 GO
+ALTER TABLE [CapsPay].[As_Expense_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Expense_Assignment_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
+GO
 ALTER TABLE [CapsPay].[As_Expense_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Expense_Assignment_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[As_Expense_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Expense_Assignment_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])

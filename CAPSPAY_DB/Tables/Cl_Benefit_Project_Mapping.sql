@@ -10,5 +10,5 @@ CREATE TABLE [CapsPay].[Cl_Benefit_Project_Mapping]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Cl_Benefit_Project_Mapping] ADD CONSTRAINT [PK__Cl_Benef__41A0B1458A7E4C59] PRIMARY KEY CLUSTERED  ([Benefit_Project_Id])
+ALTER TABLE [CapsPay].[Cl_Benefit_Project_Mapping] ADD CONSTRAINT [PK__Cl_Benef__41A0B145BB2E9D33] PRIMARY KEY CLUSTERED  ([Benefit_Project_Id])
 GO

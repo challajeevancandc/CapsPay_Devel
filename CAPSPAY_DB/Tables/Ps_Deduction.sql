@@ -13,7 +13,9 @@ CREATE TABLE [CapsPay].[Ps_Deduction]
 [Update_Count] [int] NULL CONSTRAINT [DF_Ps_Deduction_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Work_Period] [int] NULL,
+[Ps_Deduction_Adjustment_From_Id] [bigint] NULL
 )
 GO
 ALTER TABLE [CapsPay].[Ps_Deduction] ADD CONSTRAINT [PK_Ps_Deduction] PRIMARY KEY CLUSTERED  ([Ps_Deduction_Id])

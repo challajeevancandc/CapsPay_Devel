@@ -13,3 +13,5 @@ CREATE TABLE [CapsPay].[Cc_Cost_Group]
 GO
 ALTER TABLE [CapsPay].[Cc_Cost_Group] ADD CONSTRAINT [PK_Cc_Cost_Group] PRIMARY KEY CLUSTERED  ([Cost_Group_Id])
 GO
+ALTER TABLE [CapsPay].[Cc_Cost_Group] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cost_Group_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
+GO

@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE FUNCTION [CapsPay].[rpad] (@Pad_Value  VARCHAR(Max),
                                   @Pad_Length INT,
@@ -35,4 +32,5 @@ AS
       RETURN @Valueresult
   END
 
-Go 
+
+GO

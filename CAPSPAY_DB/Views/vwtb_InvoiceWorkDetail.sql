@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE VIEW [CapsPay].[vwtb_InvoiceWorkDetail]
 AS
@@ -74,4 +71,5 @@ AS
 --       AND aa_eor.Is_Deleted = 0
 --       AND ax_office.Is_Deleted = 0
 --       AND eo_eor_employee.Is_Deleted = 0;
-Go 
+
+GO

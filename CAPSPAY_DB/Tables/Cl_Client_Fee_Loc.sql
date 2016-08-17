@@ -19,3 +19,5 @@ ALTER TABLE [CapsPay].[Cl_Client_Fee_Loc] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Cli
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Fee_Loc] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Fee_Loc_Fee_Type_Id_Cf_Fee_Type] FOREIGN KEY ([Fee_Type_Id]) REFERENCES [CapsPay].[Cf_Fee_Type] ([Fee_Type_Id])
 GO
+ALTER TABLE [CapsPay].[Cl_Client_Fee_Loc] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Fee_Loc_Location_Id_Su_Location] FOREIGN KEY ([Location_Id]) REFERENCES [CapsPay].[Su_Location] ([Location_Id])
+GO

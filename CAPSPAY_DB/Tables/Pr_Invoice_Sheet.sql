@@ -27,5 +27,9 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Sheet_Is_Deleted] ON [CapsPay].[Pr_Invo
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Sheet_Project_Employee_Id_Is_Deleted] ON [CapsPay].[Pr_Invoice_Sheet] ([Project_Employee_Id], [Is_Deleted]) INCLUDE ([Invoice_Id])
 GO
+ALTER TABLE [CapsPay].[Pr_Invoice_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Sheet_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
+GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Sheet_Invoice_Id_Pr_Invoice] FOREIGN KEY ([Invoice_Id]) REFERENCES [CapsPay].[Pr_Invoice] ([Invoice_Id])
+GO
+ALTER TABLE [CapsPay].[Pr_Invoice_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Sheet_Project_Employee_Id_Em_Project_Employee] FOREIGN KEY ([Project_Employee_Id]) REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])
 GO

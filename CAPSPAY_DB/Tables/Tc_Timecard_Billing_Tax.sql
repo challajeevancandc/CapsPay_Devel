@@ -37,13 +37,19 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Billing_Tax]
 [Temp_Id] [bigint] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] ADD CONSTRAINT [PK__Tc_Timec__B159845FB9ABDC72] PRIMARY KEY CLUSTERED  ([Timecard_Billing_Tax_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] ADD CONSTRAINT [PK__Tc_Timec__B159845FE6CA27B6] PRIMARY KEY CLUSTERED  ([Timecard_Billing_Tax_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Is_Deleted]) INCLUDE ([Amount], [Amount_Billed_On], [Tax_Type_Id], [Taxable_Amount], [Timecard_Header_Id])
-GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Tax_Type_Id] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Tax_Type_Id]) INCLUDE ([Amount], [Amount_Billed_On], [Calc_By], [Client_Prod_Job_Num_Id], [Country], [Created_On], [Description], [Is_Deleted], [Is_Flat], [Schedule_Occupation_Id], [State], [Tax_Rate], [Tax_Type], [Taxable_Amount], [Temp_Id], [Timecard_Billing_Tax_Id], [Timecard_Header_Id], [Tk_Work_State], [Tk1_Val], [Tk1_Val_Fringe], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On], [Work_Date], [Work_State])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Amount], [Amount_Billed_On], [Calc_By], [Client_Prod_Job_Num_Id], [Country], [Created_On], [Description], [Is_Flat], [Schedule_Occupation_Id], [State], [Tax_Rate], [Tax_Type_Id], [Taxable_Amount], [Temp_Id], [Timecard_Billing_Tax_Id], [Tk_Work_State], [Tk1_Val], [Tk1_Val_Fringe], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On], [Work_Date], [Work_State])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Tk1_Val_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Timecard_Header_Id], [Tk1_Val], [Is_Deleted]) INCLUDE ([Description], [Schedule_Occupation_Id], [Tax_Type_Id], [Timecard_Billing_Tax_Id], [Work_Date], [Work_State])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Billing_Tax_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Billing_Tax_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY ([Schedule_Occupation_Id]) REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Billing_Tax_Tax_Type_Id_Pr_Tax_Type] FOREIGN KEY ([Tax_Type_Id]) REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO

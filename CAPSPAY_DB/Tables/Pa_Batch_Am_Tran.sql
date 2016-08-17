@@ -11,3 +11,5 @@ ALTER TABLE [CapsPay].[Pa_Batch_Am_Tran] ADD CONSTRAINT [PK_Pa_Batch_Am_Tran] PR
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Am_Tran_State] ON [CapsPay].[Pa_Batch_Am_Tran] ([State])
 GO
+ALTER TABLE [CapsPay].[Pa_Batch_Am_Tran] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Am_Tran_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
+GO

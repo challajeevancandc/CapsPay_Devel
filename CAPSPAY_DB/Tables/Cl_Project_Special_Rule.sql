@@ -10,5 +10,5 @@ CREATE TABLE [CapsPay].[Cl_Project_Special_Rule]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Cl_Project_Special_Rule] ADD CONSTRAINT [PK__Cl_Proje__2279AAAE27771502] PRIMARY KEY CLUSTERED  ([Project_Special_Rule_Id])
+ALTER TABLE [CapsPay].[Cl_Project_Special_Rule] ADD CONSTRAINT [PK__Cl_Proje__2279AAAEEF54E8F6] PRIMARY KEY CLUSTERED  ([Project_Special_Rule_Id])
 GO

@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 -- =============================================
 -- Author:		Patil
@@ -60,4 +60,5 @@ BEGIN
 	 SELECT DISTINCT pay_period FROM @tmp_dates_sequence
 	RETURN 
 END
+
 GO

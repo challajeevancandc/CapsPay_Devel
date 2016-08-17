@@ -10,3 +10,5 @@ CREATE TABLE [CapsPay].[Aa_Eor_State]
 GO
 ALTER TABLE [CapsPay].[Aa_Eor_State] ADD CONSTRAINT [PK_Aa_Eor_State] PRIMARY KEY CLUSTERED  ([Aa_Eor_State_Id])
 GO
+ALTER TABLE [CapsPay].[Aa_Eor_State] WITH NOCHECK ADD CONSTRAINT [FK_Aa_Eor_State_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
+GO

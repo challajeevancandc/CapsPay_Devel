@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE VIEW [CapsPay].[Vw_Gross_Lines]
 AS
@@ -560,4 +557,5 @@ AS
   WHERE           tch.is_deleted = 0
                   AND isnull(tch.timecard_type_id, 0) != 5
 
-Go 
+
+GO

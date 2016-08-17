@@ -3,7 +3,7 @@ CREATE TABLE [CapsPay].[Aa_Eor_Invoice_Num]
 [Eor_Invoice_Num_Id] [tinyint] NOT NULL IDENTITY(4, 1) NOT FOR REPLICATION,
 [Eor_Id] [tinyint] NULL,
 [Last_Invoice_Num] [bigint] NULL,
-[Lock_Number] [int] NULL,
+[Lock_Number] [bigint] NULL,
 [Lock_Datetime] [datetime] NULL,
 [Lock_User] [int] NULL
 )

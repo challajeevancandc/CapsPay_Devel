@@ -27,3 +27,11 @@ CREATE TABLE [CapsPay].[Su_Paytype_Mapping]
 GO
 ALTER TABLE [CapsPay].[Su_Paytype_Mapping] ADD CONSTRAINT [PK_Su_Paytype_Mapping] PRIMARY KEY CLUSTERED  ([Gross_Mapping_Id])
 GO
+ALTER TABLE [CapsPay].[Su_Paytype_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Su_Paytype_Mapping_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
+GO
+ALTER TABLE [CapsPay].[Su_Paytype_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Su_Paytype_Mapping_Schedule_Id_Hg_Schedule] FOREIGN KEY ([Schedule_Id]) REFERENCES [CapsPay].[Hg_Schedule] ([Schedule_Id])
+GO
+ALTER TABLE [CapsPay].[Su_Paytype_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Su_Paytype_Mapping_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY ([Schedule_Occupation_Id]) REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
+GO
+ALTER TABLE [CapsPay].[Su_Paytype_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Su_Paytype_Mapping_Union_Contract_Id_Hg_Union_Contract] FOREIGN KEY ([Union_Contract_Id]) REFERENCES [CapsPay].[Hg_Union_Contract] ([Union_Contract_Id])
+GO

@@ -32,3 +32,5 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] WITH NOCHECK ADD CONSTR
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Pr_Vendor_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
 GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Minor_Trust_Fund_Pr_Vendor2_Id_Pr_Vendor] FOREIGN KEY ([Pr_Vendor2_Id]) REFERENCES [CapsPay].[Pr_Vendor] ([Pr_Vendor_Id])
+GO

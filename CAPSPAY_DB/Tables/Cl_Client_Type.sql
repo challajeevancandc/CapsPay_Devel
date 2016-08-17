@@ -10,5 +10,5 @@ CREATE TABLE [CapsPay].[Cl_Client_Type]
 [Updated_By] [int] NULL
 )
 GO
-ALTER TABLE [CapsPay].[Cl_Client_Type] ADD CONSTRAINT [PK__Cl_Clien__4D9E1E0F6A65D121] PRIMARY KEY CLUSTERED  ([Client_Type_Id])
+ALTER TABLE [CapsPay].[Cl_Client_Type] ADD CONSTRAINT [PK__Cl_Clien__4D9E1E0FC2E4F427] PRIMARY KEY CLUSTERED  ([Client_Type_Id])
 GO

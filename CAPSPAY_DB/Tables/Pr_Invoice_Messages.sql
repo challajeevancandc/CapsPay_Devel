@@ -26,5 +26,9 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Messages_Message_Is_Deleted_Invoice_Gro
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Messages_Message_Type_Is_Deleted] ON [CapsPay].[Pr_Invoice_Messages] ([Message_Type], [Is_Deleted]) INCLUDE ([Invoice_Group_Id])
 GO
+ALTER TABLE [CapsPay].[Pr_Invoice_Messages] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Messages_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
+GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Messages] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Messages_Invoice_Id_Pr_Invoice] FOREIGN KEY ([Invoice_Id]) REFERENCES [CapsPay].[Pr_Invoice] ([Invoice_Id])
+GO
+ALTER TABLE [CapsPay].[Pr_Invoice_Messages] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Messages_Invoice_Sheet_Id_Pr_Invoice_Sheet] FOREIGN KEY ([Invoice_Sheet_Id]) REFERENCES [CapsPay].[Pr_Invoice_Sheet] ([Invoice_Sheet_Id])
 GO

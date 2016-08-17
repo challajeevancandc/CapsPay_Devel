@@ -30,9 +30,19 @@ CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Rule_Assignment_Fr_Fringe_Rule_Id_Is_Del
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Rule_Assignment_Is_Deleted_Project_Special_Rule_Id_Budget_Type_Id_Project_Category_Id] ON [CapsPay].[Fr_Fringe_Rule_Assignment] ([Is_Deleted], [Project_Special_Rule_Id], [Budget_Type_Id], [Project_Category_Id]) INCLUDE ([Contract_Id], [Day_Number], [Day_Of_Week], [Day_Type], [Fr_Fringe_Rule_Id], [Is_Prod], [Schedule_Id], [Schedule_Occupation_Id], [Union_Contract_Id], [Work_Status_Desc], [Work_Zone])
 GO
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Rule_Assignment_Union_Contract_Id_Is_Deleted] ON [CapsPay].[Fr_Fringe_Rule_Assignment] ([Union_Contract_Id], [Is_Deleted])
+GO
+ALTER TABLE [CapsPay].[Fr_Fringe_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Rule_Assignment_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
+GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Rule_Assignment_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Rule_Assignment_Fr_Fringe_Rule_Id_Fr_Fringe_Rule] FOREIGN KEY ([Fr_Fringe_Rule_Id]) REFERENCES [CapsPay].[Fr_Fringe_Rule] ([Fr_Fringe_Rule_Id])
+GO
+ALTER TABLE [CapsPay].[Fr_Fringe_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Rule_Assignment_Hire_Location_Id_Su_Hire_Location] FOREIGN KEY ([Hire_Location_Id]) REFERENCES [CapsPay].[Su_Hire_Location] ([Hire_Location_Id])
+GO
+ALTER TABLE [CapsPay].[Fr_Fringe_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Rule_Assignment_Project_Category_Id_Cl_Project_Category] FOREIGN KEY ([Project_Category_Id]) REFERENCES [CapsPay].[Cl_Project_Category] ([Project_Category_Id])
+GO
+ALTER TABLE [CapsPay].[Fr_Fringe_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Rule_Assignment_Project_Special_Rule_Id_Cl_Project_Special_Rule] FOREIGN KEY ([Project_Special_Rule_Id]) REFERENCES [CapsPay].[Cl_Project_Special_Rule] ([Project_Special_Rule_Id])
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Rule_Assignment_Schedule_Id_Hg_Schedule] FOREIGN KEY ([Schedule_Id]) REFERENCES [CapsPay].[Hg_Schedule] ([Schedule_Id])
 GO

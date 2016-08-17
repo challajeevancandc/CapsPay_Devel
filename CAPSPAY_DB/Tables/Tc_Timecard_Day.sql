@@ -67,14 +67,14 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 [Sag_Smoke_Pay] [decimal] (9, 2) NULL,
 [Sag_Wet_Pay] [decimal] (9, 2) NULL,
 [Sag_Nude_Pay] [decimal] (9, 2) NULL,
-[OT_rule_name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[MP_rule_name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[OT_rule_name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[MP_rule_name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [CD_rule_name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [RV_rule_name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[COD_rule_name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[COD_rule_name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Rv_Hours] [decimal] (4, 2) NULL CONSTRAINT [DF_Tc_Timecard_Day_Rv_Hours] DEFAULT ((0.00)),
 [Rv_Hours_Override] [decimal] (4, 2) NULL CONSTRAINT [DF_Tc_Timecard_Day_Rv_Hours_Override] DEFAULT ((0.00)),
-[NP_rule_name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[NP_rule_name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [G_Is_Wet] [bit] NULL,
 [G_Is_Smoke] [bit] NULL,
 [G_Is_Dust] [bit] NULL,
@@ -128,7 +128,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 [Temp_Id] [bigint] NULL,
 [Sick_Or_Vacation] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Sick_Or_Vacation_Hrs] [decimal] (9, 2) NULL CONSTRAINT [DF_Tc_Timecard_Day_Sick_Or_Vacation_Hrs] DEFAULT ('0.00'),
-[Ot_Rule_Id] [int] NULL,
+[Ot_Rule_Id] [smallint] NULL,
 [Meal_Penalty_Id] [int] NULL,
 [Hg_Consec_Day_Rule_Id] [int] NULL,
 [Hg_Change_Of_Day_Rule_Id] [int] NULL,
@@ -138,15 +138,37 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] ADD CONSTRAINT [PK_Tc_Timecard_Day] PRIMARY KEY CLUSTERED  ([Timecard_Day_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Is_Deleted] ON [CapsPay].[Tc_Timecard_Day] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [G_Date], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Location_Id], [Occupation_Id], [Pay_Rate], [Project_Location_Id], [Schedule_Occupation_Id], [Timecard_Day_Id], [Timecard_Header_Id])
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Is_Deleted] ON [CapsPay].[Tc_Timecard_Day] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [G_Date], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Location_Id], [Occupation_Id], [Pay_Rate], [Project_Location_Id], [Schedule_Occupation_Id], [Temp_Id], [Timecard_Day_Id], [Timecard_Header_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Is_Deleted_Union_Local_Id] ON [CapsPay].[Tc_Timecard_Day] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [G_Grid_Index], [G_Guarantee_Hours], [G_Work_Day_Num], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Location_Id], [Occupation_Id], [Project_Location_Id], [Timecard_Day_Id], [Work_Status])
 GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Is_Deleted_Temp_Id] ON [CapsPay].[Tc_Timecard_Day] ([Is_Deleted], [Temp_Id]) INCLUDE ([Timecard_Day_Id])
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Schedule_Occupation_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Day] ([Schedule_Occupation_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id])
+GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Day] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([G_Date])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Hg_Change_Of_Day_Rule_Id_Hg_Change_Of_Day_Rule] FOREIGN KEY ([Hg_Change_Of_Day_Rule_Id]) REFERENCES [CapsPay].[Hg_Change_Of_Day_Rule] ([Hg_Change_Of_Day_Rule_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Hg_Consec_Day_Rule_Id_Hg_Consec_Day_Rule] FOREIGN KEY ([Hg_Consec_Day_Rule_Id]) REFERENCES [CapsPay].[Hg_Consec_Day_Rule] ([Hg_Consec_Day_Rule_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Hg_Rest_Violation_Rule_Id_Hg_Rest_Violation_Rule] FOREIGN KEY ([Hg_Rest_Violation_Rule_Id]) REFERENCES [CapsPay].[Hg_Rest_Violation_Rule] ([Hg_Rest_Violation_Rule_Id])
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Location_Id_Su_Location] FOREIGN KEY ([Location_Id]) REFERENCES [CapsPay].[Su_Location] ([Location_Id])
 GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Meal_Penalty_Id_Hg_Meal_Penalty] FOREIGN KEY ([Meal_Penalty_Id]) REFERENCES [CapsPay].[Hg_Meal_Penalty] ([Meal_Penalty_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Night_Premium_Id_Hg_Night_Premium] FOREIGN KEY ([Night_Premium_Id]) REFERENCES [CapsPay].[Hg_Night_Premium] ([Night_Premium_Id])
+GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Occupation_Id_Em_Occupation] FOREIGN KEY ([Occupation_Id]) REFERENCES [CapsPay].[Em_Occupation] ([Occupation_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Ot_Rule_Id_Hg_Ot_Rule] FOREIGN KEY ([Ot_Rule_Id]) REFERENCES [CapsPay].[Hg_Ot_Rule] ([Ot_Rule_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Project_Location_Id_Cl_Project_Location] FOREIGN KEY ([Project_Location_Id]) REFERENCES [CapsPay].[Cl_Project_Location] ([Project_Location_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY ([Schedule_Occupation_Id]) REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO

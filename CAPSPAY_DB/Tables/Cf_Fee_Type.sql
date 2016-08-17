@@ -10,8 +10,8 @@ CREATE TABLE [CapsPay].[Cf_Fee_Type]
 [Rate_Type] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Fee_Employee_Type] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Overhead_Type_Id] [smallint] NULL,
-[Overhead_Type_Cc_Id] [int] NULL,
-[Overhead_Type_Uf_Id] [int] NULL,
+[Overhead_Type_Cc_Id] [smallint] NULL,
+[Overhead_Type_Uf_Id] [smallint] NULL,
 [Contract_Id] [int] NULL,
 [Union_Local_Id] [int] NULL,
 [Is_Based_On_Wcomp] [bit] NULL CONSTRAINT [DF_Cf_Fee_Type_Is_Based_On_Wcomp] DEFAULT ((0)),
@@ -48,4 +48,16 @@ CREATE TABLE [CapsPay].[Cf_Fee_Type]
 )
 GO
 ALTER TABLE [CapsPay].[Cf_Fee_Type] ADD CONSTRAINT [PK_Cf_Fee_Type] PRIMARY KEY CLUSTERED  ([Fee_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Cf_Fee_Type] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Type_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
+GO
+ALTER TABLE [CapsPay].[Cf_Fee_Type] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Type_Glacct_Id_Pr_Gl_Acct] FOREIGN KEY ([Glacct_Id]) REFERENCES [CapsPay].[Pr_Gl_Acct] ([Glacct_Id])
+GO
+ALTER TABLE [CapsPay].[Cf_Fee_Type] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Type_Overhead_Type_Cc_Id_Cc_Overhead_Type] FOREIGN KEY ([Overhead_Type_Cc_Id]) REFERENCES [CapsPay].[Cc_Overhead_Type] ([Overhead_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Cf_Fee_Type] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Type_Overhead_Type_Id_Cc_Overhead_Type] FOREIGN KEY ([Overhead_Type_Id]) REFERENCES [CapsPay].[Cc_Overhead_Type] ([Overhead_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Cf_Fee_Type] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Type_Overhead_Type_Uf_Id_Cc_Overhead_Type] FOREIGN KEY ([Overhead_Type_Uf_Id]) REFERENCES [CapsPay].[Cc_Overhead_Type] ([Overhead_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Cf_Fee_Type] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Type_Union_Local_Id_Ax_Union_Local] FOREIGN KEY ([Union_Local_Id]) REFERENCES [CapsPay].[Ax_Union_Local] ([Union_Local_Id])
 GO

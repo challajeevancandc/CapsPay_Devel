@@ -48,6 +48,8 @@ ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] ADD CONSTRAINT [PK_Pr_Tax_Non_Symmet
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Non_Symmetry_Employee_Type_Id_Aa_Employee_Type] FOREIGN KEY ([Employee_Type_Id]) REFERENCES [CapsPay].[Aa_Employee_Type] ([Employee_Type_Id])
 GO
+ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Non_Symmetry_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
+GO
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Non_Symmetry_Tax_Type_Id_Pr_Tax_Type] FOREIGN KEY ([Tax_Type_Id]) REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Non_Symmetry_Tax_Type_To_Replace_Id_Pr_Tax_Type] FOREIGN KEY ([Tax_Type_To_Replace_Id]) REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])

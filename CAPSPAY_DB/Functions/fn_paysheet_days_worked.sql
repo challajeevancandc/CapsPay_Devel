@@ -1,13 +1,8 @@
-Go
-
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
-CREATE FUNCTION CapsPay.[fn_paysheet_days_worked] 
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE FUNCTION [CapsPay].[fn_paysheet_days_worked] 
 (
 	@p_idPay_sheet int
 )
@@ -105,3 +100,5 @@ END
 
 
 
+
+GO

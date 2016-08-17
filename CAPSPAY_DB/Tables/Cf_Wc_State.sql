@@ -21,7 +21,7 @@ CREATE TABLE [CapsPay].[Cf_Wc_State]
 GO
 ALTER TABLE [CapsPay].[Cf_Wc_State] ADD CONSTRAINT [PK_Cf_Wc_State] PRIMARY KEY CLUSTERED  ([Wc_State_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Cf_Wc_State_Is_Deleted] ON [CapsPay].[Cf_Wc_State] ([Is_Deleted]) INCLUDE ([Effective_Date], [Is_Based_On_Hours], [Is_Employee_Workers_Comp], [Is_Exclude_Corp], [Limit], [Rate], [State], [Wc_Code_Id], [Wc_Group_Id], [Wc_State_Id])
+CREATE NONCLUSTERED INDEX [IX_cf_wc_state_Is_Deleted] ON [CapsPay].[Cf_Wc_State] ([Is_Deleted]) INCLUDE ([Effective_Date], [Rate], [State], [Wc_Code_Id], [Wc_Group_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_cf_wc_state_Is_Employee_Workers_Comp] ON [CapsPay].[Cf_Wc_State] ([Is_Employee_Workers_Comp]) INCLUDE ([Effective_Date], [State], [Wc_Code_Id], [Wc_Group_Id])
 GO
@@ -33,7 +33,7 @@ CREATE NONCLUSTERED INDEX [IX_cf_wc_state_Wc_Group_Id_Is_Deleted] ON [CapsPay].[
 GO
 CREATE NONCLUSTERED INDEX [IX_cf_wc_state_Wc_Group_Id_Is_Employee_Workers_Comp_Effective_Date] ON [CapsPay].[Cf_Wc_State] ([Wc_Group_Id], [Is_Employee_Workers_Comp], [Effective_Date]) INCLUDE ([State], [Wc_Code_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_cf_wc_state_Wc_Group_Id_State_Is_Deleted] ON [CapsPay].[Cf_Wc_State] ([Wc_Group_Id], [State], [Is_Deleted])
+CREATE NONCLUSTERED INDEX [IX_cf_wc_state_Wc_Group_Id_State_Is_Deleted] ON [CapsPay].[Cf_Wc_State] ([Wc_Group_Id], [State], [Is_Deleted]) INCLUDE ([Effective_Date], [sub_wc_code], [Updated_On], [Wc_Code_Id])
 GO
 CREATE NONCLUSTERED INDEX [IX_cf_wc_state_Wc_State_Id] ON [CapsPay].[Cf_Wc_State] ([Wc_State_Id])
 GO

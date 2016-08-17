@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE VIEW [CapsPay].[vwIF_GetOccupationList]
 AS
 SELECT
@@ -34,3 +38,4 @@ WHERE so.Is_Deleted = 0
        AND uc.Is_Deleted = 0
        AND c.Is_Deleted = 0
        AND un.Is_Deleted = 0
+GO

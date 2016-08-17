@@ -27,6 +27,8 @@ CREATE NONCLUSTERED INDEX [IX_Em_Employee_Eor_Employee_Id] ON [CapsPay].[Em_Empl
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted_Eor_Employee_Id] ON [CapsPay].[Em_Employee] ([Is_Deleted], [Eor_Employee_Id])
 GO
+CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted_Last_Name_First_Name] ON [CapsPay].[Em_Employee] ([Is_Deleted], [Last_Name], [First_Name]) INCLUDE ([Employee_Id], [Eor_Employee_Id], [Ssn])
+GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted_Updated_By] ON [CapsPay].[Em_Employee] ([Is_Deleted], [Updated_By]) INCLUDE ([Am_Employee_Num], [Client_Id], [Email], [Employee_Id], [Eor_Employee_Id], [First_Name], [Is_Corp_Ind], [Last_Name], [Ssn], [Suta_State], [Update_Count], [Updated_On], [Wcomp_Type_Code])
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Ssn_Is_Deleted] ON [CapsPay].[Em_Employee] ([Ssn], [Is_Deleted])

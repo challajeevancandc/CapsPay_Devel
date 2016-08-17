@@ -23,6 +23,8 @@ CREATE TABLE [CapsPay].[Tc_Other_Pay]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Temp_Id] [bigint] NULL,
+[Schedule_Occupation_Id] [int] NULL,
+[Work_State] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Sort_Order] [int] NULL,
 [Is_Multiple] [bit] NULL,
 [Is_Usage] [bit] NULL,
@@ -58,6 +60,10 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Other_Pay_Total_Gross])
 GO
 ALTER TABLE [CapsPay].[Tc_Other_Pay] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Other_Pay_Other_Pay_Definition_Id_As_Other_Pay_Definition] FOREIGN KEY ([Other_Pay_Definition_Id]) REFERENCES [CapsPay].[As_Other_Pay_Definition] ([Other_Pay_Definition_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Other_Pay] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Other_Pay_Pay_Type_Id_Pr_Pay_Type] FOREIGN KEY ([Pay_Type_Id]) REFERENCES [CapsPay].[Pr_Pay_Type] ([Pay_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Other_Pay] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Other_Pay_Timecard_Day_Id_Tc_Timecard_Day] FOREIGN KEY ([Timecard_Day_Id]) REFERENCES [CapsPay].[Tc_Timecard_Day] ([Timecard_Day_Id])
 GO
 ALTER TABLE [CapsPay].[Tc_Other_Pay] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Other_Pay_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO

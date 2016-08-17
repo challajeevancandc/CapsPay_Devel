@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE FUNCTION [CapsPay].[fn_days_worked] (@P_Timecard_Header_Id INT)
 Returns VARCHAR(Max)
@@ -83,4 +80,5 @@ AS
       RETURN @Returnstr;
   END
 
-Go 
+
+GO

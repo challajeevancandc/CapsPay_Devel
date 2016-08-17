@@ -1,7 +1,7 @@
 CREATE TABLE [CapsPay].[Hg_Rest_Violation_Rule]
 (
 [Hg_Rest_Violation_Rule_Id] [int] NOT NULL IDENTITY(98, 1) NOT FOR REPLICATION,
-[Rule_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Rule_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Description] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Active] [bit] NULL,
 [Is_Deleted] [bit] NULL,

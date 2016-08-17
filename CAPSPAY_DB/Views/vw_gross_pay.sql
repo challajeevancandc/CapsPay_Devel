@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE VIEW [CapsPay].[vw_gross_pay] ( Pay_type_id, [is_other_pay], [is_taxable_pay], [is_non_taxable_pay], [is_taxable_pay_INV], [is_misc_pay_INV])
 AS
   (SELECT payType.pay_type_id AS Pay_type_id,
@@ -34,3 +38,5 @@ AS
                0
            END) AS is_misc_pay_INV
    FROM   Capspay.Pr_Pay_Type AS payType) 
+
+GO

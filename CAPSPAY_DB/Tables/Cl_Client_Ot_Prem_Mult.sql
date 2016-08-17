@@ -14,3 +14,5 @@ CREATE TABLE [CapsPay].[Cl_Client_Ot_Prem_Mult]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Ot_Prem_Mult] ADD CONSTRAINT [PK_Cl_Client_Ot_Prem_Mult] PRIMARY KEY CLUSTERED  ([Client_Ot_Prem_Mult_Id])
 GO
+ALTER TABLE [CapsPay].[Cl_Client_Ot_Prem_Mult] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Ot_Prem_Mult_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
+GO

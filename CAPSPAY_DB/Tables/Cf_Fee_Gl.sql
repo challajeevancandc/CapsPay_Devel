@@ -19,3 +19,5 @@ CREATE NONCLUSTERED INDEX [IX_Cf_Fee_Gl_Is_Deleted] ON [CapsPay].[Cf_Fee_Gl] ([I
 GO
 ALTER TABLE [CapsPay].[Cf_Fee_Gl] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Gl_Fee_Type_Id_Cf_Fee_Type] FOREIGN KEY ([Fee_Type_Id]) REFERENCES [CapsPay].[Cf_Fee_Type] ([Fee_Type_Id])
 GO
+ALTER TABLE [CapsPay].[Cf_Fee_Gl] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Gl_Glacct_Id_Pr_Gl_Acct] FOREIGN KEY ([Glacct_Id]) REFERENCES [CapsPay].[Pr_Gl_Acct] ([Glacct_Id])
+GO

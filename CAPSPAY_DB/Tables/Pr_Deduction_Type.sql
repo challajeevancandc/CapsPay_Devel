@@ -31,3 +31,5 @@ CREATE TABLE [CapsPay].[Pr_Deduction_Type]
 GO
 ALTER TABLE [CapsPay].[Pr_Deduction_Type] ADD CONSTRAINT [PK_Pr_Deduction_Type] PRIMARY KEY CLUSTERED  ([Deduction_Type_Id])
 GO
+ALTER TABLE [CapsPay].[Pr_Deduction_Type] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Deduction_Type_Deduction_Class_Id_Pr_Deduction_Class] FOREIGN KEY ([Deduction_Class_Id]) REFERENCES [CapsPay].[Pr_Deduction_Class] ([Deduction_Class_Id])
+GO
