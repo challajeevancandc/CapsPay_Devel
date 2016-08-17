@@ -81,7 +81,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("reportId", reportId + EMPTY_STRING);
 		parameters.put("rptFmt", "PDF");
 		parameters.put("pUserId", updateUser);
-		parameters.put("pAggregateBy", "Paycard");
+		parameters.put("pAggregateBy", "Timecard");
 		parameters.put("pPrintParams", "true");
 		parameters.put("pRadioButton", "Contract Type");
 		parameters.put("isCrystal", "0");
