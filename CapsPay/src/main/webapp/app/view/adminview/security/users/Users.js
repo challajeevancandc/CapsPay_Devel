@@ -239,7 +239,6 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			}
 		}]
 	}
-
 	],
 	listeners : {
 		afterrender : 'clientRenderer'
