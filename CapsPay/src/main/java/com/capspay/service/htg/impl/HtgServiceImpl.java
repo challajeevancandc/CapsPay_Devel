@@ -985,13 +985,11 @@ public class HtgServiceImpl implements HtgService
 						tcg.setMultiplier(100);
 						punchPayAmount = punchData.getPunchTime().multiply(timecardDay.getHourlyOtRate());
 						tcg.setGross(tcg.getGross().add(punchPayAmount));
-						timecardDay.setTotalGross(timecardDay.getTotalGross().add(punchPayAmount));
 						tcg.setCalcPayRate(timecardDay.getHourlyOtRate());
 					} else {
 						tcg.setMultiplier(punchData.getMultiplier().intValue());
 						punchPayAmount = punchData.getMultiplier().divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(punchData.getPunchTime()).multiply(timecardDay.getHourlyPayRate());
 						tcg.setGross(tcg.getGross().add(punchPayAmount));
-						timecardDay.setTotalGross(timecardDay.getTotalGross().add(punchPayAmount));
 						tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
 					}
 					
@@ -1013,14 +1011,12 @@ public class HtgServiceImpl implements HtgService
 						tcg.setMultiplier(100);
 						punchPayAmount = punchData.getPunchTime().multiply(timecardDay.getHourlyOtRate());
 						tcg.setGross(tcg.getGross().add(punchPayAmount));
-						timecardDay.setTotalGross(timecardDay.getTotalGross().add(punchPayAmount));
 						tcg.setCalcPayRate(timecardDay.getHourlyOtRate());
 					} else {
 						tcg.setMultiplier(punchData.getMultiplier().intValue());
 						tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
 						punchPayAmount = punchData.getMultiplier().divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(punchData.getPunchTime()).multiply(timecardDay.getHourlyPayRate());
 						tcg.setGross(tcg.getGross().add(punchPayAmount));
-						timecardDay.setTotalGross(timecardDay.getTotalGross().add(punchPayAmount));
 					}
 					
 					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
@@ -1051,6 +1047,12 @@ public class HtgServiceImpl implements HtgService
 				prevMultiplier = punchData.getMultiplier();
 				
 			}
+		}
+		
+		// Round TCG and update total gross
+		for (TimecardGrossDto timecardGrossDto : timecardGrossList) {
+			timecardGrossDto.setGross(timecardGrossDto.getGross().setScale(2, RoundingMode.HALF_UP));
+			timecardDay.setTotalGross(timecardDay.getTotalGross().add(timecardGrossDto.getGross()));
 		}
 		
 		if (pensionHours.compareTo(BigDecimal.ZERO) != 0) {
