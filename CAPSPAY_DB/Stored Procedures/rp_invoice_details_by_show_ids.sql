@@ -362,7 +362,7 @@ BEGIN
                                    OR (batch.batch_id >= @P_Batch_Id_From
                                        AND batch.batch_id <= @P_Batch_Id_To))
                              AND (@P_Office IS NULL
-                                   OR (office.process_center_name = @P_Office))
+                                   OR (office.Office_Id = @P_Office))
                              AND (@P_Client_Id IS NULL
                                    OR (cli.client_id IN (SELECT *
                                                          FROM   #tmp_client_id)))
@@ -446,7 +446,7 @@ BEGIN
                                    OR (batch.batch_id >= @P_Batch_Id_From
                                        AND batch.batch_id <= @P_Batch_Id_To))
                              AND (@P_Office IS NULL
-                                   OR (office.process_center_name = @P_Office))
+                                   OR (office.Office_Id = @P_Office))
                              AND (@P_Client_Id IS NULL
                                    OR (cli.client_id IN (SELECT *
                                                          FROM   #tmp_client_id)))
