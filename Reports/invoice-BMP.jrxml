@@ -480,7 +480,7 @@ $F{remit_Country} + "<br>" +
 					<textFieldExpression><![CDATA[$F{batches}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="375d01f7-bec8-4c39-ad7b-4478640fd589" key="staticText-37" mode="Opaque" x="429" y="0" width="50" height="13" backcolor="#FFFF99"/>
+					<reportElement uuid="375d01f7-bec8-4c39-ad7b-4478640fd589" key="staticText-37" mode="Opaque" x="429" y="0" width="54" height="13" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
