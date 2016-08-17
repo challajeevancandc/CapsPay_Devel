@@ -30,14 +30,13 @@ AS
                             GETDATE() AS Updated_On,
                             @P_User_Id AS Updated_By
                     FROM    CapsPay.Su_Hire_Location loc
+                            LEFT JOIN Capspay.Hg_Contract_Hire_Location cont_loc ON cont_loc.Hire_Location_Id = loc.Hire_Location_Id
+                                                              AND cont_loc.is_deleted = 0
+                                                              AND cont_loc.contract_id = @P_Contract_Id
                     WHERE   loc.Is_Deleted = 0
-                            AND loc.Hire_Location_Id NOT  IN (
-                            SELECT  con.Hire_Location_Id
-                            FROM    CapsPay.Hg_Contract_Hire_Location con
-                            WHERE   con.Is_Deleted = 0
-                                    AND con.Contract_Id = @P_Contract_Id );
-
-
+                            AND cont_loc.Contract_Hire_Location_Id IS NULL;
+                         
+                           
             COMMIT;
         END TRY
 
