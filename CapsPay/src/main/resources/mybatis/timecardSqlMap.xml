@@ -591,7 +591,7 @@
 		                                                     AND tch.Is_Deleted = 0
 		        LEFT JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
 		                                                 AND emp.Is_Deleted = 0
-		        INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_master ON emp_master.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+		        LEFT JOIN CapsPay.Eo_Eor_Employee_Master emp_master ON emp_master.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 		                                                              AND emp_master.Is_Deleted = 0
 		WHERE   tcm.batch_id = #{batchId}
 		        AND tcm.Is_Deleted = 0
