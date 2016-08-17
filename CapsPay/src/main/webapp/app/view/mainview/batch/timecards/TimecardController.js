@@ -1340,11 +1340,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 		if (!me.selectedRecordId)
 			me.selectedRecordId = [];
-		if (me.selectedRecordId.indexOf(selectedRecord.get('projectEmployeeId')) != -1)
+		if (me.selectedRecordId.indexOf(selectedRecord.get('timecardHeaderId')) != -1)
 			return false;
 
 		me.selectedRecordId = [];
-		me.selectedRecordId.push(selectedRecord.get('projectEmployeeId'));
+		me.selectedRecordId.push(selectedRecord.get('timecardHeaderId'));
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event, eOpts) {
@@ -1868,14 +1868,33 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		if (me.checkBatchSelectedOrNot()) {
+			if (me.lookupReference('timecardForm') && me.lookupReference('timecardForm').getForm()) {
+				if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) {
+					me.lookupReference('timecardForm').reset();
+				}
+			}
+			me.lookupReference('timecardGrid').getStore().removeAll();
+			me.selectedRecordId = [];
 			me.getTimecardList();
-			/*
-			 * me.lookupReference('cbFlagged').setValue(false); me.lookupReference('cbErrors').setValue(false); me.lookupReference('cbNotes').setValue(false);
-			 * 
-			 * if (me.lookupReference('timecardForm') && me.lookupReference('timecardForm').getForm()) { if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) { me.lookupReference('timecardForm').reset(); } }
-			 * me.lookupReference('timecardGrid').getStore().removeAll(); me.lookupReference('timecardGrid').getStore().loadPage(1); //me.manageToolbarButtons(isEtcBatch, batchType, batchStatus, headerBatchId); me.setButtonsDisabled(); if(me.lookupReference('lookupEmployeeBtn')) {
-			 * me.lookupReference('lookupEmployeeBtn').enable(); }
-			 */
+			
+
+			/*me.lookupReference('cbFlagged').setValue(false);
+			me.lookupReference('cbErrors').setValue(false);
+			me.lookupReference('cbNotes').setValue(false);
+
+			if (me.lookupReference('timecardForm') && me.lookupReference('timecardForm').getForm()) {
+				if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) {
+					me.lookupReference('timecardForm').reset();
+				}
+			}
+			me.lookupReference('timecardGrid').getStore().removeAll();
+			me.lookupReference('timecardGrid').getStore().loadPage(1);
+			// me.manageToolbarButtons(isEtcBatch, batchType, batchStatus, headerBatchId);
+			me.setButtonsDisabled();
+			if (me.lookupReference('lookupEmployeeBtn')) {
+				me.lookupReference('lookupEmployeeBtn').enable();
+			}*/
+			 
 		}
 
 	},
@@ -1976,6 +1995,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.setButtonsForBatchType();
 
 				}
+				me.setButtonsDisabled();
 			});
 		}
 	},
