@@ -1,16 +1,14 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import org.springframework.transaction.annotation.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.ContractWorkLocationDao;
 import com.capspay.dto.setup.ContractWorkLocationDto;
@@ -28,12 +26,12 @@ public class ContractWorkLocationServiceImpl extends ConcurrencyControllServiceU
 	ContractWorkLocationDao contractWorkLocationDao;
 
 	@Override
-	public List<ContractWorkLocationDto> getContractWorkLocationList(Integer contractId) throws Exception {
+	public List<ContractWorkLocationDto> getContractWorkLocationList(Integer contractId, Integer isAddAllLocations, Integer updateUser) throws Exception {
 		logger.info("ContractWorkLocationServiceImpl -> getContractWorkLocationList");
 		try {
-			List<ContractWorkLocation> contractWorkLocationList = contractWorkLocationDao.getContractWorkLocationList(contractId);
+			List<ContractWorkLocationDto> contractWorkLocationList = contractWorkLocationDao.getContractWorkLocationList(contractId, isAddAllLocations, updateUser);
 
-			List<ContractWorkLocationDto> result = new ArrayList<ContractWorkLocationDto>();
+			/*List<ContractWorkLocationDto> result = new ArrayList<ContractWorkLocationDto>();
 			for (ContractWorkLocation contractWorkLocation : contractWorkLocationList) {
 				ContractWorkLocationDto contractWorkLocationDto = new ContractWorkLocationDto();
 				BeanUtils.copyProperties(contractWorkLocation,contractWorkLocationDto);
@@ -42,8 +40,8 @@ public class ContractWorkLocationServiceImpl extends ConcurrencyControllServiceU
 				contractWorkLocationDto.setLocationCode(location.getLocationCode());
 				contractWorkLocationDto.setLocationName(location.getLocationName());
 				result.add(contractWorkLocationDto);
-			}
-			return result;
+			}*/
+			return contractWorkLocationList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

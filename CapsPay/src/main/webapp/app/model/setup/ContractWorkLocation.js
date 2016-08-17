@@ -37,6 +37,9 @@ Ext.define('CapsPay.model.setup.ContractWorkLocation', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
+	}, {
+		name : 'userId',
+		type : 'string'
 	}]
 
 });

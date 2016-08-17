@@ -34,9 +34,72 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 			refreshBtn.setDisabled(false);
 		}
 	},
-	onRefreshBtnClick : function(btn) {
+	
+	onAddAllLocationsBtnClick : function() {
 		var me = this;
-		me.reloadGrid(me.lookupReference('contractWorkLocationGrid'), me.lookupReference('contractWorkLocationForm'));
+		// copyPreviousYear
+		var contractCmb = me.lookupReference('gridContractWorkLocationCmb');
+		var store = me.getStore('setupContractWorkLocationList');
+		
+		if (contractCmb.getValue() != null) {
+			Ext.Msg.show({
+				title : 'Confirm',
+				msg : 'Are you sure you want to add all the locations to this Contract?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						// Showing the progress bar
+						store.getProxy().setExtraParams({
+							'contractId' : contractCmb.getValue(),
+							'isAddAllLocations' : 1,
+							'updateUser' : Helper.getLoginUserId()
+						});
+						store.load();
+					} else {
+						return;
+					}
+				}
+			});
+		}
+	},
+	
+	onRefreshBtnClick : function(btn) {
+		
+		var me = this;
+		// copyPreviousYear
+		var contractCmb = me.lookupReference('gridContractWorkLocationCmb');
+		var store = me.getStore('setupContractWorkLocationList');
+
+		// Showing the progress bar
+		store.getProxy().setExtraParams({
+			'contractId' : contractCmb.getValue(),
+			'isAddAllLocations' : 0,
+			'updateUser' : Helper.getLoginUserId()
+		});
+		store.load();
+		me.resetFormFields(me.lookupReference('contractWorkLocationForm'));
+		
+		/*var me = this;
+		var contractCmb = me.lookupReference('gridContractWorkLocationCmb');
+		var store = me.getStore('setupContractWorkLocationList');
+		
+		var updateUser = Helper.getLoginUserId();
+		if (projectCmb.getValue()) {
+			me.lookupReference('contractWorkLocationGrid').getStore().clearFilter();
+			var gridStore = me.lookupReference('contractWorkLocationGrid').getStore();
+			gridStore.getProxy().setExtraParams({
+				'contractId' : contractCmb.getValue(),
+				'isCopyLocations' : false,
+				'updateUser' : updateUser
+			});
+			gridStore.load();
+		}
+		me.clearFormsField();
+		me.refreshCombosInView();*/
+		
+		/*var me = this;
+		me.reloadGrid(me.lookupReference('contractWorkLocationGrid'), me.lookupReference('contractWorkLocationForm'));*/
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {

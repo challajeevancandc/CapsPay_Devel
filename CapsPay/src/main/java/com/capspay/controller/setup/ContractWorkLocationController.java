@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,11 +26,11 @@ public class ContractWorkLocationController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractWorkLocationDto> getContractWorkLocationList(Integer contractId) throws Exception {
+	public List<ContractWorkLocationDto> getContractWorkLocationList(Integer contractId, Integer isAddAllLocations, Integer updateUser) throws Exception {
 		logger.info("ContractWorkLocationController -> getContractWorkLocationList");
 		List<ContractWorkLocationDto> contractWorkLocationList = new ArrayList<ContractWorkLocationDto>();
 		try {
-			contractWorkLocationList = contractWorkLocationService.getContractWorkLocationList(contractId);
+			contractWorkLocationList = contractWorkLocationService.getContractWorkLocationList(contractId, isAddAllLocations, updateUser);
 			return contractWorkLocationList;
 		} catch (Exception e) {
 			throw e;
