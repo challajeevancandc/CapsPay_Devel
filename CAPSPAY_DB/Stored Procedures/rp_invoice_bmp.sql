@@ -6,7 +6,7 @@ SET Quoted_identifier ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_invoice_bmp] @P_Office                VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_invoice_bmp] @P_Office                TINYINT,
                                            @P_Client_Id             VARCHAR(Max),
                                            @P_Project_Id            VARCHAR(Max),
                                            @P_Invoice_Group_Id_From BIGINT,
@@ -175,7 +175,7 @@ AS
                                OR (batch.batch_id >= @P_Batch_Id_From
                                    AND batch.batch_id <= @P_Batch_Id_To))
                          AND (@P_Office IS NULL
-                               OR (office.process_center_name = @P_Office))
+                               OR (office.Office_Id = @P_Office))
                          AND (@P_Client_Id IS NULL
                                OR (cli.client_id IN (SELECT *
                                                      FROM   #tmp_client_id)))
@@ -256,7 +256,7 @@ AS
                                OR (batch.batch_id >= @P_Batch_Id_From
                                    AND batch.batch_id <= @P_Batch_Id_To))
                          AND (@P_Office IS NULL
-                               OR (office.process_center_name = @P_Office))
+                               OR (office.Office_Id = @P_Office))
                          AND (@P_Client_Id IS NULL
                                OR (cli.client_id IN (SELECT *
                                                      FROM   #tmp_client_id)))
