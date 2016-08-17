@@ -61,6 +61,8 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 					}
 				}
 			});
+		} else {
+			Helper.showMessage('Error', 'Please select contract first.', null, Ext.MessageBox.ERROR);
 		}
 	},
 	
@@ -79,27 +81,6 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		});
 		store.load();
 		me.resetFormFields(me.lookupReference('contractWorkLocationForm'));
-		
-		/*var me = this;
-		var contractCmb = me.lookupReference('gridContractWorkLocationCmb');
-		var store = me.getStore('setupContractWorkLocationList');
-		
-		var updateUser = Helper.getLoginUserId();
-		if (projectCmb.getValue()) {
-			me.lookupReference('contractWorkLocationGrid').getStore().clearFilter();
-			var gridStore = me.lookupReference('contractWorkLocationGrid').getStore();
-			gridStore.getProxy().setExtraParams({
-				'contractId' : contractCmb.getValue(),
-				'isCopyLocations' : false,
-				'updateUser' : updateUser
-			});
-			gridStore.load();
-		}
-		me.clearFormsField();
-		me.refreshCombosInView();*/
-		
-		/*var me = this;
-		me.reloadGrid(me.lookupReference('contractWorkLocationGrid'), me.lookupReference('contractWorkLocationForm'));*/
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {

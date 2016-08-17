@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="contractHireLocationSqlMap">
+
+
+    <insert id="addAllContractHireLocations" parameterType="java.util.Map">
+		EXECUTE capspay.usp_copy_contract_Hire_locations #{contractId}, #{updateUser};
+	</insert>
+	
+	<select id="getContractHireLocationsList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.ContractHireLocationDto">
+	
+		SELECT  con_loc.Contract_Hire_Location_Id AS contractHireLocationId,
+		        con_loc.Hire_Location_Id AS hireLocationId,
+		        con_loc.Contract_Id AS contractId,
+		        con_loc.Is_Deleted AS deleted,
+		        con_loc.Update_Count AS updateCount,
+		        con_loc.Updated_On AS updateDatetime,
+		        con_loc.Updated_By AS updateUser,
+		        sec_user.User_Id AS userId,
+		        loc.Hire_Location_Code AS hireLocationCode,
+		        loc.Hire_Location_Name AS hireLocationName
+		FROM    CapsPay.Hg_Contract_Hire_Location con_loc WITH (NOLOCK)
+		        LEFT JOIN CapsPay.Sys_Security_User sec_user WITH (NOLOCK) ON sec_user.Security_User_Id = con_loc.Updated_By
+		                                                        AND sec_user.Is_Deleted = 0
+		        LEFT JOIN CapsPay.Su_Hire_Location loc WITH (NOLOCK) ON loc.Hire_Location_Id = con_loc.Hire_Location_Id
+		                                                  AND loc.Is_Deleted = 0
+		WHERE   con_loc.Contract_Id = #{contractId}
+		        AND con_loc.Is_Deleted = 0;
+
+	
+	</select>
+
+</mapper>

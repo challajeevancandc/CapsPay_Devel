@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'setup-contracthirelocationform',
+	isAddAllLocationsBtn : true,
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	layout : {
@@ -70,7 +71,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

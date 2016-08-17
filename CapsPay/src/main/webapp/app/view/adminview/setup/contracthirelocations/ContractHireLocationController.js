@@ -33,10 +33,55 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			refreshBtn.setDisabled(false);
 		}
 	},
+	
+	onAddAllLocationsBtnClick : function () {
+		var me = this;
+		// copyPreviousYear
+		var contractCmb = me.lookupReference('contractNameCombo');
+		var store = me.getStore('setupContractHireLocationsList');
+		
+		if (contractCmb.getValue() != null) {
+			Ext.Msg.show({
+				title : 'Confirm',
+				msg : 'Are you sure you want to add all hire locations to this Contract?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						// Showing the progress bar
+						store.getProxy().setExtraParams({
+							'contractId' : contractCmb.getValue(),
+							'isAddAllLocations' : 1,
+							'updateUser' : Helper.getLoginUserId()
+						});
+						store.load();
+					} else {
+						return;
+					}
+				}
+			});
+		} else {
+			Helper.showMessage('Error', 'Please select contract first.', null, Ext.MessageBox.ERROR);
+		}
+	},
 
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.reloadGrid(me.lookupReference('contractHireLocationGrid'), me.lookupReference('contractHireLocationForm'));
+		// copyPreviousYear
+		var contractCmb = me.lookupReference('contractNameCombo');
+		var store = me.getStore('setupContractHireLocationsList');
+
+		// Showing the progress bar
+		store.getProxy().setExtraParams({
+			'contractId' : contractCmb.getValue(),
+			'isAddAllLocations' : 0,
+			'updateUser' : Helper.getLoginUserId()
+		});
+		store.load();
+		me.resetFormFields(me.lookupReference('contractHireLocationForm'));
+	
+		/*var me = this;
+		me.reloadGrid(me.lookupReference('contractHireLocationGrid'), me.lookupReference('contractHireLocationForm'));*/
 	},
 
 	// Saving/Updating the form
