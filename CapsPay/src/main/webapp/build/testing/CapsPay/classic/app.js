@@ -292750,13 +292750,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                     me.lookupReference('lookupEmployeeBtn').disable();
                 }
                 deleteTimecardBtn.disable();
-                if (batchStatus == "Completed") {
-                    if (Helper.isClientUser() && !Helper.isProjectUser()) {
-                        receivedByCapsBtn.show();
-                        reOpenBatchBtn.show();
-                    }
-                    batchCompleteBtn.hide();
-                }
                 if (batchStatus == "Submitted") {
                     if (me.isHasPermissionForBatchApproval()) {
                         approveBatchBtn.show();
@@ -292782,6 +292775,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                     } else {
                         reOpenBatchBtn.hide();
                     }
+                }
+                if (batchStatus == "Completed") {
+                    if (Helper.isClientUser() && !Helper.isProjectUser()) {
+                        receivedByCapsBtn.show();
+                        reOpenBatchBtn.show();
+                    }
+                    batchCompleteBtn.hide();
                 }
                 if (batchStatus == "Approved" && !Helper.isClientUser()) {
                     preInvoiceBtn.show();
@@ -369394,5 +369394,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
