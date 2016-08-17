@@ -656,17 +656,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public TimeCardMessageDto insertHtgMessages(TimeCardMessageDto timecardMessageDto) throws Exception {
+	public void insertHtgMessages(List<TimeCardMessageDto> timecardMessageList) throws Exception {
 		logger.info("TimecardServiceImpl -> getErrorsListForBatch");
 		TimecardMessage timecardMessage = new TimecardMessage();
-		try {
+		for (TimeCardMessageDto timecardMessageDto : timecardMessageList) {
 			BeanUtils.copyProperties(timecardMessage, timecardMessageDto);
-			timecardMessage = timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-			BeanUtils.copyProperties(timecardMessageDto, timecardMessage);
-			return timecardMessageDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
+			timecardMessage.setIsDeleted(0);
+			timecardMessage.setCreatedOn(DateUtil.getFullDate());
+			timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 		}
 	}
 }

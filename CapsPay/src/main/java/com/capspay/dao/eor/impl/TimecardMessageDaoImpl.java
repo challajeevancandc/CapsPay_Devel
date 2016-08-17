@@ -32,16 +32,9 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	@Override
 	public TimecardMessage insertTimecardMessageData(TimecardMessage timecardMessage) {
 		logger.info("TimecardMessageDaoImpl -> insertTimecardMessageData");
-		TimecardMessage result = null;
-		timecardMessage.setIsDeleted(0);
-		timecardMessage.setCreatedOn(new Date());
-		try {
-			result = entityManager.merge(timecardMessage);
-		} catch (Exception e) {
-			logger.info(e.getLocalizedMessage());
-			e.printStackTrace();
-		}
-		return result;
+		timecardMessage = entityManager.merge(timecardMessage);
+		entityManager.flush();
+		return timecardMessage;
 	}
 	
 	@Override
