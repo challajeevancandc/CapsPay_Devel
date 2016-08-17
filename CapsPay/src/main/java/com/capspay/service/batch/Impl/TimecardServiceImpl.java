@@ -202,7 +202,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDao.completeBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("reviewBatch")) {
 				timecardDao.reviewBatch(batchId, updateUser);
-			} else if (action.equalsIgnoreCase("ReOpen")) {
+			} else if (action.equalsIgnoreCase("ReOpen") || action.equalsIgnoreCase("reopenApp")) {
 				// Reopen Approved Batch
 				timecardDao.reOpenBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("reject")) {
