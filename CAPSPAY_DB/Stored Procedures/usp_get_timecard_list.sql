@@ -224,7 +224,7 @@ AS
                                                      AND emp.[status] = 'A'
       LEFT OUTER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                 AND inv.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Type prev_tc_type ON prev_tc_type.timecard_type_id = tch.timecard_type_id
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Type prev_tc_type ON prev_tc_type.timecard_type_id = tch.Prev_Timecard_Type_Id
                                                                AND prev_tc_type.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
                                                           AND tc_type.is_deleted = 0
