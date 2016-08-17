@@ -110,6 +110,13 @@ public class HtgServiceImpl implements HtgService
 		htgDetails.setTotalElapsedHours(BigDecimal.ZERO);
 		htgDetails.setIsCodChange(0);
 		
+		if (timecardDay.getGridDayNumber() == 1) {
+			htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
+			htgDetails.setPreviousWeekHours(BigDecimal.ZERO);
+			htgDetails.setPrevious1xWeekWorkHours(BigDecimal.ZERO);
+			htgDetails.setPreviousWeekWorkHours(BigDecimal.ZERO);
+		}
+		
 		System.out.println(timecardDay.getWorkStatus());
 		HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
 		
