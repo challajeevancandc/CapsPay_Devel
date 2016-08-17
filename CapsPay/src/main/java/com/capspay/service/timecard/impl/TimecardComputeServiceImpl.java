@@ -2540,13 +2540,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			} else {
 				// No Interval specified, calculate based on complete days
 				invadedHours = tcd.getActaulHours();
-				invadedGross = tcd.getActaulHours().multiply(rate).setScale(2, RoundingMode.HALF_UP);
+				invadedGross = tcd.getActaulHours().multiply(rate);
 
 				if (additionalMultiplier.compareTo(BigDecimal.ZERO) <= 0) {
-					invadedGross = invadedGross.multiply(multiplier);
+					invadedGross = invadedGross.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
 				} else {
 					multiplier = multiplier.add(additionalMultiplier);
-					invadedGross = invadedGross.multiply(multiplier);
+					invadedGross = invadedGross.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
 				}
 
 				if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {

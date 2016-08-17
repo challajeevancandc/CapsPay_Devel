@@ -182,6 +182,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		pb.setUpdateCount(pb.getUpdateCount() + 1);
 		pb.setUpdateUser(updateUser);
 		pb.setUpdateDatetime(DateUtil.getFullDate());
+		pb.setUpdateCount(pb.getUpdateCount() + 1);
 		pb.setBatchStatus("Invoiced");
 		
 		if (pb.getClientProductionJobNumberId() == null || pb.getClientProductionJobNumberId() == 0) {
