@@ -66,7 +66,7 @@ Ext.define('CapsPay.model.batch.Timecard', {
 		name : 'checkMemo',
 		type : 'string'
 	}, {
-		name : 'prevTimecardType',
+		name : 'previousTimecardType',
 		type : 'string'
 	}, {
 		name : 'batchAdjustedFrom',

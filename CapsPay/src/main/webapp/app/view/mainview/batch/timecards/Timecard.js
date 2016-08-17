@@ -323,7 +323,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Prev Timecard Type',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'prevTimecardType'
+			dataIndex : 'previousTimecardType'
 		}, {
 			text : 'Adjusted From',
 			minWidth : 120,
