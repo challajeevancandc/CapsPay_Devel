@@ -3,7 +3,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_invoice_details_by_show_ids] @P_Office                TINYINT,
+ALTER PROCEDURE [CapsPay].[rp_invoice_details_by_show_ids] @P_Office                TINYINT,
                                                            @P_Client_Id             BIGINT,
                                                            @P_Project_Id            BIGINT,
                                                            @P_Invoice_Group_Id_From BIGINT,
@@ -203,8 +203,8 @@ BEGIN
                                                       AND cli.is_deleted = 0
                   INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
                                                          AND office.is_deleted = 0
-                  INNER JOIN #tmp_gross_lines pcGross ON sheet.idpay_sheet = pcGross.idpay_sheet
-                                                         AND pcGross.deleted = 0
+                  INNER JOIN #tmp_gross_lines pcGross ON sheet.Pay_Sheet_Id = pcGross.Pay_Sheet_Id
+
                   WHERE      inv_grp.eor_id = @P_Eor_Id
                              AND (@P_Invoice_Group_Id_From IS NULL
                                    OR (inv_grp.invoice_group_id >= @P_Invoice_Group_Id_From
@@ -216,7 +216,7 @@ BEGIN
                                    OR (batch.batch_id >= @P_Batch_Id_From
                                        AND batch.batch_id <= @P_Batch_Id_To))
                              AND (@P_Office IS NULL
-                                   OR (office.process_center_name = @P_Office))
+                                   OR (office.Office_Id = @P_Office))
                              AND (@P_Client_Id IS NULL
                                    OR (cli.client_id IN (SELECT *
                                                          FROM   #tmp_client_id)))
@@ -300,7 +300,7 @@ BEGIN
                                    OR (batch.batch_id >= @P_Batch_Id_From
                                        AND batch.batch_id <= @P_Batch_Id_To))
                              AND (@P_Office IS NULL
-                                   OR (office.process_center_name = @P_Office))
+                                   OR (office.Office_Id = @P_Office))
                              AND (@P_Client_Id IS NULL
                                    OR (cli.client_id IN (SELECT *
                                                          FROM   #tmp_client_id)))
