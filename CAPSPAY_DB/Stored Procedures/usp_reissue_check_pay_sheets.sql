@@ -1,7 +1,9 @@
 SET Ansi_nulls ON
+
 Go
 
 SET Quoted_identifier ON
+
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_reissue_check_pay_sheets] (@P_Invoice_Group_Id BIGINT,
@@ -18,8 +20,8 @@ AS
       BEGIN Try
           SELECT     NULL AS reissue_pay_sheet_id,
                      tch_Orig.pay_sheet_id AS orig_pay_sheet_id,
-                     MIN(tch.timecard_header_id) AS positive_timecard_header_id,
-                     MAX(tch.timecard_header_id) AS negative_timecard_header_id,
+                     MAX(iif(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
+                     MAX(iif(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
                      tch_Orig.timecard_header_id AS orig_timecard_header_id
           INTO       #tmp_keys
           FROM       Capspay.Pr_Invoice inv
@@ -28,6 +30,8 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch_Orig ON tch_orig.timecard_header_id = tch.timecard_header_adjusted_from_id
                                                             AND tch_orig.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                   AND tcha.is_deleted = 0
           INNER JOIN Capspay.Pa_Batch pb_orig ON pb_orig.batch_id = tch_Orig.batch_id
                                                  AND pb_orig.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice inv_orig ON inv_orig.invoice_id = pb_orig.invoice_id
@@ -102,56 +106,62 @@ AS
                        updated_on,
                        updated_by,
                        is_paper_less)
-          SELECT DISTINCT
-                 @P_Invoice_Group_Id,
-                 ps.eor_employee_id,
-                 employee_type_id,
-                 #tmp_Keys.orig_pay_sheet_id AS pay_sheet_reprint_id,
-                 @P_Pay_Date AS pay_date,
-                 state_w4_effective_date,
-                 YEAR(@P_Pay_Date) AS pay_year,
-                 YEAR(@P_Pay_Date)
-                 + format(MONTH(@P_Pay_Date), '00') AS pay_year_month,
-                 YEAR(@P_Pay_Date)
-                 + DATEPART(Dd, @P_Pay_Date) AS pay_period_d,
-                 YEAR(@P_Pay_Date)
-                 + DATEPART(Wk, @P_Pay_Date) AS pay_period_w,
-                 YEAR(@P_Pay_Date)
-                 + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS pay_period_bw,
-                 YEAR(@P_Pay_Date) + CASE WHEN DATEPART(Dd, @P_Pay_Date) <= 15 THEN ((DATEPART(Mm, @P_Pay_Date) * 2) - 1) ELSE (DATEPART(Mm, @P_Pay_Date) * 2) END AS pay_period_sm,
-                 YEAR(@P_Pay_Date)
-                 + format(MONTH(@P_Pay_Date), '00') AS pay_period_m,
-                 YEAR(@P_Pay_Date)
-                 + DATEPART(Qq, @P_Pay_Date) AS pay_period_q,
-                 YEAR(@P_Pay_Date) + CASE WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN 1 ELSE 2 END AS pay_period_sa,
-                 project_employee_id,
-                 ssn,
-                 eor_loan_out_corp_id,
-                 is_pay_to_agent,
-                 agent_id,
-                 pay_frequency,
-                 last_name,
-                 first_name,
-                 middle_initial,
-                 payee,
-                 res_address.Eor_Employee_Address_Id AS eor_employee_address_res_id,
-                 mail_address.Eor_Employee_Address_Id AS eor_employee_address_mail_id,
-                 eor_employee_w4_fed_id,
-                 net_amount,
-                 NULL AS expense_check_number,
-                 NULL AS check_number,
-                 0 AS is_error,
-                 0 AS is_deleted,
-                 0 AS update_count,
-                 GETDATE() AS created_on,
-                 GETDATE() AS updated_on,
-                 @P_User_Id AS updated_by,
-                 NULL AS is_paper_less
-          FROM   Capspay.Ps_Pay_Sheet ps
-          JOIN   #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
-		LEFT JOIN CapsPay.Eo_Eor_Employee_Address res_address ON res_address.Eor_Employee_Id = ps.Eor_Employee_Id AND res_address.Is_Deleted=0 AND res_address.Is_Latest=1
-		LEFT JOIN CapsPay.Eo_Eor_Employee_Address mail_address ON mail_address.Eor_Employee_Id = ps.Eor_Employee_Id AND mail_address.Is_Deleted = 0 AND mail_address.Is_Latest=1
-          WHERE  ps.is_deleted = 0
+          SELECT    DISTINCT
+                    @P_Invoice_Group_Id,
+                    ps.eor_employee_id,
+                    employee_type_id,
+                    #tmp_Keys.orig_pay_sheet_id AS pay_sheet_reprint_id,
+                    @P_Pay_Date AS pay_date,
+                    state_w4_effective_date,
+                    YEAR(@P_Pay_Date) AS pay_year,
+                    YEAR(@P_Pay_Date)
+                    + format(MONTH(@P_Pay_Date), '00') AS pay_year_month,
+                    YEAR(@P_Pay_Date)
+                    + DATEPART(Dd, @P_Pay_Date) AS pay_period_d,
+                    YEAR(@P_Pay_Date)
+                    + DATEPART(Wk, @P_Pay_Date) AS pay_period_w,
+                    YEAR(@P_Pay_Date)
+                    + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS pay_period_bw,
+                    YEAR(@P_Pay_Date) + CASE WHEN DATEPART(Dd, @P_Pay_Date) <= 15 THEN ((DATEPART(Mm, @P_Pay_Date) * 2) - 1) ELSE (DATEPART(Mm, @P_Pay_Date) * 2) END AS pay_period_sm,
+                    YEAR(@P_Pay_Date)
+                    + format(MONTH(@P_Pay_Date), '00') AS pay_period_m,
+                    YEAR(@P_Pay_Date)
+                    + DATEPART(Qq, @P_Pay_Date) AS pay_period_q,
+                    YEAR(@P_Pay_Date) + CASE WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN 1 ELSE 2 END AS pay_period_sa,
+                    project_employee_id,
+                    ssn,
+                    eor_loan_out_corp_id,
+                    is_pay_to_agent,
+                    agent_id,
+                    pay_frequency,
+                    last_name,
+                    first_name,
+                    middle_initial,
+                    payee,
+                    res_address.eor_employee_address_id AS eor_employee_address_res_id,
+                    mail_address.eor_employee_address_id AS eor_employee_address_mail_id,
+                    eor_employee_w4_fed_id,
+                    net_amount,
+                    NULL AS expense_check_number,
+                    NULL AS check_number,
+                    0 AS is_error,
+                    0 AS is_deleted,
+                    0 AS update_count,
+                    GETDATE() AS created_on,
+                    GETDATE() AS updated_on,
+                    @P_User_Id AS updated_by,
+                    NULL AS is_paper_less
+          FROM      Capspay.Ps_Pay_Sheet ps
+          JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
+          LEFT JOIN Capspay.Eo_Eor_Employee_Address res_address ON res_address.eor_employee_id = ps.eor_employee_id
+                                                                   AND res_address.is_deleted = 0
+                                                                   AND res_address.is_latest = 1
+                                                                   AND res_address.addr_type = 'P'
+          LEFT JOIN Capspay.Eo_Eor_Employee_Address mail_address ON mail_address.eor_employee_id = ps.eor_employee_id
+                                                                    AND mail_address.is_deleted = 0
+                                                                    AND mail_address.is_latest = 1
+                                                                    AND mail_address.addr_type = 'M'
+          WHERE     ps.is_deleted = 0
 
           --Updating temp table with reissued pay_sheet_id
           UPDATE #tmp_keys
@@ -170,7 +180,7 @@ AS
           UPDATE #tmp_all_keys
           SET    is_void = 1
           FROM   #tmp_all_keys
-                 INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = #tmp_All_Keys.reissue_timecard_header_id
+                 INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = #tmp_All_Keys.reissue_timecard_header_id
                                                                           AND tcha.is_deleted = 0
           WHERE  isnull(tcha.is_void_check, 0) = 1
 
@@ -232,7 +242,8 @@ AS
                      negative_timecard_header_id AS timecard_header_void_id
           FROM       Capspay.Ps_Payment pp
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
-          WHERE      pp.is_deleted = 0 AND pp.Amount > 0;
+          WHERE      pp.is_deleted = 0
+                     AND pp.amount > 0;
 
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
@@ -284,7 +295,8 @@ AS
                      NULL AS timecard_header_void_id
           FROM       Capspay.Ps_Payment pp
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
-          WHERE      pp.is_deleted = 0 AND pp.Amount > 0;
+          WHERE      pp.is_deleted = 0
+                     AND pp.amount > 0;
 
           --Positive Deduction Lines
           INSERT INTO Capspay.Ps_Deduction
@@ -317,7 +329,8 @@ AS
                      @P_User_Id AS updated_by
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pd.pay_sheet_id
-          WHERE      pd.is_deleted = 0 AND pd.Amount > 0;
+          WHERE      pd.is_deleted = 0
+                     AND pd.amount > 0;
 
           --Negative Deduction Lines
           INSERT INTO Capspay.Ps_Deduction
@@ -350,7 +363,8 @@ AS
                      @P_User_Id AS updated_by
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pd.pay_sheet_id
-          WHERE      pd.is_deleted = 0 AND pd.Amount > 0;
+          WHERE      pd.is_deleted = 0
+                     AND pd.amount > 0;
 
           INSERT INTO Capspay.Ps_Eor_Tax
                       (timecard_header_id,
