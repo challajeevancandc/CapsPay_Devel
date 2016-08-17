@@ -245403,10 +245403,51 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
             refreshBtn.setDisabled(false);
         }
     },
+    onAddAllLocationsBtnClick: function() {
+        var me = this;
+        // copyPreviousYear
+        var contractCmb = me.lookupReference('contractNameCombo');
+        var store = me.getStore('setupContractHireLocationsList');
+        if (contractCmb.getValue() != null) {
+            Ext.Msg.show({
+                title: 'Confirm',
+                msg: 'Are you sure you want to add all hire locations to this Contract?',
+                buttons: Ext.Msg.YESNO,
+                icon: Ext.Msg.QUESTION,
+                fn: function(btn) {
+                    if (btn === 'yes') {
+                        // Showing the progress bar
+                        store.getProxy().setExtraParams({
+                            'contractId': contractCmb.getValue(),
+                            'isAddAllLocations': 1,
+                            'updateUser': Helper.getLoginUserId()
+                        });
+                        store.load();
+                    } else {
+                        return;
+                    }
+                }
+            });
+        } else {
+            Helper.showMessage('Error', 'Please select contract first.', null, Ext.MessageBox.ERROR);
+        }
+    },
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.reloadGrid(me.lookupReference('contractHireLocationGrid'), me.lookupReference('contractHireLocationForm'));
+        // copyPreviousYear
+        var contractCmb = me.lookupReference('contractNameCombo');
+        var store = me.getStore('setupContractHireLocationsList');
+        // Showing the progress bar
+        store.getProxy().setExtraParams({
+            'contractId': contractCmb.getValue(),
+            'isAddAllLocations': 0,
+            'updateUser': Helper.getLoginUserId()
+        });
+        store.load();
+        me.resetFormFields(me.lookupReference('contractHireLocationForm'));
     },
+    /*var me = this;
+		me.reloadGrid(me.lookupReference('contractHireLocationGrid'), me.lookupReference('contractHireLocationForm'));*/
     // Saving/Updating the form
     onSaveBtnClick: function(btn) {
         this.currentForm = this.lookupReference('contractHireLocationForm');
@@ -245483,6 +245524,10 @@ Ext.define('CapsPay.model.setup.ContractHireLocation', {
             convert: function(v, record) {
                 return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
             }
+        },
+        {
+            name: 'userId',
+            type: 'string'
         }
     ]
 });
@@ -245551,6 +245596,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationForm', {
     extend: CapsPay.view.common.CustomForm,
     xtype: 'setup-contracthirelocationform',
+    isAddAllLocationsBtn: true,
     bodyPadding: '5 0 5 10',
     autoScroll: true,
     layout: {
@@ -245618,7 +245664,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
                 },
                 {
                     xtype: 'displayfield',
-                    name: 'updateUser'
+                    name: 'userId'
                 },
                 {
                     xtype: 'displayfield',
@@ -245796,9 +245842,48 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
             refreshBtn.setDisabled(false);
         }
     },
+    onAddAllLocationsBtnClick: function() {
+        var me = this;
+        // copyPreviousYear
+        var contractCmb = me.lookupReference('gridContractWorkLocationCmb');
+        var store = me.getStore('setupContractWorkLocationList');
+        if (contractCmb.getValue() != null) {
+            Ext.Msg.show({
+                title: 'Confirm',
+                msg: 'Are you sure you want to add all the locations to this Contract?',
+                buttons: Ext.Msg.YESNO,
+                icon: Ext.Msg.QUESTION,
+                fn: function(btn) {
+                    if (btn === 'yes') {
+                        // Showing the progress bar
+                        store.getProxy().setExtraParams({
+                            'contractId': contractCmb.getValue(),
+                            'isAddAllLocations': 1,
+                            'updateUser': Helper.getLoginUserId()
+                        });
+                        store.load();
+                    } else {
+                        return;
+                    }
+                }
+            });
+        } else {
+            Helper.showMessage('Error', 'Please select contract first.', null, Ext.MessageBox.ERROR);
+        }
+    },
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.reloadGrid(me.lookupReference('contractWorkLocationGrid'), me.lookupReference('contractWorkLocationForm'));
+        // copyPreviousYear
+        var contractCmb = me.lookupReference('gridContractWorkLocationCmb');
+        var store = me.getStore('setupContractWorkLocationList');
+        // Showing the progress bar
+        store.getProxy().setExtraParams({
+            'contractId': contractCmb.getValue(),
+            'isAddAllLocations': 0,
+            'updateUser': Helper.getLoginUserId()
+        });
+        store.load();
+        me.resetFormFields(me.lookupReference('contractWorkLocationForm'));
     },
     // Saving/Updating the form
     onSaveBtnClick: function(btn) {
@@ -245877,6 +245962,10 @@ Ext.define('CapsPay.model.setup.ContractWorkLocation', {
             convert: function(v, record) {
                 return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
             }
+        },
+        {
+            name: 'userId',
+            type: 'string'
         }
     ]
 });
@@ -245933,6 +246022,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationForm', {
     extend: CapsPay.view.common.CustomForm,
     xtype: 'setup-contractworklocationform',
+    isAddAllLocationsBtn: true,
     bodyPadding: '5 0 5 10',
     autoScroll: true,
     layout: {
@@ -245999,7 +246089,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
                 },
                 {
                     xtype: 'displayfield',
-                    name: 'updateUser'
+                    name: 'userId'
                 },
                 {
                     xtype: 'displayfield',
@@ -289016,7 +289106,7 @@ Ext.define('CapsPay.model.batch.Timecard', {
             type: 'string'
         },
         {
-            name: 'prevTimecardType',
+            name: 'previousTimecardType',
             type: 'string'
         },
         {
@@ -291853,12 +291943,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             me.selectedRecordId = [];
         }
         
-        if (me.selectedRecordId.indexOf(selectedRecord.get('projectEmployeeId')) != -1)  {
+        if (me.selectedRecordId.indexOf(selectedRecord.get('timecardHeaderId')) != -1)  {
             return false;
         }
         
         me.selectedRecordId = [];
-        me.selectedRecordId.push(selectedRecord.get('projectEmployeeId'));
+        me.selectedRecordId.push(selectedRecord.get('timecardHeaderId'));
     },
     onGridRecordSelect: function(view, selectedRecord, item, index, event, eOpts) {
         try {
@@ -292345,16 +292435,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     onRefreshBtnClick: function(btn) {
         var me = this;
         if (me.checkBatchSelectedOrNot()) {
+            if (me.lookupReference('timecardForm') && me.lookupReference('timecardForm').getForm()) {
+                if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) {
+                    me.lookupReference('timecardForm').reset();
+                }
+            }
+            me.lookupReference('timecardGrid').getStore().removeAll();
+            me.selectedRecordId = [];
             me.getTimecardList();
         }
     },
-    /*
-			 * me.lookupReference('cbFlagged').setValue(false); me.lookupReference('cbErrors').setValue(false); me.lookupReference('cbNotes').setValue(false);
-			 * 
-			 * if (me.lookupReference('timecardForm') && me.lookupReference('timecardForm').getForm()) { if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) { me.lookupReference('timecardForm').reset(); } }
-			 * me.lookupReference('timecardGrid').getStore().removeAll(); me.lookupReference('timecardGrid').getStore().loadPage(1); //me.manageToolbarButtons(isEtcBatch, batchType, batchStatus, headerBatchId); me.setButtonsDisabled(); if(me.lookupReference('lookupEmployeeBtn')) {
-			 * me.lookupReference('lookupEmployeeBtn').enable(); }
-			 */
+    /*me.lookupReference('cbFlagged').setValue(false);
+			me.lookupReference('cbErrors').setValue(false);
+			me.lookupReference('cbNotes').setValue(false);
+
+			if (me.lookupReference('timecardForm') && me.lookupReference('timecardForm').getForm()) {
+				if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) {
+					me.lookupReference('timecardForm').reset();
+				}
+			}
+			me.lookupReference('timecardGrid').getStore().removeAll();
+			me.lookupReference('timecardGrid').getStore().loadPage(1);
+			// me.manageToolbarButtons(isEtcBatch, batchType, batchStatus, headerBatchId);
+			me.setButtonsDisabled();
+			if (me.lookupReference('lookupEmployeeBtn')) {
+				me.lookupReference('lookupEmployeeBtn').enable();
+			}*/
     getTimecardList: function() {
         Helper.showProgressWin('Loading, please wait...', 'Loading..');
         var me = this;
@@ -292447,6 +292553,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                     }
                     me.setButtonsForBatchType();
                 }
+                me.setButtonsDisabled();
             });
         }
     },
@@ -293766,7 +293873,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
                     text: 'Prev Timecard Type',
                     minWidth: 150,
                     hidden: true,
-                    dataIndex: 'prevTimecardType'
+                    dataIndex: 'previousTimecardType'
                 },
                 {
                     text: 'Adjusted From',
@@ -369287,5 +369394,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
