@@ -300,19 +300,22 @@ AS
 
           --Positive Deduction Lines
           INSERT INTO Capspay.Ps_Deduction
-                      (pay_sheet_id,
-                       eor_employee_garnishment_id,
-                       eor_employee_minor_trust_fund_id,
-                       deduction_date,
-                       amount,
-                       calc_by,
-                       amount_calculated_on,
-                       is_not_taken,
-                       is_deleted,
-                       update_count,
-                       created_on,
-                       updated_on,
-                       updated_by)
+                  ( Pay_Sheet_Id ,
+                    Eor_Employee_Garnishment_Id ,
+                    Eor_Employee_Minor_Trust_Fund_Id ,
+                    Deduction_Date ,
+                    Amount ,
+                    Calc_By ,
+                    Amount_Calculated_On ,
+                    Is_Not_Taken ,
+                    Is_Deleted ,
+                    Update_Count ,
+                    Created_On ,
+                    Updated_On ,
+                    Updated_By ,
+                    Work_Period,
+				Ps_Deduction_Adjustment_From_Id
+                  )
           SELECT     DISTINCT
                      #tmp_Keys.reissue_pay_sheet_id,
                      NULL AS eor_employee_garnishment_id,
@@ -326,7 +329,9 @@ AS
                      0 AS update_count,
                      GETDATE() AS created_on,
                      GETDATE() AS updated_on,
-                     @P_User_Id AS updated_by
+                     @P_User_Id AS updated_by,
+				 pd.Work_Period,
+				 pd.Ps_Deduction_Id
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pd.pay_sheet_id
           WHERE      pd.is_deleted = 0
@@ -346,7 +351,10 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+                    Work_Period,
+				Ps_Deduction_Adjustment_From_Id
+                  )
           SELECT     DISTINCT
                      pd.pay_sheet_id,
                      NULL AS eor_employee_garnishment_id,
@@ -360,7 +368,9 @@ AS
                      0 AS update_count,
                      GETDATE() AS created_on,
                      GETDATE() AS updated_on,
-                     @P_User_Id AS updated_by
+                     @P_User_Id AS updated_by,
+				 pd.Work_Period,
+				 pd.Ps_Deduction_Id
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pd.pay_sheet_id
           WHERE      pd.is_deleted = 0
