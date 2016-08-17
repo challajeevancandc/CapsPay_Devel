@@ -1419,8 +1419,8 @@ AS
                             INNER JOIN #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
                                                              AND ISNULL(Tchnew.timecard_type_id,
                                                               0) = 5
-                                                             AND ISNULL(Tchnew.prev_timecard_type_id,
-                                                              0) = 0
+                                                             --AND ISNULL(Tchnew.prev_timecard_type_id,
+                                                             -- 0) = 0
                             INNER JOIN Capspay.Tc_Timecard_Day Tcdnew ON Tcdnew.timecard_header_id = Zz.timecard_header_id_new
                             INNER JOIN Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_header_id = Zz.timecard_header_id
                                                               AND Tcg.timecard_day_id = Tcdnew.temp_id
