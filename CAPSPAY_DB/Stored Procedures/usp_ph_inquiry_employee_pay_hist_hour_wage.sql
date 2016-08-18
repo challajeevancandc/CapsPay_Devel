@@ -47,26 +47,13 @@ AS
                                           WHERE  Ps.pay_sheet_id = @P_Pay_Sheet_Id)
             END
 
-          SELECT SUM(taxablehours) AS taxableHours,
-                 SUM(nontaxablehours) AS nonTaxableHours,
+          SELECT 
                  SUM(taxablewages) AS taxableWages,
                  SUM(nontaxablewages) AS nonTaxableWages,
-                 SUM(taxablewages) + SUM(nontaxablewages) AS Totalwages
+                 SUM(taxablewages) + SUM(nontaxablewages) AS wagesTotal
           FROM   (
                  --Gross
                  SELECT     CASE
-                              WHEN tcg.is_taxable = 1 THEN
-                                Tcg.g_hours
-                              ELSE
-                                0
-                            END AS taxableHours,
-                            CASE
-                              WHEN tcg.is_taxable = 0 THEN
-                                Tcg.g_hours
-                              ELSE
-                                0
-                            END AS nonTaxableHours,
-                            CASE
                               WHEN tcg.is_taxable = 1 THEN
                                 Tcg.g_gross
                               ELSE
@@ -112,19 +99,7 @@ AS
                                             OR Ps.pay_period_q = @V_Pay_Period_Q)))
                  UNION ALL
                  --Expenses
-                 SELECT     CASE
-                              WHEN tce.is_taxable = 1 THEN
-                                Tce.expense_quantity
-                              ELSE
-                                0
-                            END AS taxableHours,
-                            CASE
-                              WHEN tce.is_taxable = 0 THEN
-                                Tce.expense_quantity
-                              ELSE
-                                0
-                            END AS nonTaxableHours,
-                            CASE
+                 SELECT    CASE
                               WHEN tce.is_taxable = 1 THEN
                                 Tce.expense_amount
                               ELSE
@@ -174,18 +149,6 @@ AS
                   UNION ALL
                   --Other Pay
                   SELECT     CASE
-                               WHEN tco.is_taxable = 1 THEN
-                                 Tco.other_pay_quantity
-                               ELSE
-                                 0
-                             END AS taxableHours,
-                             CASE
-                               WHEN tco.is_taxable = 0 THEN
-                                 Tco.other_pay_quantity
-                               ELSE
-                                 0
-                             END AS nonTaxableHours,
-                             CASE
                                WHEN tco.is_taxable = 1 THEN
                                  Tco.other_pay_total_gross
                                ELSE
