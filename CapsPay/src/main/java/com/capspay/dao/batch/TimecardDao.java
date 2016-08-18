@@ -9,6 +9,7 @@ import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.model.timecard.TimecardHeader;
 
 public interface TimecardDao {
@@ -66,4 +67,6 @@ public interface TimecardDao {
 	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId);
 	
 	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId);
+	
+	ClientUserEmailDto getBatchDetails(Long batchId);
 }

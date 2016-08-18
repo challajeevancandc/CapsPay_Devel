@@ -204,6 +204,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	
 	
 	private void sendMailForExternalUser(String userId, Integer clientId, Integer projectId, String ccAddresses) {
+		
 		logger.info("UserServiceImpl -> sendMailForExternalUser");
 		ClientUserEmailDto clientEmail = new ClientUserEmailDto();
 		clientEmail = userDao.getclientUserEmail(projectId);

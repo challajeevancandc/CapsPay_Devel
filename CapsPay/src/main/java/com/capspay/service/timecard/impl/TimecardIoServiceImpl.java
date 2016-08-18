@@ -26,7 +26,6 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
-import com.capspay.dto.timecard.TimecardHeaderTrackingKeysDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
 import com.capspay.model.projects.ProjectEmployee;
@@ -668,7 +667,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 		}
 		// insert notes
-		if (noteDto.getNote() != null) {
+		if (StringUtils.isNotBlank(noteDto.getNote()) || (noteDto.getTextId() != null && noteDto.getTextId() > 0)) {
 			BeanUtils.copyProperties(noteDto, crewTimecardDto);
 			noteDto.setParentKey(crewTimecardDto.getTimecardHeaderId()); 
 			noteDto.setUpdateCount(timecardHeader.getUpdateCount());
