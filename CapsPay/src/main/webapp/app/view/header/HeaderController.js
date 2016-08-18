@@ -501,7 +501,6 @@ Ext.define('CapsPay.view.header.HeaderController', {
 				me.loadClientAndProject(field);
 			} else {
 				Helper.showMessage('Alert', 'The batch you entered does not exist', null, Ext.MessageBox.INFO);
-				batchCombo.setValue('');
 				return;
 			}
 

@@ -306,7 +306,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 			xtype : 'inquiry-payrollhistory-earnings',
 			reference : 'earningsForm',
 			flex : 1,
-			maxWidth : 400
+			maxWidth : 300
 		}, {
 			xtype : 'inquiry-payrollhistory-federal',
 			reference : 'federalForm',
