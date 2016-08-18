@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_register] @P_Office             VARCHAR(45),
+ALTER PROCEDURE [CapsPay].[rp_register] @P_Office             VARCHAR(45),
                                          @P_Client_Id        VARCHAR(max),
                                          @P_Project_Id       VARCHAR(max),
                                          @P_Client_Prod_Job_Num_Id      VARCHAR(max),
@@ -1032,7 +1032,7 @@ BEGIN
     SELECT     #tmp_Iwr_Keys.pay_sheet_id,
                IIF(garn.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0) AS Is_negative,
                'DED' AS Tx_type,
-               concat(Garn_type.garnishment_type, isnull(concat(' - ', COALESCE(CASE
+               concat(eo_garn.Employee_Ganishment_Description, isnull(concat(' - ', COALESCE(CASE
                                                                                   WHEN Eo_garn.case_identifier = '' THEN
                                                                                     NULL
                                                                                   ELSE
@@ -1067,7 +1067,7 @@ BEGIN
     GROUP      BY
       #tmp_Iwr_Keys.pay_sheet_id,
       IIF(garn.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0),
-      concat(Garn_type.garnishment_type, isnull(concat(' - ', COALESCE(CASE
+      concat(eo_garn.Employee_Ganishment_Description, isnull(concat(' - ', COALESCE(CASE
                                                                          WHEN Eo_garn.case_identifier = '' THEN
                                                                            NULL
                                                                          ELSE
