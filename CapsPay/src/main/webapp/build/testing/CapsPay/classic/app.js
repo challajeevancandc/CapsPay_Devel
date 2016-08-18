@@ -307398,6 +307398,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         var batchesForm1 = me.lookupReference('batchesForm1').getValues();
         var batchesForm2 = me.lookupReference('batchesForm2').getValues();
         var formValues = batchesForm2;
+        formValues.batchType = me.lookupReference('BatchTypeCmb').getValue();
         if (me.lookupReference('isUseFrenchHoursCb').getValue() == 0) {
             formValues.frenchHoursDay1 = '';
             formValues.frenchHoursDay2 = '';
@@ -369330,5 +369331,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
