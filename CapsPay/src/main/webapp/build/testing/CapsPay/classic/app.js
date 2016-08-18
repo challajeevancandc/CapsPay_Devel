@@ -197717,7 +197717,12 @@ Ext.define('CapsPay.view.header.HeaderController', {
     onBatchEnter: function(field, e) {
         var me = this;
         if (e.getKey() == e.ENTER) {
-            me.loadClientAndProject(field);
+            if (!Helper.isClientUser()) {
+                me.loadClientAndProject(field);
+            } else {
+                Helper.showMessage('Alert', 'The batch you entered does not exist', null, Ext.MessageBox.INFO);
+                return;
+            }
         }
     },
     /*
@@ -319977,28 +319982,25 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
                     me.getStore('taxDeductionList').loadData(result.payrollHistoryDeductions);
                     me.getStore('localTaxList').loadData(result.payrollHistoryLocal);
                     me.getStore('stateTaxList').loadData(result.payrollHistoryState);
-                    me.lookupReference('federalTaxTotal').setValue(result.payrollHistoryFedaral.totalFederal);
                     // me.lookupReference('federalTotal').setValue(result.federalTaxTotal);
-                    me.lookupReference('localTaxTotal').setValue(result.localTaxTotal ? result.localTaxTotal : 0);
-                    me.lookupReference('stateTaxTotal').setValue(result.stateTaxTotal ? result.stateTaxTotal : 0);
                     me.lookupReference('deductionsTotal').setValue(result.deductionsTotal ? result.deductionsTotal : 0);
                     if (result.payrollHistoryEarnings != null) {
-                        me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.totalWages ? result.payrollHistoryEarnings.totalWages : 0);
+                        me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.wagesTotal ? result.payrollHistoryEarnings.wagesTotal : 0);
                     } else {
                         me.lookupReference('wagesTotal').setValue('');
                     }
                     // me.lookupReference('earningHours').setValue(result.hoursTotal ? result.hoursTotal : 0.00);
                     var wageTotal = me.lookupReference('wagesTotal').getValue();
                     var deductionsTotal = me.lookupReference('deductionsTotal').getValue();
-                    var federalTaxTotal = me.lookupReference('federalTaxTotal').getValue();
-                    var stateTaxTotal = me.lookupReference('stateTaxTotal').getValue();
-                    var localTaxTotal = me.lookupReference('localTaxTotal').getValue();
+                    var federalTaxTotal = result.payrollHistoryFedaral.totalFederal;
+                    var stateTaxTotal = result.stateTaxTotal ? result.stateTaxTotal : 0;
+                    var localTaxTotal = result.localTaxTotal ? result.localTaxTotal : 0;
                     var netAmount = wageTotal - (deductionsTotal + federalTaxTotal + stateTaxTotal + localTaxTotal);
                     var earningRecord = Ext.create('Ext.data.Model', {});
                     Ext.apply(earningRecord.data, result.payrollHistoryEarnings);
                     Ext.ComponentQuery.query('inquiry-payrollhistory-earnings')[0].loadRecord(earningRecord);
                     if (result.payrollHistoryEarnings != null) {
-                        me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.totalWages ? result.payrollHistoryEarnings.totalWages : 0);
+                        me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.wagesTotal ? result.payrollHistoryEarnings.wagesTotal : 0);
                     } else {
                         me.lookupReference('wagesTotal').setValue('');
                     }
@@ -320010,7 +320012,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
                     // me.lookupReference('federalTaxTotal').setValue(result.federalTaxTotal);
                     var employerContributionRecord = Ext.create('Ext.data.Model', {});
                     Ext.apply(employerContributionRecord.data, result.payrollHistoryEmployerContribution);
-                    Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(employerContributionRecord);
+                    Ext.ComponentQuery.query('inquiry-payrollhistory-earnings')[0].loadRecord(employerContributionRecord);
                     if (result.payrollHistoryEmployerContribution != null) {
                         me.lookupReference('ficaWHAmount').setValue(result.payrollHistoryEmployerContribution.ficaWHAmount ? result.payrollHistoryEmployerContribution.ficaWHAmount : 0);
                         me.lookupReference('mediWHAmount').setValue(result.payrollHistoryEmployerContribution.mediWHAmount ? result.payrollHistoryEmployerContribution.mediWHAmount : 0);
@@ -320045,20 +320047,20 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
     },
     resetEarnings: function() {
         var me = this;
-        me.lookupReference('regularHours').setValue('0.00');
-        me.lookupReference('regularWages').setValue('0.00');
-        me.lookupReference('overtimeHours').setValue('0.00');
-        me.lookupReference('overtimeWages').setValue('0.00');
-        me.lookupReference('holidayHours').setValue('0.00');
-        me.lookupReference('holidayWages').setValue('0.00');
-        me.lookupReference('vacationHours').setValue('0.00');
-        me.lookupReference('vacationWages').setValue('0.00');
-        me.lookupReference('personalHours').setValue('0.00');
-        me.lookupReference('personalWages').setValue('0.00');
-        me.lookupReference('sickHours').setValue('0.00');
-        me.lookupReference('sickWages').setValue('0.00');
-        me.lookupReference('earningHours').setValue('0.00');
-        me.lookupReference('earningWages').setValue('0.00');
+        /*me.lookupReference('regularHours').setValue('0.00');
+		me.lookupReference('regularWages').setValue('0.00');
+		me.lookupReference('overtimeHours').setValue('0.00');
+		me.lookupReference('overtimeWages').setValue('0.00');
+		me.lookupReference('holidayHours').setValue('0.00');
+		me.lookupReference('holidayWages').setValue('0.00');
+		me.lookupReference('vacationHours').setValue('0.00');
+		me.lookupReference('vacationWages').setValue('0.00');
+		me.lookupReference('personalHours').setValue('0.00');
+		me.lookupReference('personalWages').setValue('0.00');
+		me.lookupReference('sickHours').setValue('0.00');
+		me.lookupReference('sickWages').setValue('0.00');
+		me.lookupReference('earningHours').setValue('0.00');
+		me.lookupReference('earningWages').setValue('0.00');*/
         me.lookupReference('otherTaxableWages').setValue('0.00');
         me.lookupReference('otherNonTaxableWages').setValue('0.00');
     },
@@ -320247,7 +320249,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
             },
             items: [
                 {
-                    columnWidth: 0.4,
+                    columnWidth: 0.5,
                     xtype: 'container',
                     layout: {
                         type: 'vbox',
@@ -320261,59 +320263,19 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                         }
                     },
                     items: [
+                        /*{
+				xtype : 'displayfield',
+				fieldLabel : 'None',
+				labelStyle : 'visibility:hidden;font-weight:bold;'
+			}, */
                         {
                             xtype: 'displayfield',
-                            fieldLabel: 'None',
-                            labelStyle: 'visibility:hidden;font-weight:bold;'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Regular'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Overtime'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Holiday'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Vacation'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Personal'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Sick'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Earnings'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: ''
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Other Taxable'
+                            fieldLabel: 'Taxable Wages'
                         },
                         {
                             xtype: 'displayfield',
                             labelWidth: 120,
-                            fieldLabel: 'Other Non-taxable'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Tips'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Prepaid'
+                            fieldLabel: 'Non-taxable Wages'
                         },
                         {
                             xtype: 'displayfield',
@@ -320322,18 +320284,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                         {
                             xtype: 'displayfield',
                             fieldLabel: 'Total Deductions'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Federal Tax'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'State Tax'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'Local Tax'
                         },
                         {
                             xtype: 'displayfield',
@@ -320349,157 +320299,28 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                         pack: 'start'
                     },
                     defaults: {
-                        labelSeparator: '',
-                        value: '',
-                        style: 'font-size:32px;'
-                    },
-                    items: [
-                        {
-                            xtype: 'displayfield',
-                            labelStyle: 'font-weight:bold;',
-                            value: '',
-                            fieldLabel: 'Hours'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'regularHours',
-                            reference: 'regularHours',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'overtimeHours',
-                            reference: 'overtimeHours',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'holidayHours',
-                            reference: 'holidayHours',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'vacationHours',
-                            reference: 'vacationHours',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'personalHours',
-                            reference: 'personalHours',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'sickHours',
-                            reference: 'sickHours',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'totalEarningHours',
-                            // 'hoursTotal',
-                            reference: 'earningHours',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: '',
-                            value: '',
-                            labelStyle: 'visibility:hidden;'
-                        }
-                    ]
-                },
-                {
-                    columnWidth: 0.3,
-                    xtype: 'container',
-                    layout: {
-                        type: 'vbox',
-                        pack: 'start'
-                    },
-                    defaults: {
                         value: '',
                         labelSeparator: '',
                         style: 'font-size:32px;'
                     },
                     items: [
+                        /*{
+				xtype : 'displayfield',
+				labelStyle : 'font-weight:bold;',
+				value : '',
+				fieldLabel : 'Wages'
+			}, */
                         {
                             xtype: 'displayfield',
-                            labelStyle: 'font-weight:bold;',
-                            value: '',
-                            fieldLabel: 'Wages'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'regularWages',
-                            reference: 'regularWages',
-                            renderer: Ext.util.Format.numberRenderer('0,0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'overtimeWages',
-                            reference: 'overtimeWages',
-                            renderer: Ext.util.Format.numberRenderer('0,0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'holidayWages',
-                            reference: 'holidayWages',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'vacationWages',
-                            reference: 'vacationWages',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'personalWages',
-                            reference: 'personalWages',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'sickWages',
-                            reference: 'sickWages',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'totalEarningWages',
-                            // 'earningWages',
-                            reference: 'earningWages',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: '',
-                            value: '',
-                            labelStyle: 'visibility:hidden;'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'otherTaxableWages',
+                            name: 'taxableWages',
                             reference: 'otherTaxableWages',
                             renderer: Ext.util.Format.numberRenderer('00,000.00')
                         },
                         {
                             xtype: 'displayfield',
-                            name: 'otherNonTaxableWages',
+                            name: 'nonTaxableWages',
                             reference: 'otherNonTaxableWages',
                             renderer: Ext.util.Format.numberRenderer('0,0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'tips',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'prepaid',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
                         },
                         {
                             xtype: 'displayfield',
@@ -320515,26 +320336,102 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                         },
                         {
                             xtype: 'displayfield',
-                            reference: 'federalTaxTotal',
-                            name: 'federalTaxTotal',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'stateTaxTotal',
-                            reference: 'stateTaxTotal',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'localTaxTotal',
-                            reference: 'localTaxTotal',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
                             name: 'netAmount',
                             reference: 'netAmountfield',
+                            renderer: Ext.util.Format.numberRenderer('0.00')
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            xtype: 'displayfield',
+            fieldLabel: 'Employer Contributions',
+            labelWidth: 200,
+            labelSeparator: '',
+            labelStyle: 'padding-left:10px;font-weight:bold;'
+        },
+        {
+            xtype: 'fieldset',
+            border: false,
+            layout: {
+                type: 'column',
+                pack: 'start'
+            },
+            items: [
+                {
+                    columnWidth: 0.5,
+                    xtype: 'container',
+                    layout: {
+                        type: 'vbox',
+                        pack: 'start'
+                    },
+                    defaults: {
+                        labelSeparator: '',
+                        style: 'font-size:32px;'
+                    },
+                    items: [
+                        /*{
+				xtype : 'displayfield',
+				fieldLabel : 'None',
+				labelStyle : 'visibility:hidden;font-weight:bold;'
+			}, */
+                        {
+                            xtype: 'displayfield',
+                            fieldLabel: 'FUTA Taxable'
+                        },
+                        {
+                            xtype: 'displayfield',
+                            fieldLabel: 'FUTA W/H'
+                        },
+                        {
+                            xtype: 'displayfield',
+                            fieldLabel: 'FICA'
+                        },
+                        {
+                            xtype: 'displayfield',
+                            fieldLabel: 'MEDI'
+                        }
+                    ]
+                },
+                {
+                    columnWidth: 0.3,
+                    xtype: 'container',
+                    layout: {
+                        type: 'vbox',
+                        pack: 'start'
+                    },
+                    defaults: {
+                        labelSeparator: '',
+                        value: '',
+                        style: 'font-size:32px;'
+                    },
+                    items: [
+                        /*{
+				xtype : 'displayfield',
+				value : '',
+				fieldLabel : ''
+			}, */
+                        {
+                            xtype: 'displayfield',
+                            name: 'futaTaxableAmount',
+                            renderer: Ext.util.Format.numberRenderer('0.00')
+                        },
+                        {
+                            xtype: 'displayfield',
+                            name: 'futaWHAmount',
+                            renderer: Ext.util.Format.numberRenderer('0.00')
+                        },
+                        {
+                            xtype: 'displayfield',
+                            name: 'ficaWHAmount',
+                            reference: 'ficaWHAmount',
+                            renderer: Ext.util.Format.numberRenderer('0.00')
+                        },
+                        {
+                            xtype: 'displayfield',
+                            name: 'mediWHAmount',
+                            reference: 'mediWHAmount',
                             renderer: Ext.util.Format.numberRenderer('0.00')
                         }
                     ]
@@ -320574,11 +320471,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
                         style: 'font-size:32px;'
                     },
                     items: [
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'None',
-                            labelStyle: 'visibility:hidden;font-weight:bold;'
-                        },
+                        /*{
+				xtype : 'displayfield',
+				fieldLabel : 'None',
+				labelStyle : 'visibility:hidden;font-weight:bold;'
+			}, */
                         {
                             xtype: 'displayfield',
                             fieldLabel: 'Fed Taxable'
@@ -320605,11 +320502,15 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
                         },
                         {
                             xtype: 'displayfield',
-                            fieldLabel: 'Total Fed'
+                            fieldLabel: 'MEDI 2 Wage'
                         },
                         {
                             xtype: 'displayfield',
-                            fieldLabel: ''
+                            fieldLabel: 'MEDI 2 W/H'
+                        },
+                        {
+                            xtype: 'displayfield',
+                            fieldLabel: 'Total Fed'
                         }
                     ]
                 },
@@ -320626,12 +320527,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
                         style: 'font-size:32px;'
                     },
                     items: [
-                        {
-                            xtype: 'displayfield',
-                            labelStyle: 'font-weight:bold;',
-                            value: '',
-                            fieldLabel: ''
-                        },
+                        /*{
+				xtype : 'displayfield',
+				labelStyle : 'font-weight:bold;',
+				value : '',
+				fieldLabel : ''
+			},*/
                         {
                             xtype: 'displayfield',
                             name: 'federalTaxableAmount',
@@ -320664,108 +320565,18 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
                         },
                         {
                             xtype: 'displayfield',
+                            name: 'medi2TaxableAmount',
+                            renderer: Ext.util.Format.numberRenderer('0.00')
+                        },
+                        {
+                            xtype: 'displayfield',
+                            name: 'medi2WHAmount',
+                            renderer: Ext.util.Format.numberRenderer('0.00')
+                        },
+                        {
+                            xtype: 'displayfield',
                             name: 'totalFederal',
                             reference: 'federalTotal',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: '',
-                            value: '',
-                            labelStyle: 'visibility:hidden;'
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            xtype: 'displayfield',
-            fieldLabel: 'Employer Contributions',
-            labelWidth: 200,
-            labelSeparator: '',
-            labelStyle: 'padding-left:10px;font-weight:bold;'
-        },
-        {
-            xtype: 'fieldset',
-            border: false,
-            layout: {
-                type: 'column',
-                pack: 'start'
-            },
-            items: [
-                {
-                    columnWidth: 0.7,
-                    xtype: 'container',
-                    layout: {
-                        type: 'vbox',
-                        pack: 'start'
-                    },
-                    defaults: {
-                        labelSeparator: '',
-                        style: 'font-size:32px;'
-                    },
-                    items: [
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'None',
-                            labelStyle: 'visibility:hidden;font-weight:bold;'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'FUTA Taxable'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'FUTA W/H'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'FICA'
-                        },
-                        {
-                            xtype: 'displayfield',
-                            fieldLabel: 'MEDI'
-                        }
-                    ]
-                },
-                {
-                    columnWidth: 0.3,
-                    xtype: 'container',
-                    layout: {
-                        type: 'vbox',
-                        pack: 'start'
-                    },
-                    defaults: {
-                        labelSeparator: '',
-                        value: '',
-                        style: 'font-size:32px;'
-                    },
-                    items: [
-                        {
-                            xtype: 'displayfield',
-                            value: '',
-                            fieldLabel: ''
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'futaTaxableAmount',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'futaWHAmount',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'ficaWHAmount',
-                            reference: 'ficaWHAmount',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
-                        },
-                        {
-                            xtype: 'displayfield',
-                            name: 'mediWHAmount',
-                            reference: 'mediWHAmount',
                             renderer: Ext.util.Format.numberRenderer('0.00')
                         }
                     ]
@@ -320774,6 +320585,85 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
         }
     ]
 });
+/*, {
+		xtype : 'displayfield',
+		fieldLabel : 'Employer Contributions',
+		labelWidth : 200,
+		labelSeparator : '',
+		labelStyle : 'padding-left:10px;font-weight:bold;'
+	}, {
+		xtype : 'fieldset',
+		border : false,
+		layout : {
+			type : 'column',
+			pack : 'start'
+		},
+		items : [{
+			columnWidth : 0.7,
+			xtype : 'container',
+			layout : {
+				type : 'vbox',
+				pack : 'start'
+			},
+			defaults : {
+				labelSeparator : '',
+				style : 'font-size:32px;'
+			},
+			items : [{
+				xtype : 'displayfield',
+				fieldLabel : 'None',
+				labelStyle : 'visibility:hidden;font-weight:bold;'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'FUTA Taxable'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'FUTA W/H'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'FICA'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'MEDI'
+			}]
+		}, {
+			columnWidth : 0.3,
+			xtype : 'container',
+			layout : {
+				type : 'vbox',
+				pack : 'start'
+			},
+			defaults : {
+				labelSeparator : '',
+				value : '',
+				style : 'font-size:32px;'
+
+			},
+			items : [{
+				xtype : 'displayfield',
+				value : '',
+				fieldLabel : ''
+			}, {
+				xtype : 'displayfield',
+				name : 'futaTaxableAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			}, {
+				xtype : 'displayfield',
+				name : 'futaWHAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			}, {
+				xtype : 'displayfield',
+				name : 'ficaWHAmount',
+				reference : 'ficaWHAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			}, {
+				xtype : 'displayfield',
+				name : 'mediWHAmount',
+				reference : 'mediWHAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			}]
+		}]
+	}*/
 
 /**
  * Main's inquiry - Payroll History view
@@ -321126,7 +321016,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                     xtype: 'inquiry-payrollhistory-earnings',
                     reference: 'earningsForm',
                     flex: 1,
-                    maxWidth: 400
+                    maxWidth: 300
                 },
                 {
                     xtype: 'inquiry-payrollhistory-federal',
@@ -369394,5 +369284,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
