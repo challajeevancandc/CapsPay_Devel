@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
                                                @P_Invoice_Group_Id BIGINT,
@@ -519,10 +516,8 @@ AS
                 LEFT OUTER JOIN #tmp_ig_fee fee_only_batches ON Fee_only_batches.invoice_group_id = Tig.invoice_group_id
 				LEFT OUTER JOIN #tmp_ig_batch_type batch_type ON batch_type.invoice_group_id = Tig.Invoice_Group_Id
                 WHERE           Ig.is_deleted = 0
-                ORDER           BY
-                  Ig.invoice_group_id,
-                  clientname,
-                  projectname,
+                ORDER           BY                  
+                  format(Ig.pay_date, 'yyyy-MM-dd') DESC,
                   batchlist DESC
             END
 
@@ -570,4 +565,5 @@ AS
       END Catch
   END
 
-Go 
+
+

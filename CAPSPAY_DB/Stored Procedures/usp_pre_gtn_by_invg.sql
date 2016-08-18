@@ -1,12 +1,9 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
                                                  @P_Proc_Return_Code INT Output
@@ -3049,7 +3046,7 @@ AS
           -- Delete Positive (being created in this IG) and Negative (being used in this IG) Garnishment Credits
           UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
           SET    is_deleted = 1
-          WHERE  invoice_group_id = @P_Invoice_Group_Id
+          WHERE  invoice_group_id = @P_Invoice_Group_Id AND pay_sheet_id IS NOT NULL 
 
           -- Delete Positive (being created in this IG) and Negative (being used in this IG) MTF Credits
           UPDATE Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
@@ -3072,4 +3069,3 @@ AS
       END Catch
   END
 
-Go 

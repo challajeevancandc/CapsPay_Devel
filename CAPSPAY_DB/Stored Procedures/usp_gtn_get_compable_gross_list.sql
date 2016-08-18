@@ -1,6 +1,5 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_compable_gross_list] @P_Invoice_Group_Id BIGINT
@@ -458,7 +457,7 @@ AS
                                      AND isnull(tch.timecard_type_id, 0) != 5 THEN
                                   (tcg.pay_amount)
                                 WHEN tcg.actual_work_hours > 0 THEN
-                                  (tcg.actual_work_hours * tcg.hourly_pay_rate)
+                                  ROUND((tcg.actual_work_hours * tcg.hourly_pay_rate * tcg.scale), 2)
                                 WHEN tcg.scale = 1 THEN
                                   (tcg.pay_amount)
                                 WHEN tcg.scale > 1 THEN
@@ -483,7 +482,7 @@ AS
                                                             AND tch.is_deleted = 0
                                                             AND pb.batch_id = tch.batch_id															
           INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
-		AND tcg.Project_Employee_Id = ivs.Project_Employee_Id
+						  AND tcg.Project_Employee_Id = ivs.Project_Employee_Id
           INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
                                                                   AND proj_loc.is_deleted = 0
           INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
@@ -695,7 +694,7 @@ AS
                                      AND isnull(tch.timecard_type_id, 0) != 5 THEN
                                   (tcg.pay_amount)
                                 WHEN tcg.actual_work_hours > 0 THEN
-                                  (tcg.actual_work_hours * tcg.hourly_pay_rate)
+						    ROUND((tcg.actual_work_hours * tcg.hourly_pay_rate * tcg.scale), 2)             
                                 WHEN tcg.scale = 1 THEN
                                   (tcg.pay_amount)
                                 WHEN tcg.scale > 1 THEN
@@ -939,3 +938,4 @@ AS
           THROW;
       END Catch
   END
+GO

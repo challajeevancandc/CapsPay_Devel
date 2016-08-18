@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_payment_list] @P_Invoice_Group_Id BIGINT
 AS
@@ -267,6 +264,7 @@ AS
                                                                            AND tc_ded.is_deleted = 0
           INNER JOIN Capspay.Pr_Deduction_Type ded_type WITH (Nolock) ON tc_ded.deduction_type_id = ded_type.deduction_type_id
                                                                          AND ded_type.is_deleted = 0
+														   AND ded_type.Deduction_Type_Id != 1139
           INNER JOIN Capspay.Eo_Eor_Employee emp WITH (Nolock) ON emp.eor_employee_id = tch.eor_employee_id
                                                                   AND emp.is_deleted = 0
           WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
@@ -490,4 +488,4 @@ AS
       END Catch
   END
 
-Go 
+

@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [CapsPay].[rp_register] @P_Office             VARCHAR(45),
+CREATE PROCEDURE [CapsPay].[rp_register] @P_Office             VARCHAR(45),
                                          @P_Client_Id        VARCHAR(max),
                                          @P_Project_Id       VARCHAR(max),
                                          @P_Client_Prod_Job_Num_Id      VARCHAR(max),
@@ -1088,7 +1088,49 @@ BEGIN
       tx_type,
       sort_order,
       pay_type_code,
-      is_negative
+      is_negative;
+
+    -- Garnishment Credit
+    INSERT INTO #tmp_iwr_tx
+                (pay_sheet_id,
+                 is_negative,
+                 tx_type,
+                 pay_type_code,
+                 pay_units,
+                 pay_rate,
+                 sort_order,
+                 pay_gross,
+                 pay_taxable_gross,
+                 pay_nontaxable_gross,
+                 pay_taxable_units,
+                 pay_nontaxable_units)
+	   SELECT     #tmp_Iwr_Keys.pay_sheet_id,
+				   0 AS Is_negative,
+				   'DED' AS Tx_type,
+				   'Garnishment Credit' AS Pay_type_code,
+				   0 AS Pay_units,
+				   0 AS Pay_rate,
+				   100000 AS Sort_order,
+				   SUM(isnull(-garn_credit.amount, 0)) AS Pay_gross,
+				   0 AS Taxable_gross,
+				   0 AS Nontaxable_gross,
+				   0 AS Taxable_units,
+				   0 AS Nontaxable_units
+		  FROM       #tmp_iwr_keys
+		  INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
+										AND Ps.is_deleted = 0
+		  INNER JOIN Capspay.Eo_Eor_Employee_Garnishment_Credit garn_credit ON garn_credit.pay_sheet_id = ps.Pay_Sheet_Id AND garn_credit.Is_Deleted=0                                                                                                                            
+    
+		  GROUP      BY
+		    #tmp_Iwr_Keys.pay_sheet_id
+     
+		  ORDER      BY
+		    #tmp_Iwr_Keys.pay_sheet_id,
+		    tx_type,
+		    sort_order,
+		    pay_type_code,
+		    is_negative
+
 
     --  Deductions - minor trust
     INSERT INTO #tmp_iwr_tx
