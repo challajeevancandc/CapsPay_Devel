@@ -56,41 +56,43 @@ AS
           IF OBJECT_ID('tempdb..#tmp_minor_trust') IS NOT NULL
             DROP TABLE #tmp_minor_trust
 
-          SELECT    DISTINCT
-                    tcg.eor_employee_id,
-                    res_addr.state AS resident_state,
-                    work_state,
-                    iif(mt_res_state.state IS NOT NULL, 1, 0) AS is_match_res_state,
-                    iif(mt_work_state.state IS NOT NULL, 1, 0) AS is_match_work_state,
-                    mt_res_state.percentage AS mt_res_state_Percentage,
-                    mt_work_state.percentage AS mt_work_state_Percentage,
-                    mt_res_state.minimum_contract_amount AS mt_res_state_Min_Contract_Amount,
-                    mt_work_state.minimum_contract_amount AS mt_work_state_Min_Contract_Amount,
-                    DATEADD(Year, 18, emp_m.birth_date) AS [Expiry_Date],
-                    emp_m.birth_date
-          INTO      #tmp_minor_trust
-          FROM      #tmp_gross_lines tcg
-          JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
-                                                   AND emp.is_deleted = 0
-          JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                            AND emp_m.is_deleted = 0
-          JOIN      Capspay.Eo_Eor_Employee_Address res_addr ON res_addr.eor_employee_id = tcg.eor_employee_id
-                                                                AND res_addr.is_deleted = 0
-                                                                AND res_addr.addr_type = 'P'
-                                                                AND res_addr.is_latest = 1
-          LEFT JOIN Capspay.Su_Minor_Trust mt_res_state ON mt_res_state.state = res_addr.state
-          LEFT JOIN Capspay.Su_Minor_Trust mt_work_state ON mt_work_state.state = tcg.work_state
-		  INNER JOIN      Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
-												    AND ((COALESCE(occ.is_talent, 0) = 1
-														  AND (mt_work_state.[state] = 'CA'
-															 OR mt_res_state.[state] = 'CA')) --Only apply MTF when CA Talent
-														  OR (COALESCE(occ.is_nymtf, 0) = 1
-															 AND (mt_work_state.[state] = 'NY'
-																OR mt_res_state.[state] = 'NY')) --Only apply MTF when CA Talent                                     
-														  OR COALESCE(mt_work_state.is_talent_only, mt_res_state.is_talent_only, 1) != 1)
-          WHERE     DATEDIFF(Year, emp_m.birth_date, GETDATE()) < 18
-		AND IIF(((mt_work_state.[state]='PA' AND mt_res_state.[state]='PA')
-		        OR (ISNULL(mt_work_state.[state],'')!='PA' AND ISNULL(mt_res_state.[state],'')!='PA')),1,0)=1
+          SELECT     DISTINCT
+                     tcg.eor_employee_id,
+                     res_addr.state AS resident_state,
+                     work_state,
+                     iif(mt_res_state.state IS NOT NULL, 1, 0) AS is_match_res_state,
+                     iif(mt_work_state.state IS NOT NULL, 1, 0) AS is_match_work_state,
+                     mt_res_state.percentage AS mt_res_state_Percentage,
+                     mt_work_state.percentage AS mt_work_state_Percentage,
+                     mt_res_state.minimum_contract_amount AS mt_res_state_Min_Contract_Amount,
+                     mt_work_state.minimum_contract_amount AS mt_work_state_Min_Contract_Amount,
+                     DATEADD(Year, 18, emp_m.birth_date) AS [Expiry_Date],
+                     emp_m.birth_date
+          INTO       #tmp_minor_trust
+          FROM       #tmp_gross_lines tcg
+          JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
+                                                    AND emp.is_deleted = 0
+          JOIN       Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                             AND emp_m.is_deleted = 0
+          JOIN       Capspay.Eo_Eor_Employee_Address res_addr ON res_addr.eor_employee_id = tcg.eor_employee_id
+                                                                 AND res_addr.is_deleted = 0
+                                                                 AND res_addr.addr_type = 'P'
+                                                                 AND res_addr.is_latest = 1
+          LEFT JOIN  Capspay.Su_Minor_Trust mt_res_state ON mt_res_state.state = res_addr.state
+          LEFT JOIN  Capspay.Su_Minor_Trust mt_work_state ON mt_work_state.state = tcg.work_state
+          INNER JOIN Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
+                                                           AND ((COALESCE(occ.is_talent, 0) = 1
+                                                                 AND (mt_work_state.[state] = 'CA'
+                                                                       OR mt_res_state.[state] = 'CA')) --Only apply MTF when CA Talent
+                                                                 OR (COALESCE(occ.is_nymtf, 0) = 1
+                                                                     AND (mt_work_state.[state] = 'NY'
+                                                                           OR mt_res_state.[state] = 'NY')) --Only apply MTF when CA Talent                                     
+                                                                 OR COALESCE(mt_work_state.is_talent_only, mt_res_state.is_talent_only, 1) != 1)
+          WHERE      DATEDIFF(Year, emp_m.birth_date, GETDATE()) < 18
+                     AND iif(((mt_work_state.[state] = 'PA'
+                               AND mt_res_state.[state] = 'PA')
+                               OR (isnull(mt_work_state.[state], '') != 'PA'
+                                   AND isnull(mt_res_state.[state], '') != 'PA')), 1, 0) = 1
 
           INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
                       (eor_employee_id,
@@ -112,17 +114,20 @@ AS
                     NULL AS Pr_Vendor_Id,
                     NULL AS Pr_Vendor2_Id,
                     iif(((is_match_res_state = 1
-                        AND is_match_work_state = 1) OR (is_match_res_state = 0
-                        AND is_match_work_state =1)) ,work_state,resident_state ) AS State,
+                          AND is_match_work_state = 1)
+                          OR (is_match_res_state = 0
+                              AND is_match_work_state = 1)), work_state, resident_state) AS State,
                     birth_date AS Effective_Date,
                     mt.[expiry_date] AS [Expiry_Date],
                     NULL AS Account_Number,
                     iif(((is_match_res_state = 1
-                        AND is_match_work_state = 1) OR (is_match_res_state = 0
-                        AND is_match_work_state =1)) , mt_work_state_percentage,mt_res_state_percentage ) AS Withhold_Percent,
+                          AND is_match_work_state = 1)
+                          OR (is_match_res_state = 0
+                              AND is_match_work_state = 1)), mt_work_state_percentage, mt_res_state_percentage) AS Withhold_Percent,
                     iif(((is_match_res_state = 1
-                        AND is_match_work_state = 1) OR (is_match_res_state = 0
-                        AND is_match_work_state =1)) , mt_work_state_min_contract_amount,mt_res_state_min_contract_amount) AS Minimum_Contract,
+                          AND is_match_work_state = 1)
+                          OR (is_match_res_state = 0
+                              AND is_match_work_state = 1)), mt_work_state_min_contract_amount, mt_res_state_min_contract_amount) AS Minimum_Contract,
                     1 AS Is_Active,
                     0 AS Is_Deleted,
                     0 AS Update_Count,
@@ -158,9 +163,7 @@ AS
                            NULL AS Invoice_Sheet_Id,
                            'GTN-Eor' AS Message_Type,
                            'Created MTF for State - '
-                           + iif(((is_match_res_state = 1
-                        AND is_match_work_state = 1) OR (is_match_res_state = 0
-                        AND is_match_work_state =1)) ,work_state,resident_state )
+                           + iif(((is_match_res_state = 1 AND is_match_work_state = 1) OR (is_match_res_state = 0 AND is_match_work_state =1)), work_state, resident_state )
                            + ' for Employee - ' + cl_emp.ssn + ' - '
                            + cl_emp.last_name + ', ' + cl_emp.first_name
                            + ' in Batch ' + CONVERT(VARCHAR, pb.batch_id) AS [Message],
@@ -210,7 +213,7 @@ AS
                  NULL AS Eor_Employee_Garnishment_Id,
                  mtf.eor_employee_minor_trust_fund_id,
                  @P_Pay_Date AS Deduction_Date,
-                 COALESCE(ROUND((sumgross * mtf.withholdpercent) / 100, 2), 0) AS Amount,
+                 iif(sumgross > minimum_contract, COALESCE(ROUND((sumgross * mtf.withholdpercent) / 100, 2), 0), 0) AS Amount,
                  '%' AS Calc_By,
                  COALESCE(sumgross, 0) AS Amount_Calculated_On,
                  0 AS Is_Not_Taken,
@@ -224,6 +227,7 @@ AS
                                   emp_mtf.eor_employee_minor_trust_fund_id AS eor_employee_minor_trust_fund_id,
                                   iif(COALESCE(emp_mtf.withhold_percent, -1.00) >= COALESCE(minor_work.percentage, minor_resident.percentage, 15.00), emp_mtf.withhold_percent,
                                   COALESCE(minor_work.percentage, minor_resident.percentage, 15.00)) AS withholdPercent,
+                                  emp_mtf.minimum_contract,
                                   SUM(tcg.pay_amount) AS sumGross
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
@@ -286,11 +290,14 @@ AS
                                                                                   AND COALESCE(tcg.work_start_date, pb.work_start_date) >= CAST(paddr2.effective_date AS DATE)
                                                                            ORDER  BY
                                                                             paddr2.effective_date DESC)
-		-- If work is in PA, must also reside in PA - Ticket --2265
-		AND IIF(((minor_work.[state]='PA' AND minor_resident.[state]='PA')
-		        OR (ISNULL(minor_work.[state],'')!='PA' AND ISNULL(minor_resident.[state],'')!='PA')),1,0)=1
+                                  -- If work is in PA, must also reside in PA - Ticket --2265
+                                  AND iif(((minor_work.[state] = 'PA'
+                                            AND minor_resident.[state] = 'PA')
+                                            OR (isnull(minor_work.[state], '') != 'PA'
+                                                AND isnull(minor_resident.[state], '') != 'PA')), 1, 0) = 1
                   GROUP           BY
                    ps.pay_sheet_id,
+                   emp_mtf.minimum_contract,
                    emp_mtf.eor_employee_minor_trust_fund_id,
                    iif(COALESCE(emp_mtf.withhold_percent, -1.00) >= COALESCE(minor_work.percentage, minor_resident.percentage, 15.00), emp_mtf.withhold_percent,
                    COALESCE(minor_work.percentage, minor_resident.percentage, 15.00))) AS mtf
