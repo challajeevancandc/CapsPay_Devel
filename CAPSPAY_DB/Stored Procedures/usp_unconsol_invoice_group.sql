@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_unconsol_invoice_group] @P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_unconsol_invoice_group] @P_Invoice_Group_Id BIGINT,
                                                         @P_User_Id          INT,
                                                         @P_Row_Count_Op     INT Output
 AS
