@@ -497,7 +497,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
 	onBatchEnter : function(field, e) {
 		var me = this;
 		if (e.getKey() == e.ENTER) {
-			me.loadClientAndProject(field);
+			if (!Helper.isClientUser()) {
+				me.loadClientAndProject(field);
+			} else {
+				Helper.showMessage('Alert', 'The batch you entered does not exist', null, Ext.MessageBox.INFO);
+				batchCombo.setValue('');
+				return;
+			}
 
 			/*
 			 * // store reset batch id localStorage.setItem('batchId', '0'); // add code here on enter button click var batchCombo = me.lookupReference('headerBatchCombo'); // search for batchid in existing store var batchStore = me.getStore('batchComboList'); var recordIndex =
