@@ -599,4 +599,20 @@
 		        AND ( tcm.Process_Type = 'Fringe' OR tcm.Process_Type = 'HTG');    
      
      </select>
+     
+     <select id="getBatchDetails" parameterType = "java.lang.Long" resultType = "com.capspay.dto.security.ClientUserEmailDto">
+		 SELECT  cc.Client_Name AS clientName,
+		        cp.Proj_Name AS projectName,
+		        cp.Contact_Email AS projectEmail,
+		        cc.Client_Coordinator_Email AS clientEmail,
+		        pb.Project_Id AS projectId,
+	  			cp.Client_Id AS clientId
+		FROM    CapsPay.Pa_Batch pb
+		        INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = pb.Project_Id
+		                                            AND cp.Is_Deleted = 0
+		        INNER JOIN CapsPay.Cl_Client cc ON cc.Client_Id = cp.Client_Id
+		                                           AND cc.Is_Deleted = 0
+		WHERE   pb.Batch_Id = #{batchId}
+		        AND pb.Is_Deleted = 0    
+     </select>
 </mapper>

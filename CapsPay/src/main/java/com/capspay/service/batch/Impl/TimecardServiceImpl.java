@@ -36,8 +36,10 @@ import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.projects.CoordinatorDataDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
@@ -49,8 +51,13 @@ import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
-import com.capspay.utils.ApplicationConstants;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.PERCENT;
+import static com.capspay.utils.ApplicationConstants.STR_COMMA;
+
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.EmailService;
 
 @Service("timecardService")
 @Transactional
@@ -90,6 +97,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	TimecardMessageDao timecardMsgeDao;
+	
+	@Autowired
+	EmailService emailService;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
@@ -160,8 +170,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		Note note = new Note();
 		Long isContainZeroGross;
 		Integer isContainNullEorEmployee;
-//		Long isFlaggedBatch;
-//		Long isErroredBatch;
 		
 		try {
 			Batch batch = getEntityById(Batch.class, batchId);
@@ -187,19 +195,16 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} else if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
 				// Submit to CAPS (Received by CAPS)
 				timecardDao.submitBatch(batchId, updateUser);
-				// TODO : send email
-
-				/*
-				 * if (isErrored == 1) { timecardDto.setErrorMessage(
-				 * "Cannot submit batch - there are cards with errors ");
-				 * timecardDto.setUpdateCount(-1); } else if (isZeroGross == 1)
-				 * { timecardDto.setErrorMessage(
-				 * "Cannot submit batch - there are cards with zero gross ");
-				 * timecardDto.setUpdateCount(-1); } else {
-				 * timecardDao.submitBatch(batchId, updateUser); }
-				 */
+				// send email
+				if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitC")) {
+					sendMail(batchId, "submit", EMPTY_STRING);
+				}
+				
 			} else if (action.equalsIgnoreCase("complete") || action.equalsIgnoreCase("completeF")) {
 				timecardDao.completeBatch(batchId, updateUser);
+				// send mail
+				sendMail(batchId, "complete", EMPTY_STRING);
+				
 			} else if (action.equalsIgnoreCase("reviewBatch")) {
 				timecardDao.reviewBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("ReOpen") || action.equalsIgnoreCase("reopenApp")) {
@@ -212,6 +217,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				} else {
 					timecardDao.rejectBatch(batchId, updateUser);
 					timecardDto.setBatchStatus("Open");
+					sendMail(batchId, "reject", text);
 				}
 				note.setDeleted(0);
 				note.setNote(text);
@@ -228,6 +234,48 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			e.printStackTrace();
 			throw e;
 		}
+	}
+
+
+	private void sendMail(Long batchId, String action, String reason) {
+		//get client and project name by batch Id
+		
+		String subject = EMPTY_STRING;
+		String message = EMPTY_STRING;
+		String toAddresses = EMPTY_STRING;
+		String ccAddresses = EMPTY_STRING;
+		
+		List<CoordinatorDataDto> clientcoordinators = new ArrayList<CoordinatorDataDto>();
+		
+		ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
+		clientUserEmailDto = timecardDao.getBatchDetails(batchId);
+		toAddresses = clientUserEmailDto.getClientEmail();
+		ccAddresses = clientUserEmailDto.getProjectEmail();
+		
+		if (action.equals("complete")) {
+			subject = "CapsPay Batch " + batchId + " is now Completed";
+			message = "CapsPay Batch " + batchId + " is now Completed. This batch is for Client: " + clientUserEmailDto.getClientName() + ", Project: " + clientUserEmailDto.getProjectName();
+		} else if (action.equals("submit")) {
+			subject = "CapsPay Batch " + batchId + " is now Submitted";
+			message = "CapsPay Batch " + batchId + " is now Submitted. This batch is for Client: " + clientUserEmailDto.getClientName() + ", Project: " + clientUserEmailDto.getProjectName();
+		} else if (action.equals("reject")) {
+			
+			clientcoordinators = projectLocationDao.getClientCoOrdinatorEmailsByProjectId(clientUserEmailDto.getProjectId());
+			
+			if (clientcoordinators != null && !clientcoordinators.isEmpty()) {
+				for (CoordinatorDataDto coordinator : clientcoordinators) {
+					toAddresses = toAddresses.concat(STR_COMMA);
+					toAddresses = toAddresses.concat(coordinator.getClientCoOrdinaterEmail());
+				}
+				System.out.println(toAddresses);
+			}
+			ccAddresses = EMPTY_STRING;
+			subject = "CapsPay Batch " + batchId + " is now Open";
+			message = "CapsPay Batch " + batchId + " is now Open. This batch is for Client: " + clientUserEmailDto.getClientName() + ", Project: " + clientUserEmailDto.getProjectName() +" \n" + "\n" +
+					  "CAPS have rejected the batch for this reason: " + " \n" + reason;
+		}
+		
+		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
 	}
 
 	@Override
@@ -429,7 +477,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> moveTimecardsToOtherBatch");
 		SagTypeDto sagType = new SagTypeDto();
-		String message = ApplicationConstants.EMPTY_STRING;
+		String message = EMPTY_STRING;
 
 		try {
 			// Checking whether SAG or not - Cannot copy SAG to CREW or vice
@@ -469,8 +517,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			List<LookupEmployeeData> lookupEmployeeList = new ArrayList<LookupEmployeeData>();
 			List<LookupEmployeeData> resultLookupEmployeeList = new ArrayList<LookupEmployeeData>();
 			int returnedRows = 0;
-			firstName = firstName + ApplicationConstants.PERCENT;
-			lastName = lastName + ApplicationConstants.PERCENT;
+			firstName = firstName + PERCENT;
+			lastName = lastName + PERCENT;
 			lookupEmployeeList = timecardDao.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
 
 			if (lookupEmployeeList != null) {

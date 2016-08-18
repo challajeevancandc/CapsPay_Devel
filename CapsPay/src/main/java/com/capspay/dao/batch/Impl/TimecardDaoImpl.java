@@ -22,6 +22,7 @@ import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
 
@@ -322,6 +323,12 @@ public class TimecardDaoImpl implements TimecardDao {
 	public List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) {
 		logger.info("TimecardDaoImpl -> getErrorsListForBatch");
 		return sessionTemplate.selectList("timecardSqlMap.getErrorsListForBatch", batchId);
+	}
+	
+	@Override
+	public ClientUserEmailDto getBatchDetails(Long batchId) {
+		logger.info("TimecardDaoImpl -> getBatchDetails");
+		return sessionTemplate.selectOne("timecardSqlMap.getBatchDetails", batchId);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
