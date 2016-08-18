@@ -1290,6 +1290,22 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} else if (tcd.getGridConsecutiveDay() == 7) {
 			detailDayType = "7";
 		}
+		
+		if (htgDetails.getIsSundayDay7() == 1) {
+			Calendar cal = Calendar.getInstance();
+			try {
+				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
+			} catch (ParseException e) {
+				e.printStackTrace();
+			}
+			if (cal.get(Calendar.DAY_OF_WEEK) == 1) {
+				// Sunday
+				detailDayType = "7";
+			} else if (cal.get(Calendar.DAY_OF_WEEK) == 7) {
+				// Saturday
+				detailDayType = "6";
+			}
+		}
 		dayType = tcd.getWorkStatus().toUpperCase();
 		
 		System.out.println(tcd.getWorkStatus());
@@ -1310,7 +1326,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		String dayOfWeek = EMPTY_STRING;
 
 		if (tcd.getIsHoliday() == 1) {
-			dayOfWeek = RATE_UNIT_HOUR;
+			dayOfWeek = "H";
 			detailDayType = RATE_UNIT_HOUR;
 		} else {
 			Calendar cal = Calendar.getInstance();
