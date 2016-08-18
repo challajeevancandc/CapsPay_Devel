@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_register_summary] @P_Office             VARCHAR(45),
@@ -639,6 +639,40 @@ AS
         sort_order,
         payment_type
 
+      --  Deductions - garnishments - CREDITS
+      INSERT INTO #tmptable
+                  (pay_sheet_id,
+                   tx_type,
+                   pay_type_code,
+                   pay_units,
+                   pay_rate,
+                   sort_order,
+                   pay_gross,
+                   pay_taxable_gross,
+                   pay_nontaxable_gross,
+                   pay_taxable_units,
+                   pay_nontaxable_units)
+      SELECT     DISTINCT
+                 0 AS pay_sheet_id,
+                 'DED' AS tx_type,
+                 'Garnishments Credits' AS payment_type,
+                 0 AS pay_units,
+                 0 AS pay_rate,
+                 100000 AS sort_order,
+                 --    eor_garn.sort_order,
+                 SUM(isnull(-garn.amount, 0)) AS pay_gross,
+                 0 AS taxable_gross,
+                 0 AS nontaxable_gross,
+                 0 AS taxable_units,
+                 0 AS nontaxable_units
+      FROM       #tmp_keysps tmpKeys
+      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tmpKeys.pay_sheet_id = sheet.pay_sheet_id
+      INNER JOIN Capspay.Eo_Eor_Employee_Garnishment_Credit garn ON sheet.pay_sheet_id = garn.pay_sheet_id
+                                              AND garn.is_deleted = 0
+      ORDER      BY
+        sort_order,
+        payment_type
+
       --  
       --  Deductions - trust fund
       --
@@ -807,4 +841,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+

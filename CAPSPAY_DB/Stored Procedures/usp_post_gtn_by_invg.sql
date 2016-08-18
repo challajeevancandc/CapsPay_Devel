@@ -511,7 +511,7 @@ AS
                                                                         AND Tch.is_deleted = 0
                            INNER JOIN Capspay.Tc_Timecard_Deduction tb ON Tb.timecard_header_id = Tch.timecard_header_id
                                                                           AND Tb.is_deleted = 0				       
-                           WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
+                           WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id AND tb.Eor_Employee_Garnishment_Id IS NULL 
                                       AND Ps.is_deleted = 0							   
                            GROUP      BY
                             Ps.invoice_group_id,
