@@ -1037,3 +1037,7 @@ CREATE TABLE CapsPay.Pr_Gtn_Invoice_Log
  Process_Type VARCHAR(30),
  Process_Start_Time DATETIME,
  Updated_By INT)
+
+
+ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment_Credit
+ADD Pay_Sheet_Id BIGINT NULL 
