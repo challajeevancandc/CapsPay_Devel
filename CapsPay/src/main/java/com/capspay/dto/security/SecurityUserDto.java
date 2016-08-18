@@ -60,8 +60,10 @@ public class SecurityUserDto implements Serializable {
 	
 	private String updatedUserId;
 	
+	private int isExternalUser = 0;
 	List<String> userRoles;
 	List<String> userSecurables;
+	
 	
 	public List<UserRolesMappingDto> userRolesMappingDtoList;
 	
@@ -473,6 +475,14 @@ public class SecurityUserDto implements Serializable {
 
 	public void setUpdatedUserId(String updatedUserId) {
 		this.updatedUserId = updatedUserId;
+	}
+
+	public int getIsExternalUser() {
+		return isExternalUser;
+	}
+
+	public void setIsExternalUser(int isExternalUser) {
+		this.isExternalUser = isExternalUser;
 	}
 
 	public Integer getTotalCount() {

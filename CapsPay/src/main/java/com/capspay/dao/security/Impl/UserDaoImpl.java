@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.login.PasswordHistoryDto;
+import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.SecurityUserHistory;
@@ -117,6 +118,12 @@ public class UserDaoImpl implements UserDao {
 		return sessionTemplate.selectList("userSqlMap.getLoginPasswordHistory", securityUserId);
 	}
 	
+	@Override
+	public ClientUserEmailDto getclientUserEmail(Integer projectId) {
+		logger.info("UserDaoImpl -> getclientUserEmail");
+		return sessionTemplate.selectOne("userSqlMap.getclientUserEmail", projectId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -124,6 +131,5 @@ public class UserDaoImpl implements UserDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
 	
 }
