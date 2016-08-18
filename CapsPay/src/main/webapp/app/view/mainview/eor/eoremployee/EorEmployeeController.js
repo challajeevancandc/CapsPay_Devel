@@ -1973,7 +1973,31 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 
 	/* I9 validation */
-
+	onEorI9ListCDocumentComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		if (me.lookupReference('listCDocumentCombo').getValue() == 'C01') {
+			me.lookupReference('listCIssuingAuthority').setValue('SSA');
+			me.lookupReference('listCDocumentNumber').setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
+			me.lookupReference('listCIssuingAuthority').hide();
+			me.lookupReference('listCDocumentNumber').hide();
+			
+			me.lookupReference('listCIssuingAuthorityDspField').setValue('SSA');
+			me.lookupReference('listCDocumentNumberDspField').setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
+			me.lookupReference('listCIssuingAuthorityDspField').show();
+			me.lookupReference('listCDocumentNumberDspField').show();
+		} else {
+			me.lookupReference('listCIssuingAuthority').setValue('');
+			me.lookupReference('listCDocumentNumber').setValue('');
+			me.lookupReference('listCIssuingAuthority').show();
+			me.lookupReference('listCDocumentNumber').show();
+			
+			me.lookupReference('listCIssuingAuthorityDspField').setValue('');
+			me.lookupReference('listCDocumentNumberDspField').setValue('');
+			me.lookupReference('listCIssuingAuthorityDspField').hide();
+			me.lookupReference('listCDocumentNumberDspField').hide();
+		}
+	},
+	
 	isEorEmployeeI9Valid : function() {
 		var me = this;
 		if (me.listAIsEmpty() && me.listBIsEmpty() && me.listCIsEmpty()) {
