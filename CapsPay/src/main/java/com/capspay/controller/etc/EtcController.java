@@ -4,9 +4,15 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STATUS_OPEN;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -26,6 +32,7 @@ import com.capspay.dto.etc.EtcReportParameters;
 import com.capspay.dto.etc.EtcTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
@@ -53,6 +60,10 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	CrewTimecardService crewTimecardService;
+	
+	@Autowired
+	TimecardService timecardService;
+
 	
 	@Autowired
 	FringeService fringeService;
@@ -304,10 +315,48 @@ public class EtcController extends ErrorHandlingController {
 		return submitReportService.buildReport(params);
 	}
 	
-	@RequestMapping(value = "/etcController/displayTimeCardReport", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody Map<String, String> displayTimeCardReport(@RequestBody  EtcTimecardDto etcTimecardDto) throws Exception {
+	@RequestMapping(value = "/etcController/generatedTimeCardReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, String> generatedTimeCardReport(@RequestBody  EtcTimecardDto etcTimecardDto, HttpServletResponse response) throws Exception {
 		Map<String, String> parameters = new HashMap<String, String>();
-		return submitReportService.buildReport(parameters);
+		
+		// {"reportName":"caps_tc_batch","batch_key":419354,"header_key":3594607,"only_flagged":0,"only_having_notes":0,"hide_gross":0}
+		parameters.put("reportName", "caps_tc_batch");
+		parameters.put("batch_key", etcTimecardDto.getBatchId());
+		parameters.put("header_key", etcTimecardDto.getTimecardHeaderId());
+		parameters.put("only_flagged", "0");
+		parameters.put("only_having_notes", "0");
+		parameters.put("hide_gross", etcTimecardDto.getIsHideGross());
+		
+		try {
+			Map<String, String> results = timecardService.generateTcReport(parameters);
+			
+			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
+				results.put("fileName", (String) results.get("reportName"));
+			}
+			
+/*						
+			File report = submitReportService.displayReport(results.get("reportName"), null, 4, response);
+			
+			byte[] b = new byte[(int) report.length()];
+			try {
+				FileInputStream fileInputStream = new FileInputStream(report);
+				fileInputStream.read(b);
+				for (int i = 0; i < b.length; i++) {
+					System.out.print((char) b[i]);
+				}
+			} catch (FileNotFoundException e) {
+				System.out.println("File Not Found.");
+				e.printStackTrace();
+			} catch (IOException e1) {
+				System.out.println("Error Reading The File.");
+				e1.printStackTrace();
+			}
+			return b;*/
+			return results;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	@RequestMapping(value = "/etcController/displayPointZeroReport", method = RequestMethod.POST, headers = "Accept=application/json")
