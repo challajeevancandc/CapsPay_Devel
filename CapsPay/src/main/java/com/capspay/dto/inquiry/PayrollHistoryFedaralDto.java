@@ -13,6 +13,8 @@ public class PayrollHistoryFedaralDto implements Serializable {
 	private BigDecimal ficaWHAmount;
 	private BigDecimal mediTaxableAmount;
 	private BigDecimal mediWHAmount;
+	private BigDecimal medi2TaxableAmount;
+	private BigDecimal medi2WHAmount;
 	private BigDecimal totalFederal;
 	private BigDecimal totalFederalAmount;
 	/*private BigDecimal futaTaxableAmount;
@@ -66,6 +68,22 @@ public class PayrollHistoryFedaralDto implements Serializable {
 
 	public void setMediWHAmount(BigDecimal mediWHAmount) {
 		this.mediWHAmount = mediWHAmount;
+	}
+
+	public BigDecimal getMedi2TaxableAmount() {
+		return medi2TaxableAmount;
+	}
+
+	public void setMedi2TaxableAmount(BigDecimal medi2TaxableAmount) {
+		this.medi2TaxableAmount = medi2TaxableAmount;
+	}
+
+	public BigDecimal getMedi2WHAmount() {
+		return medi2WHAmount;
+	}
+
+	public void setMedi2WHAmount(BigDecimal medi2whAmount) {
+		medi2WHAmount = medi2whAmount;
 	}
 
 	public BigDecimal getTotalFederal() {

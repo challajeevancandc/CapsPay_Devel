@@ -26,11 +26,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				labelSeparator : '',
 				style : 'font-size:32px;'
 			},
-			items : [{
+			items : [/*{
 				xtype : 'displayfield',
 				fieldLabel : 'None',
 				labelStyle : 'visibility:hidden;font-weight:bold;'
-			}, {
+			}, */{
 				xtype : 'displayfield',
 				fieldLabel : 'Fed Taxable'
 			}, {
@@ -50,10 +50,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				fieldLabel : 'MEDI W/H'
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : 'Total Fed'
+				fieldLabel : 'MEDI 2 Wage'
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : ''
+				fieldLabel : 'MEDI 2 W/H'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Total Fed'
 			}]
 		}, {
 			columnWidth : 0.3,
@@ -67,12 +70,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				value : '',
 				style : 'font-size:32px;'
 			},
-			items : [{
+			items : [/*{
 				xtype : 'displayfield',
 				labelStyle : 'font-weight:bold;',
 				value : '',
 				fieldLabel : ''
-			}, {
+			},*/ {
 				xtype : 'displayfield',
 				name : 'federalTaxableAmount',
 				renderer : Ext.util.Format.numberRenderer('0.00')
@@ -98,17 +101,20 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'totalFederal',
-				reference : 'federalTotal',
+				name : 'medi2TaxableAmount',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : '',
-				value : '',
-				labelStyle : 'visibility:hidden;'
+				name : 'medi2WHAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			}, {
+				xtype : 'displayfield',
+				name : 'totalFederal',
+				reference : 'federalTotal',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}]
 		}]
-	}, {
+	}/*, {
 		xtype : 'displayfield',
 		fieldLabel : 'Employer Contributions',
 		labelWidth : 200,
@@ -186,6 +192,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}]
 		}]
-	}]
+	}*/]
 
 });
