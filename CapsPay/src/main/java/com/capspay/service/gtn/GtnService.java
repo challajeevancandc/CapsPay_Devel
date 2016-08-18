@@ -12,6 +12,7 @@ import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.timecard.DeductionDto;
 
 public interface GtnService {
 
@@ -90,5 +91,7 @@ public interface GtnService {
 	void processGarnishmentCredits(Long invoiceGroupId, List<GtnGarnishmentCreditDto> employeeGarnishmentCredits) throws Exception;
 
 	void processVoidAdjustments(Long invoiceGroupId, Integer updateUser, String voidType, int isNetReturned);
+
+	void updateOffsettingDeductions(List<DeductionDto> deductions);
 
 }

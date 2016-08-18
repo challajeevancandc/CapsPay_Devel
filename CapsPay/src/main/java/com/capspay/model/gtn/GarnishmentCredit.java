@@ -31,6 +31,11 @@ public class GarnishmentCredit implements Serializable {
 	@Column(name = "Timecard_Deduction_Id")
 	private Integer timecardDeductionId;
 	
+	@Column(name = "Eor_Employee_Id")
+	private Integer eorEmployeeId;
+	
+	@Column(name = "Garnishment_Type_Id")
+	private int garnishmentTypeId;
 
 	@Column(name = "Pay_Sheet_Id")
 	private Long paySheetId;
@@ -139,6 +144,22 @@ public class GarnishmentCredit implements Serializable {
 
 	public void setPaySheetId(Long paySheetId) {
 		this.paySheetId = paySheetId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public int getGarnishmentTypeId() {
+		return garnishmentTypeId;
+	}
+
+	public void setGarnishmentTypeId(int garnishmentTypeId) {
+		this.garnishmentTypeId = garnishmentTypeId;
 	}
 
 }

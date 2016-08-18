@@ -217,7 +217,6 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 							
 							if (paymentData.getIsZeroNet() == 0) {
 								// Regular deductions
-								
 								net = net.subtract(paymentData.getEmployeeDeductions());
 								deductions = deductions.add(paymentData.getEmployeeDeductions());
 										

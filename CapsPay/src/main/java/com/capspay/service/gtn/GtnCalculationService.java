@@ -21,6 +21,7 @@ import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
+import com.capspay.dto.timecard.DeductionDto;
 
 public interface GtnCalculationService {
 
@@ -103,4 +104,6 @@ public interface GtnCalculationService {
 	void removeAuditRowById(Map<String, String> deleteParams) throws Exception;
 
 	List<GtnGarnishmentWorkPeriod> getGarnishmentWorkPeriodList(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeGarnishmentId);
+
+	List<DeductionDto> getOffsettingDeductionsByPaySheetId(Long paySheetId);
 }

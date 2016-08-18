@@ -42,6 +42,8 @@ public class GtnGarnishmentDto implements Serializable {
 	private int priority;
 
 	private String garnishmentType;
+	
+	private int garnishmentTypeId;
 
 	private String garnIdentifier;
 
@@ -445,6 +447,14 @@ public class GtnGarnishmentDto implements Serializable {
 
 	public void setGarnishmentCreditAmount(BigDecimal garnishmentCreditAmount) {
 		this.garnishmentCreditAmount = garnishmentCreditAmount;
+	}
+
+	public int getGarnishmentTypeId() {
+		return garnishmentTypeId;
+	}
+
+	public void setGarnishmentTypeId(int garnishmentTypeId) {
+		this.garnishmentTypeId = garnishmentTypeId;
 	}
 
 }
