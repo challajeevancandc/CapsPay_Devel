@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -264,7 +265,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			
 			if (clientcoordinators != null && !clientcoordinators.isEmpty()) {
 				for (CoordinatorDataDto coordinator : clientcoordinators) {
-					toAddresses = toAddresses.concat(STR_COMMA);
+					if (StringUtils.isNotBlank(toAddresses)) {
+						toAddresses = toAddresses.concat(STR_COMMA);
+					} else {
+						toAddresses = EMPTY_STRING;
+					}
 					toAddresses = toAddresses.concat(coordinator.getClientCoOrdinaterEmail());
 				}
 				System.out.println(toAddresses);
