@@ -1,6 +1,6 @@
 SET Quoted_identifier ON
 
-GO
+Go
 
 SET Ansi_nulls ON
 
@@ -485,8 +485,6 @@ AS
           WHERE      pmt.is_deleted = 0
                      AND isnull(pmt.payment_status, '') = ''
 
-
-
           -- Adjustment inside "Week" Window - START
           -- OK to write negative PS_DEDUCTIONS for Garnishments and MTFs
           --
@@ -545,7 +543,7 @@ AS
                                 ps.invoice_group_id,
                                 ps.pay_sheet_id,
                                 MIN(tch.timecard_header_id) AS Timecard_Header_Id,
-						  MAX(CONVERT(INT, tcha.Is_Force_Garnishments_Refund)) AS Is_Force_Garnishments_Refund,
+                                MAX(CONVERT(INT, tcha.is_force_garnishments_refund)) AS Is_Force_Garnishments_Refund,
                                 MIN(tch_old.timecard_header_id) AS Timecard_Header_Id_Old,
                                 MIN(tch_old.pay_sheet_id) AS pay_sheet_id_old
                      FROM       #tmp_neg_timecards zz
@@ -581,11 +579,10 @@ AS
                                               AND sel.pay_sheet_id_old = psd.pay_sheet_id
           WHERE      psd.is_deleted = 0
                      AND psd.eor_employee_garnishment_id IS NOT NULL
-				 AND sel.Is_Force_Garnishments_Refund=0
+                     AND sel.is_force_garnishments_refund = 0
           ORDER      BY
             timecard_header_id,
             eor_employee_garnishment_id -- psd.idps_deduction
-
           -- 
           -- Insert 1-Time Off-Setting Deduction for MTFs
           -- 
@@ -739,7 +736,7 @@ AS
                                                    AND sheet.is_deleted = 0
           WHERE      pd.is_deleted = 0
                      AND ps.is_force_mtf_refund = 1
-				 AND Eor_Employee_Minor_Trust_Fund_Id IS NOT NULL
+                     AND eor_employee_minor_trust_fund_id IS NOT NULL
 
           --Refund Garnishments
           INSERT INTO Capspay.Ps_Deduction
@@ -779,7 +776,7 @@ AS
                                                    AND sheet.is_deleted = 0
           WHERE      pd.is_deleted = 0
                      AND ps.is_force_garnishments_refund = 1
-				 AND Eor_Employee_Garnishment_Id IS NOT NULL
+                     AND eor_employee_garnishment_id IS NOT NULL
 
           INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
                       (eor_employee_minor_trust_fund_id,
@@ -818,7 +815,10 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+                       pay_sheet_id,
+                       eor_employee_id,
+                       garnishment_type_id)
           SELECT     DISTINCT
                      pd.eor_employee_garnishment_id,
                      @P_Invoice_Group_Id AS Invoice_Group_Id,
@@ -828,11 +828,16 @@ AS
                      0 AS Update_Count,
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
-                     @P_User_Id AS Updated_By
+                     @P_User_Id AS Updated_By,
+                     ps.pay_sheet_id,
+                     ps.eor_employee_id,
+                     eor_garn.garnishment_type_id
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_negative_pay_sheets ps ON ps.orig_pay_sheet_id = pd.pay_sheet_id
           INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ps.orig_pay_sheet_id
                                                    AND sheet.is_deleted = 0
+          INNER JOIN Capspay.Eo_Eor_Employee_Garnishment eor_garn ON eor_garn.eor_employee_garnishment_id = pd.eor_employee_garnishment_id
+                                                                     AND eor_garn.is_deleted = 0
           WHERE      pd.is_deleted = 0
                      AND ps.is_force_garnishments_refund = 0
                      AND pd.eor_employee_garnishment_id IS NOT NULL
@@ -947,7 +952,6 @@ AS
 
           IF OBJECT_ID('tempdb..#zz_wrong_employee_net') IS NOT NULL
             DROP TABLE #zz_wrong_employee_net;
-
 
           --
           SET @V_Bad_Rows = 0
