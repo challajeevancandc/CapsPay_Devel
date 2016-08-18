@@ -30,6 +30,10 @@ public class GarnishmentCredit implements Serializable {
 
 	@Column(name = "Timecard_Deduction_Id")
 	private Integer timecardDeductionId;
+	
+
+	@Column(name = "Pay_Sheet_Id")
+	private Long paySheetId;
 
 	@Column(name = "Amount")
 	private BigDecimal amount;
@@ -127,6 +131,14 @@ public class GarnishmentCredit implements Serializable {
 
 	public void setUpdatedBy(Integer updatedBy) {
 		this.updatedBy = updatedBy;
+	}
+
+	public Long getPaySheetId() {
+		return paySheetId;
+	}
+
+	public void setPaySheetId(Long paySheetId) {
+		this.paySheetId = paySheetId;
 	}
 
 }

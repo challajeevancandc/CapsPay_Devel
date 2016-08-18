@@ -209,6 +209,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
 									garnishmentCreditDto.setUpdatedBy(updateUser);
 									garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
+									garnishmentCreditDto.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
 									employeeGarnishmentCredits.add(garnishmentCreditDto);
 								}
 								
