@@ -591,6 +591,10 @@ img.logoImg {
 	padding-top : 5px;
 }
 
+.displayfield-txtcolor {
+	text-transform:uppercase; color:blue;
+}
+
 .displayfield-AdjustBilling {
 	color:blue;
 }

@@ -174,7 +174,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 			bind : {
 				store : '{eorEmployeeCDocumentsList}'
 			},
-			name : 'documentC'
+			name : 'documentC',
+			listeners : {
+				change : 'onEorI9ListCDocumentComboSelect'
+			}
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Issuing Authority',
@@ -184,6 +187,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 			reference : 'listCIssuingAuthority',
 			name : 'issuingAuthorityC'
 		}, {
+			xtype : 'displayfield',
+			fieldLabel : 'Issuing Authority',
+			margin : '5 0 0 0',
+			anchor : '40%',
+			maxWidth : 300,
+			hidden : true,
+			fieldCls : 'displayfield-txtcolor',
+			reference : 'listCIssuingAuthorityDspField'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Document #',
 			margin : '5 0 0 0',
@@ -191,6 +203,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 			maxWidth : 300,
 			reference : 'listCDocumentNumber',
 			name : 'documentNumberC'
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : 'Document #',
+			margin : '13 0 13 0',
+			anchor : '40%',
+			maxWidth : 300,
+			hidden : true,
+			fieldCls : 'displayfield-txtcolor',
+			reference : 'listCDocumentNumberDspField'
 		}, {
 			xtype : 'datefield',
 			fieldLabel : 'Expiration Date',
