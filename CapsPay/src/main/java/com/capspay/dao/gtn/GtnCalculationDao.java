@@ -27,6 +27,7 @@ import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
+import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.GarnishmentCredit;
@@ -158,5 +159,9 @@ public interface GtnCalculationDao {
 	void saveGarnishmentCredit(GarnishmentCredit garnishmentCredit);
 
 	void updatePsPaySheetForGarnishmentCredits(List<GtnGarnishmentCreditDto> employeeGarnishments);
+
+	List<DeductionDto> getOffsettingDeductionsByPaySheetId(Long paySheetId);
+
+	void updateOffsettingDeductions(List<DeductionDto> deductions);
 	
 }

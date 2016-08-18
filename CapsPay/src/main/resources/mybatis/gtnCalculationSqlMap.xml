@@ -394,7 +394,7 @@
 	 	<foreach collection="list" item="sheet"  separator=";">
 			UPDATE CapsPay.Ps_Pay_Sheet
 			SET Net_Amount = Net_Amount - #{sheet.deductionAmount}
-			WHERE Pay_Sheet_Id = #{sheet.paySheetId}
+			WHERE Pay_Sheet_Id = #{sheet.paySheetId} AND Net_Amount - #{sheet.deductionAmount} > 0
 		</foreach>
 	 </update>
 	 
@@ -418,7 +418,24 @@
 	 	<foreach collection="list" item="sheet"  separator=";">
 			UPDATE CapsPay.Ps_Pay_Sheet
 			SET Net_Amount = Net_Amount + #{sheet.amount}
-			WHERE Pay_Sheet_Id = #{sheet.paySheetId}
+			WHERE Pay_Sheet_Id = #{sheet.paySheetId} AND Net_Amount + #{sheet.amount} > 0
+		</foreach>
+	 </update>
+	 
+	 <select id="getOffsettingDeductionsByPaySheetId" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.DeductionDto">
+	 	SELECT tcd.Timecard_Deduction_Id AS timecardDeductionId, tcd.Amount FROM CapsPay.Tc_Timecard_Deduction tcd
+		INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
+		WHERE tcd.Is_Deleted = 0
+			AND tch.Is_Deleted = 0
+			AND tch.Pay_Sheet_Id = #{paySheetId}
+			AND tcd.Deduction_Type_Id = 1139;
+	 </select>
+	 
+	 <update id="updateOffsettingDeductions" parameterType="java.util.List">
+	 	<foreach collection="list" item="tcd"  separator=";">
+			UPDATE CapsPay.Tc_Timecard_Deduction
+			SET Amount = #{tcd.amount}
+			WHERE Timecard_Deduction_Id = #{tcd.timecardDeductionId}
 		</foreach>
 	 </update>
 </mapper>

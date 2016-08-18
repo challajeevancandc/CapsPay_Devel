@@ -29,6 +29,10 @@ public class GtnGarnishmentCreditDto implements Serializable {
 	private Integer updatedBy;
 	
 	private Long paySheetId;
+	
+	private Integer eorEmployeeId;
+	
+	private int garnishmentTypeId;
 
 	public Integer getEorEmployeeGarnishmentCreditId() {
 		return eorEmployeeGarnishmentCreditId;
@@ -116,6 +120,22 @@ public class GtnGarnishmentCreditDto implements Serializable {
 
 	public void setPaySheetId(Long paySheetId) {
 		this.paySheetId = paySheetId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public int getGarnishmentTypeId() {
+		return garnishmentTypeId;
+	}
+
+	public void setGarnishmentTypeId(int garnishmentTypeId) {
+		this.garnishmentTypeId = garnishmentTypeId;
 	}
 
 }

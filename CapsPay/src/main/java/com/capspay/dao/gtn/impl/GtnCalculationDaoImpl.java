@@ -40,6 +40,7 @@ import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
+import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.GarnishmentCredit;
@@ -587,8 +588,20 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		entityManager.flush();
 	}
 	
+	@Override
+	public List<DeductionDto> getOffsettingDeductionsByPaySheetId(final Long paySheetId) {
+		logger.info("GtnCalculationDaoImpl -> saveGarnishmentCredit");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getOffsettingDeductionsByPaySheetId", paySheetId);
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+	
+	@Override
+	public void updateOffsettingDeductions(List<DeductionDto> deductions) {
+		logger.info("GtnCalculationDaoImpl -> updateOffsettingDeductions");
+		sessionTemplate.update("gtnCalculationSqlMap.updateOffsettingDeductions", deductions);
 	}
 
 }

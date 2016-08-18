@@ -30,6 +30,7 @@ import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.GtnPsPaymentDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -772,7 +773,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				}
 			}
 		}
-		
+
 		// Update PS PAYSHEET
 		gtnCalculationDao.updatePsPaySheetForGarnishmentCredits(employeeGarnishmentCredits);
 		
@@ -780,4 +781,12 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		gtnCalculationDao.updatePsPaymentForGarnishment(savedPsPayments);
 	
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updateOffsettingDeductions(List<DeductionDto> deductions) {
+		logger.info("GtnServiceImpl -> updateOffsettingDeductions");
+		gtnCalculationDao.updateOffsettingDeductions(deductions);
+	}
+
 }

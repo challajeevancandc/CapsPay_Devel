@@ -56,6 +56,7 @@ import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
+import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.InvoiceMessage;
@@ -994,6 +995,11 @@ import com.symmetry.ste.FederalFilingStatus;
 	public List<GtnGarnishmentWorkPeriod> getGarnishmentWorkPeriodList(final Long invoiceGroupId, final Integer eorEmployeeId, final Integer eorEmployeeGarnishmentId) {
 		logger.info("GtnCalculationServiceImpl -> getGarnishmentWorkPeriodList");
 		return gtnCalculationDao.getGarnishmentWorkPeriodList(invoiceGroupId, eorEmployeeId, eorEmployeeGarnishmentId);
+	}
+	@Override
+	public List<DeductionDto> getOffsettingDeductionsByPaySheetId(Long paySheetId) {
+		logger.info("GtnCalculationServiceImpl -> getOffsettingDeductionsByPaySheetId");
+		return gtnCalculationDao.getOffsettingDeductionsByPaySheetId(paySheetId);
 	}
 }
 
