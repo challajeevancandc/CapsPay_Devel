@@ -416,6 +416,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 		region : 'south',
 		xtype : 'form',
 		reference : 'southVoidAdjustmentForm',
+		permissionType : 'VoidAdjustments',
 		layout : 'vbox',
 		defaults : {
 			width : '100%'
