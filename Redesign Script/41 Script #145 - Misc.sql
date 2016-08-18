@@ -1041,3 +1041,6 @@ CREATE TABLE CapsPay.Pr_Gtn_Invoice_Log
 
 ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment_Credit
 ADD Pay_Sheet_Id BIGINT NULL 
+
+  ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment_Credit
+ADD Eor_Employee_Id INT NULL
