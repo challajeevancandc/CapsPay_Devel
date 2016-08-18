@@ -326584,7 +326584,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
                     bind: {
                         store: '{eorEmployeeCDocumentsList}'
                     },
-                    name: 'documentC'
+                    name: 'documentC',
+                    listeners: {
+                        change: 'onEorI9ListCDocumentComboSelect'
+                    }
                 },
                 {
                     xtype: 'customtextfield',
@@ -326596,6 +326599,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
                     name: 'issuingAuthorityC'
                 },
                 {
+                    xtype: 'displayfield',
+                    fieldLabel: 'Issuing Authority',
+                    margin: '5 0 0 0',
+                    anchor: '40%',
+                    maxWidth: 300,
+                    hidden: true,
+                    fieldCls: 'displayfield-txtcolor',
+                    reference: 'listCIssuingAuthorityDspField'
+                },
+                {
                     xtype: 'customtextfield',
                     fieldLabel: 'Document #',
                     margin: '5 0 0 0',
@@ -326603,6 +326616,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
                     maxWidth: 300,
                     reference: 'listCDocumentNumber',
                     name: 'documentNumberC'
+                },
+                {
+                    xtype: 'displayfield',
+                    fieldLabel: 'Document #',
+                    margin: '13 0 13 0',
+                    anchor: '40%',
+                    maxWidth: 300,
+                    hidden: true,
+                    fieldCls: 'displayfield-txtcolor',
+                    reference: 'listCDocumentNumberDspField'
                 },
                 {
                     xtype: 'datefield',
@@ -328643,6 +328666,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         return true;
     },
     /* I9 validation */
+    onEorI9ListCDocumentComboSelect: function(cmb, record, eOpts) {
+        var me = this;
+        if (me.lookupReference('listCDocumentCombo').getValue() == 'C01') {
+            me.lookupReference('listCIssuingAuthority').setValue('SSA');
+            me.lookupReference('listCDocumentNumber').setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
+            me.lookupReference('listCIssuingAuthority').hide();
+            me.lookupReference('listCDocumentNumber').hide();
+            me.lookupReference('listCIssuingAuthorityDspField').setValue('SSA');
+            me.lookupReference('listCDocumentNumberDspField').setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
+            me.lookupReference('listCIssuingAuthorityDspField').show();
+            me.lookupReference('listCDocumentNumberDspField').show();
+        } else {
+            me.lookupReference('listCIssuingAuthority').setValue('');
+            me.lookupReference('listCDocumentNumber').setValue('');
+            me.lookupReference('listCIssuingAuthority').show();
+            me.lookupReference('listCDocumentNumber').show();
+            me.lookupReference('listCIssuingAuthorityDspField').setValue('');
+            me.lookupReference('listCDocumentNumberDspField').setValue('');
+            me.lookupReference('listCIssuingAuthorityDspField').hide();
+            me.lookupReference('listCDocumentNumberDspField').hide();
+        }
+    },
     isEorEmployeeI9Valid: function() {
         var me = this;
         if (me.listAIsEmpty() && me.listBIsEmpty() && me.listCIsEmpty()) {
@@ -342843,6 +342888,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
             region: 'south',
             xtype: 'form',
             reference: 'southVoidAdjustmentForm',
+            permissionType: 'VoidAdjustments',
             layout: 'vbox',
             defaults: {
                 width: '100%'
@@ -369284,5 +369330,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
