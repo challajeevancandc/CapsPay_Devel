@@ -3,7 +3,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [CapsPay].[rp_invoice_details_by_show_ids] @P_Office                TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_invoice_details_by_show_ids] @P_Office                TINYINT,
                                                            @P_Client_Id             BIGINT,
                                                            @P_Project_Id            BIGINT,
                                                            @P_Invoice_Group_Id_From BIGINT,

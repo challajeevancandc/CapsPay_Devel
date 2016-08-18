@@ -421,7 +421,7 @@ AS
                               Pay.ssn + ' - ' + Pay.payee + ' check amount of '
                               + CONVERT(VARCHAR, ps_net_amount)
                               + ' does not match calculated net of '
-                              + CONVERT(VARCHAR, (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0)))
+                              + CONVERT(VARCHAR, (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) - COALESCE(garn_credit_amount, 0)))
                           END AS [Message],
                           0 AS Deleted,
                           GETDATE() AS Created_on,
@@ -530,6 +530,23 @@ AS
                                                                 AND Pd.is_deleted = 0
                                                                 AND (Pd.eor_employee_garnishment_id IS NOT NULL
                                                                       OR Pd.eor_employee_minor_trust_fund_id IS NOT NULL)
+                          WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
+                                     AND Ps.is_deleted = 0
+                          GROUP      BY
+                           Ps.invoice_group_id,
+                           Ps.pay_sheet_id,
+                           Ps.eor_employee_id,
+                           Ps.payee) garn ON Pay.pay_sheet_id = Garn.pay_sheet_id
+          LEFT OUTER JOIN(
+                         --show the garnishment credits
+                         SELECT     Ps.invoice_group_id,
+                                    Ps.pay_sheet_id,
+                                    Ps.eor_employee_id,
+                                    Ps.payee,
+                                    SUM(Pd.amount) AS garn_credit_amount
+                          FROM       Capspay.Ps_Pay_Sheet ps
+                          INNER JOIN Capspay.Ps_Deduction pd ON Pd.pay_sheet_id = Ps.pay_sheet_id
+                                                                AND Pd.is_deleted = 0
                           WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
                                      AND Ps.is_deleted = 0
                           GROUP      BY
@@ -696,5 +713,6 @@ AS
           THROW;
       END Catch
   END
+
 
 
