@@ -243,6 +243,19 @@
 		        AND usr.is_deleted = 0
 		        AND COALESCE(pr.is_active, 1) = 1; 
     </select>
+    
+    <select id="getclientUserEmail" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.ClientUserEmailDto">
+    
+		SELECT  cc.Client_Name AS clientName,
+		        cc.Client_Coordinator_Email clientEmail,
+		        cp.Proj_Name AS projectName
+		FROM    CapsPay.Cl_Client cc
+		        INNER JOIN CapsPay.Cl_Project cp ON cp.Client_Id = cc.Client_Id
+		                                            AND cp.Is_Deleted = 0
+		WHERE   cp.Project_Id = #{projectId}
+		        AND cc.Is_Deleted = 0
+    
+    </select>
 
 </mapper>
 
