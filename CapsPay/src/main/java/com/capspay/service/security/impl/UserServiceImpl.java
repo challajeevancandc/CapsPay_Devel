@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.security.UserDao;
+import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
@@ -92,7 +93,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		User user = new User();
 		Integer existingUser = 0;
 		String otp = null;
-		
 		try {
 			if (securityUserDto.getUserId().length() > 0) {
 				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
@@ -184,6 +184,10 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					}
 				}
 			}
+			if (securityUserDto.getIsExternalUser() == 1) {
+				sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
+				
+			}
 			// Sending mail
 			if (otp != null) {
 				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp);
@@ -197,8 +201,25 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		}
 	}
 	
+	
+	
+	private void sendMailForExternalUser(String userId, Integer clientId, Integer projectId, String ccAddresses) {
+		logger.info("UserServiceImpl -> sendMailForExternalUser");
+		ClientUserEmailDto clientEmail = new ClientUserEmailDto();
+		clientEmail = userDao.getclientUserEmail(projectId);
+		String toAddresses = clientEmail.getClientEmail();
+		
+		String subject = "CapsPay userid for Client: " + clientEmail.getClientName() + ", Job: " + clientEmail.getProjectName();
+		
+		String message = "Client: " + clientEmail.getClientName() + " has created a CapsPay userid for you to use for Job: " + clientEmail.getProjectName() +" \n" +
+							"The userid is: " + userId +" \n" + "\n" + "You will receive one time password in a separate email.";
+		
+		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
+		
+	}
+
 	@Override
-	public void sendResetPassword(String toAddresses,  String ccAddresses, String userId, String oneTimePassword) {
+	public void sendResetPassword(String toAddresses, String ccAddresses, String userId, String oneTimePassword) {
 
 		String message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
 				 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";

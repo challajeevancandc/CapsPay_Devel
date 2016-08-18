@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.ProjectDto;
@@ -238,7 +239,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							securityUserDto.setUpdateCount(0);
 							securityUserDto.setDeleted(0);
 							securityUserDto.setUpdateUser(projectDto.getUpdateUser());
-	
+							securityUserDto.setIsExternalUser(1);
 							List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
 							UserRolesMappingDto userRoles = new UserRolesMappingDto();
 							userRoles.setSecurityRoleId(7);
@@ -250,8 +251,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 							userService.saveOrUpdateUserRoles(securityUserDto);
 							projectDto.setProjectUserId(securityUserDto.getUserId());
-	
-							// Mail Code need to be added
 						}
 					}
 					BeanUtils.copyProperties(project, projectDto);
@@ -447,7 +446,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 		} else {
-			filterParams.append("");	
+			filterParams.append(EMPTY_STRING);	
 		}
 		return filterParams;
 	}

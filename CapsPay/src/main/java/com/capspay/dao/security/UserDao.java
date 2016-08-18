@@ -3,6 +3,7 @@ package com.capspay.dao.security;
 import java.util.List;
 
 import com.capspay.dto.login.PasswordHistoryDto;
+import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.SecurityUserHistory;
@@ -34,4 +35,7 @@ public interface UserDao {
 	void saveSecurityUserHistory(SecurityUserHistory securityUserHistory);
 	
 	List<PasswordHistoryDto> getLoginPasswordHistory(Integer securityUserId);
+	
+	ClientUserEmailDto getclientUserEmail (Integer projectId);
+	
 }
