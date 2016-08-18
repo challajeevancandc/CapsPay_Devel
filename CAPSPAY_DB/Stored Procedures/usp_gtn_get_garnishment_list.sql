@@ -1,5 +1,6 @@
-SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
@@ -77,6 +78,7 @@ AS
                           emp_garn.eor_employee_garnishment_id AS eorEmployeeGarnishmentId,
                           emp_garn.priority AS priority,
                           garn_type.garnishment_type AS garnishmentType,
+					 garn_type.garnishment_type_id AS garnishmentTypeId,
                           CASE
                             WHEN garn_type.garnishment_type = 'CHILD_SUPPORT' THEN
                               concat(COALESCE(emp_garn.case_identifier, ''), ' ', COALESCE(emp_garn.order_identifier, ''))
@@ -234,6 +236,7 @@ AS
                           emp_garn.eor_employee_garnishment_id AS eorEmployeeGarnishmentId,
                           emp_garn.priority AS priority,
                           garn_type.garnishment_type AS garnishmentType,
+					 garn_type.garnishment_type_id AS garnishmentTypeId,
                           CASE
                             WHEN garn_type.garnishment_type = 'CHILD_SUPPORT' THEN
                               concat(COALESCE(emp_garn.case_identifier, ''), ' ', COALESCE(emp_garn.order_identifier, ''))
@@ -370,16 +373,20 @@ AS
             emp_garn.eor_employee_garnishment_id,
             ps.pay_sheet_id
 
+		  SELECT *
+		  INTO   #zz_final_garn
+		  FROM   #temp_garn
+		  UNION ALL
+		  SELECT *
+		  FROM   #temp_garn_irs_support 
+
+
           SELECT     garn.*,
                      COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
                      (grs.totalgross - tax.totaltax) AS disposibleIncome,
                      COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount,
 				 ISNULL(emp_garn_credit.amount,0) AS garnishmentCreditAmount
-          FROM       (SELECT *
-                      FROM   #temp_garn
-                      UNION ALL
-                      SELECT *
-                      FROM   #temp_garn_irs_support) garn
+          FROM       #zz_final_garn garn
           INNER JOIN (SELECT     sheet.eor_employee_id,
                                  SUM(tcg.g_gross) AS totalGross
                       FROM       Capspay.Tc_Timecard_Gross tcg
@@ -446,19 +453,19 @@ AS
                                            AND sheet.pay_period_sa = t1.workperiod))
                       GROUP      BY
                        sheet.eor_employee_id) periodNet ON periodNet.eor_employee_id = garn.eoremployeeid
-          LEFT JOIN  (SELECT garn_cred.eor_employee_garnishment_id,
+          LEFT JOIN  (SELECT t1.eorEmployeeId,
                              SUM(garn_cred.amount) AS amount
                       FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
-				  INNER JOIN CapsPay.Eo_Eor_Employee_Garnishment garn ON garn.Eor_Employee_Garnishment_Id = garn_cred.Eor_Employee_Garnishment_Id AND garn.Is_Deleted=0
-                      INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = garn.Eor_Employee_Id AND ps.Is_Deleted=0
-				  WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id
-				  GROUP  BY
-                       garn_cred.eor_employee_garnishment_id) emp_garn_credit ON garn.eoremployeegarnishmentid = emp_garn_credit.Eor_employee_garnishment_id
+				  INNER JOIN #zz_final_garn t1 ON t1.eorEmployeeId = garn_cred.Eor_Employee_Id AND t1.garnishmentTypeId = garn_cred.garnishment_type_id
+				  WHERE garn_cred.Is_Deleted = 0 
+				  GROUP BY  t1.eorEmployeeId
+		) emp_garn_credit ON garn.eorEmployeeId = emp_garn_credit.eorEmployeeId
           ORDER      BY
             garn.eoremployeeid,
             -- garn.garnishmenttype,
-            garn.priority
+            garn.priority;		
       END Try
+
 
       BEGIN Catch
           SET @V_Error = error_number()
@@ -468,4 +475,3 @@ AS
       END Catch
   END
 
-GO
