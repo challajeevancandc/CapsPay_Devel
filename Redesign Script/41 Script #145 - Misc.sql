@@ -1030,3 +1030,10 @@ Alter table Eo_Eor_Employee DROP Constraint FK_eo_eor_employee_Eor_Employee_Mast
 Alter table Cl_Project_Benefit_Grp DROP Constraint FK_Cl_Project_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group
 Alter table Cl_Client_Benefit_Grp DROP Constraint FK_Cl_Client_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group
 Alter table Cl_Client DROP Constraint FK_Cl_Client_Client_Type_Id
+
+CREATE TABLE CapsPay.Pr_Gtn_Invoice_Log
+(Gtn_Invoice_Log_Id INT IDENTITY PRIMARY KEY,
+ Invoice_Group_Id BIGINT,
+ Process_Type VARCHAR(30),
+ Process_Start_Time DATETIME,
+ Updated_By INT)
