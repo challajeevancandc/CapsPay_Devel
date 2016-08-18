@@ -747,6 +747,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				GarnishmentCredit garnishmentCredit = new GarnishmentCredit();
 				BeanUtils.copyProperties(garnishmentCredit, employeeGarnishmentCreditDto);
 				garnishmentCredit.setEorEmployeeGarnishmentCreditId(null);
+				garnishmentCredit.setTimecardDeductionId(null);
 				gtnCalculationDao.saveGarnishmentCredit(garnishmentCredit);
 				
 				BigDecimal garnishmentCreditAmount = employeeGarnishmentCreditDto.getAmount().negate();
