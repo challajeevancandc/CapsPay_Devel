@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id INT,
                                                             @P_User_Id          INT,
@@ -683,6 +680,7 @@ AS
 
           --Negative pay_sheets
           SELECT     ps.pay_sheet_id,
+				 ps.eor_employee_id,
                      tch_adj_from.pay_sheet_id AS orig_pay_sheet_id,
                      tcha.is_force_mtf_refund,
                      tcha.is_force_garnishments_refund
@@ -829,7 +827,7 @@ AS
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
-                     ps.pay_sheet_id,
+                     null,
                      ps.eor_employee_id,
                      eor_garn.garnishment_type_id
           FROM       Capspay.Ps_Deduction pd
@@ -1036,4 +1034,3 @@ AS
         DROP TABLE #zz_wrong_employee_net;
   END
 
-Go 

@@ -545,7 +545,7 @@ AS
                                     Ps.payee,
                                     SUM(Pd.amount) AS garn_credit_amount
                           FROM       Capspay.Ps_Pay_Sheet ps
-                          INNER JOIN Capspay.Ps_Deduction pd ON Pd.pay_sheet_id = Ps.pay_sheet_id
+                          INNER JOIN Capspay.Eo_Eor_Employee_Garnishment_Credit pd ON Pd.pay_sheet_id = Ps.pay_sheet_id
                                                                 AND Pd.is_deleted = 0
                           WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
                                      AND Ps.is_deleted = 0
@@ -553,7 +553,7 @@ AS
                            Ps.invoice_group_id,
                            Ps.pay_sheet_id,
                            Ps.eor_employee_id,
-                           Ps.payee) garn ON Pay.pay_sheet_id = Garn.pay_sheet_id
+                           Ps.payee) garn_credit ON Pay.pay_sheet_id = garn_credit.pay_sheet_id
           LEFT OUTER JOIN(SELECT     current_idpay_sheet AS pay_sheet_id,
                                      SUM(Ps.net_amount) AS Ps_orig_net_amount
                           FROM       Capspay.Ps_Pay_Sheet ps
@@ -574,7 +574,7 @@ AS
                           GROUP      BY
                            current_idpay_sheet) void_net ON Pay.pay_sheet_id = Void_net.pay_sheet_id
           WHERE           ps_net_amount != pp_amount
-                           OR (ps_net_amount != (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) + COALESCE(ps_orig_net_amount, 0)))
+                           OR (ps_net_amount != (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) - COALESCE(garn_credit.garn_credit_amount, 0) + COALESCE(ps_orig_net_amount, 0)))
 
           SET @V_Incorrect_Net = CASE
                                    WHEN @@ROWCOUNT < 0 THEN
