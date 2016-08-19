@@ -251,16 +251,18 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
 		clientUserEmailDto = timecardDao.getBatchDetails(batchId);
 		toAddresses = clientUserEmailDto.getClientEmail();
-		ccAddresses = clientUserEmailDto.getProjectEmail();
 		
 		if (action.equals("complete")) {
+			// both Client user and project User will get emails
+			ccAddresses = clientUserEmailDto.getProjectEmail();
 			subject = "CapsPay Batch " + batchId + " is now Completed";
 			message = "CapsPay Batch " + batchId + " is now Completed. This batch is for Client: " + clientUserEmailDto.getClientName() + ", Project: " + clientUserEmailDto.getProjectName();
 		} else if (action.equals("submit")) {
+			// Only Client User will get email
 			subject = "CapsPay Batch " + batchId + " is now Submitted";
 			message = "CapsPay Batch " + batchId + " is now Submitted. This batch is for Client: " + clientUserEmailDto.getClientName() + ", Project: " + clientUserEmailDto.getProjectName();
 		} else if (action.equals("reject")) {
-			
+			// Client User and client Coordinators will get email
 			clientcoordinators = projectLocationDao.getClientCoOrdinatorEmailsByProjectId(clientUserEmailDto.getProjectId());
 			
 			if (clientcoordinators != null && !clientcoordinators.isEmpty()) {
@@ -274,7 +276,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				}
 				System.out.println(toAddresses);
 			}
-			ccAddresses = EMPTY_STRING;
+			//ccAddresses = EMPTY_STRING;
 			subject = "CapsPay Batch " + batchId + " is now Open";
 			message = "CapsPay Batch " + batchId + " is now Open. This batch is for Client: " + clientUserEmailDto.getClientName() + ", Project: " + clientUserEmailDto.getProjectName() +" \n" + "\n" +
 					  "CAPS have rejected the batch for this reason: " + " \n" + reason;
