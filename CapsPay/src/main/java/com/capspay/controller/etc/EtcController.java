@@ -329,15 +329,7 @@ public class EtcController extends ErrorHandlingController {
 		parameters.put("hide_gross", etcTimecardDto.getIsHideGross());
 		
 		try {
-			Map<String, String> results = timecardService.generateTcReport(parameters);
-			
-			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
-				results.put("fileName", (String) results.get("reportName"));
-			}
-			
-			File report = submitReportService.displayReport(results.get("reportName"), null, 4, response);
-			
-			return getBytesFromFile(report);
+			return timecardService.generateTcReportForEtc(parameters);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

@@ -54,4 +54,6 @@ public interface TimecardService {
 	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception;
 	
 	void insertHtgMessages(List<TimeCardMessageDto> timecardMessageList) throws Exception;
+
+	byte[] generateTcReportForEtc(Map<String, String> parameters) throws Exception;
 }
