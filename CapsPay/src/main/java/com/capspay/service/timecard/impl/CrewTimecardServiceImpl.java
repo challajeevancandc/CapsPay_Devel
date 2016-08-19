@@ -1486,6 +1486,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		
+		tch.setUnionLocalId(crewTimeCardHtgDetails.getUnionLocalId());
 		tch.setContractId(contractIds.get(0));
 		tch.setScheduleId(crewTimeCardHtgDetails.getScheduleId());
 		tch.setContractUnionScheduleOccupationId(crewTimeCardHtgDetails.getScheduleOccupationId());

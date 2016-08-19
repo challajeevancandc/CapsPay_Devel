@@ -234,7 +234,8 @@
            	ttt.timecard_type AS timecardType,
            	hc.Is_Ndb_Allowed AS isNdbAllowed,
            	hc.Is_Hide_Drive_Time AS isHideDriveTime,
-           	hs.is_show_daily_rate AS isShowDailyRate
+           	hs.is_show_daily_rate AS isShowDailyRate,
+           	un.union_local_id AS unionLocalId
 		FROM CapsPay.Hg_Contract hc 
 		INNER JOIN CapsPay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.Contract_Id = hc.Contract_Id
 		INNER JOIN Capspay.Ax_union_local un WITH (NOLOCK) ON huc.union_local_id = un.union_local_id
@@ -315,7 +316,8 @@
            	ttt.timecard_type AS timecardType,
            	hc.Is_Ndb_Allowed AS isNdbAllowed,
            	hc.Is_Hide_Drive_Time AS isHideDriveTime,
-           	hs.is_show_daily_rate AS isShowDailyRate     
+           	hs.is_show_daily_rate AS isShowDailyRate,
+           	un.union_local_id AS unionLocalId  
 		FROM CapsPay.Hg_Contract hc 
 		INNER JOIN CapsPay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.Contract_Id = hc.Contract_Id
 		INNER JOIN Capspay.Ax_union_local un WITH (NOLOCK) ON huc.union_local_id = un.union_local_id

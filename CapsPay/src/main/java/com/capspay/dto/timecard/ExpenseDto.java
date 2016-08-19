@@ -43,9 +43,9 @@ public class ExpenseDto implements Serializable {
 	private Integer clientProdJobNumberId;
 	private Integer updateUser;
 	private String updateDatetime;
-	private Integer updateCount;
-	private Integer deleted;
-	private Integer isSplit;
+	private int updateCount = 0;
+	private int deleted = 0;
+	private int isSplit = 0;
 	
 	private BigDecimal totalExpenses;
 	private BigDecimal totalGross;

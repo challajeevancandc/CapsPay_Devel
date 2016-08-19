@@ -1749,137 +1749,73 @@ public class GtnServiceHelper {
 	
 	public static BigDecimal getDiff(GtnGrossData taxes, String taxType, BigDecimal ytdLimit) {
 		BigDecimal overWageBase = BigDecimal.ZERO;
-		
-		if (taxType.substring(0, 2).equals("00")) {
-			
-			//Federal Taxes
-			if (taxType.equals("00-000-0000-FIT-000")) {
 
-				//No Cut-Off
+		if (taxType.substring(0, 2).equals("00")) {
+			// Federal Taxes
+			if (taxType.equals("00-000-0000-FIT-000")) {
+				// No Cut-Off
 				taxes.setOverWageBase(overWageBase);
 				return BigDecimal.ZERO;
-
-			}
-			else {
-				
+			} else {
 				if (taxType.equals("00-000-0000-ER_FUTA-000")) {
-
-					//if (pcd.getYtdERFUTACalculatedOn().abs().compareTo(ytdLimit) <= 0) {
 					if (taxes.getYtdErFutaCalculatedOn().abs().compareTo(ytdLimit) < 0) {
 						taxes.setOverWageBase(overWageBase);
 						return taxes.getYtdErFutaWages().abs().subtract(taxes.getYtdErFutaCalculatedOn().abs());
-						
-					}
-					else {
-						
-						overWageBase = taxes.getYtdErFutaCalculatedOn().abs().subtract(ytdLimit);
+					} 
+					overWageBase = taxes.getYtdErFutaCalculatedOn().abs().subtract(ytdLimit);
+					taxes.setOverWageBase(overWageBase);
+					return taxes.getYtdErFutaWages().abs().subtract(ytdLimit);
+				} else if (taxType.equals("00-000-0000-ER_FUTA-SUP")) {
+					if (taxes.getYtdErFutaSupCalculatedOn().abs().compareTo(ytdLimit) < 0) {
 						taxes.setOverWageBase(overWageBase);
-						return taxes.getYtdErFutaWages().abs().subtract(ytdLimit);
-						
+						return taxes.getYtdErFutaSupWages().abs().subtract(taxes.getYtdErFutaSupCalculatedOn().abs());
 					}
-
-				}
-				else {
-					
-					if (taxType.equals("00-000-0000-ER_FUTA-SUP")) {
-
-						//if (pcd.getYtdERFUTASupCalculatedOn().abs().compareTo(ytdLimit) <= 0) {
-						if (taxes.getYtdErFutaSupCalculatedOn().abs().compareTo(ytdLimit) < 0) {
+					overWageBase = taxes.getYtdErFutaSupCalculatedOn().abs().subtract(ytdLimit);
+					taxes.setOverWageBase(overWageBase);
+					return taxes.getYtdErFutaSupWages().abs().subtract(ytdLimit);
+				} else if (taxType.contains("FICA-")) {
+					if (taxType.equals("00-000-0000-FICA-000")) {
+						if (taxes.getYtdFicaCalculatedOn().abs().compareTo(ytdLimit) < 0) {
 							taxes.setOverWageBase(overWageBase);
-							return taxes.getYtdErFutaSupWages().abs().subtract(taxes.getYtdErFutaSupCalculatedOn().abs());
-							
+							return taxes.getYtdFicaWages().abs().subtract(taxes.getYtdFicaCalculatedOn().abs());
+
 						}
-						else {
-							
-							overWageBase = taxes.getYtdErFutaSupCalculatedOn().abs().subtract(ytdLimit);
+						overWageBase = taxes.getYtdFicaCalculatedOn().abs().subtract(ytdLimit);
+						taxes.setOverWageBase(overWageBase);
+						return taxes.getYtdFicaWages().abs().subtract(ytdLimit);
+					} else {
+						if (taxes.getYtdErFicaCalculatedOn().abs().compareTo(ytdLimit) < 0) {
 							taxes.setOverWageBase(overWageBase);
-							return taxes.getYtdErFutaSupWages().abs().subtract(ytdLimit);
-							
-						}
-
-					}
-					else {
+							return taxes.getYtdErFicaWages().abs().subtract(taxes.getYtdErFicaCalculatedOn().abs());
+						} 
 						
-						if (taxType.contains("FICA-")) {
-							
-							if (taxType.equals("00-000-0000-FICA-000")) {
-
-								//if (pcd.getYtdFICACalculatedOn().abs().compareTo(ytdLimit) <= 0) {
-								if (taxes.getYtdFicaCalculatedOn().abs().compareTo(ytdLimit) < 0) {
-									taxes.setOverWageBase(overWageBase);
-									return taxes.getYtdFicaWages().abs().subtract(taxes.getYtdFicaCalculatedOn().abs());
-									
-								}
-								else {
-									
-									overWageBase = taxes.getYtdFicaCalculatedOn().abs().subtract(ytdLimit);
-									taxes.setOverWageBase(overWageBase);
-									return taxes.getYtdFicaWages().abs().subtract(ytdLimit);
-									
-								}
-								
-							}
-							else {
-
-								//if (pcd.getYtdERFICACalculatedOn().abs().compareTo(ytdLimit) <= 0) {
-								if (taxes.getYtdErFicaCalculatedOn().abs().compareTo(ytdLimit) < 0) {
-									taxes.setOverWageBase(overWageBase);
-									return taxes.getYtdErFicaWages().abs().subtract(taxes.getYtdErFicaCalculatedOn().abs());
-									
-								}
-								else {
-									
-									overWageBase = taxes.getYtdErFicaCalculatedOn().abs().subtract(ytdLimit);
-									taxes.setOverWageBase(overWageBase);
-									return taxes.getYtdErFicaWages().abs().subtract(ytdLimit);
-									
-								}
-								
-							}
-
-						}
-						else {
-							
-							if (taxType.contains("MEDI-")) {
-
-								//No Cut-Off
-								taxes.setOverWageBase(overWageBase);
-								return BigDecimal.ZERO;
-
-							}
-							else {
-								
-								//Unknown Federal Tax!
-								
-							}
-							
-						}
-						
+						overWageBase = taxes.getYtdErFicaCalculatedOn().abs().subtract(ytdLimit);
+						taxes.setOverWageBase(overWageBase);
+						return taxes.getYtdErFicaWages().abs().subtract(ytdLimit);
 					}
-					
+
+				} else if (taxType.contains("MEDI-")) {
+					// No Cut-Off
+					taxes.setOverWageBase(overWageBase);
+					return BigDecimal.ZERO;
+				} else {
+					// Un konw tax
 				}
-				
 			}
+		} else {
 			
+			// state taxes
+			GtnGrossYtdData stateTax = taxes.getYtdStateTaxGross().get(taxType);
+			// Tax found
+			if (stateTax.getCalculatedOn().abs().compareTo(ytdLimit) < 0) {
+				taxes.setOverWageBase(overWageBase);
+				return stateTax.getTaxable().abs().subtract(stateTax.getCalculatedOn().abs());
+			} 
+			overWageBase = stateTax.getCalculatedOn().abs().subtract(ytdLimit);
+			taxes.setOverWageBase(overWageBase);
+			return stateTax.getTaxable().abs().subtract(ytdLimit);
 		}
-		else {
-					GtnGrossYtdData stateTax = taxes.getYtdStateTaxGross().get(taxType);
-					//Tax found
-					//if (ytdCalculatedOn[j].abs().compareTo(ytdLimit) <= 0) {
-					if (stateTax.getCalculatedOn().abs().compareTo(ytdLimit) < 0) {
-						taxes.setOverWageBase(overWageBase);
-						return stateTax.getTaxable().abs().subtract(stateTax.getCalculatedOn().abs());
-						
-					}
-					else {
-						
-						overWageBase = stateTax.getCalculatedOn().abs().subtract(ytdLimit);
-						taxes.setOverWageBase(overWageBase);
-						return stateTax.getTaxable().abs().subtract(ytdLimit);
-						
-					}
-			}
-			
+
 		taxes.setOverWageBase(overWageBase);
 		return BigDecimal.ZERO;
 	}
@@ -1899,21 +1835,17 @@ public class GtnServiceHelper {
 				rate = adjustment.getTaxRate().abs().divide(GtnConstants.NUMBER_100, 6, RoundingMode.HALF_UP);
 			} else if (adjustment.getAmount().compareTo(BigDecimal.ZERO) != 0
 					&& adjustment.getCalculatedOn().compareTo(BigDecimal.ZERO) != 0) {
-
 				rate = adjustment.getAmount().abs().divide(adjustment.getCalculatedOn().abs(), 6, RoundingMode.HALF_UP);
 			}
 
-			
 			if (diff.compareTo(BigDecimal.ZERO) == 0) {
-
 				if (adjustment.getTaxable().compareTo(adjustment.getCalculatedOn()) != 0) {
 					// Should only happen when Adjustments have been processed out of order
 					adjustmentTax.setCalculatedOn(adjustment.getTaxable());
 					adjustmentTax.setAmount((adjustment.getTaxable().multiply(rate)).setScale(2, RoundingMode.HALF_UP));
 				}
-
 			} else {
-
+				
 				if (diff.compareTo(adjustment.getTaxable().abs()) >= 0) {
 					
 					if (taxes.getOverWageBase().compareTo(BigDecimal.ZERO) > 0) {
