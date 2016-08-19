@@ -1,7 +1,7 @@
 CREATE TABLE [CapsPay].[Hg_Ot_Rule_Multiplier_Detail]
 (
 [Ot_Rule_Multiplier_Detail_Id] [bigint] NOT NULL IDENTITY(1735, 1),
-[Rule_Multiplier] [int] NULL,
+[Rule_Multiplier] DECIMAL(12, 6) NULL,
 [Rule_Hours] [decimal] (5, 2) NULL,
 [Ot_Rule_Detail_Id] [bigint] NULL,
 [Ot_Rule_Multiplier_Id] [int] NULL,
