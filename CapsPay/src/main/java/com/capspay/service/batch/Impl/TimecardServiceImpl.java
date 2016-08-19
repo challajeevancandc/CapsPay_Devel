@@ -325,6 +325,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public Map<String, String> generateTcReport(Map<String, String> parameters) throws Exception {
 		logger.info("TimecardServiceImpl -> generateTcReport");
 		try {
@@ -334,9 +335,25 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			report.setIsTcReport(1);
 			report.setIsCrystal(0);
 			report.setIsKodakReport(0);
-			// Long batchId = (Long) parameters.get("batch_key");
-			// Long timecardHeaderId = (Long) parameters.get("header_key");
 			return buildJasperReport(report, parameters);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public byte[] generateTcReportForEtc(Map<String, String> parameters) throws Exception {
+		logger.info("TimecardServiceImpl -> generateTcReport");
+		try {
+			ReportComboDto report = new ReportComboDto();
+			report.setReportName((String) parameters.get("reportName"));
+			report.setFileName(report.getReportName());
+			report.setIsTcReport(1);
+			report.setIsCrystal(0);
+			report.setIsKodakReport(0);
+			return buildJasperReportForEtc(report, parameters);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

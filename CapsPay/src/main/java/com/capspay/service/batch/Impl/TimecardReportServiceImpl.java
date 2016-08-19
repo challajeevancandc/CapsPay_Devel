@@ -1,16 +1,16 @@
 package com.capspay.service.batch.Impl;
 
 import java.io.File;
+import java.io.IOException;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
+import javax.servlet.ServletOutputStream;
 import javax.sql.DataSource;
-
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JasperFillManager;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
@@ -19,6 +19,11 @@ import org.springframework.core.env.Environment;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.utils.reports.ReportUtil;
+
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
 
 @PropertySource("file:///var/capspay/login.properties")
 public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility {
@@ -94,7 +99,116 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 
 		} catch (Exception e) {
 			e.printStackTrace();
+		} finally {
+			if (connection != null) {
+				try {
+					connection.close();
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
 		}
 		return results;
+	}
+	
+	protected byte[] buildJasperReportForEtc(ReportComboDto report, Map<String, String> params) throws JRException {
+
+		String reportName = report.getReportName() + ".jasper";
+		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
+		String reportFileName = reportDir + reportName;
+		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
+		String printFile = uniqueFilename + ".jprint";
+		
+		Connection connection = null;
+		Map<String, String> results = new HashMap<String, String>();
+		int dbConnectionNumber = 0;// report.getIsDatabaseConnection(); CHANGE
+									// IT
+		Object contextConnection = null;
+		
+		JasperPrint jasperPrint = null;
+
+		try {
+			Context context = new InitialContext();
+			if (dbConnectionNumber > 0) {
+				try {
+					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
+				} catch (Exception e) {
+					dbConnectionNumber = 0;
+				}
+			}
+			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
+				contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
+			}
+
+			File reportFile = new File(reportFileName);
+			if (!reportFile.exists()) {
+				String message = "File " + reportFileName + " not found. The report design must be compiled first.";
+				return message.getBytes();
+			}
+			results.put("reportName", printFile);
+
+			Map<String, Object> parameters = new HashMap<String, Object>();
+			parameters.put("SUBREPORT_DIR", reportDir);
+			// parameters.put("", reportFileName);
+			String headerKey = params.get("header_key");
+			String batchKey = params.get("batch_key");
+			String onlyFlagged = params.get("only_flagged");
+			String onlyHavingNotes = params.get("only_having_notes");
+			
+			if(params.containsKey("header_key")){
+				parameters.put("header_key", headerKey != null ? Long.valueOf(headerKey).longValue() : null);
+			}
+			
+			parameters.put("batch_key", Long.valueOf(batchKey).longValue());
+			
+			parameters.put("only_flagged", Integer.parseInt(onlyFlagged));
+			
+			if(params.containsKey("only_having_notes")){
+				parameters.put("only_having_notes", onlyHavingNotes != null ? Integer.parseInt(onlyHavingNotes) : 0);
+			}
+			
+			if(params.containsKey("hide_gross") && params.get("hide_gross") != null) {
+				parameters.put("hide_gross", Integer.parseInt(params.get("hide_gross")));
+			}
+
+			DataSource dataSource = (DataSource) contextConnection;
+			connection = dataSource.getConnection();
+			connection.setReadOnly(true);
+			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+			
+			jasperPrint = JasperFillManager.fillReport(reportFileName, parameters, connection);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			if (connection != null) {
+				try {
+					connection.close();
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+		
+		if (jasperPrint == null) {
+			return "Error: the filled report was null.".getBytes();
+		}
+
+		ServletOutputStream ouputStream = null;
+		try {
+			// export report to pdf and stream back to browser
+			byte[] pdfasbytes = JasperExportManager.exportReportToPdf(jasperPrint);
+			return pdfasbytes;
+		} catch (JRException e) {
+			e.printStackTrace();
+			return e.getMessage().getBytes();
+		} finally {
+			if (ouputStream != null) {
+				try {
+					ouputStream.close();
+				} catch (IOException ex) {
+				}
+			}
+		}
 	}
 }
