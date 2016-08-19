@@ -17,7 +17,7 @@ public class TimecardGrossDto implements Serializable {
 	private Integer mp2Units;
 	private Integer isForce;
 	private BigDecimal calcPayRate;
-	private Integer multiplier;
+	private BigDecimal multiplier = BigDecimal.ZERO;
 	private BigDecimal hours = BigDecimal.ZERO;
 	private BigDecimal gross = BigDecimal.ZERO;
 	private Integer isActualWork;
@@ -172,11 +172,11 @@ public class TimecardGrossDto implements Serializable {
 		this.calcPayRate = calcPayRate;
 	}
 
-	public Integer getMultiplier() {
+	public BigDecimal getMultiplier() {
 		return multiplier;
 	}
 
-	public void setMultiplier(Integer multiplier) {
+	public void setMultiplier(BigDecimal multiplier) {
 		this.multiplier = multiplier;
 	}
 

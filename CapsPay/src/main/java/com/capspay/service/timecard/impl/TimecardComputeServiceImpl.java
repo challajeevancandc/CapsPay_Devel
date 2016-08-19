@@ -200,7 +200,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setTk10Value(timecardDay.getTk10Value());
 			timecardGross.setPayTypeCode(PAY_TYPE_REG_CODE);
 			// timecardGross.setPayType(PAY_TYPE_REG);
-			timecardGross.setMultiplier(100);
+			timecardGross.setMultiplier(new BigDecimal(100));
 			// Find hourly rate & worked hours
 			if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
 				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(8);
@@ -619,7 +619,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 
 					tcg.setHourlyPayRate(tcg.getCalcPayRate());
-					tcg.setMultiplier(100);
+					tcg.setMultiplier(new BigDecimal(100));
 					tcg.setMp1Units(0);
 					tcg.setMp2Units(0);
 					tcg.setIsActualWork(0);
@@ -821,7 +821,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						tcg.setMp2Units(0);
 						tcg.setHours(BigDecimal.ONE);
 						tcg.setActualWorkHours(BigDecimal.ZERO);
-						tcg.setMultiplier(100);
+						tcg.setMultiplier(new BigDecimal(100));
 						tcg.setCalcPayRate(tcd.getHourlyPayRate());
 						tcg.setGross(BigDecimal.ZERO);
 						
@@ -2444,10 +2444,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							if (hourCount.add(timecardGrossDto.getHours()).compareTo(invadedHours) >= 0) {
 								temp = invadedHours.subtract(hourCount);
 
-								if (rvRule.getRvMultipleCap().compareTo(BigDecimal.ZERO) > 0 && new BigDecimal(timecardGrossDto.getMultiplier()).compareTo(rvRule.getRvMultipleCap()) >= 0) {
+								if (rvRule.getRvMultipleCap().compareTo(BigDecimal.ZERO) > 0 
+										&& timecardGrossDto.getMultiplier().compareTo(rvRule.getRvMultipleCap()) >= 0) {
 									multCap = rvRule.getRvMultipleCap();
 								} else {
-									multCap = new BigDecimal(timecardGrossDto.getMultiplier());
+									multCap = timecardGrossDto.getMultiplier();
 								}
 
 								temp = temp.multiply(multCap);
@@ -2845,7 +2846,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 			if (rulePaymentDaily.startsWith("PREVXGRD+")) {
 				// Use first multiplier of current day.
-				multiplier = multiplier.multiply(new BigDecimal(tcd.getTimecardGrossList().get(0).getMultiplier()).divide(NUMBER_100, 4, RoundingMode.HALF_UP));
+				multiplier = multiplier.multiply(tcd.getTimecardGrossList().get(0).getMultiplier().divide(NUMBER_100, 4, RoundingMode.HALF_UP));
 				multiplier = multiplier.add(additionalMultiplier);
 				additionalMultiplier = BigDecimal.ZERO;
 

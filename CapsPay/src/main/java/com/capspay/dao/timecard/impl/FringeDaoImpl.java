@@ -191,7 +191,7 @@ public class FringeDaoImpl implements FringeDao {
 		OneDayPayAssignmentDto result;
 
 		oneDayPayAssignmentDto.setDayNumber(oneDayPayAssignmentDto.getDayNumber() == null ? 0 : oneDayPayAssignmentDto.getDayNumber());
-		oneDayPayAssignmentDto.setMultiplier(oneDayPayAssignmentDto.getMultiplier() == null ? 0 : oneDayPayAssignmentDto.getMultiplier());
+		oneDayPayAssignmentDto.setMultiplier(oneDayPayAssignmentDto.getMultiplier());
 		result = sessionTemplate.selectOne("fringeSqlMap.getBatchOneDayPayAssignmentList", oneDayPayAssignmentDto);
 		
 		if (result == null) {

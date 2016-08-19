@@ -39,7 +39,7 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 	}, {
 		name : 'multiplier',
 		defaultValue : 100,
-		type : 'int'
+		type : 'float'
 	}, {
 		name : 'contractId',
 		type : 'int'

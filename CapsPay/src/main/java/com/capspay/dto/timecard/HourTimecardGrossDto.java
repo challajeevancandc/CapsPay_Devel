@@ -25,7 +25,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private String payTypeCode;
 	private String payTypeCodeDescription;
 	private String payTypeDescription;
-	private Integer multiplier;
+	private BigDecimal multiplier = BigDecimal.ZERO;
 	private BigDecimal guaranteeHours;
 	private String workState;
 	private Integer isMultiple;
@@ -253,11 +253,11 @@ public class HourTimecardGrossDto implements Serializable {
 		this.payTypeDescription = payTypeDescription;
 	}
 
-	public Integer getMultiplier() {
+	public BigDecimal getMultiplier() {
 		return multiplier;
 	}
 
-	public void setMultiplier(Integer multiplier) {
+	public void setMultiplier(BigDecimal multiplier) {
 		this.multiplier = multiplier;
 	}
 
