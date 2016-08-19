@@ -4,7 +4,7 @@ Go
 
 SET Ansi_nulls ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
                                                   @P_Project_Id             VARCHAR(Max),
@@ -86,9 +86,6 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
-
-      IF OBJECT_ID('tempdb..#tch_expense_locations') IS NOT NULL
-        DROP TABLE #tch_expense_locations
 
       CREATE TABLE #beakeys
         (
@@ -605,7 +602,8 @@ AS
                          tcg.updated_by,
                          tcg.is_hide_rate,
                          tcg.is_override_sick_time_hours,
-                         tcg.sick_time_hours
+                         tcg.sick_time_hours,
+					tcg.Expense_Location
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
               INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -708,7 +706,8 @@ AS
                          tcg.updated_by,
                          tcg.is_hide_rate,
                          tcg.is_override_sick_time_hours,
-                         tcg.sick_time_hours
+                         tcg.sick_time_hours,
+					tcg.Expense_Location
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                           AND tcg.is_deleted = 0
@@ -809,7 +808,8 @@ AS
                          tce.updated_by,
                          0 AS is_hide_rate,
                          0 AS is_override_sick_time_hours,
-                         0 AS sick_time_hours
+                         0 AS sick_time_hours,
+					tce.Expense_Location
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                    AND tce.is_deleted = 0
@@ -912,7 +912,8 @@ AS
                          tco.updated_by,
                          0 AS is_hide_rate,
                          0 AS is_override_sick_time_hours,
-                         0 AS sick_time_hours
+                         0 AS sick_time_hours,
+					NULL AS expense_location
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                      AND tco.is_deleted = 0
@@ -933,14 +934,6 @@ AS
       CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
         ON #tmp_gross_lines(timecard_header_id)
 
-      SELECT #beakeys.timecard_header_id,
-             loc.loc_code AS expense_location
-      INTO   #tch_expense_locations
-      FROM   #beakeys
-      JOIN   Capspay.Tc_Expense tce ON tce.timecard_header_id = #beakeys.timecard_header_id
-                                       AND tce.is_deleted = 0
-      JOIN   Capspay.Su_Location loc ON loc.location_id = tce.location_id
-                                        AND loc.is_deleted = 0
 
       --Holiday Amount
       SELECT     #beakeys.timecard_header_id,
@@ -980,7 +973,7 @@ AS
                       Un.union_id,
                       Tcg.work_state,
                       iif(@P_Report_Id IN (2, 3)
-                          AND pt.is_show_hours = 1, COALESCE(tch_exp_loc.expense_location, loc.loc_code), loc.loc_code) AS loc_code,
+                          AND pt.is_show_hours = 1, COALESCE(tcg.Expense_Location, loc.loc_code), loc.loc_code) AS loc_code,
                       iif(@P_Report_Id IN (2, 3)
                           AND pt.is_show_hours = 1, '', loc.loc_name) AS loc_name,
                       iif(@P_Report_Id IN (2, 3)
@@ -1094,7 +1087,6 @@ AS
       LEFT JOIN       #beahol Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
       LEFT JOIN       Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                              AND Cpjn.is_deleted = 0
-      LEFT OUTER JOIN #tch_expense_locations tch_exp_loc ON tch_exp_loc.timecard_header_id = #beakeys.timecard_header_id
       WHERE           (@P_Client_Prod_Job_Num_Id IS NULL
                         OR Cpjn.client_prod_job_num_id IN (@P_Client_Prod_Job_Num_Id))
       GROUP           BY
@@ -1104,7 +1096,7 @@ AS
         Un.union_id,
         Tcg.work_state,
         iif(@P_Report_Id IN (2, 3)
-            AND pt.is_show_hours = 1, COALESCE(tch_exp_loc.expense_location, loc.loc_code), loc.loc_code),
+            AND pt.is_show_hours = 1, COALESCE(tcg.Expense_Location, loc.loc_code), loc.loc_code),
         iif(@P_Report_Id IN (2, 3)
             AND pt.is_show_hours = 1, '', loc.loc_name),
         iif(@P_Report_Id IN (2, 3)
