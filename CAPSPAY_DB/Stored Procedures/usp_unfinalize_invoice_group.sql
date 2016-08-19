@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_unfinalize_invoice_group] @P_Invoice_Group_Id BIGINT,
                                                           @P_User_Id          INT,
@@ -88,65 +85,44 @@ AS
           SET @V_Ig_Rows = @@ROWCOUNT
 
           -- Delete Garnishment Credits as IG has been unfinalized
-          IF OBJECT_ID('tempdb..#tmp_garnishment_credit') IS NOT NULL
-            DROP TABLE #tmp_garnishment_credit
-
-          SELECT     eor_gar_cred.eor_employee_garnishment_credit_id
-          INTO       #tmp_garnishment_credit
-          FROM       Capspay.Pr_Invoice_Group ig
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
-                                                AND ps.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee_Garnishment eor_gar ON eor_gar.eor_employee_id = ps.eor_employee_id
-                                                                    AND eor_gar.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee_Garnishment_Credit eor_gar_cred ON eor_gar_cred.eor_employee_garnishment_id = eor_gar.eor_employee_garnishment_id
-                                                                                AND eor_gar_cred.invoice_group_id = ig.invoice_group_id
-                                                                                AND eor_gar_cred.is_deleted = 0
-          WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
-
           UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
           SET    is_deleted = 1,
                  updated_on = GETDATE(),
                  updated_by = @P_User_Id
-          FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit eor_gar_cred,
-                 #tmp_garnishment_credit gar_cred
-          WHERE  eor_gar_cred.eor_employee_garnishment_credit_id = gar_cred.eor_employee_garnishment_credit_id
-
-          SET @V_Garn_Credit_Rows = @@ROWCOUNT
-
-          IF OBJECT_ID('tempdb..#tmp_garnishment_credit') IS NOT NULL
-            DROP TABLE #tmp_garnishment_credit
+          FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit eor_gar_cred
+		INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = eor_gar_cred.Pay_Sheet_Id
+          WHERE  sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
 
           -- Delete MTF Credits as IG has been unfinalized
-          IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
-            DROP TABLE #tmp_minor_trust_fund_credit
+          --IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
+          --  DROP TABLE #tmp_minor_trust_fund_credit
 
-          SELECT     eor_mtf_cred.eor_employee_minor_trust_fund_credit_id
-          INTO       #tmp_minor_trust_fund_credit
-          FROM       Capspay.Pr_Invoice_Group ig
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
-                                                AND ps.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund eor_mtf ON eor_mtf.eor_employee_id = ps.eor_employee_id
-                                                                         AND eor_mtf.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit eor_mtf_cred ON eor_mtf_cred.eor_employee_minor_trust_fund_id = eor_mtf.eor_employee_minor_trust_fund_id
-                                                                                     AND eor_mtf_cred.invoice_group_id = Ig.invoice_group_id
-                                                                                     AND eor_mtf_cred.is_deleted = 0
-          WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
+          --SELECT     eor_mtf_cred.eor_employee_minor_trust_fund_credit_id
+          --INTO       #tmp_minor_trust_fund_credit
+          --FROM       Capspay.Pr_Invoice_Group ig
+          --INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
+          --                                      AND ps.is_deleted = 0
+          --INNER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund eor_mtf ON eor_mtf.eor_employee_id = ps.eor_employee_id
+          --                                                               AND eor_mtf.is_deleted = 0
+          --INNER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit eor_mtf_cred ON eor_mtf_cred.eor_employee_minor_trust_fund_id = eor_mtf.eor_employee_minor_trust_fund_id
+          --                                                                           AND eor_mtf_cred.invoice_group_id = Ig.invoice_group_id
+          --                                                                           AND eor_mtf_cred.is_deleted = 0
+          --WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
 
-          UPDATE Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
-          SET    is_deleted = 1,
-                 updated_on = GETDATE(),
-                 updated_by = @P_User_Id
-          FROM   Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit eor_mtf_cred
-                 INNER JOIN #tmp_minor_trust_fund_credit mtf_cred ON mtf_cred.eor_employee_minor_trust_fund_credit_id = eor_mtf_cred.eor_employee_minor_trust_fund_credit_id
+          --UPDATE Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
+          --SET    is_deleted = 1,
+          --       updated_on = GETDATE(),
+          --       updated_by = @P_User_Id
+          --FROM   Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit eor_mtf_cred
+          --       INNER JOIN #tmp_minor_trust_fund_credit mtf_cred ON mtf_cred.eor_employee_minor_trust_fund_credit_id = eor_mtf_cred.eor_employee_minor_trust_fund_credit_id
 
-          SET @V_Mtf_Credit_Rows = @@ROWCOUNT
+          --SET @V_Mtf_Credit_Rows = @@ROWCOUNT
 
           IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
             DROP TABLE #tmp_minor_trust_fund_credit
 
           SET @V_Tot_Rows = @V_Payment_Rows + @V_Ig_Rows
-                            + @V_Bank_Check_Rows + @V_Garn_Credit_Rows
-                            + @V_Mtf_Credit_Rows
+                            + @V_Bank_Check_Rows 
           SET @P_Rows_Updated = @V_Tot_Rows
       END Try
 
@@ -155,4 +131,4 @@ AS
       END Catch
   END
 
-Go 
+
