@@ -218051,7 +218051,7 @@ Ext.define('CapsPay.model.rules.OtRuleDetailMultiplier', {
         },
         {
             name: 'ruleMultiplier',
-            type: 'int'
+            type: 'float'
         },
         {
             name: 'ruleHours',
@@ -219297,7 +219297,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                     hideTrigger: true,
                                     minValue: 0,
                                     maxValue: 9999,
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
@@ -219310,7 +219310,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
                                     hideTrigger: true,
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     minValue: 0,
                                     maxValue: 9999,
@@ -219324,7 +219324,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     minValue: 0,
                                     hideTrigger: true,
@@ -219339,7 +219339,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
@@ -219356,7 +219356,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
@@ -219371,7 +219371,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
@@ -219387,7 +219387,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
@@ -219403,7 +219403,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
@@ -219419,7 +219419,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
@@ -219435,7 +219435,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    decimalPrecision: 2,
+                                    decimalPrecision: 6,
                                     allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
@@ -336295,10 +336295,10 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
         }
     },
     performConsolidateGtnProcess: function(viewController, paramsObject, currentForm, currentGrid) {
-        Ext.Ajax.setTimeout(360000);
+        Ext.Ajax.setTimeout(600000);
         Ext.Ajax.request({
             url: 'gtnController/performConsolidateGtnProcess',
-            timeout: 360000,
+            timeout: 600000,
             // 120 seconds
             method: 'POST',
             params: paramsObject,
@@ -351369,7 +351369,7 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
         {
             name: 'multiplier',
             defaultValue: 100,
-            type: 'int'
+            type: 'float'
         },
         {
             name: 'contractId',
@@ -369374,5 +369374,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
