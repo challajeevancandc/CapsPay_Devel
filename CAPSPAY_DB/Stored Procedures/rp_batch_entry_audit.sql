@@ -1743,6 +1743,21 @@ AS
       --	aggregates
       --	
       INSERT INTO #beaagg
+SELECT    Aggregate_by,
+MAX(Aggregate_by_header),
+MAX(Invoice_group_id) AS Invoice_group_id,
+MAX(Client_name) AS Client_name,
+MAX(client_id) AS client_id,
+MAX(Am_customer_num) AS Am_customer_num,
+MAX(client_type) AS client_type,
+MAX(Proj_name) AS Proj_name,
+MAX(Job_number) AS Job_number,
+MAX(Description) AS Description,
+MAX(Am_job_num) AS Am_job_num,
+MAX(Batches) AS Batches,
+MAX(Batch_notes) AS Batch_notes
+	 FROM (
+
       SELECT     DISTINCT
                  CASE
                    WHEN @P_Aggregate_By = 'Timecard' THEN
@@ -1966,24 +1981,10 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id
       LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON Cl.client_id = Claddr.client_id
                                                              AND Claddr.addr_type = 'P'
-                                                             AND Claddr.is_deleted = 0
-      --GROUP      BY
-      --  CASE
-      --    WHEN @P_Aggregate_By = 'Timecard' THEN
-      --      CAST(Keys.Timecard_header_id AS CHAR)
-      --    WHEN @P_Aggregate_By = 'Batch' THEN
-      --      CAST(Pb.Batch_id AS CHAR)
-      --    WHEN @P_Aggregate_By = 'Invoice' THEN
-      --      CONVERT(VARCHAR, Inv.Invoice_num)
-      --    WHEN @P_Aggregate_By = 'CPJN' THEN
-      --      CONVERT(VARCHAR, Keys.Client_prod_job_num_id)
-      --    WHEN @P_Aggregate_By = 'Project' THEN
-      --      Proj.Proj_name
-      --    ELSE
-      --      CAST(Keys.Timecard_header_id AS CHAR)
-      --  END
+                                                             AND Claddr.is_deleted = 0) AS a
+      GROUP BY a.Aggregate_by
       ORDER      BY
-        aggregate_by;
+        a.aggregate_by;
 
       --
       --  Final resultset
