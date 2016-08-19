@@ -31,6 +31,7 @@ import com.capspay.dto.etc.EtcAddressVerficationDto;
 import com.capspay.dto.etc.EtcReportParameters;
 import com.capspay.dto.etc.EtcTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.projects.ProjectLocationService;
@@ -334,7 +335,6 @@ public class EtcController extends ErrorHandlingController {
 				results.put("fileName", (String) results.get("reportName"));
 			}
 			
-						
 			File report = submitReportService.displayReport(results.get("reportName"), null, 4, response);
 			
 			return getBytesFromFile(report);
@@ -381,9 +381,10 @@ public class EtcController extends ErrorHandlingController {
 				
 				List<MessageDto> messages = crewTimecardHeaderDto.getMessageList();
 				if (crewTimecardHeaderDto.getIsSucces() == 1) {
+					List<ExpenseDto> expenseList = crewTimecardHeaderDto.getExpenseList();
 					crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getTimecardType(), isFirstCompute);
 					crewTimecardHeaderDto.setIsSucces(isSuccess);
-				
+					crewTimecardHeaderDto.setExpenseList(expenseList);
 					if (messages != null && !messages.isEmpty()) {
 						if (crewTimecardHeaderDto.getMessageList() != null) {
 							crewTimecardHeaderDto.getMessageList().addAll(messages);	

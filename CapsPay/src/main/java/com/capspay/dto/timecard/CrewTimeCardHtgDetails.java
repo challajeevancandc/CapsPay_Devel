@@ -38,6 +38,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isForcePremOtBasedOn10;
 	private int isSameBumpOnPremiumDays;
 	private int isHideDriveTime;
+	
+	private int unionLocalId;
 
 	// Schedule
 	private int unionContractId;
@@ -1111,6 +1113,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setPreviousWeekWorkHours(BigDecimal previousWeekWorkHours) {
 		this.previousWeekWorkHours = previousWeekWorkHours;
+	}
+
+	public int getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(int unionLocalId) {
+		this.unionLocalId = unionLocalId;
 	}
 
 }
