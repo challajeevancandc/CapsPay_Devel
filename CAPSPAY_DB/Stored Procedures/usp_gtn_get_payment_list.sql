@@ -264,7 +264,7 @@ AS
                                                                            AND tc_ded.is_deleted = 0
           INNER JOIN Capspay.Pr_Deduction_Type ded_type WITH (Nolock) ON tc_ded.deduction_type_id = ded_type.deduction_type_id
                                                                          AND ded_type.is_deleted = 0
-														   AND ded_type.Deduction_Type_Id != 1139
+														   AND ded_type.Deduction_Type_Id != 1153 -- Exclude offsetting garnsihment credit
           INNER JOIN Capspay.Eo_Eor_Employee emp WITH (Nolock) ON emp.eor_employee_id = tch.eor_employee_id
                                                                   AND emp.is_deleted = 0
           WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
