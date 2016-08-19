@@ -316,7 +316,7 @@ public class EtcController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/etcController/generatedTimeCardReport", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody Map<String, String> generatedTimeCardReport(@RequestBody  EtcTimecardDto etcTimecardDto, HttpServletResponse response) throws Exception {
+	public @ResponseBody byte[] generatedTimeCardReport(@RequestBody  EtcTimecardDto etcTimecardDto, HttpServletResponse response) throws Exception {
 		Map<String, String> parameters = new HashMap<String, String>();
 		
 		// {"reportName":"caps_tc_batch","batch_key":419354,"header_key":3594607,"only_flagged":0,"only_having_notes":0,"hide_gross":0}
@@ -334,35 +334,20 @@ public class EtcController extends ErrorHandlingController {
 				results.put("fileName", (String) results.get("reportName"));
 			}
 			
-/*						
+						
 			File report = submitReportService.displayReport(results.get("reportName"), null, 4, response);
 			
-			byte[] b = new byte[(int) report.length()];
-			try {
-				FileInputStream fileInputStream = new FileInputStream(report);
-				fileInputStream.read(b);
-				for (int i = 0; i < b.length; i++) {
-					System.out.print((char) b[i]);
-				}
-			} catch (FileNotFoundException e) {
-				System.out.println("File Not Found.");
-				e.printStackTrace();
-			} catch (IOException e1) {
-				System.out.println("Error Reading The File.");
-				e1.printStackTrace();
-			}
-			return b;*/
-			return results;
+			return getBytesFromFile(report);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
 	
-	@RequestMapping(value = "/etcController/displayPointZeroReport", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody Map<String, String> displayPointZeroReport(@RequestBody  EtcTimecardDto etcTimecardDto) throws Exception {
-		Map<String, String> parameters = new HashMap<String, String>();
-		return submitReportService.buildReport(parameters);
+	@RequestMapping(value = "/etcController/generatePointZeroReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody byte[] generatePointZeroReport(@RequestBody  EtcTimecardDto etcTimecardDto, HttpServletResponse response) throws Exception {
+		File report = submitReportService.pointZeroReport(Integer.parseInt(etcTimecardDto.getBatchId()), response);
+		return getBytesFromFile(report);
 	}
 
 	@RequestMapping(value = "/etcController/computeTimeCard", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -422,7 +407,23 @@ public class EtcController extends ErrorHandlingController {
 			logger.error(e.getMessage());
 			throw e;
 		}
+	}
 	
+	// generates byte array for the file.
+	private byte[] getBytesFromFile(File reportFile) {
+		byte[] b = new byte[(int) reportFile.length()];
+		try {
+			FileInputStream fileInputStream = new FileInputStream(reportFile);
+			fileInputStream.read(b);
+			fileInputStream.close();
+		} catch (FileNotFoundException e) {
+			System.out.println("File Not Found.");
+			e.printStackTrace();
+		} catch (IOException e1) {
+			System.out.println("Error Reading The File.");
+			e1.printStackTrace();
+		}
+		return b;
 	}
 	
 }
