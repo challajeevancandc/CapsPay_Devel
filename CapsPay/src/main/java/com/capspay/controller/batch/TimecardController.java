@@ -296,12 +296,22 @@ public class TimecardController extends ErrorHandlingController {
 				timecardService.updateBatchStatus(batchId, userId, "Running");
 				
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
-					// No need to compute hour cards
-					crewTimecardDto.setIsCalcError(0);
-					if (!crewTimecardDto.getTimecardType().equals("HRC")) {
-						resultCrewTimecardDto = new CrewTimecardHeaderDto();
-						if (onlyFlaggedTc) {
-							if (crewTimecardDto.getIsFlagged() == 1) {
+					if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
+						// should not compute negative timecards
+						// No need to compute hour cards
+						crewTimecardDto.setIsCalcError(0);
+						if (!crewTimecardDto.getTimecardType().equals("HRC")) {
+							resultCrewTimecardDto = new CrewTimecardHeaderDto();
+							if (onlyFlaggedTc) {
+								if (crewTimecardDto.getIsFlagged() == 1) {
+									timecardService.processCrewTimecard(userId, crewTimecardDto);
+									if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
+										resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
+									} else {
+										resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+									}
+								}
+							} else {
 								timecardService.processCrewTimecard(userId, crewTimecardDto);
 								if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
 									resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
@@ -309,37 +319,30 @@ public class TimecardController extends ErrorHandlingController {
 									resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
 								}
 							}
-						} else {
-							timecardService.processCrewTimecard(userId, crewTimecardDto);
-							if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
-								resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
-							} else {
-								resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
-							}
-						}
-						
-						if (resultCrewTimecardDto.getMessageList() != null && !resultCrewTimecardDto.getMessageList().isEmpty()) {
-							// read HTG messages
-							htgMessageList = resultCrewTimecardDto.getMessageList();
-							TimeCardMessageDto htgDto;
-							for (MessageDto htgMessage : htgMessageList) {
-								htgDto = new TimeCardMessageDto();
-								htgDto.setBatchId(crewTimecardDto.getBatchId());
-								htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-								htgDto.setSSN(crewTimecardDto.getSsn());
-								htgDto.setCreatedOn(new Date());
-								htgDto.setProcessType("HTG");
-								if (htgMessage.getIsError() == 1) {
-									htgDto.setSeverity("E");
-									isErrored = true;
-								} else {
-									htgDto.setSeverity("W");
+							
+							if (resultCrewTimecardDto.getMessageList() != null && !resultCrewTimecardDto.getMessageList().isEmpty()) {
+								// read HTG messages
+								htgMessageList = resultCrewTimecardDto.getMessageList();
+								TimeCardMessageDto htgDto;
+								for (MessageDto htgMessage : htgMessageList) {
+									htgDto = new TimeCardMessageDto();
+									htgDto.setBatchId(crewTimecardDto.getBatchId());
+									htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+									htgDto.setSSN(crewTimecardDto.getSsn());
+									htgDto.setCreatedOn(new Date());
+									htgDto.setProcessType("HTG");
+									if (htgMessage.getIsError() == 1) {
+										htgDto.setSeverity("E");
+										isErrored = true;
+									} else {
+										htgDto.setSeverity("W");
+									}
+									System.out.println(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
+									htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
+									htgDto.setDeleted(0);
+									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+									messageList.add(htgDto);
 								}
-								System.out.println(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
-								htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
-								htgDto.setDeleted(0);
-								htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
-								messageList.add(htgDto);
 							}
 						}
 					}
@@ -350,25 +353,27 @@ public class TimecardController extends ErrorHandlingController {
 				}
 				
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
-					// Calculate fringes
-					if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
-						if (!result) {
-							isErrored = true;
+					if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
+						// Calculate fringes
+						if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+							Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
+							if (!result) {
+								isErrored = true;
+							}
+						} else {
+							Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
+							if (!result) {
+								isErrored = true;
+							}
 						}
-					} else {
-						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
-						if (!result) {
-							isErrored = true;
-						}
+						
+						// Calculate Deductions  
+						HourTimecardDto hourTimecardDto = new HourTimecardDto();
+						BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+						BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
+						hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
+						htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 					}
-					
-					// Re-Calculate Deductions  
-					HourTimecardDto hourTimecardDto = new HourTimecardDto();
-					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-					BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
-					hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}
 			}
 		} catch (Exception e) {
