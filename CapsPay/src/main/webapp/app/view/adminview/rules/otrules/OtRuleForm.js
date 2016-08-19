@@ -448,7 +448,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 					hideTrigger : true,
 					minValue : 0,
 					maxValue : 9999,
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
@@ -460,7 +460,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 					columnWidth : .04,
 					xtype : 'numberfield',
 					hideTrigger : true,
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					minValue : 0,
 					maxValue : 9999,
@@ -473,7 +473,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				}, {
 					columnWidth : .04,
 					xtype : 'numberfield',
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					minValue : 0,
 					hideTrigger : true,
@@ -487,7 +487,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				}, {
 					columnWidth : .04,
 					xtype : 'numberfield',
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
@@ -503,7 +503,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				}, {
 					columnWidth : .04,
 					xtype : 'numberfield',
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
@@ -517,7 +517,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				}, {
 					columnWidth : .04,
 					xtype : 'numberfield',
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
@@ -532,7 +532,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				}, {
 					columnWidth : .04,
 					xtype : 'numberfield',
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
@@ -547,7 +547,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				}, {
 					columnWidth : .04,
 					xtype : 'numberfield',
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
@@ -562,7 +562,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				}, {
 					columnWidth : .04,
 					xtype : 'numberfield',
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
@@ -577,7 +577,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				}, {
 					columnWidth : .04,
 					xtype : 'numberfield',
-					decimalPrecision : 2,
+					decimalPrecision : 6,
 					allowDecimals : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,

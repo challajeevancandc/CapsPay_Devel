@@ -9,7 +9,7 @@ Ext.define('CapsPay.model.rules.OtRuleDetailMultiplier', {
 		type : 'int'
 	}, {
 		name : 'ruleMultiplier',
-		type : 'int'
+		type : 'float'
 	}, {
 		name : 'ruleHours',
 		type : 'float'
