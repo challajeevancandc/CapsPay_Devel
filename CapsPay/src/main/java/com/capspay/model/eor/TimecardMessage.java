@@ -33,7 +33,7 @@ public class TimecardMessage implements Serializable {
 	@Column(name = "SSN")
 	private String SSN;
 
-	@Column(name = "Created_On")
+	@Column(name = "Created_On", updatable = false)
 	private Date createdOn;
 
 	@Column(name = "Process_Type")

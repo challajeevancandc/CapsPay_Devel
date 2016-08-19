@@ -344,12 +344,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					timecardMessage.setSSN(fringeDetails.getSsn());
 					timecardMessage.setComputeMessage("Fringe "+ fringeDetails.getFringeType() + " has expired");
 					timecardMessage.setProcessType("Fringe");
+					timecardMessage.setIsDeleted(0);
 					if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
 						timecardMessage.setBatchId(null);
 					}
 					if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
 						timecardMessage.setTimecardHeaderId(null);
 					}
+					timecardMessage.setCreatedOn(new Date());
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
 					result = false;
 				}
@@ -364,6 +366,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
 						timecardMessage.setTimecardHeaderId(null);
 					}
+					timecardMessage.setIsDeleted(0);
+					timecardMessage.setCreatedOn(new Date());
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
 				}
 
