@@ -19,7 +19,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [G_Mp2units] [int] NULL,
 [G_Is_Force] [bit] NULL,
 [G_Calc_Pay_Rate] [decimal] (16, 6) NULL,
-[G_Mult] [int] NULL,
+[G_Mult] DECIMAL(16,6) NULL,
 [G_Hours] [decimal] (9, 2) NULL,
 [G_Gross] [decimal] (20, 6) NULL,
 [Is_Actual_Work] [bit] NULL,
