@@ -286746,7 +286746,50 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         localStorage.setItem('projectId', projectId);
         headerController.onProjectSelect();
     },
-    onTurnOffPMLogonBtnClick: function() {}
+    onTurnOffPMLogonBtnClick: function() {
+        var me = this;
+        var selectedRecord = me.lookupReference('projectsGrid').getSelectionModel().getSelection()[0].data;
+        if (selectedRecord != undefined) {
+            Ext.Msg.show({
+                title: 'Confirm',
+                message: 'Are you sure you want to set this Project so that a PM cannot log on?',
+                buttons: Ext.Msg.YESNO,
+                icon: Ext.Msg.QUESTION,
+                fn: function(btn) {
+                    if (btn === 'yes') {
+                        Helper.showProgressWin('Copying...', 'Please wait...');
+                        me.submitAjaxRequest(selectedRecord.projectId);
+                    } else {
+                        return;
+                    }
+                }
+            });
+        }
+    },
+    submitAjaxRequest: function(paramProjectId) {
+        var me = this;
+        var paramsObject = {
+                projectId: paramProjectId
+            };
+        Ext.Ajax.request({
+            url: 'projectController/turnOffPmLogOn',
+            timeout: 360000,
+            method: 'POST',
+            params: paramsObject,
+            success: function(response) {
+                Ext.MessageBox.hide();
+                // reload Grid
+                me.reloadGrid(me.lookupReference('projectsGrid'), me.lookupReference('projectsForm'));
+            },
+            failure: function(response) {
+                if (response.responseText) {
+                    Ext.Msg.alert('Error', response.responseText);
+                } else {
+                    Ext.Msg.alert('Whoops', 'Something wrong happened!');
+                }
+            }
+        });
+    }
 });
 
 /**
@@ -369331,5 +369374,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 

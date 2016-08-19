@@ -16,4 +16,6 @@ public interface ProjectService {
 	List<ProjectDto> getProjectList(Integer clientId, Integer projectId, Integer isExternalUser, Integer page, Integer startIndex, String sortColumn, String sortOrder, String filter) throws Exception;
 	
 	ProjectDto saveOrUpdateProject(ProjectDto projectDto) throws Exception;
+	
+	Integer turnOffPmLogOn(final Integer projectId);
 }

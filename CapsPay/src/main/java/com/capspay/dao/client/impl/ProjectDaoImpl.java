@@ -149,6 +149,12 @@ public class ProjectDaoImpl implements ProjectDao {
 		return inUse;
 	}
 	
+	@Override
+	public Integer turnOffPmLogOn(Integer projectId) {
+		logger.info("ProjectDaoIpml -> turnOffPmLogOn");
+		return sessionTemplate.update("projectSqlMap.turnOffPmLogOn", projectId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

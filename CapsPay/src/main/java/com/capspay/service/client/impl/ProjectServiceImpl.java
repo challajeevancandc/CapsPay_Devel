@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import com.capspay.dao.client.ProjectDao;
@@ -449,6 +450,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			filterParams.append(EMPTY_STRING);	
 		}
 		return filterParams;
+	}
+	
+	@Override
+	public Integer turnOffPmLogOn(Integer projectId) {
+		return projectDao.turnOffPmLogOn(projectId);
 	}
 
 	public void setProjectDao(final ProjectDao projectDao) {
