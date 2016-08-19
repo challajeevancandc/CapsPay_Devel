@@ -624,7 +624,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setIsVacation(0);
 
 		tcg.setCalcPayRate(fringeDetails.getFringeAmount());
-		tcg.setMultiplier(100);
+		tcg.setMultiplier(new BigDecimal(100));
 		tcg.setHours(new BigDecimal("1.00"));
 		tcg.setGross(fringeDetails.getFringeAmount());
 		tcg.setHourlyScaleRate(fringeDetails.getHourlyScaleRate());

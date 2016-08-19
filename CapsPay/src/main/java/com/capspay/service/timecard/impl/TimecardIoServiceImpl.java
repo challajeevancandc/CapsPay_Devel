@@ -502,8 +502,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcg.setWorkStartDate(timecardDayDto.getGridDate());
 						tcg.setWorkEndDate(timecardDayDto.getGridDate());
 
-						if (tcg.getMultiplier() < 1000) {
-							tcg.setScale(new BigDecimal(tcg.getMultiplier()).divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
+						if (tcg.getMultiplier().compareTo(new BigDecimal(1000)) < 0) {
+							tcg.setScale(tcg.getMultiplier().divide(new BigDecimal(100), 4, RoundingMode.HALF_UP));
 						} else {
 							tcg.setScale(BigDecimal.ONE);
 						}

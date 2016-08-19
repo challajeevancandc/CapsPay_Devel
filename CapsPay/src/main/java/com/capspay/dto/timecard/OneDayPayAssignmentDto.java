@@ -38,7 +38,7 @@ public class OneDayPayAssignmentDto implements Serializable {
 	private String tk9Value;
 	private String tk10Value;
 	private String effectiveDate;
-	private Integer multiplier;
+	private BigDecimal multiplier = BigDecimal.ZERO;
 	private String htgPayCode;
 	private Integer dayNumber;
 	private String dayOfWeek;
@@ -286,11 +286,11 @@ public class OneDayPayAssignmentDto implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Integer getMultiplier() {
+	public BigDecimal getMultiplier() {
 		return multiplier;
 	}
 
-	public void setMultiplier(Integer multiplier) {
+	public void setMultiplier(BigDecimal multiplier) {
 		this.multiplier = multiplier;
 	}
 

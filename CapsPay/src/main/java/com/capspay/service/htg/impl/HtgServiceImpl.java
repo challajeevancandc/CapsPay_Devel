@@ -569,7 +569,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setMp2Units(0);
 			tcg.setHours(timecardDay.getTravelHours());
 			tcg.setActualWorkHours(BigDecimal.ZERO);
-			tcg.setMultiplier(100);
+			tcg.setMultiplier(new BigDecimal(100));
 			tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
 			tcg.setGross(timecardDay.getHourlyPayRate().multiply(timecardDay.getTravelHours()).setScale(2, RoundingMode.HALF_UP));
 			tcg.setPensionHours(timecardDay.getTravelHours());
@@ -769,7 +769,7 @@ public class HtgServiceImpl implements HtgService
 				tcg.setActualWorkHours(tcg.getHours());
 			}
 			
-			tcg.setMultiplier(100);
+			tcg.setMultiplier(new BigDecimal(100));
 			
 			BigDecimal grossAmount = BigDecimal.ZERO;
 			
@@ -990,12 +990,12 @@ public class HtgServiceImpl implements HtgService
 					tcg.setIsActualWork(1);
 					
 					if (htgDetails.getIsScaleOtIndicator() == 1) {
-						tcg.setMultiplier(100);
+						tcg.setMultiplier(new BigDecimal(100));
 						punchPayAmount = punchData.getPunchTime().multiply(timecardDay.getHourlyOtRate());
 						tcg.setGross(tcg.getGross().add(punchPayAmount));
 						tcg.setCalcPayRate(timecardDay.getHourlyOtRate());
 					} else {
-						tcg.setMultiplier(punchData.getMultiplier().intValue());
+						tcg.setMultiplier(punchData.getMultiplier());
 						punchPayAmount = punchData.getMultiplier().divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(punchData.getPunchTime()).multiply(timecardDay.getHourlyPayRate());
 						tcg.setGross(tcg.getGross().add(punchPayAmount));
 						tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
@@ -1016,12 +1016,12 @@ public class HtgServiceImpl implements HtgService
 					timecardGrossList.add(tcg);
 				} else {
 					if (htgDetails.getIsScaleOtIndicator() == 1 && punchData.getMultiplier().intValue() > 100) {
-						tcg.setMultiplier(100);
+						tcg.setMultiplier(new BigDecimal(100));
 						punchPayAmount = punchData.getPunchTime().multiply(timecardDay.getHourlyOtRate());
 						tcg.setGross(tcg.getGross().add(punchPayAmount));
 						tcg.setCalcPayRate(timecardDay.getHourlyOtRate());
 					} else {
-						tcg.setMultiplier(punchData.getMultiplier().intValue());
+						tcg.setMultiplier(punchData.getMultiplier());
 						tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
 						punchPayAmount = punchData.getMultiplier().divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(punchData.getPunchTime()).multiply(timecardDay.getHourlyPayRate());
 						tcg.setGross(tcg.getGross().add(punchPayAmount));
@@ -1047,7 +1047,7 @@ public class HtgServiceImpl implements HtgService
 					
 				}
 				
-				if (tcg.getMultiplier() == 100) {
+				if (tcg.getMultiplier().compareTo(new BigDecimal(100)) == 0) {
 					timecardDay.setPaid1xHours(timecardDay.getPaid1xHours().add(punchData.getPunchTime()));
 				} else {
 					timecardDay.setPaidAllHours(timecardDay.getPaidAllHours().add(punchData.getPunchTime()));
@@ -1067,7 +1067,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setPensionHours(tcg.getPensionHours().add(pensionHours));
 		}
 		
-		timecardDay.setLastUsedMultiplier(new BigDecimal(tcg.getMultiplier()));
+		timecardDay.setLastUsedMultiplier(tcg.getMultiplier());
 		timecardDay.setLastUsedRate(tcg.getCalcPayRate());
 		
 		// check for contract rounding.
@@ -1081,7 +1081,7 @@ public class HtgServiceImpl implements HtgService
 			if ("D".equals(htgDetails.getSumToTotal())) {
 				tcg = new TimecardGrossDto();
 				
-				tcg.setMultiplier(100);
+				tcg.setMultiplier(new BigDecimal(100));
 				tcg.setPayTypeCode("DAY");
 				tcg.setMp1Units(0);
 				tcg.setMp2Units(0);
@@ -1118,7 +1118,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setMp2Units(timecardDay.getMeal2Units());
 			tcg.setHours(BigDecimal.ONE);
 			tcg.setActualWorkHours(BigDecimal.ZERO);
-			tcg.setMultiplier(88888);
+			tcg.setMultiplier(new BigDecimal(88888));
 			tcg.setCalcPayRate(timecardDay.getMpAmount());
 			tcg.setGross(timecardDay.getMpAmount());
 			tcg.setPensionHours(BigDecimal.ZERO);
@@ -1137,7 +1137,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setMp2Units(0);
 			tcg.setHours(BigDecimal.ONE);
 			tcg.setActualWorkHours(BigDecimal.ZERO);
-			tcg.setMultiplier(100);
+			tcg.setMultiplier(new BigDecimal(100));
 			tcg.setCalcPayRate(timecardDay.getNpAmount());
 			tcg.setGross(timecardDay.getNpAmount());
 			tcg.setHourlyPayRate(timecardDay.getNpAmount());
@@ -1155,7 +1155,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setMp2Units(0);
 			tcg.setHours(BigDecimal.ONE);
 			tcg.setActualWorkHours(BigDecimal.ZERO);
-			tcg.setMultiplier(100);
+			tcg.setMultiplier(new BigDecimal(100));
 			tcg.setCalcPayRate(timecardDay.getLongDayAmount());
 			tcg.setGross(timecardDay.getLongDayAmount());
 			tcg.setHourlyPayRate(timecardDay.getLongDayAmount());
@@ -1173,14 +1173,14 @@ public class HtgServiceImpl implements HtgService
 		for (int i = size; i > 0; i--) {
 			TimecardGrossDto tcg = timecardGrossList.get(i);
 			
-			if (tcg.getMultiplier() > 100 && tcg.getHours().compareTo(BigDecimal.ZERO) > 0) {
+			if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0 && tcg.getHours().compareTo(BigDecimal.ZERO) > 0) {
 				BigDecimal roundedHours = roundHoursByPunchTime(tcg.getHours(), otRoundingMinutes);
 				
 				if (roundedHours.compareTo(tcg.getHours()) != 0) {
 					tcg.setHours(roundedHours);
 					
 					tcg.setActualWorkHours(roundedHours);
-					BigDecimal punchPayAmount = new BigDecimal(tcg.getMultiplier()).divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(tcg.getHours()).multiply(timecardDay.getHourlyPayRate());
+					BigDecimal punchPayAmount = tcg.getMultiplier().divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(tcg.getHours()).multiply(timecardDay.getHourlyPayRate());
 					
 					tcg.setGross(punchPayAmount.setScale(2, RoundingMode.HALF_UP));
 				}

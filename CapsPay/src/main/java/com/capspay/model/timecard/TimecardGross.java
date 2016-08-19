@@ -47,7 +47,7 @@ public class TimecardGross implements Serializable {
 	private BigDecimal calcPayRate;
 
 	@Column(name = "G_Mult")
-	private Integer multiplier;
+	private BigDecimal multiplier;
 
 	@Column(name = "G_Hours", precision = 9, scale = 2)
 	private BigDecimal hours;
@@ -348,11 +348,11 @@ public class TimecardGross implements Serializable {
 		this.calcPayRate = calcPayRate;
 	}
 
-	public Integer getMultiplier() {
+	public BigDecimal getMultiplier() {
 		return multiplier;
 	}
 
-	public void setMultiplier(Integer multiplier) {
+	public void setMultiplier(BigDecimal multiplier) {
 		this.multiplier = multiplier;
 	}
 
