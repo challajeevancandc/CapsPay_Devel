@@ -1,14 +1,13 @@
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
+GO
 
-Go
+SET QUOTED_IDENTIFIER ON
+GO
 
-SET Quoted_identifier ON
 
-Go
-
-CREATE PROCEDURE Capspay.[rp_payroll_register_aeg] @P_Office             VARCHAR(50),
-                                                  @P_Client_Ids         VARCHAR(Max),
-                                                  @P_Project_Ids        VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[rp_payroll_register_aeg] @P_Office             VARCHAR(50),
+                                                  @P_Client_Ids         VARCHAR(MAX),
+                                                  @P_Project_Ids        VARCHAR(MAX),
                                                   @P_Invoice_Group_From VARCHAR(50),
                                                   @P_Invoice_Group_To   VARCHAR(50),
                                                   @P_Invoice_From       VARCHAR(50),
@@ -21,8 +20,8 @@ CREATE PROCEDURE Capspay.[rp_payroll_register_aeg] @P_Office             VARCHAR
                                                   @P_Invoice_Date_To    VARCHAR(50),
                                                   @P_Work_Date_From     VARCHAR(50),
                                                   @P_Work_Date_To       VARCHAR(50),
-                                                  @P_Check_Date_From    VARCHAR(50),
-                                                  @P_Check_Date_To      VARCHAR(50),
+                                                  @P_Check_Date_From    DATE,
+                                                  @P_Check_Date_To      DATE,
                                                   @P_Sort_By            VARCHAR(50),
                                                   @P_Aggregate_By       VARCHAR(50),
                                                   @P_Print_Params       VARCHAR(1),
@@ -46,29 +45,29 @@ AS
   /*
   						exec capspay.rp_payroll_register_aeg    
   						NULL,  --  pOffice VARCHAR(50),
-  						NULL,  --  pClient_from VARCHAR(50),
+  						'11283',  --  pClient_from VARCHAR(50),
   						--NULL,  --  pClient_to VARCHAR(50),
   						NULL,  --  pProject_from VARCHAR(50),
   						--NULL,  --  pProject_to VARCHAR(50),
-  						'10732',  --  pInvoiceGroup_from VARCHAR(50),
-  						'10732',  --  pInvoiceGroup_to VARCHAR(50),
+  						NULL, -- '10732',  --  pInvoiceGroup_from VARCHAR(50),
+  						NULL, -- '10732',  --  pInvoiceGroup_to VARCHAR(50),
   						NULL,  --  pInvoice_from VARCHAR(50),
   						NULL,  --  pInvoice_to VARCHAR(50),
   						NULL,  --  pBatch_from VARCHAR(50),
   						NULL,  --  pBatch_to VARCHAR(50),
-  						'201727899',  --  pSSN_from VARCHAR(50),
-  						'201727899',  --  pSSN_to VARCHAR(50),	
+  						NULL, -- '355805165',  --  pSSN_from VARCHAR(50),
+  						NULL, -- '355805165',  --  pSSN_to VARCHAR(50),	
   						NULL,  --  pInvoiceDate_from VARCHAR(50),
   						NULL,  --  pInvoiceDate_to VARCHAR(50),
   						NULL,  --  pWorkDate_from VARCHAR(50),
   						NULL,  --  pWorkDate_to VARCHAR(50),
-  						NULL,  --  pCheckDate_from VARCHAR(50),
-  						NULL,  --  pCheckDate_to VARCHAR(50),
-  						NULL,  --  pSortBy VARCHAR(50),
-  						NULL,  --  pAggregateBy VARCHAR(50),
-  						NULL,  --  pPrintParams VARCHAR(1),	
+  						'2016-07-01',  --  pCheckDate_from VARCHAR(50),
+  						'2016-07-31',  --  pCheckDate_to VARCHAR(50),
+  						'Invoice',  --  pSortBy VARCHAR(50),
+  						'Employee',  --  pAggregateBy VARCHAR(50),
+  						1,  --  pPrintParams VARCHAR(1),	
   						'1',  --  peor VARCHAR(50),
-  						NULL  --  pUserId VARCHAR(50) 
+  						7003  --  pUserId VARCHAR(50) 
   */
       -- History:     1/30/2012 - Jack Gaw
       --				1/22/13 - Jack Gaw - Fix missing field values
@@ -140,7 +139,7 @@ AS
                AND @P_Invoice_Group_To != @P_Invoice_Group_From
               SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Invoice_Group_To, ';    ')
             ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+              SET @V_Param_Str = CONCAT(@V_Param_Str, ';    ')
         END
 
       IF @P_Invoice_From IS NOT NULL
@@ -151,7 +150,7 @@ AS
                AND @P_Invoice_To != @P_Invoice_From
               SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Invoice_To, ';    ')
             ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+              SET @V_Param_Str = CONCAT(@V_Param_Str, ';    ')
         END
 
       IF @P_Batch_From IS NOT NULL
@@ -162,7 +161,7 @@ AS
                AND @P_Batch_To != @P_Batch_From
               SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Batch_To, ';    ')
             ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+              SET @V_Param_Str = CONCAT(@V_Param_Str, ';    ')
         END
 
       IF @P_Ssn_From IS NOT NULL
@@ -173,7 +172,7 @@ AS
                AND @P_Ssn_To != @P_Ssn_From
               SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Ssn_To, ';    ')
             ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+              SET @V_Param_Str = CONCAT(@V_Param_Str, ';    ')
         END
 
       IF @P_Invoice_Date_From IS NOT NULL
@@ -184,7 +183,7 @@ AS
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
               SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+              SET @V_Param_Str = CONCAT(@V_Param_Str, ';    ')
         END
 
       IF @P_Work_Date_From IS NOT NULL
@@ -195,7 +194,7 @@ AS
                AND @P_Work_Date_To != @P_Work_Date_From
               SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @P_Work_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+              SET @V_Param_Str = CONCAT(@V_Param_Str, ';    ')
         END
 
       IF @P_Check_Date_From IS NOT NULL
@@ -206,7 +205,7 @@ AS
                AND @P_Check_Date_To != @P_Check_Date_From
               SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+              SET @V_Param_Str = CONCAT(@V_Param_Str, ';    ')
         END
 
       IF @P_Sort_By IS NOT NULL
@@ -405,6 +404,8 @@ AS
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                             AND ps.invoice_group_id = inv_grp.invoice_group_id
                                             AND ps.is_deleted = 0
+	  INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+	  INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_master ON emp_master.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
       INNER JOIN Capspay.Aa_Eor eor ON eor.eor_id = client.eor_id
       WHERE      (isnull(@P_Office, '') = ''
                    OR @P_Office = office.process_center_name)
@@ -422,6 +423,10 @@ AS
                        OR @P_Batch_From <= batch.batch_id)
                  AND (isnull(@P_Batch_To, '') = ''
                        OR @P_Batch_To >= batch.batch_id)
+				 AND (ISNULL(@P_Ssn_From, '') = ''
+					   OR @P_Ssn_From <= emp_master.SSN)
+				 AND (ISNULL(@P_Ssn_To, '') = ''
+					   OR @P_Ssn_To > = emp_master.SSN)
                  AND (isnull(@P_Invoice_Date_From, '') = ''
                        OR @P_Invoice_Date_From <= inv_grp.pay_date)
                  AND (isnull(@P_Invoice_Date_To, '') = ''
@@ -1070,7 +1075,7 @@ AS
              crectype,
              cjobno,
              invoice_number,
-             format(dinvoice, 'MM/dd/yyyy') AS dinvoice,
+             FORMAT(dinvoice, 'MM/dd/yyyy') AS dinvoice,
              dinvworkstart,
              dinvworkend,
              ccompany,
@@ -1099,7 +1104,7 @@ AS
              chomevenue,
              chomedept,
              cemppaytype,
-             format(dhiredate, 'MM/dd/yyyy') AS dHireDate,
+             FORMAT(dhiredate, 'MM/dd/yyyy') AS dHireDate,
              cmarry,
              cmarryst,
              nfallow,
@@ -1110,7 +1115,7 @@ AS
              cchkno,
              ctrsno,
              cbankno,
-             format(dcheck, 'MM/dd/yyyy') AS dcheck,
+             FORMAT(dcheck, 'MM/dd/yyyy') AS dcheck,
              nnetamt,
              nchkamt,
              nepamt,
@@ -1161,4 +1166,8 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+
+
+GO
+
+
