@@ -38,5 +38,14 @@
 		WHERE   t2.project_id = #{projectId}
 		        AND t1.is_deleted = 0;
     </select>
+    
+    <update id="turnOffPmLogOn" parameterType="java.lang.Integer">
+    
+		UPDATE  CapsPay.Cl_Project
+		SET     Is_Active = 0
+		WHERE   Project_Id = #{projectId}
+		        AND Is_Deleted = 0;    
+    
+    </update>
 </mapper>
 

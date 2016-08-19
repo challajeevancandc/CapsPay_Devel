@@ -107,6 +107,17 @@ public class ProjectController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/projectController/turnOffPmLogOn", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer turnOffPmLogOn(@RequestParam Integer projectId) throws Exception {
+		logger.info("projectController -> turnOffPmLogOn");
+		try {
+			return projectService.turnOffPmLogOn(projectId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	public void setProjectService(ProjectService projectService) {
 		this.projectService = projectService;
 	}

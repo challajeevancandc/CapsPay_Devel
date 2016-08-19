@@ -25,4 +25,6 @@ public interface ProjectDao {
 	String checkForDuplicateJobNumber(Integer clientId, String jobNumber, Integer projectId);
 	
 	String checkProjectInUse(Integer projectId);
+	
+	Integer turnOffPmLogOn(final Integer projectId);
 }
