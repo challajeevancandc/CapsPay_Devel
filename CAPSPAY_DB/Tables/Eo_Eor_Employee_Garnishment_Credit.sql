@@ -10,7 +10,9 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Garnishment_Credit]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[is_amount_adjusted] [bit] NULL
+Pay_Sheet_Id BIGINT NULL,
+Eor_Employee_Id INT NULL,
+Garnishment_Type_Id TINYINT NULL
 )
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment_Credit] ADD CONSTRAINT [PK_Eo_Eor_Employee_Garnishment_Credit] PRIMARY KEY CLUSTERED  ([Eor_Employee_Garnishment_Credit_Id])
