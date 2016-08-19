@@ -135,7 +135,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			timecardHeader.setWorkPeriodSA(yearOfStartOfweek * 100 + (monthOfStartOfweek < 7 ? 1 : 2));
 			timecardHeader.setWorkPeriodA(yearOfStartOfweek);
 		}
-
 		
 		timecardHeader.setIsNoPension(0);
 
@@ -237,6 +236,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setLocationId(null);
 					timecardDay.setProjectLocationId(null);
 				}
+				timecardDay.setIsNdb(timecardDayDto.getIsNdb() == 0 ? 0 : 1);
 				if (crewTimecardDto.getIsNdbAllowed() == 0) {
 					timecardDay.setNdbTimeIn(BigDecimal.ZERO);
 					timecardDay.setNdbTimeOut(BigDecimal.ZERO);
@@ -352,7 +352,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						totalHours = totalHours.add(hourlyRate);
 					}
 				}
-				timecardDay.setIsNdb(timecardDayDto.getIsNdb() == 0 ? 0 : 1) ;
+				
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 				numberOfTimeCards = numberOfTimeCards + 1;
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
