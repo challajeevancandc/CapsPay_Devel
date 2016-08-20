@@ -34,6 +34,7 @@
 		WHERE   t1.is_deleted = 0
 		        AND t1.client_id = #{clientId}
 		        AND ( 0 = #{projectId} OR t1.project_id = #{projectId})
+		        AND (#{isClientUser} = 0 OR (#{isClientUser} = 1 AND t1.Is_Active = 1))
 		ORDER BY t1.proj_name,
 		        t1.project_id;
     </select>

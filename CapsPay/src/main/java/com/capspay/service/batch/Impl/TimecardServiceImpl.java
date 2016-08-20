@@ -239,7 +239,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 
 	private void sendMail(Long batchId, String action, String reason) {
-		//get client and project name by batch Id
 		
 		String subject = EMPTY_STRING;
 		String message = EMPTY_STRING;
@@ -274,9 +273,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					}
 					toAddresses = toAddresses.concat(coordinator.getClientCoOrdinaterEmail());
 				}
-				System.out.println(toAddresses);
 			}
-			//ccAddresses = EMPTY_STRING;
 			subject = "CapsPay Batch " + batchId + " is now Open";
 			message = "CapsPay Batch " + batchId + " is now Open. This batch is for Client: " + clientUserEmailDto.getClientName() + ", Project: " + clientUserEmailDto.getProjectName() +" \n" + "\n" +
 					  "CAPS have rejected the batch for this reason: " + " \n" + reason;
@@ -309,15 +306,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> saveOrUpdateProjectEmployeeDetails");
 		try {
-			/*TimecardHeader timecardHeader = new TimecardHeader();
-			timecardHeader.setBatchId(batchId);
-			timecardHeader.setProjectEmployeeId(projectEmployeeId);
-			timecardHeader.setOccupationId(occupationId);
-			timecardHeader.setTimecardHeaderId(timecardHeaderId);
-			timecardHeader.setCheckMemo(checkMemo);
-			timecardHeader.setUpdateUser(updateUser);
-			timecardHeader.setUpdateDatetime(new Date());
-			timecardHeader.setIsFlagged(0);*/ 
 			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
 		} catch (Exception e) {
 			e.printStackTrace();

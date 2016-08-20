@@ -20,7 +20,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		});
 		projectComboStore.getProxy().setExtraParams({
 			'clientId' : clientCmb.getValue(),
-			'projectId' : 0
+			'projectId' : 0,
+			'isClientUser' : 0
 		});
 	},
 

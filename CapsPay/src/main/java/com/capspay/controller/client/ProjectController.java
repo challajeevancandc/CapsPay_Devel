@@ -36,11 +36,11 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId) throws Exception {
+	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, int isClientUser) throws Exception {
 		logger.info("ProjectController -> getProjectHeaderComboList");
 		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
-			projectHeaderComboDtoList = projectService.getProjectHeaderComboList(clientId, projectId);
+			projectHeaderComboDtoList = projectService.getProjectHeaderComboList(clientId, projectId, isClientUser);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

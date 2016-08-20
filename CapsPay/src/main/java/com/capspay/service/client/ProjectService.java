@@ -7,7 +7,7 @@ import com.capspay.dto.combo.ProjectHeaderComboDto;
 
 public interface ProjectService {
 	
-	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId) throws Exception;
+	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final int isClientUser) throws Exception;
 	
 	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Integer clientId) throws Exception;
 	

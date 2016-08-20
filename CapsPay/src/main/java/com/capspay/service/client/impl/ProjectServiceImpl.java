@@ -46,13 +46,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	ProjectLocationService projectLocationService;
 
 	@Override
-	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId) throws Exception {
+	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, int isClientUser) throws Exception {
 		logger.info("ProjectServiceImpl -> getProjectHeaderComboList");
 		try {
 			if (projectId == null) {
 				projectId = 0;
 			}
-			List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getProjectHeaderComboList(clientId, projectId);
+			List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getProjectHeaderComboList(clientId, projectId, isClientUser);
 			return projectHeaderComboDto;
 		} catch (Exception e) {
 			e.printStackTrace();
