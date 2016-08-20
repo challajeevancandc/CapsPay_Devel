@@ -272,7 +272,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						var projectComboStore = me.getStore('projectComboList');
 						projectComboStore.getProxy().setExtraParams({
 							'clientId' : clientId,
-							'projectId' : 0
+							'projectId' : 0,
+							'isClientUser' : Helper.isClientUser() == true ?  1 : 0
 						});
 						projectComboStore.load(function(records, operation, success) {
 							if (success) {
@@ -289,7 +290,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 										'projectId' : projectId,
 										'batchStatus' : null,
 										'batchType' : null,
-										'isClientUser' : Helper.isClientUser() == true ? 0 : 1
+										'isClientUser' : Helper.isClientUser() == true ?  1 : 0
 									});
 									batchComboStore.load(function(records, operation, success) {
 										if (success) {
@@ -409,7 +410,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		var projectComboStore = me.getStore('projectComboList');
 		projectComboStore.getProxy().setExtraParams({
 			'clientId' : clientId,
-			'projectId' : projectId
+			'projectId' : projectId,
+			'isClientUser' : Helper.isClientUser() == true ?  1 : 0
 		});
 		projectComboStore.load(function(records, operation, success) {
 			if (success) {
@@ -428,7 +430,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		var me = this;
 		var projectComboStore = me.getStore('projectComboList');
 		projectComboStore.getProxy().setExtraParams({
-			'clientId' : clientId
+			'clientId' : clientId,
+			'isClientUser' : Helper.isClientUser() == true ?  1 : 0
 		});
 		projectComboStore.getProxy().url = 'projectController/getRecentProjectHeaderComboListByClientId';
 		projectComboStore.load(function(records, operation, success) {
@@ -553,7 +556,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			'projectId' : projectId,
 			'batchStatus' : batchStatus,
 			'batchType' : batchType,
-			'isClientUser' : Helper.isClientUser() == true ? 0 : 1
+			'isClientUser' : Helper.isClientUser() == true ?  1 : 0
 		});
 		batchComboStore.load(function(records, operation, success) {
 			if (success) {
@@ -689,7 +692,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					if (localStorage.getItem('projectId') != '0') {
 						// load specific project
 						projectComboStore.getProxy().setExtraParams({
-							'clientId' : headerClientCombo.getValue()
+							'clientId' : headerClientCombo.getValue(),
+							'isClientUser' : Helper.isClientUser() == true ?  1 : 0
 						});
 						// projectComboStore.getProxy().setExtraParams({'clientId' : headerClientCombo.getValue(), 'projectId' : localStorage.getItem('projectId')});
 						projectComboStore.load(function(records, operation, success) {

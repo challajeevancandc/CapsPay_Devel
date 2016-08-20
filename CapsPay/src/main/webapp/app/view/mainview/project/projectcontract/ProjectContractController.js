@@ -60,7 +60,8 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
 		var copyToProjectListStore = this.getStore('projectComboList');
 		copyToProjectListStore.getProxy().setExtraParams({
 			'clientId' : clientHeaderCombo.getValue(),
-			'projectId' : projectId
+			'projectId' : projectId,
+			'isClientUser' : 0
 		});
 		copyToProjectListStore.load();
 	},
