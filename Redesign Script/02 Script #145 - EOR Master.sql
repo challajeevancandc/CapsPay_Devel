@@ -103,10 +103,10 @@ ALTER TABLE dbo.eo_eor_employee
 
 GO
 
-ALTER TABLE dbo.eo_eor_employee
-  ADD CONSTRAINT FK_eo_eor_employee_Eor_Employee_Master_Id FOREIGN KEY (Eor_Employee_Master_Id) REFERENCES dbo.eo_eor_employee_master(Eor_Employee_Master_Id)
+--ALTER TABLE dbo.eo_eor_employee
+--  ADD CONSTRAINT FK_eo_eor_employee_Eor_Employee_Master_Id FOREIGN KEY (Eor_Employee_Master_Id) REFERENCES dbo.eo_eor_employee_master(Eor_Employee_Master_Id)
 
-GO
+--GO
 
 UPDATE dbo.eo_eor_employee
 SET    Eor_Employee_Master_Id = f.Eor_Employee_Master_Id

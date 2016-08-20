@@ -417,3 +417,8 @@ alter table CapsPay.Hg_Ot_Rule_Assignment ADD Constraint PK_Hg_Ot_Rule_Assignmen
 GO
 alter table CapsPay.Tc_Timecard_Punch ADD Constraint PK_Tc_Timecard_Punch PRIMARY KEY CLUSTERED(Timecard_Punch_Id)
 GO
+
+alter table CapsPay.Tc_Timecard_Msgs ADD Constraint PK_Tc_Timecard_Msgs PRIMARY KEY CLUSTERED(Message_Id)
+GO
+alter table CapsPay.Cl_Project_Payfreq_Override ADD Constraint PK_Cl_Project_Payfreq_Override PRIMARY KEY CLUSTERED(Project_Id)
+GO

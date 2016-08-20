@@ -290,8 +290,7 @@ CREATE TABLE [CapsPay].[Vi_Interface_Batch]
 [Updated_By] [INT] NOT NULL
 ) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Vi_Interface_Batch_Batch_Id] ON [CapsPay].[Vi_Interface_Batch] ([Batch_Id]) WITH (FILLFACTOR=80) ON [PRIMARY]
-GO
+
 
 
 
@@ -347,10 +346,6 @@ CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
 [Is_Deduction] BIT NULL CONSTRAINT DF_Vi_Interface_Timecard_Is_Deduction DEFAULT ((0)),
 [Timecard_Header_Id] [bigint] NULL 
 ) ON [PRIMARY]
-GO
-CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Timecard] ON [CapsPay].[Vi_Interface_Timecard] ([Ssn])
-GO
-CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Timecard_Interface_Batch_Id] ON [CapsPay].[Vi_Interface_Timecard] ([Interface_Batch_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] WITH NOCHECK ADD CONSTRAINT [Fk_Vi_Interface_Timecard_Vi_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES CapsPay.Vi_Interface_Batch ([Interface_Batch_Id])
 GO
@@ -412,10 +407,6 @@ CREATE TABLE [CapsPay].[Vi_Interface_Employee]
 ) ON [PRIMARY]
 GO
 
-CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Employee] ON [CapsPay].[Vi_Interface_Employee] ([ssn]) 
-GO
-CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Employee_Vi_Interface_Batch] ON [CapsPay].[Vi_Interface_Employee] ([Interface_Batch_Id])
-GO
 ALTER TABLE [CapsPay].[Vi_Interface_Employee] WITH NOCHECK ADD CONSTRAINT [Fk_Vi_Interface_Employee_Vi_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES [CapsPay].[Vi_Interface_Batch] ([Interface_Batch_Id])
 GO
 
@@ -430,8 +421,7 @@ CREATE TABLE [CapsPay].[Vi_Interface_Audit]
 ) ON [PRIMARY]
 GO
 
-CREATE NONCLUSTERED INDEX [fk_interfaceAudit_interfaceBatch] ON [CapsPay].[Vi_Interface_Audit] ([Interface_Batch_Id]) ON [PRIMARY]
-GO
+
 ALTER TABLE [CapsPay].[Vi_Interface_Audit] WITH NOCHECK ADD CONSTRAINT [Fk_Interface_Audit_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES CapsPay.vi_Interface_Batch ([Interface_Batch_Id])
 GO
 
@@ -899,9 +889,9 @@ ALTER TABLE [CapsPay].Tc_Timecard_Gross_Alloc
 ADD CONSTRAINT PK_Tc_Timecard_Gross_Alloc PRIMARY KEY (Timecard_Gross_Alloc_Id);
 
 
-ALTER TABLE [CapsPay].Cl_Client
-ADD CONSTRAINT FK_Cl_Client_Client_Type_Id FOREIGN KEY (Client_Type_Id)
-    REFERENCES [CapsPay].Cl_Client_Type(Client_Type_Id) ON DELETE NO ACTION;
+--ALTER TABLE [CapsPay].Cl_Client
+--ADD CONSTRAINT FK_Cl_Client_Client_Type_Id FOREIGN KEY (Client_Type_Id)
+--    REFERENCES [CapsPay].Cl_Client_Type(Client_Type_Id) ON DELETE NO ACTION;
 
 ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment ADD Employee_Ganishment_Description VARCHAR(255)
 GO
@@ -1044,3 +1034,74 @@ ADD Pay_Sheet_Id BIGINT NULL
 
   ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment_Credit
 ADD Eor_Employee_Id INT NULL
+
+ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment_Credit
+ADD Garnishment_Type_Id TINYINT NULL 
+
+sp_rename 'CapsPay.Cl_Project_Payfreq_Override','Cl_Project_Payfreq_Override_Old','Object'
+GO
+
+CREATE TABLE CapsPay.Cl_Project_Payfreq_Override
+(Project_Payfreq_Override_Id INT IDENTITY,
+Project_Id INT,
+Pay_Freq VARCHAR(10),
+Is_Deleted BIT,
+Created_On DATETIME,
+Created_By INT,
+Updated_On DATETIME,
+Updated_By INT
+CONSTRAINT [PK_Cl_Project_Payfreq_Override] PRIMARY KEY CLUSTERED 
+(
+    [Project_Payfreq_Override_Id] ASC
+)
+)
+GO
+INSERT INTO CapsPay.Cl_Project_Payfreq_Override
+SELECT Project_Id,
+Pay_Freq,
+Is_Deleted,
+'01/01/2014' AS created_on,
+4756 AS created_by,
+'01/01/2014' AS updated_on,
+4756 AS updated_by
+FROM CapsPay.Cl_Project_Payfreq_Override_Old
+GO
+DROP TABLE CapsPay.Cl_Project_Payfreq_Override_Old
+GO
+ALTER TABLE CapsPay.Cl_Project_Payfreq_Override WITH NOCHECK ADD  CONSTRAINT  FK_Cl_Project_Payfreq_Override_Project_Id_Cl_Project FOREIGN KEY (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+GO
+Alter table CapsPay.Cl_Project_Payfreq_Override WITH NOCHECK Add Constraint DF_Cl_Project_Payfreq_Override_Is_Deleted DEFAULT(((0))) FOR Is_Deleted
+GO
+sp_rename 'CapsPay.As_Day_Type_Code','As_Day_Type_Code_Old','Object'
+GO
+CREATE TABLE CapsPay.As_Day_Type_Code
+(Day_Type_Code_Id SMALLINT IDENTITY,
+Day_Type_Code	Varchar(15) NULL,
+Description	Varchar(255)NULL,	     	     
+Day_Type_Group	Varchar(5) NULL,
+Sort_Order	INT,
+Is_Deleted BIT DEFAULT 0,
+Created_On  DATETIME,
+Created_By INT,
+Updated_On DATETIME,
+Updated_By INT
+CONSTRAINT [PK_As_Day_Type_Code] PRIMARY KEY CLUSTERED 
+(
+    [Day_Type_Code_Id] ASC
+)
+)
+GO
+INSERT INTO CapsPay.As_Day_Type_Code
+SELECT Day_Type_Code,
+Description,
+Day_Type_Group,
+Sort_Order,
+0 AS Is_Deleted,
+'01/01/2014' AS created_on,
+4756 AS created_by,
+'01/01/2014' AS updated_on,
+4756 AS updated_by
+FROM CapsPay.As_Day_Type_Code_Old
+GO
+DROP TABLE CapsPay.As_Day_Type_Code_Old
+GO

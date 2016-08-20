@@ -1059,10 +1059,10 @@ ALTER TABLE CapsPay.Cf_Fee_Type WITH NOCHECK ADD  CONSTRAINT  FK_Cf_Fee_Type_Ove
 GO
 ALTER TABLE CapsPay.Cf_Fee_Type WITH NOCHECK ADD  CONSTRAINT  FK_Cf_Fee_Type_Overhead_Type_Uf_Id_Cc_Overhead_Type FOREIGN KEY (Overhead_Type_Uf_Id) REFERENCES CapsPay.Cc_Overhead_Type(Overhead_Type_Id)
 GO
-ALTER TABLE CapsPay.Cl_Client_Benefit_Grp WITH NOCHECK ADD  CONSTRAINT  FK_Cl_Client_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group FOREIGN KEY (Benefit_Group_Id) REFERENCES CapsPay.Cc_Benefit_Group(Benefit_Group_Id)
-GO
-ALTER TABLE CapsPay.Cl_Project_Benefit_Grp WITH NOCHECK ADD  CONSTRAINT  FK_Cl_Project_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group FOREIGN KEY (Benefit_Group_Id) REFERENCES CapsPay.Cc_Benefit_Group(Benefit_Group_Id)
-GO
+--ALTER TABLE CapsPay.Cl_Client_Benefit_Grp WITH NOCHECK ADD  CONSTRAINT  FK_Cl_Client_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group FOREIGN KEY (Benefit_Group_Id) REFERENCES CapsPay.Cc_Benefit_Group(Benefit_Group_Id)
+--GO
+--ALTER TABLE CapsPay.Cl_Project_Benefit_Grp WITH NOCHECK ADD  CONSTRAINT  FK_Cl_Project_Benefit_Grp_Benefit_Grp_Id_Cc_Benefit_Group FOREIGN KEY (Benefit_Group_Id) REFERENCES CapsPay.Cc_Benefit_Group(Benefit_Group_Id)
+--GO
 ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment WITH NOCHECK ADD  CONSTRAINT  FK_Eo_Eor_Employee_Garnishment_Credit_Garnishment_Type_Id_Pr_Garnishment_Type FOREIGN KEY (Credit_Garnishment_Type_Id) REFERENCES CapsPay.Pr_Garnishment_Type(Garnishment_Type_Id)
 GO
 ALTER TABLE CapsPay.Eo_Eor_Employee_Minor_Trust_Fund WITH NOCHECK ADD  CONSTRAINT  FK_Eo_Eor_Employee_Minor_Trust_Fund_Pr_Vendor2_Id_Pr_Vendor FOREIGN KEY (Pr_Vendor2_Id) REFERENCES CapsPay.Pr_Vendor(Pr_Vendor_Id)
