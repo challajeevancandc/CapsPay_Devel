@@ -176,21 +176,42 @@ UPDATE dbo.tc_other_pay
 SET Work_State=pcg.Work_State
 FROM dbo.tc_other_pay tce
 JOIN dbo.pc_pay_card_gross pcg ON pcg.idTimecard_other_pay=tce.idTimecard_other_pay
-
+GO
 
 
 DELETE FROM dbo.tc_timecard_billing
 WHERE create_datetime<DATEADD(MONTH,-3,GETDATE())
 AND Deleted>0
-
+GO
 DELETE FROM dbo.pc_pay_card_gross
 WHERE create_datetime<DATEADD(MONTH,-3,GETDATE())
 AND Deleted>0
-
+GO
 DELETE FROM dbo.tc_timecard_gross
 WHERE update_datetime<DATEADD(MONTH,-3,GETDATE())
 AND Deleted>0
-
+GO
 DELETE FROM dbo.tc_fringe
 WHERE update_datetime<DATEADD(MONTH,-3,GETDATE())
 AND Deleted>0
+GO
+DELETE FROM dbo.tc_expense
+WHERE update_datetime<DATEADD(MONTH,-3,GETDATE())
+AND Deleted>0
+GO
+DELETE FROM dbo.tc_other_pay
+WHERE update_datetime<DATEADD(MONTH,-3,GETDATE())
+AND Deleted>0
+GO
+DELETE FROM dbo.tc_timecard_msgs
+WHERE Deleted>0
+GO
+DELETE FROM dbo.tc_timecard_deduction
+WHERE create_datetime<DATEADD(MONTH,-3,GETDATE())
+AND Deleted>0
+GO
+
+DELETE FROM dbo.ps_eor_tax
+WHERE create_datetime<DATEADD(MONTH,-3,GETDATE())
+AND Deleted>0
+GO
