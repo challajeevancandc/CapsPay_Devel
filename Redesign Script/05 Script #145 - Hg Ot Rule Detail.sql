@@ -153,7 +153,7 @@ GO
 CREATE TABLE [dbo].[Hg_Ot_Rule_Multiplier_Detail]
   (
      [Ot_Rule_Multiplier_Detail_Id] [BIGINT] IDENTITY(1735, 1),
-     [Rule_Multiplier]              [INT] NULL,
+     [Rule_Multiplier]              DECIMAL(12,6) NULL,
      [Rule_Hours]                   [DECIMAL](5, 2) NULL,
      [Ot_Rule_Detail_Id]            [BIGINT],
      Ot_Rule_Multiplier_Id       INT,

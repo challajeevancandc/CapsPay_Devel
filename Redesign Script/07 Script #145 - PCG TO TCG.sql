@@ -25,7 +25,7 @@ CREATE TABLE Dbo.[Tc_Timecard_Gross]
      [G_Mp2units]                    [INT] NULL,
      G_Is_Force                    [BIT] NULL,
      [G_Calc_Pay_Rate]               [DECIMAL](16, 6) NULL,
-     [G_Mult]                        [INT] NULL,
+     [G_Mult]                        [DECIMAL](16, 6) NULL,
      [G_Hours]                       [DECIMAL](9, 2) NULL,
      [G_Gross]                       [DECIMAL](20, 6) NULL,
      [Is_Actual_Work]                [BIT] NULL,
