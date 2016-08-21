@@ -1,10 +1,172 @@
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
-    pageEncoding="ISO-8859-1"%>
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1" pageEncoding="ISO-8859-1"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
-<head> </head>
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+    <title>CapsPay</title>
+
+	<style type="text/css">
+			/*****This is the initial loading css file do not write any css class in this file*****/
+		.cs-loader {
+		  position: absolute;
+		  top: 0;
+		  left: 0;
+		  height: 100%;
+		  width: 100%;
+		}
+		
+		.cs-loader-inner {
+		  transform: translateY(-50%);
+		  top: 50%;
+		  position: absolute;
+		    width: 100%;
+		  color: #FFF;
+		  padding: 0;
+		  text-align: center;
+		}
+		
+		.cs-loader-inner label {
+		  font-size: 20px;
+		  opacity: 0;
+		  display:inline-block;
+		}
+		
+		@keyframes lol {
+		  0% {
+		    opacity: 0;
+		    transform: translateX(-300px);
+		  }
+		  33% {
+		    opacity: 1;
+		    transform: translateX(0px);
+		  }
+		  66% {
+		    opacity: 1;
+		    transform: translateX(0px);
+		  }
+		  100% {
+		    opacity: 0;
+		    transform: translateX(300px);
+		  }
+		}
+		
+		@-webkit-keyframes lol {
+		  0% {
+		    opacity: 0;
+		    -webkit-transform: translateX(-300px);
+		  }
+		  33% {
+		    opacity: 1;
+		    -webkit-transform: translateX(0px);
+		  }
+		  66% {
+		    opacity: 1;
+		    -webkit-transform: translateX(0px);
+		  }
+		  100% {
+		    opacity: 0;
+		    -webkit-transform: translateX(300px);
+		  }
+		}
+		
+		.cs-loader-inner label:nth-child(6) {
+		  -webkit-animation: lol 3s infinite ease-in-out;
+		  animation: lol 3s infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(5) {
+		  -webkit-animation: lol 3s 100ms infinite ease-in-out;
+		  animation: lol 3s 100ms infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(4) {
+		  -webkit-animation: lol 3s 200ms infinite ease-in-out;
+		  animation: lol 3s 200ms infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(3) {
+		  -webkit-animation: lol 3s 300ms infinite ease-in-out;
+		  animation: lol 3s 300ms infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(2) {
+		  -webkit-animation: lol 3s 400ms infinite ease-in-out;
+		  animation: lol 3s 400ms infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(1) {
+		  -webkit-animation: lol 3s 500ms infinite ease-in-out;
+		  animation: lol 3s 500ms infinite ease-in-out;
+		}
+	</style>
+	<link rel="stylesheet" type="text/css" href="build/production/CapsPay/classic/resources/CapsPay-all.css">
+    <link rel="stylesheet" type="text/css" 	href="resources/css/CapsPay.css"> 
+    <script type="text/javascript" src="jquery-2.2.1.min.js"></script>
+	<script type="text/javascript" src="jquery.mask.min.js"></script>
+</head>
 	
-<body>
-TEsting
+<body style="background-color:rgb(173, 212, 243)">
+	
+ 	<div id="intialLoadinMask" class="cs-loader">
+        <div class="cs-loader-inner">
+            <label> .</label>
+            <label> .</label>
+            <label> .</label>
+            <label> .</label>
+            <label> .</label>
+            <label> .</label>
+        </div>
+    </div>
+    
+    <script type="text/javascript">
+        var Ext = Ext || {}; // Ext namespace won't be defined yet...
+
+        var $j = jQuery.noConflict();
+        
+        // This function is called by the Microloader after it has performed basic
+        // device detection. The results are provided in the "tags" object. You can
+        // use these tags here or even add custom tags. These can be used by platform
+        // filters in your manifest or by platformConfig expressions in your app.
+        //
+        Ext.beforeLoad = function (tags) {
+            var s = location.search,  // the query string (ex "?foo=1&bar")
+                profile;
+
+            // For testing look for "?classic" or "?modern" in the URL to override
+            // device detection default.
+            //
+            if (s.match(/\bclassic\b/)) {
+                profile = 'classic';
+            }
+            else if (s.match(/\bmodern\b/)) {
+                profile = 'modern';
+            }
+            else {
+                profile = tags.desktop ? 'classic' : 'modern';
+                //profile = tags.phone ? 'modern' : 'classic';
+            }
+
+            Ext.manifest = profile; // this name must match a build profile name
+
+            // This function is called once the manifest is available but before
+            // any data is pulled from it.
+            //
+            //return function (manifest) {
+                // peek at / modify the manifest object
+            //};
+        };       
+       
+    </script>
+
+	
+ 	<script type="text/javascript" src="ext/build/ext-all-debug.js"></script>
+	<script type="text/javascript" src= "build/testing/CapsPay/classic/app.js"></script>
+
+	<!-- <script id="microloader" data-app="69555b59-c06e-4c3c-a9f7-971f5931242f" type="text/javascript" src="bootstrap.js"></script> --> 
 </body>
 </html>
