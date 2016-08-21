@@ -34,7 +34,7 @@
             </list>
         </property>
     </bean>  
-     
+    
     <!-- Configure bean to convert JSON to POJO and vice versa -->
     <bean id="jsonMessageConverter" class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
     </bean>   
@@ -97,7 +97,11 @@
 	<bean id="loginProperties" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
     	<property name="location" value="file:///var/capspay/login.properties" />
 	</bean>
-
+	
+	<bean id="serverBuildInfo" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+	    <property name="location" value="classpath:/buildInfo.properties" />
+	</bean>
+	
 	<bean id="symmetryObjectPool" class="com.symmetry.ste.STEObjectPool">
         <constructor-arg index="0"	value="${STE_JNI_HOME}" />
         <constructor-arg index="1"  value="${STE_HOME}" />
