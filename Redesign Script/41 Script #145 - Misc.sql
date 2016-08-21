@@ -879,14 +879,14 @@ CREATE INDEX Ix_pa_batch_batch_id
 		 INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
     WHERE  tcg.is_deleted = 0
 
-ALTER TABLE [CapsPay].Tc_Timecard_Deduction_Alloc
-ADD CONSTRAINT PK_Tc_Timecard_Deduction_Alloc PRIMARY KEY (Timecard_Deduction_Alloc_Id);
+--ALTER TABLE [CapsPay].Tc_Timecard_Deduction_Alloc
+--ADD CONSTRAINT PK_Tc_Timecard_Deduction_Alloc PRIMARY KEY (Timecard_Deduction_Alloc_Id);
 
-ALTER TABLE [CapsPay].Tc_Timecard_Expense_Alloc
-ADD CONSTRAINT PK_Tc_Timecard_Expense_Alloc PRIMARY KEY (Timecard_Expense_Alloc_Id);
+--ALTER TABLE [CapsPay].Tc_Timecard_Expense_Alloc
+--ADD CONSTRAINT PK_Tc_Timecard_Expense_Alloc PRIMARY KEY (Timecard_Expense_Alloc_Id);
 
-ALTER TABLE [CapsPay].Tc_Timecard_Gross_Alloc
-ADD CONSTRAINT PK_Tc_Timecard_Gross_Alloc PRIMARY KEY (Timecard_Gross_Alloc_Id);
+--ALTER TABLE [CapsPay].Tc_Timecard_Gross_Alloc
+--ADD CONSTRAINT PK_Tc_Timecard_Gross_Alloc PRIMARY KEY (Timecard_Gross_Alloc_Id);
 
 
 --ALTER TABLE [CapsPay].Cl_Client
@@ -1037,7 +1037,7 @@ ADD Eor_Employee_Id INT NULL
 
 ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment_Credit
 ADD Garnishment_Type_Id TINYINT NULL 
-
+GO
 sp_rename 'CapsPay.Cl_Project_Payfreq_Override','Cl_Project_Payfreq_Override_Old','Object'
 GO
 
