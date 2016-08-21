@@ -1,7 +1,31 @@
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1" pageEncoding="ISO-8859-1"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
+
+<%@ page language="java" import="java.util.*" %> 
+<%@ page import = "java.util.ResourceBundle" %>
+<%
+	ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+	String serverEnvironment = resource.getString("serverEnvironment");
+	String buildNumber = resource.getString("buildNumber");
+
+	if (serverEnvironment.startsWith("$")) {
+		serverEnvironment = "LOCAL";
+	}
+
+	if (buildNumber.startsWith("$")) {
+		buildNumber = "0";
+	}
+%>
+Enivronment  : <b> <%=serverEnvironment %> </b>
+Build Number : <b> <%=buildNumber%> </b>
+
+<c:set var="serverEnvironment" scope="session" value="<%=serverEnvironment %>" />
+<c:set var="buildNumber" scope="session" value="<%=buildNumber %>"/>
+
 
 <head>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -104,12 +128,20 @@
 		  animation: lol 3s 500ms infinite ease-in-out;
 		}
 	</style>
-	<link rel="stylesheet" type="text/css" href="build/production/CapsPay/classic/resources/CapsPay-all.css">
+	<c:choose>
+		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
+			<link rel="stylesheet" type="text/css" href="build/production/CapsPay/classic/resources/CapsPay-all.css?buildNumber=<%= buildNumber %>">	
+		</c:when>
+		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV'}">
+			<link rel="stylesheet" type="text/css" href="build/testing/CapsPay/classic/resources/CapsPay-all.css?buildNumber=<%= buildNumber %>">	
+		</c:when>
+	</c:choose>
+	
     <link rel="stylesheet" type="text/css" 	href="resources/css/CapsPay.css"> 
     <script type="text/javascript" src="jquery-2.2.1.min.js"></script>
 	<script type="text/javascript" src="jquery.mask.min.js"></script>
 </head>
-	
+
 <body style="background-color:rgb(173, 212, 243)">
 	
  	<div id="intialLoadinMask" class="cs-loader">
@@ -162,11 +194,18 @@
         };       
        
     </script>
-
-	
- 	<script type="text/javascript" src="ext/build/ext-all-debug.js"></script>
-	<script type="text/javascript" src= "build/testing/CapsPay/classic/app.js"></script>
-
-	<!-- <script id="microloader" data-app="69555b59-c06e-4c3c-a9f7-971f5931242f" type="text/javascript" src="bootstrap.js"></script> --> 
+	<c:choose>
+		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
+			<script type="text/javascript" src="ext/build/ext-all.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/classic/app.js?buildNumber=<%= buildNumber %>"></script>
+		</c:when>
+		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV'}">
+			<script type="text/javascript" src="ext/build/ext-all-debug.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/classic/app.js?buildNumber=<%= buildNumber %>"></script>
+		</c:when>
+		<c:otherwise>
+			<script id="microloader" data-app="69555b59-c06e-4c3c-a9f7-971f5931242f" type="text/javascript" src="bootstrap.js"></script>	 	
+		</c:otherwise>
+	</c:choose>
 </body>
 </html>

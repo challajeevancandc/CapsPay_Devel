@@ -9,8 +9,6 @@ build/production/CapsPay/classic/resources/CapsPay-all_1.css
 build/production/CapsPay/classic/resources/CapsPay-all_2.css 
 build/production/CapsPay/classic/resources/CapsPay-all.css
 resources/css/CapsPay.css
-build/production/CapsPay/classic/app.js
-build/testing/CapsPay/classic/app.js
 
 
 # Resources that require the user to be online.
