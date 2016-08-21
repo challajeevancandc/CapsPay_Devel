@@ -14,7 +14,10 @@
         <org.aspectj-version>1.7.4</org.aspectj-version>
         <org.slf4j-version>1.7.5</org.slf4j-version>
         <jackson.databind-version>2.2.3</jackson.databind-version>
-        
+        <timestamp>${maven.build.timestamp}</timestamp>
+        <buildNumber>${build.number}</buildNumber>
+        <serverEnvironment>${siteEnv}</serverEnvironment>
+        <maven.build.timestamp.format>dd-MM-yyyy HH:mm </maven.build.timestamp.format>
     </properties>
     <dependencies>
         <!-- Jackson -->
@@ -306,8 +309,15 @@
     </dependencies>
     
     <build>
+    	<resources>
+		    <resource>
+		        <directory>src/main/resources</directory>
+		        <filtering>true</filtering>
+		    </resource>
+		</resources>
+		
     	<plugins>
-    	    <plugin>
+	   	    <plugin>
 			   <groupId>org.apache.maven.plugins</groupId>
 			   <artifactId>maven-compiler-plugin</artifactId>
 			   <configuration>
@@ -315,8 +325,10 @@
 			       <target>1.7</target>
 			   </configuration>
 			</plugin>
+			
     	</plugins>
     	<finalName>CapsPay</finalName>
 	</build>
+	
     
 </project>
