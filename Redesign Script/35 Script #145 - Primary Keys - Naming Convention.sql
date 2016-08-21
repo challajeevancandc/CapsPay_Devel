@@ -420,5 +420,11 @@ GO
 
 alter table CapsPay.Tc_Timecard_Msgs ADD Constraint PK_Tc_Timecard_Msgs PRIMARY KEY CLUSTERED(Message_Id)
 GO
-alter table CapsPay.Cl_Project_Payfreq_Override ADD Constraint PK_Cl_Project_Payfreq_Override PRIMARY KEY CLUSTERED(Project_Id)
+--alter table CapsPay.Cl_Project_Payfreq_Override ADD Constraint PK_Cl_Project_Payfreq_Override PRIMARY KEY CLUSTERED(Project_Id)
+--GO
+ALTER TABLE CapsPay.Tc_Timecard_Deduction_Alloc ADD CONSTRAINT PK_Tc_Timecard_Deduction_Alloc PRIMARY KEY CLUSTERED(Timecard_Deduction_Alloc_Id)
+GO
+ALTER TABLE CapsPay.Tc_Timecard_Expense_Alloc ADD CONSTRAINT PK_Tc_Timecard_Expense_Alloc PRIMARY KEY CLUSTERED(Timecard_Expense_Alloc_Id)
+GO
+ALTER TABLE CapsPay.Tc_Timecard_Gross_Alloc ADD CONSTRAINT PK_Tc_Timecard_Gross_Alloc PRIMARY KEY CLUSTERED(Timecard_Gross_Alloc_Id)
 GO
