@@ -1022,10 +1022,10 @@ union_id,
 idproject_location,
 Expense_Location,
 idOccupation,
-idLocation
+idLocation,0 AS Is_Split
 FROM #tmp_expense
 
 UPDATE Dbo.Tc_Timecard_Gross
 SET Is_Split=tcgo.Is_Split
 FROM Dbo.Tc_Timecard_Gross tcg
-JOIN dbo.Tc_Timecard_Gross_Old tcgo ON tcg.Timecard_Gross_Id=tcg.idtimecard_gross
+JOIN dbo.Tc_Timecard_Gross_Old tcgo ON tcg.Timecard_Gross_Id=tcgo.idtimecard_gross
