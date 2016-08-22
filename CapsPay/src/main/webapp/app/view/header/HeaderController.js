@@ -290,7 +290,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 										'projectId' : projectId,
 										'batchStatus' : null,
 										'batchType' : null,
-										'isClientUser' : Helper.isClientUser() == true ?  1 : 0
+										'isClientUser' : Helper.isClientUser() == true ? 0 : 1
 									});
 									batchComboStore.load(function(records, operation, success) {
 										if (success) {
@@ -556,7 +556,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			'projectId' : projectId,
 			'batchStatus' : batchStatus,
 			'batchType' : batchType,
-			'isClientUser' : Helper.isClientUser() == true ?  1 : 0
+			'isClientUser' : Helper.isClientUser() == true ?  0 : 1
 		});
 		batchComboStore.load(function(records, operation, success) {
 			if (success) {
