@@ -217,7 +217,7 @@ AS
                  Tcg.work_end_date,
                  union_id AS Union_number,
                  Loc.loc_code AS Work_state,
-                 tcg.sort_order,
+                 pt.sort_order,
                  concat(RTRIM(Tcg.occ_desc), '-', Pt.description) AS Earnings_description,
                  '' AS Tk1_name,
                  '' AS Tk1_val,
