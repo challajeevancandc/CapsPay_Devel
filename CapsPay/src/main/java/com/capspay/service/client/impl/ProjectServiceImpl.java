@@ -46,7 +46,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	ProjectLocationService projectLocationService;
 
 	@Override
-	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, int isClientUser) throws Exception {
+	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser) throws Exception {
 		logger.info("ProjectServiceImpl -> getProjectHeaderComboList");
 		try {
 			if (projectId == null) {
