@@ -454,7 +454,7 @@ $P{pUserId}]]>
 				</textField>
 			</band>
 			<band height="15">
-				<printWhenExpression><![CDATA[($P{pAggregateBy} == null || (!($P{pAggregateBy}.equals("Employee"))))? true:false]]></printWhenExpression>
+				<printWhenExpression><![CDATA[($V{aggregate_by_header} != null && ($P{pAggregateBy} == null || (!($P{pAggregateBy}.equals("Employee")))))? true:false]]></printWhenExpression>
 				<textField isStretchWithOverflow="true">
 					<reportElement mode="Opaque" x="3" y="0" width="746" height="13" forecolor="#FFFFFF" backcolor="#000000"/>
 					<textElement verticalAlignment="Middle">
@@ -467,8 +467,8 @@ $P{pUserId}]]>
 		</groupHeader>
 		<groupFooter>
 			<band height="30">
-				<printWhenExpression><![CDATA[$P{pAggregateBy} == null ? true :
-    ($P{pAggregateBy}.compareTo("Employee") == 0 ? false:true)]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$V{subTotal13} != null && ($P{pAggregateBy} == null ? true :
+    ($P{pAggregateBy}.compareTo("Employee") == 0 ? false:true))]]></printWhenExpression>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="false">
 					<reportElement key="textField" mode="Opaque" x="640" y="2" width="67" height="10"/>
 					<box rightPadding="2"/>
@@ -924,6 +924,7 @@ $P{pUserId}]]>
 	</columnHeader>
 	<detail>
 		<band height="14">
+			<printWhenExpression><![CDATA[$F{cempname} != null]]></printWhenExpression>
 			<rectangle>
 				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="2" y="0" width="747" height="14" isPrintWhenDetailOverflows="true" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{lineIndex} % 2) > 0))]]></printWhenExpression>
@@ -1221,6 +1222,7 @@ $P{pUserId}]]>
 			</textField>
 		</band>
 		<band height="1">
+			<printWhenExpression><![CDATA[$F{cempname} != null]]></printWhenExpression>
 			<line>
 				<reportElement key="line-21" x="4" y="0" width="745" height="1" forecolor="#999999"/>
 				<graphicElement>
