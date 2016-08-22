@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.200000000000005"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="19"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -32,11 +32,11 @@
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoice_from" class="java.lang.Long">
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoice_to" class="java.lang.Long">
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -98,7 +98,6 @@ $P{pInvoiceGroup_from},
 $P{pInvoiceGroup_to},
 $P{pInvoice_from},
 $P{pInvoice_to},
-$P{pBank},
 $P{pBank},
 $P{pSSN_from},
 $P{pSSN_to},
@@ -611,7 +610,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Total of direct deposits:]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="738992f1-01a0-411c-b209-3a10fe10c2bd" mode="Opaque" x="3" y="0" width="430" height="10" forecolor="#CC0000" backcolor="#FFFFFF">
+					<reportElement uuid="738992f1-01a0-411c-b209-3a10fe10c2bd" mode="Opaque" x="-15" y="0" width="430" height="10" forecolor="#CC0000" backcolor="#FFFFFF">
 						<printWhenExpression><![CDATA[$V{check_net}.compareTo(new BigDecimal(0.00)) != 0.00]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
