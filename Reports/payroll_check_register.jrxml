@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.200000000000005"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="19"/>
+	<property name="ireport.y" value="48"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -81,7 +81,7 @@
 	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
 		<defaultValueExpression><![CDATA[new Long(8)]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
+	<parameter name="pPrintParams" class="java.lang.Boolean">
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
 	</parameter>
@@ -161,6 +161,7 @@ $P{pUserId}]]>
 	<field name="UserName" class="java.lang.String"/>
 	<field name="eor_name" class="java.lang.String"/>
 	<field name="logo_path" class="java.lang.String"/>
+	<field name="Params" class="java.lang.String"/>
 	<variable name="employee_count" class="java.lang.Integer" resetType="Group" resetGroup="project" calculation="DistinctCount">
 		<variableExpression><![CDATA[$F{employee_number}]]></variableExpression>
 	</variable>
@@ -1432,15 +1433,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textElement>
 				<text><![CDATA[Parameters used to run this report:]]></text>
 			</staticText>
-			<textField isStretchWithOverflow="true">
-				<reportElement uuid="130c1170-4624-4e94-962a-74d756bb4b8e" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="128" y="8" width="621" height="15">
-					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="html">
-					<font fontName="SansSerif" size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
-			</textField>
 			<line>
 				<reportElement uuid="85a4b7d4-2a4f-4c42-88f7-9118892647c3" key="line-21" x="3" y="5" width="746" height="1" forecolor="#999999">
 					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
@@ -1466,6 +1458,15 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<break>
 				<reportElement uuid="64bbb6bf-f29d-475b-9d4d-05f7bc25923d" x="0" y="22" width="100" height="1"/>
 			</break>
+			<textField>
+				<reportElement uuid="ce61f863-0043-405e-b196-8296c30222f4" x="128" y="10" width="610" height="20">
+					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Params}]]></textFieldExpression>
+			</textField>
 		</band>
 	</lastPageFooter>
 	<summary>
