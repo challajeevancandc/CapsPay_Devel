@@ -293,7 +293,7 @@ AS
                                                          AND emp.is_deleted = 0
           LEFT JOIN       Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
                                                                       AND eor_lo_corp.is_deleted = 0
-          LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_adjusted_from_id
+          LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                         AND tcha.is_deleted = 0
           LEFT JOIN       Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                                 AND cont_type.is_deleted = 0
