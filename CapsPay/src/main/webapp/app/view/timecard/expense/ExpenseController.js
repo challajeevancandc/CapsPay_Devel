@@ -213,6 +213,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		} else {
 			formFieldValues.tk1Allow = 0;
 		}
+		if (formFieldValues.updateCount == undefined || formFieldValues.updateCount == "") {
+			formFieldValues.updateCount = 0;
+		}
 
 		if (me.lookupReference('expenseCombo').getSelectedRecord()) {
 			formFieldValues.expenseCode = me.lookupReference('expenseCombo').getSelectedRecord().get('expenseCode');
@@ -226,7 +229,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				Ext.apply(timecardExpense.data, formFieldValues);
 				var expenseStore = me.lookupReference('timecardExpenseGrid').getStore();
 
-				if (formFieldValues.updateCount == "") {
+				if (formFieldValues.updateCount == "" || formFieldValues.updateCount == 0) {
 					timecardExpense.set('timecardExpenseId', 0);
 					delete timecardExpense.data.id;
 					expenseStore.add(timecardExpense.data);
