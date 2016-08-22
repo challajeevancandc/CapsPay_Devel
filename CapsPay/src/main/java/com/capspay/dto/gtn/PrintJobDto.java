@@ -29,7 +29,7 @@ public class PrintJobDto implements Serializable {
 	private PrintType printType;
 	private SystemPrinterDto printer;
 	private String errorMessage;
-	private long userId;
+	private int userId;
 	private int bankId = 0;
 	private long eorId;
 	private long firstCheckNumber = 0;
@@ -163,11 +163,11 @@ public class PrintJobDto implements Serializable {
 		this.errorMessage = errorMessage;
 	}
 
-	public long getUserId() {
+	public int getUserId() {
 		return userId;
 	}
 
-	public void setUserId(long userId) {
+	public void setUserId(int userId) {
 		this.userId = userId;
 	}
 

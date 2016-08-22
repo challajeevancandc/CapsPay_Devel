@@ -5,5 +5,5 @@ import java.util.List;
 import com.capspay.dto.gtn.PrintJobDto;
 
 public interface GtnCheckPrintService {
-	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs);
+	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) throws Exception;
 }

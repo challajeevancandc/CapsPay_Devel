@@ -2,6 +2,7 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -17,9 +18,11 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.gtn.AdjustmentDto;
+import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
@@ -30,8 +33,10 @@ import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.GtnPsPaymentDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.gtn.GarnishmentCredit;
+import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.Payment;
@@ -81,6 +86,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
 	
+	@Autowired
+	CheckPrintDao checkPrintDao;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
@@ -787,6 +794,50 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	public void updateOffsettingDeductions(List<DeductionDto> deductions) {
 		logger.info("GtnServiceImpl -> updateOffsettingDeductions");
 		gtnCalculationDao.updateOffsettingDeductions(deductions);
+	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public BankCheckNumberDto lockBankCheckNumber(PrintJobDto printJob) {
+		logger.info("lockBankCheckNumber - Started");
+		
+		// Get the check number sequence for the invoice group
+		
+		long lockNumber = new Date().getTime();
+		BankCheckNumberDto checkNumber = new BankCheckNumberDto();
+		checkNumber.setLockNumber(lockNumber);
+		checkNumber.setLockUser((int) printJob.getUserId());
+		checkNumber.setBankId(printJob.getBankId());
+		int updatedRows = 0;
+		
+		// keep check untill we get the sequnce.
+		for (int i = 0; i < 30 && updatedRows < 1; i++) {
+			updatedRows = checkPrintDao.lockCheckNumberForBank(checkNumber);
+			try {
+				Thread.sleep(500);
+			} catch (InterruptedException e) {
+			}
+		}
+		if (updatedRows == 1) {
+			checkNumber.setOk(true);
+		} else {
+			checkNumber.setErrorMessage("Cannot lock the Bank Check number");
+		}
+		logger.info("lockBankCheckNumber - Completed");
+		return checkNumber;
+	}
+	
+	
+	@Override
+	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType) {
+		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog");
+		GtnInvoiceLog invoiceLog = new GtnInvoiceLog();
+		invoiceLog.setInvoiceGroupId(invoiceGroupId);
+		invoiceLog.setInvoiceLogId(null);
+		invoiceLog.setProcessStartTime(DateUtil.getFullDate());
+		invoiceLog.setProcessType(processType);
+		invoiceLog.setUpdateUser(updateUser);
+		gtnCalculationDao.saveInvoiceLog(invoiceLog);
 	}
 
 }

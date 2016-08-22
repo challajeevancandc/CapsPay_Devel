@@ -9,6 +9,7 @@ import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
@@ -17,6 +18,7 @@ import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
+import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
@@ -106,4 +108,9 @@ public interface GtnCalculationService {
 	List<GtnGarnishmentWorkPeriod> getGarnishmentWorkPeriodList(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeGarnishmentId);
 
 	List<DeductionDto> getOffsettingDeductionsByPaySheetId(Long paySheetId);
+
+	void updateInvoiceGroupStatuses(List<GtnCheckPrintingDto> invoiceGroups) throws Exception;
+
+	int updateInvoiceGroupPayDate(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
+
 }
