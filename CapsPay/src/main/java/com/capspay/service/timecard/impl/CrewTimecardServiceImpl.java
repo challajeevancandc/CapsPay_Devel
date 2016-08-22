@@ -1542,7 +1542,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
 				if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
 					tcd.setContractId(contractIds.get(0));
-					if (StringUtils.isNotBlank(tcd.getOccupationCode()) || (tcd.getLocationId() != null && tcd.getLocationId() > 0 )) {
+					if ((StringUtils.isNotBlank(tcd.getOccupationCode()) || StringUtils.isNotBlank(tch.getOccupationCode())) || (tcd.getLocationId() != null && tcd.getLocationId() > 0 )) {
 						// check for the occupation - contract information and validate against the header contract. get the occupation level scale rates.
 						
 						if (tcd.getLocationId() != null && tcd.getLocationId() > 0) {
@@ -1557,11 +1557,15 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							params.put("scheduleOccCode", tch.getOccupationCode());
 						}
 						
+						params.put("startOfWeek", tcd.getGridDate());
 						HtgDayScheduleRate dayScheduleRate =  htgCalculationDao.getScaleRateInformation(params);
 						
 						if (dayScheduleRate == null) {
 							tch.setIsSucces(0);
-							tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));
+							tch.getMessageList().add(new MessageDto(0, "EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - " + crewTimeCardHtgDetails.getContractName() 
+									+ ", UNION - " + tcd.getUnionId() + ", CONTRACT TYPE - " + tch.getContractType() /*+ ", SCHEDULE - " + tch.getScheduleCode() */
+									+ ", OCC - " + (StringUtils.isBlank(tcd.getOccupationCode()) ? tch.getOccupationCode() : tcd.getOccupationCode())));
+							/*tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));*/
 							return crewTimeCardHtgDetails;
 						}
 						

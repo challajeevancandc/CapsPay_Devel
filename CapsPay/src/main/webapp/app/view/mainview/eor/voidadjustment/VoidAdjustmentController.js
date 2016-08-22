@@ -124,7 +124,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			var selectedRecord = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
 
 			var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
-			var targetssn = me.lookupReference('dspTargetEmployee').getValue();
+			var targetssn = me.lookupReference('txtTargetssn').getValue();
 			var rdVoidCheck = me.lookupReference('rdVoidCheck');
 			var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect');
 			var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
@@ -132,10 +132,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 
 			if (selectedRecord != undefined) {
 				if (adjustmentType == 'WAGE_MOVE') {
-					/*
-					 * if (selectedRecord == undefined) { Ext.Msg.alert("Error","You must select one row in order to perform a wage move - all pay for that employee will be moved!"); } else
-					 */
-					if (selectedRecord.ssn == targetssn) {
+					var recordsSelected = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();
+					if (recordsSelected == undefined || recordsSelected.length > 1) {
+						Ext.Msg.alert("Error", "You must select one row in order to perform a wage move - all pay for that employee will be moved!");
+					} else if (selectedRecord.ssn == targetssn) {
 						Ext.Msg.alert("Error", "For a Wage Move, the SSNs must be different!");
 					} else if (selectedRecord.paymentStatus != 'C') {
 						Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
@@ -249,17 +249,30 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		}
 		if (adjustmentType == 'WAGE_MOVE') {
 			var paramsObject = {
-				// paySheetId : selectedRecord.paySheetId,
-				paySheetIds : paySheetIds,
-				newBatchId : newBatchId,
-				userId : Helper.getLoginUserId(),
-				adjustmentType : adjustmentType,
-				targetEmployeeId : targetEmployeeId
-			};
-			me.sendAjaxRequest('voidAdjustmentController/saveOrUpdateVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
+					batchId : selectedRecords[0].getData().batchId,
+					paySheetId : selectedRecords[0].getData().paySheetId,
+					userId : Helper.getLoginUserId(),
+					isNegativeOnly : 0,
+					negativeType : voidCheckRd == 1 ? voidCheckRd : rdCheckCashedCorrect,
+					adjustmentType : adjustmentType,
+					isUseOriginalResidentGeoCode : isUseOriginalResidentGeoCode,
+					isUseOriginalFederalStateW4 : isUseOriginalFederalStateW4,
+					isRefundOriginalFees : isRefundOriginalFees,
+					isForceMtfRefund : isForceMtfRefund,
+					isForceGarnishmentsRefund : isForceGarnishmentsRefund,
+					isReduceFwtToAvoidRecoup : isReduceFwtToAvoidRecoup,
+					isReduceSwtToAvoidRecoup : isReduceSwtToAvoidRecoup,
+					isNetReturned : isNetReturned,
+					voidType : voidType,
+					batchNotes : batchNotes,
+					customerNotes : customerNotes,
+					targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
+					targetSsn : me.lookupReference('txtTargetssn').getValue()
+				};
+				me.sendAjaxRequest('voidAdjustmentController/performWageMove', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
+
 		} else {
 			var paramsObject = {
-				// paySheetId : selectedRecord.paySheetId,
 				paySheetIds : paySheetIds,
 				batchId : newBatchId,
 				userId : Helper.getLoginUserId(),
@@ -368,19 +381,25 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			params : paramsObject,
 			// jsonData : formValues,
 			success : function(response) {
-				var result = null;
 				if (response.responseText != "") {
 					result = Ext.decode(response.responseText);
 				}
 				try {
-					if (isReloadGrid) {
-						me.reloadGrid(currentGrid, currentForm);
-					}
-					if (result != null) {
-						if (result.message != '' && result.message != null) {
-							Helper.showMessage('Error', message, null, Ext.MessageBox.ERROR);
+					Ext.Msg.show({
+						title : 'Void/Adjustments',
+						msg : 'Wage Move completed in original batches ',
+						buttons : Ext.Msg.OK,
+						fn : function(btn) {
+							if (btn === 'ok') {
+								me.reloadGrid(currentGrid, currentForm);
+								me.lookupReference('southVoidAdjustmentForm').reset();
+							} else {
+								return;
+							}
 						}
-					}
+
+					});
+
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

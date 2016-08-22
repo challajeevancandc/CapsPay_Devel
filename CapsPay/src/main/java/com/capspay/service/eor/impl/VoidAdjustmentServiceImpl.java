@@ -46,10 +46,11 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 	}
 
 	@Override
-	public String saveOrUpdateVoidAdjustment(Integer paySheetId, Long newBatchId, Integer userId, String adjustmentType, Integer targetEmployeeId) throws Exception {
-		logger.info("VoidAdjustmentServiceImpl -> saveOrUpdateVoidAdjustment");
+	public String performWageMove(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) throws Exception {
+		logger.info("VoidAdjustmentServiceImpl -> performWageMove");
 		try {
-			return this.voidAdjustmentDao.saveOrUpdateVoidAdjustment(paySheetId, newBatchId, userId, adjustmentType, targetEmployeeId);
+			return this.voidAdjustmentDao.performWageMove(batchId, paySheetId, userId, isNegativeOnly, negativeType, adjustmentType, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isForceGarnishmentsRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isNetReturned, voidType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn);
+					
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -98,6 +99,8 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		} else if ("WRONG_EMPLOYEE".equalsIgnoreCase(adjustmentType)) {
 			return "Success";			
 		} else if ("WAGE_MOVE".equalsIgnoreCase(adjustmentType)) {
+			//usp_adjustment_wage_move_timecards
+			
 			return "Success";
 		}
 		return "Error";

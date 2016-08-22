@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.VoidAdjustmentDao;
 import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
-import com.capspay.utils.ApplicationConstants;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Repository
 public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
@@ -45,8 +45,8 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("batchIdTo", batchIdTo);
 		params.put("checkNumberFrom", checkNumberFrom);
 		params.put("checkNumberTo", checkNumberTo);
-		params.put("payDateFrom", payDateFrom == null || payDateFrom == ApplicationConstants.EMPTY_STRING ? null : payDateFrom);
-		params.put("payDateTo", payDateTo == null || payDateTo == ApplicationConstants.EMPTY_STRING ? null : payDateTo);
+		params.put("payDateFrom", payDateFrom == null || payDateFrom == EMPTY_STRING ? null : payDateFrom);
+		params.put("payDateTo", payDateTo == null || payDateTo == EMPTY_STRING ? null : payDateTo);
 		params.put("isReIssuechecks", isReIssuechecks);
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
@@ -68,8 +68,8 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("batchIdTo", batchIdTo);
 		params.put("checkNumberFrom", checkNumberFrom);
 		params.put("checkNumberTo", checkNumberTo);
-		params.put("payDateFrom", payDateFrom == null || payDateFrom == ApplicationConstants.EMPTY_STRING ? null : payDateFrom);
-		params.put("payDateTo", payDateTo == null || payDateTo == ApplicationConstants.EMPTY_STRING ? null : payDateTo);
+		params.put("payDateFrom", payDateFrom == null || payDateFrom == EMPTY_STRING ? null : payDateFrom);
+		params.put("payDateTo", payDateTo == null || payDateTo == EMPTY_STRING ? null : payDateTo);
 		params.put("isReIssuechecks", isReIssuechecks);
 		params.put("startIndex", null);
 		params.put("pageSize", null);
@@ -77,20 +77,34 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 
 	@Override
-	public String saveOrUpdateVoidAdjustment(Integer paySheetId, Long newBatchId, Integer userId, String adjustmentType, Integer targetEmployeeId) {
-		logger.info("VoidAdjustmentDaoImpl -> saveOrUpdateVoidAdjustment");
+	public String performWageMove(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) {
+		logger.info("VoidAdjustmentDaoImpl -> performWageMove");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
-		String message = ApplicationConstants.EMPTY_STRING;
-		params.put("paySheetId", paySheetId);
-		params.put("newBatchId", newBatchId);
+		String message = EMPTY_STRING;
+		
+		params.put("batchId", batchId);
+		params.put("paySheetId", paySheetId + EMPTY_STRING);
 		params.put("userId", userId);
+		params.put("isNegativeOnly", isNegativeOnly);
+		params.put("negativeType", negativeType);
 		params.put("adjustmentType", adjustmentType);
-		params.put("targetEmployeeId", targetEmployeeId);
-		params.put("message", message);
+		params.put("isUseOriginalResidentGeoCode", isUseOriginalResidentGeoCode);
+		params.put("isUseOriginalFederalStateW4", isUseOriginalFederalStateW4);
+		params.put("isRefundOriginalFees", isRefundOriginalFees);
+		params.put("isForceMtfRefund", isForceMtfRefund);
+		params.put("isForceGarnishmentsRefund", isForceGarnishmentsRefund);
+		params.put("isReduceFwtToAvoidRecoup", isReduceFwtToAvoidRecoup);
+		params.put("isReduceSwtToAvoidRecoup", isReduceSwtToAvoidRecoup);
+		params.put("isNetReturned", isNetReturned);
+		params.put("voidType", voidType);
+		params.put("batchNotes", batchNotes);
+		params.put("customerNotes", customerNotes);
+		params.put("targetEorEmployeeId", targetEorEmployeeId);
+		params.put("targetSsn", targetSsn);
 		
 		if (adjustmentType.equalsIgnoreCase("WAGE_MOVE")) {
-			message = sessionTemplate.selectOne("voidAdjustmentSqlMap.wageMoveOrMergeEmployeeRecords", params);
+			message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performWageMove", params);
 		} else {
 			message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performVoidOrAdjustment", params);
 		}
@@ -108,7 +122,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		logger.info("VoidAdjustmentDaoImpl -> performReissueCheck");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
-		String message = ApplicationConstants.EMPTY_STRING;
+		String message = EMPTY_STRING;
 		params.put("paySheetIds", paySheetIds);
 		params.put("batchId", batchId);
 		params.put("userId", userId);
@@ -138,7 +152,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		logger.info("VoidAdjustmentDaoImpl -> performVoidAdjustment");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
-		String message = ApplicationConstants.EMPTY_STRING;
+		String message = EMPTY_STRING;
 		params.put("paySheetIds", paySheetIds);
 		params.put("batchId", batchId);
 		params.put("userId", userId);
@@ -182,7 +196,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		logger.info("VoidAdjustmentDaoImpl -> performCreditDebitAdjustment");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
-		String message = ApplicationConstants.EMPTY_STRING;
+		String message = EMPTY_STRING;
 		params.put("paySheetIds", paySheetIds);
 		params.put("batchId", batchId);
 		params.put("userId", userId);
