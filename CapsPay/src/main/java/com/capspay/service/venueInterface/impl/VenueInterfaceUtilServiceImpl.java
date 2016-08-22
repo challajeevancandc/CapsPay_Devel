@@ -151,6 +151,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 					timecards.setIsCorpInd(clientEmployee.getIsCorpInd());
 					timecards.setFirstName(clientEmployee.getFirstName());
 					timecards.setLastName(clientEmployee.getLastName());
+					timecards.setEmployeeId(clientEmployee.getClientEmployeeId());
 				}
 			}
 		}
