@@ -146,12 +146,12 @@ Build Number : <b> <%=buildNumber%> </b>
 	
  	<div id="intialLoadinMask" class="cs-loader">
         <div class="cs-loader-inner">
-            <label> .</label>
-            <label> .</label>
-            <label> .</label>
-            <label> .</label>
-            <label> .</label>
-            <label> .</label>
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
         </div>
     </div>
     
