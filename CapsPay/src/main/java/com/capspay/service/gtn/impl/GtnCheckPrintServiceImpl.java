@@ -380,9 +380,15 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
 		for (ReportGroupAutomationDetailDto report : job.getReports()) {
 			String fileServerReportPath = environment.getProperty("FILESERVER_RPTPATH");
-			fileServerReportPath = fileServerReportPath != null && !fileServerReportPath.isEmpty() ? fileServerReportPath : "/var/reports_pay/";
+			if (StringUtils.isBlank(fileServerReportPath)) {
+				fileServerReportPath = "/var/reports_pay/";
+			}
+			
 			String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
-			fileServerOutPath = fileServerOutPath != null && !fileServerOutPath.isEmpty() ? fileServerOutPath : "/var/tmp/";
+			if (StringUtils.isBlank(fileServerOutPath)) {
+				fileServerOutPath = "/var/tmp/";
+			}
+			
 			try {
 				if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch())) {
 					checkPrintParams.put("pPrintCheck", "true");
@@ -454,8 +460,9 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					}
 				}
 
-				if (job.getIsReprintChecks() == 1)
+				if (job.getIsReprintChecks() == 1) {
 					printerAudit.setErrorMessage("REPRINT CHECKS : " + (new Date()).toString() + " " + printerAudit.getErrorMessage());
+				}
 				printerAudit.setPrinterName(job.getPrinter().getPrinterName());
 				printerAudit.setReportAuditId((int) job.getReportAuditId());
 				printerAudit.setInvoiceGroupId(job.getInvoiceGroupId());
