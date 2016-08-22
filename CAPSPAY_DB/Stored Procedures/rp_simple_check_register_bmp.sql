@@ -1,17 +1,19 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[rp_simple_check_register_bmp] @P_Office                VARCHAR(50),
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_simple_check_register_bmp] @P_Office                TINYINT,
                                                           @P_Client_Id             VARCHAR(Max),
                                                           @P_Project_Id            VARCHAR(Max),
                                                           @P_Invoice_Group_Id_From BIGINT,
                                                           @P_Invoice_Group_Id_To   BIGINT,
                                                           @P_Invoice_Num_From      BIGINT,
                                                           @P_Invoice_Num_To        BIGINT,
-                                                          @P_Bank_No_From          VARCHAR(10),
-                                                          @P_Bank_No_To            VARCHAR(10),
+                                                          @P_Bank_Id               VARCHAR(Max),
                                                           @P_Ssn_From              VARCHAR(10),
                                                           @P_Ssn_To                VARCHAR(10),
                                                           @P_Invoice_Date_From     DATE,
@@ -30,7 +32,6 @@ AS
 
   BEGIN
       DECLARE @V_Show_Adjustment BIT
-      DECLARE @V_Office_Id TINYINT
       DECLARE @V_User_Name VARCHAR(500)
       DECLARE @Sql NVARCHAR(Max);
 
@@ -118,10 +119,6 @@ AS
         ON #tmpscrkeysps(pay_sheet_coalesced_id)
 
       SET @V_Show_Adjustment = 0
-      SET @V_Office_Id = (SELECT office_id
-                          FROM   Capspay.Ax_Office
-                          WHERE  process_center_name = @P_Office
-                                 AND is_deleted = 0)
       SET @V_User_Name = (SELECT isnull(Usr.first_name, '') + ' '
                                  + isnull(Usr.last_name, '')
                           FROM   Capspay.Sys_Security_User usr
@@ -145,6 +142,17 @@ AS
 
       SET @Sql='INSERT INTO #tmp_project_id Select '
                + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_bank_id
+        (
+           bank_id TINYINT
+        )
+
+      SET @Sql='INSERT INTO #tmp_bank_id Select '
+               + REPLACE(@P_Bank_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -209,15 +217,16 @@ AS
                  AND (@P_Invoice_Num_From IS NULL
                        OR (Inv.invoice_num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To))
                  AND (@P_Office IS NULL
-                       OR (Ig.office_id = @V_Office_Id))
+                       OR (Ig.office_id = @P_Office))
                  AND (@P_Client_Id IS NULL
                        OR (Cl.client_id IN (SELECT *
                                             FROM   #tmp_client_id)))
                  AND (@P_Project_Id IS NULL
                        OR (Proj.project_id IN (SELECT *
                                                FROM   #tmp_project_id)))
-                 AND (@P_Bank_No_From IS NULL
-                       OR (Bank.bank_no = @P_Bank_No_From))
+                 AND (@P_Bank_Id IS NULL
+                       OR (bank.Bank_Id IN (SELECT *
+                                               FROM   #tmp_bank_id)))
                  AND (@P_Ssn_From IS NULL
                        OR (Ps.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
                  AND (@P_Invoice_Date_From IS NULL
@@ -1053,4 +1062,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go 
