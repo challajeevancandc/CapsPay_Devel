@@ -195,6 +195,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
+		if (timecardHeader.getCalcError() == 1 && crewTimecardDto.getIsClientUser() == 1) {
+			crewTimecardDto.getMessageList().add(new MessageDto(0, "TC contains Errors. Please contact CAPS."));
+		}
+		
 		crewTimecardDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 		
 		if (StringUtils.isNotBlank(crewTimecardDto.getTk1Value())) {
