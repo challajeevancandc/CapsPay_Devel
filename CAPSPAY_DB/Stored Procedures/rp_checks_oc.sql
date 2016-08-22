@@ -161,7 +161,7 @@ AS
            am_sortno      SMALLINT
         )
 
-      INSERT INTO #treport
+            INSERT INTO #treport
                   (xsortby,
                    cbankno,
                    cchkno,
@@ -222,23 +222,20 @@ AS
              1,
              1
       FROM   CapsPay.Ps_Payment pspa
-             INNER JOIN CapsPay.Ps_Pay_Sheet psps ON psps.Pay_Sheet_Id = pspa.Pay_Sheet_Id
-                                             AND psps.Is_Deleted = 0
-                                             AND pspa.Is_Deleted = 0
-             INNER JOIN CapsPay.Eo_Eor_Employee eorem ON eorem.Eor_Employee_Id = psps.Eor_Employee_Id
-                                                 AND eorem.Is_Deleted = 0
-			 INNER JOIN CapsPay.Eo_Eor_Employee_Master mast		on eorem.Eor_Employee_Master_Id = mast.Eor_Employee_Master_Id
-             INNER JOIN CapsPay.Em_Employee em ON eorem.Eor_Employee_Id = em.Eor_Employee_Id
-                                          AND em.Is_Deleted = 0
-             INNER JOIN CapsPay.Pr_Invoice_Group prig ON prig.Invoice_Group_Id = psps.Invoice_Group_Id
-             INNER JOIN CapsPay.Cl_Project clp ON prig.Project_Id = clp.Project_Id
-                                          AND clp.Is_Deleted = 0
-             INNER JOIN CapsPay.Cl_Client clc ON clp.Client_Id = clc.Client_Id
-                                         AND clc.Is_Deleted = 0
-             LEFT JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = prig.Eor_Id
-             LEFT JOIN CapsPay.Aa_Bank bank	ON prig.Bank_Id = bank.Bank_Id
-             LEFT JOIN CapsPay.Sys_Security_User [user] ON [user].Security_User_Id = @P_User_Id
-                                                   AND [user].Is_Deleted = 0
+             INNER JOIN CapsPay.Ps_Pay_Sheet psps			ON psps.Pay_Sheet_Id = pspa.Pay_Sheet_Id
+															AND psps.Is_Deleted = 0
+															AND pspa.Is_Deleted = 0
+             INNER JOIN CapsPay.Eo_Eor_Employee eorem		ON eorem.Eor_Employee_Id = psps.Eor_Employee_Id
+			 INNER JOIN CapsPay.Eo_Eor_Employee_Master mast	ON eorem.Eor_Employee_Master_Id = mast.Eor_Employee_Master_Id
+             INNER JOIN CapsPay.Em_Employee em				ON eorem.Eor_Employee_Id = em.Eor_Employee_Id
+															AND em.Is_Deleted = 0
+             INNER JOIN CapsPay.Pr_Invoice_Group prig		ON prig.Invoice_Group_Id = psps.Invoice_Group_Id
+															AND prig.Is_Deleted = 0
+             INNER JOIN CapsPay.Cl_Project clp				ON prig.Project_Id = clp.Project_Id                                          
+             INNER JOIN CapsPay.Cl_Client clc				ON clp.Client_Id = clc.Client_Id
+             LEFT JOIN CapsPay.Aa_Eor eor					ON eor.Eor_Id = prig.Eor_Id
+             LEFT JOIN CapsPay.Aa_Bank bank					ON prig.Bank_Id = bank.Bank_Id
+             LEFT JOIN CapsPay.Sys_Security_User [user]		ON [user].Security_User_Id = @P_User_Id
       WHERE  prig.Eor_Id = @P_Eor
              AND pspa.payment_status = CASE isnull(@P_Combo, 'Cancelled')
                                          WHEN 'Cancelled' THEN
