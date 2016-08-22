@@ -1,5 +1,6 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_copy_contract_Hire_locations]
@@ -46,4 +47,3 @@ AS
     END;
 
 GO
-

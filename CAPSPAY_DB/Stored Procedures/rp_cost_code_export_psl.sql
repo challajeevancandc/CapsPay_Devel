@@ -1,13 +1,11 @@
-
-/****** Object:  StoredProcedure [dbo].[rp_cost_code_export_psl]    Script Date: 7/7/2016 2:04:54 PM ******/
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER OFF
 GO
+SET ANSI_NULLS ON
+GO
 
 
 
-CREATE  PROCEDURE CapsPay.[rp_cost_code_export_psl] @pInvoice_from VARCHAR(50),
+CREATE  PROCEDURE [CapsPay].[rp_cost_code_export_psl] @pInvoice_from VARCHAR(50),
 	@P_Invoice_To VARCHAR(50),
 	@P_RptFmt VARCHAR(50),
 	@P_User_Id BIGINT,
@@ -471,3 +469,4 @@ END
 
 
 
+GO

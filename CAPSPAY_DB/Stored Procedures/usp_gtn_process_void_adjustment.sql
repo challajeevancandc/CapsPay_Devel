@@ -1,9 +1,9 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
 GO
+SET ANSI_NULLS ON
+GO
 
-CREATE PROCEDURE Capspay.usp_gtn_process_void_adjustment(@P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_gtn_process_void_adjustment](@P_Invoice_Group_Id BIGINT,
                                                         @P_User_Id          INT,
                                                         @P_Void_Type        VARCHAR(20),
                                                         @P_Net_Returned     BIT)
@@ -168,3 +168,4 @@ AS
       --           AND @P_Void_Type = 'ChkCashed'
       --           AND ps.invoice_group_id = @P_Invoice_Group_Id
   END 
+GO

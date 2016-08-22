@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_combo_batch_list_open_batches_diff_proj] (@P_Batch_Id BIGINT)
 AS
@@ -51,4 +48,4 @@ AS
       END Catch
   END
 
-Go 
+GO

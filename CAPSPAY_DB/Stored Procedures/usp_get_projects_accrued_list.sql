@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_projects_accrued_list] (@P_Project_Id           INT,
                                                             @P_Start_Of_Week_From   DATE,
@@ -167,4 +164,4 @@ AS
         DROP TABLE #tmp_results;
   END
 
-Go 
+GO

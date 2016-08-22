@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_update_timecard_header_totals] @P_Timecard_Header_Id BIGINT
 AS
@@ -42,4 +39,4 @@ AS
       END Catch
   END
 
-Go 
+GO

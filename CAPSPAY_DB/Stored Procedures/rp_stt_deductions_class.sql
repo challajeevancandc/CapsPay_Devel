@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_stt_deductions_class] @P_Eor_Id                TINYINT,
                                                     @P_Invoice_Group_Id_From BIGINT,
                                                     @P_Invoice_Group_Id_To   BIGINT,
@@ -208,3 +212,4 @@ AS
                             OR (@P_Batch_Id_From IS NOT NULL
                                 AND @P_Batch_Id_From = @P_Batch_Id_To)))
   END 
+GO

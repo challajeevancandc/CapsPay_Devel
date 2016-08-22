@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_batches_list] (@P_Client_Id      INT,
                                                    @P_Proj_Id        INT,
@@ -154,4 +151,4 @@ AS
     Pb.Batch_id DESC Offset 0 Rows FETCH Next 1000 Rows Only
   END
 
-Go 
+GO

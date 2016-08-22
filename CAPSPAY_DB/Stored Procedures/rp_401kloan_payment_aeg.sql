@@ -1,12 +1,9 @@
-SET Ansi_nulls ON
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
 
-Go
-
-SET Quoted_identifier OFF
-
-Go
-
-CREATE PROCEDURE [Capspay].[rp_401kloan_payment_aeg] @P_Office_From       VARCHAR(50),-- office 
+CREATE PROCEDURE [CapsPay].[rp_401kloan_payment_aeg] @P_Office_From       VARCHAR(50),-- office 
                                                     @P_Office_To         VARCHAR(50),-- office 
                                                     @P_Client_Id         VARCHAR(Max),-- Customer or Client Number
 
@@ -612,4 +609,4 @@ AS
         DROP TABLE #tfinal
   END
 
-Go 
+GO

@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 CREATE  PROCEDURE [CapsPay].[rp_invoice_ledger] @P_Corp              VARCHAR(50),
 												@P_Client_Id		 VARCHAR(MAX),
@@ -948,3 +948,4 @@ exec capspay.rp_invoice_ledger
 
 
 
+GO

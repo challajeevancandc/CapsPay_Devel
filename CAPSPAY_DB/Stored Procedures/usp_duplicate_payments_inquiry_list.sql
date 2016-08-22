@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@P_Client_Id                 INT,
                                                                   @P_Project_Id                INT,
@@ -648,3 +645,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results
   END 
+GO

@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_update_invoice_group_errors] @P_Invoice_Group_Id BIGINT,
                                                                  @P_User_Id          INT
@@ -38,4 +35,4 @@ AS
       END Catch
   END
 
-Go 
+GO

@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                VARCHAR(45),
                                                       @P_Client_Id             VARCHAR(Max),
@@ -914,4 +911,4 @@ AS
         DROP TABLE #tmp_min_max_work_dates
   END
 
-Go 
+GO

@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_401k_deduction_ytd_list_v2] @P_Invoice_Group_Id BIGINT,
                                                                         @P_Eor_Employee_Id  INT,
@@ -58,4 +55,4 @@ AS
       END Catch
   END
 
-Go 
+GO

@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_totals](@P_Timecard_Header_Id BIGINT)
 AS
@@ -187,3 +184,4 @@ AS
           THROW;
       END Catch
   END 
+GO

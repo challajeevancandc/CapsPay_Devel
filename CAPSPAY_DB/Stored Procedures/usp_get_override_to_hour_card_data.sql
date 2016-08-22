@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_override_to_hour_card_data] (@P_Timecard_Header_Id BIGINT)
 AS
@@ -373,4 +370,4 @@ AS
         paytype
   END;
 
-Go 
+GO

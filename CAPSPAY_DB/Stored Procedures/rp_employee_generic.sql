@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_employee_generic] @P_Client_Id             VARCHAR(Max),
                                                 @P_Project_Id            VARCHAR(Max),
                                                 @P_Invoice_Group_Id_From BIGINT,
@@ -530,3 +534,4 @@ AS
       IF OBJECT_ID('tempdb..#treport') IS NOT NULL
         DROP TABLE #treport;
   END 
+GO

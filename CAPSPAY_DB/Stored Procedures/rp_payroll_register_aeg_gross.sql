@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier OFF
-
-Go
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_payroll_register_aeg_gross] @P_Invoice_Group BIGINT,
                                                            @P_Ps_Payment    BIGINT,
@@ -234,4 +231,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+GO

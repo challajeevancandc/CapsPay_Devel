@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_customer_revenue] @P_Corp              TINYINT,
                                                  @P_Office_Id         TINYINT,
                                                  @P_Parent_Client_Id  VARCHAR(Max),
@@ -1527,4 +1531,4 @@ AS
         DROP TABLE #tmp_work_states
   END
 
-Go 
+GO

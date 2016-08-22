@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_check_register_aeg] @P_Office            VARCHAR(50),
                                               @P_Client_Id       VARCHAR(MAX),
@@ -1579,3 +1579,4 @@ AS
       IF OBJECT_ID('tempdb..#tmpCTab') IS NOT NULL
         DROP TABLE #tmpCTab;
   END; 
+GO

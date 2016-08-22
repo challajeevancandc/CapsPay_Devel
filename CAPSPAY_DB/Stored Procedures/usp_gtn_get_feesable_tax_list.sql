@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_tax_list] @P_Invoice_Group_Id INT
@@ -307,3 +307,4 @@ AS
 
 
 
+GO

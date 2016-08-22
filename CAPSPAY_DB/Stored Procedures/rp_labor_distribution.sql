@@ -1,10 +1,7 @@
-SET Quoted_identifier OFF
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_labor_distribution] @pOffice            VARCHAR(50),
                                                @P_Client_Id		   VARCHAR(MAX),
@@ -1093,3 +1090,4 @@ AS
 
 
 
+GO

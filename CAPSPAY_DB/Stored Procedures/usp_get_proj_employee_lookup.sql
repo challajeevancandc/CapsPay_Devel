@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_lookup](@P_Client_Employee_Id INT,
                                                           @P_Project_Id         INT)
 AS
@@ -204,4 +208,4 @@ AS
       END Catch
   END
 
-Go 
+GO

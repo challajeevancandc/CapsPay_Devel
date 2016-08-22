@@ -1,4 +1,8 @@
-CREATE PROCEDURE Capspay.usp_state_min_wage_limit(@P_Timecard_Header_Id BIGINT,
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [CapsPay].[usp_state_min_wage_limit](@P_Timecard_Header_Id BIGINT,
                                                   @P_Grid_Start_Date    DATE)
 AS
   BEGIN
@@ -47,3 +51,4 @@ AS
       SELECT msg
       FROM   #tmp_results
   END
+GO

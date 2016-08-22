@@ -1,8 +1,7 @@
-SET Quoted_identifier ON
-Go
-
-SET Ansi_nulls ON
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_delete_1_time_deductions] @P_Invoice_Group_Id BIGINT,
                                                               @P_User_Id          INT
@@ -103,4 +102,4 @@ AS
       END Catch
   END
 
-Go 
+GO

@@ -1,8 +1,7 @@
-SET Quoted_identifier ON
-Go
-
-SET Ansi_nulls ON
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@P_Timecard_Header_Id INT,
                                                   @P_Report_Id          TINYINT=NULL)
@@ -427,4 +426,4 @@ AS
         g_grid_index
   END
 
-Go 
+GO

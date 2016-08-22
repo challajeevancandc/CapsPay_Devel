@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_delete_timecard] (@P_Tch_Id   VARCHAR(1000),
                                                   @P_User_Id  INT,
@@ -162,4 +159,4 @@ AS
         DROP TABLE #v_tch_id_list
   END
 
-Go 
+GO

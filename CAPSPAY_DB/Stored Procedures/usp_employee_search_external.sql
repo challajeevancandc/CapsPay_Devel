@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[usp_employee_search_external] (@P_Ssn       VARCHAR(12),
                                                            @P_Eor_Id    TINYINT,
                                                            @P_Client_Id INT)
@@ -62,3 +66,4 @@ AS
       ORDER  BY
         id;
   END 
+GO

@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_apply_check_numbers_to_ps] (@P_Invoice_Group_Id BIGINT,
                                                                 @P_Next_Chk_Num     BIGINT,
@@ -81,4 +78,4 @@ AS
              JOIN #tmp_gen ON Ps_Pay_Sheet.pay_sheet_id = #tmp_Gen.pay_sheet_id;
   END
 
-Go 
+GO

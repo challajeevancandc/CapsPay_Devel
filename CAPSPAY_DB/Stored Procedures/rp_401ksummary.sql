@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_401ksummary] @P_Client_Id         VARCHAR(Max),
                                             @P_Project_Id        VARCHAR(Max),
@@ -832,4 +829,4 @@ AS
         DROP TABLE #tbltxsum
   END
 
-Go
+GO

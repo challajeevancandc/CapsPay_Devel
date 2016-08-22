@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier OFF
-
-Go
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_earnings_ftv] @P_Eor_Id                TINYINT,
                                                  @P_Invoice_Group_Id_From BIGINT,
@@ -1190,3 +1187,4 @@ FROM   (
 
 
   
+GO

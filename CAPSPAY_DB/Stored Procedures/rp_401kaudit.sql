@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_401kaudit] @P_Office_From      VARCHAR(50),-- office 
 										  @P_Office_To        VARCHAR(50),-- office 
@@ -561,3 +561,4 @@ AS
 
 
 
+GO

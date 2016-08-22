@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_fee_detail] @P_Invoice_Id BIGINT
 AS
@@ -604,4 +601,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+GO

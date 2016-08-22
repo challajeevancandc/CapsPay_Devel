@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_copy_report_group] @P_Report_Group_Id_Old SMALLINT,
                                                    @P_Report_Group_Id_New SMALLINT,
@@ -57,4 +54,4 @@ AS
       END Catch
   END
 
-Go 
+GO

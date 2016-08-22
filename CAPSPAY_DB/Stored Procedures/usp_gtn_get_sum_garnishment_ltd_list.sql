@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_garnishment_ltd_list] @P_Eor_Employee_Id             INT,
                                                                   @P_Eor_Employee_Garnishment_Id INT,
@@ -51,4 +48,4 @@ AS
       END Catch
   END
 
-Go 
+GO

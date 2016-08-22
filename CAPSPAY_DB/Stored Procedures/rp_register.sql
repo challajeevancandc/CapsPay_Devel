@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_register] @P_Office             VARCHAR(45),
@@ -2014,4 +2014,4 @@ BEGIN
         DROP TABLE #tmp_ps_work_dates
   ----------------------------------------------------------------------------------------------------
   END 
-  GO
+GO

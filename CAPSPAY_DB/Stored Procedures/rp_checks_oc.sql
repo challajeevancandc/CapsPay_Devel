@@ -1,11 +1,11 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER OFF
 GO
+SET ANSI_NULLS ON
+GO
 
 
 
-CREATE PROCEDURE CapsPay.[rp_checks_oc] @P_Combo          VARCHAR(50),-- Report Status: cancelled, outstanding
+CREATE PROCEDURE [CapsPay].[rp_checks_oc] @P_Combo          VARCHAR(50),-- Report Status: cancelled, outstanding
 										@P_SSN_From       VARCHAR(50),-- Employee Number from
 										@P_SSN_To         VARCHAR(50),-- Employee Number to
 										@P_Bank_From      VARCHAR(50),-- Bank number from
@@ -317,3 +317,4 @@ AS
 
 
 
+GO

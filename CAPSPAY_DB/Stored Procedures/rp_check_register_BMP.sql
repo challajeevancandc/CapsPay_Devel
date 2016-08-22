@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_check_register_bmp] @P_Office                TINYINT,
                                                    @P_Client_Id             VARCHAR(Max),
@@ -2063,3 +2060,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_ps_work_dates') IS NOT NULL
         DROP TABLE #tmp_ps_work_dates
   END; 
+GO

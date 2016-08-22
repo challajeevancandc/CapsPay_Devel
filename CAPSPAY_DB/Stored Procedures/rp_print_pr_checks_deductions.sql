@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_deductions] @P_Pay_Sheet_Id              BIGINT,
                                                            @P_Is_Separate_Expense_Check BIT,
@@ -491,4 +488,4 @@ PRINT @V_Return_Rows
         DROP TABLE #tresult
   ----------------------------------------------------------------------------------------------------
   END
-Go 
+GO

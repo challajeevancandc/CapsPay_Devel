@@ -1,9 +1,6 @@
-SET QUOTED_IDENTIFIER ON;
-
+SET QUOTED_IDENTIFIER ON
 GO
-
-SET ANSI_NULLS ON;
-
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_garnishment_transactions]
@@ -467,4 +464,3 @@ AS
     END;
 
 GO
---SELECT TOP 10 * FROM CapsPay.Em_Employee WHERE Is_Deleted = 0 ORDER BY 1 DESC

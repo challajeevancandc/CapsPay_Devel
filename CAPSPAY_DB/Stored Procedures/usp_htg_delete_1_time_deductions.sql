@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE Procedure [CapsPay].[usp_htg_delete_1_time_deductions] @P_Batch_Id BIGINT,
@@ -67,3 +67,4 @@ AS
         DROP TABLE #tmp_timecard_deduction
   END
 
+GO

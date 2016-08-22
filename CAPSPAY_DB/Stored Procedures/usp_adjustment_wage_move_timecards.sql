@@ -1,4 +1,8 @@
-ALTER PROCEDURE Capspay.usp_adjustment_wage_move_timecards (@P_Cred_Debt_Batch_Id         BIGINT,
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [CapsPay].[usp_adjustment_wage_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
                                                             @P_Original_Pay_Sheet_Id      VARCHAR(Max),
                                                             @P_User_Id                    INT,
                                                             @P_Is_Neg_Only                BIT,
@@ -2809,3 +2813,4 @@ AS
                                                           AND Tch.is_deleted = 0
       WHERE  Tch.batch_id = @P_Cred_Debt_Batch_Id
   END 
+GO

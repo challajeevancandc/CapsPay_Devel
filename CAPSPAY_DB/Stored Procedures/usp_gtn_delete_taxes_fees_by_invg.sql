@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[usp_gtn_delete_taxes_fees_by_invg] @P_Invoice_Group_Id BIGINT,
                                                                @P_User_Id          INT
 AS
@@ -158,3 +162,4 @@ AS
              AND sheet.is_deleted = 0
              AND sheet.invoice_group_id = @P_Invoice_Group_Id;
   END 
+GO

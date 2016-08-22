@@ -1,9 +1,6 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
@@ -2321,4 +2318,4 @@ MAX(Batch_notes) AS Batch_notes
         DROP TABLE #tmp_results;
   END;
 
-Go 
+GO

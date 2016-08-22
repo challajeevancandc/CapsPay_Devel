@@ -1,10 +1,7 @@
-SET Quoted_identifier OFF
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_lajit] @P_Invoice_Number_From VARCHAR(50),
                                                        @P_Invoice_Number_To   VARCHAR(50),
@@ -602,8 +599,6 @@ AS
         DROP TABLE #tworking
   END
 
-Go
-
-GRANT EXECUTE ON [CapsPay].[rp_cost_code_export_lajit] TO [db_executor]
-
-Go 
+GO
+GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_lajit] TO [db_executor]
+GO

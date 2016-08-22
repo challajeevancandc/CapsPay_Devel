@@ -1,10 +1,7 @@
-SET Quoted_identifier OFF
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_earnings_v2]		 @P_Eor_Id                   TINYINT,
 				 									@P_Invoice_Group_Id_From    INT,
@@ -1173,3 +1170,4 @@ WHERE      tched.is_deleted = 0
                  error_message() AS ErrorMessage;
       END CATCH
   END 
+GO

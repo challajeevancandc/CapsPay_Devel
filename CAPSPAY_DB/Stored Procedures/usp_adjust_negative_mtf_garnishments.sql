@@ -1,4 +1,8 @@
-CREATE PROCEDURE Capspay.usp_adjust_negative_mtf_garnishments (@P_Invoice_Group_Id BIGINT,
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [CapsPay].[usp_adjust_negative_mtf_garnishments] (@P_Invoice_Group_Id BIGINT,
                                                                @P_User_Id          INT)
 AS
   BEGIN
@@ -156,3 +160,4 @@ AS
                  AND ps.is_force_garnishments_refund = 0
                  AND pd.eor_employee_garnishment_id IS NOT NULL
   END 
+GO

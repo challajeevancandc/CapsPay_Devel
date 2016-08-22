@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_aeg401k] @P_Office_From       VARCHAR(50),-- office 
                                        @P_Office_To         VARCHAR(50),-- office 
@@ -715,4 +712,4 @@ AS
         DROP TABLE #tfinal
   END
 
-Go 
+GO
