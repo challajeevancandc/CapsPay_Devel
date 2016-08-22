@@ -3,15 +3,23 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                VARCHAR(45),
+<<<<<<< .mine
+Go
+
+SET Quoted_identifier ON
+
+GO
+
+=======
+>>>>>>> .r6645
+CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                TINYINT,
                                                       @P_Client_Id             VARCHAR(Max),
                                                       @P_Project_Id            VARCHAR(Max),
                                                       @P_Invoice_Group_Id_From BIGINT,
                                                       @P_Invoice_Group_Id_To   BIGINT,
                                                       @P_Invoice_Num_From      BIGINT,
                                                       @P_Invoice_Num_To        BIGINT,
-                                                      @P_Bank_No_From          VARCHAR(10),
-                                                      @P_Bank_No_To            VARCHAR(10),
+                                                      @P_Bank_Id               VARCHAR(Max),
                                                       @P_Ssn_From              VARCHAR(10),
                                                       @P_Ssn_To                VARCHAR(10),
                                                       @P_Invoice_Date_From     DATE,
@@ -137,6 +145,17 @@ AS
       EXEC sp_executesql
         @Sql
 
+      CREATE TABLE #tmp_bank_id
+        (
+           bank_id TINYINT
+        )
+
+      SET @Sql='INSERT INTO #tmp_bank_id Select '
+               + REPLACE(@P_Bank_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
       --  Grab the keys
       INSERT #tmp_scr_keys
              (invoice_group_id,
@@ -200,8 +219,9 @@ AS
                  AND (@P_Project_Id IS NULL
                        OR (Proj.project_id IN (SELECT *
                                                FROM   #tmp_project_id)))
-                 AND (@P_Bank_No_From IS NULL
-                       OR (bank.bank_no = @P_Bank_No_From))
+                 AND (@P_Bank_Id IS NULL
+                       OR (bank.Bank_Id IN (SELECT *
+                                               FROM   #tmp_bank_id)))
                  AND (@P_Ssn_From IS NULL
                        OR (ps.ssn >= @P_Ssn_From
                            AND ps.ssn <= @P_Ssn_To))
