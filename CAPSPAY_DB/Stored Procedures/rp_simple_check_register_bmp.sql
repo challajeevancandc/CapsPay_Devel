@@ -187,22 +187,22 @@ AS
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group ID From : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_From))
+            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group: ', CONVERT(VARCHAR, @P_Invoice_Group_Id_From))
 
             IF @P_Invoice_Group_Id_To IS NOT NULL
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group ID To : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
+              SET @V_Print_Params = concat(@V_Print_Params, 'to : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
             ELSE
               SET @V_Print_Params = concat(@V_Print_Params, ';    ')
         END
 
       IF @P_Invoice_Num_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Number From : ', CONVERT(VARCHAR, @P_Invoice_Num_From))
+            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice : ', CONVERT(VARCHAR, @P_Invoice_Num_From))
 
             IF @P_Invoice_Num_To IS NOT NULL
                AND @P_Invoice_Num_To != @P_Invoice_Num_From
-              SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Number To : ', CONVERT(VARCHAR, @P_Invoice_Num_To))
+              SET @V_Print_Params = concat(@V_Print_Params, 'to : ', CONVERT(VARCHAR, @P_Invoice_Num_To))
             ELSE
               SET @V_Print_Params = concat(@V_Print_Params, ';    ')
         END
@@ -254,7 +254,7 @@ AS
         SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
       IF @P_Is_Show_Adjustment IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'Show Adjustment?: ', CASE @P_Is_Show_Adjustment
+        SET @V_Print_Params = concat(@V_Print_Params, 'Show Adjustment: ', CASE @P_Is_Show_Adjustment
                                                                               WHEN 0 THEN
                                                                                 'No'
                                                                               WHEN 1 THEN
@@ -268,10 +268,6 @@ AS
                                                                   FROM   Capspay.Aa_Eor
                                                                   WHERE  eor_id = @P_Eor_Id), ';    ')
 
-      IF @P_User_Id IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'User : ', (SELECT user_id
-                                                                  FROM   Capspay.Sys_Security_User
-                                                                  WHERE  security_user_id = @P_User_Id), ';    ')
 
       --  ---------------------
       --  Grab the keys
