@@ -2,16 +2,6 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-
-<<<<<<< .mine
-Go
-
-SET Quoted_identifier ON
-
-GO
-
-=======
->>>>>>> .r6645
 CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                TINYINT,
                                                       @P_Client_Id             VARCHAR(Max),
                                                       @P_Project_Id            VARCHAR(Max),
@@ -38,7 +28,6 @@ AS
       --	Development
       SET Nocount ON;
 
-      DECLARE @V_Office_Id TINYINT
       DECLARE @V_User_Name VARCHAR(500)
       DECLARE @Sql NVARCHAR(Max);
 
@@ -114,10 +103,7 @@ AS
         ON #tmp_scr_keys_ps(pay_sheet_id_coalesced)
 
       SET @P_Is_Show_Adjustment = isnull(@P_Is_Show_Adjustment, 0)
-      SET @V_Office_Id = (SELECT office_id
-                          FROM   Capspay.Ax_Office
-                          WHERE  process_center_name = @P_Office
-                                 AND is_deleted = 0)
+
       SET @V_User_Name = (SELECT isnull(usr.first_name, '') + ' '
                                  + isnull(usr.last_name, '')
                           FROM   Capspay.Sys_Security_User usr
@@ -212,7 +198,7 @@ AS
                        OR (inv.invoice_num >= @P_Invoice_Num_From
                            AND inv.invoice_num <= @P_Invoice_Num_To))
                  AND (@P_Office IS NULL
-                       OR (ig.office_id = @V_Office_Id))
+                       OR (ig.office_id = @P_Office))
                  AND (@P_Client_Id IS NULL
                        OR (cl.client_id IN (SELECT *
                                             FROM   #tmp_client_id)))
