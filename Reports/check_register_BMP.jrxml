@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.196150000000001"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="10"/>
+	<property name="ireport.y" value="96"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -40,11 +40,11 @@
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoice_from" class="java.lang.String">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoice_to" class="java.lang.String">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -531,13 +531,34 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<subreport>
 					<reportElement uuid="245b36c7-4d1d-48a8-9af9-9b2c5fd04aa9" x="-3" y="16" width="747" height="13"/>
 					<subreportParameter name="pProject_from">
-						<subreportParameterExpression><![CDATA[($P{pAggregateBy} != null && $P{pAggregateBy}.equals("Project")) ? $F{Proj_Name} : $P{pProject_from}]]></subreportParameterExpression>
+						<subreportParameterExpression><![CDATA[$P{pProject_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pInvoice_to">
+						<subreportParameterExpression><![CDATA[$P{pInvoice_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="peor">
+						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pInvoiceDate_to">
+						<subreportParameterExpression><![CDATA[$P{pInvoiceDate_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pSSN_from">
+						<subreportParameterExpression><![CDATA[$F{aggregate_by}.equals("Employee") ? $F{SSN} : $P{pSSN_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pSSN_to">
+						<subreportParameterExpression><![CDATA[$F{aggregate_by}.equals("Employee") ? $F{SSN} : $P{pSSN_to}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pBatch_from">
 						<subreportParameterExpression><![CDATA[$P{pBatch_from}]]></subreportParameterExpression>
 					</subreportParameter>
+					<subreportParameter name="pInvoice_from">
+						<subreportParameterExpression><![CDATA[$P{pInvoice_from}]]></subreportParameterExpression>
+					</subreportParameter>
 					<subreportParameter name="pInvoiceGroup_to">
 						<subreportParameterExpression><![CDATA[($P{pAggregateBy} != null && $P{pAggregateBy}.equals("Invoice")) ? $F{idInvoice_group}.toString() : $P{pInvoiceGroup_to}.toString()]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pAggregateBy">
+						<subreportParameterExpression><![CDATA[$P{pAggregateBy}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pWorkDate_from">
 						<subreportParameterExpression><![CDATA[$P{pWorkDate_from}]]></subreportParameterExpression>
@@ -551,53 +572,32 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<subreportParameter name="pCheckDate_to">
 						<subreportParameterExpression><![CDATA[$P{pCheckDate_to}]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pJob_from">
-						<subreportParameterExpression><![CDATA[$F{aggregate_by}.equals("Job") ? $F{job_number} : $P{pJob_from}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pOrderBy">
-						<subreportParameterExpression><![CDATA[$P{pOrderBy}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pClient_from">
-						<subreportParameterExpression><![CDATA[$P{pClient_from}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pCheckDate_from">
-						<subreportParameterExpression><![CDATA[$P{pCheckDate_from}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pInvoice_to">
-						<subreportParameterExpression><![CDATA[$P{pInvoice_to}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="peor">
-						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pSSN_to">
-						<subreportParameterExpression><![CDATA[$F{aggregate_by}.equals("Employee") ? $F{SSN} : $P{pSSN_to}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pSSN_from">
-						<subreportParameterExpression><![CDATA[$F{aggregate_by}.equals("Employee") ? $F{SSN} : $P{pSSN_from}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pInvoiceDate_to">
-						<subreportParameterExpression><![CDATA[$P{pInvoiceDate_to}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pInvoice_from">
-						<subreportParameterExpression><![CDATA[$P{pInvoice_from}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pAggregateBy">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pBatch_to">
 						<subreportParameterExpression><![CDATA[$P{pBatch_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pJob_from">
+						<subreportParameterExpression><![CDATA[$F{aggregate_by}.equals("Job") ? $F{job_number} : $P{pJob_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pJob_to">
 						<subreportParameterExpression><![CDATA[$F{aggregate_by}.equals("Job") ? $F{job_number} : $P{pJob_to}]]></subreportParameterExpression>
 					</subreportParameter>
+					<subreportParameter name="pOrderBy">
+						<subreportParameterExpression><![CDATA[$P{pOrderBy}]]></subreportParameterExpression>
+					</subreportParameter>
 					<subreportParameter name="pOffice">
 						<subreportParameterExpression><![CDATA[$P{pOffice}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pClient_from">
+						<subreportParameterExpression><![CDATA[$P{pClient_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pUserId">
 						<subreportParameterExpression><![CDATA[$P{pUserId}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pInvoiceDate_from">
 						<subreportParameterExpression><![CDATA[$P{pInvoiceDate_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pCheckDate_from">
+						<subreportParameterExpression><![CDATA[$P{pCheckDate_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "check_register-sub_report1_BMP.jasper"]]></subreportExpression>
