@@ -1,10 +1,3 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
 
 CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                TINYINT,
                                                       @P_Client_Id             VARCHAR(Max),
@@ -187,11 +180,11 @@ AS
 
       IF @P_Invoice_Num_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Number From : ', CONVERT(VARCHAR, @P_Invoice_Num_From))
+            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice : ', CONVERT(VARCHAR, @P_Invoice_Num_From))
 
             IF @P_Invoice_Num_To IS NOT NULL
                AND @P_Invoice_Num_To != @P_Invoice_Num_From
-              SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Number To : ', CONVERT(VARCHAR, @P_Invoice_Num_To))
+              SET @V_Print_Params = concat(@V_Print_Params, 'to : ', CONVERT(VARCHAR, @P_Invoice_Num_To))
             ELSE
               SET @V_Print_Params = concat(@V_Print_Params, ';    ')
         END
@@ -243,7 +236,7 @@ AS
         SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
       IF @P_Is_Show_Adjustment IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'Show Adjustment?: ', CASE @P_Is_Show_Adjustment
+        SET @V_Print_Params = concat(@V_Print_Params, 'Show Adjustment: ', CASE @P_Is_Show_Adjustment
                                                                               WHEN 0 THEN
                                                                                 'No'
                                                                               WHEN 1 THEN
@@ -251,16 +244,10 @@ AS
                                                                               ELSE
                                                                                 'No'
                                                                             END, ';    ')
-
       IF @P_Eor_Id IS NOT NULL
         SET @V_Print_Params = concat(@V_Print_Params, 'Corp : ', (SELECT corp_name
                                                                   FROM   Capspay.Aa_Eor
                                                                   WHERE  eor_id = @P_Eor_Id), ';    ')
-
-      IF @P_User_Id IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'User : ', (SELECT user_id
-                                                                  FROM   Capspay.Sys_Security_User
-                                                                  WHERE  security_user_id = @P_User_Id), ';    ')
 
       --  Grab the keys
       INSERT #tmp_scr_keys
