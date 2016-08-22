@@ -210,6 +210,7 @@ $P{pUserId}]]>
 	<field name="fr_type_code" class="java.lang.String"/>
 	<field name="fr_cost_code" class="java.lang.String"/>
 	<field name="fr_amount" class="java.math.BigDecimal"/>
+	<field name="Params" class="java.lang.String"/>
 	<variable name="employee_count" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[($P{pAggregateBy} == new String("Invoice")) ? "Invoice" : "Other"]]></variableExpression>
 	</variable>
@@ -1597,7 +1598,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textElement markup="html">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Params}]]></textFieldExpression>
 			</textField>
 			<line>
 				<reportElement uuid="0414761b-59e8-4e37-83ae-f44633e4ba05" key="line-21" x="3" y="5" width="744" height="1" forecolor="#999999">
