@@ -942,6 +942,12 @@ SET     File_name = 'production_employee.jasper',
         Updated_On = GETDATE()
 WHERE   Report_Code = 'TJ_PRODBIRTH';
 
+UPDATE  CapsPay.Rp_Report
+SET     File_name = '401k_Summary_BMP.jasper',
+        Update_Count = Update_Count + 1,
+        Updated_On = GETDATE()
+WHERE   Report_Code = 'TJ_401KSUM_BMP';
+
 UPDATE CapsPay.Rp_Report_Param SET Is_Deleted = 1 WHERE Report_Param_Id = 10731
 
 UPDATE CapsPay.Rp_Param SET Param_Type = 'LOOKUPRANGEV', Source_Sql = 'SELECT DISTINCT loc_state  AS sourceDisplayValue, loc_state  AS sourceReportValue FROM CapsPay.su_location WHERE Loc_State<>'' '' ORDER BY loc_state' WHERE Param_Id = 20
