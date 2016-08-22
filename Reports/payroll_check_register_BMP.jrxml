@@ -38,10 +38,6 @@
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBank_from" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[Bank Number]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pBank_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Bank Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -82,7 +78,7 @@
 	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
 		<defaultValueExpression><![CDATA[new Long(8)]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
+	<parameter name="pPrintParams" class="java.lang.Boolean">
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
 	</parameter>
@@ -90,6 +86,7 @@
 		<parameterDescription><![CDATA[Bank Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pBank_from" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_simple_check_register_BMP
 $P{pOffice},
@@ -99,7 +96,6 @@ $P{pInvoiceGroup_from},
 $P{pInvoiceGroup_to},
 $P{pInvoice_from},
 $P{pInvoice_to},
-$P{pBank},
 $P{pBank},
 $P{pSSN_from},
 $P{pSSN_to},
@@ -164,6 +160,7 @@ $P{pUserId}]]>
 	<field name="UserName" class="java.lang.String"/>
 	<field name="eor_name" class="java.lang.String"/>
 	<field name="logo_path" class="java.lang.String"/>
+	<field name="Params" class="java.lang.String"/>
 	<variable name="employee_count" class="java.lang.Integer" resetType="Group" resetGroup="project" calculation="DistinctCount">
 		<variableExpression><![CDATA[$F{employee_number}]]></variableExpression>
 	</variable>
@@ -1458,7 +1455,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textElement markup="html">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Params}]]></textFieldExpression>
 			</textField>
 			<line>
 				<reportElement uuid="0c6b6868-9057-4b1b-87dc-e4c5543ad30f" key="line-21" x="3" y="5" width="746" height="1" forecolor="#999999">
