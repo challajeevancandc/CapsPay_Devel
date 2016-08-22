@@ -4694,6 +4694,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	saveCrewTimecard : function(crewTimecardData, url) {
 		// write code here to save crewtimecard
 		var me = this;
+		crewTimecardData.isClientUser = Helper.isClientUser() == true ? 1 : 0;
+//		crewTimecardData.isProjectUser = Helper.isProjectUser() == true ? 1 : 0;
 		Helper.showProgressWin('Computing...', 'Please wait...');
 		Ext.Ajax.request({
 			url : url,
