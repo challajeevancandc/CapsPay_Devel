@@ -155,7 +155,7 @@ public class EtcController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/etcController/getEmpoyeeCheck", method = RequestMethod.POST, headers = "Accept=application/json")
-	public Map<String, String> getEmpoyeeCheck(@RequestBody EtcReportParameters etcReportParams) throws Exception {
+	public byte[] getEmpoyeeCheck(@RequestBody EtcReportParameters etcReportParams, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
 
@@ -176,11 +176,23 @@ public class EtcController extends ErrorHandlingController {
 		params.put("userViewable", "1");
 		params.put("exportDirectory", "1");
 
-		return this.submitReportService.buildReport(params);
+		Map<String, String> resultParam = this.submitReportService.buildReport(params);
+		
+		// Get PDF file.
+		if (resultParam != null) {
+			File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), Integer.parseInt(etcReportParams.getUserId()), response);
+			
+			if (report != null && report.canRead()) {
+				return getBytesFromFile(report);
+			}
+		} 
+		
+		return "Not able to generate report. Please contact ETC support".getBytes();
+		
 	}
 	
 	@RequestMapping(value = "/etcController/getEmployeeEarningReport", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody Map<String, String> getEmployeeEarningReport(@RequestBody EtcReportParameters etcReportParams) throws Exception {
+	public @ResponseBody byte[] getEmployeeEarningReport(@RequestBody EtcReportParameters etcReportParams, HttpServletResponse response) throws Exception {
 		Map<String, String> params = new HashMap<String, String>();
 		
 		params.put("pOffice", null);
@@ -313,7 +325,18 @@ public class EtcController extends ErrorHandlingController {
 		params.put("reportSubmitType", "USER_SUBMITTED");
 		params.put("userViewable", STR_ONE);
 		
-		return submitReportService.buildReport(params);
+		Map<String, String> resultParam = this.submitReportService.buildReport(params);
+		
+		// Get PDF file.
+		if (resultParam != null) {
+			File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), Integer.parseInt(etcReportParams.getUserId()), response);
+			
+			if (report != null && report.canRead()) {
+				return getBytesFromFile(report);
+			}
+		} 
+		
+		return "Not able to generate report. Please contact ETC support".getBytes();
 	}
 	
 	@RequestMapping(value = "/etcController/generatedTimeCardReport", method = RequestMethod.POST, headers = "Accept=application/json")
