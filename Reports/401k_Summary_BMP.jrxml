@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tj401ksum" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="720" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="fbcd8401-b11e-45af-b788-41cc6c551c3f">
 	<property name="ireport.zoom" value="2.420000000000001"/>
-	<property name="ireport.x" value="57"/>
+	<property name="ireport.x" value="62"/>
 	<property name="ireport.y" value="0"/>
 	<subDataset name="Table Dataset 1" uuid="1d809d31-df23-400d-8736-e632e7062e5c"/>
 	<parameter name="pClient_from" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pClient_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoice_from" class="java.lang.String">
@@ -50,9 +47,6 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pProject_from" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pProject_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<queryString>
@@ -534,7 +528,9 @@
 		<band height="18" splitType="Stretch">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 			<textField pattern="">
-				<reportElement uuid="c277f772-895a-4e84-9a7f-faa086b88e25" mode="Transparent" x="0" y="0" width="720" height="18"/>
+				<reportElement uuid="c277f772-895a-4e84-9a7f-faa086b88e25" mode="Transparent" x="0" y="0" width="720" height="18">
+					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
+				</reportElement>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
