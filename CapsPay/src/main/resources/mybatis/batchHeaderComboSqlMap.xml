@@ -56,7 +56,7 @@
       	WHERE t1.is_deleted = 0
       		  AND t1.project_id = #{projectId} 
       		  AND t1.Is_Internal_Use = #{isClientUser}
-      		  
+      		  AND pr.Is_Active = 1
       	ORDER BY t1.batch_id DESC;	
     </select>
     
