@@ -34,9 +34,9 @@
 	</select>
 	
 	
-	<select id="wageMoveOrMergeEmployeeRecords" parameterType="java.util.Map" resultType = "java.lang.String">
+	<!-- <select id="wageMoveOrMergeEmployeeRecords" parameterType="java.util.Map" resultType = "java.lang.String">
 		EXEC CAPSPAY.usp_adjust_wage_move #{paySheetId}, #{newBatchId}, #{userId}, #{adjustmentType}, #{targetEmployeeId}, #{message}
-	</select>
+	</select> -->
 	
 	<select id="getAdjustmentBatchList" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.AdjustmentBatchComboDto">
 		
@@ -55,6 +55,11 @@
 		        AND pb.project_id = #{projectId}
 		ORDER BY pb.batch_id DESC; 
 		
+	</select>
+	
+	<select id="performWageMove" parameterType="java.util.Map" resultType="java.lang.String">
+		EXEC CAPSPAY.usp_adjustment_wage_move_timecards #{batchId}, #{paySheetId}, #{userId}, #{isNegativeOnly}, #{negativeType}, #{adjustmentType}, 0, 1, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees},
+		 #{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{targetEorEmployeeId};
 	</select>
 	
 </mapper>
