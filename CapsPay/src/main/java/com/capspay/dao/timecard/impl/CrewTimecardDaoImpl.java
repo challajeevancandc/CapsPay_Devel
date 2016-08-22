@@ -59,25 +59,25 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardHeaderDetail(Long timecardHeaderId) {
-		logger.info("CrewTimecardDaoImpl -> getCrewTimecardHeaderDetail");
+		logger.info("CrewTimecardDaoImpl -> getCrewTimecardHeaderDetail" + timecardHeaderId);
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getCrewTimecardHeaderDetail", timecardHeaderId);
 	}
 	
 	@Override
 	public List<CrewTimecardHeaderDto> getCrewTimecardHeaderDetailListByBatch(Long batchId) {
-		logger.info("CrewTimecardDaoImpl -> getCrewTimecardHeaderDetail");
+		logger.info("CrewTimecardDaoImpl -> getCrewTimecardHeaderDetail" + batchId);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getCrewTimecardHeaderDetailListByBatch", batchId);
 	}
 
 	@Override
 	public List<CrewTimecardDayDto> getCrewTimecardDayList(Long timecardHeaderId) {
-		logger.info("CrewTimecardDaoImpl -> getCrewTimecardDayList");
+		logger.info("CrewTimecardDaoImpl -> getCrewTimecardDayList" + timecardHeaderId);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getCrewTimecardDayList", timecardHeaderId);
 	}
 	
 	@Override
 	public List<BatchDefaultDto> getBatchDefaultList(Long batchId) {
-		logger.info("CrewTimecardDaoImpl -> getBatchDefaultList");
+		logger.info("CrewTimecardDaoImpl -> getBatchDefaultList" + batchId);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getBatchDefaultList", batchId);
 	}
 	
@@ -98,7 +98,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	public List<TimecardDetailDto> getTimecardDetails(Long timecardHeaderId, Integer isClientUser) {
-		logger.info("CrewTimecardDaoImpl -> getTimecardDetails");
+		logger.info("CrewTimecardDaoImpl -> getTimecardDetails" + timecardHeaderId);
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("isClientUser", isClientUser);
@@ -107,7 +107,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	public List<GrossDto> getTimecardGrossList(Long timecardHeaderId) {
-		logger.info("CrewTimecardDaoImpl -> getTimecardGrossList");
+		logger.info("CrewTimecardDaoImpl -> getTimecardGrossList" + timecardHeaderId);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardGrossList", timecardHeaderId);
 	}
 	

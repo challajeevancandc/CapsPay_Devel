@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
@@ -160,6 +161,12 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return invoiceGroup;
 	}
 
+	@Override
+	public void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
+		logger.info("InvoiceDaoImpl -> updateInvoiceGroup");
+		sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupsForCheck", checkPrintingDtos);
+	}
+	
 	@Override
 	public int updateInvoiceGroupPayDate(long invoiceGroupId, String payDate, long userId) {
 		logger.info("InvoiceDaoImpl -> updateInvoiceGroupPayDate");

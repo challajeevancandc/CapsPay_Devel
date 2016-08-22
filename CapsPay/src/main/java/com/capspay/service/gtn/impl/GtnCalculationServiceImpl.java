@@ -38,6 +38,7 @@ import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
+import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
@@ -59,6 +60,7 @@ import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
+import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
@@ -979,6 +981,19 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public int updateInvoiceGroupPayDate(final Long invoiceGroupId, final String payDate, Integer updateUser) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupPayDate");
+		return gtnCalculationDao.updateInvoiceGroupPayDate(invoiceGroupId, payDate, updateUser);
+	}
+	
+	@Override
+	@Transactional
+	public void updateInvoiceGroupStatuses(List<GtnCheckPrintingDto> invoiceGroups) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupStatuses");
+	}
+	
+	@Override
 	public List<GtnGarnishmentDto> getGarnishmentList(final Long invoiceGroupId, final String payDate) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> getGarnishmentList");
 		return gtnCalculationDao.getGarnishmentList(invoiceGroupId, payDate);
@@ -996,6 +1011,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("GtnCalculationServiceImpl -> getGarnishmentWorkPeriodList");
 		return gtnCalculationDao.getGarnishmentWorkPeriodList(invoiceGroupId, eorEmployeeId, eorEmployeeGarnishmentId);
 	}
+	
 	@Override
 	public List<DeductionDto> getOffsettingDeductionsByPaySheetId(Long paySheetId) {
 		logger.info("GtnCalculationServiceImpl -> getOffsettingDeductionsByPaySheetId");

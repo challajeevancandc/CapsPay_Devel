@@ -44,6 +44,7 @@ import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.GarnishmentCredit;
+import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
@@ -432,6 +433,16 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	public int updateInvoiceGroupPayDate(final Long invoiceGroupId, final String payDate, Integer updateUser) {
+		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupPayDate", params);
+	}
+	
+	@Override
 	public String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser) {
 		logger.info("GtnCalculationDaoImpl -> reIssueChecks");
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -602,6 +613,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void updateOffsettingDeductions(List<DeductionDto> deductions) {
 		logger.info("GtnCalculationDaoImpl -> updateOffsettingDeductions");
 		sessionTemplate.update("gtnCalculationSqlMap.updateOffsettingDeductions", deductions);
+	}
+	
+	@Override
+	public void saveInvoiceLog(GtnInvoiceLog invoiceLog) {
+		logger.info("GtnCalculationDaoImpl -> invoiceLog");
+		entityManager.persist(invoiceLog);
+		entityManager.flush();
 	}
 
 }

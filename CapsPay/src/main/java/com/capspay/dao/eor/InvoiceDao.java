@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.InvoiceGroup;
 
@@ -28,4 +29,7 @@ public interface InvoiceDao {
 	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto);
 
 	public void detachInvoiceGroup(InvoiceGroup invoiceGroup);
+
+	void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
+	
 }

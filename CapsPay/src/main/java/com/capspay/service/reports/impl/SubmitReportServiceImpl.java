@@ -1208,6 +1208,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										// each.
 										if (report.getIsCheck() == 0 && report.getIsRunByCPJN() == 1) {
 											try {
+												
 												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated);
 
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);

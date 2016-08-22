@@ -91,7 +91,7 @@ public class GtnController  extends ErrorHandlingController {
 
 	@RequestMapping(value = "/gtnController/printChecks", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) {
+	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
 		logger.info("SubmitReportController -> printChecks");
 		for (PrintJobDto printJobDto : printJobs) {
 			printJobDto.setPrintType(PrintType.CHECK);
@@ -110,7 +110,7 @@ public class GtnController  extends ErrorHandlingController {
 				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
 				invoiceData.setEorId((int) job.getEorId());
 				try {
-					submitReportService.generateReports(invoiceData, false);
+					submitReportService.generateReports(invoiceData, true);
 				} catch (Exception e) {
 					e.printStackTrace();
 				}

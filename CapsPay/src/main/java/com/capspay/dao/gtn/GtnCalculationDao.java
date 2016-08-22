@@ -31,6 +31,7 @@ import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.GarnishmentCredit;
+import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
@@ -163,5 +164,9 @@ public interface GtnCalculationDao {
 	List<DeductionDto> getOffsettingDeductionsByPaySheetId(Long paySheetId);
 
 	void updateOffsettingDeductions(List<DeductionDto> deductions);
+
+	void saveInvoiceLog(GtnInvoiceLog invoiceLog);
+
+	int updateInvoiceGroupPayDate(Long invoiceGroupId, String payDate, Integer updateUser);
 	
 }
