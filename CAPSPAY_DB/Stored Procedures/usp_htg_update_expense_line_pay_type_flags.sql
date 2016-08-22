@@ -1,17 +1,14 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 -- =============================================
 -- Author:		Patil
 -- Create date: 5/22/2016
 -- Description:	Updates payment type information for timecard expenses
 -- =============================================
-CREATE PROCEDURE Capspay.usp_htg_update_expense_line_pay_type_flags @P_Timecard_Header_Id BIGINT
+CREATE PROCEDURE [CapsPay].[usp_htg_update_expense_line_pay_type_flags] @P_Timecard_Header_Id BIGINT
 AS
   BEGIN
       SET Nocount ON;
@@ -74,4 +71,4 @@ AS
   
   END
 
-Go 
+GO

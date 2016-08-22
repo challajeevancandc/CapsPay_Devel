@@ -1,8 +1,7 @@
-SET Ansi_nulls ON
-Go
-
-SET Quoted_identifier ON
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_fringe_recap_aeg] @P_Office             VARCHAR(50),
                                                 @P_Client_Ids         VARCHAR(Max),
@@ -1466,4 +1465,4 @@ AS
         DROP TABLE #treport;
   END;
 
-Go 
+GO

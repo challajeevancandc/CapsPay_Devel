@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_state_withholding_certificate_list] @P_Eor_Employee_Id INT,
                                                                             @P_Effective_Date  DATE
@@ -48,4 +45,4 @@ AS
       END Catch
   END
 
-Go 
+GO

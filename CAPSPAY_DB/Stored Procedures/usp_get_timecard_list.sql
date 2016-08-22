@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
@@ -314,3 +314,4 @@ AS
         id
   END
 
+GO

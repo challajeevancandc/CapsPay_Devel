@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_update_show_id] @p_project_id BIGINT , @p_project_show_id BIGINT 
@@ -27,3 +27,4 @@ BEGIN CATCH
 END
 
 
+GO

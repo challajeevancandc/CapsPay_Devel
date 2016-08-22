@@ -1,10 +1,7 @@
-SET Quoted_identifier ON;
-
-Go
-
-SET Ansi_nulls ON;
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_project_list] (@P_Client_Id    INT,
                                                    @P_Project_Id   INT,
@@ -446,4 +443,4 @@ AS
         DROP TABLE #tmp_results;
   END;
 
-Go
+GO

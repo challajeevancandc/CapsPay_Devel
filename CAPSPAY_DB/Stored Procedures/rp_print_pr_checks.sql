@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
@@ -3381,4 +3378,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+GO

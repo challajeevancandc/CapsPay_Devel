@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_employee_check_inquiry] @P_Eor_Employee_Id   INT,
                                                         @P_Check_Num         INT,
@@ -396,4 +393,4 @@ AS
         DROP TABLE #tmp_results
   END
 
-Go 
+GO

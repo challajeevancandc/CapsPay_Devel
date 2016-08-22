@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_eor_employee_details] (@P_Eor_Id          TINYINT,
                                                            @P_Eor_Employee_Id INT)
@@ -148,4 +145,4 @@ AS
                       AND Emp_m.is_deleted = 0
   END
 
-Go 
+GO

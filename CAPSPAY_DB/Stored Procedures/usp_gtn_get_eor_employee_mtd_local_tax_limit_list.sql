@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_eor_employee_mtd_local_tax_limit_list] @P_Eor_Employee_Id  INT,
                                                                                @P_Invoice_Group_Id BIGINT,
@@ -59,4 +56,4 @@ AS
         tax_limits.city_tax_rates
   END
 
-Go 
+GO

@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_list] (@P_Project_Id INT,
                                                          @P_Filter     VARCHAR(250),
@@ -258,4 +255,4 @@ END Try
       DROP TABLE #tmp_results;
 END
 
-Go 
+GO

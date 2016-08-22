@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_emp_contrib] @P_Eor_Employee_Id INT,
                                                                               @P_Pay_Sheet_Id    BIGINT,
@@ -107,4 +104,4 @@ AS
       END Catch
   END
 
-Go 
+GO

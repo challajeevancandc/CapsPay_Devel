@@ -1,12 +1,9 @@
-SET Ansi_nulls ON
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
-Go
-
-SET Quoted_identifier ON
-
-Go
-
-CREATE PROCEDURE [Capspay].[usp_pc_point_zero] (@P_Batch_Id INT)
+CREATE PROCEDURE [CapsPay].[usp_pc_point_zero] (@P_Batch_Id INT)
 AS
   BEGIN
       --
@@ -298,4 +295,4 @@ AS
         SUM(num_days) DESC;
   END
 
-Go 
+GO

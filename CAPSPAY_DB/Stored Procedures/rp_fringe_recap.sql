@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office            VARCHAR(50),
@@ -1846,5 +1846,4 @@ AS
       IF Object_id('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tResult
   END 
-  GO
-
+GO

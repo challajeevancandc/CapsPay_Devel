@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_sui_rate_list] @P_Eor_Id           TINYINT,
                                                                @P_Client_Id        INT,
@@ -86,4 +83,4 @@ AS
       END Catch;
   END;
 
-Go 
+GO

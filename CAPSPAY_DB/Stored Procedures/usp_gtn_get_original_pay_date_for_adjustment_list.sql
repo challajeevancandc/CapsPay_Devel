@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_original_pay_date_for_adjustment_list] @P_Invoice_Group_Id INT
 AS
@@ -39,4 +36,4 @@ AS
       END Catch
   END
 
-Go 
+GO

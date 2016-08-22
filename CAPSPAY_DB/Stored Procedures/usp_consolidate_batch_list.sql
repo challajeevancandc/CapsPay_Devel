@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_consolidate_batch_list] (@P_Eor_Id                 TINYINT,
                                                          @P_Batch_Id               BIGINT,
@@ -141,4 +138,4 @@ AS
         END
   END
 
-Go 
+GO

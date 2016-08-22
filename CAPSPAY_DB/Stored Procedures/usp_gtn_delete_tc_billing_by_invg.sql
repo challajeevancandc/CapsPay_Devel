@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[usp_gtn_delete_tc_billing_by_invg] @P_Invoice_Group_Id BIGINT,
                                                                @P_Linetype         VARCHAR(5)
 AS
@@ -78,3 +82,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_timecard_billing') IS NOT NULL
         DROP TABLE #tmp_timecard_billing;
   END 
+GO

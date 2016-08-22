@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_update_tax_ids_by_invg] @P_Invoice_Group_Id BIGINT,
                                                             @P_User_Id          INT
@@ -237,4 +234,4 @@ AS
         DROP TABLE #tmp_tc_billing_null_tax_rate;
   END
 
-Go 
+GO

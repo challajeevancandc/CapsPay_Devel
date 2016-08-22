@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_security_user_list] (@P_Is_Show_Client_User BIT,
                                                          @P_Filter              VARCHAR(250),
@@ -95,4 +92,4 @@ AS
         DROP TABLE #tmp_results;
   END;
 
-Go 
+GO

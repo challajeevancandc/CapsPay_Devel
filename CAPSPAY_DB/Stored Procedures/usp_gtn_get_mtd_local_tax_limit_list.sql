@@ -1,17 +1,14 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 -- =============================================
 -- Author:		Patil
 -- Create date: 07/02/2016
 -- Description:	Return the local tax rates for OPT 
 -- =============================================
-CREATE PROCEDURE [CapsPay].usp_gtn_get_mtd_local_tax_limit_list
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_mtd_local_tax_limit_list]
 AS
   BEGIN
       SET Nocount ON;
@@ -28,4 +25,4 @@ AS
       LEFT JOIN Capspay.Pr_Tax_Type pt1 ON pt1.tax_type_id = ptl.city_tax_type_id;
   END
 
-Go 
+GO

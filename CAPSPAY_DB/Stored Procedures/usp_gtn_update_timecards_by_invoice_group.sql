@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_update_timecards_by_invoice_group] @P_Invoice_Group_Id BIGINT,
                                                                        @P_User_Id          INT
@@ -249,4 +246,4 @@ AS
         DROP TABLE #zz_pay_card_gl;
   END
 
-Go 
+GO

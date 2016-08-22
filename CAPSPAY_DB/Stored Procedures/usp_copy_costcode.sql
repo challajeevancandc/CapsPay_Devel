@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_copy_costcode] @P_Contract_Group_Id_Old INT,
                                                @P_Contract_Group_Id_New INT,
@@ -74,4 +71,4 @@ AS
              AND is_deleted = 0;
   END;
 
-Go 
+GO

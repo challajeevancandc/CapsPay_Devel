@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_union_id_list] @P_Contract_Id            INT,
                                                        @P_Union_Local_Id         INT,
@@ -142,4 +139,4 @@ AS
       END Catch
   END
 
-Go 
+GO

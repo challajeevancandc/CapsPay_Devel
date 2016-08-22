@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_ytd_list] @P_Eor_Id           TINYINT,
@@ -121,3 +121,4 @@ AS
   END;
 
 
+GO

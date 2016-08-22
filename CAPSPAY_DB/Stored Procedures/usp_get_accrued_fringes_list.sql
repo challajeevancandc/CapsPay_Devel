@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_accrued_fringes_list] (@P_Eor_Id               TINYINT,
                                                            @P_Show_All_Clients     BIT,
@@ -231,4 +228,4 @@ AS
         DROP TABLE #tmp_results;
   END
 
-Go 
+GO

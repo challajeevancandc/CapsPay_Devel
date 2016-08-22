@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_project_employee_occupation_list] (@P_Project_Employee_Id INT)
 AS
@@ -78,4 +75,4 @@ AS
       END Catch
   END
 
-Go 
+GO

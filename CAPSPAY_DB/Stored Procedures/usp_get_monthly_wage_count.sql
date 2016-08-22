@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_monthly_wage_count] (@P_Eor_Id          TINYINT,
                                                          @P_All_Work_Dates  BIT,
@@ -113,4 +110,4 @@ AS
       END Catch;
   END
 
-Go 
+GO

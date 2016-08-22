@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(Max),
                                                       @P_Project_Id             VARCHAR(Max),
                                                       @P_Client_Prod_Job_Num_Id VARCHAR(Max),
@@ -479,3 +483,4 @@ AS
         DROP TABLE #wc_state_effective
   ----------------------------------------------------------------------------------------------------
   END 
+GO

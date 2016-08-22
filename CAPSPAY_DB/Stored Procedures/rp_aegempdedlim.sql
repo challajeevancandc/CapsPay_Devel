@@ -1,12 +1,9 @@
-SET Quoted_identifier OFF
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
 
-Go
-
-SET Ansi_nulls ON
-
-Go
-
-CREATE PROCEDURE CapsPay.[rp_aegempdedlim]			@P_Client_Id		VARCHAR(MAX),           -- Customer or Client Number
+CREATE PROCEDURE [CapsPay].[rp_aegempdedlim]			@P_Client_Id		VARCHAR(MAX),           -- Customer or Client Number
 													@P_Invoice_From		VARCHAR(50),        -- Invoice number
 													@P_Invoice_To		VARCHAR(50),          -- Invoice number
 													@P_Project_Id		VARCHAR(MAX),            -- Job number
@@ -633,3 +630,4 @@ END
 
 
 
+GO

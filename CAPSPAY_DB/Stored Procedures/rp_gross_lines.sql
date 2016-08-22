@@ -1,7 +1,6 @@
-SET ANSI_NULLS ON
-GO
-
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_gross_lines](@P_Timecard_Header_Id AS Capspay.[utp_tbl_id] READONLY)
@@ -555,5 +554,3 @@ AS
 
 
 GO
-
-

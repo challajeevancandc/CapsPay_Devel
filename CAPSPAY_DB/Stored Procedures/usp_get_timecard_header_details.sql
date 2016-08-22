@@ -1,9 +1,6 @@
-SET ANSI_NULLS ON;
-
+SET QUOTED_IDENTIFIER ON
 GO
-
-SET QUOTED_IDENTIFIER ON;
-
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_header_details]
@@ -191,3 +188,4 @@ AS
                     occ.updated_on DESC,
                     epe.project_employee_id;
     END; 
+GO

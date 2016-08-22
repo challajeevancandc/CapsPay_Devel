@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_client_total_gross_list] @P_Client_Id INT
 AS
@@ -31,4 +28,4 @@ AS
       END Catch
   END
 
-Go 
+GO

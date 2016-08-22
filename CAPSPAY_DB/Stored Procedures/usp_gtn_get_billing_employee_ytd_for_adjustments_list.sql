@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_ytd_for_adjustments_list] @P_Eor_Id           TINYINT,
                                                                                    @P_Invoice_Group_Id BIGINT,
@@ -104,4 +101,4 @@ AS
       END Catch
   END
 
-Go 
+GO

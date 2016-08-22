@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_batch_inquiry_list] (@P_Office_Id           TINYINT,
                                                      @P_Invoice_Num         BIGINT,
@@ -386,4 +383,4 @@ AS
           THROW;
       END Catch
   END
-Go 
+GO

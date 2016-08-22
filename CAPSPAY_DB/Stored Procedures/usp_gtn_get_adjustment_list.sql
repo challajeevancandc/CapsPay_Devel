@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_adjustment_list] @P_Invoice_Group_Id     BIGINT,
                                                          @P_Adjust_Eor_Taxes     BIT,
                                                          @P_Adjust_Billing_Taxes BIT
@@ -205,4 +209,4 @@ BEGIN
       END CATCH
   END
   
-Go 
+GO

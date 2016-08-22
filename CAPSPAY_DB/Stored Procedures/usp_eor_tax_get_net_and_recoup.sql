@@ -1,9 +1,6 @@
-SET QUOTED_IDENTIFIER ON;
-
+SET QUOTED_IDENTIFIER ON
 GO
-
-SET ANSI_NULLS ON;
-
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_eor_tax_get_net_and_recoup]
@@ -93,4 +90,4 @@ AS
                 AND psps.invoice_group_id = @P_Invoice_Group_Id;
     END;
 
-GO 
+GO
