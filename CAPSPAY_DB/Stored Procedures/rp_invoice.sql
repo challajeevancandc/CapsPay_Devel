@@ -1,64 +1,68 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[rp_invoice] @Poffice            VARCHAR(50),
-                                        @P_Client_Id       VARCHAR(max),
-                                        @P_Project_Id       VARCHAR(max),
-                                        @Pinvoicegroup_From VARCHAR(50),
-                                        @Pinvoicegroup_To   VARCHAR(50),
-                                        @Pinvoice_From      VARCHAR(50),
-                                        @Pinvoice_To        VARCHAR(50),
-                                        @Pbatch_From        BIGINT,
-                                        @Pbatch_To          BIGINT,
-                                        @Pinvoicedate_From  DATETIME,
-                                        @Pinvoicedate_To    DATETIME,
-                                        @Pworkdate_From     DATETIME,
-                                        @Pworkdate_To       DATETIME,
-                                        @Pinvoicestate      SMALLINT,--  0 = sent to A/C; 1 = finalized only (default), but not sent to A/C; 2 = unfinalized; 3 = Any State 
-                                        @Pradiobutton       SMALLINT,-- show batch comments (0 = default)
-                                        @Porderby           VARCHAR(50),
-                                        @Peor               BIGINT,
-                                        @Puserid            BIGINT
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_invoice] @P_Office              TINYINT,
+                                        @P_Client_Id           VARCHAR(Max),
+                                        @P_Project_Id          VARCHAR(Max),
+                                        @P_Invoice_Group_From  BIGINT,
+                                        @P_Invoice_Group_To    BIGINT,
+                                        @P_Invoice_Num_From    BIGINT,
+                                        @P_Invoice_Num_To      BIGINT,
+                                        @P_Batch_Id_From       BIGINT,
+                                        @P_Batch_Id_To         BIGINT,
+                                        @P_Invoice_Date_From   DATE,
+                                        @P_Invoice_Date_To     DATE,
+                                        @P_Work_Date_From      DATE,
+                                        @P_Work_Date_To        DATE,
+                                        @P_Invoice_State       TINYINT,--  0 = sent to A/C; 1 = finalized only (default), but not sent to A/C; 2 = unfinalized; 3 = Any State 
+                                        @P_Show_Batch_Comments SMALLINT,-- show batch comments (0 = default)
+                                        @P_Order_By            VARCHAR(50),
+                                        @P_Eor                 TINYINT,
+                                        @P_User_Id             INT
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @Swgv_Includecomments SMALLINT
-	  DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(Max);
 
-      IF isnull(@Peor, 0) = 0 -- test/dev  
+      IF isnull(@P_Eor, 0) = 0 -- test/dev  
         BEGIN
-            SET @Poffice = NULL
+            SET @P_Office = NULL
             SET @P_Client_Id = NULL
-            SET @P_Project_Id  = NULL
-            SET @Pinvoicegroup_From = NULL
-            SET @Pinvoicegroup_To = NULL
-            SET @Pinvoice_From = NULL
-            SET @Pinvoice_To = NULL
-            SET @Pbatch_From = '56415'
-            SET @Pbatch_To = '56415'
-            SET @Pinvoicedate_From = NULL
-            SET @Pinvoicedate_To = NULL
-            SET @Pworkdate_From = NULL
-            SET @Pworkdate_To = NULL
-            SET @Pinvoicestate = NULL --  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = don't care (default)
-            SET @Porderby = NULL
-            SET @Peor = 1
-            SET @Puserid =(SELECT security_user_id
-                           FROM   Sys_Security_User
-                           WHERE  user_id = 'manusd'
-                                  AND is_deleted = 0)
+            SET @P_Project_Id = NULL
+            SET @P_Invoice_Group_From = NULL
+            SET @P_Invoice_Group_To = NULL
+            SET @P_Invoice_Num_From = NULL
+            SET @P_Invoice_Num_To = NULL
+            SET @P_Batch_Id_From = '56415'
+            SET @P_Batch_Id_To = '56415'
+            SET @P_Invoice_Date_From = NULL
+            SET @P_Invoice_Date_To = NULL
+            SET @P_Work_Date_From = NULL
+            SET @P_Work_Date_To = NULL
+            SET @P_Invoice_State = NULL --  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = don't care (default)
+            SET @P_Order_By = NULL
+            SET @P_Eor = 1
+            SET @P_User_Id =(SELECT security_user_id
+                             FROM   Sys_Security_User
+                             WHERE  user_id = 'manusd'
+                                    AND is_deleted = 0)
         END
 
-      IF @Pinvoicestate IS NULL
-        SET @Pinvoicestate = 0 --  default to 'Sent to A/C'
-      IF @Porderby IS NULL
-        SET @Porderby = 'Invoice'
+      IF @P_Invoice_State IS NULL
+        SET @P_Invoice_State = 0 --  default to 'Sent to A/C'
 
-      SET @Swgv_Includecomments = isnull(@Pradiobutton, 0)
+      IF @P_Order_By IS NULL
+        SET @P_Order_By = 'Invoice'
+
+      SET @Swgv_Includecomments = isnull(@P_Show_Batch_Comments, 0)
 
       ----------------------------------------------------------------------------------------------------
       -- temp tables
@@ -88,27 +92,27 @@ AS
       CREATE INDEX Ix_tmpkeys_client_id
         ON #tmpkeys(client_id)
 
-            CREATE TABLE #tmp_client_id
-              (
-                 client_id INT
-              )
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
 
-            SET @Sql='INSERT INTO #tmp_client_id Select '
-                     + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
 
-            EXEC sp_executesql
-              @Sql
+      EXEC sp_executesql
+        @Sql
 
-            CREATE TABLE #tmp_project_id
-              (
-                 project_id INT
-              )
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
 
-            SET @Sql='INSERT INTO #tmp_project_id Select '
-                     + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
 
-            EXEC sp_executesql
-              @Sql
+      EXEC sp_executesql
+        @Sql
 
       --  --------------------------
       --  Grab the keys
@@ -142,38 +146,38 @@ AS
                                                              AND tched.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
                                                               AND tcgross.is_deleted = 0
-              WHERE      inv_grp.eor_id = @Peor
-                         AND (@Pinvoicegroup_From IS NULL
-                               OR (inv_grp.invoice_group_id >= @Pinvoicegroup_From
-                                   AND inv_grp.invoice_group_id <= @Pinvoicegroup_To))
-                         AND (@Pinvoice_From IS NULL
-                               OR (inv.invoice_num >= @Pinvoice_From
-                                   AND inv.invoice_num <= @Pinvoice_To))
-                         AND (@Pbatch_From IS NULL
-                               OR (batch.batch_id >= @Pbatch_From
-                                   AND batch.batch_id <= @Pbatch_To))
-                         AND (@Poffice IS NULL
-                               OR (office.process_center_name = @Poffice))
+              WHERE      inv_grp.eor_id = @P_Eor
+                         AND (@P_Invoice_Group_From IS NULL
+                               OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
+                                   AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
+                         AND (@P_Invoice_Num_From IS NULL
+                               OR (inv.invoice_num >= @P_Invoice_Num_From
+                                   AND inv.invoice_num <= @P_Invoice_Num_To))
+                         AND (@P_Batch_Id_From IS NULL
+                               OR (batch.batch_id >= @P_Batch_Id_From
+                                   AND batch.batch_id <= @P_Batch_Id_To))
+                         AND (@P_Office IS NULL
+                               OR (office.office_id = @P_Office))
                          AND (@P_Client_Id IS NULL
-                               OR (cli.Client_Id IN  (SELECT *
-                                                       FROM   #tmp_client_id)))
-                         AND (@P_Project_Id  IS NULL
+                               OR (cli.client_id IN (SELECT *
+                                                     FROM   #tmp_client_id)))
+                         AND (@P_Project_Id IS NULL
                                OR (Proj.project_id IN (SELECT *
-                                                          FROM   #tmp_project_id)))
-                         AND (@Pinvoicedate_From IS NULL
-                               OR (inv_grp.pay_date >= @Pinvoicedate_From
-                                   AND inv_grp.pay_date <= @Pinvoicedate_To))
-                         AND (@Pworkdate_From IS NULL
-                               OR (tcgross.work_start_date >= @Pworkdate_From
-                                   AND tcgross.work_start_date <= @Pworkdate_To))
-                         AND ((@Pinvoicestate = 0
+                                                       FROM   #tmp_project_id)))
+                         AND (@P_Invoice_Date_From IS NULL
+                               OR (inv_grp.pay_date >= @P_Invoice_Date_From
+                                   AND inv_grp.pay_date <= @P_Invoice_Date_To))
+                         AND (@P_Work_Date_From IS NULL
+                               OR (tcgross.work_start_date >= @P_Work_Date_From
+                                   AND tcgross.work_start_date <= @P_Work_Date_To))
+                         AND ((@P_Invoice_State = 0
                                AND inv_grp.is_sent_to_accounting = 1) -- sent to A/C 
-                               OR (@Pinvoicestate = 1
+                               OR (@P_Invoice_State = 1
                                    AND (inv_grp.is_sent_to_accounting = 0
                                         AND inv_grp.is_finalized = 1)) -- finalized only
-                               OR (@Pinvoicestate = 2
+                               OR (@P_Invoice_State = 2
                                    AND inv_grp.is_finalized = 0) -- unfinalized
-                               OR (isnull(@Pinvoicestate, 3) = 3)-- don't care
+                               OR (isnull(@P_Invoice_State, 3) = 3)-- don't care
                              )
                          AND inv_grp.is_deleted = 0
               UNION --  ignore Invoice State if a single Invoice Group, Invoice Number or Batch is specified (auto report or pre-check stage)
@@ -194,14 +198,14 @@ AS
                                                     AND proj.is_deleted = 0
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
                                                   AND cli.is_deleted = 0
-              WHERE      inv_grp.eor_id = @Peor
-                         AND ((@Pinvoicegroup_From = @Pinvoicegroup_To
-                               AND inv_grp.invoice_group_id = @Pinvoicegroup_From
-                               AND @Pinvoice_From IS NULL)
-                               OR (@Pinvoice_From = @Pinvoice_To
-                                   AND inv.invoice_num = @Pinvoice_From)
-                               OR (@Pbatch_From = @Pbatch_To
-                                   AND batch.batch_id = @Pbatch_From))
+              WHERE      inv_grp.eor_id = @P_Eor
+                         AND ((@P_Invoice_Group_From = @P_Invoice_Group_To
+                               AND inv_grp.invoice_group_id = @P_Invoice_Group_From
+                               AND @P_Invoice_Num_From IS NULL)
+                               OR (@P_Invoice_Num_From = @P_Invoice_Num_To
+                                   AND inv.invoice_num = @P_Invoice_Num_From)
+                               OR (@P_Batch_Id_From = @P_Batch_Id_To
+                                   AND batch.batch_id = @P_Batch_Id_From))
                          AND inv_grp.is_deleted = 0
               UNION --  no gross pay (e.g., fee only invoice)
               SELECT     inv_grp.invoice_group_id AS Invoice_Group_Id,
@@ -223,35 +227,35 @@ AS
                                                   AND cli.is_deleted = 0
               INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
                                                      AND office.is_deleted = 0
-              WHERE      inv_grp.eor_id = @Peor
-                         AND (@Pinvoicegroup_From IS NULL
-                               OR (inv_grp.invoice_group_id >= @Pinvoicegroup_From
-                                   AND inv_grp.invoice_group_id <= @Pinvoicegroup_To))
-                         AND (@Pinvoice_From IS NULL
-                               OR (inv.invoice_num >= @Pinvoice_From
-                                   AND inv.invoice_num <= @Pinvoice_To))
-                         AND (@Pbatch_From IS NULL
-                               OR (batch.batch_id >= @Pbatch_From
-                                   AND batch.batch_id <= @Pbatch_To))
-                         AND (@Poffice IS NULL
-                               OR (office.process_center_name = @Poffice))
+              WHERE      inv_grp.eor_id = @P_Eor
+                         AND (@P_Invoice_Group_From IS NULL
+                               OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
+                                   AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
+                         AND (@P_Invoice_Num_From IS NULL
+                               OR (inv.invoice_num >= @P_Invoice_Num_From
+                                   AND inv.invoice_num <= @P_Invoice_Num_To))
+                         AND (@P_Batch_Id_From IS NULL
+                               OR (batch.batch_id >= @P_Batch_Id_From
+                                   AND batch.batch_id <= @P_Batch_Id_To))
+                         AND (@P_Office IS NULL
+                               OR (office.Office_Id = @P_Office))
                          AND (@P_Client_Id IS NULL
-                               OR (cli.Client_Id IN  (SELECT *
-                                                       FROM   #tmp_client_id)))
-                         AND (@P_Project_Id  IS NULL
+                               OR (cli.client_id IN (SELECT *
+                                                     FROM   #tmp_client_id)))
+                         AND (@P_Project_Id IS NULL
                                OR (Proj.project_id IN (SELECT *
-                                                          FROM   #tmp_project_id)))
-                         AND (@Pinvoicedate_From IS NULL
-                               OR (inv_grp.pay_date >= @Pinvoicedate_From
-                                   AND inv_grp.pay_date <= @Pinvoicedate_To))
-                         AND ((@Pinvoicestate = 0
+                                                       FROM   #tmp_project_id)))
+                         AND (@P_Invoice_Date_From IS NULL
+                               OR (inv_grp.pay_date >= @P_Invoice_Date_From
+                                   AND inv_grp.pay_date <= @P_Invoice_Date_To))
+                         AND ((@P_Invoice_State = 0
                                AND inv_grp.is_sent_to_accounting = 1) -- sent to A/C 
-                               OR (@Pinvoicestate = 1
+                               OR (@P_Invoice_State = 1
                                    AND (inv_grp.is_sent_to_accounting = 0
                                         AND inv_grp.is_finalized = 1)) -- finalized only
-                               OR (@Pinvoicestate = 2
+                               OR (@P_Invoice_State = 2
                                    AND inv_grp.is_finalized = 0) -- unfinalized
-                               OR (isnull(@Pinvoicestate, 3) = 3)-- don't care
+                               OR (isnull(@P_Invoice_State, 3) = 3)-- don't care
                              )
                          AND inv_grp.is_deleted = 0) k
 
@@ -494,8 +498,8 @@ AS
                                      payType.is_holiday,
                                      payType.is_vacation,
                                      payType.is_taxable,
-									 tcgross.Pay_Type_Id,
-                                     ROUND(SUM(tcgross.g_gross),2) pay_amount
+                                     tcgross.pay_type_id,
+                                     ROUND(SUM(tcgross.g_gross), 2) pay_amount
                           FROM       #tmpkeys3
                           INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys3.invoice_id = inv.invoice_id
                                                                AND inv.is_deleted = 0
@@ -510,22 +514,23 @@ AS
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0
                           INNER JOIN Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
-						  WHERE tcgross.is_misc = 0 and tcgross.is_taxable = 1
+                          WHERE      tcgross.is_misc = 0
+                                     AND tcgross.is_taxable = 1
                           GROUP      BY
                             #tmpkeys3.invoice_id,
                             iif(eor.employee_type_id = 2, 1, 0),
                             payType.is_holiday,
                             payType.is_vacation,
                             payType.is_taxable,
-							tcgross.Pay_Type_Id
+                            tcgross.pay_type_id
                           UNION ALL
                           SELECT     #tmpkeys3.invoice_id,
                                      iif(eor.employee_type_id = 2, 1, 0) AS is_corp,
                                      tce.is_holiday,
                                      tce.is_vacation,
                                      tce.is_taxable,
-									 tce.Pay_Type_Id,
-                                     ROUND(SUM(tce.expense_amount),2) pay_amount
+                                     tce.pay_type_id,
+                                     ROUND(SUM(tce.expense_amount), 2) pay_amount
                           FROM       #tmpkeys3
                           INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys3.invoice_id = inv.invoice_id
                                                                AND inv.is_deleted = 0
@@ -539,22 +544,23 @@ AS
                                                                AND tce.is_deleted = 0
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0
-						  WHERE tce.is_misc = 0 and tce.is_taxable = 1	
+                          WHERE      tce.is_misc = 0
+                                     AND tce.is_taxable = 1
                           GROUP      BY
                             #tmpkeys3.invoice_id,
                             iif(eor.employee_type_id = 2, 1, 0),
                             tce.is_holiday,
                             tce.is_vacation,
                             tce.is_taxable,
-							tce.Pay_Type_Id
+                            tce.pay_type_id
                           UNION ALL
                           SELECT     #tmpkeys3.invoice_id,
                                      iif(eor.employee_type_id = 2, 1, 0) AS is_corp,
                                      tco.is_holiday,
                                      tco.is_vacation,
                                      tco.is_taxable,
-									 tco.Pay_Type_Id,
-                                     Round(SUM(tco.other_pay_total_gross),2) pay_amount
+                                     tco.pay_type_id,
+                                     ROUND(SUM(tco.other_pay_total_gross), 2) pay_amount
                           FROM       #tmpkeys3
                           INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys3.invoice_id = inv.invoice_id
                                                                AND inv.is_deleted = 0
@@ -568,14 +574,15 @@ AS
                                                                  AND tco.is_deleted = 0
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0
-						  WHERE tco.is_misc = 0 and tco.is_taxable = 1
+                          WHERE      tco.is_misc = 0
+                                     AND tco.is_taxable = 1
                           GROUP      BY
                             #tmpkeys3.invoice_id,
                             iif(eor.employee_type_id = 2, 1, 0),
                             tco.is_holiday,
                             tco.is_vacation,
                             tco.is_taxable,
-							tco.Pay_Type_Id)zz
+                            tco.pay_type_id)zz
                   GROUP  BY
                    invoice_id) gross ON inv.invoice_id = gross.invoice_id
       INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
@@ -606,7 +613,7 @@ AS
                                                   AND s.is_deleted = 0
                   GROUP      BY
                    #tmpkeys2.invoice_id) invMsg ON #tmpkeys.invoice_id = invMsg.invoice_id
-      INNER JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = @Puserid
+      INNER JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
       GROUP      BY
         isnull(office_inv.is_virtual_office, 0),
         office_inv.process_center_name,
@@ -696,7 +703,7 @@ AS
         invMsg.inv_comment
       ORDER      BY
         CASE
-          WHEN @Porderby = 'Invoice' THEN
+          WHEN @P_Order_By = 'Invoice' THEN
             inv.invoice_num
         END
 
@@ -715,4 +722,5 @@ AS
         DROP TABLE #tmptotals;
   ----------------------------------------------------------------------------------------------------	  
   END
-GO
+
+Go 
