@@ -37,8 +37,8 @@ AS
       DECLARE @V_Tot_Rows INT
 
       BEGIN Try
-          IF @P_Invoice_Group_Id = 0
-              OR @P_User_Id = 0
+          IF @P_Invoice_Group_Id IS NULL
+              OR @P_User_Id IS NULL
             BEGIN
                 SET @P_Rows_Updated = -1
 
