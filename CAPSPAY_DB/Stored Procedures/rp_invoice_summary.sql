@@ -166,7 +166,7 @@ AS
                           isnull(office.addr_zip, '') AS Addr_Zip,
                           isnull(office.addr_country, '') AS Addr_Country,
                           isnull(office.phone, '') AS phone,
-                          cl.client_id AS client_id,
+                          cl.client_id AS idClient,
                           cl.am_customer_num AS am_customer_num,
                           CASE
                             WHEN isnull(clAddr.production_company, '') != '' THEN
@@ -197,9 +197,9 @@ AS
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
-                          ig.invoice_group_id AS invoice_group_id,
+                          ig.invoice_group_id AS idInvoice_group,
                           ig.pay_date AS pay_date,
-                          inv.invoice_id AS invoice_id,
+                          inv.invoice_id AS idInvoice,
                           inv.invoice_num AS invoice_num,
                           CONVERT(DATE, NULL) AS min_work_date,
                           CONVERT(DATE, NULL) AS max_work_date,
@@ -268,7 +268,7 @@ AS
                           isnull(office.addr_zip, '') AS Addr_Zip,
                           isnull(office.addr_country, '') AS Addr_Country,
                           isnull(office.phone, '') AS phone,
-                          cl.client_id AS client_id,
+                          cl.client_id AS idClient,
                           cl.am_customer_num AS am_customer_num,
                           CASE
                             WHEN isnull(clAddr.production_company, '') != '' THEN
@@ -299,9 +299,9 @@ AS
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
-                          ig.invoice_group_id AS invoice_group_id,
+                          ig.invoice_group_id AS idInvoice_group,
                           ig.pay_date AS pay_date,
-                          inv.invoice_id AS invoice_id,
+                          inv.invoice_id AS idInvoice,
                           inv.invoice_num AS invoice_num,
                           CONVERT(DATE, NULL) AS min_work_date,
                           CONVERT(DATE, NULL) AS max_work_date,
@@ -370,7 +370,7 @@ AS
                           isnull(office.addr_zip, '') AS Addr_Zip,
                           isnull(office.addr_country, '') AS Addr_Country,
                           isnull(office.phone, '') AS phone,
-                          cl.client_id AS client_id,
+                          cl.client_id AS idClient,
                           cl.am_customer_num AS am_customer_num,
                           CASE
                             WHEN isnull(clAddr.production_company, '') != '' THEN
@@ -401,9 +401,9 @@ AS
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
-                          ig.invoice_group_id AS invoice_group_id,
+                          ig.invoice_group_id AS idInvoice_group,
                           ig.pay_date AS pay_date,
-                          inv.invoice_id AS invoice_id,
+                          inv.invoice_id AS idInvoice,
                           inv.invoice_num AS invoice_num,
                           CONVERT(DATE, NULL) AS min_work_date,
                           CONVERT(DATE, NULL) AS max_work_date,
@@ -472,7 +472,7 @@ AS
                           isnull(office.addr_zip, '') AS Addr_Zip,
                           isnull(office.addr_country, '') AS Addr_Country,
                           isnull(office.phone, '') AS phone,
-                          cl.client_id AS client_id,
+                          cl.client_id AS idClient,
                           cl.am_customer_num AS am_customer_num,
                           CASE
                             WHEN isnull(clAddr.production_company, '') != '' THEN
@@ -503,9 +503,9 @@ AS
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
-                          ig.invoice_group_id AS invoice_group_id,
+                          ig.invoice_group_id AS idInvoice_group,
                           ig.pay_date AS pay_date,
-                          inv.invoice_id AS invoice_id,
+                          inv.invoice_id AS idInvoice,
                           inv.invoice_num AS invoice_num,
                           CONVERT(DATE, NULL) AS min_work_date,
                           CONVERT(DATE, NULL) AS max_work_date,
@@ -558,7 +558,7 @@ AS
                           isnull(office.addr_zip, '') AS Addr_Zip,
                           isnull(office.addr_country, '') AS Addr_Country,
                           isnull(office.phone, '') AS phone,
-                          cl.client_id AS client_id,
+                          cl.client_id AS idClient,
                           cl.am_customer_num AS am_customer_num,
                           CASE
                             WHEN isnull(clAddr.production_company, '') != '' THEN
@@ -589,9 +589,9 @@ AS
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
-                          ig.invoice_group_id AS invoice_group_id,
+                          ig.invoice_group_id AS idInvoice_group,
                           ig.pay_date AS pay_date,
-                          inv.invoice_id AS invoice_id,
+                          inv.invoice_id AS idInvoice,
                           inv.invoice_num AS invoice_num,
                           CONVERT(DATE, NULL) AS min_work_date,
                           CONVERT(DATE, NULL) AS max_work_date,
@@ -675,9 +675,9 @@ AS
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
-                          ig.invoice_group_id AS invoice_group_id,
+                          ig.invoice_group_id AS idInvoice_group,
                           ig.pay_date AS pay_date,
-                          inv.invoice_id AS invoice_id,
+                          inv.invoice_id AS idInvoice,
                           inv.invoice_num AS invoice_num,
                           CONVERT(DATE, NULL) AS min_work_date,
                           CONVERT(DATE, NULL) AS max_work_date,
@@ -741,7 +741,7 @@ AS
               FROM            Capspay.Pa_Batch pb
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                 AND tch.is_deleted = 0
-              INNER JOIN      #tmp_results tmp ON tmp.invoice_id = pb.invoice_id
+              INNER JOIN      #tmp_results tmp ON tmp.idInvoice = pb.invoice_id
               INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -763,7 +763,7 @@ AS
               FROM            Capspay.Pa_Batch pb
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                 AND tch.is_deleted = 0
-              INNER JOIN      #tmp_results tmp ON tmp.invoice_id = pb.invoice_id
+              INNER JOIN      #tmp_results tmp ON tmp.idInvoice = pb.invoice_id
               INNER JOIN      Capspay.Tc_Expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                         AND tcg.is_deleted = 0
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -785,7 +785,7 @@ AS
               FROM            Capspay.Pa_Batch pb
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                 AND tch.is_deleted = 0
-              INNER JOIN      #tmp_results tmp ON tmp.invoice_id = pb.invoice_id
+              INNER JOIN      #tmp_results tmp ON tmp.idInvoice = pb.invoice_id
               INNER JOIN      Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                           AND tcg.is_deleted = 0
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -797,7 +797,7 @@ AS
       SET    min_work_date = w.min_work_date,
              max_work_date = w.max_work_date
       FROM   #tmp_results t
-             INNER JOIN #tmp_invoice_work_dates w ON t.invoice_id = w.invoice_id
+             INNER JOIN #tmp_invoice_work_dates w ON t.idInvoice = w.invoice_id
 
       SELECT *,
              @V_Print_Params AS params

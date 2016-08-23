@@ -22,7 +22,7 @@ AS
 
       --  Payment Types
       SELECT *
-      FROM   (SELECT     inv.invoice_id,
+      FROM   (SELECT     inv.invoice_id AS idInvoice,
                          1 AS category_order,
                          CAST('Payment Types' AS CHAR(50)) AS category,
                          isnull(CONVERT(VARCHAR, payType.pay_type), '') AS item_code,
@@ -52,7 +52,7 @@ AS
               -- -------------------------------------
               --  Wages subject to commission
               -- -------------------------------------
-              SELECT     inv.invoice_id,
+              SELECT     inv.invoice_id AS idInvoice,
                          2 AS category_order,
                          CAST('Wages Subject to Commission' AS CHAR(50)) AS category,
                          NULL AS item_code,
@@ -75,7 +75,7 @@ AS
               GROUP      BY
                 inv.invoice_id
               UNION ALL
-              SELECT     inv.invoice_id,
+              SELECT     inv.invoice_id AS idInvoice,
                          2 AS category_order,
                          CAST('Wages Subject to Commission' AS CHAR(50)) AS category,
                          NULL AS item_code,
@@ -124,7 +124,7 @@ AS
               -- -------------------------------------
               --  Performance Types
               -- -------------------------------------
-              SELECT     inv.invoice_id,
+              SELECT     inv.invoice_id AS idInvoice,
                          3 AS category_order,
                          CAST('Performance Types' AS CHAR(50)) AS category,
                          tcg.occ_code AS item_code,
@@ -154,7 +154,7 @@ AS
               -- -------------------------------------
               --  Cost Code
               -- -------------------------------------
-              SELECT     inv.invoice_id,
+              SELECT     inv.invoice_id AS idInvoice,
                          4 AS category_order,
                          CASE WHEN isnull((MAX(tkset.tk1_name)), '') != '' THEN MAX(tkset.tk1_name) ELSE 'Cost Codes' END + CASE WHEN isnull((MAX(tkset.tk2_name)), '') != '' THEN
                          ' | '+MAX(tkset.tk2_name)
@@ -310,7 +310,7 @@ AS
                 cc.cost_code_desc,
                 tcg.tk1_val) AS outerselect
       ORDER  BY
-        invoice_id,
+        idInvoice,
         category_order,
         CASE
           WHEN (CAST('Payment Types' AS CHAR(50)) = 'Payment Types'
