@@ -24,6 +24,12 @@ AS
       DECLARE @V_Mtf_Credit_Rows INT
       DECLARE @V_Tot_Rows INT
 
+	 IF OBJECT_ID('tempdb..#tmp_invoice_group_id ') IS NOT NULL
+	 DROP TABLE #tmp_invoice_group_id
+
+	 IF OBJECT_ID('tempdb..#tmp_client_billing_pool ') IS NOT NULL
+	 DROP TABLE #tmp_client_billing_pool
+
       CREATE TABLE #tmp_invoice_group_id
         (
            invoice_group_id BIGINT
@@ -72,8 +78,9 @@ AS
           SET @V_Client_Id = 0
           SET @V_Client_Billing_Pool_Id = 0
 
-          SELECT     @V_Client_Id = ig.client_id,
-                     @V_Client_Billing_Pool_Id = cl.client_billing_pool_id
+          SELECT     ig.client_id,
+                     cl.client_billing_pool_id
+				 INTO #tmp_client_billing_pool
           FROM       Capspay.Pr_Invoice_Group ig
 		INNER JOIN #tmp_invoice_group_id tmp ON ig.invoice_group_id = tmp.invoice_group_id
           INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
@@ -96,7 +103,8 @@ AS
                                                   AND cl.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Client_Billing_Pool cbp ON cl.client_billing_pool_id = cbp.client_billing_pool_id
                                                                 AND cbp.is_deleted = 0
-          LEFT JOIN       (SELECT          ps.eor_employee_id
+          LEFT JOIN #tmp_client_billing_pool clbp ON clbp.Client_Id = cl.Client_Id
+		LEFT JOIN       (SELECT          ps.eor_employee_id
                            FROM            Capspay.Ps_Pay_Sheet ps
                            INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                                           AND ig.is_deleted = 0
@@ -105,17 +113,18 @@ AS
                                                                    AND cl.is_deleted = 0
                            LEFT OUTER JOIN Capspay.Cl_Client_Billing_Pool cbp ON cbp.client_billing_pool_id = cl.client_billing_pool_id
                                                                                  AND cbp.is_deleted = 0
+					  LEFT JOIN #tmp_client_billing_pool clbp ON clbp.Client_Id = cl.Client_Id
                            WHERE           ig.is_executive_pay = 1
                                            AND ig.is_checks_printed = 0
                                            AND ig.is_sent_to_accounting = 0
-                                           AND ((COALESCE(@V_Client_Billing_Pool_Id, 0) = 0
-                                                 AND cl.client_id = @V_Client_Id)
-                                                 OR (@V_Client_Billing_Pool_Id = cbp.client_billing_pool_id))) exec_sheet ON exec_sheet.eor_employee_id = ps.eor_employee_id
+                                           AND ((COALESCE(clbp.Client_Billing_Pool_Id, 0) = 0
+                                                 AND cl.client_id = clbp.Client_Id)
+                                                 OR (clbp.Client_Billing_Pool_Id = cbp.client_billing_pool_id))) exec_sheet ON exec_sheet.eor_employee_id = ps.eor_employee_id
           WHERE           ig.is_executive_pay = 1
                           AND ps.is_deleted = 0
-                          AND ((COALESCE(@V_Client_Billing_Pool_Id, 0) = 0
-                                AND cl.client_id = @V_Client_Id)
-                                OR (@V_Client_Billing_Pool_Id = cbp.client_billing_pool_id))
+                          AND ((COALESCE(clbp.Client_Billing_Pool_Id, 0) = 0
+                                AND cl.client_id = clbp.Client_Id)
+                                OR (clbp.Client_Billing_Pool_Id = cbp.client_billing_pool_id))
                           AND ig.is_checks_printed = 0
                           AND ig.is_sent_to_accounting = 0
 
