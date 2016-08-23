@@ -11,7 +11,7 @@ public class UnfinalizeInvoiceDto implements Serializable {
 	private static final long serialVersionUID = 6714854634183163069L;
 
 	private Long invoiceGroupId;
-	private String userId;
+	private Integer userId;
 	private int isExecutivePay;
 
 	public Long getInvoiceGroupId() {
@@ -22,11 +22,11 @@ public class UnfinalizeInvoiceDto implements Serializable {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
-	public String getUserId() {
+	public Integer getUserId() {
 		return userId;
 	}
 
-	public void setUserId(String userId) {
+	public void setUserId(Integer userId) {
 		this.userId = userId;
 	}
 

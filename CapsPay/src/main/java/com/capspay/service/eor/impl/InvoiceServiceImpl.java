@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,7 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.service.eor.InvoiceService;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
 
 @Transactional
@@ -33,11 +37,30 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		}
 	}
 	//UnFinalize button 
-	public Integer unFinalizeInvoice(Integer invoiceGroupId, Integer userId, Integer isExecutivePay) throws Exception {
+	public Integer unFinalizeInvoice(List<UnfinalizeInvoiceDto> unfinalizeInvoiceList) throws Exception {
 		logger.info("InvoiceServiceImpl -> unFinalizeInvoice");
 		Integer result = 0;
+		String executiveInvoiceGrp = EMPTY_STRING;
+		String nonExecutiveInvoiceGrp = EMPTY_STRING;
 		try {
-			result = invoiceDao.unFinalizeInvoice(invoiceGroupId, userId, isExecutivePay);
+			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
+				if (invoice.getIsExecutivePay() == 1) {
+					if (StringUtils.isBlank(executiveInvoiceGrp)) {
+						executiveInvoiceGrp = EMPTY_STRING + invoice.getInvoiceGroupId();
+					} else {
+						executiveInvoiceGrp = executiveInvoiceGrp + STR_COMMA_SPACE + invoice.getInvoiceGroupId();
+					}
+				} else {
+					if (StringUtils.isBlank(nonExecutiveInvoiceGrp)) {
+						nonExecutiveInvoiceGrp = EMPTY_STRING + invoice.getInvoiceGroupId();
+					} else {
+						nonExecutiveInvoiceGrp = nonExecutiveInvoiceGrp + STR_COMMA_SPACE + invoice.getInvoiceGroupId();
+					}
+				}
+			}
+			System.out.println("executiveInvoiceGrp:: " + executiveInvoiceGrp);
+			System.out.println("nonExecutiveInvoiceGrp:: " + nonExecutiveInvoiceGrp);
+			result = invoiceDao.unFinalizeInvoice(executiveInvoiceGrp, nonExecutiveInvoiceGrp, unfinalizeInvoiceList.get(0).getUserId());
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

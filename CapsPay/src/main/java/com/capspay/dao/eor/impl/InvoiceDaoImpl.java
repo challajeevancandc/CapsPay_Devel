@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,25 +74,25 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return invoiceList;
 	}
 
-	public Integer unFinalizeInvoice(Integer invoiceGroupId, Integer userId, Integer isExecutivePay) {
-		int result;
+	public Integer unFinalizeInvoice(String executiveInvoiceGrp, String nonExecutiveInvoiceGrp, Integer userId) {
+		int result = 0;
+		
 		 Map<String, Object> parameters = new HashMap<String, Object>();
-		 parameters.put("invoiceGroupId", invoiceGroupId);
-		 parameters.put("userId", userId);
+		 
+		 parameters.put("executiveInvoiceGrp", executiveInvoiceGrp);
+		 parameters.put("nonExecutiveInvoiceGrp", nonExecutiveInvoiceGrp);
+		 parameters.put("userId", userId == null || userId == 0 ? null : userId);
 		 parameters.put("procedureReturnCode", null);
 		 
-		if ("1".equals(isExecutivePay)) {
+		if (StringUtils.isNotBlank(executiveInvoiceGrp)) {
 			 sessionTemplate.selectOne("invoiceSqlMap.unfinalizeExecutiveInvoiceGroup", parameters);
 			 result = Integer.parseInt(parameters.get("procedureReturnCode").toString());
-			 return result;
-		} else {
-			 parameters.put("invoiceGroupId", invoiceGroupId);
-			 parameters.put("userId", userId);
-			 parameters.put("procedureReturnCode", null);
+		} 
+		if (StringUtils.isNotBlank(nonExecutiveInvoiceGrp)) {
 			 sessionTemplate.selectOne("invoiceSqlMap.unfinalizeInvoiceGroup", parameters);
 			 result = Integer.parseInt(parameters.get("procedureReturnCode").toString());
-			 return result;
 		}
+		return result;
 	}
 
 	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold) {
