@@ -264,7 +264,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
 	public PreInvoiceAuditDto finalizeInvoiceGroup(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
 		if (StringUtils.isBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
