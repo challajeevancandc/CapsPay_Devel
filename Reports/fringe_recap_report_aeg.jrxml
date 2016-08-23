@@ -301,7 +301,6 @@ $P{pUserId}]]>
 		</groupHeader>
 		<groupFooter>
 			<band height="25">
-				<printWhenExpression><![CDATA[$V{aggregate_count}.equals(1)?false:true]]></printWhenExpression>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="false">
 					<reportElement key="textField" mode="Opaque" x="603" y="11" width="69" height="10"/>
 					<box rightPadding="2"/>
@@ -615,15 +614,14 @@ $P{pUserId}]]>
 				</textElement>
 				<text><![CDATA[]]></text>
 			</staticText>
-			<textField>
+			<staticText>
 				<reportElement key="staticText-35" mode="Transparent" x="3" y="1" width="746" height="14" forecolor="#FFFFFF" backcolor="#FFFFFF"/>
-				<box rightPadding="4"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{report_page_header0}]]></textFieldExpression>
-			</textField>
+				<text><![CDATA[Fringe Recap Report AEG]]></text>
+			</staticText>
 			<textField evaluationTime="Report">
 				<reportElement mode="Opaque" x="163" y="19" width="272" height="14" forecolor="#333300" backcolor="#FFFFCC"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -858,7 +856,7 @@ $P{pUserId}]]>
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[cssn]]></text>
+				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
 				<reportElement key="staticText-37" mode="Opaque" x="163" y="2" width="66" height="13" backcolor="#FFFF99"/>
