@@ -168,5 +168,7 @@ public interface GtnCalculationDao {
 	void saveInvoiceLog(GtnInvoiceLog invoiceLog);
 
 	int updateInvoiceGroupPayDate(Long invoiceGroupId, String payDate, Integer updateUser);
+
+	int setChecksPrinted(Long invoiceGroupId);
 	
 }

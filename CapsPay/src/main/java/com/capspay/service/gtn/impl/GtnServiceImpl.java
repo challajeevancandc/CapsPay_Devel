@@ -35,6 +35,7 @@ import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.timecard.DeductionDto;
+import com.capspay.model.gtn.BankCheckNumber;
 import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.Invoice;
@@ -828,6 +829,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType) {
 		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog");
@@ -839,5 +841,96 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		invoiceLog.setUpdateUser(updateUser);
 		gtnCalculationDao.saveInvoiceLog(invoiceLog);
 	}
+	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Override
+	public BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception{
+		logger.info("assignCheckNumbers - Started");
+		PostGtnDto postGtnDto = new PostGtnDto();
+		postGtnDto.setInvoiceGroupId(checkNumberDto.getInvoiceGroupId());
+		postGtnDto.setIsFinalized(1);
+		postGtnDto.setUpdateUser(checkNumberDto.getLockUser());
+		postGtnDto.setProcedureReturnCode(0);
+		postGtnDto.setErrorMessage("");
+		
+		// check for validations - one more time
+		postGtnDto = preInvoiceAuditDao.runPostGtnByInvoiceGroupId(postGtnDto);
 
+		if (postGtnDto.getProcedureReturnCode() < 0) {
+			checkNumberDto.setErrorMessage("Post-GTN error : " + postGtnDto.getErrorMessage());
+			return checkNumberDto;
+		}
+
+		// check whether check number is already assigneed
+		int checkNumbersAssigned = checkPrintDao.testCheckNumbersAssigned(checkNumberDto);
+		
+		if (checkNumbersAssigned > 0) {
+			return checkNumberDto;
+		}
+		
+		// if no check count - mainly for fee only batches
+		if (checkNumberDto.getChecksCount() > 0) {
+			// update check number to PS_PAY_SHEET
+			int updated = checkPrintDao.applyCheckNumbersToPaySheet(checkNumberDto);
+			
+			if (updated < 1) {
+				checkNumberDto.setErrorMessage("Cannot apply check numbers to the Invoice Group Pay-Sheets");
+				return checkNumberDto;
+			}
+			// check is there any employee has missing check numbers
+			String message = checkPrintDao.checkMissingPaySheetCheckNumbers(checkNumberDto);
+			if (message != null && !message.isEmpty()) {
+				checkNumberDto.setErrorMessage(message);
+				return checkNumberDto;
+			}
+			
+			// check is there any employee has missing amount
+			message = checkPrintDao.checkMissingPayments(checkNumberDto);
+			if (message != null && !message.isEmpty()) {
+				checkNumberDto.setErrorMessage(message);
+				return checkNumberDto;
+			}
+			
+			// update check numbers to PS_PAYMENT
+			updated = checkPrintDao.applyCheckNumbersToPayments(checkNumberDto);
+			if (updated < 1) {
+				checkNumberDto.setErrorMessage("Cannot apply check numbers to the Invoice Group Checks");
+				return checkNumberDto;
+			}
+			
+			// Apply check memo if any
+			checkPrintDao.applyMemoLinesToChecks(checkNumberDto);
+			updated = checkPrintDao.updateInvoiceGroupBank(checkNumberDto);
+			
+			if (updated < 1) {
+				checkNumberDto.setErrorMessage("Cannot update Bank Account in the Invoice Group");
+				return checkNumberDto;
+			}
+			
+			BankCheckNumber checkNumber = new BankCheckNumber();
+			
+			BeanUtils.copyProperties(checkNumber, checkNumberDto);
+			
+			if (checkNumber.getBankId() == null || checkNumber.getBankId() == 0) {
+				checkNumber.setBankId(null);
+			}
+			
+			// create print audit
+			checkPrintDao.createCheckNumberAudit(checkNumber);
+			
+			// TODO: create recoup
+			
+			// update check # assinged
+		} else {
+			checkNumberDto.setFirstCheckNumber(0);
+			checkNumberDto.setLastCheckNumber(0);
+			checkNumberDto.setChecksCount(0);
+			checkNumberDto.setNoNewChecksInBatch(true);
+			return checkNumberDto;
+		}
+		logger.info("assignCheckNumbers - Completed");
+		return checkNumberDto;
+	}
+
+	
 }

@@ -60,7 +60,6 @@ import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
-import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
@@ -1017,5 +1016,19 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("GtnCalculationServiceImpl -> getOffsettingDeductionsByPaySheetId");
 		return gtnCalculationDao.getOffsettingDeductionsByPaySheetId(paySheetId);
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheck");
+		invoiceDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
+	}
+	
+	@Override
+	public int setChecksPrinted(final Long invoiceGroupId) {
+		logger.info("GtnCalculationServiceImpl -> setChecksPrinted");
+		return gtnCalculationDao.setChecksPrinted(invoiceGroupId);
+	}
+
 }
 

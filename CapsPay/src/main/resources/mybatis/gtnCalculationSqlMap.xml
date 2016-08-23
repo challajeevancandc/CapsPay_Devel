@@ -444,4 +444,10 @@
 			WHERE Timecard_Deduction_Id = #{tcd.timecardDeductionId}
 		</foreach>
 	 </update>
+	 
+	 <update id="setChecksPrinted" parameterType="java.lang.Long">
+	 	UPDATE CapsPay.Pr_Invoice_Group
+		SET Is_Checks_Printed = 1, status = 'Processed'
+		WHERE Invoice_Group_Id = #{invoiceGroupId}
+	 </update>
 </mapper>
