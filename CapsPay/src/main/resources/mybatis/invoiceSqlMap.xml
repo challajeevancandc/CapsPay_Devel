@@ -18,13 +18,13 @@
 
 	<select id="unfinalizeInvoiceGroup" parameterType = "java.util.Map" statementType="CALLABLE">
 	
-		EXEC capspay.usp_unfinalize_invoice_group #{invoiceGroupId}, #{userId}, #{procedureReturnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer};
+		EXEC capspay.usp_unfinalize_invoice_group #{nonExecutiveInvoiceGrp}, #{userId}, #{procedureReturnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer};
 		
 	</select>
 	
 	<select id="unfinalizeExecutiveInvoiceGroup" parameterType = "java.util.Map" statementType="CALLABLE">
 	
-		EXEC capspay.usp_unfinalize_executive_invoice_group #{invoiceGroupId}, #{userId}, #{procedureReturnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer};
+		EXEC capspay.usp_unfinalize_executive_invoice_group #{executiveInvoiceGrp}, #{userId}, #{procedureReturnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer};
 		
 	</select>
 	
