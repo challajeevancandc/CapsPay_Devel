@@ -119,6 +119,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if (eorEmployeeDataList.agentId == "") {
 			eorEmployeeDataList.agentId = null;
+		} else {
+			eorEmployeeDataList.agentId = parseInt(eorEmployeeDataList.agentId);
 		}
 		if (eorEmployeeDataList.agentNum == "") {
 			eorEmployeeDataList.agentNum = null;
@@ -316,6 +318,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 			// check whether w4 federal is modified or not
 			var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getValues();
+			w4FedList.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
+			w4FedList.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
 			if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 				w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
 				w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
