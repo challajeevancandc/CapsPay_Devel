@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.42000000000001"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="753"/>
+	<property name="ireport.x" value="130"/>
+	<property name="ireport.y" value="560"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -198,6 +198,7 @@ $P{pIsGtnProcess}
 	<field name="UserName" class="java.lang.String"/>
 	<field name="hour_units" class="java.math.BigDecimal"/>
 	<field name="is_paper_less" class="java.lang.Integer"/>
+	<field name="Params" class="java.lang.String"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -2375,7 +2376,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textElement markup="html">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Params}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement uuid="048babf9-e7c6-47fe-9cd6-f486db6e0a55" positionType="FixRelativeToBottom" stretchType="RelativeToBandHeight" x="2" y="33" width="152" height="17"/>
