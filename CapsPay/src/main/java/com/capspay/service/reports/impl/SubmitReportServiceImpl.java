@@ -981,7 +981,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return resultFile;
 	}
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
 		boolean isEdit = false;//(preInvoiceAudit.getIsConsolidate() == 1); 
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
