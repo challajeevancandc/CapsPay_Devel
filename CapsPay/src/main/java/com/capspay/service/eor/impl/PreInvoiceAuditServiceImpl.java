@@ -309,6 +309,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		submitReportService.generateReports(preInvoiceAudit, true);		
 		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "EndInvoiceReports");
 	}
+	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
 		try {
 			
