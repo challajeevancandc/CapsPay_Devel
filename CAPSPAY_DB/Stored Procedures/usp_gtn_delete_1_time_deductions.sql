@@ -25,7 +25,7 @@ AS
           INTO            #tmp_timecard_deduction
           FROM            Capspay.Pa_Batch pb
           INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                    AND inv.invoice_group_id = @P_Invoice_Group_Id
+                                                    
                                                     AND inv.is_deleted = 0
                                                     AND pb.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
@@ -39,7 +39,7 @@ AS
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
           LEFT OUTER JOIN Capspay.Hg_Union_Contract_Deduction un_ded ON un_ded.union_contract_deduction_id = tc_ded.union_contract_deduction_id
           LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON tc_ded.batch_deduction_id = pb_ded.batch_deduction_id
-          WHERE     ((tc_ded.update_count = 0
+          WHERE     inv.invoice_group_id = @P_Invoice_Group_Id AND ((tc_ded.update_count = 0
                            AND (tc_ded.eor_employee_deduction_id IS NOT NULL
                                  OR tc_ded.union_contract_deduction_id IS NOT NULL
                                  OR tc_ded.batch_deduction_id IS NOT NULL))
