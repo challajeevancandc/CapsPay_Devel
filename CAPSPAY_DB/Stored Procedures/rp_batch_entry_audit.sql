@@ -8,8 +8,8 @@ CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARC
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(Max),
                                                   @P_Invoice_Group_Id_From  BIGINT,
                                                   @P_Invoice_Group_Id_To    BIGINT,
-                                                  @P_Invoice_Number_From        BIGINT,
-                                                  @P_Invoice_Number_To          BIGINT,
+                                                  @P_Invoice_Num_From        BIGINT,
+                                                  @P_Invoice_Num_To          BIGINT,
                                                   @P_Batch_Id_From          BIGINT,
                                                   @P_Batch_Id_To            BIGINT,
                                                   @P_Ssn_From               VARCHAR(10),
@@ -32,6 +32,8 @@ AS
       DECLARE @V_Logo_Path VARCHAR(500);
       DECLARE @V_Cliprod_Count INT;
       DECLARE @Sql NVARCHAR(Max);
+	  DECLARE @V_Print_Params VARCHAR(Max);
+
 
       IF @P_Aggregate_By IS NULL
         SET @P_Aggregate_By = 'Timecard';
@@ -399,6 +401,88 @@ AS
             EXEC sp_executesql
               @Sql
 
+      IF @P_Client_Id IS NOT NULL
+        BEGIN
+            SET @V_Print_Params = concat(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+                                                                                             concat(';', client_name)
+                                                                                      FROM   Capspay.Cl_Client icl
+                                                                                      JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                      ORDER  BY
+                                                                                       concat(';', client_name)
+                                                                                      FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
+        END
+
+      IF @P_Project_Id IS NOT NULL
+        BEGIN
+            SET @V_Print_Params = concat(@V_Print_Params, 'Project : ', (SELECT DISTINCT
+                                                                                STUFF((SELECT DISTINCT
+                                                                                              concat(';', icl.proj_name)
+                                                                                       FROM   Capspay.Cl_Project icl
+                                                                                       JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                       ORDER  BY
+                                                                                        concat(';', icl.proj_name)
+                                                                                       FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
+        END
+
+      IF @P_Client_Prod_Job_Num_Id IS NOT NULL
+        BEGIN
+            SET @V_Print_Params = concat(@V_Print_Params, 'Job : ', (SELECT DISTINCT
+                                                                                STUFF((SELECT DISTINCT
+                                                                                              concat(';', icl.Prod_Job_Num)
+                                                                                       FROM   Capspay.Cl_Client_Prod_Job_Num icl
+                                                                                       JOIN   #tmp_Client_Prod_Job_Num_Id ON #tmp_Client_Prod_Job_Num_Id.client_prod_job_num_id = icl.Client_Prod_Job_Num_Id
+                                                                                       ORDER  BY
+                                                                                        concat(';', icl.Prod_Job_Num)
+                                                                                       FOR Xml Path ('')), 1, 1, '') AS Prod_Job_Num), ';    ')
+        END	  
+
+      IF @P_Invoice_Group_Id_From IS NOT NULL
+        BEGIN
+            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_From))
+
+            IF @P_Invoice_Group_Id_To IS NOT NULL
+               AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
+              SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
+            ELSE
+              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+        END
+
+      IF @P_Invoice_Num_From IS NOT NULL
+        BEGIN
+            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice : ', CONVERT(VARCHAR, @P_Invoice_Num_From))
+
+            IF @P_Invoice_Num_To IS NOT NULL
+               AND @P_Invoice_Num_To != @P_Invoice_Num_From
+              SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Num_To))
+            ELSE
+              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+        END
+
+      IF @P_Ssn_From IS NOT NULL
+        BEGIN
+            SET @V_Print_Params = concat(@V_Print_Params, 'SSN : ', @P_Ssn_From)
+
+            IF @P_Ssn_To IS NOT NULL
+               AND @P_Ssn_To != @P_Ssn_From
+              SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Ssn_To)
+            ELSE
+              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+        END
+
+      IF @P_Invoice_Date_From IS NOT NULL
+        BEGIN
+            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Date : ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+
+            IF @P_Invoice_Date_To IS NOT NULL
+               AND @P_Invoice_Date_To != @P_Invoice_Date_From
+              SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+            ELSE
+              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+        END
+
+      IF @P_Aggregate_By IS NOT NULL
+        SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+
             INSERT INTO #beakeys
             SELECT          DISTINCT
                             isnull(Proj.tracking_key_set_id, Cl.tracking_key_set_id) AS Tracking_key_set_id,
@@ -485,8 +569,8 @@ AS
                               OR (Pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
                             AND (@P_Invoice_Group_Id_From IS NULL
                                   OR (Ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
-                            AND (@P_Invoice_Number_From IS NULL
-                                  OR (Inv.Invoice_Num BETWEEN @P_Invoice_Number_From AND @P_Invoice_Number_To))
+                            AND (@P_Invoice_Num_From IS NULL
+                                  OR (Inv.Invoice_Num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To))
                             AND (@P_Ssn_From IS NULL
                                   OR (Cl_emp.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
                             AND (@P_Client_Id IS NULL
@@ -2278,7 +2362,7 @@ MAX(Batch_notes) AS Batch_notes
       LEFT JOIN  #state_withholding ON Eor_emp_addr.eor_employee_id = #state_Withholding.eor_employee_id
                                        AND #beakeys.as_of_date = #state_Withholding.as_of_date
 
-      SELECT *
+      SELECT *,@V_Print_Params AS Params
       FROM   #tmp_results
       ORDER  BY
         sort_by_aggregate,
