@@ -276,8 +276,31 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	 */
 	onUnFinalizeBtnClick : function(btn) {
 		var me = this;
-		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-		if (selectedRecord.invoiceGroupId != null) {
+//		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var unfinalizeInvoiceList = [];
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			var unfinalizeList = {};
+			unfinalizeList.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			unfinalizeList.userId = Helper.getLoginUserId();
+			unfinalizeList.isExecutivePay = selectedRecord[i].get('isExecutivePay');
+			unfinalizeInvoiceList.push(unfinalizeList);
+		}
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg : 'Are you sure you want to unFinalize these Invoice Groups',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					me.unFinalizeInvoice(unfinalizeInvoiceList);
+					me.enableDisablebuttons(null);
+				} else {
+					return;
+				}
+			}
+		});
+		/*if (selectedRecord.invoiceGroupId != null) {
 			if (selectedRecord.errors > 0) {
 				Helper.showMessage('', 'Invoice Group status is Errored, UnFinalize request rejected');
 			} else if (selectedRecord.warnings > 0) {
@@ -289,7 +312,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					icon : Ext.Msg.QUESTION,
 					fn : function(btn) {
 						if (btn === 'yes') {
-							/* Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in PreInvoicing.'); */
+							 Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in PreInvoicing.'); 
 							me.unFinalizeInvoice(me);
 							me.enableDisablebuttons(null);
 						} else {
@@ -322,7 +345,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					icon : Ext.Msg.QUESTION,
 					fn : function(btn) {
 						if (btn === 'yes') {
-							/* Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in Invoicing.'); */
+							 Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in Invoicing.'); 
 							me.unFinalizeInvoice(me);
 							me.enableDisablebuttons(null);
 						} else {
@@ -331,26 +354,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 				});
 			}
-		}
+		}*/
 	},
-	unFinalizeInvoice : function(me) {
+	unFinalizeInvoice : function(unfinalizeInvoiceList) {
 		var me = this;
-		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-		if (selectedRecord.invoiceGroupId != null) {
-			var paramsObject = {
-				isExecutivePay : selectedRecord.isExecutivePay,
-				userId : Helper.getLoginUserId(),
-				procedureReturnCode : 0,
-				invoiceGroupId : selectedRecord.invoiceGroupId
-			};
+//		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+//		if (selectedRecord.invoiceGroupId != null) {
+//			var paramsObject = {
+//				isExecutivePay : selectedRecord.isExecutivePay,
+//				userId : Helper.getLoginUserId(),
+//				procedureReturnCode : 0,
+//				invoiceGroupId : selectedRecord.invoiceGroupId
+//			};
 			// update the due date
-			// me.sendAjaxRequestUnFinalize(me,'invoiceController/unFinalizeInvoice',paramsObject,me.lookupReference('invoiceGroupForm'),me.lookupReference('invoiceGroupListGrid'),true, '', false);
 			Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({
 				url : 'invoiceController/unFinalizeInvoice',
 				timeout : 360000,
 				method : 'POST',
-				params : paramsObject,
+				headers : {
+					"Accept" : "application/json"
+				},
+				jsonData : unfinalizeInvoiceList,
 				success : function(response) {
 					try {
 						var result = Ext.decode(response.responseText);
@@ -384,7 +409,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 				}
 			});
-		}
+//		}
 
 	},
 
