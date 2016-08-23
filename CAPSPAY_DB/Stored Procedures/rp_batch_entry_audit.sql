@@ -1,15 +1,18 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
                                                   @P_Project_Id             VARCHAR(Max),
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(Max),
                                                   @P_Invoice_Group_Id_From  BIGINT,
                                                   @P_Invoice_Group_Id_To    BIGINT,
-                                                  @P_Invoice_Num_From        BIGINT,
-                                                  @P_Invoice_Num_To          BIGINT,
+                                                  @P_Invoice_Num_From       BIGINT,
+                                                  @P_Invoice_Num_To         BIGINT,
                                                   @P_Batch_Id_From          BIGINT,
                                                   @P_Batch_Id_To            BIGINT,
                                                   @P_Ssn_From               VARCHAR(10),
@@ -32,8 +35,7 @@ AS
       DECLARE @V_Logo_Path VARCHAR(500);
       DECLARE @V_Cliprod_Count INT;
       DECLARE @Sql NVARCHAR(Max);
-	  DECLARE @V_Print_Params VARCHAR(Max);
-
+      DECLARE @V_Print_Params VARCHAR(Max);
 
       IF @P_Aggregate_By IS NULL
         SET @P_Aggregate_By = 'Timecard';
@@ -401,87 +403,88 @@ AS
             EXEC sp_executesql
               @Sql
 
-      IF @P_Client_Id IS NOT NULL
-        BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+            IF @P_Client_Id IS NOT NULL
+              BEGIN
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+                                                                                                   concat(';', client_name)
+                                                                                            FROM   Capspay.Cl_Client icl
+                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                            ORDER  BY
                                                                                              concat(';', client_name)
-                                                                                      FROM   Capspay.Cl_Client icl
-                                                                                      JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
-                                                                                      ORDER  BY
-                                                                                       concat(';', client_name)
-                                                                                      FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
-        END
+                                                                                            FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
+              END
 
-      IF @P_Project_Id IS NOT NULL
-        BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Project : ', (SELECT DISTINCT
-                                                                                STUFF((SELECT DISTINCT
+            IF @P_Project_Id IS NOT NULL
+              BEGIN
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Project : ', (SELECT DISTINCT
+                                                                                      STUFF((SELECT DISTINCT
+                                                                                                    concat(';', icl.proj_name)
+                                                                                             FROM   Capspay.Cl_Project icl
+                                                                                             JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                             ORDER  BY
                                                                                               concat(';', icl.proj_name)
-                                                                                       FROM   Capspay.Cl_Project icl
-                                                                                       JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
-                                                                                       ORDER  BY
-                                                                                        concat(';', icl.proj_name)
-                                                                                       FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
-        END
+                                                                                             FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
+              END
 
-      IF @P_Client_Prod_Job_Num_Id IS NOT NULL
-        BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Job : ', (SELECT DISTINCT
-                                                                                STUFF((SELECT DISTINCT
-                                                                                              concat(';', icl.Prod_Job_Num)
-                                                                                       FROM   Capspay.Cl_Client_Prod_Job_Num icl
-                                                                                       JOIN   #tmp_Client_Prod_Job_Num_Id ON #tmp_Client_Prod_Job_Num_Id.client_prod_job_num_id = icl.Client_Prod_Job_Num_Id
-                                                                                       ORDER  BY
-                                                                                        concat(';', icl.Prod_Job_Num)
-                                                                                       FOR Xml Path ('')), 1, 1, '') AS Prod_Job_Num), ';    ')
-        END	  
+            IF @P_Client_Prod_Job_Num_Id IS NOT NULL
+              BEGIN
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Job : ', (SELECT DISTINCT
+                                                                                  STUFF((SELECT DISTINCT
+                                                                                                concat(';', icl.prod_job_num)
+                                                                                         FROM   Capspay.Cl_Client_Prod_Job_Num icl
+                                                                                         JOIN   #tmp_client_prod_job_num_id ON #tmp_Client_Prod_Job_Num_Id.client_prod_job_num_id =
+                                                                                                                               icl.client_prod_job_num_id
+                                                                                         ORDER  BY
+                                                                                          concat(';', icl.prod_job_num)
+                                                                                         FOR Xml Path ('')), 1, 1, '') AS Prod_Job_Num), ';    ')
+              END
 
-      IF @P_Invoice_Group_Id_From IS NOT NULL
-        BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_From))
+            IF @P_Invoice_Group_Id_From IS NOT NULL
+              BEGIN
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_From))
 
-            IF @P_Invoice_Group_Id_To IS NOT NULL
-               AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
-            ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
-        END
+                  IF @P_Invoice_Group_Id_To IS NOT NULL
+                     AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
+                  ELSE
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              END
 
-      IF @P_Invoice_Num_From IS NOT NULL
-        BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice : ', CONVERT(VARCHAR, @P_Invoice_Num_From))
+            IF @P_Invoice_Num_From IS NOT NULL
+              BEGIN
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Invoice : ', CONVERT(VARCHAR, @P_Invoice_Num_From))
 
-            IF @P_Invoice_Num_To IS NOT NULL
-               AND @P_Invoice_Num_To != @P_Invoice_Num_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Num_To))
-            ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
-        END
+                  IF @P_Invoice_Num_To IS NOT NULL
+                     AND @P_Invoice_Num_To != @P_Invoice_Num_From
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Num_To))
+                  ELSE
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              END
 
-      IF @P_Ssn_From IS NOT NULL
-        BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'SSN : ', @P_Ssn_From)
+            IF @P_Ssn_From IS NOT NULL
+              BEGIN
+                  SET @V_Print_Params = concat(@V_Print_Params, 'SSN : ', @P_Ssn_From)
 
-            IF @P_Ssn_To IS NOT NULL
-               AND @P_Ssn_To != @P_Ssn_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Ssn_To)
-            ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
-        END
+                  IF @P_Ssn_To IS NOT NULL
+                     AND @P_Ssn_To != @P_Ssn_From
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Ssn_To)
+                  ELSE
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              END
 
-      IF @P_Invoice_Date_From IS NOT NULL
-        BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Date : ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            IF @P_Invoice_Date_From IS NOT NULL
+              BEGIN
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Date : ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
 
-            IF @P_Invoice_Date_To IS NOT NULL
-               AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
-            ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
-        END
+                  IF @P_Invoice_Date_To IS NOT NULL
+                     AND @P_Invoice_Date_To != @P_Invoice_Date_From
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+                  ELSE
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              END
 
-      IF @P_Aggregate_By IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+            IF @P_Aggregate_By IS NOT NULL
+              SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
             INSERT INTO #beakeys
             SELECT          DISTINCT
@@ -570,7 +573,7 @@ AS
                             AND (@P_Invoice_Group_Id_From IS NULL
                                   OR (Ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
                             AND (@P_Invoice_Num_From IS NULL
-                                  OR (Inv.Invoice_Num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To))
+                                  OR (Inv.invoice_num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To))
                             AND (@P_Ssn_From IS NULL
                                   OR (Cl_emp.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
                             AND (@P_Client_Id IS NULL
@@ -583,8 +586,8 @@ AS
                                   OR (Cpjn.client_prod_job_num_id IN (SELECT *
                                                                       FROM   #tmp_client_prod_job_num_id)))
                             AND (@P_Invoice_Date_From IS NULL
-                                  OR (Ig.pay_date >= @P_Invoice_Date_From AND Ig.pay_date <=@P_Invoice_Date_To))
-
+                                  OR (Ig.pay_date >= @P_Invoice_Date_From
+                                      AND Ig.pay_date <= @P_Invoice_Date_To))
                             AND emp.eor_id = @P_Eor_Id
                             AND Pb.is_deleted = 0
         END
@@ -684,7 +687,7 @@ AS
                          tcg.is_hide_rate,
                          tcg.is_override_sick_time_hours,
                          tcg.sick_time_hours,
-					tcg.Expense_Location
+                         tcg.expense_location
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
               INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -788,7 +791,7 @@ AS
                          tcg.is_hide_rate,
                          tcg.is_override_sick_time_hours,
                          tcg.sick_time_hours,
-					tcg.Expense_Location
+                         tcg.expense_location
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                           AND tcg.is_deleted = 0
@@ -890,7 +893,7 @@ AS
                          0 AS is_hide_rate,
                          0 AS is_override_sick_time_hours,
                          0 AS sick_time_hours,
-					tce.Expense_Location
+                         tce.expense_location
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                    AND tce.is_deleted = 0
@@ -994,7 +997,7 @@ AS
                          0 AS is_hide_rate,
                          0 AS is_override_sick_time_hours,
                          0 AS sick_time_hours,
-					NULL AS expense_location
+                         NULL AS expense_location
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                      AND tco.is_deleted = 0
@@ -1014,7 +1017,6 @@ AS
 
       CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
         ON #tmp_gross_lines(timecard_header_id)
-
 
       --Holiday Amount
       SELECT     #beakeys.timecard_header_id,
@@ -1048,136 +1050,136 @@ AS
       --  transactions: earnings
       --  ---------------------------------
       INSERT INTO #beatx
-      SELECT          #beakeys.project_employee_id,
-                      #beakeys.timecard_header_id,
-                      1 AS Tx_type,
-                      Un.union_id,
-                      Tcg.work_state,
-                      iif(@P_Report_Id IN (2, 3)
-                          AND pt.is_show_hours = 1, COALESCE(tcg.Expense_Location, loc.loc_code), loc.loc_code) AS loc_code,
-                      iif(@P_Report_Id IN (2, 3)
-                          AND pt.is_show_hours = 1, '', loc.loc_name) AS loc_name,
-                      iif(@P_Report_Id IN (2, 3)
-                          AND pt.is_show_hours = 1, '', loc.loc_state) AS loc_state,
-                      Cont_Type.contract_type,
-                      Cont.[contract_name],
-                      Sched_occ.wcomp_type_code,
-                      COALESCE(Pt.sort_order, Tcg.pay_type) AS Sort_order,
-                      COALESCE(Sched_occ.occ_code, '') AS Occ_code,
-                      COALESCE(Sched_occ.[description], '') AS Occ_description,
-                      isnull(Cpjn.prod_job_num, '') AS Prod_job_num,
-                      isnull(Cpjn.[description], '') AS Prod_job_desc,
-                      Tcg.work_start_date AS Work_start_date,
-                      Tcg.work_end_date AS Work_end_date,
-                      REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
-                                                                           WHEN isnull(Tks.tk1_name, '') = '' THEN
+      SELECT     #beakeys.project_employee_id,
+                 #beakeys.timecard_header_id,
+                 1 AS Tx_type,
+                 Un.union_id,
+                 Tcg.work_state,
+                 iif(@P_Report_Id IN (2, 3)
+                     AND pt.is_show_hours = 1, COALESCE(tcg.expense_location, loc.loc_code), loc.loc_code) AS loc_code,
+                 iif(@P_Report_Id IN (2, 3)
+                     AND pt.is_show_hours = 1, '', loc.loc_name) AS loc_name,
+                 iif(@P_Report_Id IN (2, 3)
+                     AND pt.is_show_hours = 1, '', loc.loc_state) AS loc_state,
+                 Cont_Type.contract_type,
+                 Cont.[contract_name],
+                 Sched_occ.wcomp_type_code,
+                 COALESCE(Pt.sort_order, Tcg.pay_type) AS Sort_order,
+                 COALESCE(Sched_occ.occ_code, '') AS Occ_code,
+                 COALESCE(Sched_occ.[description], '') AS Occ_description,
+                 isnull(Cpjn.prod_job_num, '') AS Prod_job_num,
+                 isnull(Cpjn.[description], '') AS Prod_job_desc,
+                 Tcg.work_start_date AS Work_start_date,
+                 Tcg.work_end_date AS Work_end_date,
+                 REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                      WHEN isnull(Tks.tk1_name, '') = '' THEN
+                                                                        ''
+                                                                      ELSE
+                                                                        concat(Tks.tk1_name, ' : <b>', LEFT(Tcg.tk1_val + REPLICATE('^', 20), 20), '</b>')
+                                                                    END, CASE
+                                                                           WHEN isnull(Tks.tk2_name, '') = '' THEN
                                                                              ''
                                                                            ELSE
-                                                                             concat(Tks.tk1_name, ' : <b>', LEFT(Tcg.tk1_val + REPLICATE('^', 20), 20), '</b>')
+                                                                             concat(Tks.tk2_name, ' : <b>', LEFT(Tcg.tk2_val + REPLICATE('^', 20), 20), '</b>')
                                                                          END, CASE
-                                                                                WHEN isnull(Tks.tk2_name, '') = '' THEN
+                                                                                WHEN isnull(Tks.tk3_name, '') = '' THEN
                                                                                   ''
                                                                                 ELSE
-                                                                                  concat(Tks.tk2_name, ' : <b>', LEFT(Tcg.tk2_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                  concat(Tks.tk3_name, ' : <b>', LEFT(Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>')
                                                                               END, CASE
-                                                                                     WHEN isnull(Tks.tk3_name, '') = '' THEN
+                                                                                     WHEN isnull(Tks.tk4_name, '') = '' THEN
                                                                                        ''
                                                                                      ELSE
-                                                                                       concat(Tks.tk3_name, ' : <b>', LEFT(Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                       concat(Tks.tk4_name, ' : <b>', LEFT(Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
                                                                                    END, CASE
-                                                                                          WHEN isnull(Tks.tk4_name, '') = '' THEN
+                                                                                          WHEN isnull(Tks.tk5_name, '') = '' THEN
                                                                                             ''
                                                                                           ELSE
-                                                                                            concat(Tks.tk4_name, ' : <b>', LEFT(Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
-                                                                                        END, CASE
-                                                                                               WHEN isnull(Tks.tk5_name, '') = '' THEN
-                                                                                                 ''
-                                                                                               ELSE
-                                                                                                 concat(Tks.tk5_name, ' : <b>', LEFT(Tcg.tk5_val + REPLICATE('^', 20), 20), '</b>')
-                                                                                             END, '</SPAN>')), '^', '&nbsp;') AS Ac_ln1,
-                      REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
-                                                                           WHEN isnull(Tks.tk6_name, '') = '' THEN
+                                                                                            concat(Tks.tk5_name, ' : <b>', LEFT(Tcg.tk5_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                        END, '</SPAN>')), '^', '&nbsp;') AS Ac_ln1,
+                 REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                      WHEN isnull(Tks.tk6_name, '') = '' THEN
+                                                                        ''
+                                                                      ELSE
+                                                                        concat(Tks.tk6_name, ' : <b>', LEFT(Tcg.tk6_val + REPLICATE('^', 20), 20), '</b>')
+                                                                    END, CASE
+                                                                           WHEN isnull(Tks.tk7_name, '') = '' THEN
                                                                              ''
                                                                            ELSE
-                                                                             concat(Tks.tk6_name, ' : <b>', LEFT(Tcg.tk6_val + REPLICATE('^', 20), 20), '</b>')
+                                                                             concat(Tks.tk7_name, ' : <b>', LEFT(Tcg.tk7_val + REPLICATE('^', 20), 20), '</b>')
                                                                          END, CASE
-                                                                                WHEN isnull(Tks.tk7_name, '') = '' THEN
+                                                                                WHEN isnull(Tks.tk8_name, '') = '' THEN
                                                                                   ''
                                                                                 ELSE
-                                                                                  concat(Tks.tk7_name, ' : <b>', LEFT(Tcg.tk7_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                  concat(Tks.tk8_name, ' : <b>', LEFT(Tcg.tk8_val + REPLICATE('^', 20), 20), '</b>')
                                                                               END, CASE
-                                                                                     WHEN isnull(Tks.tk8_name, '') = '' THEN
+                                                                                     WHEN isnull(Tks.tk9_name, '') = '' THEN
                                                                                        ''
                                                                                      ELSE
-                                                                                       concat(Tks.tk8_name, ' : <b>', LEFT(Tcg.tk8_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                       concat(Tks.tk9_name, ' : <b>', LEFT(Tcg.tk9_val + REPLICATE('^', 20), 20), '</b>')
                                                                                    END, CASE
-                                                                                          WHEN isnull(Tks.tk9_name, '') = '' THEN
+                                                                                          WHEN isnull(Tks.tk10_name, '') = '' THEN
                                                                                             ''
                                                                                           ELSE
-                                                                                            concat(Tks.tk9_name, ' : <b>', LEFT(Tcg.tk9_val + REPLICATE('^', 20), 20), '</b>')
-                                                                                        END, CASE
-                                                                                               WHEN isnull(Tks.tk10_name, '') = '' THEN
-                                                                                                 ''
-                                                                                               ELSE
-                                                                                                 concat(Tks.tk10_name, ' : <b>', LEFT(Tcg.tk10_val + REPLICATE('^', 20), 20), '</b>')
-                                                                                             END, '</SPAN>')), '^', '&nbsp;') AS Ac_ln2,
-                      Tcg.tk1_val,
-                      Tcg.tk2_val,
-                      Tcg.tk3_val,
-                      Tcg.tk4_val,
-                      Tcg.tk5_val,
-                      Tcg.tk6_val,
-                      Tcg.tk7_val,
-                      Tcg.tk8_val,
-                      Tcg.tk9_val,
-                      Tcg.tk10_val,
-                      isnull(Tks.tk1_name, '') AS Cost_code_hdr,
-                      isnull(Tcg.tk1_val, '') AS Cost_code,
-                      iif(@P_Report_Id IN (2, 3)
-                          AND #beakeys.timecard_type = 'HRC', concat(pt.pay_type, ' - ', pt.[description]), concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])) AS payment_type,
-                      SUM(iif(@P_Report_Id IN (2, 3)
-                              AND pt.is_show_hours = 1, 0, isnull(Tcg.pay_units, 0))) AS pay_units,
-                      Tcg.calc_rate,
-                      SUM(isnull(Tcg.pay_amount, 0)) AS Pay_amount,
-                      SUM(CASE
-                            WHEN is_suppress_pension = 1 THEN
-                              null
-                            ELSE
-                              isnull(Tcg.pension_hours, 0)
-                          END) AS Pension_hours,
-                      iif(@P_Report_Id IN (2, 3)
-                          AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units) AS rate_units,
-                      tcg.is_hide_rate,
-                      isnull(Hol.vac_hol_paid, 0) AS Vac_hol_paid,
-                      isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
-                      0 AS Is_billable_deduction,
-                      SUM(iif(@P_Report_Id IN (2, 3)
-                              AND pt.is_show_hours = 1, isnull(tcg.pay_units, 0), 0)) AS hour_units,
-                      #beakeys.timecard_type
-      FROM            #beakeys
-      INNER JOIN      #tmp_gross_lines Tcg ON #beakeys.timecard_header_id = Tcg.timecard_header_id
-                                              AND Tcg.is_deleted = 0
-      INNER JOIN      Capspay.Pr_Pay_Type Pt ON Tcg.pay_type_id = Pt.pay_type_id
-                                                AND Pt.is_deleted = 0
-      LEFT JOIN       Capspay.Su_Location Loc ON tcg.location_id = Loc.location_id
-      LEFT JOIN       Capspay.Ax_Union_Local Un ON tcg.union_local_id = Un.union_local_id
-      LEFT JOIN       Capspay.Hg_Schedule_Occupation Sched_occ ON Tcg.schedule_occupation_id = Sched_occ.schedule_occupation_id
-      LEFT JOIN       Capspay.Hg_Contract Cont ON tcg.contract_id = Cont.contract_id
-      LEFT JOIN       Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
-      LEFT JOIN       Capspay.Su_Tracking_Key_Set Tks ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id
-      LEFT JOIN       #beahol Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
-      LEFT JOIN       Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
-                                                             AND Cpjn.is_deleted = 0
-      WHERE           (@P_Client_Prod_Job_Num_Id IS NULL
-                        OR Cpjn.client_prod_job_num_id IN (@P_Client_Prod_Job_Num_Id))
-      GROUP           BY
+                                                                                            concat(Tks.tk10_name, ' : <b>', LEFT(Tcg.tk10_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                        END, '</SPAN>')), '^', '&nbsp;') AS Ac_ln2,
+                 Tcg.tk1_val,
+                 Tcg.tk2_val,
+                 Tcg.tk3_val,
+                 Tcg.tk4_val,
+                 Tcg.tk5_val,
+                 Tcg.tk6_val,
+                 Tcg.tk7_val,
+                 Tcg.tk8_val,
+                 Tcg.tk9_val,
+                 Tcg.tk10_val,
+                 isnull(Tks.tk1_name, '') AS Cost_code_hdr,
+                 isnull(Tcg.tk1_val, '') AS Cost_code,
+                 iif(@P_Report_Id IN (2, 3)
+                     AND #beakeys.timecard_type = 'HRC', concat(pt.pay_type, ' - ', pt.[description]), concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])) AS payment_type,
+                 SUM(iif(@P_Report_Id IN (2, 3)
+                         AND pt.is_show_hours = 1, 0, isnull(Tcg.pay_units, 0))) AS pay_units,
+                 Tcg.calc_rate,
+                 SUM(isnull(Tcg.pay_amount, 0)) AS Pay_amount,
+                 SUM(CASE
+                       WHEN is_suppress_pension = 1 THEN
+                         NULL
+                       ELSE
+                         isnull(Tcg.pension_hours, 0)
+                     END) AS Pension_hours,
+                 iif(@P_Report_Id IN (2, 3)
+                     AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units) AS rate_units,
+                 tcg.is_hide_rate,
+                 isnull(Hol.vac_hol_paid, 0) AS Vac_hol_paid,
+                 isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
+                 0 AS Is_billable_deduction,
+                 SUM(iif(@P_Report_Id IN (2, 3)
+                         AND pt.is_show_hours = 1, isnull(tcg.pay_units, 0), 0)) AS hour_units,
+                 #beakeys.timecard_type
+      FROM       #beakeys
+      INNER JOIN #tmp_gross_lines Tcg ON #beakeys.timecard_header_id = Tcg.timecard_header_id
+                                         AND Tcg.is_deleted = 0
+      INNER JOIN Capspay.Pr_Pay_Type Pt ON Tcg.pay_type_id = Pt.pay_type_id
+                                           AND Pt.is_deleted = 0
+      LEFT JOIN  Capspay.Su_Location Loc ON tcg.location_id = Loc.location_id
+      LEFT JOIN  Capspay.Ax_Union_Local Un ON tcg.union_local_id = Un.union_local_id
+      LEFT JOIN  Capspay.Hg_Schedule_Occupation Sched_occ ON Tcg.schedule_occupation_id = Sched_occ.schedule_occupation_id
+      LEFT JOIN  Capspay.Hg_Contract Cont ON tcg.contract_id = Cont.contract_id
+      LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
+      LEFT JOIN  Capspay.Su_Tracking_Key_Set Tks ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id
+      LEFT JOIN  #beahol Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
+      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
+                                                        AND Cpjn.is_deleted = 0
+      WHERE      (@P_Client_Prod_Job_Num_Id IS NULL
+                   OR Cpjn.client_prod_job_num_id IN (@P_Client_Prod_Job_Num_Id))
+      GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
         #beakeys.timecard_type,
         Un.union_id,
         Tcg.work_state,
         iif(@P_Report_Id IN (2, 3)
-            AND pt.is_show_hours = 1, COALESCE(tcg.Expense_Location, loc.loc_code), loc.loc_code),
+            AND pt.is_show_hours = 1, COALESCE(tcg.expense_location, loc.loc_code), loc.loc_code),
         iif(@P_Report_Id IN (2, 3)
             AND pt.is_show_hours = 1, '', loc.loc_name),
         iif(@P_Report_Id IN (2, 3)
@@ -1491,8 +1493,8 @@ AS
                  Ded_type.deduction_type + ' - '
                  + Ded_type.[description] AS Payment_type,
                  SUM(isnull(ded.amount, 0)) AS Pay_amount,
-                 ISNULL(hol.holiday_accrued,0),
-                 ISNULL(hol.vac_hol_paid,0)
+                 isnull(hol.holiday_accrued, 0),
+                 isnull(hol.vac_hol_paid, 0)
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
@@ -1505,8 +1507,8 @@ AS
       GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
-        ISNULL(hol.holiday_accrued,0),
-        ISNULL(hol.vac_hol_paid,0),
+        isnull(hol.holiday_accrued, 0),
+        isnull(hol.vac_hol_paid, 0),
         isnull(Ded_type.is_billable_deduction, 0),
         concat(CASE
                  WHEN ded.tk1_val = '' THEN
@@ -1824,247 +1826,246 @@ AS
       --	aggregates
       --	
       INSERT INTO #beaagg
-SELECT    Aggregate_by,
-MAX(Aggregate_by_header),
-MAX(Invoice_group_id) AS Invoice_group_id,
-MAX(Client_name) AS Client_name,
-MAX(client_id) AS client_id,
-MAX(Am_customer_num) AS Am_customer_num,
-MAX(client_type) AS client_type,
-MAX(Proj_name) AS Proj_name,
-MAX(Job_number) AS Job_number,
-MAX(Description) AS Description,
-MAX(Am_job_num) AS Am_job_num,
-MAX(Batches) AS Batches,
-MAX(Batch_notes) AS Batch_notes
-	 FROM (
-
-      SELECT     DISTINCT
-                 CASE
-                   WHEN @P_Aggregate_By = 'Timecard' THEN
-                     CAST(Keys.timecard_header_id AS CHAR)
-                   WHEN @P_Aggregate_By = 'Batch' THEN
-                     CAST(Pb.batch_id AS CHAR)
-                   WHEN @P_Aggregate_By = 'Invoice' THEN
-                     CONVERT(VARCHAR, Inv.invoice_num)
-                   WHEN @P_Aggregate_By = 'CPJN' THEN
-                     CONVERT(VARCHAR, Keys.client_prod_job_num_id)
-                   WHEN @P_Aggregate_By = 'Project' THEN
-                     Proj.proj_name
-                   ELSE
-                     CAST(Keys.timecard_header_id AS CHAR)
-                 END AS Aggregate_by,
-                 @P_Aggregate_By AS Aggregate_by_header,
-                 Keys.invoice_group_id AS Invoice_group_id,
-                 CASE
-                   WHEN isnull(Claddr.production_company, '') != '' THEN
-                     Claddr.production_company
-                   ELSE
-                     Cl.client_name
-                 END AS Client_name,
-                 cl.client_id,
-                 STUFF((SELECT    DISTINCT
-                                  concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
-                        FROM      Capspay.Cl_Client cli1
-                        LEFT JOIN Capspay.Cl_Client inv_cli1 ON Ig.client_id = Inv_cli1.client_id
-                        WHERE     Proj.client_id = Cli1.client_id
-                        ORDER     BY
-                         concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
-                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_customer_num,
-                 REPLACE(STUFF((SELECT DISTINCT
-                                       concat(',', proj_cont_type.contract_type)
-                                FROM   Capspay.Cl_Project proj1
-                                JOIN   Capspay.Hg_Contract_Type proj_cont_type ON proj_cont_type.contract_type_id = proj1.contract_type_id
-                                                                                  AND proj_cont_type.is_deleted = 0
-                                WHERE  Pb.project_id = Proj1.project_id
-                                ORDER  BY
-                                 concat(',', proj_cont_type.contract_type)
-                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS client_type,
-                 CASE
-                   WHEN @P_Aggregate_By = 'CPJN' THEN
-                     REPLACE((STUFF((SELECT     DISTINCT
-                                                concat(',', Proj1.proj_name)
-                                     FROM       #beakeys keys1
-                                     INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
-                                                                           AND Batch1.is_deleted = 0
-                                     INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
-                                     WHERE      Keys1.client_prod_job_num_id = Keys.client_prod_job_num_id
-                                     ORDER      BY
-                                      concat(',', Proj1.proj_name)
-                                     FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
-                   ELSE
-                     REPLACE((STUFF((SELECT DISTINCT
-                                            concat(',', Proj1.proj_name)
-                                     FROM   Capspay.Cl_Project proj1
-                                     WHERE  Pb.project_id = Proj1.project_id
-                                     ORDER  BY
-                                      concat(',', Proj1.proj_name)
-                                     FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
-                 END AS Proj_name,
-                 STUFF((SELECT DISTINCT
-                               concat(',', Proj1.job_number)
-                        FROM   Capspay.Cl_Project proj1
-                        WHERE  Pb.project_id = Proj1.project_id
-                        ORDER  BY
-                         concat(',', Proj1.job_number)
-                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Job_number,
-                 REPLACE(STUFF((SELECT DISTINCT
-                                       concat(',', Proj1.[description])
+      SELECT aggregate_by,
+             MAX(aggregate_by_header),
+             MAX(invoice_group_id) AS Invoice_group_id,
+             MAX(client_name) AS Client_name,
+             MAX(client_id) AS client_id,
+             MAX(am_customer_num) AS Am_customer_num,
+             MAX(client_type) AS client_type,
+             MAX(proj_name) AS Proj_name,
+             MAX(job_number) AS Job_number,
+             MAX(description) AS Description,
+             MAX(am_job_num) AS Am_job_num,
+             MAX(batches) AS Batches,
+             MAX(batch_notes) AS Batch_notes
+      FROM   (SELECT     DISTINCT
+                         CASE
+                           WHEN @P_Aggregate_By = 'Timecard' THEN
+                             CAST(Keys.timecard_header_id AS CHAR)
+                           WHEN @P_Aggregate_By = 'Batch' THEN
+                             CAST(Pb.batch_id AS CHAR)
+                           WHEN @P_Aggregate_By = 'Invoice' THEN
+                             CONVERT(VARCHAR, Inv.invoice_num)
+                           WHEN @P_Aggregate_By = 'CPJN' THEN
+                             CONVERT(VARCHAR, Keys.client_prod_job_num_id)
+                           WHEN @P_Aggregate_By = 'Project' THEN
+                             Proj.proj_name
+                           ELSE
+                             CAST(Keys.timecard_header_id AS CHAR)
+                         END AS Aggregate_by,
+                         @P_Aggregate_By AS Aggregate_by_header,
+                         Keys.invoice_group_id AS Invoice_group_id,
+                         CASE
+                           WHEN isnull(Claddr.production_company, '') != '' THEN
+                             Claddr.production_company
+                           ELSE
+                             Cl.client_name
+                         END AS Client_name,
+                         cl.client_id,
+                         STUFF((SELECT    DISTINCT
+                                          concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
+                                FROM      Capspay.Cl_Client cli1
+                                LEFT JOIN Capspay.Cl_Client inv_cli1 ON Ig.client_id = Inv_cli1.client_id
+                                WHERE     Proj.client_id = Cli1.client_id
+                                ORDER     BY
+                                 concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_customer_num,
+                         REPLACE(STUFF((SELECT DISTINCT
+                                               concat(',', proj_cont_type.contract_type)
+                                        FROM   Capspay.Cl_Project proj1
+                                        JOIN   Capspay.Hg_Contract_Type proj_cont_type ON proj_cont_type.contract_type_id = proj1.contract_type_id
+                                                                                          AND proj_cont_type.is_deleted = 0
+                                        WHERE  Pb.project_id = Proj1.project_id
+                                        ORDER  BY
+                                         concat(',', proj_cont_type.contract_type)
+                                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS client_type,
+                         CASE
+                           WHEN @P_Aggregate_By = 'CPJN' THEN
+                             REPLACE((STUFF((SELECT     DISTINCT
+                                                        concat(',', Proj1.proj_name)
+                                             FROM       #beakeys keys1
+                                             INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
+                                                                                   AND Batch1.is_deleted = 0
+                                             INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                             WHERE      Keys1.client_prod_job_num_id = Keys.client_prod_job_num_id
+                                             ORDER      BY
+                                              concat(',', Proj1.proj_name)
+                                             FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                           ELSE
+                             REPLACE((STUFF((SELECT DISTINCT
+                                                    concat(',', Proj1.proj_name)
+                                             FROM   Capspay.Cl_Project proj1
+                                             WHERE  Pb.project_id = Proj1.project_id
+                                             ORDER  BY
+                                              concat(',', Proj1.proj_name)
+                                             FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                         END AS Proj_name,
+                         STUFF((SELECT DISTINCT
+                                       concat(',', Proj1.job_number)
                                 FROM   Capspay.Cl_Project proj1
                                 WHERE  Pb.project_id = Proj1.project_id
                                 ORDER  BY
-                                 concat(',', Proj1.[description])
-                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS Description,
-                 STUFF((SELECT DISTINCT
-                               concat(',', Proj1.am_job_num)
-                        FROM   Capspay.Cl_Project proj1
-                        WHERE  Pb.project_id = Proj1.project_id
-                        ORDER  BY
-                         concat(',', Proj1.am_job_num)
-                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_job_num,
-                 CASE
-                   WHEN @P_Aggregate_By = 'Timecard'
-                         OR @P_Aggregate_By = 'Batch'
-                         OR @P_Aggregate_By = 'Invoice' THEN
-                     STUFF((SELECT DISTINCT
-                                   concat(',', Batch1.batch_id)
-                            FROM   Capspay.Pa_Batch batch1
-                            WHERE  Keys.batch_id = Batch1.batch_id
-                                   AND Batch1.is_deleted = 0
-                            ORDER  BY
-                             concat(',', Batch1.batch_id)
-                            FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')
-                   ELSE
-                     ''
-                 END AS Batches,
-                 CASE
-                   WHEN @P_Aggregate_By = 'Timecard' THEN
-                     REPLACE(STUFF((SELECT     DISTINCT
-                                               concat(', ', Batchmsg.batch_notes)
-                                    -- 	batch notes
-                                    FROM       #beakeys keys1
-                                    INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
-                                                                          AND Batch1.is_deleted = 0
-                                    LEFT JOIN  Capspay.Pr_Invoice inv1 ON Batch1.invoice_id = Inv1.invoice_id
-                                                                          AND Inv1.is_deleted = 0
-                                    LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp1 ON Inv1.invoice_group_id = Inv_grp1.invoice_group_id
-                                                                                    AND Inv_grp1.is_deleted = 0
-                                    INNER JOIN Capspay.Ax_Office office1 ON COALESCE(Inv_grp1.invoice_office_id, Batch1.invoice_office_id) = Office1.office_id
-                                    INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
-                                    INNER JOIN Capspay.Cl_Client cli1 ON Proj1.client_id = Cli1.client_id
-                                    LEFT JOIN  (SELECT     DISTINCT
-                                                           #beakeys.batch_id,
-                                                           REPLACE(STUFF((SELECT DISTINCT
-                                                                                 concat('; ', S.comment)
-                                                                          FROM   Capspay.Su_Text s
-                                                                          WHERE  B.batch_id = S.parent_key
-                                                                                 AND S.parent_table IN('VABN', 'BAT')
-                                                                                 AND S.is_show_on_invoice = 1
-                                                                                 AND S.is_deleted = 0
-                                                                          FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
-                                                FROM       #beakeys
-                                                INNER JOIN Capspay.Pa_Batch b ON #beakeys.batch_id = B.batch_id
-                                                                                 AND B.is_deleted = 0
-                                                INNER JOIN Capspay.Su_Text s ON B.batch_id = S.parent_key
-                                                                                AND S.parent_table IN('VABN', 'BAT')
-                                                                                AND S.is_show_on_invoice = 1
-                                                                                AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
-                                    WHERE      Keys.timecard_header_id = Keys1.timecard_header_id
-                                    ORDER      BY
-                                     concat(', ', Batchmsg.batch_notes)
-                                    FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
-                   WHEN @P_Aggregate_By = 'Batch' THEN
-                     REPLACE(STUFF((SELECT     DISTINCT
-                                               concat(', ', Batchmsg.batch_notes)
-                                    -- 	batch notes
-                                    FROM       #beakeys keys1
-                                    INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
-                                                                          AND Batch1.is_deleted = 0
-                                    LEFT JOIN  Capspay.Pr_Invoice inv1 ON Batch1.invoice_id = Inv1.invoice_id
-                                                                          AND Inv1.is_deleted = 0
-                                    LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp1 ON Inv1.invoice_group_id = Inv_grp1.invoice_group_id
-                                                                                    AND Inv_grp1.is_deleted = 0
-                                    INNER JOIN Capspay.Ax_Office office1 ON COALESCE(Inv_grp1.invoice_office_id, Batch1.invoice_office_id) = Office1.office_id
-                                    INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
-                                    INNER JOIN Capspay.Cl_Client cli1 ON Proj1.client_id = Cli1.client_id
-                                    LEFT JOIN  (SELECT     DISTINCT
-                                                           #beakeys.batch_id,
-                                                           REPLACE(STUFF((SELECT DISTINCT
-                                                                                 concat('; ', S.comment)
-                                                                          FROM   Capspay.Su_Text s
-                                                                          WHERE  B.batch_id = S.parent_key
-                                                                                 AND S.parent_table IN('VABN', 'BAT')
-                                                                                 AND S.is_show_on_invoice = 1
-                                                                                 AND S.is_deleted = 0
-                                                                          FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
-                                                FROM       #beakeys
-                                                INNER JOIN Capspay.Pa_Batch b ON #beakeys.batch_id = B.batch_id
-                                                                                 AND B.is_deleted = 0
-                                                INNER JOIN Capspay.Su_Text s ON B.batch_id = S.parent_key
-                                                                                AND S.parent_table IN('VABN', 'BAT')
-                                                                                AND S.is_show_on_invoice = 1
-                                                                                AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
-                                    WHERE      Pb.batch_id = Batch1.batch_id
-                                    ORDER      BY
-                                     concat(', ', Batchmsg.batch_notes)
-                                    FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
-                   WHEN @P_Aggregate_By = 'Invoice' THEN
-                     REPLACE(STUFF((SELECT     DISTINCT
-                                               concat(', ', Batchmsg.batch_notes)
-                                    -- 	batch notes
-                                    FROM       #beakeys keys1
-                                    INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
-                                                                          AND Batch1.is_deleted = 0
-                                    LEFT JOIN  Capspay.Pr_Invoice inv1 ON Batch1.invoice_id = Inv1.invoice_id
-                                                                          AND Inv1.is_deleted = 0
-                                    LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp1 ON Inv1.invoice_group_id = Inv_grp1.invoice_group_id
-                                                                                    AND Inv_grp1.is_deleted = 0
-                                    INNER JOIN Capspay.Ax_Office office1 ON COALESCE(Inv_grp1.invoice_office_id, Batch1.invoice_office_id) = Office1.office_id
-                                    INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
-                                    INNER JOIN Capspay.Cl_Client cli1 ON Proj1.client_id = Cli1.client_id
-                                    LEFT JOIN  (SELECT     DISTINCT
-                                                           #beakeys.batch_id,
-                                                           REPLACE(STUFF((SELECT DISTINCT
-                                                                                 concat('; ', S.comment)
-                                                                          FROM   Capspay.Su_Text s
-                                                                          WHERE  B.batch_id = S.parent_key
-                                                                                 AND S.parent_table IN('VABN', 'BAT')
-                                                                                 AND S.is_show_on_invoice = 1
-                                                                                 AND S.is_deleted = 0
-                                                                          FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
-                                                FROM       #beakeys
-                                                INNER JOIN Capspay.Pa_Batch b ON #beakeys.batch_id = B.batch_id
-                                                                                 AND B.is_deleted = 0
-                                                INNER JOIN Capspay.Su_Text s ON B.batch_id = S.parent_key
-                                                                                AND S.parent_table IN('VABN', 'BAT')
-                                                                                AND S.is_show_on_invoice = 1
-                                                                                AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
-                                    WHERE      Inv.invoice_num = Inv1.invoice_num
-                                    ORDER      BY
-                                     concat(', ', Batchmsg.batch_notes)
-                                    FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
-                   ELSE
-                     ''
-                 END AS Batch_notes
-      FROM       #beakeys keys
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Keys.timecard_header_id
-                                                   AND Tch.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = Pb.batch_id
-                                        AND Pb.is_deleted = 0
-      LEFT JOIN  Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
-                                           AND Inv.is_deleted = 0
-      LEFT JOIN  Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
-                                                AND Ig.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Project inv_proj ON Ig.project_id = Inv_proj.project_id
-      LEFT JOIN  Capspay.Cl_Client inv_cli ON Ig.client_id = inv_cli.client_id
-      INNER JOIN Capspay.Ax_Office office ON COALESCE(Ig.invoice_office_id, Pb.invoice_office_id) = office.office_id
-      INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
-      INNER JOIN Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id
-      LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON Cl.client_id = Claddr.client_id
-                                                             AND Claddr.addr_type = 'P'
-                                                             AND Claddr.is_deleted = 0) AS a
-      GROUP BY a.Aggregate_by
-      ORDER      BY
+                                 concat(',', Proj1.job_number)
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Job_number,
+                         REPLACE(STUFF((SELECT DISTINCT
+                                               concat(',', Proj1.[description])
+                                        FROM   Capspay.Cl_Project proj1
+                                        WHERE  Pb.project_id = Proj1.project_id
+                                        ORDER  BY
+                                         concat(',', Proj1.[description])
+                                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS Description,
+                         STUFF((SELECT DISTINCT
+                                       concat(',', Proj1.am_job_num)
+                                FROM   Capspay.Cl_Project proj1
+                                WHERE  Pb.project_id = Proj1.project_id
+                                ORDER  BY
+                                 concat(',', Proj1.am_job_num)
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_job_num,
+                         CASE
+                           WHEN @P_Aggregate_By = 'Timecard'
+                                 OR @P_Aggregate_By = 'Batch'
+                                 OR @P_Aggregate_By = 'Invoice' THEN
+                             STUFF((SELECT DISTINCT
+                                           concat(',', Batch1.batch_id)
+                                    FROM   Capspay.Pa_Batch batch1
+                                    WHERE  Keys.batch_id = Batch1.batch_id
+                                           AND Batch1.is_deleted = 0
+                                    ORDER  BY
+                                     concat(',', Batch1.batch_id)
+                                    FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')
+                           ELSE
+                             ''
+                         END AS Batches,
+                         CASE
+                           WHEN @P_Aggregate_By = 'Timecard' THEN
+                             REPLACE(STUFF((SELECT     DISTINCT
+                                                       concat(', ', Batchmsg.batch_notes)
+                                            -- 	batch notes
+                                            FROM       #beakeys keys1
+                                            INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
+                                                                                  AND Batch1.is_deleted = 0
+                                            LEFT JOIN  Capspay.Pr_Invoice inv1 ON Batch1.invoice_id = Inv1.invoice_id
+                                                                                  AND Inv1.is_deleted = 0
+                                            LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp1 ON Inv1.invoice_group_id = Inv_grp1.invoice_group_id
+                                                                                            AND Inv_grp1.is_deleted = 0
+                                            INNER JOIN Capspay.Ax_Office office1 ON COALESCE(Inv_grp1.invoice_office_id, Batch1.invoice_office_id) = Office1.office_id
+                                            INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                            INNER JOIN Capspay.Cl_Client cli1 ON Proj1.client_id = Cli1.client_id
+                                            LEFT JOIN  (SELECT     DISTINCT
+                                                                   #beakeys.batch_id,
+                                                                   REPLACE(STUFF((SELECT DISTINCT
+                                                                                         concat('; ', S.comment)
+                                                                                  FROM   Capspay.Su_Text s
+                                                                                  WHERE  B.batch_id = S.parent_key
+                                                                                         AND S.parent_table IN('VABN', 'BAT')
+                                                                                         AND S.is_show_on_invoice = 1
+                                                                                         AND S.is_deleted = 0
+                                                                                  FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
+                                                        FROM       #beakeys
+                                                        INNER JOIN Capspay.Pa_Batch b ON #beakeys.batch_id = B.batch_id
+                                                                                         AND B.is_deleted = 0
+                                                        INNER JOIN Capspay.Su_Text s ON B.batch_id = S.parent_key
+                                                                                        AND S.parent_table IN('VABN', 'BAT')
+                                                                                        AND S.is_show_on_invoice = 1
+                                                                                        AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
+                                            WHERE      Keys.timecard_header_id = Keys1.timecard_header_id
+                                            ORDER      BY
+                                             concat(', ', Batchmsg.batch_notes)
+                                            FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
+                           WHEN @P_Aggregate_By = 'Batch' THEN
+                             REPLACE(STUFF((SELECT     DISTINCT
+                                                       concat(', ', Batchmsg.batch_notes)
+                                            -- 	batch notes
+                                            FROM       #beakeys keys1
+                                            INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
+                                                                                  AND Batch1.is_deleted = 0
+                                            LEFT JOIN  Capspay.Pr_Invoice inv1 ON Batch1.invoice_id = Inv1.invoice_id
+                                                                                  AND Inv1.is_deleted = 0
+                                            LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp1 ON Inv1.invoice_group_id = Inv_grp1.invoice_group_id
+                                                                                            AND Inv_grp1.is_deleted = 0
+                                            INNER JOIN Capspay.Ax_Office office1 ON COALESCE(Inv_grp1.invoice_office_id, Batch1.invoice_office_id) = Office1.office_id
+                                            INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                            INNER JOIN Capspay.Cl_Client cli1 ON Proj1.client_id = Cli1.client_id
+                                            LEFT JOIN  (SELECT     DISTINCT
+                                                                   #beakeys.batch_id,
+                                                                   REPLACE(STUFF((SELECT DISTINCT
+                                                                                         concat('; ', S.comment)
+                                                                                  FROM   Capspay.Su_Text s
+                                                                                  WHERE  B.batch_id = S.parent_key
+                                                                                         AND S.parent_table IN('VABN', 'BAT')
+                                                                                         AND S.is_show_on_invoice = 1
+                                                                                         AND S.is_deleted = 0
+                                                                                  FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
+                                                        FROM       #beakeys
+                                                        INNER JOIN Capspay.Pa_Batch b ON #beakeys.batch_id = B.batch_id
+                                                                                         AND B.is_deleted = 0
+                                                        INNER JOIN Capspay.Su_Text s ON B.batch_id = S.parent_key
+                                                                                        AND S.parent_table IN('VABN', 'BAT')
+                                                                                        AND S.is_show_on_invoice = 1
+                                                                                        AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
+                                            WHERE      Pb.batch_id = Batch1.batch_id
+                                            ORDER      BY
+                                             concat(', ', Batchmsg.batch_notes)
+                                            FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
+                           WHEN @P_Aggregate_By = 'Invoice' THEN
+                             REPLACE(STUFF((SELECT     DISTINCT
+                                                       concat(', ', Batchmsg.batch_notes)
+                                            -- 	batch notes
+                                            FROM       #beakeys keys1
+                                            INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
+                                                                                  AND Batch1.is_deleted = 0
+                                            LEFT JOIN  Capspay.Pr_Invoice inv1 ON Batch1.invoice_id = Inv1.invoice_id
+                                                                                  AND Inv1.is_deleted = 0
+                                            LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp1 ON Inv1.invoice_group_id = Inv_grp1.invoice_group_id
+                                                                                            AND Inv_grp1.is_deleted = 0
+                                            INNER JOIN Capspay.Ax_Office office1 ON COALESCE(Inv_grp1.invoice_office_id, Batch1.invoice_office_id) = Office1.office_id
+                                            INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                            INNER JOIN Capspay.Cl_Client cli1 ON Proj1.client_id = Cli1.client_id
+                                            LEFT JOIN  (SELECT     DISTINCT
+                                                                   #beakeys.batch_id,
+                                                                   REPLACE(STUFF((SELECT DISTINCT
+                                                                                         concat('; ', S.comment)
+                                                                                  FROM   Capspay.Su_Text s
+                                                                                  WHERE  B.batch_id = S.parent_key
+                                                                                         AND S.parent_table IN('VABN', 'BAT')
+                                                                                         AND S.is_show_on_invoice = 1
+                                                                                         AND S.is_deleted = 0
+                                                                                  FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
+                                                        FROM       #beakeys
+                                                        INNER JOIN Capspay.Pa_Batch b ON #beakeys.batch_id = B.batch_id
+                                                                                         AND B.is_deleted = 0
+                                                        INNER JOIN Capspay.Su_Text s ON B.batch_id = S.parent_key
+                                                                                        AND S.parent_table IN('VABN', 'BAT')
+                                                                                        AND S.is_show_on_invoice = 1
+                                                                                        AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
+                                            WHERE      Inv.invoice_num = Inv1.invoice_num
+                                            ORDER      BY
+                                             concat(', ', Batchmsg.batch_notes)
+                                            FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
+                           ELSE
+                             ''
+                         END AS Batch_notes
+              FROM       #beakeys keys
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Keys.timecard_header_id
+                                                           AND Tch.is_deleted = 0
+              INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = Pb.batch_id
+                                                AND Pb.is_deleted = 0
+              LEFT JOIN  Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
+                                                   AND Inv.is_deleted = 0
+              LEFT JOIN  Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
+                                                        AND Ig.is_deleted = 0
+              LEFT JOIN  Capspay.Cl_Project inv_proj ON Ig.project_id = Inv_proj.project_id
+              LEFT JOIN  Capspay.Cl_Client inv_cli ON Ig.client_id = inv_cli.client_id
+              INNER JOIN Capspay.Ax_Office office ON COALESCE(Ig.invoice_office_id, Pb.invoice_office_id) = office.office_id
+              INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
+              INNER JOIN Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id
+              LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON Cl.client_id = Claddr.client_id
+                                                                     AND Claddr.addr_type = 'P'
+                                                                     AND Claddr.is_deleted = 0) AS a
+      GROUP  BY
+        a.aggregate_by
+      ORDER  BY
         a.aggregate_by;
 
       --
@@ -2362,7 +2363,8 @@ MAX(Batch_notes) AS Batch_notes
       LEFT JOIN  #state_withholding ON Eor_emp_addr.eor_employee_id = #state_Withholding.eor_employee_id
                                        AND #beakeys.as_of_date = #state_Withholding.as_of_date
 
-      SELECT *,@V_Print_Params AS Params
+      SELECT *,
+             @V_Print_Params AS Params
       FROM   #tmp_results
       ORDER  BY
         sort_by_aggregate,
@@ -2402,4 +2404,4 @@ MAX(Batch_notes) AS Batch_notes
         DROP TABLE #tmp_results;
   END;
 
-GO
+Go 
