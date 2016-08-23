@@ -1,6 +1,7 @@
 package com.capspay.dao.gtn;
 
 import com.capspay.dto.gtn.BankCheckNumberDto;
+import com.capspay.model.gtn.BankCheckNumber;
 import com.capspay.model.gtn.PrinterAudit;
 
 public interface CheckPrintDao {
@@ -28,8 +29,8 @@ public interface CheckPrintDao {
 
 	public int updateInvoiceGroupBank(BankCheckNumberDto checkNumberDto);
 
-	public void createCheckNumberAudit(BankCheckNumberDto checkNumberDto) throws Exception;
+	public void createCheckNumberAudit(BankCheckNumber checkNumber) throws Exception;
 
-	public PrinterAudit insertPrinterAudit(PrinterAudit printerAudit);
+	public void insertPrinterAudit(PrinterAudit printerAudit);
 
 }

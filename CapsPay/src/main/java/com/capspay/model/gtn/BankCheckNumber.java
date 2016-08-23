@@ -14,9 +14,6 @@ import javax.persistence.Table;
 @Table(name = "Aa_Bank_Check_Num")
 public class BankCheckNumber implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1051113825749177616L;
 
 	@Id

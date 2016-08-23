@@ -100,4 +100,6 @@ public interface GtnService {
 
 	void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType);
 
+	BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception;
+
 }

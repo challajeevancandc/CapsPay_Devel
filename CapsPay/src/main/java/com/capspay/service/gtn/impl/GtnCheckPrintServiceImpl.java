@@ -1,5 +1,7 @@
 package com.capspay.service.gtn.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -19,14 +21,6 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
 
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.util.JRLoader;
-
-import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
@@ -41,27 +35,35 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.projects.ReportGroupDetailProjectDao;
-import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
-import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
-import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.PrinterAudit;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
+import com.capspay.service.gtn.GtnService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
-import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
 import com.capspay.utils.reports.InvalidPrinterException;
 import com.capspay.utils.reports.PrintJobber;
 import com.capspay.utils.reports.ReportUtil;
 
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.util.JRLoader;
+
+
+
 @Service(value = "gtnCheckPrintService")
 @PropertySource("file:///var/capspay/login.properties")
 @Transactional
-public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
+public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility implements GtnCheckPrintService {
 
 	private static final Logger logger = LoggerFactory.getLogger(GtnCheckPrintServiceImpl.class);
 
@@ -77,16 +79,19 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	@Autowired
 	CheckPrintDao checkPrintDao;
 
-	Map<Long, InvoiceGroup> invoiceGroupMap;
-	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	GtnService gtnService;
 
 	@Override
-	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) {
+	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) throws Exception {
 		logger.info("printChecks - Started");
 		long lastProjectId = 0;
-		invoiceGroupMap = new HashMap<Long, InvoiceGroup>();
+		Map<Long, GtnCheckPrintingDto>  checkPrintingMaps = new HashMap<Long, GtnCheckPrintingDto>();
+		List<GtnCheckPrintingDto> checkPrintingDtos = new ArrayList<GtnCheckPrintingDto>();
+		
 		List<PrintJobDto> processedJobs = new ArrayList<PrintJobDto>();
 		List<ReportGroupAutomationDetailDto> checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
 		boolean isReprintChecks = false;
@@ -97,21 +102,23 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		for (PrintJobDto job : jobs) {
 			if (job.getPrintType().equals(PrintType.CHECK)) {
 				long invoiceGroupId = job.getInvoiceGroupId();
-				InvoiceGroupDto invoiceGroupDto = invoiceDao.getInvoiceGroupById(invoiceGroupId);
-				invoiceGroupDto.setPayDate(job.getPayDate());
-				String status = invoiceGroupDto.getStatus();
-				if (status != null && !status.isEmpty() && (status.equals(InvoiceGroupStatusEnum.Running.name()) || status.equals(InvoiceGroupStatusEnum.Errored.name()))) {
-					String errorMessage = "Invoice Group is " + status + " and Checks can not be printed at this time.";
+				GtnCheckPrintingDto checkPrintingDto = new GtnCheckPrintingDto();
+				
+				// check whether invoice group already processing or erroed
+				if (StringUtils.isNotBlank(checkPrintingDto.getStatus()) && (checkPrintingDto.getStatus().equals(GtnConstants.RUNNING) || checkPrintingDto.getStatus().equals(GtnConstants.ERRORED))) {
+					String errorMessage = "Invoice Group is " + checkPrintingDto.getStatus() + " and Checks can not be printed at this time.";
 					job.setErrorMessage(errorMessage);
 					logger.error(errorMessage);
 					processedJobs.add(job);
 					continue;
 				}
-				Integer projectId = invoiceGroupDto.getProjectId();
-				job.setProjectId(projectId);
-				if (lastProjectId != projectId) {
-					lastProjectId = projectId;
-					Integer reportGroupId = gtnCalculationService.getReportGroupByProjectId(projectId);
+				
+				job.setProjectId(checkPrintingDto.getProjectId());
+				if (lastProjectId != checkPrintingDto.getProjectId()) {
+					lastProjectId = checkPrintingDto.getProjectId();
+					Integer reportGroupId = gtnCalculationService.getReportGroupByProjectId(checkPrintingDto.getProjectId());
+					
+					// check check report is assigned to project or client
 					if (reportGroupId == null) {
 						String errorMessage = "ERROR: Print Checks on Invoice Group " + invoiceGroupId + " has failed.  No Report Group found!";
 						job.setErrorMessage(errorMessage);
@@ -121,14 +128,19 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					} else {
 						job.setReportGroupId(reportGroupId);
 					}
-					List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
+					
+					// Get all automated report for the check prints
+					List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupAutomationDetailList(checkPrintingDto.getProjectId(), reportGroupId);
+					
 					checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
 					for (ReportGroupAutomationDetailDto report : automatedReports) {
 						if (report.getIsCheck() == 1) {
 							checkReports.add(report);
 						}
 					}
-					if (checkReports.size() < 1) {
+					
+					// check whether project is configured with check report
+					if (checkReports.isEmpty()) {
 						String errorMessage = "ERROR: No Checks have been cofigured for the Invoice Group: " + invoiceGroupId;
 						job.setErrorMessage(errorMessage);
 						processedJobs.add(job);
@@ -136,39 +148,15 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 						continue;
 					}
 				}
+				
+				checkPrintingDto.setPayDate(job.getPayDate());
 				job.setReports(checkReports);
 
-				invoiceGroupDto.setStatus(InvoiceGroupStatusEnum.Running.name());
-				invoiceGroupDto.setBankId(job.getBankId());
-				InvoiceGroup invoiceGroup = new InvoiceGroup();
-				try {
-					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-					BeanUtils.copyProperties(invoiceGroup, invoiceGroupDto);
-					
-					if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
-						invoiceGroup.setBankDdId(null);
-					}
-					if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
-						invoiceGroup.setBankId(null);
-					}
-					if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
-						invoiceGroup.setClientId(null);
-					}
-					if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
-						invoiceGroup.setInvoiceOfficeId(null);
-					}
-					if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
-						invoiceGroup.setOfficeId(null);
-					}
-					if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
-						invoiceGroup.setProjectId(null);
-					}
-					if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
-						invoiceGroup.setWcGroupId(null);
-					}
-					invoiceGroup = invoiceDao.updateInvoiceGroup(invoiceGroup);
-//					BeanUtils.copyProperties(invoiceGroupDto, invoiceGroup);
-					invoiceGroupMap.put(invoiceGroup.getInvoiceGroupId(), invoiceGroup);
+				checkPrintingDto.setStatus(GtnConstants.RUNNING);
+				checkPrintingDto.setBankId(job.getBankId());
+				try {		
+					checkPrintingDtos.add(checkPrintingDto);
+					checkPrintingMaps.put(checkPrintingDto.getInvoiceGroupId(), checkPrintingDto);
 				} catch (Exception e) {
 					e.printStackTrace();
 					String errorMessage = "InvoiceGroupStatus could not be updated to 'Running'. Please refresh your list and resubmit.";
@@ -181,29 +169,41 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				}
 			}
 		}
-
+		
+		// remove already processed job
 		jobs.removeAll(processedJobs);
 		if(jobs.size() == 0) {
 			return processedJobs;
 		}
+		
+		// update invoice group status
+		gtnCalculationService.updateInvoiceGroupsForCheck(checkPrintingDtos);
+				
 		if (!isReprintChecks) {
 			try {
-				checkNumberDto = lockBankCheckNumber(jobs.get(0));
+				// get check number sequences
+				checkNumberDto = gtnService.lockBankCheckNumber(jobs.get(0));
 				if (!checkNumberDto.isOk()) {
 					logger.error(checkNumberDto.getErrorMessage());
 					jobs.get(0).setErrorMessage(checkNumberDto.getErrorMessage());
-					setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
+					updateInvoiceGroupStatus(checkPrintingDtos, GtnConstants.PROCESSED);
+					// update invoice group status 
+					invoiceDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
 					processedJobs.add(jobs.get(0));
 					return processedJobs;
 				} else {
 					checkNumberDto = getNextBankCheckNumber(checkNumberDto);
 					if (checkNumberDto.getErrorMessage() != null) {
 						jobs.get(0).setErrorMessage(checkNumberDto.getErrorMessage());
-						setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
+						updateInvoiceGroupStatus(checkPrintingDtos, GtnConstants.PROCESSED);
+						// update invoice group status 
+						invoiceDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
 						processedJobs.add(jobs.get(0));
 						return processedJobs;
 					}
 				}
+				
+				// Assign check numbers 
 				for (PrintJobDto job : jobs) {
 					try {
 						checkNumberDto.setInvoiceGroupId(job.getInvoiceGroupId());
@@ -217,26 +217,31 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 						} else {
 							job.setErrorMessage(checkNumberDto.getErrorMessage());
 							logger.error("Error for Invoice Group " + job.getInvoiceGroupId() + ". " + checkNumberDto.getErrorMessage());
-							setInvoiceGroupStatus(job.getInvoiceGroupId(), InvoiceGroupStatusEnum.Errored);
+							gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), checkNumberDto.getErrorMessage());
+							gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 							processedJobs.add(job);
 						}
 					} catch (Exception e) {
 						e.printStackTrace();
 						logger.error(e.getLocalizedMessage());
 						job.setErrorMessage("Error: " + e.getLocalizedMessage());
-						setInvoiceGroupStatus(job.getInvoiceGroupId(), InvoiceGroupStatusEnum.Errored);
+						gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
+						gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 						processedJobs.add(job);
 					}
 				}
+				
+				// remove all errored/processed jobs
 				jobs.removeAll(processedJobs);
 				if(jobs.size() == 0) {
 					return processedJobs;
 				}
+				
 				if (checkPrintDao.updateBankNextCheckNumber(checkNumberDto) != 1) {
 					String errorMessage = "Cannot update the Next Check number for the Bank";
 					jobs.get(0).setErrorMessage(errorMessage);
 					logger.error(errorMessage);
-					setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
+					gtnCalculationService.updateInvoiceGroupStatuses(getInvoiceGroupList(jobs, GtnConstants.PROCESSED));
 					processedJobs.add(jobs.get(0));
 					return processedJobs;
 				}
@@ -244,7 +249,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				e.printStackTrace();
 				logger.error(e.getLocalizedMessage());
 				jobs.get(0).setErrorMessage("Error: " + e.getLocalizedMessage());
-				setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
+				gtnCalculationService.updateInvoiceGroupStatuses(getInvoiceGroupList(jobs, GtnConstants.PROCESSED));
 				processedJobs.add(jobs.get(0));
 				return processedJobs;
 			} finally {
@@ -255,13 +260,15 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 						e.printStackTrace();
 						logger.error(e.getLocalizedMessage());
 						jobs.get(0).setErrorMessage("Error: " + e.getLocalizedMessage());
-						setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
+						gtnCalculationService.updateInvoiceGroupStatuses(getInvoiceGroupList(jobs, GtnConstants.PROCESSED));
 						processedJobs.add(jobs.get(0));
 						return processedJobs;
 					}
 				}
 			}
 		}
+		
+		// verify and print check
 		for (PrintJobDto job : jobs) {
 			try {
 				job.setTotalNetAmount(NumberFormat.getCurrencyInstance().format(totalNetAmount));
@@ -271,7 +278,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				e.printStackTrace();
 				logger.error(e.getLocalizedMessage());
 				job.setErrorMessage("Error: " + e.getLocalizedMessage());
-				setInvoiceGroupStatus(job.getInvoiceGroupId(), InvoiceGroupStatusEnum.Errored);
+				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				processedJobs.add(job);
 			}
 		}
@@ -282,70 +289,31 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	private void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) throws Exception{
 		logger.info("printCheckJob - Started");
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
-		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
 		
 		if (job.getIsReprintChecks() != 1) {
 			if (skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y")) {
-				int updated = invoiceDao.updateInvoiceGroupPayDate(job.getInvoiceGroupId(), job.getPayDate(), job.getUserId());
-				
-				/*if (updated < 1) {
-					List<String> batchTypeList = invoiceDao.getBatchTypes(job.getInvoiceGroupId());
-					for (String batchType : batchTypeList) {
-						if (batchType.equalsIgnoreCase("FEEONLY")) {
-							updated = 1;
-							break;
-						}
-					}
-				}*/
+				int updated = gtnCalculationService.updateInvoiceGroupPayDate(job.getInvoiceGroupId(), job.getPayDate(), job.getUserId());
 				
 				if (!job.getBatchType().equalsIgnoreCase("FEEONLY") && updated < 1) {
 					String errorMessage = "Error updating pay-date before check print";
 					logger.error(errorMessage);
 					job.setErrorMessage(errorMessage);
-					invoiceGroup.setStatus(InvoiceGroupStatusEnum.Errored.name());
-					
-					if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
-						invoiceGroup.setBankDdId(null);
-					}
-					if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
-						invoiceGroup.setBankId(null);
-					}
-					if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
-						invoiceGroup.setClientId(null);
-					}
-					if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
-						invoiceGroup.setInvoiceOfficeId(null);
-					}
-					if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
-						invoiceGroup.setOfficeId(null);
-					}
-					if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
-						invoiceGroup.setProjectId(null);
-					}
-					if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
-						invoiceGroup.setWcGroupId(null);
-					}
-					
-					try {
-						invoiceDao.updateInvoiceGroup(invoiceGroup);
-					} catch (Exception e) {
-						e.printStackTrace();
-						throw e;
-					}
+					gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 					return;
 				}
 			}
 		}
+		
 		Map<String, String> checkPrintParams = new HashMap<String, String>();
-		checkPrintParams.put("peor", job.getEorId() + "");
-		checkPrintParams.put("pUserId", job.getUserId() + "");
+		checkPrintParams.put("peor", job.getEorId() + EMPTY_STRING);
+		checkPrintParams.put("pUserId", job.getUserId() + EMPTY_STRING);
 		checkPrintParams.put("pOrderBy", job.getCheckSortOrder());
 		if (job.getIsReprintChecks() == 1) {
-			checkPrintParams.put("pCheckNumber_from", job.getFirstCheckNumber() + "");
-			checkPrintParams.put("pCheckNumber_to", job.getLastCheckNumber() + "");
+			checkPrintParams.put("pCheckNumber_from", job.getFirstCheckNumber() + EMPTY_STRING);
+			checkPrintParams.put("pCheckNumber_to", job.getLastCheckNumber() + EMPTY_STRING);
 		} else {
-			checkPrintParams.put("pInvoiceGroup_to", job.getInvoiceGroupId() + "");
-			checkPrintParams.put("pInvoiceGroup_from", job.getInvoiceGroupId() + "");
+			checkPrintParams.put("pInvoiceGroup_to", job.getInvoiceGroupId() + EMPTY_STRING);
+			checkPrintParams.put("pInvoiceGroup_from", job.getInvoiceGroupId() + EMPTY_STRING);
 			checkPrintParams.put("pPrinter", job.getPrinter().getPrinterName());
 			checkNumberDto.setInvoiceGroupId(job.getInvoiceGroupId());
 			checkNumberDto.setFirstCheckNumber(job.getFirstCheckNumber());
@@ -353,31 +321,25 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 			checkNumberDto.setLastCheckNumber(job.getLastCheckNumber());
 			checkNumberDto.setChecksCount(job.getCountOfChecks());
 			checkNumberDto.setCheckSortOrder(job.getCheckSortOrder());
-			checkNumberDto = assignCheckNumbers(checkNumberDto);
+			
+			// Assign check numbers to paysheets, ps_payments and pr_invoice_group
+			checkNumberDto = gtnService.assignCheckNumbers(checkNumberDto);
 			
 			if (checkNumberDto.getErrorMessage() != null && !checkNumberDto.getErrorMessage().isEmpty()) {
 				logger.error(checkNumberDto.getErrorMessage());
 				job.setErrorMessage(checkNumberDto.getErrorMessage());
-				invoiceGroup.setStatus(InvoiceGroupStatusEnum.Errored.name());
-				try {
-					invoiceDao.updateInvoiceGroup(invoiceGroup);
-				} catch (Exception e) {
-					e.printStackTrace();
-					throw e;
-				}
+				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				return;
-			} else {
-				invoiceGroup.setIsCheckNumbersAssigned(1);
 			} 
 		}
 		printCheckReport(job, checkPrintParams, checkNumberDto);
 		logger.info("printCheckJob - Completed");
 	}
 
+	// print report 
 	private void printCheckReport(PrintJobDto job, Map<String, String> checkPrintParams, BankCheckNumberDto checkNumberDto) throws Exception {
 		logger.info("printCheckReport - Started");
 		boolean isErrored = true;
-		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
 		for (ReportGroupAutomationDetailDto report : job.getReports()) {
 			String fileServerReportPath = environment.getProperty("FILESERVER_RPTPATH");
 			if (StringUtils.isBlank(fileServerReportPath)) {
@@ -397,13 +359,14 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					printJobber.printJob(job, reportFile);
 					if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 						isErrored = false;
-						setChecksPrinted(job);
+						gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
 					}
 
 				} else {
 					isErrored = false;
-					setChecksPrinted(job);
+					gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
 				}
+				
 			} catch (FileNotFoundException fnfe) {
 				String msg = "File for report '" + report.getReportName() + "' could not be found on the file system " + fileServerReportPath;
 				logger.error(msg);
@@ -420,41 +383,12 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				PrinterAudit printerAudit = new PrinterAudit();
 				printerAudit.setError(isErrored);
 				if (isErrored) {
-					invoiceGroup.setStatus(InvoiceGroupStatusEnum.Errored.name());
-					try {
-						if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
-							invoiceGroup.setBankDdId(null);
-						}
-						if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
-							invoiceGroup.setBankId(null);
-						}
-						if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
-							invoiceGroup.setClientId(null);
-						}
-						if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
-							invoiceGroup.setInvoiceOfficeId(null);
-						}
-						if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
-							invoiceGroup.setOfficeId(null);
-						}
-						if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
-							invoiceGroup.setProjectId(null);
-						}
-						if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
-							invoiceGroup.setWcGroupId(null);
-						}
-						invoiceDao.updateInvoiceGroup(invoiceGroup);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
+					gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 					printerAudit.setErrorMessage(job.getErrorMessage());
-				}
-				// If isReprintchecks the status needs to be changed back to
-				// Processed
-				else if (job.getIsReprintChecks() == 1) {
+				} else if (job.getIsReprintChecks() == 1) {
 					try {
-						invoiceGroup.setStatus(InvoiceGroupStatusEnum.Processed.name());
-						invoiceDao.updateInvoiceGroup(invoiceGroup);
+						// If isReprintchecks the status needs to be changed back to Processed
+						gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
 					} catch (Exception e) {
 						e.printStackTrace();
 					}
@@ -466,11 +400,11 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				printerAudit.setPrinterName(job.getPrinter().getPrinterName());
 				printerAudit.setReportAuditId((int) job.getReportAuditId());
 				printerAudit.setInvoiceGroupId(job.getInvoiceGroupId());
-				printerAudit.setOfficeId((int) job.getOfficeId());
-				printerAudit.setFileName("");
+				printerAudit.setOfficeId(job.getOfficeId());
+				printerAudit.setFileName(EMPTY_STRING);
 				printerAudit.setReportNameId(job.getReportName());
 				printerAudit.setReportType(job.getPrintType().name());
-				printerAudit.setUpdatedBy((int) job.getUserId());
+				printerAudit.setUpdatedBy(job.getUserId());
 				
 				if (printerAudit.getInvoiceGroupId() == null || printerAudit.getInvoiceGroupId() == 0) {
 					printerAudit.setInvoiceGroupId(null);
@@ -485,39 +419,6 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 			}
 		}
 		logger.info("printCheckReport - Completed");
-	}
-
-	private void setChecksPrinted(PrintJobDto job) throws Exception {
-		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
-		invoiceGroup.setIsChecksPrinted(1);
-		invoiceGroup.setUpdatedBy((int) job.getUserId());
-		invoiceGroup.setUpdatedOn(new Date());
-		String currentStatus = invoiceGroup.getStatus();
-		if (currentStatus != null && !currentStatus.isEmpty() && currentStatus.equals(InvoiceGroupStatusEnum.Running.name())) {
-			invoiceGroup.setStatus(InvoiceGroupStatusEnum.Processed.name());
-		}
-		if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
-			invoiceGroup.setBankDdId(null);
-		}
-		if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
-			invoiceGroup.setBankId(null);
-		}
-		if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
-			invoiceGroup.setClientId(null);
-		}
-		if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
-			invoiceGroup.setInvoiceOfficeId(null);
-		}
-		if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
-			invoiceGroup.setOfficeId(null);
-		}
-		if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
-			invoiceGroup.setProjectId(null);
-		}
-		if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
-			invoiceGroup.setWcGroupId(null);
-		}
-		invoiceDao.updateInvoiceGroup(invoiceGroup);
 	}
 
 	private File buildJasperCheckPDF(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath) throws FileNotFoundException {
@@ -590,68 +491,6 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		return outputFile;
 	}
 
-	private BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception{
-		logger.info("assignCheckNumbers - Started");
-		PostGtnDto postGtnDto = new PostGtnDto();
-		postGtnDto.setInvoiceGroupId(checkNumberDto.getInvoiceGroupId());
-		postGtnDto.setIsFinalized(1);
-		postGtnDto.setUpdateUser(checkNumberDto.getLockUser());
-		postGtnDto.setProcedureReturnCode(0);
-		postGtnDto.setErrorMessage("");
-		postGtnDto = invoiceDao.runPostGtnByInvoiceGroupId(postGtnDto);
-		
-		if (postGtnDto.getProcedureReturnCode() < 0) {
-			checkNumberDto.setErrorMessage("Post-GTN error : " + postGtnDto.getErrorMessage());
-			return checkNumberDto;
-		}
-		
-		int checkNumbersAssigned = checkPrintDao.testCheckNumbersAssigned(checkNumberDto);
-		if (checkNumbersAssigned > 0) {
-			return checkNumberDto;
-		}
-		if (checkNumberDto.getChecksCount() > 0) {
-			int updated = checkPrintDao.applyCheckNumbersToPaySheet(checkNumberDto);
-			if (updated < 1) {
-				checkNumberDto.setErrorMessage("Cannot apply check numbers to the Invoice Group Pay-Sheets");
-				return checkNumberDto;
-			}
-			String message = checkPrintDao.checkMissingPaySheetCheckNumbers(checkNumberDto);
-			if (message != null && !message.isEmpty()) {
-				checkNumberDto.setErrorMessage(message);
-				return checkNumberDto;
-			}
-			message = checkPrintDao.checkMissingPayments(checkNumberDto);
-			if (message != null && !message.isEmpty()) {
-				checkNumberDto.setErrorMessage(message);
-				return checkNumberDto;
-			}
-			updated = checkPrintDao.applyCheckNumbersToPayments(checkNumberDto);
-			if (updated < 1) {
-				checkNumberDto.setErrorMessage("Cannot apply check numbers to the Invoice Group Checks");
-				return checkNumberDto;
-			}
-			checkPrintDao.applyMemoLinesToChecks(checkNumberDto);
-			updated = checkPrintDao.updateInvoiceGroupBank(checkNumberDto);
-			if (updated < 1) {
-				checkNumberDto.setErrorMessage("Cannot update Bank Account in the Invoice Group");
-				return checkNumberDto;
-			}
-			
-			if (checkNumberDto.getBankId() == null || checkNumberDto.getBankId() == 0) {
-				checkNumberDto.setBankId(null);
-			}
-			checkPrintDao.createCheckNumberAudit(checkNumberDto);
-		} else {
-			checkNumberDto.setFirstCheckNumber(0);
-			checkNumberDto.setLastCheckNumber(0);
-			checkNumberDto.setChecksCount(0);
-			checkNumberDto.setNoNewChecksInBatch(true);
-			return checkNumberDto;
-		}
-		logger.info("assignCheckNumbers - Completed");
-		return checkNumberDto;
-	}
-
 	private boolean countChecks(BankCheckNumberDto checkNumberDto) {
 		BankCheckNumberDto checkCount = checkPrintDao.countChecks(checkNumberDto);
 		if (checkCount != null) {
@@ -675,69 +514,23 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		return bankCheckNumberDto;
 	}
 
-	private void setJobStatus(List<PrintJobDto> jobs, InvoiceGroupStatusEnum status) {
+	
+	// return list of invoice groups with status
+	private List<GtnCheckPrintingDto> getInvoiceGroupList(List<PrintJobDto> jobs, String status) {
+		List<GtnCheckPrintingDto> invoiceGroupList = new ArrayList<GtnCheckPrintingDto>();
+		
 		for (PrintJobDto job : jobs) {
-			long invoiceGroupId = job.getInvoiceGroupId();
-			setInvoiceGroupStatus(invoiceGroupId, status);
+			GtnCheckPrintingDto checkPrintinigJob = new GtnCheckPrintingDto();
+			checkPrintinigJob.setInvoiceGroupId(job.getInvoiceGroupId());
+			checkPrintinigJob.setStatus(status);
+			invoiceGroupList.add(checkPrintinigJob);
 		}
+		return invoiceGroupList;
 	}
-
-	private void setInvoiceGroupStatus(long invoiceGroupId, InvoiceGroupStatusEnum status) {
-		InvoiceGroup invoiceGroup = invoiceGroupMap.get(invoiceGroupId);
-		String currentStatus = invoiceGroup.getStatus();
-		if (StringUtils.isNotBlank(currentStatus) && currentStatus.equals(GtnConstants.RUNNING)) {
-			invoiceGroup.setStatus(status.name());
-			try {
-				if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
-					invoiceGroup.setBankDdId(null);
-				}
-				if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
-					invoiceGroup.setBankId(null);
-				}
-				if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
-					invoiceGroup.setClientId(null);
-				}
-				if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
-					invoiceGroup.setInvoiceOfficeId(null);
-				}
-				if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
-					invoiceGroup.setOfficeId(null);
-				}
-				if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
-					invoiceGroup.setProjectId(null);
-				}
-				if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
-					invoiceGroup.setWcGroupId(null);
-				}
-				invoiceGroup = invoiceDao.updateInvoiceGroup(invoiceGroup);
-			} catch (Exception e) {
-				logger.error(e.getLocalizedMessage());
-				e.printStackTrace();
-			}
+	
+	private void updateInvoiceGroupStatus(List<GtnCheckPrintingDto> checkPrintingDtos, String status) {
+		for (GtnCheckPrintingDto gtnCheckPrintingDto : checkPrintingDtos) {
+			gtnCheckPrintingDto.setStatus(status);
 		}
-	}
-
-	private BankCheckNumberDto lockBankCheckNumber(PrintJobDto printJob) {
-		logger.info("lockBankCheckNumber - Started");
-		long lockNumber = new Date().getTime();
-		BankCheckNumberDto checkNumber = new BankCheckNumberDto();
-		checkNumber.setLockNumber(lockNumber);
-		checkNumber.setLockUser((int) printJob.getUserId());
-		checkNumber.setBankId(printJob.getBankId());
-		int updatedRows = 0;
-		for (int i = 0; i < 30 && updatedRows < 1; i++) {
-			updatedRows = checkPrintDao.lockCheckNumberForBank(checkNumber);
-			try {
-				Thread.sleep(500);
-			} catch (InterruptedException e) {
-			}
-		}
-		if (updatedRows == 1) {
-			checkNumber.setOk(true);
-		} else {
-			checkNumber.setErrorMessage("Cannot lock the Bank Check number");
-		}
-		logger.info("lockBankCheckNumber - Completed");
-		return checkNumber;
 	}
 }

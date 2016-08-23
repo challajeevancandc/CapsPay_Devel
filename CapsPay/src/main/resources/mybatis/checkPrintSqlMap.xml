@@ -37,8 +37,8 @@
 	<select id="countChecks" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="com.capspay.dto.gtn.BankCheckNumberDto">
 	  SELECT  COALESCE(COUNT(DISTINCT pp.ps_payment_id), 0) AS checksCount,
 	          SUM(ps.net_amount) AS sumNetAmount
-	  FROM    Capspay.Ps_Pay_Sheet ps
-	          INNER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
+	  FROM    Capspay.Ps_Pay_Sheet ps WITH (NOLOCK)
+	          INNER JOIN Capspay.Ps_Payment pp WITH (NOLOCK) ON pp.pay_sheet_id = ps.pay_sheet_id
 	                                              AND pp.is_deleted = 0
 	                                              AND ps.is_deleted = 0
 	                                              AND pp.amount >= 0
@@ -139,24 +139,6 @@
                                                     AND bd.is_deleted = 0
       WHERE   invoice_group_id = #{invoiceGroupId}
 	</update>
-	
-	<insert id="createCheckNumberAudit" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
-      INSERT  INTO Capspay.Aa_Bank_Check_Num_Audit
-              ( bank_id,
-                invoice_group_id,
-                from_check_num,
-                to_check_num,
-                Created_On,
-                Updated_By
-              )
-      VALUES  ( #{bankId},
-                #{invoiceGroupId},
-                #{firstCheckNumber},
-                #{lastCheckNumber},
-                GETDATE(),
-                #{lockUser}
-              ); 
-	</insert>
 	
 	<select id="getCheckPrinterListByOfficeId" parameterType="java.util.Map" resultType="com.capspay.dto.system.SystemPrinterDto">
 	

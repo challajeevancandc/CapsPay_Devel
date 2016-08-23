@@ -113,4 +113,8 @@ public interface GtnCalculationService {
 
 	int updateInvoiceGroupPayDate(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 
+	void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
+
+	int setChecksPrinted(Long invoiceGroupId);
+
 }

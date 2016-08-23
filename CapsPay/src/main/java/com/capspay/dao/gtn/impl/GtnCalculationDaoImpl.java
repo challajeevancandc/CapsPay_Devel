@@ -443,6 +443,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	public int setChecksPrinted(final Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> setChecksPrinted");
+		return sessionTemplate.update("gtnCalculationSqlMap.setChecksPrinted", invoiceGroupId);
+	}
+	
+	@Override
 	public String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser) {
 		logger.info("GtnCalculationDaoImpl -> reIssueChecks");
 		Map<String, Object> params = new HashMap<String, Object>();

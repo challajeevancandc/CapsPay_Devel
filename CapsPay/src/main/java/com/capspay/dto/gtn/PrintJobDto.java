@@ -20,7 +20,7 @@ public class PrintJobDto implements Serializable {
 	private long reportAuditId;
 	private long reportGroupId;
 	private List<ReportGroupAutomationDetailDto> reports;
-	private long officeId;
+	private int officeId;
 	private String reportName;
 	private String fileName;
 	private String dueDate;
@@ -91,11 +91,11 @@ public class PrintJobDto implements Serializable {
 		this.reports = reports;
 	}
 
-	public long getOfficeId() {
+	public int getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(long officeId) {
+	public void setOfficeId(int officeId) {
 		this.officeId = officeId;
 	}
 

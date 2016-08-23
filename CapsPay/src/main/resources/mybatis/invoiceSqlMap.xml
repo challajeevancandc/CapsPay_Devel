@@ -91,5 +91,11 @@
 		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId, mode=INOUT}, #{isFinalized, mode=INOUT}, #{updateUser, mode=INOUT}, #{procedureReturnCode, mode=INOUT}, #{errorMessage, mode=INOUT};
 	</select>
 	
-	
+	<update id="updateInvoiceGroupsForCheck"  parameterType="java.util.List">
+		<foreach collection="list" item="ig"  separator=";">
+			UPDATE CapsPay.Pr_Invoice_Group
+			SET status = #{ig.status}, updated_by = #{ig.updateUser}, pay_date = #{ig.payDate}, bankId = #{ig.bankId}
+			WHERE invoice_group_id = #{ig.invoiceGroupId}
+		</foreach>
+	</update>
 </mapper>
