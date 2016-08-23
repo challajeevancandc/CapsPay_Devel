@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.utils.ResponseList;
 
@@ -35,10 +37,12 @@ public class InvoiceController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/invoiceController/unFinalizeInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	Integer unFinalizeInvoice(@RequestParam Integer invoiceGroupId, @RequestParam Integer userId, @RequestParam Integer isExecutivePay) throws Exception {
+	@ResponseBody
+	public List<UnfinalizeInvoiceDto> unFinalizeInvoice(@RequestBody List<UnfinalizeInvoiceDto> unfinalizeInvoiceList) throws Exception {
+	/*Integer unFinalizeInvoice(@RequestParam Integer invoiceGroupId, @RequestParam Integer userId, @RequestParam Integer isExecutivePay) throws Exception {*/
 		logger.info("InvoiceController -> unFinalizeInvoice");
-		return invoiceService.unFinalizeInvoice(invoiceGroupId, userId, isExecutivePay);
+		return null;
+		/*return invoiceService.unFinalizeInvoice(invoiceGroupId, userId, isExecutivePay);*/
 	}
 	
 	@RequestMapping(value = "/invoiceController/updateInvoiceGroupOnHold", method = RequestMethod.POST, headers = "Accept=application/json")
