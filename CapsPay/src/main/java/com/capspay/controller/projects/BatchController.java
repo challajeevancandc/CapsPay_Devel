@@ -71,12 +71,11 @@ public class BatchController extends ErrorHandlingController {
 	List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) {
 		logger.info("BatchController -> getBatchList");
 		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
-		/*try {
+		try {
 			batchDtoList = this.batchService.getBatchList(clientId, projectId, batchStatus, clientUser);
 		} catch (Exception e) {
 			e.printStackTrace();
-		}*/
-		System.out.println("Testing");
+		}
 		return batchDtoList;
 	}
 	
