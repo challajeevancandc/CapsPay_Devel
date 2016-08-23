@@ -1047,7 +1047,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						parameters.put("reportSubmitType", "Automatic");
 
 						String exportDirectory = preInvoiceAudit.getExportDirectory();
-						exportDirectory = exportDirectory != null ? exportDirectory : eorDao.getExportDirectoryForEor(eorId);
+						
+						if (StringUtils.isBlank(exportDirectory)) {
+							exportDirectory = eorDao.getExportDirectoryForEor(eorId);
+						}
 						parameters.put("eorExportDir", exportDirectory);
 
 						collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
