@@ -20,22 +20,11 @@
 		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_to" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pProject_to" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pJob_from" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[Job Number]]></parameterDescription>
-	</parameter>
-	<parameter name="pJob_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Job Number]]></parameterDescription>
 	</parameter>
 	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
@@ -123,9 +112,7 @@
 		<![CDATA[EXEC capspay.rp_invoice_summary
 $P{pOffice},
 $P{pClient_from},
-$P{pClient_to},
 $P{pProject_from},
-$P{pProject_to},
 $P{pInvoiceGroup_from},
 $P{pInvoiceGroup_to},
 $P{pInvoice_from},
@@ -238,17 +225,17 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 +
     (
         $P{pClient_from} == null ? "" :
-        ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_to}.equals($P{pClient_from}) ? "" : " to <b>" + $P{pClient_to} + "</b>;   "))
+        ("Client: <b>" + $P{pClient_from} + "</b>   ")
      )
 +
     (
         $P{pProject_from} == null ? "" :
-        ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "" : " to <b>" + $P{pProject_to} + "</b>;   "))
+        ("Project: <b>" + $P{pProject_from} + "</b>   ")
     )
 +
     (
         $P{pJob_from} == null ? "" :
-        ("Job: <b>" + $P{pJob_from} + "</b>   " + ($P{pJob_to}.equals($P{pJob_from}) ? "" : " to <b>" + $P{pJob_to} + "</b>;   "))
+        ("Job: <b>" + $P{pJob_from} + "</b>   ")
      )
 +
     (
@@ -303,7 +290,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
         ("Aggregated By: <b>" + $P{pAggregateBy} + "</b>;   "))
 
 )]]></variableExpression>
-		<initialValueExpression><![CDATA[(     (   $P{pOffice} == null ? "" :             ("Office: <b>" + $P{pOffice} + "</b>;   ")) +     (         $P{pClient_from} == null ? "" :         ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_to}.equals($P{pClient_from}) ? "" : " to <b>" + $P{pClient_to} + "</b>;   "))      ) +     (         $P{pProject_from} == null ? "" :         ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "" : " to <b>" + $P{pProject_to} + "</b>;   "))     ) +     (         $P{pJob_from} == null ? "" :         ("Job: <b>" + $P{pJob_from} + "</b>   " + ($P{pJob_to}.equals($P{pJob_from}) ? "" : " to <b>" + $P{pJob_to} + "</b>;   "))      ) +     (         $P{pInvoiceGroup_from} == null ? "" :         ("Invoice Group: <b>" + $P{pInvoiceGroup_from} + "</b>   " + ($P{pInvoiceGroup_to}.equals($P{pInvoiceGroup_from}) ? "" : " to <b>" + $P{pInvoiceGroup_to} + "</b>;   "))     ) +     (         $P{pInvoice_from} == null ? "" :         ("Invoice: <b>" + $P{pInvoice_from} + "</b>   " + ($P{pInvoice_to}.equals($P{pInvoice_from}) ? "" : " to <b>" + $P{pInvoice_to} + "</b>;   "))     ) +     (         $P{pBatch_from} == null ? "" :         ("Batch: <b>" + $P{pBatch_from} + "</b>   " + ($P{pBatch_to}.equals($P{pBatch_from}) ? "" : " to <b>" + $P{pBatch_to} + "</b>;   "))     ) +     (         $P{pEmployee_from} == null ? "" :         ("Employee: <b>" + $P{pEmployee_from} + "</b>   " + ($P{pEmployee_to}.equals($P{pEmployee_from}) ? "" : " to <b>" + $P{pEmployee_to} + "</b>;   "))     ) +     ($P{pInvoiceDate_from} == null ? "" :         (             ("Invoice Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_to}) + "</b>;   ")          )) +     ($P{pDueDate_from} == null ? "" :         (             ("Due Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pDueDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pDueDate_to}) + "</b>;   ")          )) +     ($P{pWorkDate_from} == null ? "" :         (             ("Work Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pWorkDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pWorkDate_to}) + "</b>;   ")          )) +     ($P{pCheckDate_from} == null ? "" :         (             ("Check Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_to}) + "</b>;")          )) +     ($P{pAggregateBy} == null ? "" :         ("Aggregated By: <b>" + $P{pAggregateBy} + "</b>;   "))  )]]></initialValueExpression>
+		<initialValueExpression><![CDATA[(     (   $P{pOffice} == null ? "" :             ("Office: <b>" + $P{pOffice} + "</b>;   ")) +     (         $P{pClient_from} == null ? "" :         ("Client: <b>" + $P{pClient_from} + "</b>   ")      ) +     (         $P{pProject_from} == null ? "" :         ("Project: <b>" + $P{pProject_from} + "</b>   ")     ) +     (         $P{pJob_from} == null ? "" :         ("Job: <b>" + $P{pJob_from} + "</b>   ")      ) +     (         $P{pInvoiceGroup_from} == null ? "" :         ("Invoice Group: <b>" + $P{pInvoiceGroup_from} + "</b>   " + ($P{pInvoiceGroup_to}.equals($P{pInvoiceGroup_from}) ? "" : " to <b>" + $P{pInvoiceGroup_to} + "</b>;   "))     ) +     (         $P{pInvoice_from} == null ? "" :         ("Invoice: <b>" + $P{pInvoice_from} + "</b>   " + ($P{pInvoice_to}.equals($P{pInvoice_from}) ? "" : " to <b>" + $P{pInvoice_to} + "</b>;   "))     ) +     (         $P{pBatch_from} == null ? "" :         ("Batch: <b>" + $P{pBatch_from} + "</b>   " + ($P{pBatch_to}.equals($P{pBatch_from}) ? "" : " to <b>" + $P{pBatch_to} + "</b>;   "))     ) +     (         $P{pEmployee_from} == null ? "" :         ("Employee: <b>" + $P{pEmployee_from} + "</b>   " + ($P{pEmployee_to}.equals($P{pEmployee_from}) ? "" : " to <b>" + $P{pEmployee_to} + "</b>;   "))     ) +     ($P{pInvoiceDate_from} == null ? "" :         (             ("Invoice Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_to}) + "</b>;   ")          )) +     ($P{pDueDate_from} == null ? "" :         (             ("Due Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pDueDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pDueDate_to}) + "</b>;   ")          )) +     ($P{pWorkDate_from} == null ? "" :         (             ("Work Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pWorkDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pWorkDate_to}) + "</b>;   ")          )) +     ($P{pCheckDate_from} == null ? "" :         (             ("Check Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_to}) + "</b>;")          )) +     ($P{pAggregateBy} == null ? "" :         ("Aggregated By: <b>" + $P{pAggregateBy} + "</b>;   "))  )]]></initialValueExpression>
 	</variable>
 	<variable name="report_footer_user_date" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[($P{pPrintParams} == null | $P{pPrintParams}.compareTo(new Boolean(true)) == 0 ? ("User: " + $F{UserName}) : "") + "<br>"
