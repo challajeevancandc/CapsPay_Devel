@@ -72,7 +72,7 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
 
-@Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
+@Transactional(readOnly = true, propagation = Propagation.REQUIRED)
 @Service class GtnCalculationServiceImpl extends ConcurrencyControllServiceUtility implements GtnCalculationService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(GtnCalculationServiceImpl.class);
