@@ -91,7 +91,6 @@ public class EorDaoImpl implements EorDao {
 	}
 
 	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public String getExportDirectoryForEor(int eorId) {
 		logger.info("EorDaoImpl -> getExportDirectoryForEor");
 		String exportDirectory = sessionTemplate.selectOne("eorSqlMap.getEportDirectoryForEor", eorId);
