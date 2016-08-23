@@ -458,7 +458,7 @@ AS
                                      AND isnull(tch.timecard_type_id, 0) != 5 THEN
                                   (tcg.pay_amount)
                                 WHEN tcg.actual_work_hours > 0 THEN
-                                  ROUND((tcg.actual_work_hours * tcg.hourly_pay_rate * tcg.scale), 2)
+                                  ROUND((tcg.actual_work_hours * tcg.hourly_pay_rate), 2)
                                 WHEN tcg.scale = 1 THEN
                                   (tcg.pay_amount)
                                 WHEN tcg.scale > 1 THEN
@@ -695,7 +695,7 @@ AS
                                      AND isnull(tch.timecard_type_id, 0) != 5 THEN
                                   (tcg.pay_amount)
                                 WHEN tcg.actual_work_hours > 0 THEN
-						    ROUND((tcg.actual_work_hours * tcg.hourly_pay_rate * tcg.scale), 2)             
+						    ROUND((tcg.actual_work_hours * tcg.hourly_pay_rate), 2)             
                                 WHEN tcg.scale = 1 THEN
                                   (tcg.pay_amount)
                                 WHEN tcg.scale > 1 THEN
