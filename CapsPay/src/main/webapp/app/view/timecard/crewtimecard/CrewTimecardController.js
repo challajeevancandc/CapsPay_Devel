@@ -1739,7 +1739,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							crewTimecardData.timecardDayList[i].npRuleName = null;
 							crewTimecardData.timecardDayList[i].otRuleId = null;
 							crewTimecardData.timecardDayList[i].otRuleName = null;
-
+							crewTimecardData.timecardDayList[i].isWaiveMp1 = false;
+							crewTimecardData.timecardDayList[i].isWaiveMp2 = false;
 						}
 					}
 					noOfDaysForCopyTimes = null;
@@ -2633,7 +2634,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					} else {
 						if (!me.lookupReference('waiveMp1Column').isHidden() || !me.lookupReference('waiveMp2Column').isHidden()) {
-							me.showHideMPColumns(false);
+							if (me.requestType != 'CopyTimesNewEmployee') {
+								me.showHideMPColumns(false);
+							}
 						}
 					}
 				}
