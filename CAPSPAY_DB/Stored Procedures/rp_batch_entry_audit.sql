@@ -176,7 +176,7 @@ AS
            pay_units             DECIMAL(31, 2) DEFAULT 0,
            calc_rate             DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
            pay_amount            DECIMAL(31, 2) DEFAULT 0,
-           pension_hours         DECIMAL(31, 2) DEFAULT 0,
+           pension_hours         DECIMAL(31, 2) DEFAULT NULL,
            rate_units            VARCHAR(3) DEFAULT NULL,
            is_hide_rate          TINYINT DEFAULT 0,
            vac_hol_paid          DECIMAL(31, 2) DEFAULT 0,
@@ -1141,7 +1141,7 @@ AS
                       SUM(isnull(Tcg.pay_amount, 0)) AS Pay_amount,
                       SUM(CASE
                             WHEN is_suppress_pension = 1 THEN
-                              0
+                              null
                             ELSE
                               isnull(Tcg.pension_hours, 0)
                           END) AS Pension_hours,
