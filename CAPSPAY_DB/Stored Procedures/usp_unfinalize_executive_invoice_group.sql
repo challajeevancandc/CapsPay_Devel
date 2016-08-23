@@ -3,13 +3,15 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_unfinalize_executive_invoice_group] @P_Invoice_Group_Id INT,
+CREATE PROCEDURE [CapsPay].[usp_unfinalize_executive_invoice_group] @P_Invoice_Group_Id VARCHAR(Max),
                                                                     @P_User_Id          INT,
                                                                     @P_Rows_Updated     INT Output
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+
+	 DECLARE @Sql NVARCHAR(Max);
 
       DECLARE @V_Is_Finalized SMALLINT
       DECLARE @V_Error_Msg VARCHAR(100)
@@ -22,6 +24,17 @@ AS
       DECLARE @V_Mtf_Credit_Rows INT
       DECLARE @V_Tot_Rows INT
 
+      CREATE TABLE #tmp_invoice_group_id
+        (
+           invoice_group_id BIGINT
+        )
+
+      SET @Sql='INSERT INTO #tmp_invoice_group_id Select '
+               + REPLACE(@P_Invoice_Group_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
       BEGIN Try
           IF @P_Invoice_Group_Id = 0
               OR @P_User_Id = 0
@@ -31,14 +44,17 @@ AS
                 RETURN
             END
 
-          SELECT @V_Is_Finalized = ig.is_finalized
-          FROM   Capspay.Pr_Invoice_Group ig
-          WHERE  ig.invoice_group_id = @P_Invoice_Group_Id
-
-          IF @V_Is_Finalized != 1
+          IF EXISTS(SELECT     1
+                    FROM       Capspay.Pr_Invoice_Group ig
+                    INNER JOIN #tmp_invoice_group_id tmp ON tmp.invoice_group_id = ig.invoice_group_id
+                    WHERE      ig.is_finalized = 0)
             BEGIN
                 SET @P_Rows_Updated = -1
-                SET @V_Error_Msg = concat('Cannot unfinalize Invoice Group ', @P_Invoice_Group_Id)
+
+                SELECT     @V_Error_Msg = concat('Cannot unfinalize Invoice Group ', MAX(ig.invoice_group_id))
+                FROM       Capspay.Pr_Invoice_Group ig
+                INNER JOIN #tmp_invoice_group_id tmp ON tmp.invoice_group_id = ig.invoice_group_id
+                WHERE      ig.is_finalized = 0
 
                 RETURN
             END
@@ -48,9 +64,9 @@ AS
                  updated_by = @P_User_Id
           FROM   Capspay.Pa_Batch pb
                  INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+			  INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = inv.invoice_group_id
           WHERE  pb.is_deleted = 0
                  AND inv.is_deleted = 0
-                 AND inv.invoice_group_id = @P_Invoice_Group_Id
 
           -- Get client id and billing for the invoice group
           SET @V_Client_Id = 0
@@ -59,8 +75,9 @@ AS
           SELECT     @V_Client_Id = ig.client_id,
                      @V_Client_Billing_Pool_Id = cl.client_billing_pool_id
           FROM       Capspay.Pr_Invoice_Group ig
+		INNER JOIN #tmp_invoice_group_id tmp ON ig.invoice_group_id = tmp.invoice_group_id
           INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
-                                             AND ig.invoice_group_id = @P_Invoice_Group_Id
+
 
           -- get all other invoice groups which has all employee of this invoice group in the same client or billing pool.
           IF OBJECT_ID('tempdb..#tmp_executive_pay_sheets') IS NOT NULL
@@ -74,6 +91,7 @@ AS
           FROM            Capspay.Ps_Pay_Sheet ps
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_deleted = 0
+          INNER JOIN #tmp_invoice_group_id tmp ON ig.invoice_group_id = tmp.invoice_group_id
           INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = ig.client_id
                                                   AND cl.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Client_Billing_Pool cbp ON cl.client_billing_pool_id = cbp.client_billing_pool_id
@@ -82,12 +100,12 @@ AS
                            FROM            Capspay.Ps_Pay_Sheet ps
                            INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                                           AND ig.is_deleted = 0
-                           INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = ig.client_id
+                           INNER JOIN #tmp_invoice_group_id tmp ON ig.invoice_group_id = tmp.invoice_group_id
+					  INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = ig.client_id
                                                                    AND cl.is_deleted = 0
                            LEFT OUTER JOIN Capspay.Cl_Client_Billing_Pool cbp ON cbp.client_billing_pool_id = cl.client_billing_pool_id
                                                                                  AND cbp.is_deleted = 0
-                           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
-                                           AND ig.is_executive_pay = 1
+                           WHERE           ig.is_executive_pay = 1
                                            AND ig.is_checks_printed = 0
                                            AND ig.is_sent_to_accounting = 0
                                            AND ((COALESCE(@V_Client_Billing_Pool_Id, 0) = 0
