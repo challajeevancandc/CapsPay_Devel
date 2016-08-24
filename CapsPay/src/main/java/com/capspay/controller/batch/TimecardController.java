@@ -326,7 +326,7 @@ public class TimecardController extends ErrorHandlingController {
 								TimeCardMessageDto htgDto;
 								for (MessageDto htgMessage : htgMessageList) {
 									htgDto = new TimeCardMessageDto();
-									htgDto.setBatchId(crewTimecardDto.getBatchId());
+									htgDto.setBatchId(batchId);
 									htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 									htgDto.setSSN(crewTimecardDto.getSsn());
 									htgDto.setCreatedOn(new Date());

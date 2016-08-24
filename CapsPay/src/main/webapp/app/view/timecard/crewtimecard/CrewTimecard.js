@@ -1969,34 +1969,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				dock : 'top',
 				reference : 'gridButtons',
 				items : [
-
-				/*
-				 * { xtype : 'button', text : 'Halfday', reference : 'halfdayButton', enableToggle : true, tooltip : "Click this button to pay a half day. *Please note that for the majority of commercial union contracts half days are not permitted and 8 hours at scale is the minimum that can be
-				 * paid.", listeners : { toggle : 'showHideHalfdayColumns' } },{ xtype : 'button', text : 'Ded 2nd Meal', reference : 'meal2DeductionButton', enableToggle : true, tooltip : "Click this button to add 2nd Meal in and out times that are to be DEDUCTED from hours paid.", listeners : {
-				 * toggle : 'showHideMeal2Columns' } },{ xtype : 'button', text : 'Drive Time', enableToggle : true, tooltip : "Click this button to add drive time that is to be paid at STRAIGHT TIME (usually used when a job is 'out of the zone'). The value for this field should be the TOTAL drive
-				 * time for the day to be paid at straight time. *Please note this field should NOT be used when a location is considered to be distant/overnight.", reference : 'hideDriveTimeButton', listeners : { toggle : 'showHideTravelColumns' } },{ xtype : 'button', text : 'Unpaid Travel',
-				 * reference : 'unpaidTravelButton', tooltip : "Click this button to indicate the amount of time to be deducted for travel to/from hotel to/from set on a DISTANT location under the CPA. *Please note the maximum deductible travel time is 1 hour total per day. If you enter more than I
-				 * hour on any given day, the maximum that will be deducted is 1 hour starting from the 1st part of the day. Use hotel departure and arrival for your 'Time In' and 'Out'. You must enter time both at the beginning and end of the day.", enableToggle : true, listeners : { toggle :
-				 * 'showHideUnpaidTravelColumns' } },{ xtype : 'button', text : "Add'l Job Title", reference : 'addJobTitleButton', tooltip : "Click this button to change an employee's job title within the same union and/or rate for the day. To change an employee's job title AND union, open a
-				 * separate *Please note two different unions for the same employee cannot be paid on the same", enableToggle : true, listeners : { toggle : 'showHideOccupationColumns' } },{ xtype : 'button', text : "Add'l Work Locs", reference : 'addWorkLocationButton', tooltip : "Click this button
-				 * to change the location on any given day for an employee. If a location is not indicated on a day, the day's location will default from the timecard header. *Please note the only locations that will be available for selection will be those that have been indicated as locations for
-				 * the project by the production company administrator of CAPSPay. If you require an additional location to be added please speak to the company administrator.", enableToggle : true, listeners : { toggle : 'showHideLocationColumns' } },{ xtype : 'button', text : 'Status',
-				 * enableToggle : true, reference : 'workStatusButton', listeners : { toggle : 'showHideStatusColumns' } },{ xtype : 'button', text : 'On Prod', reference : 'onProdButton', enableToggle : true, listeners : { toggle : 'showHideOnProdColumns' } },{ xtype : 'button', text : 'Work Zone ',
-				 * reference : 'workZoneButton', enableToggle : true, listeners : { toggle : 'showHideWorkZoneColumns' } },{ xtype : 'button', text : 'NDB', reference : 'ndbButton', enableToggle : true, listeners : { toggle : 'showHideNDBColumns' } },{ xtype : 'button', text : 'Grace', reference :
-				 * 'graceButton', tooltip : "Click this button if you would like to indicate 'grace' was called for the first meal or at wrap for any given day.", enableToggle : true, listeners : { toggle : 'showHideMeal1GraceColumns' } },{ xtype : 'button', text : 'Walking', reference :
-				 * 'walkingButton', tooltip : 'Click this button to indicate when a walking meal was provided to an employee for any given day.', enableToggle : true, listeners : { toggle : 'showHideMeal1WalkingColumn' } },{ xtype : 'button', text : 'MP', enableToggle : true, reference :
-				 * 'mealPenaltyButton', listeners : { toggle : 'showHideMPColumns' } },{ xtype : 'button', text : 'Travel Times', reference : 'travelTimeButton', enableToggle : true, listeners : { toggle : 'showHideTravelTimeColumns' } },{ xtype : 'button', text : 'Keys', enableToggle : true,
-				 * reference : 'trackingKeysButton', listeners : { toggle : 'showHideTrackingKeysColumns' } },{ xtype : 'button', text : 'Days', reference : 'consecutiveDaysButton', enableToggle : true, listeners : { toggle : 'showHideConsecdayColumns' } },{ xtype : 'button', text : 'Make Up',
-				 * reference : 'makeUpButton', enableToggle : true, listeners : { toggle : 'showHideMakeUpColumns' } },{ xtype : 'button', text : 'SAG Cbs', reference : 'sagCheckBoxButton', enableToggle : true, listeners : { toggle : 'showHideSagCheckBoxes' } },{ xtype : 'button', text : 'CPJN',
-				 * reference : 'cpjnButton', enableToggle : true, listeners : { toggle : 'showHideClientProdJobNumColumns' } },{ xtype : 'button', text : 'Maintenance', reference : 'venueMaintenanceButton', enableToggle : true, listeners : { toggle : 'onMaintenanceBtnClick' } },{ xtype : 'button',
-				 * text : 'Truck Loading', reference : 'venueLoadingButton', enableToggle : true, listeners : { toggle : 'showHideVenueLoadingColumns' } },{ xtype : 'button', text : 'Job Title', reference : 'jobTitleButton', tooltip : "Click this button to change an employee's job title within the
-				 * same union and/or rate for the day. To change an employee's job title AND union, open a separate *Please note two different unions for the same employee cannot be paid on the same", enableToggle : true, listeners : { toggle : 'showHideOccupationColumns' } },{ xtype : 'button',
-				 * text : 'Day Split', reference : 'daySplitButton', enableToggle : true, tooltip : "Click this button to split hours between the employee's regular job and temporary position.", listeners : { toggle : 'showHideDaySplitColumns' } },{ xtype : 'button', text : "Add'l Work Locs",
-				 * reference : 'additionalWorkLocationButton', enableToggle : true, tooltip : "Multiple locations can now be paid on one Click this button to change the location on any given day for an employee. If a location is not indicated on a day, the day's location will default from the
-				 * timecard header. *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay. If you require an additional location to be added please speak to the
-				 * company administrator.", listeners : { toggle : 'showHideLocationColumns' } }
-				 */
-
 				]
 			}, {
 				xtype : 'toolbar',

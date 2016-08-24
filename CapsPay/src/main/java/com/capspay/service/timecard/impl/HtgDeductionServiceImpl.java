@@ -51,7 +51,9 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			
 			if (hourTimecardDto.getDueDate() == null) {
 				batch = getEntityById(Batch.class, hourTimecardDto.getBatchId());
-				hourTimecardDto.setDueDate(batch.getDueDate());
+				if (batch.getDueDate() != null) {
+					hourTimecardDto.setDueDate(batch.getDueDate());
+				}
 			}
 			
 			// Delete One time deductions

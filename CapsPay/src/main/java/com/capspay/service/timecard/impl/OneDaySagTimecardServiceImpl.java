@@ -1224,6 +1224,12 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setMeal2Finish(timecardDay.getMeal2TimeIn());
 		
 		oneDaySagHeaderDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
+		oneDaySagHeaderDto.setBatchStatus(crewTimecardDto.getBatchStatus());
+		
+		oneDaySagHeaderDto.setFirstName(crewTimecardDto.getFirstName());
+		oneDaySagHeaderDto.setLastName(crewTimecardDto.getLastName());
+		oneDaySagHeaderDto.setBatchId(crewTimecardDto.getBatchId());
+		oneDaySagHeaderDto.setBatchStatus(crewTimecardDto.getBatchStatus());
 		
 		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 		
