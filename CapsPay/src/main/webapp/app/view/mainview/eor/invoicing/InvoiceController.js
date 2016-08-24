@@ -737,6 +737,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 	},
 	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, message) {
+		var me = this;
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : serviceUrl,
