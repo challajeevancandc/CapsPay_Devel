@@ -456,7 +456,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 					name : 'workEndTime',
 					width : 100,
 					margin : '0 0 0 5',
-					maxValue : 24,
+					maxValue : 48,
 					minValue : 0,
 					reference : 'workEndTimeField',
 					fieldLabel : 'Dismissal Time'

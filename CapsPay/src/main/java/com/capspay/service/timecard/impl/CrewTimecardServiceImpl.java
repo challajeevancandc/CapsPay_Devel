@@ -512,18 +512,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardHeaderDto.setPayPremiumOtType(2); //New OT Premium Type (Multiplier)
 		}
 		
-		
-		// TODO: Verify the functionality
-/*			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
-			if(timecardHeaderDto.getIsRequiredHireLocation() != 1) {
-				if(timecardHeaderDto.getHireLocationId() == null) {
-					timecardHeaderDto.setIsRequiredHireLocation(1);
-				}
-			}
-		} else {
-			timecardHeaderDto.setIsRequiredHireLocation(0);
-		}*/
-		
 		if(timecardHeaderDto.getTimecardType() == null || !timecardType.equals(timecardHeaderDto.getTimecardType())) {
 			//First Time or change in Card Type
 			timecardHeaderDto.setIsRetainColumns(0);
@@ -560,13 +548,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			timecardHeaderDto.setHourlyPayRate(timecardHeaderDto.getHourlyPayRate());
 		}
-					
-		/*if(timecardHeaderDto.getGuaranteeHours() != null && timecardHeaderDto.getGuaranteeHours().compareTo(new BigDecimal("24.00")) <= 0) {
-			timecardHeaderDto.setGuaranteeDays(0);
-		} else {
-			timecardHeaderDto.setGuaranteeHours(BigDecimal.ZERO);
-			//timecardHeaderDto.setGuaranteeDays(timecardHeaderDto.getGuaranteeHours());
-		}*/
 		
 		if(timecardHeaderDto.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0 && timecardHeaderDto.getScaleRateUnit().equalsIgnoreCase("H")) {
 			timecardHeaderDto.setHourlyScaleRate(timecardHeaderDto.getScaleRate());
