@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(Max),
+ALTER PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(Max),
                                                       @P_Project_Id             VARCHAR(Max),
                                                       @P_Client_Prod_Job_Num_Id VARCHAR(Max),
                                                       @P_Invoice_Group_Id_From  BIGINT,
@@ -356,7 +356,7 @@ AS
       GROUP      BY
         isnull(wcType.description, ''),
         billing.work_state,
-        wcState.rate,
+        isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)),
         billing.calc_by;
 
       -- -------------------------------------
