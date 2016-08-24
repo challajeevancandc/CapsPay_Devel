@@ -117,4 +117,6 @@ public interface GtnCalculationService {
 
 	int setChecksPrinted(Long invoiceGroupId);
 
+	GtnCheckPrintingDto getInvoiceGroupDetailsById(Long invoiceGroupId);
+
 }

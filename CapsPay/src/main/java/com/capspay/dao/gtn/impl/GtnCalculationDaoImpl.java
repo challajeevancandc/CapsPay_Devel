@@ -627,5 +627,5 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		entityManager.persist(invoiceLog);
 		entityManager.flush();
 	}
-
+	
 }

@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dao.reports.SubmitReportDao;
@@ -94,6 +95,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Autowired
 	SubmitReportDao submitReportDao;
+	
+	@Autowired
+	CheckPrintDao checkPrintingDao;
 	
 	@Override
 	public GtnBatchInfoDto getBatchInfo(Long batchId) {
@@ -1021,13 +1025,19 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheck");
-		invoiceDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
+		checkPrintingDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
 	}
 	
 	@Override
 	public int setChecksPrinted(final Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> setChecksPrinted");
 		return gtnCalculationDao.setChecksPrinted(invoiceGroupId);
+	}
+	
+	@Override
+	public GtnCheckPrintingDto getInvoiceGroupDetailsById(Long invoiceGroupId) {
+		logger.info("GtnCalculationServiceImpl -> getInvoiceGroupDetailsById");
+		return checkPrintingDao.getInvoiceGroupDetailsById(invoiceGroupId);
 	}
 
 }

@@ -29,7 +29,4 @@ public interface InvoiceDao {
 	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto);
 
 	public void detachInvoiceGroup(InvoiceGroup invoiceGroup);
-
-	void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
-	
 }

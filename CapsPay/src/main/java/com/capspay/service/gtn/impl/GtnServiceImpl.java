@@ -909,7 +909,12 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			
 			BankCheckNumber checkNumber = new BankCheckNumber();
 			
-			BeanUtils.copyProperties(checkNumber, checkNumberDto);
+			checkNumber.setBankCheckNumberId(null);
+			checkNumber.setBankId(checkNumberDto.getBankId());
+			checkNumber.setLockDatetime(DateUtil.getFullDate());
+			checkNumber.setLockNumber(checkNumberDto.getLockNumber());
+			checkNumber.setLockUser(checkNumberDto.getLockUser());
+			checkNumber.setNextCheckNumber(checkNumber.getNextCheckNumber());
 			
 			if (checkNumber.getBankId() == null || checkNumber.getBankId() == 0) {
 				checkNumber.setBankId(null);
@@ -919,8 +924,6 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			checkPrintDao.createCheckNumberAudit(checkNumber);
 			
 			// TODO: create recoup
-			
-			// update check # assinged
 		} else {
 			checkNumberDto.setFirstCheckNumber(0);
 			checkNumberDto.setLastCheckNumber(0);

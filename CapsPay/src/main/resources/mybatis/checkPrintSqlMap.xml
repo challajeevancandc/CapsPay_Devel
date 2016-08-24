@@ -167,4 +167,23 @@
  
 	</select>
 	
+	<select id="getInvoiceGroupDetailsById" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnCheckPrintingDto">
+		SELECT ig.project_id AS projectId,
+	       ig.client_id AS clientId,
+	       ig.status AS status,
+	       ig.pay_date AS payDate,
+	       ig.bank_id AS bankId,
+	       ig.Invoice_Group_Id AS invoiceGroupId
+		FROM   Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
+		WHERE  ig.is_deleted = 0 AND ig.Invoice_Group_Id = #{invoiceGroupId}
+	</select>
+	
+	<update id="updateInvoiceGroupsForCheck"  parameterType="java.util.List">
+		<foreach collection="list" item="ig"  separator=";">
+			UPDATE CapsPay.Pr_Invoice_Group
+			SET status = #{ig.status}, updated_by = #{ig.updateUser}, pay_date = #{ig.payDate}, bank_id = #{ig.bankId}
+			WHERE invoice_group_id = #{ig.invoiceGroupId}
+		</foreach>
+	</update>
+	
 </mapper>

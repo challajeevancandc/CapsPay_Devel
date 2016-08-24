@@ -30,9 +30,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.projects.ReportGroupDetailProjectDao;
 import com.capspay.dto.gtn.BankCheckNumberDto;
@@ -71,9 +71,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	Environment environment;
 
 	@Autowired
-	InvoiceDao invoiceDao;
-
-	@Autowired
 	ReportGroupDetailProjectDao reportGroupDetailProjectDao;
 
 	@Autowired
@@ -86,6 +83,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	GtnService gtnService;
 
 	@Override
+	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
 	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) throws Exception {
 		logger.info("printChecks - Started");
 		long lastProjectId = 0;
@@ -102,8 +100,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		for (PrintJobDto job : jobs) {
 			if (job.getPrintType().equals(PrintType.CHECK)) {
 				long invoiceGroupId = job.getInvoiceGroupId();
-				GtnCheckPrintingDto checkPrintingDto = new GtnCheckPrintingDto();
-				
+				GtnCheckPrintingDto checkPrintingDto = gtnCalculationService.getInvoiceGroupDetailsById(job.getInvoiceGroupId());
 				// check whether invoice group already processing or erroed
 				if (StringUtils.isNotBlank(checkPrintingDto.getStatus()) && (checkPrintingDto.getStatus().equals(GtnConstants.RUNNING) || checkPrintingDto.getStatus().equals(GtnConstants.ERRORED))) {
 					String errorMessage = "Invoice Group is " + checkPrintingDto.getStatus() + " and Checks can not be printed at this time.";
@@ -154,6 +151,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 
 				checkPrintingDto.setStatus(GtnConstants.RUNNING);
 				checkPrintingDto.setBankId(job.getBankId());
+				checkPrintingDto.setUpdateUser(job.getUserId());
 				try {		
 					checkPrintingDtos.add(checkPrintingDto);
 					checkPrintingMaps.put(checkPrintingDto.getInvoiceGroupId(), checkPrintingDto);
@@ -188,7 +186,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					jobs.get(0).setErrorMessage(checkNumberDto.getErrorMessage());
 					updateInvoiceGroupStatus(checkPrintingDtos, GtnConstants.PROCESSED);
 					// update invoice group status 
-					invoiceDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
+					gtnCalculationService.updateInvoiceGroupsForCheck(checkPrintingDtos);
 					processedJobs.add(jobs.get(0));
 					return processedJobs;
 				} else {
@@ -197,7 +195,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						jobs.get(0).setErrorMessage(checkNumberDto.getErrorMessage());
 						updateInvoiceGroupStatus(checkPrintingDtos, GtnConstants.PROCESSED);
 						// update invoice group status 
-						invoiceDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
+						gtnCalculationService.updateInvoiceGroupsForCheck(checkPrintingDtos);
 						processedJobs.add(jobs.get(0));
 						return processedJobs;
 					}
@@ -286,7 +284,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		return processedJobs;
 	}
 
-	private void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) throws Exception{
+	public void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) throws Exception{
 		logger.info("printCheckJob - Started");
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
 		
