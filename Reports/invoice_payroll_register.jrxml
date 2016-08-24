@@ -99,7 +99,7 @@
 		<parameterDescription><![CDATA[Show full SSN or masked SSN]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pOrderBy" class="java.lang.String" isForPrompting="false">
+	<parameter name="pOrderBy" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Long">

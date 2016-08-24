@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subReport2" pageWidth="612" pageHeight="792" columnWidth="612" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subReport2" pageWidth="612" pageHeight="792" columnWidth="612" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="6c9f34ad-ab82-450e-8d76-4602db02d2ad">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
@@ -16,22 +16,11 @@
 		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_to" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pProject_to" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pCPJob_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoiceGroup_from" class="java.lang.String" isForPrompting="false">
@@ -109,11 +98,8 @@
 		<![CDATA[EXEC capspay.rp_register_summary
 $P{pOffice},
 $P{pClient_from},
-$P{pClient_to},
 $P{pProject_from},
-$P{pProject_to},
 $P{pCPJob_from},
-$P{pCPJob_to},
 $P{pInvoiceGroup_from},
 $P{pInvoiceGroup_to},
 $P{pInvoice_from},
@@ -180,7 +166,7 @@ $P{peor}]]>
 		<groupFooter>
 			<band height="34">
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="252" y="4" width="56" height="14"/>
+					<reportElement uuid="9a854100-7989-427e-a5d7-d6bf6d0ab86b" x="252" y="4" width="56" height="14"/>
 					<box>
 						<topPen lineWidth="0.5"/>
 					</box>
@@ -191,7 +177,7 @@ $P{peor}]]>
 					<textFieldExpression><![CDATA[$V{subTotal1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="235" y="18" width="73" height="14"/>
+					<reportElement uuid="c945ae86-33fa-48d8-937d-ab8c8d9dc967" x="235" y="18" width="73" height="14"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -199,7 +185,7 @@ $P{peor}]]>
 					<textFieldExpression><![CDATA[$V{subTotal2}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="501" y="4" width="56" height="14"/>
+					<reportElement uuid="d0ea4e95-3815-44d7-b387-7f80c5078a6c" x="501" y="4" width="56" height="14"/>
 					<box>
 						<topPen lineWidth="0.5"/>
 					</box>
@@ -210,7 +196,7 @@ $P{peor}]]>
 					<textFieldExpression><![CDATA[$V{subTotal5}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement mode="Opaque" x="501" y="18" width="56" height="14" backcolor="#CCCCFF"/>
+					<reportElement uuid="1f2adc10-6d6c-4c04-9c8f-3c01e2990bee" mode="Opaque" x="501" y="18" width="56" height="14" backcolor="#CCCCFF"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 						<paragraph rightIndent="2"/>
@@ -218,7 +204,7 @@ $P{peor}]]>
 					<textFieldExpression><![CDATA[$V{subTotal6}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="198" y="4" width="37" height="14"/>
+					<reportElement uuid="867aacdd-c04a-41ee-a84c-1397cdd49a4d" x="198" y="4" width="37" height="14"/>
 					<box>
 						<topPen lineWidth="0.5"/>
 					</box>
@@ -229,7 +215,7 @@ $P{peor}]]>
 					<textFieldExpression><![CDATA[$V{subTotal3}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="198" y="18" width="37" height="14"/>
+					<reportElement uuid="e36761cf-13ce-44cb-999f-a40a7defdbb7" x="198" y="18" width="37" height="14"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -237,28 +223,28 @@ $P{peor}]]>
 					<textFieldExpression><![CDATA[$V{subTotal4}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="9" y="4" width="100" height="14"/>
+					<reportElement uuid="9e2be39a-2666-400b-aa6c-809bf51b174d" x="9" y="4" width="100" height="14"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total Taxable Wages:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="9" y="18" width="100" height="14"/>
+					<reportElement uuid="cef4de03-0243-4b41-9b56-501e91525f87" x="9" y="18" width="100" height="14"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total Non-Tax Wages:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="321" y="18" width="100" height="14"/>
+					<reportElement uuid="b680fa1f-508f-4334-8487-3b66e8bc1573" x="321" y="18" width="100" height="14"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total Net:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="321" y="4" width="100" height="14"/>
+					<reportElement uuid="19a2a4c4-7423-4ab7-8009-ffca6c39603f" x="321" y="4" width="100" height="14"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
@@ -279,7 +265,7 @@ $P{peor}]]>
 	<columnHeader>
 		<band height="11">
 			<staticText>
-				<reportElement key="staticText-1" mode="Opaque" x="6" y="0" width="156" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+				<reportElement uuid="230893f9-189c-419a-b09c-56eff7115287" key="staticText-1" mode="Opaque" x="6" y="0" width="156" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -293,7 +279,7 @@ $P{peor}]]>
 				<text><![CDATA[Payment Type]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-9" mode="Opaque" x="192" y="0" width="43" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+				<reportElement uuid="4b87cc95-8f6f-4aab-a257-d3771d0c8ba8" key="staticText-9" mode="Opaque" x="192" y="0" width="43" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -307,7 +293,7 @@ $P{peor}]]>
 				<text><![CDATA[Hrs/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-10" mode="Opaque" x="235" y="0" width="10" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+				<reportElement uuid="1ef1583d-fa7b-4c08-8edd-a5e2db7aeb48" key="staticText-10" mode="Opaque" x="235" y="0" width="10" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -320,7 +306,7 @@ $P{peor}]]>
 				<text><![CDATA[]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-10" mode="Opaque" x="245" y="0" width="63" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+				<reportElement uuid="3681c3e9-8bc0-47bc-804b-2687eba105ad" key="staticText-10" mode="Opaque" x="245" y="0" width="63" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -334,7 +320,7 @@ $P{peor}]]>
 				<text><![CDATA[Wages]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-10" mode="Opaque" x="501" y="0" width="56" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
+				<reportElement uuid="e89bc359-722f-491e-a7a5-79510a8b36a0" key="staticText-10" mode="Opaque" x="501" y="0" width="56" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -348,7 +334,7 @@ $P{peor}]]>
 				<text><![CDATA[Amount]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-10" mode="Opaque" x="321" y="0" width="153" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
+				<reportElement uuid="64450e53-465c-449b-9026-965c9ed2d07f" key="staticText-10" mode="Opaque" x="321" y="0" width="153" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -362,7 +348,7 @@ $P{peor}]]>
 				<text><![CDATA[Deduction Type]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-9" mode="Opaque" x="162" y="0" width="30" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+				<reportElement uuid="a0a882f6-1112-44a3-9bf1-e9cd91963bf5" key="staticText-9" mode="Opaque" x="162" y="0" width="30" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -376,7 +362,7 @@ $P{peor}]]>
 				<text><![CDATA[State]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-10" mode="Opaque" x="474" y="0" width="27" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
+				<reportElement uuid="9a7ad736-073c-46eb-9669-8c815577e536" key="staticText-10" mode="Opaque" x="474" y="0" width="27" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -394,7 +380,7 @@ $P{peor}]]>
 	<detail>
 		<band height="11">
 			<rectangle>
-				<reportElement stretchType="RelativeToTallestObject" mode="Opaque" x="321" y="1" width="236" height="10" backcolor="#F5F2F2">
+				<reportElement uuid="86164c4a-5dc8-4064-9754-4246784f7b6e" stretchType="RelativeToTallestObject" mode="Opaque" x="321" y="1" width="236" height="10" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{lineIndex} % 2) > 0))]]></printWhenExpression>
 				</reportElement>
 				<graphicElement>
@@ -402,7 +388,7 @@ $P{peor}]]>
 				</graphicElement>
 			</rectangle>
 			<rectangle>
-				<reportElement stretchType="RelativeToTallestObject" mode="Opaque" x="5" y="1" width="303" height="10" backcolor="#F5F2F2">
+				<reportElement uuid="ce027517-6039-41df-ac19-3c6c960627c8" stretchType="RelativeToTallestObject" mode="Opaque" x="5" y="1" width="303" height="10" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{lineIndex} % 2) > 0))]]></printWhenExpression>
 				</reportElement>
 				<graphicElement>
@@ -410,7 +396,7 @@ $P{peor}]]>
 				</graphicElement>
 			</rectangle>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement x="245" y="1" width="63" height="10"/>
+				<reportElement uuid="6b1bebb1-4be4-4c93-881b-3772fd245c7f" x="245" y="1" width="63" height="10"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -418,7 +404,7 @@ $P{peor}]]>
 				<textFieldExpression><![CDATA[$F{pay_gross}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement x="6" y="1" width="156" height="10"/>
+				<reportElement uuid="aeb2380a-4d6a-43eb-8cba-6aa377d484ef" x="6" y="1" width="156" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -426,7 +412,7 @@ $P{peor}]]>
 				<textFieldExpression><![CDATA[$F{pay_type_code}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement x="198" y="1" width="37" height="10"/>
+				<reportElement uuid="124787d7-149d-40ff-acaa-853589244094" x="198" y="1" width="37" height="10"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -434,7 +420,7 @@ $P{peor}]]>
 				<textFieldExpression><![CDATA[$F{pay_units}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="321" y="1" width="153" height="10"/>
+				<reportElement uuid="6fff97ca-9052-43b2-930a-134257612fdc" x="321" y="1" width="153" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -442,7 +428,7 @@ $P{peor}]]>
 				<textFieldExpression><![CDATA[$F{ded_type_code}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement x="501" y="1" width="56" height="10"/>
+				<reportElement uuid="b731ec21-f020-4c59-8b47-3a41b05c02f6" x="501" y="1" width="56" height="10"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -450,7 +436,7 @@ $P{peor}]]>
 				<textFieldExpression><![CDATA[$F{ded_gross}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement x="162" y="1" width="30" height="10"/>
+				<reportElement uuid="dd7214ad-76e4-4d31-91dd-6b8dbea35d82" x="162" y="1" width="30" height="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -458,7 +444,7 @@ $P{peor}]]>
 				<textFieldExpression><![CDATA[$F{pay_state}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement x="474" y="1" width="27" height="10"/>
+				<reportElement uuid="92520362-8ace-4e1f-bb09-d44f9a9d21ab" x="474" y="1" width="27" height="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
