@@ -1118,3 +1118,10 @@ SET Source_Sql='SELECT DISTINCT printer_name AS sourceDisplayValue,
             FROM capspay.sys_printer ORDER BY printer_name'
 WHERE Report_Param_Id=11099
 GO
+
+UPDATE CapsPay.Rp_Report_Param
+SET Source_Sql='SELECT DISTINCT printer_name AS sourceDisplayValue,
+            capspay.printer_name AS sourceReportValue
+            FROM sys_printer ORDER BY printer_name'
+WHERE Report_Param_Id=11111
+GO
