@@ -513,7 +513,6 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
 				cfg.cls = 'saki-gms-nofilter';
 				cfg.height = me.height;
 				if (item.name === "ActionColumn") {
-					//debugger;
 					cfg = {
 						xtype : 'button',
 						iconCls : 'fa fa-filter',

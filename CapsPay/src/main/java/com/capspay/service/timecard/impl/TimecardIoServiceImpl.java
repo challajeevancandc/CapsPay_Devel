@@ -314,7 +314,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setTk10Value(null);
 				}
 
-				timecardDay.setDeleted(timecardDayDto.getDeleted() == 1 ? 1 : 0);
+				timecardDay.setDeleted(timecardDayDto.getDeleted());
 				
 				if (!crewTimecardDto.getRateUnit().equals("W")) {
 					if (crewTimecardDto.getNegotiationRate().compareTo(timecardDay.getPayRate()) == 0) {
@@ -615,6 +615,13 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						}*/
 					}
 				}
+			} else if (timecardDayDto.getTimecardDayId() != null && timecardDayDto.getTimecardDayId() > 0) {
+				// Delete time card day
+				// Load stored time card header
+				TimecardDay timecardDay = getEntityById(TimecardDay.class, timecardDayDto.getTimecardDayId());
+				timecardDay.setDeleted(1);
+				timecardDay.setUpdateUser(timecardDayDto.getUpdatedBy());
+				timecardDao.saveOrUpdateTimecardDay(timecardDay);
 			}
 		}
 		if (totalHours.compareTo(BigDecimal.ZERO) <= 0 && crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK)) {
