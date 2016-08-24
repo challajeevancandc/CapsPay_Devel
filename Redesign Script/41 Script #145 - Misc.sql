@@ -199,10 +199,10 @@ GO
 DROP TABLE CapsPay.Tc_Timecard_Billing_Fringe
 GO
 
-UPDATE CapsPay.rp_report_param SET Is_Deleted=1 WHERE Report_Id =994 AND Param_Id=52
-GO
-UPDATE CapsPay.rp_report_param SET Is_Deleted=1 WHERE Report_Id =997 AND Param_Id=16
-GO
+--UPDATE CapsPay.rp_report_param SET Is_Deleted=0 WHERE Report_Id =994 AND Param_Id=52
+--GO
+--UPDATE CapsPay.rp_report_param SET Is_Deleted=0 WHERE Report_Id =997 AND Param_Id=16
+--GO
 
 UPDATE CapsPay.Rp_Param Set Filter= 'aa_bank.Bank_Id' Where Filter='aa_bank.bank_no'
 UPDATE CapsPay.Rp_Param Set Filter= 'aa_employee_type.employee_type_id' Where Filter='aa_employee_type.employee_type'
@@ -1110,4 +1110,11 @@ Sort_Order,
 FROM CapsPay.As_Day_Type_Code_Old
 GO
 DROP TABLE CapsPay.As_Day_Type_Code_Old
+GO
+
+UPDATE CapsPay.Rp_Report_Param
+SET Source_Sql='SELECT DISTINCT printer_name AS sourceDisplayValue,
+            printer_name AS sourceReportValue
+            FROM capspay.sys_printer ORDER BY printer_name'
+WHERE Report_Param_Id=11099
 GO
