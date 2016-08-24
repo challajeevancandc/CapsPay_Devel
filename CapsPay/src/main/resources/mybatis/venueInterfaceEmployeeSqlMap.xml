@@ -65,7 +65,7 @@
 
     <select id="getClientEmployeeBySsn" parameterType ="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
     
-    	SELECT    t1.employee_id AS clientEmployeeId,
+    	SELECT   DISTINCT t1.employee_id AS clientEmployeeId,
 		          #{clientId} AS clientId,
 		          em.last_name AS lastName,
 		          em.first_name AS firstName,
@@ -74,9 +74,9 @@
 		          t1.am_employee_num AS amEmployeeNumber,
 		          t1.Suta_State AS sutaState,
 		          CASE WHEN eo.Employee_Type_Id = 1 THEN 1 ELSE 0 END AS isCorpInd,
-		          COALESCE(t1.is_deleted, 0) AS deleted,
-		          COALESCE(t1.update_count, 0) AS updateCount,
-		          COALESCE(t1.updated_on, GETDATE()) AS updateDatetime,
+		          0 AS deleted,
+		          0 AS updateCount,
+		          GETDATE() AS updateDatetime,
 		          COALESCE(t1.updated_by, 0) AS updateUser,
 		          eo.eor_employee_id AS eorEmployeeId,
 		          t2.user_id AS userId

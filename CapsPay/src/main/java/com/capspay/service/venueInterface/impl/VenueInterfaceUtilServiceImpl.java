@@ -259,11 +259,13 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		
 		List<HourTimecardGrossDto> timecardGrossList = new ArrayList<HourTimecardGrossDto>();
 				
-		Map<String, List<HourTimecardGrossDto>> map = new HashMap<String, List<HourTimecardGrossDto>>();
+		Map<String, HourTimecardDto> map = new HashMap<String, HourTimecardDto>();
 		List<HourTimecardGrossDto> hourTimecardGrossDto = null;
 		HourTimecardGrossDto timecardGrossDto = null;
 		String geoCode = null;
 		
+		
+		List<HourTimecardDto> hourTimecardList = new ArrayList<HourTimecardDto>();
 		for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : job.getVenueTimecardList()) {
 			geoCode = projectLocationDao.getSymmetryGeoCode(venueInterfaceTimecardDto.getWorkZip());
 			timecardGrossDto = new HourTimecardGrossDto();
@@ -271,27 +273,33 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			venueInterfaceTimecardDto.setGeoCode(geoCode);
 			if (map.containsKey(Ssn)) {
 				timecardGrossDto = getHourcardGrossLines(venueInterfaceTimecardDto, trakingKeysDto);
-				map.get(Ssn).add(timecardGrossDto);
+				map.get(Ssn).getHourTimecardGrossList().add(timecardGrossDto);
 			} else {
 				hourTimecardGrossDto = new ArrayList<HourTimecardGrossDto>();
 				timecardGrossDto = getHourcardGrossLines(venueInterfaceTimecardDto, trakingKeysDto);
 				hourTimecardGrossDto.add(timecardGrossDto);
-				map.put(Ssn, hourTimecardGrossDto);
+				
+				// Create hour card header
+				HourTimecardDto hourTimecardDto = new HourTimecardDto();
+				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+				BeanUtils.copyProperties(hourTimecardDto, timecardGrossDto);
+				
+				hourTimecardDto.setHourTimecardGrossList(hourTimecardGrossDto);
+				
+				hourTimecardDto.setProjectId(job.getProjectRow().getProjectId());
+				hourTimecardDto.setClientId(job.getClientRow().getClientId());
+				hourTimecardDto.setBatchId(batchDto.getBatchId());
+				hourTimecardDto.setBatchType(batchDto.getBatchType());
+				hourTimecardDto.setUpdateUser(timecardGrossDto.getUserId());
+				hourTimecardDto.setClientEmployeeId(venueInterfaceTimecardDto.getEmployeeId());
+				
+				map.put(Ssn, hourTimecardDto);
 			}
 		}
 		
 		for (String existingssn : map.keySet()) {
 			
-			timecardGrossList = map.get(existingssn);
-			HourTimecardDto hourTimecardDto = new HourTimecardDto();
-			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-			BeanUtils.copyProperties(hourTimecardDto, timecardGrossList.get(0));
-			hourTimecardDto.setHourTimecardGrossList(timecardGrossList);
-			hourTimecardDto.setProjectId(job.getProjectRow().getProjectId());
-			hourTimecardDto.setClientId(job.getClientRow().getClientId());
-			hourTimecardDto.setBatchId(batchDto.getBatchId());
-			hourTimecardDto.setBatchType(batchDto.getBatchType());
-			hourTimecardDto.setUpdateUser(timecardGrossList.get(0).getUserId());
+			HourTimecardDto hourTimecardDto = map.get(existingssn);
 			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			venueInterfaceTimecardDao.updateTimecardHeaderTotals(hourTimecardDto.getTimecardHeaderId());
