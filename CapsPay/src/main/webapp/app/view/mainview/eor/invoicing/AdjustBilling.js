@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 		region : 'center',
 		xtype : 'customgrid',
 		reference : 'adjustBillingListGrid',
+		enableGridFilter : true,
 		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
@@ -74,38 +75,45 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			text : 'Last Name',
 			minWidth : 200,
 			hidden : false,
-			dataIndex : 'lastName'
+			dataIndex : 'lastName',
+			filterField : true
 		}, {
 			text : 'First Name',
 			minWidth : 200,
 			hidden : false,
-			dataIndex : 'firstName'
+			dataIndex : 'firstName',
+			filterField : true
 		}, {
 			text : 'SSN',
 			minWidth : 150,
 			hidden : false,
-			dataIndex : 'ssn'
+			dataIndex : 'ssn',
+			filterField : true
 		}, {
 			text : 'Job Title',
 			minWidth : 250,
 			hidden : false,
-			dataIndex : 'scheduleOccupation'
+			dataIndex : 'scheduleOccupation',
+			filterField : true
 		}, {
 			text : 'Billing Type',
 			minWidth : 350,
 			hidden : false,
-			dataIndex : 'taxTypeDescription'
+			dataIndex : 'taxTypeDescription',
+			filterField : true
 		}, {
 			text : 'Tax Rate',
 			minWidth : 90,
 			hidden : false,
 			dataIndex : 'taxRate',
-			renderer : Ext.util.Format.numberRenderer('0.000000')
+			renderer : Ext.util.Format.numberRenderer('0.000000'),
+			filterField : true
 		}, {
 			text : 'Calc By',
 			minWidth : 90,
 			hidden : false,
-			dataIndex : 'calculateBy'
+			dataIndex : 'calculateBy',
+			filterField : true
 		}, {
 			text : 'Billed On',
 			minWidth : 90,
@@ -113,7 +121,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			dataIndex : 'amountBilledOn',
 			renderer : function(value) {
 				return '$' + Ext.util.Format.number(value, '0.00');
-			}
+			},
+			filterField : true
 		}, {
 			text : 'Amount',
 			minWidth : 90,
@@ -121,7 +130,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			dataIndex : 'amount',
 			renderer : function(value) {
 				return '$' + Ext.util.Format.number(value, '0.00');
-			}
+			},
+			filterField : true
 		}],
 		bind : {
 			store : '{billingList}'
