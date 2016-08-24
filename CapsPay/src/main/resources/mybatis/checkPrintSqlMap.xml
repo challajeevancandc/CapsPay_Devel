@@ -17,7 +17,8 @@
 	<select id="getNextBankCheckNumber" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="com.capspay.dto.gtn.BankCheckNumberDto">
 	  SELECT  next_check_num AS nextCheckNumber,
 	          lock_number AS lockNumber,
-	          lock_user AS lockUser
+	          lock_user AS lockUser,
+	          bank_check_num_id AS bankCheckNumberId
 	  FROM    Capspay.Aa_Bank_Check_Num
 	  WHERE   bank_id = #{bankId}
 	          AND lock_number = #{lockNumber}

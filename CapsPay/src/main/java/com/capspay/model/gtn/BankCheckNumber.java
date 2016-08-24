@@ -28,6 +28,7 @@ public class BankCheckNumber implements Serializable {
 	private Long nextCheckNumber;
 
 	@Column(name = "Lock_Number")
+	
 	private Long lockNumber;
 
 	@Column(name = "Lock_Datetime")

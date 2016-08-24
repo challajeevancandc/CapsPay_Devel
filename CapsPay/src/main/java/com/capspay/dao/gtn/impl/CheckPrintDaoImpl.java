@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
-import com.capspay.model.gtn.BankCheckNumber;
+import com.capspay.model.gtn.BankCheckNumberAudit;
 import com.capspay.model.gtn.PrinterAudit;
 
 @Repository
@@ -101,9 +101,10 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 
 	@Override
-	public void createCheckNumberAudit(BankCheckNumber checkNumber) throws Exception {
+	public void createCheckNumberAudit(BankCheckNumberAudit checkNumberAudit) throws Exception {
 		logger.info("CheckPrintDaoImpl -> createCheckNumberAudit");
-		entityManager.persist(checkNumber);
+		entityManager.persist(checkNumberAudit);
+		entityManager.flush();
 	}
 
 	@Override
