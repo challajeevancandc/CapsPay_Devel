@@ -639,6 +639,7 @@ AS
            invoice_date              DATE,
            work_date                 DATE,
            original_work_date        DATE,
+		   work_state				 VARCHAR(20),
            idcost_code               BIGINT,
            idcost_group              BIGINT,
            idcat_type                BIGINT,
@@ -834,13 +835,8 @@ AS
         NULL,
         NULL,
         NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
         NULL
+                
 
       EXECUTE CapsPay.rp_stt_batch_billings
         @P_Eor_Id,
@@ -1027,6 +1023,7 @@ AS
                    invoice_date,
                    work_date,
                    original_work_date,
+				   work_state,
                    idcost_code,
                    idcost_group,
                    idcat_type,
@@ -1154,6 +1151,7 @@ AS
                 e.invoice_date,
                 e.work_start_date AS work_date,
                 e.work_start_date AS original_work_date,
+				e.work_state,
                 NULL AS idcost_code,
                 e.idcost_group AS idcost_group,
                 NULL AS idcat_type,
@@ -1437,6 +1435,7 @@ AS
                    invoice_date,
                    work_date,
                    original_work_date,
+				   work_state,
                    idcost_code,
                    idcost_group,
                    idcat_type,
@@ -1552,6 +1551,7 @@ AS
              invoice_date,
              work_date,
              original_work_date,
+			 work_state,
              idcost_code,
              idcost_group,
              idcat_type,
@@ -1672,6 +1672,7 @@ AS
                    invoice_date,
                    work_date,
                    original_work_date,
+				   work_state,
                    idcost_code,
                    idcost_group,
                    idcat_type,
@@ -1799,6 +1800,7 @@ AS
                 b.invoice_date,
                 b.work_date AS work_date,
                 b.work_date AS original_work_date,
+				b.work_state,
                 NULL AS idcost_code,
                 COALESCE(Cl_project.Cost_Group_Id, Cl_client.Cost_Group_Id) AS idcost_group,
                 NULL AS idcat_type,
@@ -2052,6 +2054,7 @@ AS
                    invoice_date,
                    work_date,
                    original_work_date,
+				   work_state,
                    idcost_code,
                    idcost_group,
                    idcat_type,
@@ -2180,6 +2183,7 @@ AS
                 f.invoice_date,
                 NULL AS work_date,
                 NULL AS original_work_date,
+				NULL AS work_state,
                 NULL AS idcost_code,
                 COALESCE(Cl_project.Cost_Group_Id, Cl_client.Cost_Group_Id) AS idcost_group,
                 NULL AS idcat_type,
@@ -2426,6 +2430,7 @@ AS
                    invoice_date,
                    work_date,
                    original_work_date,
+				   work_state,
                    idcost_code,
                    idcost_group,
                    idcat_type,
@@ -2552,6 +2557,7 @@ AS
                 b.invoice_date AS invoice_date,
                 b.work_date AS work_date,
                 b.work_date AS original_work_date,
+				NULL as work_state,
                 NULL AS idcost_code,
                 COALESCE(Cl_project.Cost_Group_Id, Cl_client.Cost_Group_Id) AS idcost_group,
                 NULL AS idcat_type,
@@ -2795,4 +2801,3 @@ AS
       WHERE  week_ending_date IS NULL
              AND work_date IS NOT NULL
   END 
-GO
