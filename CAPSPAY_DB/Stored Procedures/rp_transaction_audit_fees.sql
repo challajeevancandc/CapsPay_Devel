@@ -333,7 +333,7 @@ AS
                  NULL AS wcomp_type_code,
                  1 AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 isnull(wcState.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
+                 isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
                  billing.calc_by AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount
       FROM       #bea2keys
@@ -343,16 +343,15 @@ AS
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id
       INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id
-      LEFT JOIN  #wc_state_effective ON cl.wc_group_id = #wc_State_Effective.wc_group_id
-                                        AND billing.wc_code_id = #wc_State_Effective.wc_code_id
-                                        AND billing.work_state = #wc_State_Effective.state
-      LEFT JOIN  Capspay.Cf_Wc_State wcState ON #wc_State_Effective.wc_group_id = wcState.wc_group_id
+      LEFT JOIN  (SELECT DISTINCT #wc_State_Effective.wc_group_id,#wc_State_Effective.wc_code_id,#wc_State_Effective.state,wcstate.Rate
+	 FROM #wc_state_effective INNER JOIN Capspay.Cf_Wc_State wcState ON #wc_State_Effective.wc_group_id = wcState.wc_group_id
                                                 AND #wc_State_Effective.wc_code_id = wcState.wc_code_id
                                                 AND #wc_State_Effective.state = wcState.state
                                                 AND #wc_State_Effective.effective_date = wcState.effective_date
                                                 AND wcState.is_deleted = 0
-                                                AND wcState.is_employee_workers_comp = 0
-      LEFT JOIN  Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
+                                                AND wcState.is_employee_workers_comp = 0) wc ON cl.wc_group_id = wc.wc_group_id
+                                        AND billing.wc_code_id = wc.wc_code_id
+                                        AND billing.work_state = wc.state
       WHERE      billing.line_type = 'W'
       GROUP      BY
         isnull(wcType.description, ''),
