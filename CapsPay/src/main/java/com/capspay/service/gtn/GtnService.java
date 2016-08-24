@@ -102,4 +102,8 @@ public interface GtnService {
 
 	BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception;
 
+	int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto) throws Exception;
+
+	int updateBankNextCheckNumber(BankCheckNumberDto checkNumberDto);
+
 }

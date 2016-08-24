@@ -51,7 +51,10 @@
 	
 	<update id="updateBankNextCheckNumber" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
       UPDATE    Capspay.Aa_Bank_Check_Num
-      SET       next_check_num = #{nextCheckNumber} 
+      SET       next_check_num = #{nextCheckNumber},
+      			lock_number = 0, 
+      			lock_user = 0,
+      			lock_datetime = GETDATE()
       WHERE     bank_id = #{bankId}
                 AND lock_number = #{lockNumber}
                 AND lock_user = #{lockUser};

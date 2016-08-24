@@ -828,6 +828,19 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		return checkNumber;
 	}
 	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto) throws Exception {
+		logger.info("unLockBankCheckNumber - Started");
+		return checkPrintDao.unLockBankCheckNumber(checkNumberDto);
+	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public int updateBankNextCheckNumber(BankCheckNumberDto checkNumberDto) {
+		logger.info("updateBankNextCheckNumber - Started");
+		return checkPrintDao.updateBankNextCheckNumber(checkNumberDto);
+	}
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
