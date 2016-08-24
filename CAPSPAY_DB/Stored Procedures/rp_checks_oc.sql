@@ -144,8 +144,8 @@ AS
            cfname         VARCHAR(50),
            cdeptno        VARCHAR(15),
            cchktype       VARCHAR(1),
-           dcheckclear    DATETIME,
-           dcheck         DATETIME,
+           dcheckclear    DATE,
+           dcheck         DATE,
            nchkamt        DECIMAL(28,2),
            cdeptname      VARCHAR(30),
            cbankname      VARCHAR(35),
@@ -161,7 +161,7 @@ AS
            am_sortno      SMALLINT
         )
 
-            INSERT INTO #treport
+      INSERT INTO #treport
                   (xsortby,
                    cbankno,
                    cchkno,
@@ -246,7 +246,7 @@ AS
                                            NULL
                                        END
              AND psps.pay_date BETWEEN isnull(@P_CheckDate_From, psps.pay_date) AND isnull(@P_CheckDate_To, psps.pay_date)
-             AND bank.bank_no BETWEEN isnull(@P_Bank_From, bank.bank_no) AND isnull(@P_Bank_To, bank.bank_no)
+             AND bank.bank_id BETWEEN isnull(@P_Bank_From, bank.bank_no) AND isnull(@P_Bank_To, bank.bank_no)
              AND mast.SSN BETWEEN isnull(@P_SSN_From, mast.SSN) AND isnull(@P_SSN_To, mast.SSN)
              AND pspa.payment_type = CASE isnull(@P_Check_Type, 'C')
                                        WHEN 'C' THEN
@@ -314,4 +314,3 @@ AS
 
 
 
-GO
