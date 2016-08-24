@@ -188,6 +188,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					// update invoice group status 
 					gtnCalculationService.updateInvoiceGroupsForCheck(checkPrintingDtos);
 					processedJobs.add(jobs.get(0));
+					// gtnService.unLockBankCheckNumber(checkNumberDto);
 					return processedJobs;
 				} else {
 					checkNumberDto = getNextBankCheckNumber(checkNumberDto);
@@ -197,6 +198,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						// update invoice group status 
 						gtnCalculationService.updateInvoiceGroupsForCheck(checkPrintingDtos);
 						processedJobs.add(jobs.get(0));
+						gtnService.unLockBankCheckNumber(checkNumberDto);
 						return processedJobs;
 					}
 				}
@@ -229,18 +231,21 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					}
 				}
 				
+				
+				
 				// remove all errored/processed jobs
 				jobs.removeAll(processedJobs);
 				if(jobs.size() == 0) {
 					return processedJobs;
 				}
 				
-				if (checkPrintDao.updateBankNextCheckNumber(checkNumberDto) != 1) {
+				if (gtnService.updateBankNextCheckNumber(checkNumberDto) != 1) {
 					String errorMessage = "Cannot update the Next Check number for the Bank";
 					jobs.get(0).setErrorMessage(errorMessage);
 					logger.error(errorMessage);
 					gtnCalculationService.updateInvoiceGroupStatuses(getInvoiceGroupList(jobs, GtnConstants.PROCESSED));
 					processedJobs.add(jobs.get(0));
+					gtnService.unLockBankCheckNumber(checkNumberDto);
 					return processedJobs;
 				}
 			} catch (Exception e) {
@@ -250,20 +255,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				gtnCalculationService.updateInvoiceGroupStatuses(getInvoiceGroupList(jobs, GtnConstants.PROCESSED));
 				processedJobs.add(jobs.get(0));
 				return processedJobs;
-			} finally {
-				if (checkNumberDto != null && checkNumberDto.getLockNumber() != 0) {
-					try {
-						checkPrintDao.unLockBankCheckNumber(checkNumberDto);
-					} catch (Exception e) {
-						e.printStackTrace();
-						logger.error(e.getLocalizedMessage());
-						jobs.get(0).setErrorMessage("Error: " + e.getLocalizedMessage());
-						gtnCalculationService.updateInvoiceGroupStatuses(getInvoiceGroupList(jobs, GtnConstants.PROCESSED));
-						processedJobs.add(jobs.get(0));
-						return processedJobs;
-					}
-				}
-			}
+			} 
 		}
 		
 		// verify and print check
