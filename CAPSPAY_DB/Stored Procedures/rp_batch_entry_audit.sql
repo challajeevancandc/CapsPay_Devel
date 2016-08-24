@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
+ALTER PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
                                                   @P_Project_Id             VARCHAR(Max),
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(Max),
                                                   @P_Invoice_Group_Id_From  BIGINT,
@@ -63,6 +63,9 @@ AS
 
       IF OBJECT_ID('tempdb..#BEAHol') IS NOT NULL
         DROP TABLE #beahol;
+
+      IF OBJECT_ID('tempdb..#beavac') IS NOT NULL
+        DROP TABLE #beavac;
 
       IF OBJECT_ID('tempdb..#BEAAgg') IS NOT NULL
         DROP TABLE #beaagg;
@@ -1020,8 +1023,7 @@ AS
 
       --Holiday Amount
       SELECT     #beakeys.timecard_header_id,
-                 SUM(isnull(Tcf.fringe_amount, 0)) AS Holiday_accrued,
-                 0 AS Vac_hol_paid
+                 SUM(isnull(Tcf.fringe_amount, 0)) AS Holiday_accrued
       INTO       #beahol
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -1036,15 +1038,13 @@ AS
         #beakeys.timecard_header_id
 
       --Vacation Amount
-      UPDATE #beahol
-      SET    vac_hol_paid = a.vac_hol_paid
-      FROM   #beahol
-             INNER JOIN (SELECT tcg.timecard_header_id,
-                                SUM(iif(tcg.is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid
-                         FROM   #tmp_gross_lines tcg
-                         WHERE  tcg.is_deleted = 0
-                         GROUP  BY
-                          tcg.timecard_header_id) AS a ON a.timecard_header_id = #beahol.timecard_header_id
+      SELECT tcg.timecard_header_id,
+             SUM(iif(tcg.is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid
+      INTO   #beavac
+      FROM   #tmp_gross_lines tcg
+      WHERE  tcg.is_deleted = 0
+      GROUP  BY
+        tcg.timecard_header_id
 
       --  ---------------------------------
       --  transactions: earnings
@@ -1150,7 +1150,7 @@ AS
                  iif(@P_Report_Id IN (2, 3)
                      AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units) AS rate_units,
                  tcg.is_hide_rate,
-                 isnull(Hol.vac_hol_paid, 0) AS Vac_hol_paid,
+                 isnull(vac.vac_hol_paid, 0) AS Vac_hol_paid,
                  isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
                  0 AS Is_billable_deduction,
                  SUM(iif(@P_Report_Id IN (2, 3)
@@ -1168,6 +1168,7 @@ AS
       LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
       LEFT JOIN  Capspay.Su_Tracking_Key_Set Tks ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id
       LEFT JOIN  #beahol Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
+      LEFT JOIN  #beavac vac ON vac.timecard_header_id = #beakeys.timecard_header_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                         AND Cpjn.is_deleted = 0
       WHERE      (@P_Client_Prod_Job_Num_Id IS NULL
@@ -1265,7 +1266,7 @@ AS
             AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units),
         tcg.is_hide_rate,
         isnull(Hol.holiday_accrued, 0),
-        isnull(Hol.vac_hol_paid, 0)
+        isnull(vac.vac_hol_paid, 0)
 
       IF @P_Report_Id IN (2, 3)
         BEGIN
@@ -1494,7 +1495,7 @@ AS
                  + Ded_type.[description] AS Payment_type,
                  SUM(isnull(ded.amount, 0)) AS Pay_amount,
                  isnull(hol.holiday_accrued, 0),
-                 isnull(hol.vac_hol_paid, 0)
+                 isnull(vac.vac_hol_paid, 0)
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
@@ -1504,11 +1505,12 @@ AS
       INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded.deduction_type_id = Ded_type.deduction_type_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_Deduction emp_ded ON ded.eor_employee_deduction_id = emp_ded.eor_employee_deduction_id
       LEFT JOIN  #beahol Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
+      LEFT JOIN  #beavac vac ON vac.timecard_header_id = #beakeys.timecard_header_id
       GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
         isnull(hol.holiday_accrued, 0),
-        isnull(hol.vac_hol_paid, 0),
+        isnull(vac.vac_hol_paid, 0),
         isnull(Ded_type.is_billable_deduction, 0),
         concat(CASE
                  WHEN ded.tk1_val = '' THEN
@@ -1784,14 +1786,13 @@ AS
                     NULL
                   ELSE
                     '<SPAN STYLE="white-space: pre">'
-                --+
-                --STUFF(( SELECT DISTINCT concat('Oth State:', REPLICATE('&nbsp;', 5), '<b>', isnull(W4_non_res1.State, ''), REPLICATE('&nbsp;', 18), '</b>', isnull(W4_non_res1.W4_parms, ''), '<br>'
-                --)
-                --FROM
-                --#tmp_ig_employee_state_w42 w4_non_res1 WHERE W4_non_res1.Eor_employee_id = Eor_emp_addr.Eor_employee_id AND Eor_emp_addr.[State] != W4_non_res1.State AND W4_non_res1.Info_date
-                --=
-                --#beakeys.As_of_date FOR Xml Path( '' ), Type ).value( '.', 'NVARCHAR(MAX)' ), 1, 0, '')
-                --+ '</SPAN>'
+                    + STUFF(( SELECT DISTINCT concat('Oth State:', REPLICATE('&nbsp;', 5), '<b>', isnull(W4_non_res1.state, ''), REPLICATE('&nbsp;', 18), '</b>', isnull(W4_non_res1.w4_parms, ''),
+                    '<br>'
+                    )
+                    FROM
+                    #tmp_ig_employee_state_w42 w4_non_res1 WHERE W4_non_res1.eor_employee_id = Eor_emp_addr.eor_employee_id AND Eor_emp_addr.[state] != W4_non_res1.state AND W4_non_res1.info_date =
+                    #beakeys.as_of_date FOR Xml Path( '' ), Type ).value( '.', 'NVARCHAR(MAX)' ), 1, 0, '')
+                    + '</SPAN>'
                 END AS Other_statetaxfiling,
                 #beakeys.as_of_date
       INTO      #state_withholding
@@ -2390,6 +2391,9 @@ AS
 
       IF OBJECT_ID('tempdb..#BEAHol') IS NOT NULL
         DROP TABLE #beahol;
+
+      IF OBJECT_ID('tempdb..#beavac') IS NOT NULL
+        DROP TABLE #beavac;
 
       IF OBJECT_ID('tempdb..#BEAAgg') IS NOT NULL
         DROP TABLE #beaagg;
