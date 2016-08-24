@@ -13,7 +13,15 @@ Ext.define('CapsPay.model.NavigationMenuList', {
 			if (menu) {
 				if (newNode.get('securableName').indexOf('-') == -1) {
 					if (Permission.isUserPermitable(menu)) {
-						return true;
+						if (Helper.isClientUser()) {
+							if (Helper.getCurrentClientData().clientType == "COMMERCIAL" && menu =='EmProjectEmployee') { 
+								return false;
+							} else {
+								return true;
+							}							
+						} else {
+							return true;
+						}
 					} else {
 						return false;
 					}
