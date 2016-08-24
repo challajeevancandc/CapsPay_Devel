@@ -292,6 +292,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				hourTimecardDto.setBatchType(batchDto.getBatchType());
 				hourTimecardDto.setUpdateUser(timecardGrossDto.getUserId());
 				hourTimecardDto.setClientEmployeeId(venueInterfaceTimecardDto.getEmployeeId());
+				hourTimecardDto.setStartOfWeek(timecardGrossDto.getWorkStartDate());
+				hourTimecardDto.setWorkStartWeek(timecardGrossDto.getWorkStartDate());
 				
 				map.put(Ssn, hourTimecardDto);
 			}

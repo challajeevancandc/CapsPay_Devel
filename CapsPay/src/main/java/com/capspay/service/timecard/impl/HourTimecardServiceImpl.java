@@ -607,6 +607,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								} else if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
 									
 									BeanUtils.copyProperties(projectEmployeeForTimecardDto, timecardGrossDto);
+									
 									projectEmployeeOccupationDto = hourTimecardDao.getOccupationDetail(timecardGrossDto.getProjectEmployeeId(), timecardGrossDto.getContractUnionScheduleOccupationId());
 									
 									if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
