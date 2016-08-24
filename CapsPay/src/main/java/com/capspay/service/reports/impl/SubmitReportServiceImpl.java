@@ -209,6 +209,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRED, timeout = 3600)
 	public Map<String, String> buildReport(Map<String, String> parameters) throws Exception {
 		
 		logger.debug("*********\n\t Received request for report '" + parameters.get("reportName") + "'");
