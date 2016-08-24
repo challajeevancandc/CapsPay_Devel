@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.200000000000016"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="87"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1433,7 +1433,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 	<lastPageFooter>
 		<band height="53">
 			<staticText>
-				<reportElement uuid="47b418f6-b324-47fd-8e91-76d90aab81b0" key="staticText-37" mode="Opaque" x="2" y="8" width="122" height="15" backcolor="#CCCCFF">
+				<reportElement uuid="47b418f6-b324-47fd-8e91-76d90aab81b0" key="staticText-37" mode="Opaque" x="2" y="8" width="130" height="15" backcolor="#CCCCFF">
 					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
 				</reportElement>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -1449,7 +1449,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<text><![CDATA[Parameters used to run this report:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="ba51f497-0a32-4d93-93e6-2fdee90f3d4a" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="128" y="8" width="621" height="15">
+				<reportElement uuid="ba51f497-0a32-4d93-93e6-2fdee90f3d4a" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="138" y="8" width="610" height="15">
 					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="html">
