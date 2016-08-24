@@ -294,6 +294,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				hourTimecardDto.setClientEmployeeId(venueInterfaceTimecardDto.getEmployeeId());
 				hourTimecardDto.setStartOfWeek(timecardGrossDto.getWorkStartDate());
 				hourTimecardDto.setWorkStartWeek(timecardGrossDto.getWorkStartDate());
+				hourTimecardDto.setGuaranteeDays(0);
+				hourTimecardDto.setGuaranteeHours(BigDecimal.ZERO);
 				
 				map.put(Ssn, hourTimecardDto);
 			}
