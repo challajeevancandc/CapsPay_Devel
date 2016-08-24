@@ -509,6 +509,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		bankCheckNumberDto.setNextCheckNumber(checkNumberDto.getNextCheckNumber());
 		bankCheckNumberDto.setLockNumber(checkNumberDto.getLockNumber());
 		bankCheckNumberDto.setLockUser(checkNumberDto.getLockUser());
+		bankCheckNumberDto.setBankCheckNumberId(checkNumberDto.getBankCheckNumberId());
 		return bankCheckNumberDto;
 	}
 

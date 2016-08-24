@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.model.gtn.BankCheckNumber;
+import com.capspay.model.gtn.BankCheckNumberAudit;
 import com.capspay.model.gtn.PrinterAudit;
 
 public interface CheckPrintDao {
@@ -33,7 +34,7 @@ public interface CheckPrintDao {
 
 	int updateInvoiceGroupBank(BankCheckNumberDto checkNumberDto);
 
-	void createCheckNumberAudit(BankCheckNumber checkNumber) throws Exception;
+	void createCheckNumberAudit(BankCheckNumberAudit checkNumberAudit) throws Exception;
 
 	void insertPrinterAudit(PrinterAudit printerAudit);
 

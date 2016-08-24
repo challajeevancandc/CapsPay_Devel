@@ -35,7 +35,7 @@ import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.timecard.DeductionDto;
-import com.capspay.model.gtn.BankCheckNumber;
+import com.capspay.model.gtn.BankCheckNumberAudit;
 import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.Invoice;
@@ -907,21 +907,19 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				return checkNumberDto;
 			}
 			
-			BankCheckNumber checkNumber = new BankCheckNumber();
+			BankCheckNumberAudit checkNumberAudit = new BankCheckNumberAudit();
 			
-			checkNumber.setBankCheckNumberId(null);
-			checkNumber.setBankId(checkNumberDto.getBankId());
-			checkNumber.setLockDatetime(DateUtil.getFullDate());
-			checkNumber.setLockNumber(checkNumberDto.getLockNumber());
-			checkNumber.setLockUser(checkNumberDto.getLockUser());
-			checkNumber.setNextCheckNumber(checkNumber.getNextCheckNumber());
-			
-			if (checkNumber.getBankId() == null || checkNumber.getBankId() == 0) {
-				checkNumber.setBankId(null);
-			}
+			checkNumberAudit.setBankCheckNumberAuditId(null);
+			checkNumberAudit.setBankId(checkNumberDto.getBankId());
+			checkNumberAudit.setIsDleted(0);
+			checkNumberAudit.setInvoiceGroupId(checkNumberDto.getInvoiceGroupId());
+			checkNumberAudit.setFromCheckNumber(checkNumberDto.getFirstCheckNumber());
+			checkNumberAudit.setToCheckNumber(checkNumberDto.getLastCheckNumber());
+			checkNumberAudit.setCreatedOn(DateUtil.getFullDate());
+			checkNumberAudit.setUpdateUser(checkNumberDto.getLockUser());
 			
 			// create print audit
-			checkPrintDao.createCheckNumberAudit(checkNumber);
+			checkPrintDao.createCheckNumberAudit(checkNumberAudit);
 			
 			// TODO: create recoup
 		} else {
