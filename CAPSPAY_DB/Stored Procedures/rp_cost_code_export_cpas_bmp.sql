@@ -106,7 +106,9 @@ AS
            wc                        DECIMAL(18, 2) DEFAULT 0,
            handling_fee              DECIMAL(18, 2) DEFAULT 0,
            phw                       DECIMAL(18, 2) DEFAULT 0,
-           week_ending_date          DATE
+           week_ending_date          DATE,
+		   work_state				 VARCHAR(20)
+
         )
 
       CREATE TABLE #texport
@@ -145,6 +147,7 @@ AS
            invoice_date              DATE,
            work_date                 DATE,
            original_work_date        DATE,
+		   work_state				 VARCHAR(20),
            idcost_code               BIGINT,
            idcost_group              BIGINT,
            idcat_type                BIGINT,
@@ -711,7 +714,8 @@ AS
                    wc,
                    handling_fee,
                    phw,
-                   week_ending_date)
+                   week_ending_date,
+				   work_state)
       SELECT record_type,
              invoice_number,
              invoice_date,
@@ -763,7 +767,8 @@ AS
              isnull(wc, 0) AS wc,
              isnull(handling_fee, 0) AS phw,
              isnull(phw, 0) AS phw,
-             week_ending_date
+             week_ending_date,
+			 work_state
       FROM   #tworking
 
       ALTER TABLE #tresult
@@ -810,7 +815,8 @@ AS
              SUM(handling_fee) AS handling_fee,
              SUM(phw) AS phw,
              week_ending_date,
-             is_negative_line
+             is_negative_line,
+			 work_state
       INTO   #tresultfinal
       FROM   #tresult
       GROUP  BY
@@ -841,7 +847,8 @@ AS
         employee_state,
         employee_zip,
         week_ending_date,
-        is_negative_line;
+        is_negative_line,
+		work_state;
 
       INSERT #texport
              (record_order,
@@ -893,6 +900,9 @@ AS
              + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk9_val)), '')
                                                                     + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk10_val)), '')
                                                                                                                            + REPLICATE(' ', 15), 15), @Field_Delimiter,
+			format(#tresultfinal.check_date,'MMddyyyy'),@Field_Delimiter,LEFT(isnull(#tresultfinal.check_number, '')
+                             + REPLICATE(' ', 10), 10),@Field_Delimiter,LEFT(isnull(#tresultfinal.work_state, '')
+                             + REPLICATE(' ', 20), 20),@Field_Delimiter,
 
              '')
       FROM   #tresultfinal
@@ -949,7 +959,9 @@ AS
   isnull(MAX(LTRIM(RTRIM(#tresult.tk8_val))), '')
   + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk9_val))), '')
   + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk10_val))), '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter, '')
+  + REPLICATE(' ', 15), 15), @Field_Delimiter,format(#tresult.check_date,'MMddyyyy'),@Field_Delimiter,LEFT(isnull(#tresult.check_number, '')
+                             + REPLICATE(' ', 10), 10),@Field_Delimiter,LEFT(isnull(#tresult.work_state, '')
+                             + REPLICATE(' ', 20), 20),@Field_Delimiter, '')
   FROM   #tresult
   WHERE  #tresult.record_type IN('Billing', 'Fringe', 'BatchBilling')
   GROUP  BY
@@ -968,7 +980,10 @@ AS
   END),
   #tresult.tk1_val,
   #tresult.tk2_val,
-  #tresult.is_negative_line
+  #tresult.is_negative_line.
+  #tresult.check_number,
+  #tresult.check_date,
+  #tresult.work_state
   HAVING
   SUM(#tresult.transaction_amount) != 0
   ORDER  BY
@@ -1018,4 +1033,3 @@ AS
 
   END
 
-GO
