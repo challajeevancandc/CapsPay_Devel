@@ -17,6 +17,8 @@ public class GtnCheckPrintingDto implements Serializable {
 	private Integer clientId;
 	
 	private String payDate;
+	
+	private Integer updateUser;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -64,6 +66,14 @@ public class GtnCheckPrintingDto implements Serializable {
 
 	public void setPayDate(String payDate) {
 		this.payDate = payDate;
+	}
+
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
 	}
 
 }

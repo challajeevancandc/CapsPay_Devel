@@ -1,36 +1,43 @@
 package com.capspay.dao.gtn;
 
+import java.util.List;
+
 import com.capspay.dto.gtn.BankCheckNumberDto;
+import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.model.gtn.BankCheckNumber;
 import com.capspay.model.gtn.PrinterAudit;
 
 public interface CheckPrintDao {
-	public int lockCheckNumberForBank(BankCheckNumberDto bankCheckNumberDto);
+	
+	int lockCheckNumberForBank(BankCheckNumberDto bankCheckNumberDto);
 
-	public BankCheckNumberDto getNextBankCheckNumber(BankCheckNumberDto checkNumberDto);
+	BankCheckNumberDto getNextBankCheckNumber(BankCheckNumberDto checkNumberDto);
 
-	public int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto) throws Exception;
+	int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto) throws Exception;
 
-	public BankCheckNumberDto countChecks(BankCheckNumberDto checkNumberDto);
+	BankCheckNumberDto countChecks(BankCheckNumberDto checkNumberDto);
 
-	public int updateBankNextCheckNumber(BankCheckNumberDto checkNumberDto);
+	int updateBankNextCheckNumber(BankCheckNumberDto checkNumberDto);
 
-	public int testCheckNumbersAssigned(BankCheckNumberDto checkNumberDto);
+	int testCheckNumbersAssigned(BankCheckNumberDto checkNumberDto);
 
-	public int applyCheckNumbersToPaySheet(BankCheckNumberDto checkNumberDto);
+	int applyCheckNumbersToPaySheet(BankCheckNumberDto checkNumberDto);
 
-	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception;
+	String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception;
 
-	public String checkMissingPayments(BankCheckNumberDto checkNumberDto) throws Exception;
+	String checkMissingPayments(BankCheckNumberDto checkNumberDto) throws Exception;
 
-	public int applyCheckNumbersToPayments(BankCheckNumberDto checkNumberDto);
+	int applyCheckNumbersToPayments(BankCheckNumberDto checkNumberDto);
 
-	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumberDto) throws Exception;
+	void applyMemoLinesToChecks(BankCheckNumberDto checkNumberDto) throws Exception;
 
-	public int updateInvoiceGroupBank(BankCheckNumberDto checkNumberDto);
+	int updateInvoiceGroupBank(BankCheckNumberDto checkNumberDto);
 
-	public void createCheckNumberAudit(BankCheckNumber checkNumber) throws Exception;
+	void createCheckNumberAudit(BankCheckNumber checkNumber) throws Exception;
 
-	public void insertPrinterAudit(PrinterAudit printerAudit);
+	void insertPrinterAudit(PrinterAudit printerAudit);
 
+	GtnCheckPrintingDto getInvoiceGroupDetailsById(Long invoiceGroupId);
+
+	void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
 }
