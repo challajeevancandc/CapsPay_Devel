@@ -547,6 +547,16 @@ AS
       CREATE CLUSTERED INDEX Idx_stt_earnings_idkeys
         ON #stt_earnings (pay_sheet_id, pay_card_id, pay_card_gross_id, timecard_header_id, tk1_val, client_id, project_id, schedule_occupation_id);
 
+	   IF(@P_Invoice_Id_From IS NOT NULL)
+	   BEGIN
+	   SET @P_Invoice_Id_From=(SELECT Invoice_Id FROM CapsPay.Pr_Invoice WHERE Invoice_Num=@P_Invoice_Id_From)
+	   END
+
+	   IF(@P_Invoice_Id_To IS NOT NULL)
+	   BEGIN
+	   SET @P_Invoice_Id_To=(SELECT Invoice_Id FROM CapsPay.Pr_Invoice WHERE Invoice_Num=@P_Invoice_Id_To)
+	   END
+
       EXECUTE Capspay.rp_stt_earnings_ftv
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
@@ -681,10 +691,10 @@ AS
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
         @P_Invoice_Id_From,
         @P_Invoice_Id_To,
+        NULL,
+        NULL,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
         @P_Office_Id,
@@ -807,10 +817,10 @@ AS
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
         @P_Invoice_Id_From,
         @P_Invoice_Id_To,
+        NULL,
+        NULL,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
         @P_Office_Id,
@@ -887,10 +897,10 @@ AS
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
         @P_Invoice_Id_From,
         @P_Invoice_Id_To,
+        NULL,
+        NULL,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
         @P_Office_Id,
