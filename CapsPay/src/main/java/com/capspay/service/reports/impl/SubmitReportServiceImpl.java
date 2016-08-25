@@ -182,7 +182,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						String invoiceNumber = parameters.get("pInvoice_from");
 						String eorId = parameters.get("peor");
 						if (invoiceNumber != null) {
-							clientDiskReport = this.submitReportDao.getClientDiskReport(reportId, invoiceNumber, eorId);
+							clientDiskReport = this.submitReportDao.getClientDiskReport(invoiceNumber, eorId);
 						}
 					}
 					if (clientDiskReport != null) {

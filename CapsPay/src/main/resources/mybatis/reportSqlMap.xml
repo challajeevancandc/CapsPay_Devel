@@ -53,7 +53,7 @@
     </select>
     
     <select id="getClientDiskReport" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ReportComboDto">
-		EXEC usp_getclientdiskreport #{reportId}, #{invoiceNum}, #{eorId};
+		EXEC capspay.usp_get_client_disk_report #{invoiceNum}, #{eorId};
 	</select>
 	
 	<!-- Submit reports query-->

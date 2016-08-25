@@ -145,12 +145,11 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public ReportComboDto getClientDiskReport(int reportId, String invoiceNumber, String eorId) {
+	public ReportComboDto getClientDiskReport(String invoiceNumber, String eorId) {
 		logger.info("SubmitReportDaoImpl -> getClientDiskReport");
 		ReportComboDto report = new ReportComboDto();
 		try {
 			Map<String, String> parameters = new HashMap<String, String>();
-			parameters.put("reportId", "" + reportId);
 			parameters.put("invoiceNum", invoiceNumber);
 			parameters.put("eorId", eorId);
 
