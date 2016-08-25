@@ -797,13 +797,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$P{pProject_from} != null ?
-    ($F{min_work_date}.equals($F{max_work_date}) ?
-        ((new SimpleDateFormat("MM/dd/yyyy")).format($P{REPORT_SCRIPTLET}.getStartOfWeek($F{min_work_date})))
-        :((new SimpleDateFormat("MM/dd/yyyy")).format($P{REPORT_SCRIPTLET}.getStartOfWeek($F{min_work_date})) +
-        " - " +
-        (new SimpleDateFormat("MM/dd/yyyy")).format($P{REPORT_SCRIPTLET}.getEndOfWeek($F{max_work_date}))))
-    : $F{work_days}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[ $F{work_days}]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 					<reportElement uuid="896646bd-ceab-4a39-89f3-fa59484b573c" x="507" y="0" width="128" height="12"/>
