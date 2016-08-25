@@ -3,10 +3,8 @@ GO
 SET ANSI_NULLS ON
 GO
 CREATE Procedure [CapsPay].[rp_deduction_transactions] @P_Office                  VARCHAR(50),
-                                                  @P_Client_From             VARCHAR(50),
-                                                  @P_Client_To               VARCHAR(50),
-                                                  @P_Project_From            VARCHAR(50),
-                                                  @P_Project_To              VARCHAR(50),
+                                                  @P_Client_Id				 VARCHAR(MAX),
+                                                  @P_Project_Id				 VARCHAR(MAX),
                                                   @P_Invoice_Group_Id_From       VARCHAR(50),
                                                   @P_Invoice_Group_Id_To         VARCHAR(50),
                                                   @P_Invoice_From            VARCHAR(50),
@@ -68,6 +66,8 @@ AS
       -- --------------------------------------------------------------------------------
       DECLARE @ParamStr VARCHAR(8000) 
       DECLARE @Username VARCHAR(8000) 
+	  DECLARE @Sql		NVARCHAR(MAX)
+	  DECLARE @Sqlproj	NVARCHAR(MAX)
      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL 
 		DROP TABLE #tWorking;
      IF OBJECT_ID('tempdb..#tPayment') IS NOT NULL 
@@ -78,33 +78,46 @@ AS
 		DROP TABLE #stt_deductions;
      IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL 
 		DROP TABLE #stt_garnishments;
+	 IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL 
+		DROP TABLE #tmp_client_id;
+	 IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL 
+		DROP TABLE #tmp_project_id;
 
       SET @ParamStr = ''
 
       IF @P_Office IS NOT NULL
         SET @ParamStr = concat(@ParamStr, 'Office: ', @P_Office, ';    ')
 
-      IF @P_Client_From IS NOT NULL
-        BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Client:', @P_Client_From)
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+	  
+	  IF @P_Client_Id IS NOT NULL
+      
+	  BEGIN
 
-            IF @P_Client_To IS NOT NULL
-               AND @P_Client_To != @P_Client_From
-              SET @ParamStr = concat(@ParamStr, @P_Client_To, ';    ')
-            ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
-        END
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
 
-      IF @P_Project_From IS NOT NULL
-        BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Project: ', @P_Project_From)
+	  EXEC sp_executesql
+	    @Sql
+		END
 
-            IF @P_Project_To IS NOT NULL
-               AND @P_Project_To != @P_Project_From
-              SET @ParamStr = concat(@ParamStr, @P_Project_To, ';    ')
-            ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
-        END
+	 CREATE TABLE #tmp_project_id
+	    (
+	       project_id INT
+	    )
+	  IF @P_Project_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sqlproj='INSERT INTO #tmp_project_id Select '
+	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sqlproj
+		END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
@@ -161,13 +174,11 @@ AS
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      -- IF IFNULL(pInvoiceDate_from,'') <> '' THEN SET @paramStr = CONCAT(@paramStr, 'Invoice Date: ', DATE_FORMAT(pInvoiceDate_from,'--m/--d/--Y')); IF IFNULL(pInvoiceDate_to,'') <> '' AND pInvoiceDate_to != pInvoiceDate_from THEN SET @paramStr = CONCAT(@paramStr, ' to ', DATE_FORMAT(pInvoiceDate_to,'--m/--d/--Y'), ';    '); ELSE SET @paramStr = CONCAT(@paramStr, ';    '); END IF; END IF;
-      -- IF IFNULL(pCheckDate_from,'') <> '' THEN SET @paramStr = CONCAT(@paramStr, 'Check Date: ', DATE_FORMAT(pCheckDate_from,'--m/--d/--Y')); IF IFNULL(pCheckDate_to,'') <> '' AND pCheckDate_to != pCheckDate_from THEN SET @paramStr = CONCAT(@paramStr, ' to ', DATE_FORMAT(pCheckDate_to,'--m/--d/--Y'), ';    '); ELSE SET @paramStr = CONCAT(@paramStr, ';    '); END IF; END IF;
-      IF @P_InvoiceDate_From IS NOT NULL
+            IF @P_InvoiceDate_From IS NOT NULL
         BEGIN
             SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', format(CONVERT(DATE, @P_InvoiceDate_From), 'MM/dd/yyyy'))
 
-            --FORMAT(@P_InvoiceDate_From,'M/d/y')),100)
+            
             IF @P_InvoiceDate_To IS NOT NULL
                AND @P_InvoiceDate_To != @P_InvoiceDate_From
               SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @P_InvoiceDate_To), 'MM/dd/yyyy'), ';    ')
@@ -354,8 +365,7 @@ AS
            is_sent_to_accounting           SMALLINT
         )
 
-      -- We need this here because when running report, crystal does a database verify
-      -- with all NULL parameters and it takes a long time if this code isn't here
+
       IF @P_EOR IS NULL
         BEGIN
             SELECT xsortby,
@@ -387,8 +397,7 @@ AS
             RETURN
         END
 
-      -- CALL rp_#stt_deductions(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL)
-      -- ;
+
       EXECUTE CapsPay.rp_stt_deductions_v2
         @P_EOR,
         @P_Invoice_Group_Id_From,
@@ -399,18 +408,12 @@ AS
         @P_Invoice_To,
         @P_Batch_From,
         @P_Batch_To,
-        NULL,
-        NULL,
         @P_Office,
         @P_Office,
         NULL,
         NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        @P_Project_From,
-        @P_Project_To,
+		NULL,
+        @P_Project_Id,
         NULL,
         NULL,
         NULL,
@@ -571,14 +574,12 @@ AS
              LEFT JOIN CapsPay.Cl_Client client ON client.Client_Id = #stt_deductions.idClient
       WHERE  (isnull(@P_Office, '') = ''
                OR @P_Office = #stt_deductions.process_center_name)
-             AND (isnull(@P_Client_From, '') = ''
-                   OR @P_Client_From <= client.am_customer_num)
-             AND (isnull(@P_Client_To, '') = ''
-                   OR @P_Client_To >= client.am_customer_num)
-             AND (isnull(@P_Project_From, '') = ''
-                   OR @P_Project_From <= #stt_deductions.Proj_Name)
-             AND (isnull(@P_Project_To, '') = ''
-                   OR @P_Project_To >= #stt_deductions.Proj_Name)
+             AND (@P_Client_Id IS NULL
+                                  OR (client.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id)))
+                            AND (@P_Project_Id IS NULL
+                                  OR (#stt_deductions.idproject IN (SELECT *
+                                                          FROM   #tmp_project_id)))
              AND (isnull(@P_Invoice_Group_Id_From, '') = ''
                    OR @P_Invoice_Group_Id_From <= #stt_deductions.idinvoice_group)
              AND (isnull(@P_Invoice_Group_Id_To, '') = ''
@@ -839,14 +840,12 @@ AS
              LEFT JOIN CapsPay.Cl_Client client ON client.Client_Id = #stt_garnishments.idClient
       WHERE  (isnull(CONVERT(VARCHAR, @P_Office), '') = ''
                OR @P_Office = #stt_garnishments.process_center_name)
-             AND (isnull(CONVERT(VARCHAR, @P_Client_From), '') = ''
-                   OR @P_Client_From <= client.am_customer_num)
-             AND (isnull(CONVERT(VARCHAR, @P_Client_To), '') = ''
-                   OR @P_Client_To >= client.am_customer_num)
-             AND (isnull(CONVERT(VARCHAR, @P_Project_From), '') = ''
-                   OR @P_Project_From <= #stt_garnishments.Proj_Name)
-             AND (isnull(CONVERT(VARCHAR, @P_Project_To), '') = ''
-                   OR @P_Project_To >= #stt_garnishments.Proj_Name)
+             AND (@P_Client_Id IS NULL
+                                  OR (client.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id)))
+                            AND (@P_Project_Id IS NULL
+                                  OR (#stt_garnishments.idproject IN (SELECT *
+                                                          FROM   #tmp_project_id)))
              AND (isnull(CONVERT(VARCHAR, @P_Invoice_Group_Id_From), '') = ''
                    OR @P_Invoice_Group_Id_From <= #stt_garnishments.idinvoice_group)
              AND (isnull(CONVERT(VARCHAR, @P_Invoice_Group_Id_To), '') = ''
@@ -1114,6 +1113,10 @@ AS
 		DROP TABLE #stt_deductions;
      IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL 
 		DROP TABLE #stt_garnishments;
+	 IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL 
+		DROP TABLE #tmp_client_id;
+     IF OBJECT_ID('tempdb..#tmp_project_Id') IS NOT NULL 
+		DROP TABLE #tmp_project_Id;
   END 
 
 
@@ -1123,4 +1126,3 @@ AS
 
 
 
-GO
