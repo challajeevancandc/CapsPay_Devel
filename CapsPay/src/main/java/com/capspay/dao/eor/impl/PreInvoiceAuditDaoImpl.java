@@ -83,14 +83,15 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 	
 	@Override
-	public Integer unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode) {
+	public Integer unConsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode1) {
 		logger.info("PreInvoiceAuditDaoImpl -> unconsolidateInvoiceGroup");
-		Query query = entityManager.createNativeQuery("EXEC capspay.usp_unconsol_invoice_group :invoiceGroupId, :updateUser, :procedureReturnCode"); 
-		query.setParameter("invoiceGroupId", invoiceGroupId);
-		query.setParameter("updateUser", updateUser);
-		query.setParameter("procedureReturnCode", procedureReturnCode);
-		query.executeUpdate();
-		return query.getFirstResult();
+		logger.info("PreInvoiceAuditDaoImpl -> unconsolidateInvoiceGroup");
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("updateUser", updateUser);
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("procedureReturnCode", procedureReturnCode1);
+		sessionTemplate.selectOne("preInvoiceAuditSqlMap.unConsolidateInvoiceGroup", parameters);
+		return Integer.parseInt(parameters.get("procedureReturnCode").toString());
 	}
 	
 	@Override

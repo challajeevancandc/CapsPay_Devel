@@ -134,4 +134,8 @@
 		SET Is_Deleted = 1
 		WHERE Invoice_Group_Id = #{invoiceGroupId};
 	</delete>
+	
+	<select id="unConsolidateInvoiceGroup" parameterType="java.util.HashMap" statementType="CALLABLE">
+	 	EXEC Capspay.usp_unconsol_invoice_group #{invoiceGroupId}, #{updateUser}, #{procedureReturnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer};
+	</select>
 </mapper>
