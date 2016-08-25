@@ -453,7 +453,7 @@ AS
                         Un.union_id,
                         Tce.expense_date AS Work_start_date,
                         Tce.expense_date AS Work_end_date,
-                        Tce.expense_amount AS Pay_amount,
+                        ROUND(Tce.expense_amount,2) AS Pay_amount,
                         Tce.is_taxable,
                         isnull(Tcha.is_negative_adjustment, 0) AS Is_negative_adjustment,
                         isnull(Tcha.is_void_check, 0) AS Is_void_check
