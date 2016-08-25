@@ -77,12 +77,6 @@ AS
       IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
         DROP TABLE #stt_fringes2
 
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
-
-      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id
-
       IF OBJECT_ID('tempdb..#tmp_client_prod_job_num_id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id
 
@@ -97,27 +91,6 @@ AS
       FROM   Capspay.Vw_Gross_Lines
       WHERE  1 = 2
 
-      CREATE TABLE #tmp_client_id
-        (
-           client_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
-      CREATE TABLE #tmp_project_id
-        (
-           project_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
 
       CREATE TABLE #tmp_client_prod_job_num_id
         (
@@ -1393,7 +1366,7 @@ AS
       WHERE     (@P_Resident_State IS NULL
                   OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                 AND (@P_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.prod_job_num IN (SELECT *
+                      OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
                                                                   FROM   #tmp_client_prod_job_num_id)))
 
       SELECT TOP 0 *
@@ -1819,7 +1792,7 @@ AS
                  AND (@P_Resident_State IS NULL
                        OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
-                       OR (Cl_Client_Prod_Job_Num.prod_job_num IN (SELECT *
+                       OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
                                                                    FROM   #tmp_client_prod_job_num_id)))
 
       UPDATE #stt_fringes
@@ -2227,7 +2200,7 @@ AS
                  AND (@P_Resident_State IS NULL
                        OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
-                       OR (Cl_Client_Prod_Job_Num.prod_job_num IN (SELECT *
+                       OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
                                                                    FROM   #tmp_client_prod_job_num_id)))
 
       /* 2016-06-03 fix tc_fringe */
@@ -2598,7 +2571,7 @@ AS
       LEFT JOIN Capspay.Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
                                             AND Cc_Overhead_Type.is_deleted = 0
       WHERE     (@P_Client_Prod_Job_Num_Id IS NULL
-                  OR (Cl_Client_Prod_Job_Num.prod_job_num IN (SELECT *
+                  OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
                                                               FROM   #tmp_client_prod_job_num_id)))
 
       UPDATE #tworking
