@@ -16,14 +16,8 @@ CREATE Procedure [CapsPay].[rp_stt_deductions_v2] @ideor VARCHAR(50),
  	@Office_Id_To VARCHAR(50),
  	@P_Process_Center_Name_From VARCHAR(50),
  	@P_Process_Center_Name_To VARCHAR(50),
-	@P_Client_Id_From VARCHAR(50),
-	@P_Client_Id_To VARCHAR(50),
-	@P_Client_Name_From VARCHAR(50),
-	@P_Client_Name_To VARCHAR(50),
-	@P_Project_Id_From VARCHAR(50),
-	@P_Project_Id_To VARCHAR(50),
-	@P_Proj_Name_From VARCHAR(50),
-	@P_Proj_Name_To VARCHAR(50),
+	@P_Client_Id			VARCHAR(MAX),
+	@P_Project_Id			VARCHAR(MAX),
 	@P_Union_Local_Id_From VARCHAR(50),
 	@P_Union_Local_Id_To VARCHAR(50),
 	@P_Union_Id_From VARCHAR(50),
@@ -41,6 +35,7 @@ AS
 BEGIN
 SET NOCOUNT ON;
 	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
 -- Testing
 /*
 exec rp_stt_deductions_v2
@@ -78,7 +73,43 @@ exec rp_stt_deductions_v2
 	NULL,
 	NULL
 */
+	  DECLARE @Sql		VARCHAR(MAX)
+	  DECLARE @Sqlproj	VARCHAR(MAX)	 
+	 
+	 IF OBJECT_ID('tempdb..#tmp_client_id_ded') IS NOT NULL 
+		DROP TABLE #tmp_client_id_ded;
+	 IF OBJECT_ID('tempdb..#tmp_project_id_ded') IS NOT NULL 
+		DROP TABLE #tmp_project_id_ded;
 
+	  CREATE TABLE #tmp_client_id_ded
+	    (
+	       client_id INT
+	    )
+	  IF @P_Client_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_client_id_ded Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
+
+	 CREATE TABLE #tmp_project_id_ded
+	    (
+	       project_id_ded INT
+	    )
+	  IF @P_Project_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sqlproj='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sqlproj
+		END
 
    INSERT INTO #stt_deductions(idtimecard_deduction,
 	idTimecard_header,
@@ -230,13 +261,15 @@ exec rp_stt_deductions_v2
    AND (ISNULL(CONVERT(VARCHAR,@P_Invoice_Id_From),'') = '' OR (inv.Invoice_Id >= @P_Invoice_Id_From AND inv.Invoice_Id <= @P_Invoice_Id_To))
    AND (ISNULL(CONVERT(VARCHAR,@Invoice_Number_From),'') = '' OR (inv.invoice_num >= @Invoice_Number_From AND inv.invoice_num <= @Invoice_Number_To))
    AND (ISNULL(CONVERT(VARCHAR,@Batch_Id_From),'') = '' OR (batch.Batch_Id >= @Batch_Id_From AND batch.Batch_Id <= @Batch_Id_To))
-   AND (ISNULL(CONVERT(VARCHAR,@P_Client_Name_From),'') = '' OR (clc.am_customer_num >= @P_Client_Name_From AND clc.am_customer_num <= @P_Client_Name_To))
-   AND (ISNULL(CONVERT(VARCHAR,@P_Proj_Name_From),'') = '' OR (proj.proj_name >= @P_Proj_Name_From AND proj.proj_name <= @P_Proj_Name_To))
    AND (ISNULL(CONVERT(VARCHAR,CONVERT(DATE, @P_Invoice_Date_From)),'') = '' OR (prgroup.pay_date >= CONVERT(DATE, @P_Invoice_Date_From) AND prgroup.pay_date <= CONVERT(DATE, @P_Invoice_Date_To)))
    AND (ISNULL(CONVERT(VARCHAR,@Office_Id_From),'') = '' OR (prgroup.Invoice_Office_Id >= @Office_Id_From AND prgroup.Invoice_Office_Id <= @Office_Id_To))
    AND (ISNULL(CONVERT(VARCHAR,@P_Process_Center_Name_From),'') = '' OR (ax.Process_Center_Name >= @P_Process_Center_Name_From AND ax.Process_Center_Name <= @P_Process_Center_Name_To))
-   AND (ISNULL(CONVERT(VARCHAR,@P_Client_Id_From),'') = '' OR (prgroup.Client_Id >= @P_Client_Id_From AND prgroup.Client_Id <= @P_Client_Id_To))
-   AND (ISNULL(CONVERT(VARCHAR,@P_Project_Id_From),'') = '' OR (prgroup.Project_Id >= @P_Project_Id_From AND prgroup.Project_Id <= @P_Project_Id_To))
+   AND (@P_Client_Id IS NULL
+                                  OR (clc.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id_ded)))
+                            AND (@P_Project_Id IS NULL
+                                  OR (proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id_ded)))
    AND (ISNULL(CONVERT(VARCHAR,@P_Union_Local_Id_From),'') = '' OR (unLoc.Union_Local_Id >= @P_Union_Local_Id_From AND unLoc.Union_Local_Id <= @P_Union_Local_Id_To))
    AND (ISNULL(CONVERT(VARCHAR,@P_Union_Id_From),'') = '' OR (unLoc.union_id >= @P_Union_Id_From AND unLoc.union_id <= @P_Union_Id_To))
    AND (ISNULL(CONVERT(VARCHAR,@P_Contract_Id_From),'') = '' OR (tcHed.Contract_Id >= @P_Contract_Id_From AND tcHed.Contract_Id <= @P_Contract_Id_To))
@@ -248,7 +281,11 @@ exec rp_stt_deductions_v2
 				(@P_Invoice_Group_Id_From IS NOT NULL AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
    OR (@Invoice_Number_From IS NOT NULL AND @Invoice_Number_From = @Invoice_Number_To)
    OR (@Batch_Id_From IS NOT NULL AND @Batch_Id_From = @Batch_Id_To)))
-
+   	 
+	 IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL 
+		DROP TABLE #tmp_client_id_ded;
+	 IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL 
+		DROP TABLE #tmp_project_id_ded;
 
 END
 
@@ -274,4 +311,3 @@ END
 
 
 
-GO
