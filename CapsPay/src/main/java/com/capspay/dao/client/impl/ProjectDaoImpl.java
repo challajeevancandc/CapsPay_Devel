@@ -49,7 +49,11 @@ public class ProjectDaoImpl implements ProjectDao {
 		params.put("isClientUser", isClientUser);
 		
 		try {
-			projectHeaderComboDto = sessionTemplate.selectList("projectHeaderComboSqlMap.getProjectHeaderComboList", params);
+			if (isClientUser == null || isClientUser == 0) {
+				projectHeaderComboDto = sessionTemplate.selectList("projectHeaderComboSqlMap.getProjectHeaderComboList", params);
+			} else {
+				projectHeaderComboDto = sessionTemplate.selectList("projectHeaderComboSqlMap.getExternalProjectHeaderComboList", params);
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
