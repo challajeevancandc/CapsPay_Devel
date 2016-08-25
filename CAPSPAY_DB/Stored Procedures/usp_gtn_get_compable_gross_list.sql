@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -390,7 +389,7 @@ AS
                           emp_m.ssn AS ssn,
                           emp_type.employee_type AS employeeType,
                           ps.pay_sheet_id AS paySheetId,
-                          ivs.invoice_sheet_id AS invoiceSheetId,
+                          -- ivs.invoice_sheet_id AS invoiceSheetId,
                           pb.batch_id AS batchId,
                           tch.start_of_week AS startOfWeek,
                           tcg.work_start_date AS workStartDate,
@@ -476,14 +475,14 @@ AS
                                                     AND inv.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                                  AND pb.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
-                                                          AND ivs.eor_employee_id = ps.eor_employee_id
-                                                          AND ivs.is_deleted = 0											   
+          --INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
+          --                                                AND ivs.eor_employee_id = ps.eor_employee_id
+          --                                                AND ivs.is_deleted = 0											   
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                             AND tch.is_deleted = 0
                                                             AND pb.batch_id = tch.batch_id															
           INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
-						  AND tcg.Project_Employee_Id = ivs.Project_Employee_Id
+						  -- AND tcg.Project_Employee_Id = ivs.Project_Employee_Id
           INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
                                                                   AND proj_loc.is_deleted = 0
           INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
@@ -587,7 +586,7 @@ AS
             emp.pay_frequency,
             emp_type.employee_type,
             ps.pay_sheet_id,
-            ivs.invoice_sheet_id,
+            -- ivs.invoice_sheet_id,
             -- Ticket 1216 Need to break for multiple Work Weeks
             YEAR(tcg.work_start_date) * 100 + DATEPART(Week, tcg.work_start_date),
             -- Ticket 1772 Need to reset running total for cutoffs on change of State
@@ -628,7 +627,7 @@ AS
                           emp_m.ssn AS ssn,
                           emp_type.employee_type AS employeeType,
                           ps.pay_sheet_id AS paySheetId,
-                          ivs.invoice_sheet_id AS invoiceSheetId,
+                          -- ivs.invoice_sheet_id AS invoiceSheetId,
                           tch.batch_id AS batchId,
                           tch.start_of_week AS startOfWeek,
                           MIN(tcg.work_start_date) AS workStartDate,
@@ -712,14 +711,14 @@ AS
                                                     AND inv.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                                  AND pb.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
-                                                          AND ivs.eor_employee_id = ps.eor_employee_id
-                                                          AND ivs.is_deleted = 0
+          --INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
+          --                                                AND ivs.eor_employee_id = ps.eor_employee_id
+          --                                                AND ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND pb.batch_id = tch.batch_id
                                                             AND tch.is_deleted = 0												
           INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
-		AND tcg.Project_Employee_Id = ivs.Project_Employee_Id
+			 --	AND tcg.Project_Employee_Id = ivs.Project_Employee_Id
           INNER JOIN      Capspay.Su_Location loc ON tcg.location_id = loc.location_id
                                                      AND loc.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project_Location proj_loc ON tcg.project_location_id = proj_loc.project_location_id
@@ -823,7 +822,7 @@ AS
             emp.pay_frequency,
             emp_type.employee_type,
             ps.pay_sheet_id,
-            ivs.invoice_sheet_id,
+            -- ivs.invoice_sheet_id,
             -- Ticket 1216 Need to break for multiple Work Weeks
             YEAR(tcg.work_start_date) * 100 + DATEPART(Week, tcg.work_start_date),
             -- Ticket 1772 Need to reset running total for cutoffs on change of State
@@ -856,8 +855,7 @@ AS
           SELECT eoremployeeid,
                  ssn,
                  employeetype,
-                 paysheetid,
-                 invoicesheetid,
+                 paysheetid,                 
                  batchid,
                  startofweek,
                  workstartdate,
@@ -900,8 +898,7 @@ AS
             ssn,
             payfrequency,
             employeetype,
-            paysheetid,
-            invoicesheetid,
+            paysheetid,            
             -- Ticket 1216 Need to break for multiple Work Weeks
             workweek,
             -- Ticket 1772 Need to reset running total for cutoffs on change of State
