@@ -10,7 +10,7 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
-          IF @P_Tch_Id IS NULL 
+          IF @P_Tch_Id IS NULL
              AND @P_Batch_Id IS NULL
             RETURN;
 
@@ -282,7 +282,7 @@ AS
                                   AND txt.parent_table = 'TCH'
                                   AND (@P_Tch_Id = 0
                                         OR tch.timecard_header_id = @P_Tch_Id)
-                                  AND (@P_Batch_Id = 0
+                                  AND (@P_Batch_Id IS NULL
                                         OR tch.batch_id = @P_Batch_Id)
                            GROUP  BY
                             txt.parent_key) tch_txt ON tch_txt.parent_key = Tch.timecard_header_id
@@ -324,7 +324,7 @@ AS
                                                                                       AND emp_addr.is_deleted = 0
           LEFT JOIN       Capspay.Sys_Security_User sysUsr ON sysUsr.security_user_id = tch.updated_by
           WHERE           tch.is_deleted = 0
-                          AND (@P_Batch_Id = 0 
+                          AND (@P_Batch_Id IS NULL
                                 OR tch.batch_id = @P_Batch_Id)
                           AND (@P_Tch_Id = 0
                                 OR tch.timecard_header_id = @P_Tch_Id)
