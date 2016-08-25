@@ -229,16 +229,21 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 								
 								if (ruleMultiplierId == null || ruleMultiplierId < 1) {
 									// if newly added Multiplier - insert 
-									OtRuleMultiplierDto otRuleMultiplier = new OtRuleMultiplierDto();
-									otRuleMultiplier.setCreateDatetime(new Date());
-									otRuleMultiplier.setDeleted(0);
-									otRuleMultiplier.setUpdateDatetime(new Date());
-									otRuleMultiplier.setUpdateUser(otRuleDto.getUpdateUser());
-									otRuleMultiplier.setRuleSortIndex(otRuleMultiplierDetailDto.getRuleSortIndex());
-									otRuleMultiplier.setRuleMultiplierName("r" + otRuleMultiplierDetailDto.getRuleSortIndex());
-									otRuleMultiplier = saveOrUpdateOtRuleMultiplier(otRuleMultiplier);
-									ruleMultiplierId = otRuleMultiplier.getOtRuleMultiplierId();
-									savedRuleMultipliers.put(otRuleMultiplier.getRuleMultiplierName(), ruleMultiplierId);
+									OtRuleMultiplierDto otRuleMultiplierDto = new OtRuleMultiplierDto();
+									otRuleMultiplierDto.setCreateDatetime(new Date());
+									otRuleMultiplierDto.setDeleted(0);
+									otRuleMultiplierDto.setUpdateDatetime(new Date());
+									otRuleMultiplierDto.setUpdateUser(otRuleDto.getUpdateUser());
+									otRuleMultiplierDto.setRuleSortIndex(otRuleMultiplierDetailDto.getRuleSortIndex());
+									otRuleMultiplierDto.setRuleMultiplierName("r" + otRuleMultiplierDetailDto.getRuleSortIndex());
+									
+									OtRuleMultiplier otRuleMultiplier = new OtRuleMultiplier();
+									BeanUtils.copyProperties(otRuleMultiplier, otRuleMultiplierDto);
+									otRuleMultiplier.setOtRuleMultiplierId(null);
+									otRuleMultiplier = otRuleDao.saveOrUpdateOtRuleMultiplier(otRuleMultiplier);
+									BeanUtils.copyProperties(otRuleMultiplierDto, otRuleMultiplier);
+									ruleMultiplierId = otRuleMultiplierDto.getOtRuleMultiplierId();
+									savedRuleMultipliers.put(otRuleMultiplierDto.getRuleMultiplierName(), ruleMultiplierId);
 								}
 								
 								OtRuleMultiplierDetail otRuleMultiplierDetail = new OtRuleMultiplierDetail();
@@ -274,20 +279,6 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	private OtRuleHeaderDetail saveOrUpdateOtRuleHeaderDetail(OtRuleHeaderDetail otRuleHeaderDetail) {
 		logger.info("OtRuleServiceImpl -> saveOrUpdateOtRuleHeaderDetail");
 		return otRuleDao.saveOrUpdateOtRuleHeaderDetail(otRuleHeaderDetail);
-	}
-
-	private OtRuleMultiplierDto saveOrUpdateOtRuleMultiplier(OtRuleMultiplierDto otRuleMultiplierDto) throws Exception {
-		logger.info("OtRuleServiceImpl -> saveOrUpdateOtRuleMultiplier");
-		try {
-			OtRuleMultiplier otRuleMultiplier = new OtRuleMultiplier();
-			BeanUtils.copyProperties(otRuleMultiplierDto, otRuleMultiplier);
-			otRuleMultiplier = otRuleDao.saveOrUpdateOtRuleMultiplier(otRuleMultiplier);
-			BeanUtils.copyProperties(otRuleMultiplier, otRuleMultiplierDto);
-			return otRuleMultiplierDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
 	}
 	
 	public void setOtRuleDao(OtRuleDao otRuleDao) {
