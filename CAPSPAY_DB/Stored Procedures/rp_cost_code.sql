@@ -9,8 +9,7 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code] (@P_Office_Id        INT,
                                            @P_Invoice_Group_Id_To   INT,
                                            @P_Invoice_Number_From   BIGINT,
                                            @P_Invoice_Number_To     BIGINT,
-                                           @P_Cpjn_From             VARCHAR(15),
-                                           @P_Cpjn_To               VARCHAR(15),
+                                           @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
                                            @P_Batch_Id_From         INT,
                                            @P_Batch_Id_To           INT,
                                            @P_Work_State_From       VARCHAR(20),
@@ -35,6 +34,7 @@ AS
       DECLARE @V_User_Name VARCHAR(50)
       DECLARE @V_Logo_Path VARCHAR(200)
       DECLARE @V_Eor_Name VARCHAR(50)
+	 DECLARE @Sql NVARCHAR(Max);
 
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
@@ -66,6 +66,20 @@ AS
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
+      IF OBJECT_ID('tempdb..#tmp_client_prod_job_num_id') IS NOT NULL
+        DROP TABLE #tmp_client_prod_job_num_id
+
+      CREATE TABLE #tmp_client_prod_job_num_id
+        (
+           client_prod_job_num_id BIGINT
+        )
+
+      SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
+               + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
       SET @V_Param_Str =''
 
       IF @P_Office_Id IS NOT NULL
@@ -74,23 +88,11 @@ AS
       IF @P_Client_Id IS NOT NULL
         BEGIN
             SET @V_Param_Str = concat(@V_Param_Str, 'Client: ', @P_Client_Id)
-
-            --IF @P_Client_Id_To IS NOT NULL
-            --   AND @P_Client_Id_To != @P_Client_Id
-            --  SET @V_Param_Str = concat(@V_Param_Str, @P_Client_Id_To, ';   ')
-            --ELSE
-            --  SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
             SET @V_Param_Str =concat(@V_Param_Str, 'Project: ', @P_Project_Id)
-
-            --IF @P_Project_Id_To IS NOT NULL
-            --   AND @P_Project_Id_To != @P_Project_Id
-            --  SET @V_Param_Str =concat(@V_Param_Str, @P_Project_Id_To, ';    ')
-            --ELSE
-            --  SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
@@ -115,15 +117,9 @@ AS
               SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
-      IF @P_Cpjn_From IS NOT NULL
+      IF @P_Client_Prod_Job_Num_Id IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Client Production Job: ', @P_Cpjn_From)
-
-            IF @P_Cpjn_To IS NOT NULL
-               AND @P_Cpjn_To != @P_Cpjn_From
-              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Cpjn_To, ';    ')
-            ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+            SET @V_Param_Str = concat(@V_Param_Str, 'Client Production Job: ', @P_Client_Prod_Job_Num_Id)
         END
 
       IF @P_Batch_Id_From IS NOT NULL
@@ -628,105 +624,6 @@ AS
       CREATE INDEX Tmpids_idx2
         ON #tmpids(idtimecard_header)
 
-      -- We need this here because when running report, crystal does a database verify
-      -- with all NULL parameters and it takes a long time if this code isn't here
-      /*IF peor IS NULL THEN
-          SELECT
-      		caggregate,
-      		batch_number,
-      		invoice_number,
-      		client_name,
-      		TK1_name,
-      		TK2_name,
-      		TK3_name,
-      		TK4_name,
-      		TK5_name,
-      		TK6_name,
-      		TK7_name,
-      		TK8_name,
-      		TK9_name,
-      		TK10_name,
-      		project_name,
-      		job_number,
-      		invoice_date,
-      		min_invoice_work_date,
-      		max_invoice_work_date,
-      		work_date_first,
-      		work_date_last,
-      		cost_code,
-      		tk1_val,
-      		tk2_val,
-      		tk3_val,
-      		tk4_val,
-      		tk5_val,
-      		tk6_val,
-      		tk7_val,
-      		tk8_val,
-      		tk9_val,
-      		tk10_val,
-      		occupation,
-      		union_name,
-      		is_corp,
-      		ideor_employee,
-      		employee_name,
-      		social_security,
-      		regular_unit,
-      		regular_amount,
-      		overtime_unit,
-      		overtime_amount,
-      		other_unit,
-      		other_amount,
-      		reimbursable_unit,
-      		reimbursable_amount,
-      		fica,
-      		medicare,
-      		fui,
-      		sui,
-      		wc,
-      		other,
-      		phw,
-      		vacation,
-      		vacation_paid,
-      		holiday,
-      		holiday_paid,
-      		is_holiday_accrued,
-      		other2,
-      		handling_fee,
-      		TotalWagesHours,
-      		TotalWagesDollars,
-      		TotalWagesHours2,
-      		TotalWagesDollars2,
-      		FringeTotal,
-      		FringeTotal2,
-      		LineTotal,
-      		eff_rate_numerator,
-      		eff_rate_denominator,
-      		lbilldedu,
-      		ccattype,
-      		ccatdesc,
-      		cpono,
-      		ccustprdno,
-      		cprddesc,
-      		ccostdesc,
-      		cempyco,
-      		cfedid,
-      		logo_path,
-      		eor_name,
-      		user_name,
-      		process_center_name,
-      		pc_addr_line_1,
-      		pc_addr_line_2,
-      		pc_addr_city,
-      		pc_addr_state,
-      		pc_addr_zip,
-      		pc_country,
-      		pc_phone,
-      		parameters
-      	FROM tResult;
-        LEAVE sproc;
-      END IF
-      ;
-      */
       CREATE TABLE #stt_earnings
         (  idtable INT IDENTITY PRIMARY KEY,
            idpay_card_gross             BIGINT,
@@ -1450,9 +1347,9 @@ AS
                                                AND Su_Tracking_Key_Set.is_deleted = 0
       WHERE     (@P_Resident_State IS NULL
                   OR @P_Resident_State = Eo_Eor_Employee_Address.state)
-                AND (@P_Cpjn_From IS NULL
-                      OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cpjn_From
-                          AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cpjn_To))
+                AND (@P_Client_Prod_Job_Num_Id IS NULL
+                      OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
+                                                                  FROM   #tmp_client_prod_job_num_id)))
 
       SELECT TOP 0 *
       INTO   #tworkingearnings
@@ -1885,9 +1782,9 @@ AS
                    OR @P_Work_State_From = b.work_state)
                  AND (@P_Resident_State IS NULL
                        OR @P_Resident_State = Eo_Eor_Employee_Address.state)
-                 AND (@P_Cpjn_From IS NULL
-                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cpjn_From
-                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cpjn_To))
+                AND (@P_Client_Prod_Job_Num_Id IS NULL
+                      OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
+                                                                  FROM   #tmp_client_prod_job_num_id)))
 
       INSERT INTO #tworking
                   (record_type,
@@ -2292,9 +2189,9 @@ AS
                       OR @P_Work_State_From = #tworkingearningsclone.work_state)
                 AND (@P_Resident_State IS NULL
                       OR @P_Resident_State = Eo_Eor_Employee_Address.state)
-                AND (@P_Cpjn_From IS NULL
-                      OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cpjn_From
-                          AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cpjn_To))
+                AND (@P_Client_Prod_Job_Num_Id IS NULL
+                      OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
+                                                                  FROM   #tmp_client_prod_job_num_id)))
 
       INSERT INTO #tworking
                   (record_type,
@@ -2660,9 +2557,9 @@ AS
                                        AND Cf_Fee_Type.is_deleted = 0
       LEFT JOIN Capspay.Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
                                             AND Cc_Overhead_Type.is_deleted = 0
-      WHERE     (@P_Cpjn_From IS NULL
-                  OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cpjn_From
-                      AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cpjn_To))
+      WHERE                     (@P_Client_Prod_Job_Num_Id IS NULL
+                      OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
+                                                                  FROM   #tmp_client_prod_job_num_id)))
 
       -- Ticket -- 2154 - Use Production Company for Client Name if it's available
       UPDATE #tworking
