@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_union] @P_Office              VARCHAR(50),
+alter PROCEDURE [CapsPay].[rp_union] @P_Office              VARCHAR(50),
                                       @P_Client_Id_From      VARCHAR(50),
                                       @P_Client_Id_To        VARCHAR(50),
                                       @P_Project_Id_From     VARCHAR(50),
@@ -38,7 +38,6 @@ AS
     SPROC:
 
   /*
-  
   EXEC CapsPay.rp_union  @P_Office              = NULL,
                                    @P_Client_Id_From = NULL,
                                    @P_Client_Id_To= NULL,
@@ -48,8 +47,8 @@ AS
                                    @P_Invoice_Group_To = NULL,
                                    @P_Invoice_From = NULL,
                                    @P_Invoice_To = NULL,
-                                   @P_Batch_From = 366853,
-                                   @P_Batch_To = 366853,
+                                   @P_Batch_From = 418442,
+                                   @P_Batch_To = 418442,
                                    @P_Union_Local_Id_From = NULL,
                                    @P_Union_Local_Id_To = NULL,
                                    @P_Contract_Id_From = NULL,
@@ -528,7 +527,11 @@ AS
            pension_hours         DECIMAL(18, 2) DEFAULT NULL,
            pension_gross         DECIMAL(18, 2) DEFAULT NULL,
            total_gross           DECIMAL(18, 2) DEFAULT NULL,
-           scale_gross           DECIMAL(18, 2) DEFAULT NULL
+           scale_gross           DECIMAL(18, 2) DEFAULT NULL,
+           union_contract_id     BIGINT DEFAULT NULL,
+		   contract_start_date   DATETIME DEFAULT NULL,
+		   contract_end_date	 DATETIME DEFAULT NULL,
+		   union_contract_benefit_group_id BIGINT DEFAULT NULL
         );
 
       CREATE INDEX Ix_aggregate_by
@@ -672,7 +675,8 @@ AS
            payroll_end_date     VARCHAR(10) DEFAULT NULL,
            idunionlocal         BIGINT DEFAULT NULL,
            idcontract           BIGINT DEFAULT NULL,
-           idscheduleoccupation BIGINT DEFAULT NULL
+           idscheduleoccupation BIGINT DEFAULT NULL,
+		   fringe_effective_date DATE NULL
         );
 
       CREATE INDEX Ix_generic_keys_aggregate_by
@@ -1193,8 +1197,10 @@ AS
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
       --	tables created in called SP
+	  -- select * from #generic_union_keys;
+
       IF OBJECT_ID('tempdb..#generic_union_keys') IS NOT NULL
-        DROP TABLE #generic_union_keys
+--        DROP TABLE #generic_union_keys
 
       IF OBJECT_ID('tempdb..#generic_keys') IS NOT NULL
         DROP TABLE #generic_keys
