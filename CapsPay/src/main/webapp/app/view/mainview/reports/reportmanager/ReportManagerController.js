@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController'
 	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.reports-reportmanager-viewctrl',
+	
 	populateDefaultValuesRender : function() {
 		// Write code here to populate default values in view
 		// after view render
@@ -33,6 +34,18 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController'
 			me.fetchReportManagerList();
 		}
 
+	},
+	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			// Getting the current form object
+			/*this.currentForm = this.lookupReference(this.getView().formReference);
+			// load record in form
+			this.currentForm.loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			this.enableButtonsOnRecordSelection(this.currentForm);*/
+		}
 	},
 
 	reportDetails : function(view, record, item, index, e, eOpts) {
