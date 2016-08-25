@@ -2607,7 +2607,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				eorEmpBtn.hide();
 				matchBtn.hide();
 			}
-
+			if (Helper.isClientUser() || !Helper.isCommercialClient()) {
+				eorEmpBtn.hide();
+			}
+			
 			me.setButtonsForBatchType();
 		}
 
@@ -2638,7 +2641,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		if (Helper.isClientUser()) {
 			me.lookupReference('tbComputeBatchBtn').show();
-			me.lookupReference('tbPointZeroBtn').show();
+			if (Helper.isCommercialClient()) {
+				me.lookupReference('tbPointZeroBtn').show();
+			}
 			me.lookupReference('tbTCReportBtn').show();
 			me.lookupReference('batchEntryAuditBtn').hide();
 		}

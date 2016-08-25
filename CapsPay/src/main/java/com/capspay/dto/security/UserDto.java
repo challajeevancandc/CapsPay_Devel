@@ -60,6 +60,7 @@ public class UserDto implements Serializable {
 	
 	
 	private String projectName;
+	private String clientType;
 	
 	List<String> userRoles;
 	List<String> userSecurables;
@@ -440,6 +441,14 @@ public class UserDto implements Serializable {
 
 	public void setClientName(String clientName) {
 		this.clientName = clientName;
+	}
+
+	public String getClientType() {
+		return clientType;
+	}
+
+	public void setClientType(String clientType) {
+		this.clientType = clientType;
 	}
 
 	public String getSecuredToken() {

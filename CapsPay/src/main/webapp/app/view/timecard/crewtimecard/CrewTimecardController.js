@@ -732,21 +732,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			} else {
 				me.lookupReference('jobTitleButton').hide();
 			}
-			me
-					.lookupReference('gridButtons')
-					.add(
-							{
-								xtype : 'button',
-								text : "Add'l Work Locs",
-								reference : 'addWorkLocationButton',
-								tooltip : "Click this button to change the location on any given day for an employee.  If a location is not indicated on a day, the day's location will default from the timecard header.  *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay.  If you require an additional location to be added please speak to the company administrator.",
-								enableToggle : true,
-								listeners : {
-									toggle : function() {
-										me.showHideLocationColumns(false);
-									}
-								}
-							});
+			me.lookupReference('gridButtons').add({
+				xtype : 'button',
+				text : "Add'l Work Locs",
+				reference : 'addWorkLocationButton',
+				tooltip : "Click this button to change the location on any given day for an employee.  If a location is not indicated on a day, the day's location will default from the timecard header.  *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay.  If you require an additional location to be added please speak to the company administrator.",
+				enableToggle : true,
+				listeners : {
+					toggle : function() {
+						me.showHideLocationColumns(false);
+					}
+				}
+			});
 
 			if (Helper.isInternalUser() || Helper.getClientType() != "COMMERCIAL") {
 				me.lookupReference('gridButtons').add([{
@@ -817,7 +814,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			}
 
-			if (Helper.isClientUser()) {
+			if (Helper.isClientUser() && Helper.getClientType() == "COMMERCIAL") {
 				me.lookupReference('gridButtons').add([{
 					xtype : 'button',
 					text : 'Grace',
@@ -963,57 +960,54 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				});
 			}
 
-			me
-					.lookupReference('gridButtons')
-					.add(
-							[
-									{
-										xtype : 'button',
-										text : 'Truck Loading',
-										reference : 'venueLoadingButton',
-										enableToggle : true,
-										listeners : {
-											toggle : function() {
-												me.showHideVenueLoadingColumns(false);
-											}
-										}
-									},
-									{
-										xtype : 'button',
-										text : 'Job Title',
-										reference : 'jobTitleButton',
-										tooltip : "Click this button to change an employee's job title within the same union and/or rate for the day.  To change an employee's job title AND union, open a separate   *Please note two different unions for the same employee cannot be paid on the same",
-										enableToggle : true,
-										listeners : {
-											toggle : function() {
-												me.showHideOccupationColumns(false);
-											}
-										}
-									},
-									{
-										xtype : 'button',
-										text : 'Day Split',
-										reference : 'daySplitButton',
-										enableToggle : true,
-										tooltip : "Click this button to split hours between the employee's regular job and temporary position.",
-										listeners : {
-											toggle : function() {
-												me.showHideDaySplitColumns(false);
-											}
-										}
-									},
-									{
-										xtype : 'button',
-										text : "Add'l Work Locs",
-										reference : 'addWorkLocationButton',// 'additionalWorkLocationButton',
-										enableToggle : true,
-										tooltip : "Multiple locations can now be paid on one   Click this button to change the location on any given day for an employee.  If a location is not indicated on a day, the day's location will default from the timecard header.  *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay.  If you require an additional location to be added please speak to the company administrator.",
-										listeners : {
-											toggle : function() {
-												me.showHideLocationColumns(false);
-											}
-										}
-									}]);
+			me.lookupReference('gridButtons').add([
+				{
+					xtype : 'button',
+					text : 'Truck Loading',
+					reference : 'venueLoadingButton',
+					enableToggle : true,
+					listeners : {
+						toggle : function() {
+							me.showHideVenueLoadingColumns(false);
+						}
+					}
+				},
+				{
+					xtype : 'button',
+					text : 'Job Title',
+					reference : 'jobTitleButton',
+					tooltip : "Click this button to change an employee's job title within the same union and/or rate for the day.  To change an employee's job title AND union, open a separate   *Please note two different unions for the same employee cannot be paid on the same",
+					enableToggle : true,
+					listeners : {
+						toggle : function() {
+							me.showHideOccupationColumns(false);
+						}
+					}
+				},
+				{
+					xtype : 'button',
+					text : 'Day Split',
+					reference : 'daySplitButton',
+					enableToggle : true,
+					tooltip : "Click this button to split hours between the employee's regular job and temporary position.",
+					listeners : {
+						toggle : function() {
+							me.showHideDaySplitColumns(false);
+						}
+					}
+				},
+				{
+					xtype : 'button',
+					text : "Add'l Work Locs",
+					reference : 'addWorkLocationButton',// 'additionalWorkLocationButton',
+					enableToggle : true,
+					tooltip : "Multiple locations can now be paid on one   Click this button to change the location on any given day for an employee.  If a location is not indicated on a day, the day's location will default from the timecard header.  *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay.  If you require an additional location to be added please speak to the company administrator.",
+					listeners : {
+						toggle : function() {
+							me.showHideLocationColumns(false);
+						}
+					}
+				}]);
 
 			me.lookupReference('gridButtons').add({
 				xtype : 'button',
@@ -2350,6 +2344,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.lookupReference('halfdayButton').show();
 				} else {
 					if (!Helper.isClientUser()) {
+						me.lookupReference('halfdayButton').hide();
+					} else if (Helper.isClientUser() && Helper.getCurrentClientData().clientType == "FEATURE") {
 						me.lookupReference('halfdayButton').hide();
 					}
 				}

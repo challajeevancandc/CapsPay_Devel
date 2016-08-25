@@ -24,6 +24,7 @@
 				COALESCE(eor.eor_id, 0) AS eorId,
 				COALESCE(usr.client_id, 0) AS clientId,
 				cl.client_name AS clientName,
+				ct.client_type AS clientType,
 				COALESCE(usr.project_id, 0) AS projectId,
 				pr.proj_name AS projectName,
 				usr.is_enforce_password_expire AS isEnforcePasswordExpire,
@@ -47,6 +48,7 @@
 		FROM	capspay.sys_security_user usr
 		LEFT JOIN capspay.cl_client cl ON cl.client_id = usr.client_id
 		LEFT JOIN capsPay.cl_project pr ON usr.project_id = pr.project_id
+		LEFT JOIN CapsPay.cl_client_type ct ON ct.client_type_id = cl.client_type_id
 		LEFT JOIN capspay.aa_eor eor ON eor.eor_id = cl.eor_id
 		WHERE	usr.user_id = #{userName}
 	          AND usr.is_deleted = 0
