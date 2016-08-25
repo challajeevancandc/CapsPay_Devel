@@ -22,7 +22,7 @@ public interface SubmitReportDao {
 	
 	ReportComboDto getChildReportById(int reportId);
 	
-	ReportComboDto getClientDiskReport(int reportId, String invoiceNumber,String eorId);
+	ReportComboDto getClientDiskReport(String invoiceNumber,String eorId);
 	
 	void removeAuditRowById(Map<String, String> deleteParams);
 	
