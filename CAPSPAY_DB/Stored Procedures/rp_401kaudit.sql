@@ -174,12 +174,13 @@ AS
 	  -- --------------------------------------
 	  -- Find Clients and projects
 	  -- --------------------------------------
-	  IF @P_Client_Id IS NOT NULL
-        BEGIN
 	  CREATE TABLE #tmp_client_id
 	    (
 	       client_id INT
 	    )
+	  IF @P_Client_Id IS NOT NULL
+      
+	  BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_client_id Select '
 	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
