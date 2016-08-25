@@ -16,15 +16,7 @@
 		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_to" class="java.lang.String">
-		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pProject_from" class="java.lang.String">
-		<parameterDescription><![CDATA[Project Number]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pProject_to" class="java.lang.String">
 		<parameterDescription><![CDATA[Project Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -45,10 +37,6 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pCPJob_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -109,7 +97,7 @@
 		<defaultValueExpression><![CDATA[new String("0")]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_cost_code $P{pOffice}, $P{pClient_from},  $P{pProject_from},  $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pCPJob_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0]]>
+		<![CDATA[EXEC capspay.rp_cost_code $P{pOffice}, $P{pClient_from},  $P{pProject_from},  $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0]]>
 	</queryString>
 	<field name="caggregate" class="java.lang.String"/>
 	<field name="batch_number" class="java.lang.String"/>
@@ -1706,7 +1694,7 @@ Total]]></text>
 					<font fontName="Arial" size="7" isBold="true" isItalic="false"/>
 					<paragraph leftIndent="2" rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{pProject_from} != null && !$P{pProject_from}.isEmpty() && ($P{pProject_to} == null || $P{pProject_to}.equals($P{pProject_from})) ? ($F{project_name} != null ? $F{project_name} : "") : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{pProject_from} != null && !$P{pProject_from}.isEmpty() ? ($F{project_name} != null ? $F{project_name} : "") : ""]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement uuid="3dfb2675-7c96-4d19-b865-9cdbc4ecc5fb" x="3" y="0" width="83" height="36">
