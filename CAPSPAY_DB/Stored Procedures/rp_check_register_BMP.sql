@@ -1938,7 +1938,8 @@ AS
                                            AND w4lu.value = w4_fed.filing_status
       LEFT JOIN  Capspay.Ax_Union_Local unionLocal ON tcg.union_local_id = unionLocal.union_local_id
                                                       AND unionLocal.is_deleted = 0
-      LEFT JOIN  #tmp_ig_employee_state_w4 w4_res ON eor_emp_addr.eor_employee_id = w4_res.eor_employee_id
+      LEFT JOIN  (SELECT eor_employee_id,state,MAX(w4_parms) AS w4_parms FROM #tmp_ig_employee_state_w4
+	             GROUP BY eor_employee_id,state) w4_res ON eor_emp_addr.eor_employee_id = w4_res.eor_employee_id
                                                      AND eor_emp_addr.state = w4_res.state
       LEFT JOIN  #tmp_ig_employee_state_w42 w4_non_res ON eor_emp_addr.eor_employee_id = w4_non_res.eor_employee_id
                                                           AND eor_emp_addr.state != w4_non_res.state
