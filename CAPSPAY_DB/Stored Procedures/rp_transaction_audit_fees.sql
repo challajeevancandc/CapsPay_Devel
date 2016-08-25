@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-ALTER PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(Max),
                                                       @P_Project_Id             VARCHAR(Max),
                                                       @P_Client_Prod_Job_Num_Id VARCHAR(Max),
                                                       @P_Invoice_Group_Id_From  BIGINT,
