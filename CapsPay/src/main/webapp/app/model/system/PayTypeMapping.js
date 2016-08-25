@@ -36,7 +36,7 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 		type : 'int'
 	}, {
 		name : 'multiplier',
-		type : 'int'
+		type : 'float'
 	}, {
 		name : 'workStatusDescription',
 		type : 'string'

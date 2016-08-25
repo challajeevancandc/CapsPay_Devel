@@ -1,6 +1,7 @@
 package com.capspay.dto.system;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class PayTypeMappingDto implements Serializable {
@@ -16,7 +17,7 @@ public class PayTypeMappingDto implements Serializable {
 	private String payTypeCode;
 	private Integer sortOrder;
 	private Integer mealPenalty;
-	private Integer multiplier;
+	private BigDecimal multiplier = BigDecimal.ZERO;
 	private String workStatusDescription;
 	private Integer actualWork;
 	private Integer pensionable;
@@ -112,11 +113,11 @@ public class PayTypeMappingDto implements Serializable {
 		this.mealPenalty = mealPenalty;
 	}
 
-	public Integer getMultiplier() {
+	public BigDecimal getMultiplier() {
 		return multiplier;
 	}
 
-	public void setMultiplier(Integer multiplier) {
+	public void setMultiplier(BigDecimal multiplier) {
 		this.multiplier = multiplier;
 	}
 

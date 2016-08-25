@@ -86,8 +86,11 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping', {
 		}, {
 			text : 'Mult',
 			dataIndex : 'multiplier',
-			minWidth : 50,
+			minWidth : 100,
 			flex : 1,
+			maxValue : 9999,
+			decimalPrecision : 6,
+			allowDecimals : true,
 			filterField : true
 		}, {
 			text : 'Day Number',
