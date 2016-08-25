@@ -4653,7 +4653,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.tempDeductionList = [];
 						me.isStartOfWeekChanged = 0;
 						me.crewTimecardData = responseObj;
-						if (!Helper.isInternalUser()) {
+						if (Helper.isClientUser() && Helper.isCommercialClient()) {
 							me.showTotalFlag = 0;
 							me.onPrintBtnClick();
 						} else {
