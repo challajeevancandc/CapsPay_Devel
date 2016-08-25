@@ -1,7 +1,9 @@
 package com.capspay.model.system;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -45,7 +47,7 @@ public class PayTypeMapping implements Serializable {
 	private Integer mealPenalty;
 
 	@Column(name = "G_Mult")
-	private Integer multiplier;
+	private BigDecimal multiplier;
 
 	@Column(name = "Work_Status_Desc")
 	private String workStatusDescription;
@@ -164,11 +166,11 @@ public class PayTypeMapping implements Serializable {
 		this.mealPenalty = mealPenalty;
 	}
 
-	public Integer getMultiplier() {
+	public BigDecimal getMultiplier() {
 		return multiplier;
 	}
 
-	public void setMultiplier(Integer multiplier) {
+	public void setMultiplier(BigDecimal multiplier) {
 		this.multiplier = multiplier;
 	}
 

@@ -73,9 +73,12 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		fieldLabel : 'Multiplier',
 		allowBlank : false,
 		// anchor:'25%',
-		maxWidth : 250,
+		maxWidth : 350,
 		hideTrigger : true,
-		maxLength : 5,
+		maxLength : 12,
+		maxValue : 9999,
+		decimalPrecision : 6,
+		allowDecimals : true,
 		name : 'multiplier'
 	}, {
 
