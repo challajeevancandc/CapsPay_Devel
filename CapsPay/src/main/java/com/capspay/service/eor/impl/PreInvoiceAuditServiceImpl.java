@@ -89,9 +89,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				if (returnCode == 1) {
 				} 
 			} else if (process.equals("unConsolidate")){
-				returnCode = this.preInvoiceAuditDao.unconsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
-				if (returnCode == 1) {
-				} 
+				returnCode = this.preInvoiceAuditDao.unConsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
 			}
 			return preInvoiceAuditDto;
 		} catch (Exception e) {

@@ -18,7 +18,7 @@ public interface PreInvoiceAuditDao {
 
 	Integer updateDueDateOfInvoiceGroup(String payDate, Integer updateUser, Long invoiceGroupId);
 
-	Integer unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode);
+	Integer unConsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode);
 
 	Integer finalizeInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode);
 
