@@ -200,7 +200,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					},
 					listeners : {
 						select : 'onClientComboSelect',
-						blur : 'onBlurRangeCombo'
+						change : 'onChangeRangeCombo',
+						blur : 'onChangeRangeCombo'
 					}
 				}]
 			}]
@@ -315,7 +316,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						}
 					},
 					listeners : {
-						blur : 'onBlurRangeCombo'
+						change : 'onChangeRangeCombo',
+						blur : 'onChangeRangeCombo'
 					}
 				}]
 			}]
@@ -326,7 +328,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		return lookupRangeCmb;
 	},
 	
-	onBlurRangeCombo : function(cmb, field) {
+	onChangeRangeCombo : function(cmb, field) {
 		var me = this;
 		var comboRef = cmb.getReference();
 		var num = comboRef.replace('fromRange', '');
@@ -431,7 +433,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					store : me.populateStore(record),
 					reference : 'cmbLookup' + i,
 					listeners : {
-						blur : 'onBlurCombo'
+						change : 'onChangeCombo',
+						blur : 'onChangeCombo'
 					}
 				}]
 			}]
@@ -440,7 +443,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		return cmb;
 	},
 	
-	onBlurCombo : function(cmb, field) {
+	onChangeCombo : function(cmb, field) {
 		var me = this;
 		var comboRef = cmb.getReference();
 		var num = comboRef.replace('cmbLookup', '');
@@ -524,6 +527,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					reference : 'fromDate' + i,
 					listeners : {
+						change : 'updateFromToValue',
 						blur : 'updateFromToValue'
 					}
 				}]
@@ -711,7 +715,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					reference : 'txtGeneric' + i,
 					listeners : {
-						blur : 'onBlurText'
+						change : 'onChangeText',
+						blur : 'onChangeText'
 					}// ,
 				// disabled:
 				// '{!(cbGenericTextField'+i+').checked}'
@@ -723,7 +728,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		return genericTextField;
 	},
 	
-	onBlurText : function(d, field) {
+	onChangeText : function(d, field) {
 		var me = this;
 		var textRef = d.getReference();
 		var num = textRef.replace('txtGeneric', '');
@@ -803,7 +808,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					value : defaultValues.from == null ? '' : defaultValues.from,
 					reference : 'searchFrom' + i,
 					listeners : {
-						blur : 'onBlurTextRange'
+						change : 'onChangeTextRange',
+						blur : 'onChangeTextRange'
 					}
 				}]
 
@@ -879,7 +885,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					value : defaultValues.from == null ? '' : defaultValues.from,
 					reference : 'searchFrom' + i,
 					listeners : {
-						blur : 'onBlurTextRange'
+						change : 'onChangeTextRange',
+						blur : 'onChangeTextRange'
 					}
 				}]
 
@@ -907,7 +914,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		return genericTextFieldRange;
 	},
 	
-	onBlurTextRange : function(d, field) {
+	onChangeTextRange : function(d, field) {
 		var me = this;
 		var textRef = d.getReference();
 		var num = textRef.replace('searchFrom', '');
