@@ -24,7 +24,8 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT
                                                 @P_Is_Sent_To_Gl_Only    VARCHAR(5),
                                                 @P_Order_By              VARCHAR(50),
                                                 @P_Show_Dd_Details       BIT,
-                                                @P_Is_Check_Stub         BIT = 0
+                                                @P_Is_Check_Stub         BIT = 0,
+									   @P_Is_Features_Checks SMALLINT = 0
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -2806,14 +2807,14 @@ AS
       -- Update check pages
       SET @V_Earnings_Rows_Per_Page = 24;
       SET @V_Deduction_Rows_Per_Page = 20;
-
+	
       UPDATE #tworking
       SET    check_page = 1,
              check_pages_total = (CASE
-                                    WHEN (CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(
+                                    WHEN (CEILING(ROUND(((CASE WHEN @P_Is_Features_Checks = 1 THEN @V_Earnings_Rows_Per_Page ELSE earnings_rows END ) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(
                                           ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2)))
                                   THEN
-                                      CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
+                                      CEILING(ROUND(((CASE WHEN @P_Is_Features_Checks = 1 THEN @V_Earnings_Rows_Per_Page ELSE earnings_rows END ) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
                                     ELSE
                                       CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))
                                   END);
