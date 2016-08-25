@@ -154,18 +154,6 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 						listeners : {
 							click : 'onCSVBtnClick'
 						}
-					}, {
-						xtype : 'button',
-						text : 'Clear Filter',
-						cls : 'tbLblCls',
-						margin : '0 0 0 10',
-						iconCls : 'clearFilter-icon',
-						iconAlign : 'left',
-						scale : 'small',
-						disabled : true,
-						listeners : {
-							click : 'onClearFilterBtnClick'
-						}
 					}]
 				}]
 			}]
