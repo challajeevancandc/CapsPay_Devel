@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
                                                   @P_Project_Id             VARCHAR(Max),
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(Max),
                                                   @P_Invoice_Group_Id_From  BIGINT,
@@ -1071,32 +1071,77 @@ AS
                  isnull(Cpjn.[description], '') AS Prod_job_desc,
                  Tcg.work_start_date AS Work_start_date,
                  Tcg.work_end_date AS Work_end_date,
+                 iif(@P_Report_Id IN (1, 2), REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                                                  WHEN isnull(Tks.tk1_name, '') = '' THEN
+                                                                                                    ''
+                                                                                                  ELSE
+                                                                                                    concat(Tks.tk1_name, ' : <b>', LEFT(Tcg.tk1_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                                END, CASE
+                                                                                                       WHEN isnull(Tks.tk2_name, '') = '' THEN
+                                                                                                         ''
+                                                                                                       ELSE
+                                                                                                         concat(Tks.tk2_name, ' : <b>', LEFT(Tcg.tk2_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                                     END, CASE
+                                                                                                            WHEN isnull(Tks.tk3_name, '') = '' THEN
+                                                                                                              ''
+                                                                                                            ELSE
+                                                                                                              concat(Tks.tk3_name, ' : <b>', LEFT(Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                                          END, CASE
+                                                                                                                 WHEN isnull(Tks.tk4_name, '') = '' THEN
+                                                                                                                   ''
+                                                                                                                 ELSE
+                                                                                                                   concat(Tks.tk4_name, ' : <b>', LEFT(Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                                               END, CASE
+                                                                                                                      WHEN isnull(Tks.tk5_name, '') = '' THEN
+                                                                                                                        ''
+                                                                                                                      ELSE
+                                                                                                                        concat(Tks.tk5_name, ' : <b>', LEFT(Tcg.tk5_val + REPLICATE('^', 20), 20),
+                                                                                                                        '</b>')
+                                                                                                                    END, '</SPAN>')), '^', '&nbsp;'),
                  REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
-                                                                      WHEN isnull(Tks.tk1_name, '') = '' THEN
-                                                                        ''
-                                                                      ELSE
-                                                                        concat(Tks.tk1_name, ' : <b>', LEFT(Tcg.tk1_val + REPLICATE('^', 20), 20), '</b>')
-                                                                    END, CASE
-                                                                           WHEN isnull(Tks.tk2_name, '') = '' THEN
-                                                                             ''
-                                                                           ELSE
-                                                                             concat(Tks.tk2_name, ' : <b>', LEFT(Tcg.tk2_val + REPLICATE('^', 20), 20), '</b>')
-                                                                         END, CASE
-                                                                                WHEN isnull(Tks.tk3_name, '') = '' THEN
-                                                                                  ''
-                                                                                ELSE
-                                                                                  concat(Tks.tk3_name, ' : <b>', LEFT(Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>')
-                                                                              END, CASE
-                                                                                     WHEN isnull(Tks.tk4_name, '') = '' THEN
-                                                                                       ''
-                                                                                     ELSE
-                                                                                       concat(Tks.tk4_name, ' : <b>', LEFT(Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
-                                                                                   END, CASE
-                                                                                          WHEN isnull(Tks.tk5_name, '') = '' THEN
-                                                                                            ''
-                                                                                          ELSE
-                                                                                            concat(Tks.tk5_name, ' : <b>', LEFT(Tcg.tk5_val + REPLICATE('^', 20), 20), '</b>')
-                                                                                        END, '</SPAN>')), '^', '&nbsp;') AS Ac_ln1,
+                          WHEN isnull(Tks.tk3_name, '') = '' THEN
+                            ''
+                          ELSE
+                            concat(Tks.tk3_name, ' : <b>', LEFT(
+                            Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>'
+                            )
+                                END, CASE
+                                       WHEN isnull(Tks.tk2_name, '') = ''
+                                     THEN
+                                         ''
+                                       ELSE
+                                         concat(Tks.tk2_name, ' : <b>',
+                                         LEFT(Tcg.tk2_val + REPLICATE('^'
+                                              , 20), 20),
+                                         '</b>')
+                                     END, CASE
+                                            WHEN isnull(Tks.tk1_name, '')
+                                                 = '' THEN
+                                              ''
+                                            ELSE
+                                              concat(Tks.tk1_name,
+                                              ' : <b>', LEFT(
+                                              Tcg.tk1_val + REPLICATE('^'
+                                              , 20), 20),
+                                              '</b>')
+                                          END, CASE
+                                                 WHEN
+                          isnull(Tks.tk4_name, '') = ''
+                                               THEN
+                                                   ''
+                                                 ELSE
+                          concat(Tks.tk4_name, ' : <b>',
+                          LEFT(
+                          Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
+                                               END, CASE
+                                                      WHEN
+                          isnull(Tks.tk5_name, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                          concat(Tks.tk5_name, ' : <b>', LEFT(
+                          Tcg.tk5_val + REPLICATE('^', 20), 20), '</b>')
+                                                    END, '</SPAN>')), '^', '&nbsp;')
+                 )AS Ac_ln1,
                  REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
                                                                       WHEN isnull(Tks.tk6_name, '') = '' THEN
                                                                         ''
@@ -1195,32 +1240,73 @@ AS
         isnull(Cpjn.[description], ''),
         Tcg.work_start_date,
         Tcg.work_end_date,
+        iif(@P_Report_Id IN (1, 2), REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                                         WHEN isnull(Tks.tk1_name, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat(Tks.tk1_name, ' : <b>', LEFT(Tcg.tk1_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                       END, CASE
+                                                                                              WHEN isnull(Tks.tk2_name, '') = '' THEN
+                                                                                                ''
+                                                                                              ELSE
+                                                                                                concat(Tks.tk2_name, ' : <b>', LEFT(Tcg.tk2_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                            END, CASE
+                                                                                                   WHEN isnull(Tks.tk3_name, '') = '' THEN
+                                                                                                     ''
+                                                                                                   ELSE
+                                                                                                     concat(Tks.tk3_name, ' : <b>', LEFT(Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                                 END, CASE
+                                                                                                        WHEN isnull(Tks.tk4_name, '') = '' THEN
+                                                                                                          ''
+                                                                                                        ELSE
+                                                                                                          concat(Tks.tk4_name, ' : <b>', LEFT(Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                                      END, CASE
+                                                                                                             WHEN isnull(Tks.tk5_name, '') = '' THEN
+                                                                                                               ''
+                                                                                                             ELSE
+                                                                                                               concat(Tks.tk5_name, ' : <b>', LEFT(Tcg.tk5_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                                           END, '</SPAN>')), '^', '&nbsp;'),
         REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
-                                                             WHEN isnull(Tks.tk1_name, '') = '' THEN
-                                                               ''
-                                                             ELSE
-                                                               concat(Tks.tk1_name, ' : <b>', LEFT(Tcg.tk1_val + REPLICATE('^', 20), 20), '</b>')
-                                                           END, CASE
-                                                                  WHEN isnull(Tks.tk2_name, '') = '' THEN
-                                                                    ''
-                                                                  ELSE
-                                                                    concat(Tks.tk2_name, ' : <b>', LEFT(Tcg.tk2_val + REPLICATE('^', 20), 20), '</b>')
-                                                                END, CASE
-                                                                       WHEN isnull(Tks.tk3_name, '') = '' THEN
-                                                                         ''
-                                                                       ELSE
-                                                                         concat(Tks.tk3_name, ' : <b>', LEFT(Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>')
-                                                                     END, CASE
-                                                                            WHEN isnull(Tks.tk4_name, '') = '' THEN
-                                                                              ''
-                                                                            ELSE
-                                                                              concat(Tks.tk4_name, ' : <b>', LEFT(Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
-                                                                          END, CASE
-                                                                                 WHEN isnull(Tks.tk5_name, '') = '' THEN
-                                                                                   ''
-                                                                                 ELSE
-                                                                                   concat(Tks.tk5_name, ' : <b>', LEFT(Tcg.tk5_val + REPLICATE('^', 20), 20), '</b>')
-                                                                               END, '</SPAN>')), '^', '&nbsp;'),
+                 WHEN isnull(Tks.tk3_name, '') = '' THEN
+                   ''
+                 ELSE
+                   concat(Tks.tk3_name, ' : <b>', LEFT(
+                   Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>')
+                       END, CASE
+                              WHEN isnull(Tks.tk2_name, '') = '' THEN
+                                ''
+                              ELSE
+                                concat(Tks.tk2_name, ' : <b>',
+                                LEFT(Tcg.tk2_val + REPLICATE('^', 20), 20
+                                ),
+                                '</b>')
+                            END, CASE
+                                   WHEN isnull(Tks.tk1_name, '') = ''
+                                 THEN
+                                     ''
+                                   ELSE
+                                     concat(Tks.tk1_name, ' : <b>', LEFT(
+                                     Tcg.tk1_val + REPLICATE('^', 20), 20
+                                     ),
+                                     '</b>')
+                                 END, CASE
+                                        WHEN
+                 isnull(Tks.tk4_name, '') = ''
+                                      THEN
+                                          ''
+                                        ELSE
+                                          concat(Tks.tk4_name, ' : <b>',
+                                          LEFT(
+                 Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
+                                      END, CASE
+                                             WHEN
+                 isnull(Tks.tk5_name, '') = '' THEN
+                                               ''
+                                             ELSE
+                 concat(Tks.tk5_name, ' : <b>', LEFT(
+                 Tcg.tk5_val + REPLICATE('^', 20), 20), '</b>')
+                                           END, '</SPAN>')), '^', '&nbsp;')
+        ),
         REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
                                                              WHEN isnull(Tks.tk6_name, '') = '' THEN
                                                                ''
@@ -1440,57 +1526,107 @@ AS
                  2 AS Tx_type,
                  isnull(Ded_type.is_billable_deduction, 0),
                  100000 AS Sort_order,--    ded_type.sort_order,
-                 concat(CASE
-                          WHEN ded.tk1_val = '' THEN
-                            ''
-                          ELSE
-                            isnull(ded.tk1_val, '')
-                        END, CASE
-                               WHEN isnull(ded.tk2_val, '') > '' THEN
-                                 concat(' | ', ded.tk2_val)
-                               ELSE
-                                 ''
-                             END, CASE
-                                    WHEN isnull(ded.tk3_val, '') > '' THEN
-                                      concat(' | ', ded.tk3_val)
-                                    ELSE
-                                      ''
-                                  END, CASE
-                                         WHEN isnull(ded.tk4_val, '') > '' THEN
-                                           concat(' | ', ded.tk4_val)
-                                         ELSE
-                                           ''
-                                       END, CASE
-                                              WHEN isnull(ded.tk5_val, '') > '' THEN
-                                                concat(' |', ded.tk5_val)
-                                              ELSE
-                                                ''
-                                            END, CASE
-                                                   WHEN isnull(ded.tk6_val, '') > '' THEN
-                                                     concat(' | ', ded.tk6_val)
-                                                   ELSE
-                                                     ''
-                                                 END, CASE
-                                                        WHEN isnull(ded.tk7_val, '') > '' THEN
-                                                          concat(' | ', ded.tk7_val)
-                                                        ELSE
-                                                          ''
-                                                      END, CASE
-                                                             WHEN isnull(ded.tk8_val, '') > '' THEN
-                                                               concat(' | ', ded.tk8_val)
-                                                             ELSE
-                                                               ''
-                                                           END, CASE
-                                                                  WHEN isnull(ded.tk9_val, '') > '' THEN
-                                                                    concat(' | ', ded.tk9_val)
-                                                                  ELSE
-                                                                    ''
-                                                                END, CASE
-                                                                       WHEN isnull(ded.tk10_val, '') > '' THEN
-                                                                         concat(' | ', ded.tk10_val)
-                                                                       ELSE
-                                                                         ''
-                                                                     END) AS Cost_code,
+                 iif(@P_Report_Id = 3, concat(CASE
+                                                WHEN isnull(ded.tk3_val, '') > '' THEN
+                                                  ded.tk3_val
+                                                ELSE
+                                                  ''
+                                              END, CASE
+                                                     WHEN isnull(ded.tk2_val, '') > '' THEN
+                                                       concat(' | ', ded.tk2_val)
+                                                     ELSE
+                                                       ''
+                                                   END, CASE
+                                                          WHEN isnull(ded.tk1_val, '') = '' THEN
+                                                            ''
+                                                          ELSE
+                                                            concat(' | ', isnull(ded.tk1_val, ''))
+                                                        END, CASE
+                                                               WHEN isnull(ded.tk4_val, '') > '' THEN
+                                                                 concat(' | ', ded.tk4_val)
+                                                               ELSE
+                                                                 ''
+                                                             END, CASE
+                                                                    WHEN isnull(ded.tk5_val, '') > '' THEN
+                                                                      concat(' |', ded.tk5_val)
+                                                                    ELSE
+                                                                      ''
+                                                                  END, CASE
+                                                                         WHEN isnull(ded.tk6_val, '') > '' THEN
+                                                                           concat(' | ', ded.tk6_val)
+                                                                         ELSE
+                                                                           ''
+                                                                       END, CASE
+                                                                              WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                                                concat(' | ', ded.tk7_val)
+                                                                              ELSE
+                                                                                ''
+                                                                            END, CASE
+                                                                                   WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                                                     concat(' | ', ded.tk8_val)
+                                                                                   ELSE
+                                                                                     ''
+                                                                                 END, CASE
+                                                                                        WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                                                          concat(' | ', ded.tk9_val)
+                                                                                        ELSE
+                                                                                          ''
+                                                                                      END, CASE
+                                                                                             WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                                               concat(' | ', ded.tk10_val)
+                                                                                             ELSE
+                                                                                               ''
+                                                                                           END), concat(CASE
+                                                                                                          WHEN ded.tk1_val = '' THEN
+                                                                                                            ''
+                                                                                                          ELSE
+                                                                                                            isnull(ded.tk1_val, '')
+                                                                                                        END, CASE
+                                                                                                               WHEN isnull(ded.tk2_val, '') > '' THEN
+                                                                                                                 concat(' | ', ded.tk2_val)
+                                                                                                               ELSE
+                                                                                                                 ''
+                                                                                                             END, CASE
+                                                                                                                    WHEN isnull(ded.tk3_val, '') > '' THEN
+                                                                                                                      concat(' | ', ded.tk3_val)
+                                                                                                                    ELSE
+                                                                                                                      ''
+                                                                                                                  END, CASE
+                                                                                                                         WHEN isnull(ded.tk4_val, '') > '' THEN
+                                                                                                                           concat(' | ', ded.tk4_val)
+                                                                                                                         ELSE
+                                                                                                                           ''
+                                                                                                                       END, CASE
+                                                                                                                              WHEN isnull(ded.tk5_val, '') > '' THEN
+                                                                                                                                concat(' |', ded.tk5_val)
+                                                                                                                              ELSE
+                                                                                                                                ''
+                                                                                                                            END, CASE
+                                                                                                                                   WHEN isnull(ded.tk6_val, '') > '' THEN
+                                                                                                                                     concat(' | ', ded.tk6_val)
+                                                                                                                                   ELSE
+                                                                                                                                     ''
+                                                                                                                                 END, CASE
+                                                                                                                                        WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                                                                                                          concat(' | ', ded.tk7_val)
+                                                                                                                                        ELSE
+                                                                                                                                          ''
+                                                                                                                                      END, CASE
+                                                                                                                                             WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                                                                                                               concat(' | ', ded.tk8_val)
+                                                                                                                                             ELSE
+                                                                                                                                               ''
+                                                                                                                                           END, CASE
+                                                                                                                                                  WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                                                                                                                    concat(' | ', ded.tk9_val)
+                                                                                                                                                  ELSE
+                                                                                                                                                    ''
+                                                                                                                                                END, CASE
+                                                                                                                                                       WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                                                                                                         concat(' | ', ded.tk10_val)
+                                                                                                                                                       ELSE
+                                                                                                                                                         ''
+                                                                                                                                                     END)) AS Cost_code,
                  Ded_type.deduction_type + ' - '
                  + Ded_type.[description] AS Payment_type,
                  SUM(isnull(ded.amount, 0)) AS Pay_amount,
@@ -1512,57 +1648,107 @@ AS
         isnull(hol.holiday_accrued, 0),
         isnull(vac.vac_hol_paid, 0),
         isnull(Ded_type.is_billable_deduction, 0),
-        concat(CASE
-                 WHEN ded.tk1_val = '' THEN
-                   ''
-                 ELSE
-                   isnull(ded.tk1_val, '')
-               END, CASE
-                      WHEN isnull(ded.tk2_val, '') > '' THEN
-                        concat(' | ', ded.tk2_val)
-                      ELSE
-                        ''
-                    END, CASE
-                           WHEN isnull(ded.tk3_val, '') > '' THEN
-                             concat(' | ', ded.tk3_val)
-                           ELSE
-                             ''
-                         END, CASE
-                                WHEN isnull(ded.tk4_val, '') > '' THEN
-                                  concat(' | ', ded.tk4_val)
-                                ELSE
-                                  ''
-                              END, CASE
-                                     WHEN isnull(ded.tk5_val, '') > '' THEN
-                                       concat(' |', ded.tk5_val)
-                                     ELSE
-                                       ''
-                                   END, CASE
-                                          WHEN isnull(ded.tk6_val, '') > '' THEN
-                                            concat(' | ', ded.tk6_val)
-                                          ELSE
-                                            ''
-                                        END, CASE
-                                               WHEN isnull(ded.tk7_val, '') > '' THEN
-                                                 concat(' | ', ded.tk7_val)
-                                               ELSE
-                                                 ''
-                                             END, CASE
-                                                    WHEN isnull(ded.tk8_val, '') > '' THEN
-                                                      concat(' | ', ded.tk8_val)
-                                                    ELSE
-                                                      ''
-                                                  END, CASE
-                                                         WHEN isnull(ded.tk9_val, '') > '' THEN
-                                                           concat(' | ', ded.tk9_val)
-                                                         ELSE
-                                                           ''
-                                                       END, CASE
-                                                              WHEN isnull(ded.tk10_val, '') > '' THEN
-                                                                concat(' | ', ded.tk10_val)
-                                                              ELSE
-                                                                ''
-                                                            END),
+        iif(@P_Report_Id = 3, concat(CASE
+                                       WHEN isnull(ded.tk3_val, '') > '' THEN
+                                         ded.tk3_val
+                                       ELSE
+                                         ''
+                                     END, CASE
+                                            WHEN isnull(ded.tk2_val, '') > '' THEN
+                                              concat(' | ', ded.tk2_val)
+                                            ELSE
+                                              ''
+                                          END, CASE
+                                                 WHEN isnull(ded.tk1_val, '') = '' THEN
+                                                   ''
+                                                 ELSE
+                                                   concat(' | ', isnull(ded.tk1_val, ''))
+                                               END, CASE
+                                                      WHEN isnull(ded.tk4_val, '') > '' THEN
+                                                        concat(' | ', ded.tk4_val)
+                                                      ELSE
+                                                        ''
+                                                    END, CASE
+                                                           WHEN isnull(ded.tk5_val, '') > '' THEN
+                                                             concat(' |', ded.tk5_val)
+                                                           ELSE
+                                                             ''
+                                                         END, CASE
+                                                                WHEN isnull(ded.tk6_val, '') > '' THEN
+                                                                  concat(' | ', ded.tk6_val)
+                                                                ELSE
+                                                                  ''
+                                                              END, CASE
+                                                                     WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                                       concat(' | ', ded.tk7_val)
+                                                                     ELSE
+                                                                       ''
+                                                                   END, CASE
+                                                                          WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                                            concat(' | ', ded.tk8_val)
+                                                                          ELSE
+                                                                            ''
+                                                                        END, CASE
+                                                                               WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                                                 concat(' | ', ded.tk9_val)
+                                                                               ELSE
+                                                                                 ''
+                                                                             END, CASE
+                                                                                    WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                                      concat(' | ', ded.tk10_val)
+                                                                                    ELSE
+                                                                                      ''
+                                                                                  END), concat(CASE
+                                                                                                 WHEN ded.tk1_val = '' THEN
+                                                                                                   ''
+                                                                                                 ELSE
+                                                                                                   isnull(ded.tk1_val, '')
+                                                                                               END, CASE
+                                                                                                      WHEN isnull(ded.tk2_val, '') > '' THEN
+                                                                                                        concat(' | ', ded.tk2_val)
+                                                                                                      ELSE
+                                                                                                        ''
+                                                                                                    END, CASE
+                                                                                                           WHEN isnull(ded.tk3_val, '') > '' THEN
+                                                                                                             concat(' | ', ded.tk3_val)
+                                                                                                           ELSE
+                                                                                                             ''
+                                                                                                         END, CASE
+                                                                                                                WHEN isnull(ded.tk4_val, '') > '' THEN
+                                                                                                                  concat(' | ', ded.tk4_val)
+                                                                                                                ELSE
+                                                                                                                  ''
+                                                                                                              END, CASE
+                                                                                                                     WHEN isnull(ded.tk5_val, '') > '' THEN
+                                                                                                                       concat(' |', ded.tk5_val)
+                                                                                                                     ELSE
+                                                                                                                       ''
+                                                                                                                   END, CASE
+                                                                                                                          WHEN isnull(ded.tk6_val, '') > '' THEN
+                                                                                                                            concat(' | ', ded.tk6_val)
+                                                                                                                          ELSE
+                                                                                                                            ''
+                                                                                                                        END, CASE
+                                                                                                                               WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                                                                                                 concat(' | ', ded.tk7_val)
+                                                                                                                               ELSE
+                                                                                                                                 ''
+                                                                                                                             END, CASE
+                                                                                                                                    WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                                                                                                      concat(' | ', ded.tk8_val)
+                                                                                                                                    ELSE
+                                                                                                                                      ''
+                                                                                                                                  END, CASE
+                                                                                                                                         WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                                                                                                           concat(' | ', ded.tk9_val)
+                                                                                                                                         ELSE
+                                                                                                                                           ''
+                                                                                                                                       END, CASE
+                                                                                                                                              WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                                                                                                concat(' | ', ded.tk10_val)
+                                                                                                                                              ELSE
+                                                                                                                                                ''
+                                                                                                                                            END)),
         Ded_type.deduction_type + ' - '
         + Ded_type.[description]
 
