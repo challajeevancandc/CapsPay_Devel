@@ -1092,7 +1092,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		currentForm.pdfOnly = reportcmb.get('isExportPdf');
 		currentForm.userViewable = 1;
 		currentForm.pUserId = Helper.getLoginUserId();
-		currentForm.userName = Helper.getLoginData().lastName;
+		currentForm.userName = Helper.getLoginData().userId;
 		currentForm.peor = eorId;
 		currentForm.reportSubmitType = 'UserSubmitted';
 		currentForm.exportDirectory = '/var/export_dir';
