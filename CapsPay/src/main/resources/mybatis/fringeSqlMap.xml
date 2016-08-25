@@ -311,6 +311,7 @@
 		              OR pb_gross_cstcd_map.htg_pay_code = #{payCode}
 		            )
 		        AND ( pb_gross_cstcd_map.g_mult IS NULL
+		        	  OR pb_gross_cstcd_map.g_mult = 0
 		              OR pb_gross_cstcd_map.g_mult = #{multiplier}
 		            )
 		        AND ( pb_gross_cstcd_map.day_number IS NULL
@@ -339,6 +340,7 @@
 		                                                              OR ipb_gross_cstcd_map.htg_pay_code = #{payCode}
 		                                                              )
 		                                                            AND ( ipb_gross_cstcd_map.g_mult IS NULL
+		                                                              OR ipb_gross_cstcd_map.g_mult = 0
 		                                                              OR ipb_gross_cstcd_map.g_mult = #{multiplier}
 		                                                              )
 		                                                            AND ( ipb_gross_cstcd_map.day_number IS NULL
@@ -380,6 +382,7 @@
 		              OR cl_cstcd_map.htg_pay_code = #{payCode}
 		            )
 		        AND ( cl_cstcd_map.g_mult IS NULL
+		        	  OR cl_cstcd_map.G_mult = 0
 		              OR cl_cstcd_map.g_mult = #{multiplier}
 		            )
 		        AND ( cl_cstcd_map.day_number IS NULL
@@ -408,6 +411,7 @@
 		                                                          OR icl_cstcd_map.Htg_pay_code = #{payCode}
 		                                                        )
 		                                                    AND ( icl_cstcd_map.G_mult IS NULL
+		                                                    	  OR icl_cstcd_map.G_mult = 0
 		                                                          OR icl_cstcd_map.G_mult = #{multiplier}
 		                                                        )
 		                                                    AND ( icl_cstcd_map.Day_number IS NULL
