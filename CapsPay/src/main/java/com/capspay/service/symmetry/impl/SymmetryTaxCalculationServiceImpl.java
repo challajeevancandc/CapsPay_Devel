@@ -194,7 +194,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadPreTaxDeductions(ste, gtnData);
 			}
 			
-			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
+/*			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
 			System.out.println("Number in tax list: " + l.size());
 			
 			Iterator<TaxItem> iter = l.iterator();
@@ -203,7 +203,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			{
 				TaxItem tx = (TaxItem) iter.next();
 				System.out.println(tx.getUniqueTaxID());
-			}
+			}*/
 			
 			// calculate taxes
 			ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
