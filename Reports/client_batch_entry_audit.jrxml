@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.818181818181823"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="192"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -42,11 +42,11 @@
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pSSN_from" class="java.lang.String">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pSSN_to" class="java.lang.String">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -203,6 +203,8 @@ $P{pIsGtnProcess}
 	<field name="is_DD" class="java.lang.Integer"/>
 	<field name="UserName" class="java.lang.String"/>
 	<field name="is_paper_less" class="java.lang.Integer"/>
+	<field name="project_id" class="java.lang.String"/>
+	<field name="client_prod_job_num_id" class="java.lang.String"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -704,7 +706,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<subreport>
 					<reportElement uuid="2c987ca7-c0b0-43fe-95c9-c2e8594c0add" isPrintRepeatedValues="false" x="63" y="5" width="689" height="18" isRemoveLineWhenBlank="true"/>
 					<subreportParameter name="pProject_from">
-						<subreportParameterExpression><![CDATA[$P{pProject_from}]]></subreportParameterExpression>
+						<subreportParameterExpression><![CDATA[($P{pAggregateBy}.equals("Project") ? $F{project_id} : $P{pProject_from})]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pInvoice_to">
 						<subreportParameterExpression><![CDATA[(
@@ -721,7 +723,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<subreportParameterExpression><![CDATA[$P{pSSN_to}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pCPJob_from">
-						<subreportParameterExpression><![CDATA[$P{pCPJob_from}]]></subreportParameterExpression>
+						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ? $F{client_prod_job_num_id} : $P{pCPJob_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pInvoiceDate_to">
 						<subreportParameterExpression><![CDATA[$P{pInvoiceDate_to}]]></subreportParameterExpression>
@@ -944,7 +946,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{res_state}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="46638273-62ea-4cb3-acb0-1a860ec54163" x="278" y="1" width="42" height="11"/>
+					<reportElement uuid="46638273-62ea-4cb3-acb0-1a860ec54163" x="278" y="2" width="42" height="10"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>

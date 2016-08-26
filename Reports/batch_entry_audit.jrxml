@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.4200000000000097"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="48"/>
+	<property name="ireport.y" value="902"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -196,6 +196,8 @@ $P{pIsGtnProcess}
 	<field name="is_DD" class="java.lang.Integer"/>
 	<field name="UserName" class="java.lang.String"/>
 	<field name="is_paper_less" class="java.lang.Integer"/>
+	<field name="project_id" class="java.lang.String"/>
+	<field name="client_prod_job_num_id" class="java.lang.String"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -698,7 +700,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<subreport>
 					<reportElement uuid="52ef9357-ee84-4527-9b0a-432b24c6f1e2" isPrintRepeatedValues="false" x="43" y="5" width="709" height="18" isRemoveLineWhenBlank="true"/>
 					<subreportParameter name="pProject_from">
-						<subreportParameterExpression><![CDATA[$P{pProject_from}]]></subreportParameterExpression>
+						<subreportParameterExpression><![CDATA[($P{pAggregateBy}.equals("Project") ? $F{project_id} : $P{pProject_from})]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pInvoice_to">
 						<subreportParameterExpression><![CDATA[(
@@ -712,7 +714,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pCPJob_from">
-						<subreportParameterExpression><![CDATA[$P{pCPJob_from}]]></subreportParameterExpression>
+						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ? $F{client_prod_job_num_id} : $P{pCPJob_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pSSN_to">
 						<subreportParameterExpression><![CDATA[$P{pSSN_to}]]></subreportParameterExpression>
