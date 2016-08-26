@@ -1125,3 +1125,10 @@ SET Source_Sql='SELECT DISTINCT printer_name AS sourceDisplayValue,
             FROM capspay.sys_printer ORDER BY printer_name'
 WHERE Report_Param_Id = 11111
 GO
+UPDATE Capspay.Rp_Report
+SET    file_name = 'insurance_employee_work.jasper',
+       update_count = update_count + 1,
+       updated_on = GETDATE()
+WHERE  report_id = 679; 
+
+GO 
