@@ -199,9 +199,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						}
 					},
 					listeners : {
-						select : 'onClientComboSelect',
-						change : 'onChangeRangeCombo',
-						blur : 'onChangeRangeCombo'
+						select : 'onClientComboSelect'
 					}
 				}]
 			}]
@@ -314,10 +312,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						getInnerTpl : function() {
 							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {sourceDisplayValue} </div>';
 						}
-					},
-					listeners : {
-						change : 'onChangeRangeCombo',
-						blur : 'onChangeRangeCombo'
 					}
 				}]
 			}]
@@ -337,7 +331,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		if (me.lookupReference(fromRange).getValue().length != 0 && me.lookupReference(cbRange).getValue()) {
 			me.lookupReference('btnSubmitReport').enable();
 		} else {
-			me.lookupReference('btnSubmitReport').disable();
+//			me.lookupReference('btnSubmitReport').disable();
 		}
 	},
 	
@@ -352,6 +346,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				me.lookupReference(fromRange).enable();
 				me.lookupReference(fromRange).focus();
 				// me.lookupReference(toRange).enable();
+				
+				me.lookupReference('btnSubmitReport').enable();
 			} else {
 				if (me.lookupReference(fromRange).getValue()) {
 					me.lookupReference(fromRange).reset();
@@ -380,7 +376,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				 */
 				me.lookupReference(fromRange).disable();
 				// me.lookupReference(toRange).disable();
-				
+				me.lookupReference('btnSubmitReport').disable();
 				me.checkParamterIsEmpty();
 			}
 		}
@@ -431,11 +427,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					disabled : true,
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					store : me.populateStore(record),
-					reference : 'cmbLookup' + i,
-					listeners : {
-						change : 'onChangeCombo',
-						blur : 'onChangeCombo'
-					}
+					reference : 'cmbLookup' + i
 				}]
 			}]
 		});
@@ -452,7 +444,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		if (me.lookupReference(cmbLookup).getValue() != null && me.lookupReference(cbLookup).getValue()) {
 			me.lookupReference('btnSubmitReport').enable();
 		} else {
-			me.lookupReference('btnSubmitReport').disable();
+//			me.lookupReference('btnSubmitReport').disable();
 		}
 	},
 	
@@ -465,12 +457,14 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			if (field.getValue()) {
 				me.lookupReference(cmbLookup).enable();
 				me.lookupReference(cmbLookup).focus();
+				
+				me.lookupReference('btnSubmitReport').enable();
 			} else {
 				if (me.lookupReference(cmbLookup).getValue()) {
 					me.lookupReference(cmbLookup).setValue('');
 				}
 				me.lookupReference(cmbLookup).disable();
-				
+				me.lookupReference('btnSubmitReport').disable();
 				me.checkParamterIsEmpty();
 			}
 		}
@@ -527,8 +521,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					reference : 'fromDate' + i,
 					listeners : {
-						change : 'updateFromToValue',
-						blur : 'updateFromToValue'
+						change : 'updateFromToValue'
 					}
 				}]
 			}, {
@@ -568,6 +561,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				me.lookupReference(fromDateRef).enable();
 				me.lookupReference(fromDateRef).focus();
 				me.lookupReference(toDateRef).enable();
+				
+				me.lookupReference('btnSubmitReport').enable();
 			} else {
 				if (me.lookupReference(fromDateRef).getValue()) {
 					me.lookupReference(fromDateRef).setValue('');
@@ -577,7 +572,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					me.lookupReference(toDateRef).setValue('');
 				}
 				me.lookupReference(toDateRef).disable();
-				
+				me.lookupReference('btnSubmitReport').disable();
 				me.checkParamterIsEmpty();
 			}
 		}
@@ -598,7 +593,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 		} else {
 			me.lookupReference(toDateRef).setValue('');
-			me.lookupReference('btnSubmitReport').disable();
+//			me.lookupReference('btnSubmitReport').disable();
 		}
 	},
 	
@@ -713,11 +708,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					value : defaultValues == null ? '' : defaultValues,
 					disabled : true,
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
-					reference : 'txtGeneric' + i,
-					listeners : {
-						change : 'onChangeText',
-						blur : 'onChangeText'
-					}// ,
+					reference : 'txtGeneric' + i// ,
 				// disabled:
 				// '{!(cbGenericTextField'+i+').checked}'
 				}]
@@ -737,7 +728,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		if (me.lookupReference(txtGeneric).getValue() != '' && me.lookupReference(cbGenericTextField).getValue()) {
 			me.lookupReference('btnSubmitReport').enable();
 		} else {
-			me.lookupReference('btnSubmitReport').disable();
+//			me.lookupReference('btnSubmitReport').disable();
 		}
 	},
 	
@@ -750,11 +741,14 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			if (field.getValue()) {
 				me.lookupReference(txtGeneric).enable();
 				me.lookupReference(txtGeneric).focus();
+				
+				me.lookupReference('btnSubmitReport').enable();
 			} else {
 				if (me.lookupReference(txtGeneric).getValue()) {
 					this.lookupReference(txtGeneric).setValue('');
 				}
 				me.lookupReference(txtGeneric).disable();
+				me.lookupReference('btnSubmitReport').disable();
 				me.checkParamterIsEmpty();
 			}
 		}
@@ -806,11 +800,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					disabled : true,
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					value : defaultValues.from == null ? '' : defaultValues.from,
-					reference : 'searchFrom' + i,
-					listeners : {
-						change : 'onChangeTextRange',
-						blur : 'onChangeTextRange'
-					}
+					reference : 'searchFrom' + i
 				}]
 
 			}, {
@@ -883,11 +873,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					disabled : true,
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					value : defaultValues.from == null ? '' : defaultValues.from,
-					reference : 'searchFrom' + i,
-					listeners : {
-						change : 'onChangeTextRange',
-						blur : 'onChangeTextRange'
-					}
+					reference : 'searchFrom' + i
 				}]
 
 			}, {
@@ -923,7 +909,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		if (me.lookupReference(searchFrom).getValue() != '' && me.lookupReference(cbTextFieldRange).getValue()) {
 			me.lookupReference('btnSubmitReport').enable();
 		} else {
-			me.lookupReference('btnSubmitReport').disable();
+//			me.lookupReference('btnSubmitReport').disable();
 		}
 	},
 	
@@ -938,6 +924,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				me.lookupReference(searchFrom).enable();
 				me.lookupReference(searchFrom).focus();
 				me.lookupReference(searchTo).enable();
+				
+				me.lookupReference('btnSubmitReport').enable();
 			} else {
 				if (me.lookupReference(searchFrom).getValue()) {
 					me.lookupReference(searchFrom).setValue('');
@@ -947,6 +935,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				}
 				me.lookupReference(searchFrom).disable();
 				me.lookupReference(searchTo).disable();
+				me.lookupReference('btnSubmitReport').disable();
 				me.checkParamterIsEmpty();
 			}
 		}
@@ -960,8 +949,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				if (me.lookupReference('cmbLookup' + i).getValue() != null && me.lookupReference('cbLookup' + i).getValue()) {
 					me.lookupReference('btnSubmitReport').enable();
 					break;
-				} else {
-					me.lookupReference('btnSubmitReport').disable();
+				} else if (me.lookupReference('cbLookup' + i).getValue()) {
+					me.lookupReference('btnSubmitReport').enable();
 				}
 			}
 			//Lookup Range Combo
@@ -969,8 +958,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				if (me.lookupReference('fromRange' + i).getValue().length != 0 && me.lookupReference('cbRange' + i).getValue()) {
 					me.lookupReference('btnSubmitReport').enable();
 					break;
-				} else {
-					me.lookupReference('btnSubmitReport').disable();
+				} else if (me.lookupReference('cbRange' + i).getValue()) {
+					me.lookupReference('btnSubmitReport').enable();
 				}
 			}
 			//Lookup Range Date
@@ -978,8 +967,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				if (me.lookupReference('fromDate' + i).getValue() != '' && me.lookupReference('cbdateRange' + i).getValue()) {
 					me.lookupReference('btnSubmitReport').enable();
 					break;
-				} else {
-					me.lookupReference('btnSubmitReport').disable();
+				} else if (me.lookupReference('cbdateRange' + i).getValue()) {
+					me.lookupReference('btnSubmitReport').enable();
 				}
 			}
 			//Generic Text
@@ -987,8 +976,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				if (me.lookupReference('txtGeneric' + i).getValue() != '' && me.lookupReference('cbGenericTextField' + i).getValue()) {
 					me.lookupReference('btnSubmitReport').enable();
 					break;
-				} else {
-					me.lookupReference('btnSubmitReport').disable();
+				} else if (me.lookupReference('cbGenericTextField' + i).getValue()) {
+					me.lookupReference('btnSubmitReport').enable();
 				}
 			}
 			//Generic Text Range
@@ -996,8 +985,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				if (me.lookupReference('searchFrom' + i).getValue() != '' && me.lookupReference('cbTextFieldRange' + i).getValue()) {
 					me.lookupReference('btnSubmitReport').enable();
 					break;
-				} else {
-					me.lookupReference('btnSubmitReport').disable();
+				} else if (me.lookupReference('cbTextFieldRange' + i).getValue()) {
+					me.lookupReference('btnSubmitReport').enable();
 				}
 			}
 		}
@@ -1010,55 +999,50 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			//Lookup Combo
 			if (me.lookupReference('cmbLookup' + i) != null) {
 				if (me.lookupReference('cmbLookup' + i).getValue() != null && me.lookupReference('cbLookup' + i).getValue()) {
-					me.lookupReference('btnSubmitReport').enable();
 					isValid = true;
 				} else if (me.lookupReference('cbLookup' + i).getValue()) {
 					isValid = false;
-					me.lookupReference('btnSubmitReport').disable();
+					Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'The Field value cannot be blank.', null, Ext.MessageBox.ALERT);
 					break;
 				}
 			}
 			//Lookup Range Combo
 			if (me.lookupReference('fromRange' + i) != null) {
 				if (me.lookupReference('fromRange' + i).getValue().length != 0 && me.lookupReference('cbRange' + i).getValue()) {
-					me.lookupReference('btnSubmitReport').enable();
 					isValid = true;
 				} else if (me.lookupReference('cbRange' + i).getValue()) {
 					isValid = false;
-					me.lookupReference('btnSubmitReport').disable();
+					Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'The Field value cannot be blank.', null, Ext.MessageBox.ALERT);
 					break;
 				}
 			}
 			//Lookup Range Date
 			if (me.lookupReference('fromDate' + i) != null) {
-				if (me.lookupReference('fromDate' + i).getValue() != '' && me.lookupReference('cbdateRange' + i).getValue()) {
-					me.lookupReference('btnSubmitReport').enable();
+				if (me.lookupReference('fromDate' + i).getValue() != null && me.lookupReference('cbdateRange' + i).getValue()) {
 					isValid = true;
 				} else if (me.lookupReference('cbdateRange' + i).getValue()) {
 					isValid = false;
-					me.lookupReference('btnSubmitReport').disable();
+					Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'The From value cannot be blank.', null, Ext.MessageBox.ALERT);
 					break;
 				}
 			}
 			//Generic Text
 			if (me.lookupReference('txtGeneric' + i) != null) {
 				if (me.lookupReference('txtGeneric' + i).getValue() != '' && me.lookupReference('cbGenericTextField' + i).getValue()) {
-					me.lookupReference('btnSubmitReport').enable();
 					isValid = true;
 				} else if (me.lookupReference('cbGenericTextField' + i).getValue()) {
 					isValid = false;
-					me.lookupReference('btnSubmitReport').disable();
+					Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'The Field value cannot be blank.', null, Ext.MessageBox.ALERT);
 					break;
 				}
 			}
 			//Generic Text Range
 			if (me.lookupReference('searchFrom' + i) != null) {
 				if (me.lookupReference('searchFrom' + i).getValue() != '' && me.lookupReference('cbTextFieldRange' + i).getValue()) {
-					me.lookupReference('btnSubmitReport').enable();
 					isValid = true;
 				} else if (me.lookupReference('cbTextFieldRange' + i).getValue()) {
 					isValid = false;
-					me.lookupReference('btnSubmitReport').disable();
+					Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'The From value cannot be blank.', null, Ext.MessageBox.ALERT);
 					break;
 				}
 			}
@@ -1125,8 +1109,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				}
 			}, 30000);
 			me.sendAjaxRequest('submitReportController/submitReport', params);
-		} else {
-			Helper.showMessage('Error', 'The From value cannot be blank.', null, Ext.MessageBox.ALERT);
 		}
 	},
 
