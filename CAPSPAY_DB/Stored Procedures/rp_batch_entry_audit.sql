@@ -132,6 +132,7 @@ AS
            am_customer_num     VARCHAR(4000),
            client_type         VARCHAR(4000),
            proj_name           VARCHAR(4000),
+		   project_id		   VARCHAR(4000),
            job_number          VARCHAR(4000),
            [description]       VARCHAR(4000),
            am_job_num          VARCHAR(4000),
@@ -2021,6 +2022,7 @@ AS
              MAX(am_customer_num) AS Am_customer_num,
              MAX(client_type) AS client_type,
              MAX(proj_name) AS Proj_name,
+			 MAX(project_id) AS project_id,
              MAX(job_number) AS Job_number,
              MAX(description) AS Description,
              MAX(am_job_num) AS Am_job_num,
@@ -2088,6 +2090,7 @@ AS
                                               concat(',', Proj1.proj_name)
                                              FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
                          END AS Proj_name,
+						 proj.project_id,
                          STUFF((SELECT DISTINCT
                                        concat(',', Proj1.job_number)
                                 FROM   Capspay.Cl_Project proj1
@@ -2274,6 +2277,7 @@ AS
                  #beaagg.am_customer_num AS am_customer_num,
                  #beaagg.client_type AS client_type,
                  #beaagg.proj_name AS Proj_Name,
+				 #beaagg.project_id AS project_id,
                  #beaagg.job_number AS job_number,
                  #beaagg.[description] AS description,
                  #beaagg.am_job_num AS am_job_num,
