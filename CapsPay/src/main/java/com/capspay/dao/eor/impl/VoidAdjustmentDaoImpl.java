@@ -77,8 +77,27 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 
 	@Override
-	public String performWageMove(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) {
+	public String performWageMove(String paySheetId, Integer userId, String adjustmentType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) {
 		logger.info("VoidAdjustmentDaoImpl -> performWageMove");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		String message = EMPTY_STRING;
+		
+		params.put("paySheetId", paySheetId + EMPTY_STRING);
+		params.put("userId", userId);
+		params.put("adjustmentType", adjustmentType);
+		params.put("batchNotes", batchNotes);
+		params.put("customerNotes", customerNotes);
+		params.put("targetEorEmployeeId", targetEorEmployeeId);
+		params.put("targetSsn", targetSsn);
+		
+		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performWageMove", params);
+		return message;
+	}
+	
+	@Override
+	public String performWrongEmployee(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) {
+		logger.info("VoidAdjustmentDaoImpl -> performWrongEmployee");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		String message = EMPTY_STRING;
@@ -103,11 +122,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("targetEorEmployeeId", targetEorEmployeeId);
 		params.put("targetSsn", targetSsn);
 		
-		if (adjustmentType.equalsIgnoreCase("WAGE_MOVE")) {
-			message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performWageMove", params);
-		} else {
-			message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performVoidOrAdjustment", params);
-		}
+		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performWrongEmployee", params);
 		return message;
 	}
 	

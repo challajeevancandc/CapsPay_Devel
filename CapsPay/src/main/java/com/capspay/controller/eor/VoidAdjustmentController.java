@@ -56,11 +56,18 @@ public class VoidAdjustmentController {
 
 	@RequestMapping(value = "/voidAdjustmentController/performWageMove", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String performWageMove(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4,
-			Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) throws Exception {
+	String performWageMove(String paySheetId, Integer userId, String adjustmentType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) throws Exception {
 		logger.info("VoidAdjustmentController -> performWageMove");
-		return voidAdjustmentService.performWageMove(batchId, paySheetId, userId, isNegativeOnly, negativeType, adjustmentType, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isForceGarnishmentsRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isNetReturned, voidType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn);
+		return voidAdjustmentService.performWageMove(paySheetId, userId, batchNotes, adjustmentType, customerNotes, targetEorEmployeeId, targetSsn);
 		/*this.voidAdjustmentService.saveOrUpdateVoidAdjustment(paySheetId, newBatchId, userId, adjustmentType, targetEmployeeId);*/
+	}
+	
+	@RequestMapping(value = "/voidAdjustmentController/performWrongEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String performWrongEmployee(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4,
+			Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) throws Exception {
+		logger.info("VoidAdjustmentController -> performWrongEmployee");
+		return voidAdjustmentService.performWrongEmployee(batchId, paySheetId, userId, isNegativeOnly, negativeType, adjustmentType, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isForceGarnishmentsRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isNetReturned, voidType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn);
 	}
 	
 	@RequestMapping(value = "/voidAdjustmentController/performVoidAdjustment", method = RequestMethod.POST)
