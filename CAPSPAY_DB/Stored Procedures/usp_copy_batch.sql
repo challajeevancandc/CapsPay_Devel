@@ -3,6 +3,8 @@ GO
 SET ANSI_NULLS ON
 GO
 
+
+
 CREATE PROCEDURE [CapsPay].[usp_copy_batch]
     @P_Old_Batch_Id BIGINT,
     @P_New_Batch_Id BIGINT,
@@ -809,7 +811,7 @@ AS
                             GETDATE() AS Updated_on,
                             @P_User_Id AS Updated_by
                     FROM    Capspay.Tc_Timecard_Header_Tk tch_tk
-                            INNER JOIN #tmp_copy_batch zz ON Tch_tk.timecard_header_tk_id = Zz.timecard_header_id
+                            INNER JOIN #tmp_copy_batch zz ON Tch_tk.Timecard_Header_Id = Zz.timecard_header_id
                     WHERE   Tch_tk.is_deleted = 0
                             AND @V_Is_Allow_Employee_Punches = 0;
 
