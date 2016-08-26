@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 					fieldLabel : 'Employee (search using Last name)',
 					cls : 'tbLblCls',
 					// minWidth : 350,
-					forceSelection : true,
+//					forceSelection : true,
 					reference : 'employeeNameCombo',
 					name : 'eorEmployeeId',
 					minWidth : 350,
@@ -64,10 +64,26 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 						select : 'onEmployeeSelect'
 					}
 				}]
-			}/*
-				 * , { xtype : 'combo', selectOnFocus : true, padding : '27 0 0 30px', fieldLabel : 'Billing Type', valueField : 'BillingTypeId', displayField : 'Description', queryMode : 'local', cls : 'tbLblCls', name : 'BillingTypeId', reference : 'billingTypeCombo', labelWidth : 50, anchor :
-				 * '25%' }
-				 */]
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				margin : '30 0 0 30',
+				fieldLabel : 'Billing Type',
+				valueField : 'billingTypeId',
+				displayField : 'billingTypeDescription',
+				queryMode : 'local',
+				cls : 'tbLblCls',
+				name : 'billingTypeId',
+				reference : 'billingTypeCombo',
+				bind : {
+					store : '{billingTypeComboList}'
+				},
+				labelWidth : 50,
+				minWidth : 250,
+				listeners : {
+					change : 'onBillingTypeSelect'
+				}
+			}]
 		}],
 		columns : [{
 			xtype : 'rownumberer'

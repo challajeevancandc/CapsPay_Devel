@@ -77,6 +77,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 		}
 	},
+	
+	onSelectInvoiceGridRow : function (model, record, index, eOpts) {
+        /*Ext.Msg.alert('', "You've clicked " + index.toString());*/
+    },
 
 	onSelectedCheckBox : function(ct, column, e, t, eOpts) {
 		var me = this;
@@ -482,20 +486,30 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onAdjustBillingBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-
+		var adjustBillingExistView = Ext.ComponentQuery.query('main-eor-invoice-adjustBilling')[0];
+		if (adjustBillingExistView != undefined) {
+			adjustBillingExistView.destroy();
+		}
 		Helper.showScreen("AdjustBilling", "Billing Adjustment", '', 'main-eor-invoice-adjustBilling', me, '');
 		var adjustBillingView = Ext.ComponentQuery.query('main-eor-invoice-adjustBilling')[0];
 		var adjustBillingViewController = adjustBillingView.getController();
 		adjustBillingViewController.lookupReference('eorBillingInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
-		var adjustBilling = adjustBillingViewController.getStore('employeeList');
-		adjustBilling.getProxy().setExtraParams({
+		var employeeListStore = adjustBillingViewController.getStore('employeeList');
+		employeeListStore.getProxy().setExtraParams({
 			'invoiceGroupId' : selectedRecord.invoiceGroupId
 		});
-		adjustBilling.load();
+		employeeListStore.load();
+		
+		var adjustBillingTypeStore = adjustBillingViewController.getStore('billingTypeComboList');
+		adjustBillingTypeStore.getProxy().setExtraParams({
+			'invoiceGroupId' : selectedRecord.invoiceGroupId
+		});
+		adjustBillingTypeStore.load();
 		// employeeInquiryViewController.loadEorEmployeeList();
 		/*
 		 *  // Open Billing AdjustMent var me = this; Helper.showScreen("AdjustBilling", "AdjustBilling", '', 'main-eor-invoice-adjustBilling', me, '');
-		 */},
+		 */
+	},
 
 	onPrintChecksBtnClick : function(btn) {
 		// write Print checks code here

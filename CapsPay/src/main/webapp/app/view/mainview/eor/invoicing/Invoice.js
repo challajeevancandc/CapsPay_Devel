@@ -320,7 +320,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		}],
 		// selType : 'checkboxmodel', // for checkbox selection model
 		selModel : {
-			selType : 'checkboxmodel'
+			selType : 'checkboxmodel',
+			listeners: {
+	            select: 'onSelectInvoiceGridRow'
+	        }
 		},
 		// for paging
 		enablePaging : {
