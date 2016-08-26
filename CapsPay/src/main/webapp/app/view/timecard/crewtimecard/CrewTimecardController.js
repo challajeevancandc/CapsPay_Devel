@@ -4555,18 +4555,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
 				me.lookupReference('allowPartialWorkWeekCheckBox').show();
 				Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Guaranteed Days', null, Ext.MessageBox.ERROR);
-				allowPartail = me.checkIsPllowPartial();
+				allowPartail = me.checkIsAllowPartial();
 				return allowPartail;
 			} else {
 				me.lookupReference('allowPartialWorkWeekCheckBox').hide();
 				me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
 			}
 		} else if (me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
-			if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && crewTimecardData.rateUnit == "W") {
+			/*if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && crewTimecardData.rateUnit == "W") {*/
+			if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1 || me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 0) && crewTimecardData.rateUnit == "W") {
 				if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
 					me.lookupReference('allowPartialWorkWeekCheckBox').show();
 					Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Guaranteed Days', null, Ext.MessageBox.ERROR);
-					allowPartail = me.checkIsPllowPartial();
+					allowPartail = me.checkIsAllowPartial();
 					return allowPartail;
 					// me.lookupReference('allowPartialWorkWeekCheckBox').setValue(timecardHeaderRecord.get('isAllowPartialWorkWeek'));
 				} else {
@@ -4584,7 +4585,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		return allowPartail;
 	},
 
-	checkIsPllowPartial : function() {
+	checkIsAllowPartial : function() {
 		var me = this;
 		if (me.lookupReference('allowPartialWorkWeekCheckBox').getValue() != true) {
 			return false;
