@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
                                                   @P_Project_Id             VARCHAR(Max),
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(Max),
                                                   @P_Invoice_Group_Id_From  BIGINT,
@@ -160,7 +160,8 @@ AS
            sort_order            VARCHAR(20) DEFAULT NULL,
            occ_code              VARCHAR(20) DEFAULT NULL,
            occ_description       VARCHAR(255) DEFAULT NULL,
-           prod_job_num          VARCHAR(15) DEFAULT '' NOT NULL,
+           client_prod_job_num_id INT NULL,
+		 prod_job_num          VARCHAR(15) DEFAULT '' NOT NULL,
            prod_job_desc         VARCHAR(60) DEFAULT '' NOT NULL,
            work_start_date       DATETIME DEFAULT NULL,
            work_end_date         DATETIME DEFAULT NULL,
@@ -214,7 +215,8 @@ AS
            sort_order            VARCHAR(20) DEFAULT NULL,
            occ_code              VARCHAR(20) DEFAULT NULL,
            occ_description       VARCHAR(255) DEFAULT NULL,
-           prod_job_num          VARCHAR(15) DEFAULT '' NOT NULL,
+           client_prod_job_num_id INT NULL,
+		 prod_job_num          VARCHAR(15) DEFAULT '' NOT NULL,
            prod_job_desc         VARCHAR(60) DEFAULT '' NOT NULL,
            work_start_date       DATETIME DEFAULT NULL,
            work_end_date         DATETIME DEFAULT NULL,
@@ -1068,7 +1070,8 @@ AS
                  COALESCE(Pt.sort_order, Tcg.pay_type) AS Sort_order,
                  COALESCE(Sched_occ.occ_code, '') AS Occ_code,
                  COALESCE(Sched_occ.[description], '') AS Occ_description,
-                 isnull(Cpjn.prod_job_num, '') AS Prod_job_num,
+                 cpjn.client_prod_job_num_id,
+			  ISNULL(Cpjn.prod_job_num, '') AS Prod_job_num,
                  isnull(Cpjn.[description], '') AS Prod_job_desc,
                  Tcg.work_start_date AS Work_start_date,
                  Tcg.work_end_date AS Work_end_date,
@@ -1237,6 +1240,7 @@ AS
         COALESCE(Pt.sort_order, Tcg.pay_type),
         COALESCE(Sched_occ.occ_code, ''),
         COALESCE(Sched_occ.[description], ''),
+	   cpjn.Client_Prod_Job_Num_Id,
         isnull(Cpjn.prod_job_num, ''),
         isnull(Cpjn.[description], ''),
         Tcg.work_start_date,
@@ -1381,7 +1385,7 @@ AS
                                ORDER BY project_employee_id, a.timecard_header_id, tx_type, union_id, work_state, loc_code, loc_name, loc_state, contract_type, [contract_name], wcomp_type_code,
                              sort_order,
                              occ_code,
-                             occ_description, prod_job_num, prod_job_desc, ac_ln1, ac_ln2, tk1_val, tk2_val, tk3_val, tk4_val, tk5_val, tk6_val, tk7_val, tk8_val, tk9_val, tk10_val, cost_code_hdr,
+                             occ_description, client_prod_job_num_id,prod_job_num, prod_job_desc, ac_ln1, ac_ln2, tk1_val, tk2_val, tk3_val, tk4_val, tk5_val, tk6_val, tk7_val, tk8_val, tk9_val, tk10_val, cost_code_hdr,
                              cost_code
                              ,
                              payment_type,
@@ -1396,7 +1400,7 @@ AS
                                      ,
                                      sort_order,
                                      occ_code,
-                                     occ_description, prod_job_num, prod_job_desc, ac_ln1, ac_ln2, tk1_val, tk2_val, tk3_val, tk4_val, tk5_val, tk6_val, tk7_val, tk8_val, tk9_val, tk10_val,
+                                     occ_description, client_prod_job_num_id,prod_job_num, prod_job_desc, ac_ln1, ac_ln2, tk1_val, tk2_val, tk3_val, tk4_val, tk5_val, tk6_val, tk7_val, tk8_val, tk9_val, tk10_val,
                                      cost_code_hdr,
                                      cost_code,
                                      payment_type,
@@ -1430,6 +1434,7 @@ AS
                    sort_order,
                    occ_code,
                    occ_description,
+			    client_prod_job_num_id,
                    prod_job_num,
                    prod_job_desc,
                    MIN(work_start_date) work_start_date,
@@ -1478,6 +1483,7 @@ AS
               sort_order,
               occ_code,
               occ_description,
+		    client_prod_job_num_id,
               prod_job_num,
               prod_job_desc,
               ac_ln1,
@@ -2007,12 +2013,7 @@ AS
                                                          AND Eor_emp_addr.[state] != W4_non_res.[state]
                                                          AND W4_non_res.info_date = #beakeys.as_of_date
 
-      --GROUP     BY
-      --  #beakeys.Eor_employee_id,
-      --  #beakeys.As_of_date;
-      --
       --	aggregates
-      --	
       INSERT INTO #beaagg
       SELECT aggregate_by,
              MAX(aggregate_by_header),
@@ -2387,6 +2388,7 @@ AS
                  Ig.invoice_group_id AS idInvoice_group,
                  Inv.invoice_num AS invoice_num,
                  --  transactions
+			  #beatx.client_prod_job_num_id,
                  #beatx.prod_job_num,
                  #beatx.prod_job_desc AS prod_job_desc,
                  #beatx.work_start_date AS work_start_date,
@@ -2602,6 +2604,7 @@ AS
            sui_state,
            idinvoice_group,
            invoice_num,
+		 client_prod_job_num_id,
            prod_job_num,
            prod_job_desc,
            work_start_date,
@@ -2701,7 +2704,7 @@ AS
       other_statetaxfiling,
       sui_state,
       idinvoice_group,
-      invoice_num,
+      invoice_num,client_prod_job_num_id,
       prod_job_num,
       prod_job_desc,
       work_start_date,
