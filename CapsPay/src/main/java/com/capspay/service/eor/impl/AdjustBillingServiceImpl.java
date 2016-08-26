@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.AdjustBillingDao;
 import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
+import com.capspay.dto.eor.AdjustBillingTypeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.model.eor.BillingFee;
@@ -20,6 +21,7 @@ import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.BillingWorkersComp;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.AdjustBillingService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "adjustBillingService")
 @Transactional
@@ -31,11 +33,14 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 	AdjustBillingDao adjustBillingDao;
 	
 	@Override
-	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId) throws Exception {
+	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId, String billingType, Integer billingTypeId) throws Exception {
 		logger.info("AdjustBillingServiceImpl -> getAdjustBillingList");
 		try {
 			List<BillingDto> timecardBillingTaxList = new ArrayList<BillingDto>();
-			timecardBillingTaxList = this.adjustBillingDao.getAdjustBillingList(invoiceGroupId, eorEmployeeId);
+			if (billingType.equals(ApplicationConstants.EMPTY_STRING)) {
+				billingType = null;
+			}
+			timecardBillingTaxList = this.adjustBillingDao.getAdjustBillingList(invoiceGroupId, eorEmployeeId, billingType, billingTypeId);
 			return timecardBillingTaxList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -173,6 +178,17 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 		logger.info("AdjustBillingServiceImpl -> getEorEmployeeListByInvoiceGroupId");
 		try {
 			return this.adjustBillingDao.getEorEmployeeListByInvoiceGroupId(invoiceGroupId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<AdjustBillingTypeComboDto> getBillingTypListByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		logger.info("AdjustBillingServiceImpl -> getBillingTypListByInvoiceGroupId");
+		try {
+			return this.adjustBillingDao.getBillingTypListByInvoiceGroupId(invoiceGroupId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

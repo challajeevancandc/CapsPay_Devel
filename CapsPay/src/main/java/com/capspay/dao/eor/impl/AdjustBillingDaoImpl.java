@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.AdjustBillingDao;
 import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
+import com.capspay.dto.eor.AdjustBillingTypeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.model.eor.BillingFee;
@@ -34,12 +35,14 @@ public class AdjustBillingDaoImpl implements AdjustBillingDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId) {
+	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId, String billingType, Integer billingTypeId) {
 		logger.info("AdjustBillingDaoImpl -> getAdjustBillingList");
 		List<BillingDto> timecardBillingTaxList = new ArrayList<BillingDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("billingType", billingType);
+		params.put("billingTypeId", billingTypeId);
 		timecardBillingTaxList = sessionTemplate.selectList("adjustBillingSqlMap.getAdjustBillingList", params);
 		return timecardBillingTaxList;
 	}
@@ -50,6 +53,14 @@ public class AdjustBillingDaoImpl implements AdjustBillingDao {
 		List<AdjustBillingEmployeeComboDto> employeeComboList = new ArrayList<AdjustBillingEmployeeComboDto>();
 		employeeComboList = sessionTemplate.selectList("adjustBillingSqlMap.getEorEmployeeListByInvoiceGroupId", invoiceGroupId);
 		return employeeComboList;
+	}
+	
+	@Override
+	public List<AdjustBillingTypeComboDto> getBillingTypListByInvoiceGroupId(Long invoiceGroupId) {
+		logger.info("AdjustBillingDaoImpl -> getEorEmployeeListByInvoiceGroupId");
+		List<AdjustBillingTypeComboDto> billingTypeComboList = new ArrayList<AdjustBillingTypeComboDto>();
+		billingTypeComboList = sessionTemplate.selectList("adjustBillingSqlMap.getBillingTypeListByInvoiceGroupId", invoiceGroupId);
+		return billingTypeComboList;
 	}
 
 	@Override

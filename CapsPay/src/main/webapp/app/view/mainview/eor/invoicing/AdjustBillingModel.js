@@ -28,6 +28,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingModel', {
 				}
 			}
 		},
+		
+		billingTypeComboList : {
+			fields : ['billingTypeId', 'billingTypeDescription', 'billingType'],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'adjustBillingController/getBillingTypListByInvoiceGroupId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 
 		calcByComboList : {
 			fields : ['calculateBy', 'calculateByDescription'],

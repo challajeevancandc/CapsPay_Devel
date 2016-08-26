@@ -5,14 +5,10 @@
 <mapper namespace="adjustBillingSqlMap">
 
 	<select id="getAdjustBillingList" resultType ="com.capspay.dto.eor.BillingDto" parameterType = "java.util.Map">
-	
-		EXEC CapsPay.usp_adjust_billing_list #{invoiceGroupId}, #{eorEmployeeId}
-		
+		EXEC CapsPay.usp_adjust_billing_list #{invoiceGroupId}, #{eorEmployeeId}, #{billingType}, #{billingTypeId}
 	</select>
 	
-	
 	<select id="getEorEmployeeListByInvoiceGroupId" resultType="com.capspay.dto.eor.AdjustBillingEmployeeComboDto" parameterType = "java.lang.Long">
-	
 		SELECT  ps.eor_employee_id AS eorEmployeeId,
 		        CONCAT(SUBSTRING(ps.ssn, 1, 3), '-', SUBSTRING(ps.ssn, 4, 2), '-',
 		               SUBSTRING(ps.ssn, 6, 4), '  ', ps.last_name, ', ',
@@ -53,8 +49,25 @@
 		ORDER BY ps.last_name,
 		        ps.first_name,
 		        ps.ssn; 
-
+	</select>
 	
+	<select id="getBillingTypeListByInvoiceGroupId" resultType="com.capspay.dto.eor.AdjustBillingTypeComboDto" parameterType = "java.lang.Long">
+		SELECT DISTINCT
+		        IIF(tcb.line_type = 'F', 'Fee - ' + fee.Fee_Type, tcb.[description]) AS billingTypeDescription,
+		        IIF(tcb.line_type = 'T', tcb.Tax_Type_Id, IIF(tcb.line_type = 'F', tcb.Fee_Type_Id, IIF(tcb.line_type = 'R', tcb.Fr_Fringe_Line_Id, IIF(tcb.line_type = 'D', tcb.Deduction_Type_Id, IIF(tcb.line_type = 'W', tcb.Wc_Code_Id, NULL))))) AS billingTypeId,
+		        tcb.line_type AS billingType
+		FROM    Capspay.Ps_Pay_Sheet ps
+		        INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+		                                                     AND ps.is_deleted = 0
+		        INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.timecard_header_id
+		                                                      AND tch.is_deleted = 0
+		        INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+		        INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
+		        LEFT JOIN CapsPay.Cf_Fee_Type fee ON fee.Fee_Type_Id = tcb.Fee_Type_Id
+		                                             AND fee.Is_Deleted = 0
+		WHERE   tcb.is_deleted = 0
+		        AND ps.invoice_group_id = #{invoiceGroupId}
+		ORDER BY billingTypeDescription;
 	</select>
 	
 	<select id="getTimecardDeductionDetailsById" resultType ="com.capspay.dto.eor.BillingDto" parameterType = "java.lang.Long">

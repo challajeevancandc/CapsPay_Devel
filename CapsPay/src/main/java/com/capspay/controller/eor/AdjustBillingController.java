@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
+import com.capspay.dto.eor.AdjustBillingTypeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.service.eor.AdjustBillingService;
 
@@ -27,10 +28,10 @@ public class AdjustBillingController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/adjustBillingController/getAdjustBillingList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId) throws Exception {
+	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId, String billingType, Integer billingTypeId) throws Exception {
 		logger.info("AdjustBillingController -> getTimecardBillingTaxList");
 		List<BillingDto> timecardBillingTaxList = new ArrayList<BillingDto>();
-		timecardBillingTaxList = this.adjustBillingService.getAdjustBillingList(invoiceGroupId, eorEmployeeId);
+		timecardBillingTaxList = this.adjustBillingService.getAdjustBillingList(invoiceGroupId, eorEmployeeId, billingType, billingTypeId);
 		return timecardBillingTaxList;
 	}
 	
@@ -44,10 +45,19 @@ public class AdjustBillingController extends ErrorHandlingController {
 	@RequestMapping(value = "/adjustBillingController/getEorEmployeeListByInvoiceGroupId", method = RequestMethod.GET)
 	@ResponseBody
 	public List<AdjustBillingEmployeeComboDto> getEorEmployeeListByInvoiceGroupId(Long invoiceGroupId) throws Exception {
-		logger.info("AdjustBillingController -> getTimecardBillingTaxList");
+		logger.info("AdjustBillingController -> getEorEmployeeListByInvoiceGroupId");
 		List<AdjustBillingEmployeeComboDto> employeeList = new ArrayList<AdjustBillingEmployeeComboDto>();
 		employeeList = this.adjustBillingService.getEorEmployeeListByInvoiceGroupId(invoiceGroupId);
 		return employeeList;
+	}
+	
+	@RequestMapping(value = "/adjustBillingController/getBillingTypListByInvoiceGroupId", method = RequestMethod.GET)
+	@ResponseBody
+	public List<AdjustBillingTypeComboDto> getBillingTypListByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		logger.info("AdjustBillingController -> getBillingTypListByInvoiceGroupId");
+		List<AdjustBillingTypeComboDto> billingTypeList = new ArrayList<AdjustBillingTypeComboDto>();
+		billingTypeList = this.adjustBillingService.getBillingTypListByInvoiceGroupId(invoiceGroupId);
+		return billingTypeList;
 	}
 
 	public void setBillingTaxService(AdjustBillingService billingTaxService) {

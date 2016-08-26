@@ -8,16 +8,29 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 		var me = this;
 		me.getBillingList();
 	},
+	
+	onBillingTypeSelect : function() {
+		var me = this;
+		me.getBillingList();
+	},
 
 	getBillingList : function() {
 		var me = this;
 		// populate office combo
 		var invoiceGroupId = me.lookupReference('eorBillingInvoiceGroup').getValue();
 		var eorEmployeeId = me.lookupReference('employeeNameCombo').getValue();
+		var billingTypeId = me.lookupReference('billingTypeCombo').getValue();
+		var billingType = null;
+		if (me.lookupReference('billingTypeCombo').getSelectedRecord()) {
+			var billingType = me.lookupReference('billingTypeCombo').getSelectedRecord().get('billingType');
+		}
+		
 		var billingStore = me.getViewModel().getStore('billingList');
 		billingStore.getProxy().setExtraParams({
 			'invoiceGroupId' : invoiceGroupId,
-			'eorEmployeeId' : eorEmployeeId
+			'eorEmployeeId' : eorEmployeeId,
+			'billingTypeId' : billingTypeId,
+			'billingType' : billingType
 		});
 		billingStore.load();
 		me.loadAdujustBillingNoteList();
