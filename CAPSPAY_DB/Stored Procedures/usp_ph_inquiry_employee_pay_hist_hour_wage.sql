@@ -192,12 +192,6 @@ AS
                                    OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
                                        AND (@P_Quarter = 5
                                              OR Ps.pay_period_q = @V_Pay_Period_Q)))) AS A
-          GROUP  BY
-            payeessn,
-            payeename,
-            payeecorp,
-            eoremployeeid,
-            paysheetid
       END Try
 
       BEGIN Catch
