@@ -2586,6 +2586,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if (!Helper.isClientUser()) {
 					moveCardsBtn.show();
 					changeLocationBtn.show();
+					matchBtn.show();
 				}
 			} else {
 				deleteTimecardBtn.hide();
@@ -2597,9 +2598,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (showEmployeeButton && (!Helper.isClientUser() || !Helper.isCommercialClient())) {
 				employeeBtn.show();
 				eorEmpBtn.show();
-				if (!Helper.isClientUser()) {
-					matchBtn.show();
-				} else {
+				if (Helper.isClientUser()) {
 					matchBtn.hide();
 				}
 			} else {
@@ -2607,7 +2606,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				eorEmpBtn.hide();
 				matchBtn.hide();
 			}
-			if (Helper.isClientUser() || !Helper.isCommercialClient()) {
+			if (Helper.isClientUser() && !Helper.isCommercialClient()) {
 				eorEmpBtn.hide();
 			}
 			
