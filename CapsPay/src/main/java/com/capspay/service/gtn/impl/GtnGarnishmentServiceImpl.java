@@ -142,7 +142,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 											garnishmentCreditDto.setIsDeleted(0);
 											garnishmentCreditDto.setUpdateCount(0);
 											garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
-											garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+											garnishmentCreditDto.setUpdatedOn(DateUtil.getFullDate());
 											garnishmentCreditDto.setUpdatedBy(updateUser);
 											garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
 											garnishmentCreditDto.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
@@ -249,7 +249,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentCreditDto.setIsDeleted(0);
 									garnishmentCreditDto.setUpdateCount(0);
 									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
-									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+									garnishmentCreditDto.setUpdatedOn(DateUtil.getFullDate());
 									garnishmentCreditDto.setUpdatedBy(updateUser);
 									garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
 									garnishmentCreditDto.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
@@ -257,8 +257,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentCreditDto.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
 									employeeGarnishmentCredits.add(garnishmentCreditDto);
 								} else if (garnishmentAmount.compareTo(BigDecimal.ZERO) == 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
-									// Only During adjustments with check cashed.
-									// Get all recoup deduction
+									// Only During adjustments with check cashed. Get all recoup deduction
 									List<DeductionDto> deductionList = gtnCalculationService.getOffsettingDeductionsByPaySheetId(garnishmentDto.getPaySheetId());
 									if (deductionList != null && !deductionList.isEmpty()) {
 										for (DeductionDto deductionDto : deductionList) {
@@ -274,8 +273,17 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 												deductionDto.setAmount(deductionDto.getAmount().subtract(garnishmentDto.getGarnishmentCreditAmount()));
 											}
 											
+											// check cached. remove period garnishment amount
+											if (creditAmount.compareTo(garnishmentDto.getAmountDue()) >= 0) {
+												creditAmount = creditAmount.subtract(garnishmentDto.getAmountDue());
+											}
+											
 											// update credit amount
 											garnishmentDto.setGarnishmentCreditAmount(garnishmentDto.getGarnishmentCreditAmount().subtract(creditAmount));
+											
+											
+											
+											
 											
 											GtnGarnishmentCreditDto garnishmentCreditDto = new GtnGarnishmentCreditDto();
 											garnishmentCreditDto.setTimecardDeductionId(null);
@@ -284,7 +292,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 											garnishmentCreditDto.setIsDeleted(0);
 											garnishmentCreditDto.setUpdateCount(0);
 											garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
-											garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+											garnishmentCreditDto.setUpdatedOn(DateUtil.getFullDate());
 											garnishmentCreditDto.setUpdatedBy(updateUser);
 											garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
 											garnishmentCreditDto.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
