@@ -58,7 +58,11 @@
 	</select>
 	
 	<select id="performWageMove" parameterType="java.util.Map" resultType="java.lang.String">
-		EXEC CAPSPAY.usp_adjustment_wage_move_timecards #{batchId}, #{paySheetId}, #{userId}, #{isNegativeOnly}, #{negativeType}, #{adjustmentType}, 0, 1, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees},
+		EXEC CAPSPAY.usp_adjustment_wage_move_timecards #{paySheetId}, #{userId}, #{batchNotes}, #{customerNotes}, #{targetEorEmployeeId};
+	</select>
+
+	<select id="performWrongEmployee" parameterType="java.util.Map" resultType="java.lang.String">
+		EXEC CAPSPAY.usp_adjustment_wrong_employee_move_timecards #{batchId}, #{paySheetId}, #{userId}, #{isNegativeOnly}, #{negativeType}, #{adjustmentType}, 0, 1, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees},
 		 #{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{targetEorEmployeeId};
 	</select>
 	

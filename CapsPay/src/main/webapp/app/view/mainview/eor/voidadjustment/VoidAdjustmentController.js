@@ -140,7 +140,6 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					} else if (selectedRecord.paymentStatus != 'C') {
 						Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
 					} else {
-						Helper.showConfirmation('A Wage Move will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?', 'Confirm', me.performVoidAdjustment);
 						Ext.Msg.show({
 							title : 'Confirm',
 							msg : 'A Wage Move will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?',
@@ -156,7 +155,31 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 						});
 					}
 				}
-				if (adjustmentType == null || adjustmentType != 'WAGE_MOVE') {
+				if (adjustmentType == 'WRONG_EMPLOYEE') {
+					var recordsSelected = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();
+					if (recordsSelected == undefined || recordsSelected.length > 1) {
+						Ext.Msg.alert("Error", "You must select one row in order to perform a wrong employee - all pay for that employee will be moved!");
+					} else if (selectedRecord.ssn == targetssn) {
+						Ext.Msg.alert("Error", "For a wrong eor employee, the SSNs must be different!");
+					} else if (selectedRecord.paymentStatus != 'C') {
+						Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
+					} else {
+						Ext.Msg.show({
+							title : 'Confirm',
+							msg : 'A Wrong Eor Employee will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?',
+							buttons : Ext.Msg.YESNO,
+							icon : Ext.Msg.QUESTION,
+							fn : function(btn) {
+								if (btn === 'yes') {
+									me.performVoidAdjustment(me);
+								} else {
+									return;
+								}
+							}
+						});
+					}
+				}
+				if (adjustmentType == null || (adjustmentType != 'WAGE_MOVE' || adjustmentType != 'WRONG_EMPLOYEE')) {
 					/*
 					 * if (selectedRecord.paymentStatus != null) { if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) { Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared."); } else if (rdVoidCheck.getValue() == true &&
 					 * (selectedRecord.paymentType != 'D') && (selectedRecord.paymentStatus != null) && (selectedRecord.paymentStatus != "")) { Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided."); } else if (selectedRecord.payDate.substring(0,4) < previousYear) {
@@ -249,6 +272,18 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		}
 		if (adjustmentType == 'WAGE_MOVE') {
 			var paramsObject = {
+					paySheetId : selectedRecords[0].getData().paySheetId,
+					userId : Helper.getLoginUserId(),
+					adjustmentType : adjustmentType,
+					batchNotes : batchNotes,
+					customerNotes : customerNotes,
+					targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
+					targetSsn : me.lookupReference('txtTargetssn').getValue()
+				};
+				me.sendAjaxRequest('voidAdjustmentController/performWageMove', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
+
+		} else if (adjustmentType == 'WRONG_EMPLOYEE') {
+			var paramsObject = {
 					batchId : selectedRecords[0].getData().batchId,
 					paySheetId : selectedRecords[0].getData().paySheetId,
 					userId : Helper.getLoginUserId(),
@@ -269,7 +304,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
 					targetSsn : me.lookupReference('txtTargetssn').getValue()
 				};
-				me.sendAjaxRequest('voidAdjustmentController/performWageMove', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
+				me.sendAjaxRequest('voidAdjustmentController/performWrongEmployee', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
 
 		} else {
 			var paramsObject = {
