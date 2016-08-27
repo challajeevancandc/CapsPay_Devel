@@ -617,7 +617,7 @@ AS
                    update_count,
                    updated_by)
       SELECT 'VABN' AS Parent_table,
-             @P_Cred_Debt_Batch_Id AS Parent_key,
+             0 AS Parent_key,
              GETDATE() AS Updated_on,
              @P_Batch_Notes AS Comment,
              0 AS Is_show_on_invoice,
@@ -636,7 +636,7 @@ AS
                    update_count,
                    updated_by)
       SELECT 'VABN' AS Parent_table,
-             @P_Cred_Debt_Batch_Id AS Parent_key,
+             0 AS Parent_key,
              GETDATE() AS Updated_on,
              @P_Customer_Notes AS Comment,
              1 AS Is_show_on_invoice,
