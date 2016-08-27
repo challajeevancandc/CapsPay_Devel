@@ -3878,7 +3878,7 @@ Alter table Hg_Ot_Rule_Multiplier_Detail Alter Column Ot_Rule_Multiplier_Id int
 GO
 Alter table Hg_Ot_Rule_Multiplier_Detail Alter Column Rule_Hours decimal(5,2)
 GO
-Alter table Hg_Ot_Rule_Multiplier_Detail Alter Column Rule_Multiplier int
+Alter table Hg_Ot_Rule_Multiplier_Detail Alter Column Rule_Multiplier DECIMAL(12,6)
 GO
 Alter table Hg_Ot_Rule_Multiplier_Detail Alter Column Updated_By int
 GO
@@ -6448,7 +6448,7 @@ Alter table Su_Paytype_Mapping Alter Column Contract_Id int
 GO
 Alter table Su_Paytype_Mapping Alter Column Day_Number varchar(10)
 GO
-Alter table Su_Paytype_Mapping Alter Column G_Mult int
+Alter table Su_Paytype_Mapping Alter Column G_Mult DECIMAL(12,6)
 GO
 Alter table Su_Paytype_Mapping Alter Column Gross_Mapping_Id int NOT NULL
 GO
