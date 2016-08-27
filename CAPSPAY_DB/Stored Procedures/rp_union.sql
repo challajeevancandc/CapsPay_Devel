@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_union] @P_Office              VARCHAR(50),
+alter PROCEDURE [CapsPay].[rp_union] @P_Office              VARCHAR(50),
                                       @P_Client_Id_From      VARCHAR(50),
                                       @P_Client_Id_To        VARCHAR(50),
                                       @P_Project_Id_From     VARCHAR(50),
@@ -72,6 +72,74 @@ AS
                                    @P_Print_Params = '1',
                                    @P_Eor_Id = 1,
                                    @P_User_Id = 707
+
+
+  EXEC CapsPay.rp_union  @P_Office              = NULL,
+                                   @P_Client_Id_From = NULL,
+                                   @P_Client_Id_To= NULL,
+                                   @P_Project_Id_From = NULL,
+                                   @P_Project_Id_To = NULL,
+                                   @P_Invoice_Group_From = NULL,
+                                   @P_Invoice_Group_To = NULL,
+                                   @P_Invoice_From = NULL,
+                                   @P_Invoice_To = NULL,
+                                   @P_Batch_From = 419506,
+                                   @P_Batch_To = 419506,
+                                   @P_Union_Local_Id_From = NULL,
+                                   @P_Union_Local_Id_To = NULL,
+                                   @P_Contract_Id_From = NULL,
+                                   @P_Contract_Id_To = NULL,
+                                   @P_Work_State_From = NULL,
+                                   @P_Work_State_To= NULL,
+                                   @P_Rate_Group_From = NULL,
+                                   @P_Rate_Group_To = NULL,
+                                   @P_Invoice_Date_From = NULL,
+                                   @P_Invoice_Date_To= NULL,
+                                   @P_Check_Date_From = NULL,
+                                   @P_Check_Date_To = NULL,
+                                   @P_Work_Date_From = NULL,
+                                   @P_Work_Date_To = NULL,
+                                   @P_Sort_By = 'SSN',
+                                   @P_Aggregate_By = 'Invoice',
+                                   @P_Show_Adjustment = 1,
+                                   @P_Print_Params = '1',
+                                   @P_Eor_Id = 1,
+                                   @P_User_Id = 707
+
+
+
+  EXEC CapsPay.rp_union  @P_Office              = NULL,
+                                   @P_Client_Id_From = '10843',
+                                   @P_Client_Id_To= '10843',
+                                   @P_Project_Id_From = NULL,
+                                   @P_Project_Id_To = NULL,
+                                   @P_Invoice_Group_From = NULL,
+                                   @P_Invoice_Group_To = NULL,
+                                   @P_Invoice_From = NULL,
+                                   @P_Invoice_To = NULL,
+                                   @P_Batch_From = NULL,
+                                   @P_Batch_To = NULL,
+                                   @P_Union_Local_Id_From = NULL,
+                                   @P_Union_Local_Id_To = NULL,
+                                   @P_Contract_Id_From = NULL,
+                                   @P_Contract_Id_To = NULL,
+                                   @P_Work_State_From = NULL,
+                                   @P_Work_State_To= NULL,
+                                   @P_Rate_Group_From = NULL,
+                                   @P_Rate_Group_To = NULL,
+                                   @P_Invoice_Date_From = '2016-01-03',
+                                   @P_Invoice_Date_To= '2016-01-09',
+                                   @P_Check_Date_From = NULL,
+                                   @P_Check_Date_To = NULL,
+                                   @P_Work_Date_From = NULL,
+                                   @P_Work_Date_To = NULL,
+                                   @P_Sort_By = 'SSN',
+                                   @P_Aggregate_By = 'Invoice',
+                                   @P_Show_Adjustment = 1,
+                                   @P_Print_Params = '1',
+                                   @P_Eor_Id = 1,
+                                   @P_User_Id = 707
+
   */
   BEGIN
       SET Nocount ON;
@@ -530,11 +598,11 @@ AS
            pension_hours         DECIMAL(18, 2) DEFAULT NULL,
            pension_gross         DECIMAL(18, 2) DEFAULT NULL,
            total_gross           DECIMAL(18, 2) DEFAULT NULL,
-           scale_gross           DECIMAL(18, 2) DEFAULT NULL,
-           union_contract_id     BIGINT DEFAULT NULL,
-		   contract_start_date   DATETIME DEFAULT NULL,
-		   contract_end_date	 DATETIME DEFAULT NULL,
-		   union_contract_benefit_group_id BIGINT DEFAULT NULL
+           scale_gross           DECIMAL(18, 2) DEFAULT NULL
+     --      union_contract_id     BIGINT DEFAULT NULL,
+		   --contract_start_date   DATETIME DEFAULT NULL,
+		   --contract_end_date	 DATETIME DEFAULT NULL,
+		   --union_contract_benefit_group_id BIGINT DEFAULT NULL
         );
 
       CREATE INDEX Ix_aggregate_by
@@ -678,8 +746,8 @@ AS
            payroll_end_date     VARCHAR(10) DEFAULT NULL,
            idunionlocal         BIGINT DEFAULT NULL,
            idcontract           BIGINT DEFAULT NULL,
-           idscheduleoccupation BIGINT DEFAULT NULL,
-		   fringe_effective_date DATE NULL
+           idscheduleoccupation BIGINT DEFAULT NULL
+		   -- fringe_effective_date DATE NULL
         );
 
       CREATE INDEX Ix_generic_keys_aggregate_by
