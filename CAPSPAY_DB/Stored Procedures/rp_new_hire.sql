@@ -7,7 +7,7 @@ SET Quoted_identifier OFF
 Go
 
 
-CREATE PROCEDURE CapsPay.[rp_newhire_export] @P_StateCodeRange_From VARCHAR(2),
+CREATE PROCEDURE CapsPay.[rp_newhire] @P_StateCodeRange_From VARCHAR(2),
 											@P_StateCodeRange_To   VARCHAR(2),
 											@P_EmployeeType_From   VARCHAR(5),
 											@P_EmployeeType_To     VARCHAR(5),
