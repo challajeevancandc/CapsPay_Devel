@@ -24,6 +24,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		
 		boolean isMainServer = "Y".equals(environment.getProperty("MAIN_SERVER"));
 		
+		System.out.println(request.getRequestURL());
+		
 		// No security for Java scripts and login page.
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
 				&& !request.getRequestURL().toString().contains("/loginController/") 
