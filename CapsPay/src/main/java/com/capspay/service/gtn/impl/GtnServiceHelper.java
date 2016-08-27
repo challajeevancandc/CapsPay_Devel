@@ -454,9 +454,10 @@ public class GtnServiceHelper {
 			
 			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
 				System.out.println(nonSymmetryTax.getTaxDescription() + nonSymmetryTax.getEmployeeTypeId());
+				
 				if (((nonSymmetryTax.getEmployeeTypeId() == -1 && nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0) // If Any employee Type
 						|| (nonSymmetryTax.getEmployeeTypeId() == gtnData.getEmployeeTypeId())  // Or matching employee Type
-						|| (nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0 && nonSymmetryTax.getEmployeeTypeId().equals(GtnConstants.CORP_EMPLOYEE))) // Or all employee types except corps
+						|| (nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 1 && gtnData.getEmployeeTypeId() != 2)) // Or all employee types except corps
 						&& (nonSymmetryTax.getWcCode() == null 
 								|| nonSymmetryTax.getWcCode().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 
 								|| nonSymmetryTax.getWcCode().equalsIgnoreCase(gtnData.getWcCode()))
