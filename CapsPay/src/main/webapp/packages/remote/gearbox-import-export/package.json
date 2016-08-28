@@ -1,0 +1,44 @@
+{
+  "name": "gearbox-import-export",
+  "namespace": "Gearbox",
+  "format": "1",
+  "version": "3.0.4",
+  "compatVersion": "3.0.0",
+  "creator": "2Gears",
+  "summary": "File import and export functionality for stores.",
+  "detailedDescription": "",
+  "type": "code",
+  "signatures": [
+    {
+      "name": "2Gears",
+      "uuid": "4f9ba773-2112-4d5a-afba-c26ee06739c0",
+      "created": "2016-08-25T18:53:07Z",
+      "algorithm": "SHA1withRSA",
+      "nonce": "UpyLTFJRz0g\u003d",
+      "signature": "YYxr1Ey6Hy3ZIoKemBrxSa/jPEvWdHEAElcHu4u70sfsG3eZKIX3nTDyEpNz/2L0nXuVuPzAuj4Qd6DyMieTrqvSHXfd9ln7fg0EX4C3HOu+G4RJY01Jc95i5v/owHU/yPj45r+mrFDws/cXTNspNXLjkxXyDXGw+hVh+cFcYiNALjel9CWF6MOUwKhB1+nHinxDzjXrF62WkD5x3ikJI6vbtsDyHFOntsr9eorWPgUI5aka6F9IchludUJs4JbbP8fZ2cW0oZEe8Z46PZLAm3Yq41KHCLWEMte1F8lMQCSQMd8reEQcJF50B1tdx+xCbxYG8SNhWy3gkGaSj+tSgg\u003d\u003d"
+    }
+  ],
+  "js": [
+    {
+      "path": "lib/comma-separated-values/csv.min.js"
+    },
+    {
+      "path": "lib/filesaver/FileSaver.min.js"
+    },
+    {
+      "path": "lib/fuzzyset.js/lib/fuzzyset.js"
+    },
+    {
+      "path": "lib/js-xls/dist/xls.min.js"
+    },
+    {
+      "path": "lib/js-xlsx/dist/xlsx.full.min.js"
+    }
+  ],
+  "toolkit": "classic",
+  "output": "${package.dir}/build",
+  "repository": {
+    "type": "git",
+    "url": "ssh://git@atlassian.appointsolutions.com:7999/gb/gearbox-import-export.git"
+  }
+}
