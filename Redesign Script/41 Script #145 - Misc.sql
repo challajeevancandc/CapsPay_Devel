@@ -1115,7 +1115,7 @@ GO
 UPDATE CapsPay.Rp_Report_Param
 SET Source_Sql='SELECT DISTINCT printer_name AS sourceDisplayValue,
             printer_name AS sourceReportValue
-            FROM capspay.sys_printer ORDER BY printer_name'
+                FROM capspay.sys_printer ORDER BY printer_name'
 WHERE Report_Param_Id=11099
 GO
 

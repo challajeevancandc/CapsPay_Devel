@@ -541,8 +541,8 @@ ALTER TABLE CapsPay.Rp_Print_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Print_Aud
 GO
 ALTER TABLE CapsPay.Rp_Print_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Print_Audit_Office_Id_Ax_Office FOREIGN KEY (Office_Id) REFERENCES CapsPay.Ax_Office(Office_Id)
 GO
-ALTER TABLE CapsPay.Rp_Print_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Print_Audit_Report_Audit_Id_Rp_Report_Audit FOREIGN KEY (Report_Audit_Id) REFERENCES CapsPay.Rp_Report_Audit(Report_Audit_Id)
-GO
+--ALTER TABLE CapsPay.Rp_Print_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Print_Audit_Report_Audit_Id_Rp_Report_Audit FOREIGN KEY (Report_Audit_Id) REFERENCES CapsPay.Rp_Report_Audit(Report_Audit_Id)
+--GO
 ALTER TABLE CapsPay.Pr_Tax_Non_Symmetry WITH NOCHECK ADD  CONSTRAINT  FK_Pr_Tax_Non_Symmetry_Eor_Id_Aa_Eor FOREIGN KEY (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
 GO
 ALTER TABLE CapsPay.Hg_Contract WITH NOCHECK ADD  CONSTRAINT  FK_Hg_Contract_Contract_Type_Id_Hg_Contract_Type FOREIGN KEY (Contract_Type_Id) REFERENCES CapsPay.Hg_Contract_Type(Contract_Type_Id)
@@ -593,20 +593,20 @@ ALTER TABLE CapsPay.Tc_Timecard_Header_Tk WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Ti
 GO
 ALTER TABLE CapsPay.Cl_Client_Billing_Contact WITH NOCHECK ADD  CONSTRAINT  FK_Cl_Client_Billing_Contact_Client_Id_Cl_Client FOREIGN KEY (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
 GO
-ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Batch_Id_Pa_Batch FOREIGN KEY (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
-GO
-ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Eor_Id_Aa_Eor FOREIGN KEY (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
-GO
-ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Invoice_Group_Id_Pr_Invoice_Group FOREIGN KEY (Invoice_Group_Id) REFERENCES CapsPay.Pr_Invoice_Group(Invoice_Group_Id)
-GO
-ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Project_Id_Cl_Project FOREIGN KEY (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
-GO
-ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Report_Group_Id_Rp_Report_Group FOREIGN KEY (Report_Group_Id) REFERENCES CapsPay.Rp_Report_Group(Report_Group_Id)
-GO
-ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Report_Id_Rp_Report FOREIGN KEY (Report_Id) REFERENCES CapsPay.Rp_Report(Report_Id)
-GO
-ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Security_User_Id_Sys_Security_User FOREIGN KEY (Security_User_Id) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
-GO
+--ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Batch_Id_Pa_Batch FOREIGN KEY (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
+--GO
+--ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Eor_Id_Aa_Eor FOREIGN KEY (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+--GO
+--ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Invoice_Group_Id_Pr_Invoice_Group FOREIGN KEY (Invoice_Group_Id) REFERENCES CapsPay.Pr_Invoice_Group(Invoice_Group_Id)
+--GO
+--ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Project_Id_Cl_Project FOREIGN KEY (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+--GO
+--ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Report_Group_Id_Rp_Report_Group FOREIGN KEY (Report_Group_Id) REFERENCES CapsPay.Rp_Report_Group(Report_Group_Id)
+--GO
+--ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Report_Id_Rp_Report FOREIGN KEY (Report_Id) REFERENCES CapsPay.Rp_Report(Report_Id)
+--GO
+--ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Security_User_Id_Sys_Security_User FOREIGN KEY (Security_User_Id) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
+--GO
 ALTER TABLE CapsPay.Em_Project_Employee WITH NOCHECK ADD  CONSTRAINT  FK_Em_Project_Employee_Department_Id_Cl_Department FOREIGN KEY (Department_Id) REFERENCES CapsPay.Cl_Department(Department_Id)
 GO
 ALTER TABLE CapsPay.Pr_Invoice_Group WITH NOCHECK ADD  CONSTRAINT  FK_Pr_Invoice_Group_Bank_Id_Aa_Bank FOREIGN KEY (Bank_Id) REFERENCES CapsPay.Aa_Bank(Bank_Id)
@@ -621,8 +621,8 @@ ALTER TABLE CapsPay.Pr_Invoice_Group WITH NOCHECK ADD  CONSTRAINT  FK_Pr_Invoice
 GO
 ALTER TABLE CapsPay.Ax_Work_Comp_Def WITH NOCHECK ADD  CONSTRAINT  FK_Ax_Work_Comp_Def_Contract_Type_Id_Hg_Contract_Type FOREIGN KEY (Contract_Type_Id) REFERENCES CapsPay.Hg_Contract_Type(Contract_Type_Id)
 GO
-ALTER TABLE CapsPay.Rp_Report_Audit_Error WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Error_Report_Audit_Id_Rp_Report_Audit FOREIGN KEY (Report_Audit_Id) REFERENCES CapsPay.Rp_Report_Audit(Report_Audit_Id)
-GO
+--ALTER TABLE CapsPay.Rp_Report_Audit_Error WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Error_Report_Audit_Id_Rp_Report_Audit FOREIGN KEY (Report_Audit_Id) REFERENCES CapsPay.Rp_Report_Audit(Report_Audit_Id)
+--GO
 ALTER TABLE CapsPay.Rp_Report_Category WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Category_Category_Id_Rp_Category FOREIGN KEY (Category_Id) REFERENCES CapsPay.Rp_Category(Category_Id)
 GO
 ALTER TABLE CapsPay.Hg_Night_Premium_Assignment WITH NOCHECK ADD  CONSTRAINT  FK_Hg_Night_Premium_Assignment_Budget_Type_Id_Cl_Budget_Type FOREIGN KEY (Budget_Type_Id) REFERENCES CapsPay.Cl_Budget_Type(Budget_Type_Id)
@@ -1097,8 +1097,8 @@ ALTER TABLE CapsPay.Ps_Payment WITH NOCHECK ADD  CONSTRAINT  FK_Ps_Payment_Ps_Pa
 GO
 ALTER TABLE CapsPay.Ps_Payment WITH NOCHECK ADD  CONSTRAINT  FK_Ps_Payment_Timecard_Header_Void_Id_Tc_Timecard_Header FOREIGN KEY (Timecard_Header_Void_Id) REFERENCES CapsPay.Tc_Timecard_Header(Timecard_Header_Id)
 GO
-ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Viewer_Id_Sys_Security_User FOREIGN KEY (Viewer_Id) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
-GO
+--ALTER TABLE CapsPay.Rp_Report_Audit WITH NOCHECK ADD  CONSTRAINT  FK_Rp_Report_Audit_Viewer_Id_Sys_Security_User FOREIGN KEY (Viewer_Id) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
+--GO
 
 --ALTER TABLE CapsPay.Tc_Timecard_Day WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Day_Ot_Rule_Id_Hg_Ot_Rule FOREIGN KEY (Ot_Rule_Id) REFERENCES CapsPay.Hg_Ot_Rule(Ot_Rule_Id)
 --GO

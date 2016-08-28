@@ -1037,3 +1037,26 @@ Drop function gb_aeg_suirate
 GO
 Drop function [WEEKDAY]
 GO
+
+DROP FUNCTION [dbo].[fnSplitString]
+GO
+DROP PROCEDURE rp_batch_entry_audit_features
+GO
+DROP PROCEDURE rp_cost_code_export_cpas_cons
+GO
+DROP PROCEDURE rp_cost_code_export_lajit8
+GO
+DROP PROCEDURE rp_cost_code_export_lajit9
+GO
+DROP PROCEDURE rp_cost_code_export_qbtab2
+GO
+DROP PROCEDURE rp_print_pr_checks_features_earnings
+GO
+DROP PROCEDURE rp_stt_billings_ftv_cpas
+GO
+DROP PROCEDURE rp_stt_cost_code_export_ftv_cpas
+GO
+DROP PROCEDURE rp_stt_earnings_ftv_cpas
+GO
+DROP PROCEDURE zzz_rp_generic_union
+GO
