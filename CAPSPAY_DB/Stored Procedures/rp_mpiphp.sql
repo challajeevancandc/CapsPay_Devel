@@ -6,56 +6,56 @@ SET QUOTED_IDENTIFIER ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_mpiphp] @pOffice           VARCHAR(50),
-                                   @pClient_from      VARCHAR(50),
-                                   @pClient_to        VARCHAR(50),
-                                   @pUnion_from       VARCHAR(50),
-                                   @pUnion_to         VARCHAR(50),
-                                   @pContract_from    VARCHAR(50),
-                                   @pContract_to      VARCHAR(50),
-                                   @pProject_from     VARCHAR(50),
-                                   @pProject_to       VARCHAR(50),
-                                   @pJob_from         VARCHAR(50),
-                                   @pJob_to           VARCHAR(50),
-                                   @pInvoice_from     VARCHAR(50),
-                                   @pInvoice_to       VARCHAR(50),
-                                   @pBatch_from       VARCHAR(50),
-                                   @pBatch_to         VARCHAR(50),
-                                   @pInvoiceDate_from VARCHAR(50),
-                                   @pInvoiceDate_to   VARCHAR(50),
-                                   @pCheckDate_from   VARCHAR(50),
-                                   @pCheckDate_to     VARCHAR(50),
-                                   @pTransmissionDate VARCHAR(50),
-                                   @pRptFmt           VARCHAR(50),
-                                   @pUserId           BIGINT,
-                                   @peor              BIGINT
+CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office           VARCHAR(50),
+                                   @P_Client_Id_from      VARCHAR(MAX),
+                                   @P_Client_Id_to        VARCHAR(MAX),
+                                   @P_Union_From       VARCHAR(50),
+                                   @P_Union_To         VARCHAR(50),
+                                   @P_Contract_from    VARCHAR(50),
+                                   @P_Contract_to      VARCHAR(50),
+                                   @P_Project_Id_From     VARCHAR(MAX),
+                                   @P_Project_Id_To       VARCHAR(MAX),
+                                   @P_Job_From         VARCHAR(50),
+                                   @P_Job_To           VARCHAR(50),
+                                   @P_Invoice_Num_From     BIGINT,
+                                   @P_Invoice_Num_To       BIGINT,
+                                   @P_Batch_Id_From       BIGINT,
+                                   @P_Batch_Id_to         BIGINT,
+                                   @P_Invoice_Date_From DATE,
+                                   @P_Invoice_Date_To   DATE,
+                                   @P_Check_Date_From   DATE,
+                                   @P_Check_Date_to     DATE,
+                                   @P_Transmission_Date DATE,
+                                   @P_Rpt_Fmt           VARCHAR(50),
+                                   @P_User_Id           INT,
+                                   @P_Eor              TINYINT
 AS
   BEGIN
       /*
 	
-      EXEC [CapsPay].[rp_mpiphp] @pOffice           = NULL,
-                                       @pClient_from       = NULL,
-                                       @pClient_to         = NULL,
-                                       @pUnion_from        = NULL,
-                                       @pUnion_to          = NULL,
-                                       @pContract_from     = NULL,
-                                       @pContract_to       = NULL,
-                                       @pProject_from      = NULL,
-                                       @pProject_to        = NULL,
-                                       @pJob_from          = NULL,
-                                       @pJob_to            = NULL,
-                                       @pInvoice_from      = NULL,
-                                       @pInvoice_to        = NULL,
-                                       @pBatch_from        = '340574',
-                                       @pBatch_to          = '340574',
-                                       @pInvoiceDate_from  = NULL,
-                                       @pInvoiceDate_to    = NULL,
-                                       @pCheckDate_from    = NULL,
-                                       @pCheckDate_to      = NULL,
-                                       @pTransmissionDate  = NULL,
-                                       @pRptFmt           = 'TXT',
-                                       @pUserId           = 707,
-                                       @peor              = 1
+      EXEC [CapsPay].[rp_mpiphp] @P_Office           = NULL,
+                                       @P_Client_Id_From       = NULL,
+                                       @P_Client_Id_To         = NULL,
+                                       @P_Union_From        = NULL,
+                                       @P_Union_To          = NULL,
+                                       @P_Contract_from     = NULL,
+                                       @P_Contract_to       = NULL,
+                                       @P_Project_Id_From      = NULL,
+                                       @P_Project_Id_To        = NULL,
+                                       @P_Job_From          = NULL,
+                                       @P_Job_To            = NULL,
+                                       @P_Invoice_Num_From      = NULL,
+                                       @P_Invoice_Num_To        = NULL,
+                                       @P_Batch_Id_From        = 340574,
+                                       @P_Batch_Id_to          = 340574,
+                                       @P_Invoice_Date_From  = NULL,
+                                       @P_Invoice_Date_To    = NULL,
+                                       @P_Check_Date_From    = NULL,
+                                       @P_Check_Date_to      = NULL,
+                                       @P_Transmission_Date  = NULL,
+                                       @P_Rpt_Fmt           = 'TXT',
+                                       @P_User_Id           = 707,
+                                       @P_Eor              = 1
       
       
       
@@ -72,15 +72,15 @@ AS
       DECLARE @SWGV_Benefit_Group_Id BIGINT
       DECLARE @SWGV_benefit_group VARCHAR(50)
 
-      IF UPPER(@pRptFmt) = 'CSV'
+      IF UPPER(@P_Rpt_Fmt) = 'CSV'
         SET @SWGV_field_delimiter = '|'
       ELSE
         SET @SWGV_field_delimiter = ''
 
-      IF @pTransmissionDate IS NULL
+      IF @P_Transmission_Date IS NULL
         SET @SWGV_pTransmissionDate = format(GETDATE(), 'MMddyyyy')
       ELSE
-        SET @SWGV_pTransmissionDate = @pTransmissionDate
+        SET @SWGV_pTransmissionDate = @P_Transmission_Date
 
       SET @SWGV_Benefit_Group_Id =0
       SET @SWGV_benefit_group = 'MPIPHP'
@@ -426,36 +426,36 @@ AS
                                AND payType.is_fringeable = 1) payType
                     ON pcGross.Timecard_Header_Id = payType.Pay_Card_Id
       WHERE  inv_grp.Is_Deleted = 0
-             AND inv_grp.Eor_Id = @peor
+             AND inv_grp.Eor_Id = @P_Eor
              AND inv_grp.is_sent_to_accounting = 1
-             AND (@pInvoice_from IS NULL
-                   OR (inv.invoice_num >= @pInvoice_from
-                       AND inv.invoice_num <= @pInvoice_to))
-             AND (@pBatch_from IS NULL
-                   OR (batch.Batch_Id >= @pBatch_from
-                       AND batch.Batch_Id <= @pBatch_to))
-             AND (@pInvoiceDate_from IS NULL
-                   OR (inv_grp.pay_date >= @pInvoiceDate_from
-                       AND inv_grp.pay_date <= @pInvoiceDate_to))
-             AND (@pCheckDate_from IS NULL
-                   OR (inv_grp.pay_date >= @pCheckDate_from
-                       AND inv_grp.pay_date <= @pCheckDate_to))
-             AND (@pUnion_from IS NULL
-                   OR (unLocal.union_id >= @pUnion_from
-                       AND unLocal.union_id <= @pUnion_to))
-             AND (@pContract_from IS NULL
-                   OR (cont.contract_name >= @pContract_from
-                       AND cont.contract_name <= @pContract_to))
-             AND office.Process_Center_Name = isnull(@pOffice, office.Process_Center_Name)
-             AND (@pClient_from IS NULL
-                   OR (cli.am_customer_num >= @pClient_from
-                       AND cli.am_customer_num <= @pClient_to))
-             AND (@pProject_from IS NULL
-                   OR (proj.Proj_Name >= @pProject_from
-                       AND proj.Proj_Name <= @pProject_to))
-             AND (@pJob_from IS NULL
-                   OR (proj.job_number >= @pJob_from
-                       AND proj.job_number <= @pJob_to))
+             AND (@P_Invoice_Num_From IS NULL
+                   OR (inv.invoice_num >= @P_Invoice_Num_From
+                       AND inv.invoice_num <= @P_Invoice_Num_To))
+             AND (@P_Batch_Id_From IS NULL
+                   OR (batch.Batch_Id >= @P_Batch_Id_From
+                       AND batch.Batch_Id <= @P_Batch_Id_to))
+             AND (@P_Invoice_Date_From IS NULL
+                   OR (inv_grp.pay_date >= @P_Invoice_Date_From
+                       AND inv_grp.pay_date <= @P_Invoice_Date_To))
+             AND (@P_Check_Date_From IS NULL
+                   OR (inv_grp.pay_date >= @P_Check_Date_From
+                       AND inv_grp.pay_date <= @P_Check_Date_to))
+             AND (@P_Union_From IS NULL
+                   OR (unLocal.union_id >= @P_Union_From
+                       AND unLocal.union_id <= @P_Union_To))
+             AND (@P_Contract_from IS NULL
+                   OR (cont.contract_name >= @P_Contract_from
+                       AND cont.contract_name <= @P_Contract_to))
+             AND office.Process_Center_Name = isnull(@P_Office, office.Process_Center_Name)
+             AND (@P_Client_Id_From IS NULL
+                   OR (cli.am_customer_num >= @P_Client_Id_From
+                       AND cli.am_customer_num <= @P_Client_Id_To))
+             AND (@P_Project_Id_From IS NULL
+                   OR (proj.Proj_Name >= @P_Project_Id_From
+                       AND proj.Proj_Name <= @P_Project_Id_To))
+             AND (@P_Job_From IS NULL
+                   OR (proj.job_number >= @P_Job_From
+                       AND proj.job_number <= @P_Job_To))
              AND frType.fringe_sub_type LIKE '%IAP%'
       GROUP  BY
         tcHeader.Pay_Sheet_Id,
@@ -570,36 +570,36 @@ AS
                                AND payType.is_fringeable = 1) payType
                     ON pcGross.Pay_Card_id = payType.Pay_Card_Id
       WHERE  inv_grp.Is_Deleted = 0
-             AND inv_grp.Eor_Id = @peor
+             AND inv_grp.Eor_Id = @P_Eor
              AND inv_grp.is_sent_to_accounting = 1
-             AND (@pInvoice_from IS NULL
-                   OR (inv.invoice_num >= @pInvoice_from
-                       AND inv.invoice_num <= @pInvoice_to))
-             AND (@pBatch_from IS NULL
-                   OR (batch.Batch_Id >= @pBatch_from
-                       AND batch.Batch_Id <= @pBatch_to))
-             AND (@pInvoiceDate_from IS NULL
-                   OR (inv_grp.pay_date >= @pInvoiceDate_from
-                       AND inv_grp.pay_date <= @pInvoiceDate_to))
-             AND (@pCheckDate_from IS NULL
-                   OR (inv_grp.pay_date >= @pCheckDate_from
-                       AND inv_grp.pay_date <= @pCheckDate_to))
-             AND (@pUnion_from IS NULL
-                   OR (unLocal.union_id >= @pUnion_from
-                       AND unLocal.union_id <= @pUnion_to))
-             AND (@pContract_from IS NULL
-                   OR (cont.contract_name >= @pContract_from
-                       AND cont.contract_name <= @pContract_to))
-             AND office.Process_Center_Name = isnull(@pOffice, office.Process_Center_Name)
-             AND (@pClient_from IS NULL
-                   OR (cli.am_customer_num >= @pClient_from
-                       AND cli.am_customer_num <= @pClient_to))
-             AND (@pProject_from IS NULL
-                   OR (proj.Proj_Name >= @pProject_from
-                       AND proj.Proj_Name <= @pProject_to))
-             AND (@pJob_from IS NULL
-                   OR (proj.job_number >= @pJob_from
-                       AND proj.job_number <= @pJob_to))
+             AND (@P_Invoice_Num_From IS NULL
+                   OR (inv.invoice_num >= @P_Invoice_Num_From
+                       AND inv.invoice_num <= @P_Invoice_Num_To))
+             AND (@P_Batch_Id_From IS NULL
+                   OR (batch.Batch_Id >= @P_Batch_Id_From
+                       AND batch.Batch_Id <= @P_Batch_Id_to))
+             AND (@P_Invoice_Date_From IS NULL
+                   OR (inv_grp.pay_date >= @P_Invoice_Date_From
+                       AND inv_grp.pay_date <= @P_Invoice_Date_To))
+             AND (@P_Check_Date_From IS NULL
+                   OR (inv_grp.pay_date >= @P_Check_Date_From
+                       AND inv_grp.pay_date <= @P_Check_Date_to))
+             AND (@P_Union_From IS NULL
+                   OR (unLocal.union_id >= @P_Union_From
+                       AND unLocal.union_id <= @P_Union_To))
+             AND (@P_Contract_from IS NULL
+                   OR (cont.contract_name >= @P_Contract_from
+                       AND cont.contract_name <= @P_Contract_to))
+             AND office.Process_Center_Name = isnull(@P_Office, office.Process_Center_Name)
+             AND (@P_Client_Id_From IS NULL
+                   OR (cli.am_customer_num >= @P_Client_Id_From
+                       AND cli.am_customer_num <= @P_Client_Id_To))
+             AND (@P_Project_Id_From IS NULL
+                   OR (proj.Proj_Name >= @P_Project_Id_From
+                       AND proj.Proj_Name <= @P_Project_Id_To))
+             AND (@P_Job_From IS NULL
+                   OR (proj.job_number >= @P_Job_From
+                       AND proj.job_number <= @P_Job_To))
              AND frType.fringe_sub_type LIKE '%IAP%'
 print '040'
       UPDATE #mpip_keys
@@ -1731,7 +1731,7 @@ print '240'
 
       --  detail record
       --  for CSV add column headings
-      IF UPPER(@pRptFmt) = 'CSV'
+      IF UPPER(@P_Rpt_Fmt) = 'CSV'
         INSERT #mpi_export
                (record_order,
                 mpi_record)
@@ -1810,12 +1810,12 @@ print '240'
       FROM   #mpi_data mpi
 
       --  for CSV, remove the header and footer records  
-      IF UPPER(@pRptFmt) = 'CSV'
+      IF UPPER(@P_Rpt_Fmt) = 'CSV'
         DELETE FROM #mpi_export
         WHERE  record_order != 2
 
       --  replace any commas with space, then replace any '|' with comma (for CSV)
-      IF UPPER(@pRptFmt) = 'CSV'
+      IF UPPER(@P_Rpt_Fmt) = 'CSV'
         SELECT REPLACE((REPLACE(mpi_record, ',', ' ')), '|', ',') AS mpi_record
         FROM   #mpi_export
       ELSE
