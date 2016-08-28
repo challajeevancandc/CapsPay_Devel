@@ -26,6 +26,7 @@ import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
+import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
@@ -611,12 +612,21 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getOffsettingDeductionsByPaySheetId", paySheetId);
 	}
 	
+	@Override
+	public List<GtnGarnishmentRecoupDto> getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(final Long paySheetId, Integer workPeriod) {
+		logger.info("GtnCalculationDaoImpl -> getGarnishmentPeriodRecoupAndNetAmountByPaySheetId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("paySheetId", paySheetId);
+		params.put("workPeriod", workPeriod);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getGarnishmentPeriodRecoupAndNetAmountByPaySheetId", params);
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
 	
 	@Override
-	public void updateOffsettingDeductions(List<DeductionDto> deductions) {
+	public void updateOffsettingDeductions(List<GtnGarnishmentRecoupDto> deductions) {
 		logger.info("GtnCalculationDaoImpl -> updateOffsettingDeductions");
 		sessionTemplate.update("gtnCalculationSqlMap.updateOffsettingDeductions", deductions);
 	}

@@ -453,13 +453,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			Object contextConnection = null;
 			if (dbConnectionNumber > 0) {
 				try {
-					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
+					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
 				} catch (Exception e) {
 					dbConnectionNumber = 0;
 				}
 			}
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
-				contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
+				contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 			}
 
 			DataSource dataSource = (DataSource) contextConnection;
@@ -1499,9 +1499,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			Context context = new InitialContext();
 			DataSource dataSource = null;
 			if (isAutomated) {
-				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayAdmin");
-			} else {
 				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayReport");
+			} else {
+				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 			}
 			con = dataSource.getConnection();
 

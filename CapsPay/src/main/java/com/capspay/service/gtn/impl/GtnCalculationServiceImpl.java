@@ -44,6 +44,7 @@ import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
+import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
@@ -1020,6 +1021,14 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("GtnCalculationServiceImpl -> getOffsettingDeductionsByPaySheetId");
 		return gtnCalculationDao.getOffsettingDeductionsByPaySheetId(paySheetId);
 	}
+	
+	@Override
+	public List<GtnGarnishmentRecoupDto> getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(final Long paySheetId, Integer workPeriod) {
+		logger.info("GtnCalculationServiceImpl -> getGarnishmentPeriodRecoupAndNetAmountByPaySheetId");
+		return gtnCalculationDao.getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(paySheetId, workPeriod);
+	}
+	
+	
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
