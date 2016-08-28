@@ -63,7 +63,8 @@
      */
     "requires": [
         "font-awesome",
-		"ux"
+		"ux",
+		"gearbox-import-export"
     ],
 
     /**

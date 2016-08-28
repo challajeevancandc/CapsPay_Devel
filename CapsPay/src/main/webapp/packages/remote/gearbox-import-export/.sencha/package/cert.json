@@ -1,0 +1,23 @@
+{
+  "data": {
+    "created": "2016-08-25T18:50:44Z",
+    "email": "2Gears@localhost",
+    "expires": "2021-08-26T00:00:00Z",
+    "name": "2Gears",
+    "uuid": "4f9ba773-2112-4d5a-afba-c26ee06739c0"
+  },
+  "publicKey": {
+    "algorithm": "RSA",
+    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAszUEeAzXwBCIphtxTDi+qFDrfsweKIH+8tp9zdc/40GQFG23fnSqTFVuxJRqDvfG8TZr2WjohM2CHCisavA/OzmkS/BkfCFlXyzSaX3Z5ue0F6GrCOXopWUimV+N2OZss8748P6t5xEvlcHJV3w9QBdDwCuXT2bzTDv1TX+FETwc8faRZNcrtiKmqwUa6zgDMuh8s0ws+GD2iLkJ6z9vrOBqCk5HYiPrMe9K6uvPb/4sbCdOBbS/IE/gVhx3e2h7IYPHK6183v5WqAPfzLAipLhyChfeXgcMiG/JezTKuY78GIy0FXP3t4/+whyBDYr77a/+QTVzEemqjq6pm0MdOwIDAQAB"
+  },
+  "signatures": [
+    {
+      "name": "2Gears",
+      "uuid": "4f9ba773-2112-4d5a-afba-c26ee06739c0",
+      "created": "2016-08-25T18:50:46Z",
+      "algorithm": "SHA1withRSA",
+      "nonce": "1Nv5U8m9Cts\u003d",
+      "signature": "Z600dlX+yt15iSBcNCwuTChqLUJo8TIa/6qroNhIMLHyM3CL/hmvyCpygygzyRbqnIFVANXfVPkssmc1yQqL+KwMEry+YL9BnSpb3lQnfegmGhc+LFeE5Lhja6yONobUcC4T7jpwD1Edgcnex/SzyEsddhbCLUOo+/H4IcbsqP9zuougn31+5Z6NxEH4QIBpGLuPe3u1sNXxIDbiYjYnxGzj/i6j1lfpxBFrFkEcc5E63bsq/LKNsclVzZ1Ndm2pxMxyLNo9Y/7xKYgy7/oqJaG/MIT78xeM9J1FXja1Dgn4cw4Ca5mzqj4jYPoWtoF8Ef08jU5a4+kTBCYH5WkRQQ\u003d\u003d"
+    }
+  ]
+}
