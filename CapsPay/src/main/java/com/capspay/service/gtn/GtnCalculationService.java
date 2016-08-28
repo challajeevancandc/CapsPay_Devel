@@ -13,6 +13,7 @@ import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
+import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
@@ -118,5 +119,8 @@ public interface GtnCalculationService {
 	int setChecksPrinted(Long invoiceGroupId);
 
 	GtnCheckPrintingDto getInvoiceGroupDetailsById(Long invoiceGroupId);
+
+	List<GtnGarnishmentRecoupDto> getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(Long paySheetId,
+			Integer workPeriod);
 
 }

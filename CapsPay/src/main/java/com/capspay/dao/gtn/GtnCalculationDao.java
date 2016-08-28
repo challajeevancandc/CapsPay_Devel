@@ -13,6 +13,7 @@ import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
+import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
@@ -163,12 +164,15 @@ public interface GtnCalculationDao {
 
 	List<DeductionDto> getOffsettingDeductionsByPaySheetId(Long paySheetId);
 
-	void updateOffsettingDeductions(List<DeductionDto> deductions);
-
 	void saveInvoiceLog(GtnInvoiceLog invoiceLog);
 
 	int updateInvoiceGroupPayDate(Long invoiceGroupId, String payDate, Integer updateUser);
 
 	int setChecksPrinted(Long invoiceGroupId);
+
+	List<GtnGarnishmentRecoupDto> getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(Long paySheetId,
+			Integer workPeriod);
+
+	void updateOffsettingDeductions(List<GtnGarnishmentRecoupDto> deductions);
 
 }

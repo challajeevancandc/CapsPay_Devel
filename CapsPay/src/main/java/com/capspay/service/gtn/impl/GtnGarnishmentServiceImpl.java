@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.hibernate.validator.cfg.defs.DecimalMaxDef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
+import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
-import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnGarnishmentService;
 import com.capspay.service.gtn.GtnService;
@@ -115,21 +116,20 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentCreditDto.setUpdatedBy(updateUser);
 									employeeGarnishmentCredits.add(garnishmentCreditDto);
 								} else if (garnishmentAmount.compareTo(BigDecimal.ZERO) == 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
-									// Only During adjustments with check cashed.
-									// Get all recoup deduction
-									List<DeductionDto> deductionList = gtnCalculationService.getOffsettingDeductionsByPaySheetId(garnishmentDto.getPaySheetId());
+									// Only During adjustments with check cashed. Get all recoup deduction
+									List<GtnGarnishmentRecoupDto> deductionList = gtnCalculationService.getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(garnishmentDto.getPaySheetId(), garnishmentDto.getWorkPeriod());
 									if (deductionList != null && !deductionList.isEmpty()) {
-										for (DeductionDto deductionDto : deductionList) {
+										for (GtnGarnishmentRecoupDto deductionDto : deductionList) {
 											BigDecimal creditAmount = BigDecimal.ZERO;
 											
-											if (garnishmentDto.getGarnishmentCreditAmount().compareTo(deductionDto.getAmount().abs()) >= 0) {
+											if (garnishmentDto.getGarnishmentCreditAmount().compareTo(deductionDto.getRecoupAmount().abs()) >= 0) {
 												// If more credit amount, take full offseting deduction.
-												creditAmount = deductionDto.getAmount().abs();
-												deductionDto.setAmount(BigDecimal.ZERO);
+												creditAmount = deductionDto.getRecoupAmount().abs();
+												deductionDto.setRecoupAmount(BigDecimal.ZERO);
 											} else {
 												// if offseting deduction amount is more than credit amount, take full credit amount
 												creditAmount = garnishmentDto.getGarnishmentCreditAmount();
-												deductionDto.setAmount(deductionDto.getAmount().subtract(garnishmentDto.getGarnishmentCreditAmount()));
+												deductionDto.setRecoupAmount(deductionDto.getRecoupAmount().subtract(garnishmentDto.getGarnishmentCreditAmount()));
 											}
 											
 											// update credit amount
@@ -258,32 +258,30 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									employeeGarnishmentCredits.add(garnishmentCreditDto);
 								} else if (garnishmentAmount.compareTo(BigDecimal.ZERO) == 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
 									// Only During adjustments with check cashed. Get all recoup deduction
-									List<DeductionDto> deductionList = gtnCalculationService.getOffsettingDeductionsByPaySheetId(garnishmentDto.getPaySheetId());
+									List<GtnGarnishmentRecoupDto> deductionList = gtnCalculationService.getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(garnishmentDto.getPaySheetId(), gtnGarnishmentWorkPeriod.getWorkPeriod());
 									if (deductionList != null && !deductionList.isEmpty()) {
-										for (DeductionDto deductionDto : deductionList) {
+										for (GtnGarnishmentRecoupDto deductionDto : deductionList) {
 											BigDecimal creditAmount = BigDecimal.ZERO;
 											
-											if (garnishmentDto.getGarnishmentCreditAmount().compareTo(deductionDto.getAmount().abs()) >= 0) {
+											BigDecimal actaulGarnishmentAmount = deductionDto.getNetAmount().subtract(garnishmentDto.getAmountDue());
+											
+											if (garnishmentDto.getGarnishmentCreditAmount().compareTo(deductionDto.getRecoupAmount().abs()) >= 0) {
 												// If more credit amount, take full offseting deduction.
-												creditAmount = deductionDto.getAmount().abs();
-												deductionDto.setAmount(BigDecimal.ZERO);
+												creditAmount = deductionDto.getRecoupAmount().abs();
+												deductionDto.setRecoupAmount(BigDecimal.ZERO);
 											} else {
 												// if offseting deduction amount is more than credit amount, take full credit amount
 												creditAmount = garnishmentDto.getGarnishmentCreditAmount();
-												deductionDto.setAmount(deductionDto.getAmount().subtract(garnishmentDto.getGarnishmentCreditAmount()));
+												deductionDto.setRecoupAmount(deductionDto.getRecoupAmount().subtract(garnishmentDto.getGarnishmentCreditAmount()));
 											}
 											
 											// check cached. remove period garnishment amount
 											if (creditAmount.compareTo(garnishmentDto.getAmountDue()) >= 0) {
-												creditAmount = creditAmount.subtract(garnishmentDto.getAmountDue());
+												creditAmount = actaulGarnishmentAmount;
 											}
 											
 											// update credit amount
 											garnishmentDto.setGarnishmentCreditAmount(garnishmentDto.getGarnishmentCreditAmount().subtract(creditAmount));
-											
-											
-											
-											
 											
 											GtnGarnishmentCreditDto garnishmentCreditDto = new GtnGarnishmentCreditDto();
 											garnishmentCreditDto.setTimecardDeductionId(null);

@@ -27,6 +27,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
+import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
@@ -792,7 +793,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void updateOffsettingDeductions(List<DeductionDto> deductions) {
+	public void updateOffsettingDeductions(List<GtnGarnishmentRecoupDto> deductions) {
 		logger.info("GtnServiceImpl -> updateOffsettingDeductions");
 		gtnCalculationDao.updateOffsettingDeductions(deductions);
 	}
