@@ -38,15 +38,36 @@
          UserDatabaseRealm to authenticate users
     -->
     <Resource auth="Container" description="User database that can be updated and saved" factory="org.apache.catalina.users.MemoryUserDatabaseFactory" name="UserDatabase" pathname="conf/tomcat-users.xml" type="org.apache.catalina.UserDatabase"/>
-    <Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" global="jdbc/capspayAdmin" maxActive="100" maxIdle="20" maxWait="10000" minIdle="5" name="jdbc/capspayAdmin" password="c@ps2015" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://EL-CP2-SQL-DEV;instance=Capspay;DatabaseName=caps_pay_payroll_DEV_Redesign" username="jndi1"/>
-      
-    <Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" global="jdbc/capspayReport" maxActive="100" maxIdle="20" maxWait="10000" minIdle="5" name="jdbc/capspayReport" password="c@ps2015" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://EL-CP2-SQL-DEV;instance=Capspay;DatabaseName=caps_pay_payroll_DEV_Redesign" username="jndi1"/>
+	<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver"
+		global="jdbc/capspayAdmin" maxActive="100" maxIdle="20" maxWait="10000"
+		minIdle="5" name="jdbc/capspayAdmin" password="c@ps2015" type="javax.sql.DataSource"
+		url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
+		username="jndi1" />
+
+	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
+		global="jdbc/capspayReport" maxActive="100" maxIdle="20" maxWait="10000"
+		minIdle="5" name="jdbc/capspayReport" password="c@ps2015" type="javax.sql.DataSource"
+		url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
+		username="jndi2" />
+		
+	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
+		global="jdbc/capspaySubmitReport" maxActive="100" maxIdle="20" maxWait="10000"
+		minIdle="5" name="jdbc/capspaySubmitReport" password="c@ps2015" type="javax.sql.DataSource"
+		url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
+		username="jndi3" />
+				
   </GlobalNamingResources>
 
   <!-- A "Service" is a collection of one or more "Connectors" that share
        a single "Container" Note:  A "Service" is not itself a "Container",
        so you may not define subcomponents such as "Valves" at this level.
        Documentation at /docs/config/service.html
+       
+       url="jdbc:jtds:sqlserver://EL-CP2-SQL-DEV;instance=Capspay;DatabaseName=Caps_Pay_Payroll_Dev_Redesign"
+       
+       url="jdbc:jtds:sqlserver://EL-CP2-SQL-TEST;instance=Capspay;DatabaseName=Caps_Pay_Payroll_TEST"
+       
+       url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
    -->
   <Service name="Catalina">
 
@@ -126,7 +147,7 @@
              Documentation at: /docs/config/valve.html
              Note: The pattern used is equivalent to using pattern="common" -->
         <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs" pattern="%h %l %u %t &quot;%r&quot; %s %b" prefix="localhost_access_log." suffix=".txt"/>
-
+      
       <Context docBase="CapsPay" path="/CapsPay" reloadable="true" source="org.eclipse.jst.j2ee.server:CapsPay"/></Host>
     </Engine>
   </Service>
