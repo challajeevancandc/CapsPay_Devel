@@ -52,7 +52,10 @@ CREATE NONCLUSTERED INDEX IX_Cf_Fee_Gl_Fee_Type_Id_Is_Deleted ON CapsPay.Cf_Fee_
 GO
 CREATE NONCLUSTERED INDEX IX_Cf_Fee_Gl_Is_Deleted ON CapsPay.Cf_Fee_Gl (  Is_Deleted ASC  )   INCLUDE ( Distribution , Fee_Type_Id , Glacct_Id )   
 GO
-CREATE NONCLUSTERED INDEX IX_Cf_Wc_State_Is_Deleted ON CapsPay.Cf_Wc_State (  Is_Deleted ASC  )   INCLUDE ( Effective_Date , Rate , State , sub_wc_code , Wc_Code_Id , Wc_Group_Id )   
+CREATE INDEX [IX_Cf_Wc_State_Is_Deleted]
+  ON [CapsPay].[Cf_Wc_State] ([is_deleted])
+  Include ([Wc_State_Id], [Wc_Group_Id], [Wc_Code_Id], [State], [Is_Based_On_Hours], [Is_Exclude_Corp], [Rate], [Limit], 
+  [Is_Employee_Workers_Comp],Effective_Date ,sub_wc_code)
 GO
 CREATE NONCLUSTERED INDEX IX_Cf_Wc_State_Is_Deleted_Is_Employee_Workers_Comp ON CapsPay.Cf_Wc_State (  Is_Deleted ASC  , Is_Employee_Workers_Comp ASC  )   INCLUDE ( Effective_Date , Rate , State , Wc_Code_Id , Wc_Group_Id )   
 GO
@@ -92,7 +95,8 @@ CREATE NONCLUSTERED INDEX IX_Cl_Client_Eor_Id_Is_Deleted_Department_Id ON CapsPa
 GO
 CREATE NONCLUSTERED INDEX IX_Cl_Client_Fein_Number ON CapsPay.Cl_Client (  Fein_Number ASC  )   INCLUDE ( Client_Name , Is_Deleted )   
 GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Is_Deleted ON CapsPay.Cl_Client (  Is_Deleted ASC  )   INCLUDE ( Am_Customer_Num , Client_Id , Client_Name , Eor_Id , Time_Card_Sow )   
+ CREATE NONCLUSTERED INDEX IX_Cl_Client_Is_Deleted ON CapsPay.Cl_Client (  Is_Deleted ASC  )   
+ INCLUDE ( Am_Customer_Num , Client_Id , Client_Name , Eor_Id , Time_Card_Sow,Client_Parent_Id )
 GO
 CREATE NONCLUSTERED INDEX IX_Cl_Client_Is_Deleted_Client_Type_Id ON CapsPay.Cl_Client (  Is_Deleted ASC  , Client_Type_Id ASC  )   INCLUDE ( Client_Name )   
 GO
@@ -839,4 +843,11 @@ GO
 CREATE NONCLUSTERED INDEX IX_Vi_Interface_Timecard_Interface_Batch_Id_Is_Deleted ON CapsPay.Vi_Interface_Timecard (  Interface_Batch_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num , Contract_Id , Contract_Name , Cost_Code , Earnings_Code , Interface_Timecard_Id , Job_Gl , Meal1_In , Meal1_Out , Meal2_In , Meal2_Out , Misc_Amount , Msg , Num_100_Hrs , Num_150_Hrs , Num_200_Hrs , Num_Oth_Hrs , Oth_Multiplier , Paid_Rate , Pay_Period , Per_Diem_Amount , Performance_Type , Project_Gl , Scale_Rate , Ssn , Status , Time_In , Time_Out , Union_Code , Week_Start_Date , Work_Address_1 , Work_City , Work_Country , Work_Department , Work_Division , Work_End_Date , Work_Start_Date , Work_State , Work_Units , Work_Zip , Worker_Comp_Type )   
 GO
 CREATE NONCLUSTERED INDEX IX_Vi_Interface_Timecard_Performance_Type_Contract_Id ON CapsPay.Vi_Interface_Timecard (  Performance_Type ASC  , Contract_Id ASC  )   INCLUDE ( Client_Prod_Job_Num , Contract_Name , Cost_Code , Earnings_Code , Interface_Batch_Id , Interface_Timecard_Id , Job_Gl , Meal1_In , Meal1_Out , Meal2_In , Meal2_Out , Misc_Amount , Msg , Num_100_Hrs , Num_150_Hrs , Num_200_Hrs , Num_Oth_Hrs , Oth_Multiplier , Paid_Rate , Pay_Period , Per_Diem_Amount , Project_Gl , Scale_Rate , Ssn , Status , Time_In , Time_Out , Union_Code , Week_Start_Date , Work_Address_1 , Work_City , Work_Country , Work_Department , Work_Division , Work_End_Date , Work_Start_Date , Work_State , Work_Units , Work_Zip , Worker_Comp_Type )   
+GO
+CREATE INDEX [IX_Pr_Invoice_Messages_Message_Type_Is_Deleted_Invoice_Group_Id_Severity]
+  ON [CapsPay].[Pr_Invoice_Messages] ([message_type], [is_deleted], [invoice_group_id], [severity])
+GO
+CREATE INDEX [IX_Eo_Eor_Employee_Garnishment_Is_Deleted]
+  ON [CapsPay].[Eo_Eor_Employee_Garnishment] ([is_deleted])
+  Include ([Eor_Employee_Garnishment_Id], [Eor_Employee_Id], [Effective_Date], [Expiry_Date], [Identifier], [Pay_Cycle], [State], [Order_Identifier], [Case_Identifier], [Garnishment_Type_Id])
 GO
