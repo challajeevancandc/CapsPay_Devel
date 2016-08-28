@@ -91,60 +91,6 @@ AS
                                OR (isnull(mt_work_state.[state], '') != 'PA'
                                    AND isnull(mt_res_state.[state], '') != 'PA')), 1, 0) = 1
 
-          INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
-                      (eor_employee_id,
-                       pr_vendor_id,
-                       pr_vendor2_id,
-                       state,
-                       effective_date,
-                       expiry_date,
-                       account_number,
-                       withhold_percent,
-                       minimum_contract,
-                       is_active,
-                       is_deleted,
-                       update_count,
-                       created_on,
-                       updated_on,
-                       updated_by)
-          SELECT    mt.eor_employee_id AS Eor_Employee_Id,
-                    NULL AS Pr_Vendor_Id,
-                    NULL AS Pr_Vendor2_Id,
-                    iif(((is_match_res_state = 1
-                          AND is_match_work_state = 1)
-                          OR (is_match_res_state = 0
-                              AND is_match_work_state = 1)), work_state, resident_state) AS State,
-                    birth_date AS Effective_Date,
-                    mt.[expiry_date] AS [Expiry_Date],
-                    NULL AS Account_Number,
-                    iif(((is_match_res_state = 1
-                          AND is_match_work_state = 1)
-                          OR (is_match_res_state = 0
-                              AND is_match_work_state = 1)), mt_work_state_percentage, mt_res_state_percentage) AS Withhold_Percent,
-                    iif(((is_match_res_state = 1
-                          AND is_match_work_state = 1)
-                          OR (is_match_res_state = 0
-                              AND is_match_work_state = 1)), mt_work_state_min_contract_amount, mt_res_state_min_contract_amount) AS Minimum_Contract,
-                    1 AS Is_Active,
-                    0 AS Is_Deleted,
-                    0 AS Update_Count,
-                    GETDATE() AS Created_On,
-                    GETDATE() AS Updated_On,
-                    @P_User_Id AS Updated_By
-          FROM      #tmp_minor_trust mt
-          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_res_mtf ON emp_res_mtf.eor_employee_id = mt.eor_employee_id
-                                                                            AND emp_res_mtf.state = mt.resident_state
-                                                                            AND emp_res_mtf.is_deleted = 0
-          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_work_mtf ON emp_work_mtf.eor_employee_id = mt.eor_employee_id
-                                                                             AND emp_work_mtf.state = mt.work_state
-                                                                             AND emp_work_mtf.is_deleted = 0
-          WHERE     (is_match_res_state = 1
-                      OR is_match_work_state = 1)
-                    AND emp_res_mtf.eor_employee_id IS NULL
-                    AND emp_work_mtf.eor_employee_id IS NULL
-
-          IF(@@ROWCOUNT >= 1)
-            BEGIN
                 INSERT INTO Capspay.Pr_Invoice_Messages
                             (invoice_id,
                              invoice_sheet_id,
@@ -160,7 +106,7 @@ AS
                            NULL AS Invoice_Sheet_Id,
                            'GTN-Eor' AS Message_Type,
                            'Created MTF for State - '
-                           + iif(((is_match_res_state = 1 AND is_match_work_state = 1) OR (is_match_res_state = 0 AND is_match_work_state =1)), work_state, resident_state )
+                           + iif(((is_match_res_state = 1 AND is_match_work_state = 1) OR (is_match_res_state = 1 AND is_match_work_state =0)), resident_state , work_state)
                            + ' for Employee - ' + cl_emp.ssn + ' - '
                            + cl_emp.last_name + ', ' + cl_emp.first_name
                            + ' in Batch ' + CONVERT(VARCHAR, pb.batch_id) AS [Message],
@@ -179,7 +125,15 @@ AS
                 INNER JOIN Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
                                                          AND cl_emp.is_deleted = 0
                 INNER JOIN #tmp_minor_trust mt ON mt.eor_employee_id = isnull(tch.eor_employee_id, cl_emp.eor_employee_id)
-                WHERE      inv.is_deleted = 0
+          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_res_mtf ON emp_res_mtf.eor_employee_id = mt.eor_employee_id
+                                                                            AND emp_res_mtf.state = mt.resident_state
+                                                                            AND emp_res_mtf.is_deleted = 0
+          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_work_mtf ON emp_work_mtf.eor_employee_id = mt.eor_employee_id
+                                                                             AND emp_work_mtf.state = mt.work_state
+                                                                             AND emp_work_mtf.is_deleted = 0
+          WHERE     ((is_match_res_state = 1 AND emp_res_mtf.eor_employee_id IS NULL)
+                      OR (is_match_work_state = 1 AND emp_work_mtf.eor_employee_id IS NULL))
+                AND      inv.is_deleted = 0
                            AND inv.invoice_group_id = @P_Invoice_Group_Id
 
                 INSERT INTO Capspay.Su_Text
@@ -201,7 +155,64 @@ AS
                        0 AS update_count,
                        @P_User_Id AS updated_by
                 FROM   #tmp_minor_trust mt
-            END
+          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_res_mtf ON emp_res_mtf.eor_employee_id = mt.eor_employee_id
+                                                                            AND emp_res_mtf.state = mt.resident_state
+                                                                            AND emp_res_mtf.is_deleted = 0
+          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_work_mtf ON emp_work_mtf.eor_employee_id = mt.eor_employee_id
+                                                                             AND emp_work_mtf.state = mt.work_state
+                                                                             AND emp_work_mtf.is_deleted = 0
+          WHERE     ((is_match_res_state = 1 AND emp_res_mtf.eor_employee_id IS NULL)
+                      OR (is_match_work_state = 1 AND emp_work_mtf.eor_employee_id IS NULL))
+
+          INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
+                      (eor_employee_id,
+                       pr_vendor_id,
+                       pr_vendor2_id,
+                       state,
+                       effective_date,
+                       expiry_date,
+                       account_number,
+                       withhold_percent,
+                       minimum_contract,
+                       is_active,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by)
+          SELECT    mt.eor_employee_id AS Eor_Employee_Id,
+                    NULL AS Pr_Vendor_Id,
+                    NULL AS Pr_Vendor2_Id,
+                    iif(((is_match_res_state = 1
+                          AND is_match_work_state = 1)
+                          OR (is_match_res_state = 1
+                              AND is_match_work_state = 0)), resident_state, work_state) AS State,
+                    birth_date AS Effective_Date,
+                    mt.[expiry_date] AS [Expiry_Date],
+                    NULL AS Account_Number,
+                    iif(((is_match_res_state = 1
+                          AND is_match_work_state = 1)
+                          OR (is_match_res_state = 1
+                              AND is_match_work_state = 0)), mt_res_state_percentage, mt_work_state_percentage) AS Withhold_Percent,
+                    iif(((is_match_res_state = 1
+                          AND is_match_work_state = 1)
+                          OR (is_match_res_state = 1
+                              AND is_match_work_state = 0)), mt_res_state_min_contract_amount, mt_work_state_min_contract_amount) AS Minimum_Contract,
+                    1 AS Is_Active,
+                    0 AS Is_Deleted,
+                    0 AS Update_Count,
+                    GETDATE() AS Created_On,
+                    GETDATE() AS Updated_On,
+                    @P_User_Id AS Updated_By
+          FROM      #tmp_minor_trust mt
+          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_res_mtf ON emp_res_mtf.eor_employee_id = mt.eor_employee_id
+                                                                            AND emp_res_mtf.state = mt.resident_state
+                                                                            AND emp_res_mtf.is_deleted = 0
+          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_work_mtf ON emp_work_mtf.eor_employee_id = mt.eor_employee_id
+                                                                             AND emp_work_mtf.state = mt.work_state
+                                                                             AND emp_work_mtf.is_deleted = 0
+          WHERE     ((is_match_res_state = 1 AND emp_res_mtf.eor_employee_id IS NULL)
+                      OR (is_match_work_state = 1 AND emp_work_mtf.eor_employee_id IS NULL))            
 
           IF OBJECT_ID('tempdb..#tmp_mtf') IS NOT NULL
             DROP TABLE #tmp_mtf
@@ -252,7 +263,7 @@ AS
                   INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                   LEFT OUTER JOIN Capspay.Su_Minor_Trust minor_resident ON minor_resident.[state] = perm_addr.[state]
                   LEFT OUTER JOIN Capspay.Su_Minor_Trust minor_work ON minor_work.[state] = tcg.work_state
-                                                                       AND minor_resident.[state] IS NULL
+                                                                       AND (minor_resident.[state]='PA' OR (ISNULL(minor_resident.[state],'')!='PA' AND minor_resident.[state] IS NULL))
                   INNER JOIN      Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
                                                                         AND ((COALESCE(occ.is_talent, 0) = 1
                                                                               AND (minor_work.[state] = 'CA'
