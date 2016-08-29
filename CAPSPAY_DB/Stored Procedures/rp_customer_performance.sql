@@ -159,10 +159,14 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
+	  INNER JOIN CapsPay.Pr_Invoice invc ON invc.Invoice_Id = pb.Invoice_Id
+                         AND invc.Is_Deleted = 0
+	  INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.Invoice_Group_Id = invc.Invoice_Group_Id
+                               AND invg.Is_Deleted = 0
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                             AND ps.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Project proj ON proj.project_id = pb.project_id
-      LEFT JOIN  Capspay.Cl_Client cl ON cl.client_id = proj.client_id
+      LEFT JOIN  Capspay.Cl_Project proj ON proj.project_id = invg.project_id
+      LEFT JOIN  Capspay.Cl_Client cl ON cl.client_id = invg.client_id
       LEFT JOIN  Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
       LEFT JOIN  Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
       LEFT JOIN  Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
@@ -178,7 +182,7 @@ AS
                    OR cl.client_id IN (SELECT *
                                        FROM   #tmp_client_id))
                  AND (COALESCE(@P_Project_Id, '') = ''
-                       OR @P_Project_Id IN (SELECT *
+                       OR proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id))
                  AND (COALESCE(@P_Batch_From, '') = ''
                        OR @P_Batch_From = pb.batch_id)
