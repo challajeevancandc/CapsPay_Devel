@@ -10,8 +10,17 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	requires : ['CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ImportContractScaleWindow'],
 	alias : 'controller.setup-contractunionscheduleoccupationscale-viewctrl',
 
+	onImportBtnClick : function(btn) {
+		// import code will go here
+		var me = this;
+		var importWindow = Ext.create('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ImportContractScaleWindow');
+		var importWindowViewController = importWindow.getController();
+		importWindowViewController.lookupReference('importContractScaleGrid').getStore().removeAll();
+	},
+	
 	onExportBtnClick : function() {
 		var me = this;
 		var contractId = me.lookupReference('gridContractNameCmb').getValue();
@@ -19,7 +28,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			contractId : contractId,
 			updateUser : Helper.getLoginUserId()
 		};
-		me.sendAjaxRequestforExportScaleRate('contractUnionScheduleOccupationScaleController/exportScaleRates', paramsObject);
+		if (contractId != null) {
+			me.sendAjaxRequestforExportScaleRate('contractUnionScheduleOccupationScaleController/exportScaleRates', paramsObject);
+		}
 	},
 	
 	sendAjaxRequestforExportScaleRate : function(serviceUrl, paramsObject) {
