@@ -11,4 +11,6 @@ public interface ContractUnionScheduleOccupationScaleService {
 	ContractUnionScheduleOccupationScaleDto saveOrUpdateContractUnionScheduleOccupationScale(ContractUnionScheduleOccupationScaleDto occupationScaleDto) throws Exception;
 
 	List<ContractUnionScheduleOccupationScaleDto> getContractScheduleRateByContractId(Integer contractId);
+
+	void saveImportedScaleRates(List<ContractUnionScheduleOccupationScaleDto> occupationScaleDtoList) throws Exception;
 }
