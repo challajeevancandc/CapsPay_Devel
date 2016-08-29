@@ -12,6 +12,22 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.setup-contractunionscheduleoccupationscale-viewctrl',
 
+	onExportBtnClick : function() {
+		var me = this;
+		var contractId = me.lookupReference('gridContractNameCmb').getValue();
+		var paramsObject = {
+			contractId : contractId,
+			updateUser : Helper.getLoginUserId()
+		};
+		me.sendAjaxRequestforExportScaleRate('contractUnionScheduleOccupationScaleController/exportScaleRates', paramsObject);
+	},
+	
+	sendAjaxRequestforExportScaleRate : function(serviceUrl, paramsObject) {
+		// var me = this;
+		window.open(serviceUrl + "?contractId=" + paramsObject.contractId + "&updateUser=" + paramsObject.updateUser, "_blank");
+		return;
+	},
+	
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(true, true, true, true);
