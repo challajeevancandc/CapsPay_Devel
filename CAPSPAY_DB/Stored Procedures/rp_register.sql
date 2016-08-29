@@ -276,7 +276,8 @@ AS
            other_statetaxfiling VARCHAR(Max),
            pay_date             DATE DEFAULT NULL,
            invoice_group_id     BIGINT DEFAULT '0' NOT NULL,
-           prod_job_num         VARCHAR(15) DEFAULT '' NOT NULL,
+           Client_Prod_Job_Num_Id INT NULL,
+		 prod_job_num         VARCHAR(15) DEFAULT '' NOT NULL,
            prod_job_desc        VARCHAR(60) DEFAULT '' NOT NULL,
            invoices             VARCHAR(2000),
            batches              VARCHAR(2000),
@@ -1729,6 +1730,14 @@ AS
                  END AS Other_statetaxfiling,
                  Ig.pay_date Pay_date,
                  Ig.invoice_group_id AS Invoice_group_id,
+			  
+                 CASE
+                   WHEN (@P_Aggregate_By = 'CPJN'
+                          OR isnull(@P_Client_Prod_Job_Num_Id, '') != '') THEN
+                     isnull(Cliprod.Client_Prod_Job_Num_Id, '')
+                   ELSE
+                     ''
+                 END AS Client_Prod_Job_Num_Id,
                  CASE
                    WHEN (@P_Aggregate_By = 'CPJN'
                           OR isnull(@P_Client_Prod_Job_Num_Id, '') != '') THEN
@@ -1942,7 +1951,8 @@ AS
                 #tmp_Iwr_Register.other_statetaxfiling,
                 #tmp_Iwr_Register.pay_date,
                 #tmp_Iwr_Register.invoice_group_id AS idinvoice_group,
-                #tmp_Iwr_Register.prod_job_num,
+                #tmp_Iwr_Register.Client_Prod_Job_Num_Id,
+			 #tmp_Iwr_Register.prod_job_num,
                 #tmp_Iwr_Register.prod_job_desc,
                 #tmp_Iwr_Register.invoices,
                 #tmp_Iwr_Register.batches,
