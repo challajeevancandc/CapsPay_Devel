@@ -10,12 +10,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Im
 		}
 		var newvalue = file.value.replace(/^c:\\fakepath\\/i, '');
 		file.setRawValue(newvalue);
-		var regExpress = new RegExp('(\.\)+(.xls|.xlsx)$');
+		var regExpress = new RegExp('(\.\)+(.xls|.xlsx|.XLS|.XLSX)$');
 		regExpress.test(file.value);
 		if (file.value && !(regExpress.test(file.value))) {
 			Helper.showMessage('Error', 'You must select Valid File', null, Ext.MessageBox.ERROR);
 			return;
 		} else {
+			me.lookupReference('uploadBtn').enable();
 			var importGrid = me.lookupReference('importContractScaleGrid');
 			var impStore = importGrid.getStore();
 			impStore.getProxy().setReader('file.xls');
@@ -30,6 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Im
 		var occupationScaleDtoList = [];
 		for (var i=0; i < impStore.getCount(); i++) {
 			var record = impStore.getAt(i).getData();
+			record.updateCount = 0;
 			occupationScaleDtoList.push(record);
 		}
 		Ext.Ajax.request({
