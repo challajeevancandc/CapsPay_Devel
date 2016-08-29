@@ -71,6 +71,12 @@ CALL rp_stt_fringes_v2(
 
 	IF OBJECT_ID('tempdb..#tmpRateGroupByPayCard') IS NOT NULL
 	   DROP TABLE #tmpRateGroupByPayCard
+
+	IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+	   DROP TABLE #tmp_client_id;
+
+	IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+	   DROP TABLE #tmp_project_id;
 	----------------------------------------------------------------------------------------------------
 
 	          DECLARE @Sql NVARCHAR(Max);
@@ -386,6 +392,7 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
 	AND (@P_Invoice_Group_Id_From IS NULL OR (prgroup.Invoice_Group_Id >= @P_Invoice_Group_Id_From AND prgroup.Invoice_Group_Id <= @P_Invoice_Group_Id_To))
  	AND (@P_Invoice_Id_From IS NULL OR (inv.Invoice_Id >= @P_Invoice_Id_From AND inv.Invoice_Id <= @P_Invoice_Id_To))
  	AND (@P_Invoice_Number_From IS NULL OR (inv.Invoice_Num >= @P_Invoice_Number_From AND inv.Invoice_Num <= @P_Invoice_Number_To))
+	AND (@P_Batch_Id_From IS NULL OR (batch.Batch_Id >= @P_Batch_Id_From AND batch.Batch_Id <= @P_Batch_Id_to))
  	AND (@P_Client_Id IS NULL
                                   OR (clc.client_id IN (SELECT *
                                                        FROM   #tmp_client_id)))
@@ -636,6 +643,12 @@ WHERE rate_group IS NULL;
 
 	IF OBJECT_ID('tempdb..#tmpRateGroupByPayCard') IS NOT NULL
 	   DROP TABLE #tmpRateGroupByPayCard
+
+	IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+	   DROP TABLE #tmp_client_id;
+
+	IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+	   DROP TABLE #tmp_project_id;
 	--------------------------------------------------------------------------------------------------
 
 END
@@ -652,4 +665,3 @@ END
 
 
 
-GO
