@@ -7,10 +7,11 @@ CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_eft_detail] @P_Eor_
 AS
   BEGIN
       BEGIN Try
-          SELECT     pp.bank_acct AS accountNumber,
+          SELECT     DISTINCT pp.bank_acct AS accountNumber,
                      pp.bank_route AS routingNumber,
                      COALESCE(pp.acct_type, '') AS accountType,
-                     pp.amount AS eftAmount
+                     pp.amount AS eftAmount,
+				 pp.Check_Number AS checkNumber
           FROM       Capspay.Ps_Payment pp
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
                                                 AND ps.eor_employee_id = @P_Eor_Employee_Id
