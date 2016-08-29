@@ -6,19 +6,19 @@ GO
 CREATE PROCEDURE [CapsPay].[rp_labor_distribution] @pOffice            VARCHAR(50),
                                                @P_Client_Id		   VARCHAR(MAX),
                                                @P_Project_Id	   VARCHAR(MAX),
-                                               @pInvoiceGroup_from VARCHAR(50),
-                                               @pInvoiceGroup_to   VARCHAR(50),
-                                               @pInvoice_from      VARCHAR(50),
-                                               @pInvoice_to        VARCHAR(50),
-                                               @pBatch_from        VARCHAR(50),
-                                               @pBatch_to          VARCHAR(50),
-                                               @pInvoiceDate_from  VARCHAR(50),
-                                               @pInvoiceDate_to    VARCHAR(50),
-                                               @pWorkDate_from     VARCHAR(50),
-                                               @pWorkDate_to       VARCHAR(50),
-                                               @pPrintParams       VARCHAR(1),
-                                               @peor               VARCHAR(50),
-                                               @pUserId            VARCHAR(50)
+                                               @P_Invoice_Group_From VARCHAR(50),
+                                               @P_Invoice_Group_To   VARCHAR(50),
+                                               @P_Invoice_From      VARCHAR(50),
+                                               @P_Invoice_To        VARCHAR(50),
+                                               @P_Batch_From        VARCHAR(50),
+                                               @P_Batch_To          VARCHAR(50),
+                                               @P_Invoice_Date_From  VARCHAR(50),
+                                               @P_Invoice_Date_To    VARCHAR(50),
+                                               @P_Work_Date_From     VARCHAR(50),
+                                               @P_Work_Date_To       VARCHAR(50),
+                                               @P_PrintParams       VARCHAR(1),
+                                               @P_Eor               VARCHAR(50),
+                                               @P_UserId            VARCHAR(50)
 AS
     SPROC:
 
@@ -39,10 +39,33 @@ AS
       --		
       --
       -- --------------------------------------------------------------------------------
-      DECLARE @SWGV_paramStr VARCHAR(8000);
-      DECLARE @SWGV_user_name VARCHAR(8000);
+      DECLARE @ParamStr VARCHAR(8000);
+      DECLARE @UserName VARCHAR(8000);
 	  -----------------------------------------------------------------------------------
-	            DECLARE @Sql NVARCHAR(Max);
+	  DECLARE @Sql NVARCHAR(Max);
+
+
+	  ----------------------------------------------------------------------------------------------------
+      -- Temp tables
+      IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
+        DROP TABLE #tEarnings;
+
+      IF OBJECT_ID('tempdb..#tFees') IS NOT NULL
+        DROP TABLE #tFees;
+
+      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+        DROP TABLE #tWorking;
+
+      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
+        DROP TABLE #tResult;
+	  
+	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id;
+
+	  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id;
+
+      ----------------------------------------------------------------------------------------------------
 
           CREATE TABLE #tmp_client_id
             (
@@ -65,86 +88,72 @@ AS
 
           EXEC sp_executesql
             @Sql
-      ----------------------------------------------------------------------------------------------------
-      -- Temp tables
-      IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
-        DROP TABLE #tEarnings;
 
-      IF OBJECT_ID('tempdb..#tFees') IS NOT NULL
-        DROP TABLE #tFees;
-
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tWorking;
-
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tResult;
-
-      ----------------------------------------------------------------------------------------------------
-      SET @SWGV_paramStr = '';
+      SET @ParamStr = '';
 
       IF @pOffice IS NOT NULL
-        SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Office: ', @pOffice, ';    ');
+        SET @ParamStr = concat(@ParamStr, 'Office: ', @pOffice, ';    ');
 
 
-      IF @pInvoiceGroup_from IS NOT NULL
+      IF @P_Invoice_Group_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Invoice Group: ', @pInvoiceGroup_from);
+            SET @ParamStr = concat(@ParamStr, 'Invoice Group: ', @P_Invoice_Group_From);
 
-            IF @pInvoiceGroup_to IS NOT NULL
-               AND @pInvoiceGroup_to != @pInvoiceGroup_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pInvoiceGroup_to, ';    ');
+            IF @P_Invoice_Group_To IS NOT NULL
+               AND @P_Invoice_Group_To != @P_Invoice_Group_From
+              SET @ParamStr = concat(@ParamStr, ' to ', @P_Invoice_Group_To, ';    ');
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+              SET @ParamStr = concat(@ParamStr, ';    ');
         END;
 
-      IF @pInvoice_from IS NOT NULL
+      IF @P_Invoice_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Invoice Number: ', @pInvoice_from);
+            SET @ParamStr = concat(@ParamStr, 'Invoice Number: ', @P_Invoice_From);
 
-            IF @pInvoice_to IS NOT NULL
-               AND @pInvoice_to != @pInvoice_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pInvoice_to, ';    ');
+            IF @P_Invoice_To IS NOT NULL
+               AND @P_Invoice_To != @P_Invoice_From
+              SET @ParamStr = concat(@ParamStr, ' to ', @P_Invoice_To, ';    ');
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+              SET @ParamStr = concat(@ParamStr, ';    ');
         END;
 
-      IF @pBatch_from IS NOT NULL
+      IF @P_Batch_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Batch: ', @pBatch_from);
+            SET @ParamStr = concat(@ParamStr, 'Batch: ', @P_Batch_From);
 
-            IF @pBatch_to IS NOT NULL
-               AND @pBatch_to != @pBatch_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pBatch_to, ';    ');
+            IF @P_Batch_To IS NOT NULL
+               AND @P_Batch_To != @P_Batch_From
+              SET @ParamStr = concat(@ParamStr, ' to ', @P_Batch_To, ';    ');
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+              SET @ParamStr = concat(@ParamStr, ';    ');
         END;
 
-      IF @pInvoiceDate_from IS NOT NULL
+      IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Invoice Date: ', format(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'));
+            SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'));
 
-            IF @pInvoiceDate_to IS NOT NULL
-               AND @pInvoiceDate_to != @pInvoiceDate_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', format(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ');
+            IF @P_Invoice_Date_To IS NOT NULL
+               AND @P_Invoice_Date_To != @P_Invoice_Date_From
+              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+              SET @ParamStr = concat(@ParamStr, ';    ');
         END;
 
-      IF @pWorkDate_from IS NOT NULL
+      IF @P_Work_Date_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Work Date: ', format(CONVERT(DATE, @pWorkDate_from), 'MM/dd/yyyy'));
+            SET @ParamStr = concat(@ParamStr, 'Work Date: ', format(CONVERT(DATE, @P_Work_Date_From), 'MM/dd/yyyy'));
 
-            IF @pWorkDate_to IS NOT NULL
-               AND @pWorkDate_to != @pWorkDate_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', format(CONVERT(DATE, @pWorkDate_to), 'MM/dd/yyyy'), ';    ');
+            IF @P_Work_Date_To IS NOT NULL
+               AND @P_Work_Date_To != @P_Work_Date_From
+              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @P_Work_Date_To), 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+              SET @ParamStr = concat(@ParamStr, ';    ');
         END;
 
-      SET @SWGV_user_name = (SELECT concat(first_Name, ' ', last_name)
+      SET @UserName = (SELECT concat(first_Name, ' ', last_name)
                              FROM   CapsPay.Sys_Security_User
                              WHERE  Is_Deleted = 0
-                                    AND Security_User_Id = @pUserId);
+                                    AND Security_User_Id = @P_UserId);
 
       CREATE TABLE #stt_earnings
         (
@@ -522,7 +531,7 @@ AS
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
-      IF @peor IS NULL
+      IF @P_Eor IS NULL
         BEGIN
             SELECT cinvno,
                    crectype,
@@ -551,15 +560,15 @@ AS
       -- CALL rp_stt_earnings(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
       -- ;
       EXECUTE CapsPay.rp_stt_earnings_v2
-        @peor,
-        @pInvoiceGroup_from,
-        @pInvoiceGroup_to,
+        @P_Eor,
+        @P_Invoice_Group_From,
+        @P_Invoice_Group_To,
         NULL,
         NULL,
-        @pInvoice_from,
-        @pInvoice_to,
-        @pBatch_from,
-        @pBatch_to,
+        @P_Invoice_From,
+        @P_Invoice_To,
+        @P_Batch_From,
+        @P_Batch_To,
         @pOffice,
         @pOffice,
         NULL,
@@ -574,12 +583,12 @@ AS
         NULL,
         NULL,
         NULL,
-        @pInvoiceDate_from,
-        @pInvoiceDate_to,
+        @P_Invoice_Date_From,
+        @P_Invoice_Date_To,
 		NULL,
 		NULL,
-        @pWorkDate_from,
-        @pWorkDate_to,
+        @P_Work_Date_From,
+        @P_Work_Date_To,
 		NULL,
 		NULL
 
@@ -651,7 +660,7 @@ AS
              cc.cost_group_detail_description                                                                      AS cost_description,
              pay_amount                                                                                            AS earnings_amount,
              eor_corp_name                                                                                         AS eor_name,
-             @SWGV_user_name                                                                                       AS user_name
+             @UserName                                                                                       AS user_name
       FROM   #stt_earnings e
              LEFT JOIN CapsPay.Cl_Client cli
                     ON cli.Client_Id = e.idclient
@@ -693,32 +702,32 @@ AS
                                       ON cat.Cat_Type_Id = cost_dtl.Cat_Type_Id
                                          AND cat.Eor_Id = cost_grp.Eor_Id
                                          AND cat.Is_Deleted = 0
-                       WHERE ( isnull(@peor, '') = ''
-                                OR @peor = cost_grp.Eor_Id )) cc
+                       WHERE ( isnull(@P_Eor, '') = ''
+                                OR @P_Eor = cost_grp.Eor_Id )) cc
                     ON cc.ideor = e.ideor
                        AND cc.idcost_group = COALESCE(cli.Cost_Group_Id, proj.Cost_Group_Id)
                        AND isnull(( cc.tk1_val ), '') = isnull(( e.tk1_val ), '')
-      WHERE ( isnull(( @pInvoiceDate_from ), '') = ''
-               OR @pInvoiceDate_from <= e.invoice_group_pay_date )
-            AND ( isnull(( @pInvoiceDate_to ), '') = ''
-                   OR @pInvoiceDate_to >= e.invoice_group_pay_date )
-            AND ( isnull(( @pWorkDate_from ), '') = ''
-                   OR @pWorkDate_from <= e.work_start_date )
-            AND ( isnull(( @pWorkDate_to ), '') = ''
-                   OR @pWorkDate_to >= e.work_start_date );
+      WHERE ( isnull(( @P_Invoice_Date_From ), '') = ''
+               OR @P_Invoice_Date_From <= e.invoice_group_pay_date )
+            AND ( isnull(( @P_Invoice_Date_To ), '') = ''
+                   OR @P_Invoice_Date_To >= e.invoice_group_pay_date )
+            AND ( isnull(( @P_Work_Date_From ), '') = ''
+                   OR @P_Work_Date_From <= e.work_start_date )
+            AND ( isnull(( @P_Work_Date_To ), '') = ''
+                   OR @P_Work_Date_To >= e.work_start_date );
 
       -- CALL rp_stt_billings(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
       -- ;
       EXECUTE CapsPay.rp_stt_billings_v2
-        @peor,
-        @pInvoiceGroup_from,
-        @pInvoiceGroup_to,
+        @P_Eor,
+        @P_Invoice_Group_From,
+        @P_Invoice_Group_To,
         NULL,
         NULL,
-        @pInvoice_from,
-        @pInvoice_to,
-        @pBatch_from,
-        @pBatch_to,
+        @P_Invoice_From,
+        @P_Invoice_To,
+        @P_Batch_From,
+        @P_Batch_To,
         @pOffice,
         @pOffice,
         NULL,
@@ -733,10 +742,10 @@ AS
         NULL,
         NULL,
         NULL,
-        @pInvoiceDate_from,
-        @pInvoiceDate_to,
-        @pWorkDate_from,
-        @pWorkDate_to
+        @P_Invoice_Date_From,
+        @P_Invoice_Date_To,
+        @P_Work_Date_From,
+        @P_Work_Date_To
 
       INSERT INTO #tFees
                   (idinvoice_group,
@@ -795,15 +804,15 @@ AS
       -- CALL rp_stt_fringes(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
       -- ;
       EXECUTE CapsPay.rp_stt_fringes_v2
-        @peor,
-        @pInvoiceGroup_from,
-        @pInvoiceGroup_to,
+        @P_Eor,
+        @P_Invoice_Group_From,
+        @P_Invoice_Group_To,
         NULL,
         NULL,
-        @pInvoice_from,
-        @pInvoice_to,
-        @pBatch_from,
-        @pBatch_to,
+        @P_Invoice_From,
+        @P_Invoice_To,
+        @P_Batch_From,
+        @P_Batch_To,
         @pOffice,
         @pOffice,
         NULL,
@@ -818,10 +827,10 @@ AS
         NULL,
         NULL,
         NULL,
-        @pInvoiceDate_from,
-        @pInvoiceDate_to,
-        @pWorkDate_from,
-        @pWorkDate_to
+        @P_Invoice_Date_From,
+        @P_Invoice_Date_To,
+        @P_Work_Date_From,
+        @P_Work_Date_To
 
       INSERT INTO #tFees
                   (idinvoice_group,
@@ -993,7 +1002,7 @@ AS
              wc_amount,
              eor_name,
              user_name,
-             @SWGV_paramStr                                 AS parameters
+             @ParamStr                                 AS parameters
       FROM   #tWorking;
 
       INSERT INTO #tResult
@@ -1034,7 +1043,7 @@ AS
              SUM(wc_amount)  AS wc_amount,
              eor_name,
              user_name,
-             @SWGV_paramStr  AS parameters
+             @ParamStr  AS parameters
       FROM   #tWorking
       GROUP  BY invoice_number,
                 invoice_date,
@@ -1047,7 +1056,7 @@ AS
                 eor_name,
                 user_name;
 
-      --,@SWGV_paramStr
+      --,@ParamStr
       SELECT cinvno,
              crectype,
              format(dinvoice, 'M/d/yy') AS dinvoice,
@@ -1085,9 +1094,14 @@ AS
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tResult;
+
+	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id;
+
+	  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id;
   ----------------------------------------------------------------------------------------------------	
   END;
 
 
 
-GO
