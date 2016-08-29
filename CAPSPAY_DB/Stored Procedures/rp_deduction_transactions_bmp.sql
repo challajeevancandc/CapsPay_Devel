@@ -1,5 +1,3 @@
-
-
 CREATE PROCEDURE [CapsPay].[rp_deduction_transactions_bmp] @P_Office_Id                 TINYINT,
                                                           @P_Client_Id                 VARCHAR(Max),
                                                           @P_Project_Id                VARCHAR(Max),
@@ -47,6 +45,28 @@ AS
       IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL
         DROP TABLE #stt_garnishments
 
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
       SET @V_Param_String = ''
 
       IF @P_Office_Id IS NOT NULL
@@ -54,12 +74,25 @@ AS
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Client: ', @P_Client_Id);
+            SET @V_Param_String = concat(@V_Param_String, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+                                                                                             concat(';', client_name)
+                                                                                      FROM   Capspay.Cl_Client icl
+                                                                                      JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                      ORDER  BY
+                                                                                       concat(';', client_name)
+                                                                                      FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Project: ', @P_Project_Id)
+            SET @V_Param_String = concat(@V_Param_String, 'Project : ', (SELECT DISTINCT
+                                                                                STUFF((SELECT DISTINCT
+                                                                                              concat(';', icl.proj_name)
+                                                                                       FROM   Capspay.Cl_Project icl
+                                                                                       JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                       ORDER  BY
+                                                                                        concat(';', icl.proj_name)
+                                                                                       FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
@@ -86,11 +119,12 @@ AS
 
       IF @P_Batch_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = @V_Param_String + 'Batch: ' + @P_Batch_From
+            SET @V_Param_String = concat(@V_Param_String + 'Batch: ', @P_Batch_From)
 
             IF @P_Batch_To IS NOT NULL
                AND @P_Batch_To != @P_Batch_From
-              SET @V_Param_String = @V_Param_String + ' to ' + @P_Batch_To + ';    '
+              SET @V_Param_String = concat(@V_Param_String + ' to ', @P_Batch_To)
+                                    + ';    '
             ELSE
               SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
@@ -150,28 +184,6 @@ AS
                           FROM   Capspay.Sys_Security_User
                           WHERE  is_deleted = 0
                                  AND security_user_id = @P_User_Id)
-
-      CREATE TABLE #tmp_client_id
-        (
-           client_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
-      CREATE TABLE #tmp_project_id
-        (
-           project_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
 
       CREATE TABLE #tworking
         (
@@ -389,7 +401,7 @@ AS
         @P_Check_Date_From,
         @P_Check_Date_To
 
-      EXECUTE CapsPay.rp_stt_garnishments
+      EXECUTE Capspay.rp_stt_garnishments
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -559,7 +571,7 @@ AS
                                           FROM   #tmp_client_id))
                     AND (@P_Project_Id IS NULL
                           OR (#stt_Deductions.idproject IN (SELECT *
-						  FROM #tmp_project_id)))
+                                                            FROM   #tmp_project_id)))
                     AND (@P_Invoice_Group_Id_From IS NULL
                           OR (#stt_Deductions.idinvoice_group BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
                     AND (@P_Invoice_From IS NULL
@@ -687,144 +699,144 @@ AS
                    sort2,
                    sort3,
                    sort4)
-      SELECT   (CASE
-                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                    'GARNISHMENT'
-                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                    'TRUST'
-                  ELSE
-                    'GARNISHMENT'
-                END) AS record_type,
-               #stt_Garnishments.idpay_sheet,
-               STUFF((SELECT DISTINCT
-                             concat(',', bank_no)
-                      FROM   Capspay.Aa_Bank a2
-                      WHERE  a2.bank_id = COALESCE(MAX(Ps_Payment.bank_id), MAX(Pr_Invoice_Group.bank_id), MAX(Pr_Invoice_Group.bank_dd_id))
-                      FOR Xml Path ('')), 1, 1, '') AS bank_number,
-               MIN(Ps_Payment.check_number) AS check_number,
-               CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
-               #stt_Garnishments.eor_employee_ssn AS employee_number,
-               #stt_Garnishments.eor_employee_last_name AS last_name,
-               #stt_Garnishments.eor_employee_first_name AS first_name,
-               #stt_Garnishments.garnishment_type AS deduction_code,
-               SUM(#stt_Garnishments.deduction_amount) AS deduction_amount,
-               (CASE
-                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                    'GARNISHMENT'
-                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                    'MINOR TRUST FUND'
-                  ELSE
-                    'GARNISHMENT'
-                END) AS deduction_description,
-               (CASE
-                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                    'GARNISHMENT'
-                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                    'MINOR TRUST FUND'
-                  ELSE
-                    'GARNISHMENT'
-                END) AS deduction_class,
-               (CASE
-                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                    'GARNISHMENT'
-                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                    'MINOR TRUST FUND'
-                  ELSE
-                    'GARNISHMENT'
-                END) AS deduction_short_description,
-               (CASE
-                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                    garnish_vendor.am_vendor_no
-                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                    vendor.am_vendor_no
-                  ELSE
-                    NULL
-                END) AS vendor_number,
-               (CASE
-                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                    garnish_vendor.vendor_name
-                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                    vendor.vendor_name
-                  ELSE
-                    NULL
-                END) AS vendor_name,
-               vendor2.am_vendor_no AS vendor_number2,
-               vendor2.vendor_name AS vendor_name2,
-               Eo_Eor_Employee_Garnishment.case_identifier AS case_identifier,
-               LTRIM(RTRIM(Eo_Eor_Employee_Garnishment.order_identifier)) AS order_identifier,
-               Eo_Eor_Employee_Garnishment.identifier AS identifier,
-               Aa_Eor.corp_name AS eor_corp_name,
-               (CASE
-                  WHEN @P_Sort_By = '2' THEN
-                    #stt_Garnishments.garnishment_type
-                  WHEN @P_Sort_By = '1' THEN
-                    #stt_Garnishments.garnishment_type
-                  WHEN @P_Sort_By = '4' THEN
-                    #stt_Garnishments.eor_employee_ssn
-                  WHEN @P_Sort_By = '3' THEN
-                    #stt_Garnishments.eor_employee_ssn
-                  WHEN @P_Sort_By = '5' THEN
-                    #stt_Garnishments.eor_employee_last_name
-                  ELSE
-                    #stt_Garnishments.garnishment_type
-                END) AS xsortby,
-               (CASE
-                  WHEN @P_Sort_By = '2' THEN
-                    #stt_Garnishments.deduction_description
-                  WHEN @P_Sort_By = '1' THEN
-                    #stt_Garnishments.garnishment_type
-                  WHEN @P_Sort_By = '4' THEN
-                    #stt_Garnishments.eor_employee_ssn
-                  WHEN @P_Sort_By = '3' THEN
-                    #stt_Garnishments.eor_employee_ssn
-                  WHEN @P_Sort_By = '5' THEN
-                    #stt_Garnishments.eor_employee_last_name
-                  ELSE
-                    #stt_Garnishments.deduction_description
-                END) AS sort1,
-               (CASE
-                  WHEN @P_Sort_By = '2' THEN
-                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
-                  WHEN @P_Sort_By = '1' THEN
-                    #stt_Garnishments.eor_employee_last_name
-                    + #stt_Garnishments.eor_employee_first_name
-                  WHEN @P_Sort_By = '4' THEN
-                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
-                  WHEN @P_Sort_By = '3' THEN
-                    #stt_Garnishments.garnishment_type
-                  WHEN @P_Sort_By = '5' THEN
-                    #stt_Garnishments.eor_employee_last_name
-                  ELSE
-                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
-                END) AS sort2,
-               (CASE
-                  WHEN @P_Sort_By = '2' THEN
-                    #stt_Garnishments.eor_employee_ssn
-                  WHEN @P_Sort_By = '1' THEN
-                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
-                  WHEN @P_Sort_By = '4' THEN
-                    #stt_Garnishments.garnishment_type
-                  WHEN @P_Sort_By = '3' THEN
-                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
-                  WHEN @P_Sort_By = '5' THEN
-                    #stt_Garnishments.eor_employee_last_name
-                  ELSE
-                    #stt_Garnishments.eor_employee_ssn
-                END) AS sort3,
-               (CASE
-                  WHEN @P_Sort_By = '2' THEN
-                    #stt_Garnishments.garnishment_type
-                  WHEN @P_Sort_By = '1' THEN
-                    #stt_Garnishments.garnishment_type
-                  WHEN @P_Sort_By = '4' THEN
-                    NULL
-                  WHEN @P_Sort_By = '3' THEN
-                    NULL
-                  WHEN @P_Sort_By = '5' THEN
-                    #stt_Garnishments.eor_employee_last_name
-                  ELSE
-                    #stt_Garnishments.garnishment_type
-                END) AS sort4
+      SELECT    (CASE
+                   WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                     'GARNISHMENT'
+                   WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                     'TRUST'
+                   ELSE
+                     'GARNISHMENT'
+                 END) AS record_type,
+                #stt_Garnishments.idpay_sheet,
+                STUFF((SELECT DISTINCT
+                              concat(',', bank_no)
+                       FROM   Capspay.Aa_Bank a2
+                       WHERE  a2.bank_id = COALESCE(MAX(Ps_Payment.bank_id), MAX(Pr_Invoice_Group.bank_id), MAX(Pr_Invoice_Group.bank_dd_id))
+                       FOR Xml Path ('')), 1, 1, '') AS bank_number,
+                MIN(Ps_Payment.check_number) AS check_number,
+                CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
+                #stt_Garnishments.eor_employee_ssn AS employee_number,
+                #stt_Garnishments.eor_employee_last_name AS last_name,
+                #stt_Garnishments.eor_employee_first_name AS first_name,
+                #stt_Garnishments.garnishment_type AS deduction_code,
+                SUM(#stt_Garnishments.deduction_amount) AS deduction_amount,
+                (CASE
+                   WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                     'GARNISHMENT'
+                   WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                     'MINOR TRUST FUND'
+                   ELSE
+                     'GARNISHMENT'
+                 END) AS deduction_description,
+                (CASE
+                   WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                     'GARNISHMENT'
+                   WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                     'MINOR TRUST FUND'
+                   ELSE
+                     'GARNISHMENT'
+                 END) AS deduction_class,
+                (CASE
+                   WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                     'GARNISHMENT'
+                   WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                     'MINOR TRUST FUND'
+                   ELSE
+                     'GARNISHMENT'
+                 END) AS deduction_short_description,
+                (CASE
+                   WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                     garnish_vendor.am_vendor_no
+                   WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                     vendor.am_vendor_no
+                   ELSE
+                     NULL
+                 END) AS vendor_number,
+                (CASE
+                   WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                     garnish_vendor.vendor_name
+                   WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                     vendor.vendor_name
+                   ELSE
+                     NULL
+                 END) AS vendor_name,
+                vendor2.am_vendor_no AS vendor_number2,
+                vendor2.vendor_name AS vendor_name2,
+                Eo_Eor_Employee_Garnishment.case_identifier AS case_identifier,
+                LTRIM(RTRIM(Eo_Eor_Employee_Garnishment.order_identifier)) AS order_identifier,
+                Eo_Eor_Employee_Garnishment.identifier AS identifier,
+                Aa_Eor.corp_name AS eor_corp_name,
+                (CASE
+                   WHEN @P_Sort_By = '2' THEN
+                     #stt_Garnishments.garnishment_type
+                   WHEN @P_Sort_By = '1' THEN
+                     #stt_Garnishments.garnishment_type
+                   WHEN @P_Sort_By = '4' THEN
+                     #stt_Garnishments.eor_employee_ssn
+                   WHEN @P_Sort_By = '3' THEN
+                     #stt_Garnishments.eor_employee_ssn
+                   WHEN @P_Sort_By = '5' THEN
+                     #stt_Garnishments.eor_employee_last_name
+                   ELSE
+                     #stt_Garnishments.garnishment_type
+                 END) AS xsortby,
+                (CASE
+                   WHEN @P_Sort_By = '2' THEN
+                     #stt_Garnishments.deduction_description
+                   WHEN @P_Sort_By = '1' THEN
+                     #stt_Garnishments.garnishment_type
+                   WHEN @P_Sort_By = '4' THEN
+                     #stt_Garnishments.eor_employee_ssn
+                   WHEN @P_Sort_By = '3' THEN
+                     #stt_Garnishments.eor_employee_ssn
+                   WHEN @P_Sort_By = '5' THEN
+                     #stt_Garnishments.eor_employee_last_name
+                   ELSE
+                     #stt_Garnishments.deduction_description
+                 END) AS sort1,
+                (CASE
+                   WHEN @P_Sort_By = '2' THEN
+                     CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                   WHEN @P_Sort_By = '1' THEN
+                     #stt_Garnishments.eor_employee_last_name
+                     + #stt_Garnishments.eor_employee_first_name
+                   WHEN @P_Sort_By = '4' THEN
+                     CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                   WHEN @P_Sort_By = '3' THEN
+                     #stt_Garnishments.garnishment_type
+                   WHEN @P_Sort_By = '5' THEN
+                     #stt_Garnishments.eor_employee_last_name
+                   ELSE
+                     CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                 END) AS sort2,
+                (CASE
+                   WHEN @P_Sort_By = '2' THEN
+                     #stt_Garnishments.eor_employee_ssn
+                   WHEN @P_Sort_By = '1' THEN
+                     CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                   WHEN @P_Sort_By = '4' THEN
+                     #stt_Garnishments.garnishment_type
+                   WHEN @P_Sort_By = '3' THEN
+                     CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                   WHEN @P_Sort_By = '5' THEN
+                     #stt_Garnishments.eor_employee_last_name
+                   ELSE
+                     #stt_Garnishments.eor_employee_ssn
+                 END) AS sort3,
+                (CASE
+                   WHEN @P_Sort_By = '2' THEN
+                     #stt_Garnishments.garnishment_type
+                   WHEN @P_Sort_By = '1' THEN
+                     #stt_Garnishments.garnishment_type
+                   WHEN @P_Sort_By = '4' THEN
+                     NULL
+                   WHEN @P_Sort_By = '3' THEN
+                     NULL
+                   WHEN @P_Sort_By = '5' THEN
+                     #stt_Garnishments.eor_employee_last_name
+                   ELSE
+                     #stt_Garnishments.garnishment_type
+                 END) AS sort4
       FROM      #stt_garnishments
       LEFT JOIN Capspay.Eo_Eor_Employee_Garnishment ON Eo_Eor_Employee_Garnishment.eor_employee_garnishment_id = #stt_Garnishments.ideor_employee_garnishment
                                                        AND Eo_Eor_Employee_Garnishment.is_deleted = 0
@@ -852,7 +864,7 @@ AS
                                           FROM   #tmp_client_id))
                     AND (@P_Project_Id IS NULL
                           OR (#stt_Garnishments.idproject IN (SELECT *
-						  FROM #tmp_project_id)))
+                                                              FROM   #tmp_project_id)))
                     AND (@P_Invoice_Group_Id_From IS NULL
                           OR #stt_Garnishments.idinvoice_group BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To)
                     AND (@P_Deduction_Code_Range_From IS NULL
@@ -882,8 +894,7 @@ AS
                                           AND (@P_Invoice_From IS NULL
                                                 OR Pr_Invoice.invoice_num BETWEEN @P_Invoice_From AND @P_Invoice_To)
                                           AND (@P_Batch_From IS NULL
-                                                OR Pa_Batch.batch_id BETWEEN @P_Batch_From AND @P_Batch_To)
-                                       )
+                                                OR Pa_Batch.batch_id BETWEEN @P_Batch_From AND @P_Batch_To))
       GROUP     BY
         #stt_Garnishments.idpay_sheet,
         CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50)),
@@ -1129,5 +1140,6 @@ AS
 
       IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL
         DROP TABLE #stt_garnishments
-  END 
-GO
+  END
+
+Go 
