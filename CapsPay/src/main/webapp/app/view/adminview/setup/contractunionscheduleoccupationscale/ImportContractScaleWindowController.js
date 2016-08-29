@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Im
 		}
 		var newvalue = file.value.replace(/^c:\\fakepath\\/i, '');
 		file.setRawValue(newvalue);
-		var regExpress = new RegExp('(\.\)+(.xls|.xlsx|.XLS|.XLSX)$');
+		var regExpress = new RegExp('(\.\)+(.xls|.xlsx)$');
 		regExpress.test(file.value);
 		if (file.value && !(regExpress.test(file.value))) {
 			Helper.showMessage('Error', 'You must select Valid File', null, Ext.MessageBox.ERROR);
