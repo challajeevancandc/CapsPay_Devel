@@ -168,11 +168,11 @@ AS
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group ID From : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_From))
+            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_From))
 
             IF @P_Invoice_Group_Id_To IS NOT NULL
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group ID To : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
+              SET @V_Print_Params = concat(@V_Print_Params, 'to : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
             ELSE
               SET @V_Print_Params = concat(@V_Print_Params, ';    ')
         END
