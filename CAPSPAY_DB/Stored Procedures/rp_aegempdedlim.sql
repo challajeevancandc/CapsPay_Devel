@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_aegempdedlim]			@P_Client_Id		VARCHAR(MAX),           -- Customer or Client Number
+CREATE PROCEDURE [CapsPay].[rp_aegempdedlim]		@P_Client_Id		VARCHAR(MAX),           -- Customer or Client Number
 													@P_Invoice_From		VARCHAR(50),        -- Invoice number
 													@P_Invoice_To		VARCHAR(50),          -- Invoice number
 													@P_Project_Id		VARCHAR(MAX),            -- Job number
@@ -53,7 +53,19 @@ BEGIN
 --              Add column prod_job_num for cpono
 --
 -- --------------------------------------------------------------------------------
-
+-- Drop temp tables
+   IF object_id('tempdb..#tAmountsEmp') IS NOT NULL
+      DROP TABLE   #tAmountsEmp
+   IF object_id('tempdb..#tWorking') IS NOT NULL
+      DROP TABLE   #tWorking
+   IF object_id('tempdb..#tFinal') IS NOT NULL
+      DROP TABLE   #tFinal
+   IF object_id('tempdb..#tmp_client_id') IS NOT NULL
+	  DROP TABLE   #tmp_client_id
+   IF object_id('tempdb..#tmp_project_id') IS NOT NULL
+	  DROP TABLE   #tmp_project_id
+   IF object_id('tempdb..#tmpKeys') IS NOT NULL
+	  DROP TABLE   #tmpKeys
 --  -----------------------------------
 --  Parameter/criteria string
 --  -----------------------------------
@@ -122,13 +134,7 @@ BEGIN
       SET @ParamStr = CONCAT(@ParamStr, 'Sort By: ',@P_Sort_By)   
 ELSE 
    SET @ParamStr = CONCAT(@ParamStr, ';    ')  
--- Drop temp tables
-   IF object_id('tempdb..#tAmountsEmp') IS NOT NULL
-      DROP TABLE   #tAmountsEmp
-   IF object_id('tempdb..#tWorking') IS NOT NULL
-      DROP TABLE   #tWorking
-   IF object_id('tempdb..#tFinal') IS NOT NULL
-      DROP TABLE   #tFinal
+
 
 
 --Keys
@@ -609,12 +615,19 @@ ELSE
  FROM #tFinal
    ORDER BY cstatus,cdedcode,cempname,caggregate
 
+-- Drop temp tables
    IF object_id('tempdb..#tAmountsEmp') IS NOT NULL
       DROP TABLE   #tAmountsEmp
    IF object_id('tempdb..#tWorking') IS NOT NULL
       DROP TABLE   #tWorking
    IF object_id('tempdb..#tFinal') IS NOT NULL
       DROP TABLE   #tFinal
+   IF object_id('tempdb..#tmp_client_id') IS NOT NULL
+	  DROP TABLE   #tmp_client_id
+   IF object_id('tempdb..#tmp_project_id') IS NOT NULL
+	  DROP TABLE   #tmp_project_id
+   IF object_id('tempdb..#tmpKeys') IS NOT NULL
+	  DROP TABLE   #tmpKeys
 END
 
 
@@ -630,4 +643,3 @@ END
 
 
 
-GO
