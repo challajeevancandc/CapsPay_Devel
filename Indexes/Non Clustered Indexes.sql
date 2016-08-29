@@ -851,3 +851,7 @@ CREATE INDEX [IX_Eo_Eor_Employee_Garnishment_Is_Deleted]
   ON [CapsPay].[Eo_Eor_Employee_Garnishment] ([is_deleted])
   Include ([Eor_Employee_Garnishment_Id], [Eor_Employee_Id], [Effective_Date], [Expiry_Date], [Identifier], [Pay_Cycle], [State], [Order_Identifier], [Case_Identifier], [Garnishment_Type_Id])
 GO
+CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Eor_Id_Is_Checks_Printed_Is_Deleted
+ON [CapsPay].[Pr_Invoice_Group] ([Eor_Id],[Is_Checks_Printed],[Is_Deleted])
+INCLUDE ([Invoice_Group_Id],[Office_Id],[Pay_Date],[Is_Finalized],[Is_Sent_To_Accounting],[Finalized_Date],[Bank_Id])
+GO
