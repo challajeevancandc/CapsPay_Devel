@@ -152,20 +152,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						me.lookupReference('ficaWHAmount').setValue('');
 						me.lookupReference('mediWHAmount').setValue('');
 					}
-					if (result.payrollHistoryEarnings != null) {
-						me.lookupReference('dspCurrentEmployee').setValue(result.payrollHistoryEarnings.payeeName);
-						me.lookupReference('dspCurrentCorporation').setValue(result.payrollHistoryEarnings.payeeCorp);
-						me.lookupReference('txtSSN').setValue(result.payrollHistoryEarnings.payeeSSN);
-					} else {
+					if (result.payrollHistoryEarnings == null) {
 						me.resetEarnings();
 					}
-					/*
-					 * if(isReloadGrid) viewController.reloadGrid(currentGrid, currentForm); if(message != '' && message != null) { Helper.showMessage('Information', message, null, Ext.MessageBox.INFO); }
-					 */} catch (ex) {
+				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -177,6 +170,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 			}
 		});
 	},
+	
 	resetEarnings : function() {
 		var me = this;
 		/*me.lookupReference('regularHours').setValue('0.00');
