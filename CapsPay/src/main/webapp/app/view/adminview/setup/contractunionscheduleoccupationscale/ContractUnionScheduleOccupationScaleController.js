@@ -16,9 +16,15 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	onImportBtnClick : function(btn) {
 		// import code will go here
 		var me = this;
-		var importWindow = Ext.create('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ImportContractScaleWindow');
-		var importWindowViewController = importWindow.getController();
-		importWindowViewController.lookupReference('importContractScaleGrid').getStore().removeAll();
+		var contractId = me.lookupReference('gridContractNameCmb').getValue();
+		if (contractId != null) {
+			var importWindow = Ext.create('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ImportContractScaleWindow');
+			var importWindowViewController = importWindow.getController();
+			importWindowViewController.lookupReference('importContractScaleGrid').getStore().removeAll();
+			importWindowViewController.lookupReference('contractNameRef').setValue(me.lookupReference('gridContractNameCmb').getRawValue());
+		} else {
+			Helper.showMessage('Error', 'You must select Contract Name before importing.', null, Ext.MessageBox.ERROR);
+		}
 	},
 	
 	onExportBtnClick : function() {
@@ -30,6 +36,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 		};
 		if (contractId != null) {
 			me.sendAjaxRequestforExportScaleRate('contractUnionScheduleOccupationScaleController/exportScaleRates', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'You must select Contract Name before export.', null, Ext.MessageBox.ERROR);
 		}
 	},
 	

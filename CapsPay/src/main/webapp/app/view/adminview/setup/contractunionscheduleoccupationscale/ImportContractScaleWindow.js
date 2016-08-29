@@ -20,16 +20,23 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Im
     	xtype: 'filefield',
     	fieldLabel : 'Choose file',
     	labelWidth : 90,
-    	margin : '10 0 0 0',
+    	margin : '10 0 0 10',
         name: 'importFileField',
-        width: '100%',
+        width: '90%',
         allowBlank: false,
         regex: /(.)+((\.xls)|(\.xlsx)|(\.csv)(\w)?)$/i,
         regexText: 'Only excel files are accepted',
         buttonText: 'Choose File...',
+        reference : 'importFileRef',
         listeners: {
             change: 'onFileChange'
         }
+    },{
+    	xtype: 'textfield',
+    	fieldLabel : 'Contract Name',
+    	labelWidth : 90,
+    	hidden : true,
+        reference : 'contractNameRef'
     },{
 		xtype : 'grid',
 		reference : 'importContractScaleGrid',
@@ -161,6 +168,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Im
 	bbar : [ '->', {
 		xtype : 'button',
 		text : 'Upload',
+		disabled : true,
+		reference : 'uploadBtn',
 		handler : 'uploadTemplateFile'
 	}, {
 		xtype : 'button',
