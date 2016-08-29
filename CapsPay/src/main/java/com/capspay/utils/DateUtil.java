@@ -16,6 +16,12 @@ public class DateUtil {
 		return sdf.format(new Date());
 	}
 	
+	public static String getCurrentDateByFormat(String format) {
+		SimpleDateFormat dateFormat = new SimpleDateFormat(format);
+		Calendar cal = Calendar.getInstance();
+		return dateFormat.format(cal.getTime());
+	}
+	
 	public static String getFormatDate(Date date) {
 		return sdf.format(date);
 	}

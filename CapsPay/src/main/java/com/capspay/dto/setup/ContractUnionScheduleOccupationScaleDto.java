@@ -31,6 +31,13 @@ public class ContractUnionScheduleOccupationScaleDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private Integer contractTypeId;
+	
+	// Used for Export
+	private String contractName;
+	private String unionId;
+	private String scheduleCode;
+	private String occCode;
+	
 
 	public Integer getContractUnionScheduleOccupationScaleId() {
 		return contractUnionScheduleOccupationScaleId;
@@ -216,6 +223,38 @@ public class ContractUnionScheduleOccupationScaleDto implements Serializable {
 
 	public void setContractTypeId(Integer contractTypeId) {
 		this.contractTypeId = contractTypeId;
+	}
+
+	public String getContractName() {
+		return contractName;
+	}
+
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+
+	public String getScheduleCode() {
+		return scheduleCode;
+	}
+
+	public void setScheduleCode(String scheduleCode) {
+		this.scheduleCode = scheduleCode;
+	}
+
+	public String getOccCode() {
+		return occCode;
+	}
+
+	public void setOccCode(String occCode) {
+		this.occCode = occCode;
 	}
 
 }

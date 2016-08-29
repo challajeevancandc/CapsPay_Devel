@@ -95,7 +95,12 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			e.printStackTrace();
 			throw e;
 		}
-
+	}
+	
+	@Override
+	public List<ContractUnionScheduleOccupationScaleDto> getContractScheduleRateByContractId(Integer contractId) {
+		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> getContractScheduleRateByContractId");
+		return occupationScaleDao.getContractScheduleRateByContractId(contractId);
 	}
 
 	public void setOccupationScaleDao(ContractUnionScheduleOccupationScaleDao occupationScaleDao) {
