@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 
 
 CREATE PROCEDURE [CapsPay].[rp_deduction_transactions_bmp] @P_Office_Id                 TINYINT,
@@ -24,7 +20,7 @@ CREATE PROCEDURE [CapsPay].[rp_deduction_transactions_bmp] @P_Office_Id         
                                                           @P_Sort_By                   VARCHAR(50),
                                                           @P_Eor_Id                    TINYINT,
                                                           @P_User_Id                   BIGINT,
-                                                          @P_Radio_Button              BIT
+                                                          @P_Radio_Button              VARCHAR(50)
 AS
     SPROC:
 
