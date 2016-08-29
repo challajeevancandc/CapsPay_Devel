@@ -75,7 +75,7 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 		return "success";
 	}
 			
-	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/exportScaleRates", method = RequestMethod.GET, headers = "Accept=application/json")
+	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/exportScaleRates", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
 	public @ResponseBody FileSystemResource exportScaleRates(Integer contractId, Integer updateUser, HttpServletResponse response) throws Exception {
 		List<ContractUnionScheduleOccupationScaleDto> contractScaleRateList = occupationScaleService.getContractScheduleRateByContractId(contractId);
 		
