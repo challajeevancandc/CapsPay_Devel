@@ -7,14 +7,12 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office           VARCHAR(50),
-                                   @P_Client_Id_from      VARCHAR(MAX),
-                                   @P_Client_Id_to        VARCHAR(MAX),
+                                   @P_Client_Id      VARCHAR(MAX),
                                    @P_Union_From       VARCHAR(50),
                                    @P_Union_To         VARCHAR(50),
                                    @P_Contract_from    VARCHAR(50),
                                    @P_Contract_to      VARCHAR(50),
-                                   @P_Project_Id_From     VARCHAR(MAX),
-                                   @P_Project_Id_To       VARCHAR(MAX),
+                                   @P_Project_Id     VARCHAR(MAX),
                                    @P_Job_From         VARCHAR(50),
                                    @P_Job_To           VARCHAR(50),
                                    @P_Invoice_Num_From     BIGINT,
@@ -34,14 +32,12 @@ AS
       /*
 	
       EXEC [CapsPay].[rp_mpiphp] @P_Office           = NULL,
-                                       @P_Client_Id_From       = NULL,
-                                       @P_Client_Id_To         = NULL,
+                                       @P_Client_Id       = NULL,
                                        @P_Union_From        = NULL,
                                        @P_Union_To          = NULL,
                                        @P_Contract_from     = NULL,
                                        @P_Contract_to       = NULL,
-                                       @P_Project_Id_From      = NULL,
-                                       @P_Project_Id_To        = NULL,
+                                       @P_Project_Id      = NULL,
                                        @P_Job_From          = NULL,
                                        @P_Job_To            = NULL,
                                        @P_Invoice_Num_From      = NULL,
@@ -71,6 +67,7 @@ AS
       DECLARE @SWGV_pTransmissionDate VARCHAR(10)
       DECLARE @SWGV_Benefit_Group_Id BIGINT
       DECLARE @SWGV_benefit_group VARCHAR(50)
+	  DECLARE @Sql NVARCHAR(Max);
 
       IF UPPER(@P_Rpt_Fmt) = 'CSV'
         SET @SWGV_field_delimiter = '|'
@@ -90,6 +87,12 @@ AS
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
       IF OBJECT_ID('tempdb..#fringe_data') IS NOT NULL
         DROP TABLE #fringe_data
 
@@ -118,6 +121,28 @@ AS
         DROP TABLE #t_pension_units
 
       ----------------------------------------------------------------------------------------------------
+	  CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
       CREATE TABLE #mpi_data
         (
            invoice_num            VARCHAR(20) DEFAULT '' NOT NULL,
@@ -447,12 +472,12 @@ AS
                    OR (cont.contract_name >= @P_Contract_from
                        AND cont.contract_name <= @P_Contract_to))
              AND office.Process_Center_Name = isnull(@P_Office, office.Process_Center_Name)
-             AND (@P_Client_Id_From IS NULL
-                   OR (cli.am_customer_num >= @P_Client_Id_From
-                       AND cli.am_customer_num <= @P_Client_Id_To))
-             AND (@P_Project_Id_From IS NULL
-                   OR (proj.Proj_Name >= @P_Project_Id_From
-                       AND proj.Proj_Name <= @P_Project_Id_To))
+             AND (@P_Client_Id IS NULL
+                   OR (cli.client_id IN (SELECT *
+                                         FROM   #tmp_client_id)))
+             AND (@P_Project_Id IS NULL
+                   OR (Proj.project_id IN (SELECT *
+											FROM   #tmp_project_id)))
              AND (@P_Job_From IS NULL
                    OR (proj.job_number >= @P_Job_From
                        AND proj.job_number <= @P_Job_To))
@@ -591,34 +616,34 @@ AS
                    OR (cont.contract_name >= @P_Contract_from
                        AND cont.contract_name <= @P_Contract_to))
              AND office.Process_Center_Name = isnull(@P_Office, office.Process_Center_Name)
-             AND (@P_Client_Id_From IS NULL
-                   OR (cli.am_customer_num >= @P_Client_Id_From
-                       AND cli.am_customer_num <= @P_Client_Id_To))
-             AND (@P_Project_Id_From IS NULL
-                   OR (proj.Proj_Name >= @P_Project_Id_From
-                       AND proj.Proj_Name <= @P_Project_Id_To))
+             AND (@P_Client_Id IS NULL
+                   OR (cli.client_id IN (SELECT *
+                                         FROM   #tmp_client_id)))
+             AND (@P_Project_Id IS NULL
+                   OR (Proj.project_id IN (SELECT *
+                                           FROM   #tmp_project_id)))
              AND (@P_Job_From IS NULL
                    OR (proj.job_number >= @P_Job_From
                        AND proj.job_number <= @P_Job_To))
              AND frType.fringe_sub_type LIKE '%IAP%'
-print '040'
+
       UPDATE #mpip_keys
       SET    #mpip_keys.ssn = ps.ssn
       FROM   #mpip_keys
              JOIN [CapsPay].ps_pay_sheet ps
                ON ps.Pay_Sheet_Id = #mpip_keys.Pay_Sheet_Id
                   AND ps.Is_Deleted = 0;
-print '045'
+
       UPDATE #fringe_data
       SET    #fringe_data.group_effective_date = tc_timecard_day.g_date
       FROM   #fringe_data
              JOIN [CapsPay].tc_timecard_day
                ON #fringe_data.Timecard_Day_Id = tc_timecard_day.Timecard_Day_Id
                   AND tc_timecard_day.Is_Deleted = 0;
-	  print '050';
+
       UPDATE #fringe_data
       SET    group_effective_date = CapsPay.fn_get_fringe_effective_date(Fr_Fringe_Line_Id, group_effective_date);
-	  print '055';
+
       UPDATE #fringe_data
       SET    effective_scale_rate = CASE
                                       WHEN multiplier_code != '1XNGHWG' THEN
@@ -645,13 +670,13 @@ print '045'
                   AND pcGross.Is_Deleted = 0
 			  INNER JOIN capspay.pr_pay_type pt ON pcGross.Pay_type_id = pt.Pay_type_id
       WHERE  pt.is_fringeable = 1;
-	  print '060';
+
       UPDATE #mpip_keys
       SET    #mpip_keys.group_effective_date = g_date;
-	  print '065';
+
       UPDATE #fringe_data
       SET    group_effective_date = CapsPay.fn_get_fringe_effective_date(Fr_Fringe_Line_Id, group_effective_date);
-	  print '070';
+
       UPDATE #mpip_keys
       SET    iap_hours = CASE
                            WHEN isnull(pcgross.G_pension_hours, 0) = 0 THEN
@@ -685,7 +710,7 @@ print '045'
 			join [CapsPay].pr_pay_type pt on pcGross.pay_type_id = pt.pay_type_id
 				AND pt.is_fringeable = 1
 
-print '075'
+
       SELECT keys.ssn,
              keys.Timecard_Header_Id,
              keys.Timecard_Day_Id,
@@ -712,7 +737,7 @@ print '075'
         keys.Timecard_Header_Id,
         keys.Timecard_Day_Id,
         keys.Schedule_Occupation_Id;
-print '080'
+
       UPDATE #mpip_keys
       SET    #mpip_keys.iap_hours = #iap_hours.iap_hours
       FROM   #mpip_keys
@@ -720,7 +745,7 @@ print '080'
                ON #mpip_keys.Timecard_Header_Id = #iap_hours.Timecard_Header_Id
                   AND #mpip_keys.Schedule_Occupation_Id = #iap_hours.Schedule_Occupation_Id
                   AND #mpip_keys.Timecard_Day_Id = #iap_hours.Timecard_Day_Id;
-print '085'
+
       SELECT ps.payee,
              ps.ssn,
              ps.last_name,
@@ -777,7 +802,7 @@ print '085'
         ps.first_name,
         ps.payee;
 
-print '090';
+
       SELECT qual_period,
              invoice_num,
              Pay_Sheet_Id,
@@ -849,7 +874,7 @@ print '090';
         is_dga_vacation,
         occ_description,
         fringe_description
-print '100';
+
       TRUNCATE TABLE #fringe_data;
 
       INSERT INTO #fringe_data
@@ -960,7 +985,7 @@ print '100';
       UPDATE #fringe_data
       SET    rate_group = fringe_rate_group
       WHERE  rate_group IS NULL
-print '120';
+
       SELECT DISTINCT
              #fringe_data.Pay_Sheet_Id,
              #fringe_data.is_negative_adjustment,
@@ -1075,7 +1100,7 @@ print '120';
         --	fringe_data.Timecard_Day_Id,
         #fringe_data.Schedule_Occupation_Id,
         #fringe_data.is_negative_adjustment
-print '130';
+
       IF OBJECT_ID('tempdb..#ps_fringe_data2') IS NOT NULL
         DROP TABLE #ps_fringe_data2
 
@@ -1124,7 +1149,7 @@ print '130';
       SELECT *
       INTO   #mpi_detail_data
       FROM   #mpi_data
-print '140';
+
       INSERT INTO #mpi_detail_data
                   (invoice_num,
                    contract_type,
@@ -1330,7 +1355,7 @@ print '140';
                      ON eor_emp.Eor_Id = eor.Eor_Id
              LEFT JOIN [CapsPay].eo_eor_employee_address eor_emp_addr
                     ON sheet.Eor_employee_address_res_id = eor_emp_addr.Eor_employee_address_id
-print '150';
+
       INSERT INTO #mpi_data
                   (invoice_num,
                    contract_type,
@@ -1444,7 +1469,7 @@ print '150';
         fringe_description,
         Timecard_Header_Id
 
-print '160';
+
       SELECT #mpi_data.Pay_Sheet_Id,
              COUNT(*) AS num
       INTO   #t_dupes
@@ -1495,7 +1520,7 @@ print '160';
 				AND pt.is_fringeable = 1
 
 
-print '170'
+
       SELECT qual_period,
              Pay_Sheet_Id,
              Timecard_Header_Id,
@@ -1528,7 +1553,7 @@ print '170'
         effective_scale_rate,
         fringe_effective_date;
 
-print '180'
+
       SELECT pcg.qual_period,
              pcg.Pay_Sheet_Id,
              pcg.ssn,
@@ -1587,7 +1612,7 @@ print '180'
                    WHERE  fringe_sub_type LIKE '%IAP%') ft
                ON fl.Fr_Fringe_type_Id = ft.Fr_Fringe_type_Id;
 
-print '190'
+
       SELECT qual_period,
              Pay_Sheet_Id,
              Timecard_Header_Id,
@@ -1614,7 +1639,7 @@ print '190'
         fringe_rate_group,
         effective_scale_rate,
         fringe_effective_date;
-print '200'
+
       UPDATE #mpi_data
       SET    #mpi_data.iap_hours = pc.hours_worked
       FROM   #mpi_data m
@@ -1629,7 +1654,7 @@ print '200'
                   AND m.fringe_rate = pc.fringe_rate
                   AND m.fringe_rate_group = pc.fringe_rate_group
                   AND m.effective_scale_rate = pc.effective_scale_rate;
-print '210'
+
       UPDATE #mpi_data
       SET    #mpi_data.iap_amount = fd.iap_amount
       FROM   #mpi_data m
@@ -1644,7 +1669,7 @@ print '210'
                   AND m.fringe_rate = fd.fringe_rate
                   AND m.fringe_rate_group = fd.fringe_rate_group
                   AND m.effective_scale_rate = fd.effective_scale_rate;
-print '220'
+
       SELECT
 			qual_period,
 			invoice_num,
@@ -1668,7 +1693,7 @@ print '220'
       ORDER  BY
         ssn;
 
-print '230'
+
 	update #mpi_data set iap_hours = 0;
 
 	SELECT keys.Timecard_Header_Id, 
@@ -1704,7 +1729,7 @@ print '230'
 				  AND #mpi_data.qual_period = #mpip_keys_agg.qual_period;
 
 
-print '240'
+
       UPDATE #mpi_data
       SET    contract_name = REPLACE(REPLACE(REPLACE(contract_name, ',', ''), ',', ''), 'Æ', ''''),
              corp_name = REPLACE(REPLACE(REPLACE(corp_name, ',', ''), ',', ''), 'Æ', ''''),
@@ -1855,6 +1880,12 @@ print '240'
 
       IF OBJECT_ID('tempdb..#mpip_keys_agg') IS NOT NULL
         DROP TABLE #mpip_keys_agg
+
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
 
   ----------------------------------------------------------------------------------------------------
   END 
