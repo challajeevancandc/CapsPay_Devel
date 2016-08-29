@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tjmounion_new" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
 	<property name="ireport.zoom" value="2.5937424601000023"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="3"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -9,13 +9,7 @@
 	<parameter name="pClient_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_to" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pProject_from" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pProject_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoiceGroup_from" class="java.lang.String">
@@ -100,9 +94,7 @@
 		<![CDATA[EXEC CapsPay.rp_union
 	$P{pOffice},
 	$P{pClient_from},
-	$P{pClient_to},
 	$P{pProject_from},
-	$P{pProject_to},
 	$P{pInvoiceGroup_from},
 	$P{pInvoiceGroup_to},
 	$P{pInvoice_from},
@@ -132,7 +124,7 @@
 	</queryString>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="record_type" class="java.lang.String"/>
-	<field name="idPay_sheet" class="java.lang.Long"/>
+	<field name="idpay_sheet" class="java.lang.Long"/>
 	<field name="invoice_number" class="java.lang.String"/>
 	<field name="batch" class="java.lang.String"/>
 	<field name="client_name" class="java.lang.String"/>
@@ -145,12 +137,12 @@
 	<field name="contract_name" class="java.lang.String"/>
 	<field name="rate_group" class="java.lang.String"/>
 	<field name="is_dga_vacation" class="java.lang.Integer"/>
-	<field name="fringe_effective_date" class="java.sql.Date"/>
+	<field name="fringe_effective_date" class="java.sql.Timestamp"/>
 	<field name="benefit_grp_id" class="java.lang.String"/>
 	<field name="benefit_group" class="java.lang.String"/>
 	<field name="process_center_name" class="java.lang.String"/>
-	<field name="payroll_end_date" class="java.sql.Date"/>
-	<field name="pay_date" class="java.sql.Date"/>
+	<field name="payroll_end_date" class="java.lang.String"/>
+	<field name="pay_date" class="java.sql.Timestamp"/>
 	<field name="am_customer_num" class="java.lang.String"/>
 	<field name="employee_number" class="java.lang.String"/>
 	<field name="employee_name" class="java.lang.String"/>
@@ -165,8 +157,8 @@
 	<field name="corp_name" class="java.lang.String"/>
 	<field name="fed_id" class="java.lang.String"/>
 	<field name="work_dates" class="java.lang.String"/>
-	<field name="work_start_date" class="java.sql.Date"/>
-	<field name="work_end_date" class="java.sql.Date"/>
+	<field name="work_start_date" class="java.lang.String"/>
+	<field name="work_end_date" class="java.lang.String"/>
 	<field name="work_days" class="java.math.BigDecimal"/>
 	<field name="occ_code" class="java.lang.String"/>
 	<field name="occ_description" class="java.lang.String"/>
@@ -195,9 +187,7 @@
 	<field name="report_title" class="java.lang.String"/>
 	<field name="username" class="java.lang.String"/>
 	<field name="parameters" class="java.lang.String"/>
-	<field name="fein_number" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
+	<field name="fein_number" class="java.lang.String"/>
 	<variable name="SumHours" class="java.math.BigDecimal" resetType="Group" resetGroup="Summary" calculation="Sum">
 		<variableExpression><![CDATA[$F{emp_hours}]]></variableExpression>
 	</variable>
