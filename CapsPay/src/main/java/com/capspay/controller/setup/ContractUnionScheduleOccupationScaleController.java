@@ -71,7 +71,13 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 	}
 	
 	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/importScaleRates", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody String importScaleRates(@RequestBody List<ContractUnionScheduleOccupationScaleDto> occupationScaleDtoList) {
+	public @ResponseBody String importScaleRates(@RequestBody List<ContractUnionScheduleOccupationScaleDto> occupationScaleDtoList) throws Exception {
+		try {
+			occupationScaleService.saveImportedScaleRates(occupationScaleDtoList);
+		} catch(Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 		return "success";
 	}
 			

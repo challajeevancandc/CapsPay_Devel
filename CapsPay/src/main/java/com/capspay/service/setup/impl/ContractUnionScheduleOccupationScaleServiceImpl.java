@@ -98,10 +98,56 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 	}
 	
 	@Override
+	public void saveImportedScaleRates(List<ContractUnionScheduleOccupationScaleDto> occupationScaleDtoList) throws Exception {
+		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> saveImportedScaleRates");
+		try {
+			
+			for (ContractUnionScheduleOccupationScaleDto occupationScaleDto : occupationScaleDtoList) {
+				ContractUnionScheduleOccupationScale occupationScale = new ContractUnionScheduleOccupationScale();
+				
+				//Concurrency Control
+				if (occupationScaleDto.getContractUnionScheduleOccupationScaleId() != null && occupationScaleDto.getContractUnionScheduleOccupationScaleId() > 0) {
+					occupationScale = getEntityById(ContractUnionScheduleOccupationScale.class, occupationScaleDto.getContractUnionScheduleOccupationScaleId());
+					checkConcurrencyControl(occupationScale.getUpdateCount(), occupationScaleDto.getUpdateCount());
+				}
+				BeanUtils.copyProperties(occupationScaleDto, occupationScale);
+				
+				//Save/Update/Delete occupation Scale
+				if (occupationScale.getContractUnionScheduleOccupationScaleId() == null || occupationScale.getContractUnionScheduleOccupationScaleId() < 1) {
+					occupationScale.setContractUnionScheduleOccupationScaleId(null);
+					occupationScale.setUpdateCount(0);
+				} else {
+					occupationScale.setUpdateCount(occupationScaleDto.getUpdateCount() + 1);
+				}
+				occupationScale.setUpdateDatetime(new Date());
+				if (occupationScale.getHourlyScaleOtRate() == null) {
+					occupationScale.setHourlyScaleOtRate(new BigDecimal(0.00));
+				}
+				if (occupationScale.getScaleProdFee() == null) {
+					occupationScale.setScaleProdFee(new BigDecimal(0.00));
+				}
+				if (occupationScale.getScaleProdFeeUnits() == null) {
+					occupationScale.setScaleProdFeeUnits(ApplicationConstants.EMPTY_STRING);
+				}
+				if (occupationScale.getContractTypeId() == null || occupationScale.getContractTypeId() == 0) {
+					occupationScale.setContractTypeId(null);
+				}
+				this.occupationScaleDao.saveOrUpdateContractUnionScheduleOccupationScale(occupationScale);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	
+	@Override
 	public List<ContractUnionScheduleOccupationScaleDto> getContractScheduleRateByContractId(Integer contractId) {
 		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> getContractScheduleRateByContractId");
 		return occupationScaleDao.getContractScheduleRateByContractId(contractId);
 	}
+	
+	
 
 	public void setOccupationScaleDao(ContractUnionScheduleOccupationScaleDao occupationScaleDao) {
 		this.occupationScaleDao = occupationScaleDao;
