@@ -1214,8 +1214,9 @@ AS
                                       0
                                   END) AS nontaxable_gross_amount,
                               MAX(IIF(tcha.is_void_check = 1, 1, 0)) AS is_void_check
-              FROM            Capspay.Ps_Pay_Sheet ps
-              INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
+              FROM            (SELECT DISTINCT ps.pay_sheet_id FROM CapsPay.Ps_Pay_Sheet ps		    
+		    INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
+		    WHERE ps.Is_Deleted=0) ps
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
@@ -1223,7 +1224,6 @@ AS
               INNER JOIN      Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
-              WHERE           ps.is_deleted = 0
               GROUP           BY
                 tch.pay_sheet_id
               UNION ALL
@@ -1242,8 +1242,9 @@ AS
                                       0
                                   END) AS nontaxable_gross_amount,
                               MAX(IIF(tcha.is_void_check = 1, 1, 0)) AS is_void_check
-              FROM            Capspay.Ps_Pay_Sheet ps
-              INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
+              FROM            (SELECT DISTINCT ps.pay_sheet_id FROM CapsPay.Ps_Pay_Sheet ps		    
+		    INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
+		    WHERE ps.Is_Deleted=0) ps
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
@@ -1251,7 +1252,6 @@ AS
               INNER JOIN      Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tce.pay_type_id
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
-              WHERE           ps.is_deleted = 0
               GROUP           BY
                 tch.pay_sheet_id
               UNION ALL
@@ -1270,8 +1270,9 @@ AS
                                       0
                                   END) AS nontaxable_gross_amount,
                               MAX(IIF(tcha.is_void_check = 1, 1, 0)) AS is_void_check
-              FROM            Capspay.Ps_Pay_Sheet ps
-              INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
+              FROM            (SELECT DISTINCT ps.pay_sheet_id FROM CapsPay.Ps_Pay_Sheet ps		    
+		    INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
+		    WHERE ps.Is_Deleted=0) ps
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
@@ -1279,7 +1280,6 @@ AS
               INNER JOIN      Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tco.pay_type_id
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
-              WHERE           ps.is_deleted = 0
               GROUP           BY
                 tch.pay_sheet_id) AS a;
 
