@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Im
 			record.updateCount = 0;
 			occupationScaleDtoList.push(record);
 		}
+		Helper.showProgressWin('Uploading...', 'Please wait...');
 		Ext.Ajax.request({
             url: 'contractUnionScheduleOccupationScaleController/importScaleRates',
             timeout : 360000,
@@ -44,8 +45,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Im
 			jsonData: occupationScaleDtoList,
             success: function(response, opts) {
                 try {
-					var result = Ext.decode(response.responseText);
 					if (response.responseText == 'success') {
+						Ext.MessageBox.hide();
 	                	impStore.removeAll();
 	            		view.destroy();
 	                }
@@ -57,6 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Im
 				}
             },
             failure: function(response, eOpts) {
+            	Ext.MessageBox.hide();
             	if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
