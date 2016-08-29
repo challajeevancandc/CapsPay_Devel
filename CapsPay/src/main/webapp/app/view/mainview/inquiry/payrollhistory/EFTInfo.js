@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
 			}, {
 				text : 'Account #',
 				dataIndex : 'accountNumber',
-				minWidth : 150,
+				minWidth : 150
 				//flex : 1
 			}, {
 				text : 'Routing #',
