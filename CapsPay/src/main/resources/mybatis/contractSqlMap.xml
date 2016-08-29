@@ -139,4 +139,46 @@
 		        t2.contract_type;  
 	  
 	</select>
+	
+	<select id="getContractScheduleRateByContractId" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
+	
+		SELECT
+		    hso.Schedule_Occupation_Id AS contractUnionScheduleOccupationId,
+		    hc.Contract_Name AS contractName,
+		    aul.Union_Id AS unionId,
+		    hs.Schedule_Code AS scheduleCode,
+		    hso.Occ_Code AS occCode,
+		    COALESCE(hsr.Is_Prod, '') AS prod,
+		    COALESCE(hsr.Effective_Date, '') AS effectiveDate,
+		    COALESCE(hsr.Scale_Rate, 0.00) AS scaleRate,
+		    COALESCE(hsr.Distant_Scale_Rate, 0.00) AS distantScaleRate,
+		    COALESCE(hsr.Rate_Units, '') AS rateUnits,
+		    COALESCE(hsr.Hourly_Scale_Rate, 0.00)  AS hourlyScaleRate,
+		    COALESCE(hsr.Distant_Hourly_Scale_Rate, 0.00) AS distantHourlyScaleRate,
+		    COALESCE(hsr.Hourly_Scale_Ot_Rate, 0.00) AS hourlyScaleOtRate,
+		    COALESCE(hsr.Distant_Hourly_Scale_Ot_Rate, 0.00) AS distantHourlyScaleOtRate,
+		    COALESCE(hsr.Scale_Prod_Fee, 0.00) AS scaleProdFee,
+		    COALESCE(hsr.Scale_Prod_Fee_Units, '') AS scaleProdFeeUnits,
+		    COALESCE(hsr.Distant_Scale_Prod_Fee, 0.00) AS distantScaleProdFee,
+		    COALESCE(hsr.Benefit_Hourly_Scale_Rate, 0.00) AS benefitHourlyScaleRate
+		
+		FROM       Capspay.Hg_Schedule_Occupation hso WITH (NOLOCK)
+		INNER JOIN Capspay.Hg_Schedule hs WITH (NOLOCK) ON hs.schedule_id = hso.schedule_id
+		                                     AND hs.is_deleted = 0
+		                                     AND hso.is_deleted = 0
+		INNER JOIN Capspay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.union_contract_id = hs.union_contract_id
+		                                            AND huc.is_deleted = 0
+		INNER JOIN Capspay.Ax_Union_Local aul WITH (NOLOCK) ON aul.union_local_id = huc.union_local_id
+		                                         AND aul.is_deleted = 0
+		INNER JOIN Capspay.Hg_Contract hc WITH (NOLOCK) ON hc.contract_id = huc.contract_id
+		                                     AND hc.is_deleted = 0
+		LEFT JOIN  Capspay.Hg_Scale_Rate hsr WITH (NOLOCK) ON hsr.schedule_occupation_id = hso.schedule_occupation_id
+		                                        AND hsr.is_deleted = 0
+		                                        AND hsr.effective_date = (SELECT MAX(hsr2.Effective_Date) AS effective_date
+		                                                                  FROM   Capspay.Hg_Scale_Rate hsr2 WITH (NOLOCK)
+		                                                                  WHERE  hsr2.schedule_occupation_id = hso.schedule_occupation_id
+		                                                                         AND hsr2.is_deleted = 0) 
+		WHERE hc.Contract_Id = #{contractId}
+	
+	</select>
 </mapper>

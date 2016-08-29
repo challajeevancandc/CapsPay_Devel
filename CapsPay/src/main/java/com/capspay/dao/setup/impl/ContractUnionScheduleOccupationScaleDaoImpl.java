@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractUnionScheduleOccupationScaleDao;
+import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
 
 /**
@@ -26,6 +29,9 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -43,6 +49,11 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 		logger.info("ContractUnionScheduleOccupationScaleDaoImpl -> saveOrUpdateContractUnionScheduleOccupationScale");
 		occupationScale = entityManager.merge(occupationScale);
 		return occupationScale;
+	}
+	
+	@Override
+	public List<ContractUnionScheduleOccupationScaleDto> getContractScheduleRateByContractId(Integer contractId) {
+		return sessionTemplate.selectList("contractSqlMap.getContractScheduleRateByContractId", contractId);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
