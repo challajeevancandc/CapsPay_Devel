@@ -3,37 +3,31 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_summary] @pOffice              VARCHAR(50),
-                                                        @P_Client_Id_from         VARCHAR(50),
-                                                        @P_Client_Id_To           VARCHAR(50),
-                                                        @P_Project_Id_from        VARCHAR(50),
-                                                        @P_Project_Id_To          VARCHAR(50),
-                                                        @P_Invoice_Group_From   VARCHAR(50),
-                                                        @P_Invoice_Group_To     VARCHAR(50),
-                                                        @P_Invoice_Num_From        VARCHAR(50),
-                                                        @P_Invoice_Num_To          VARCHAR(50),
-                                                        @P_Batch_Id_From          VARCHAR(50),
-                                                        @P_Batch_Id_To            VARCHAR(50),
-                                                        @P_Union_From          VARCHAR(50),
-                                                        @P_Union_To            VARCHAR(50),
-                                                        @P_Contract_From       VARCHAR(50),
-                                                        @P_Contract_To         VARCHAR(50),
-                                                        @P_Work_State_From VARCHAR(50),
-                                                        @P_Work_State_To   VARCHAR(50),
-                                                        @P_Invoice_Date_From    VARCHAR(50),
-                                                        @P_Invoice_Date_To      VARCHAR(50),
-                                                        @P_Check_Date_From      VARCHAR(50),
-                                                        @P_Check_Date_To        VARCHAR(50),
-                                                        @P_Work_Date_From       VARCHAR(50),
-                                                        @P_Work_Date_To         VARCHAR(50),
-
-                                                        -- 	pSortBy VARCHAR(50),
-                                                        -- 	pAggregateBy VARCHAR(50),
-                                                        -- 	pPrintParams VARCHAR(1), 
-                                                        @pTransmissionDate    VARCHAR(50),
-                                                        @pRptFmt              VARCHAR(50),
-                                                        @pUserId              VARCHAR(50),
-                                                        @peor                 VARCHAR(50)
+CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_summary] @P_Office               VARCHAR(50),
+                                                        @P_Client_Id                VARCHAR(MAX),
+                                                        @P_Project_Id               VARCHAR(MAX),
+                                                        @P_Invoice_Group_From       BIGINT,
+                                                        @P_Invoice_Group_To         BIGINT,
+                                                        @P_Invoice_Num_From         BIGINT,
+                                                        @P_Invoice_Num_To           BIGINT,
+                                                        @P_Batch_Id_From            BIGINT,
+                                                        @P_Batch_Id_To              BIGINT,
+                                                        @P_Union_From               VARCHAR(50),
+                                                        @P_Union_To                 VARCHAR(50),
+                                                        @P_Contract_From            VARCHAR(50),
+                                                        @P_Contract_To              VARCHAR(50),
+                                                        @P_Work_State_From          VARCHAR(50),
+                                                        @P_Work_State_To            VARCHAR(50),
+                                                        @P_Invoice_Date_From        DATE,
+                                                        @P_Invoice_Date_To          DATE,
+                                                        @P_Check_Date_From          DATE,
+                                                        @P_Check_Date_To            DATE,
+                                                        @P_Work_Date_From           DATE,
+                                                        @P_Work_Date_To             DATE,
+                                                        @P_Transmission_Date        DATE,
+                                                        @P_Rpt_Fmt                  VARCHAR(50),
+                                                        @P_User_Id                  INT,
+                                                        @P_Eor                      TINYINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -43,11 +37,9 @@ AS
 
 
 
-EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
-                                                        @P_Client_Id_from  = NULL,
-                                                        @P_Client_Id_To  = NULL,
-                                                        @P_Project_Id_from  = NULL,
-                                                        @P_Project_Id_To  = NULL,
+EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
+                                                        @P_Client_Id  = NULL,
+                                                        @P_Project_Id  = NULL,
                                                         @P_Invoice_Group_From  = NULL,
                                                         @P_Invoice_Group_To  = NULL,
                                                         @P_Invoice_Num_From =  '1000612880',
@@ -66,10 +58,10 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
                                                         @P_Check_Date_To  = NULL,
                                                         @P_Work_Date_From   = NULL,
                                                         @P_Work_Date_To  = NULL,
-                                                        @pTransmissionDate  = NULL,
-                                                        @pRptFmt = 'CSV',
-                                                        @pUserId = 707,
-                                                        @peor = 1
+                                                        @P_Transmission_Date  = NULL,
+                                                        @P_Rpt_Fmt = 'CSV',
+                                                        @P_User_Id = 707,
+                                                        @P_Eor = 1
 
 
 
@@ -86,15 +78,100 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
       DECLARE @SWGV_rownum VARCHAR(8000);
 	  DECLARE @Sql NVARCHAR(Max);
 
+      -- IF pSortBy IS NOT NULL THEN SET @paramStr = CONCAT(@paramStr, 'Sort By: ', pSortBy, ';    '); END IF;
+      -- IF pAggregateBy IS NOT NULL THEN SET @paramStr = CONCAT(@paramStr, 'Aggregate By: ', pAggregateBy, ';    '); END IF;
+      ----------------------------------------------------------------------------------------------------
+      -- Temp tables
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
+      IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
+        DROP TABLE #tExport
+
+      IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
+        DROP TABLE #tEarnings
+
+      IF OBJECT_ID('tempdb..#tDeductions') IS NOT NULL
+        DROP TABLE #tDeductions
+
+      IF OBJECT_ID('tempdb..#tFringe') IS NOT NULL
+        DROP TABLE #tFringe
+
+      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+        DROP TABLE #tWorking
+
+      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
+        DROP TABLE #tResult
+
+      IF OBJECT_ID('tempdb..#tDate') IS NOT NULL
+        DROP TABLE #tDate
+
+      IF OBJECT_ID('tempdb..#tDateConcat') IS NOT NULL
+        DROP TABLE #tDateConcat
+
+      IF OBJECT_ID('tempdb..#tFilter_pr_pay_type') IS NOT NULL
+        DROP TABLE #tFilter_pr_pay_type
+
+      IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
+        DROP TABLE #stt_fringes
+
+      IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
+        DROP TABLE #stt_deductions
+
+      IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
+        DROP TABLE #stt_earnings
+
+      IF OBJECT_ID('tempdb..#tEarningsSum') IS NOT NULL
+        DROP TABLE #tEarningsSum
+
+      IF OBJECT_ID('tempdb..#tEarningsPC') IS NOT NULL
+        DROP TABLE #tEarningsPC
+
+      IF OBJECT_ID('tempdb..#tIAP_TCD') IS NOT NULL
+        DROP TABLE #tIAP_TCD
+
+      IF OBJECT_ID('tempdb..#tFringeSum') IS NOT NULL
+        DROP TABLE #tFringeSum
+
+      ----------------------------------------------------------------------------------------------------
+
+
+	  CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
       SET @SWGV_username = (SELECT isnull(CONVERT(VARCHAR, first_Name), '')
                                    + ' ' + isnull(CONVERT(VARCHAR, last_name), '')
                             FROM   [CapsPay].sys_security_user
-                            WHERE  Security_user_id = @pUserId)
+                            WHERE  Security_user_id = @P_User_Id)
+
+
 
       --  ---------------------------------
       --  check parameters/variables
       --  ---------------------------------
-      IF UPPER(@pRptFmt) = 'CSV'
+      IF UPPER(@P_Rpt_Fmt) = 'CSV'
         SET @SWGV_field_delimiter = '|'
       ELSE
         SET @SWGV_field_delimiter = ''
@@ -104,39 +181,39 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
 
       SET @SWGV_paramStr = ''
 
-      IF @pOffice IS NOT NULL
-        SET @SWGV_paramStr = @SWGV_paramStr + 'Office: ' + @pOffice + ';    '
+      IF @P_Office IS NOT NULL
+        SET @SWGV_paramStr = @SWGV_paramStr + 'Office: ' + @P_Office + ';    '
 
-      IF @P_Client_Id_from IS NOT NULL
+      IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = @SWGV_paramStr + 'Client: ' + @P_Client_Id_from
+            SET @SWGV_paramStr = @SWGV_paramStr + 'Client: ' + @P_Client_Id
 
-            IF @P_Client_Id_To IS NOT NULL
-               AND @P_Client_Id_To != @P_Client_Id_from
-              SET @SWGV_paramStr = @SWGV_paramStr + @P_Client_Id_To + ';   '
-            ELSE
+            --IF @P_Client_Id_To IS NOT NULL
+            --   AND @P_Client_Id_To != @P_Client_Id_from
+            --  SET @SWGV_paramStr = @SWGV_paramStr + @P_Client_Id_To + ';   '
+            --ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
-      IF @P_Project_Id_from IS NOT NULL
+      IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = @SWGV_paramStr + 'Project: ' + @P_Project_Id_from
+            SET @SWGV_paramStr = @SWGV_paramStr + 'Project: ' + @P_Project_Id
 
-            IF @P_Project_Id_To IS NOT NULL
-               AND @P_Project_Id_To != @P_Project_Id_from
-              SET @SWGV_paramStr = @SWGV_paramStr + @P_Project_Id_To + ';    '
-            ELSE
+            --IF @P_Project_Id_To IS NOT NULL
+            --   AND @P_Project_Id_To != @P_Project_Id_from
+            --  SET @SWGV_paramStr = @SWGV_paramStr + @P_Project_Id_To + ';    '
+            --ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
       IF @P_Invoice_Group_From IS NOT NULL
         BEGIN
             SET @SWGV_paramStr = @SWGV_paramStr + 'Invoice Group: '
-                                 + @P_Invoice_Group_From
+                                 + CONVERT(VARCHAR(MAX), ISNULL(@P_Invoice_Group_From, ''))
 
             IF @P_Invoice_Group_To IS NOT NULL
                AND @P_Invoice_Group_To != @P_Invoice_Group_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + @P_Invoice_Group_To
+              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), ISNULL(@P_Invoice_Group_To, ''))
                                    + ';    '
             ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
@@ -145,22 +222,22 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
       IF @P_Invoice_Num_From IS NOT NULL
         BEGIN
             SET @SWGV_paramStr = @SWGV_paramStr + 'Invoice Number: '
-                                 + @P_Invoice_Num_From
+                                 + CONVERT(VARCHAR(MAX), ISNULL(@P_Invoice_Num_From, ''))
 
             IF @P_Invoice_Num_To IS NOT NULL
                AND @P_Invoice_Num_To != @P_Invoice_Num_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + @P_Invoice_Num_To + ';    '
+              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), ISNULL(@P_Invoice_Num_To, '')) + ';    '
             ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
       IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = @SWGV_paramStr + 'Batch: ' + @P_Batch_Id_From
+            SET @SWGV_paramStr = @SWGV_paramStr + 'Batch: ' + CONVERT(VARCHAR(MAX), ISNULL(@P_Batch_Id_From, ''))
 
             IF @P_Batch_Id_To IS NOT NULL
                AND @P_Batch_Id_To != @P_Batch_Id_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + @P_Batch_Id_To + ';    '
+              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), ISNULL(@P_Batch_Id_To, '')) + ';    '
             ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
@@ -243,82 +320,6 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
-      -- IF pSortBy IS NOT NULL THEN SET @paramStr = CONCAT(@paramStr, 'Sort By: ', pSortBy, ';    '); END IF;
-      -- IF pAggregateBy IS NOT NULL THEN SET @paramStr = CONCAT(@paramStr, 'Aggregate By: ', pAggregateBy, ';    '); END IF;
-      ----------------------------------------------------------------------------------------------------
-      -- Temp tables
-      IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
-        DROP TABLE #tExport
-
-      IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
-        DROP TABLE #tEarnings
-
-      IF OBJECT_ID('tempdb..#tDeductions') IS NOT NULL
-        DROP TABLE #tDeductions
-
-      IF OBJECT_ID('tempdb..#tFringe') IS NOT NULL
-        DROP TABLE #tFringe
-
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tWorking
-
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tResult
-
-      IF OBJECT_ID('tempdb..#tDate') IS NOT NULL
-        DROP TABLE #tDate
-
-      IF OBJECT_ID('tempdb..#tDateConcat') IS NOT NULL
-        DROP TABLE #tDateConcat
-
-      IF OBJECT_ID('tempdb..#tFilter_pr_pay_type') IS NOT NULL
-        DROP TABLE #tFilter_pr_pay_type
-
-      IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
-        DROP TABLE #stt_fringes
-
-      IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
-        DROP TABLE #stt_deductions
-
-      IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
-        DROP TABLE #stt_earnings
-
-      IF OBJECT_ID('tempdb..#tEarningsSum') IS NOT NULL
-        DROP TABLE #tEarningsSum
-
-      IF OBJECT_ID('tempdb..#tEarningsPC') IS NOT NULL
-        DROP TABLE #tEarningsPC
-
-      IF OBJECT_ID('tempdb..#tIAP_TCD') IS NOT NULL
-        DROP TABLE #tIAP_TCD
-
-      IF OBJECT_ID('tempdb..#tFringeSum') IS NOT NULL
-        DROP TABLE #tFringeSum
-
-      ----------------------------------------------------------------------------------------------------
-
-      CREATE TABLE #tmp_client_id
-        (
-           client_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@P_Client_Id_From, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
-      CREATE TABLE #tmp_project_id
-        (
-           project_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@P_Project_Id_From, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
 
 
 
@@ -332,7 +333,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
-      IF @peor IS NULL
+      IF @P_Eor IS NULL
         BEGIN
             SELECT data_record
             FROM   #tExport
@@ -878,7 +879,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
       -- CALL rp_stt_deductions(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to);
       -- CALL rp_stt_fringes(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to);
       EXECUTE [CapsPay].rp_stt_earnings_v2
-        @peor,
+        @P_Eor,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
         NULL,
@@ -887,12 +888,12 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
         @P_Invoice_Num_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        @pOffice,
-		@pOffice,
+        @P_Office,
+		@P_Office,
         NULL,
         NULL,
-        @P_Client_Id_from,
-        @P_Project_Id_from,
+        @P_Client_Id,
+        @P_Project_Id,
         NULL,
         NULL,
         @P_Union_From,
@@ -911,7 +912,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
         @P_Work_State_To
 
       EXECUTE [CapsPay].rp_stt_deductions_v2
-        @peor,
+        @P_Eor,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
         NULL,
@@ -920,12 +921,12 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
         @P_Invoice_Num_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        @pOffice,
-        @pOffice,
+        @P_Office,
+        @P_Office,
         NULL,
         NULL,
-        @P_Client_Id_from,
-        @P_Project_Id_from,
+        @P_Client_Id,
+        @P_Project_Id,
         NULL,
         NULL,
         @P_Union_From,
@@ -940,7 +941,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
         @P_Check_Date_To
 
       EXECUTE [CapsPay].rp_stt_fringes_v2
-        @peor,
+        @P_Eor,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
         NULL,
@@ -949,12 +950,12 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
         @P_Invoice_Num_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        @pOffice,
-        @pOffice,
+        @P_Office,
+        @P_Office,
         NULL,
         NULL,
-        @P_Client_Id_from,
-        @P_Project_Id_from,
+        @P_Client_Id,
+        @P_Project_Id,
         NULL,
         NULL,
         @P_Union_From,
@@ -2437,11 +2438,11 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @pOffice = NULL,
 	  IF OBJECT_ID('tempdb..#paid_amounts') IS NOT NULL
 		DROP TABLE #paid_amounts
 
-	  IF OBJECT_ID('tempdb..#tmp_client') IS NOT NULL
-		DROP TABLE #tmp_client
+	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+		DROP TABLE #tmp_client_id
 
-	  IF OBJECT_ID('tempdb..#tmp_project') IS NOT NULL
-		DROP TABLE #tmp_project
+	  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+		DROP TABLE #tmp_project_id
 
   ----------------------------------------------------------------------------------------------------
   END 
