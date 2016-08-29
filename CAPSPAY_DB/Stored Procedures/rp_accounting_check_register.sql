@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_accounting_check_register] @P_Office_Id           VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[rp_accounting_check_register] @P_Office_Id           VARCHAR(Max),
                                                           @P_Product_Line_Id     VARCHAR(Max),
                                                           @P_Client_Id           VARCHAR(Max),
                                                           @P_Last_Name_From      VARCHAR(50),
@@ -259,7 +259,7 @@ AS
       IF @P_Bank_Id IS NOT NULL
         BEGIN
             SET @V_Param_Str = concat(@V_Param_Str, 'Bank: ', (SELECT STUFF((SELECT DISTINCT
-                                                                                    concat(',', iofc.Bank_No)
+                                                                                    concat(',', iofc.bank_no)
                                                                              FROM   Capspay.Aa_Bank iofc
                                                                              WHERE  ofc.bank_id = iofc.bank_id
                                                                              FOR Xml Path('')), 1, 1, '') AS office
@@ -387,49 +387,141 @@ AS
 
       --  Gross Pay by pay_sheet
       INSERT #tmpscrgross
-      SELECT     #tmpkeys.pay_sheet_id,
-                 MIN(tcg.work_start_date) AS min_work_date,
-                 MAX(tcg.work_end_date) AS max_work_date,
-                 SUM(CASE
-                       WHEN isnull(pt.is_artist, 0) = 0
-                            AND isnull(pt.is_taxable, 1) = 1
-                            AND isnull(emp.employee_type_id, 0) != 2 THEN
-                         isnull(tcg.g_gross, 0)
-                       ELSE
-                         0
-                     END) AS taxable_gross,
-                 SUM(CASE
-                       WHEN isnull(pt.is_artist, 0) = 0
-                            AND isnull(pt.is_taxable, 1) = 1
-                            AND isnull(emp.employee_type_id, 0) = 2 THEN
-                         isnull(tcg.g_gross, 0)
-                       ELSE
-                         0
-                     END) AS corp_gross,
-                 SUM(CASE
-                       WHEN isnull(pt.is_artist, 0) = 0
-                            AND isnull(pt.is_taxable, 1) = 0 THEN
-                         isnull(tcg.g_gross, 0)
-                       ELSE
-                         0
-                     END) AS nontaxable_gross,
-                 SUM(CASE
-                       WHEN isnull(pt.is_artist, 0) = 1 THEN
-                         isnull(tcg.g_gross, 0)
-                       ELSE
-                         0
-                     END) AS artist_payment,
-                 SUM(isnull(tcg.g_gross, 0)) AS total_gross
-      FROM       #tmpkeys
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmpkeys.pay_sheet_id
-                                                   AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                  AND tcg.is_deleted = 0
-      INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
-                                                AND emp.is_deleted = 0
-      INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
-      GROUP      BY
-        #tmpkeys.pay_sheet_id
+      SELECT pay_sheet_id,
+             MIN(tcg.min_work_date) AS min_work_date,
+             MAX(tcg.max_work_date) AS max_work_date,
+             SUM(taxable_gross) AS taxable_gross,
+             SUM(corp_gross) AS corp_gross,
+             SUM(nontaxable_gross) AS nontaxable_gross,
+             SUM(artist_payment) AS artist_payment,
+             SUM(isnull(tcg.total_gross, 0)) AS total_gross
+      FROM   (SELECT     #tmpkeys.pay_sheet_id,
+                         tcg.work_start_date AS min_work_date,
+                         tcg.work_end_date AS max_work_date,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 0
+                                AND isnull(pt.is_taxable, 1) = 1
+                                AND isnull(emp.employee_type_id, 0) != 2 THEN
+                             isnull(tcg.g_gross, 0)
+                           ELSE
+                             0
+                         END AS taxable_gross,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 0
+                                AND isnull(pt.is_taxable, 1) = 1
+                                AND isnull(emp.employee_type_id, 0) = 2 THEN
+                             isnull(tcg.g_gross, 0)
+                           ELSE
+                             0
+                         END AS corp_gross,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 0
+                                AND isnull(pt.is_taxable, 1) = 0 THEN
+                             isnull(tcg.g_gross, 0)
+                           ELSE
+                             0
+                         END AS nontaxable_gross,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 1 THEN
+                             isnull(tcg.g_gross, 0)
+                           ELSE
+                             0
+                         END AS artist_payment,
+                         isnull(tcg.g_gross, 0) AS total_gross
+              FROM       #tmpkeys
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmpkeys.pay_sheet_id
+                                                           AND tch.is_deleted = 0
+              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                          AND tcg.is_deleted = 0
+              INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+                                                        AND emp.is_deleted = 0
+              INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
+              UNION ALL
+              SELECT     #tmpkeys.pay_sheet_id,
+                         tcg.expense_date AS min_work_date,
+                         tcg.expense_date AS max_work_date,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 0
+                                AND isnull(pt.is_taxable, 1) = 1
+                                AND isnull(emp.employee_type_id, 0) != 2 THEN
+                             isnull(tcg.expense_amount, 0)
+                           ELSE
+                             0
+                         END AS taxable_gross,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 0
+                                AND isnull(pt.is_taxable, 1) = 1
+                                AND isnull(emp.employee_type_id, 0) = 2 THEN
+                             isnull(tcg.expense_amount, 0)
+                           ELSE
+                             0
+                         END AS corp_gross,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 0
+                                AND isnull(pt.is_taxable, 1) = 0 THEN
+                             isnull(tcg.expense_amount, 0)
+                           ELSE
+                             0
+                         END AS nontaxable_gross,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 1 THEN
+                             isnull(tcg.expense_amount, 0)
+                           ELSE
+                             0
+                         END AS artist_payment,
+                         isnull(tcg.expense_amount, 0) AS total_gross
+              FROM       #tmpkeys
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmpkeys.pay_sheet_id
+                                                           AND tch.is_deleted = 0
+              INNER JOIN Capspay.Tc_Expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                   AND tcg.is_deleted = 0
+              INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+                                                        AND emp.is_deleted = 0
+              INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
+              UNION ALL
+              SELECT     #tmpkeys.pay_sheet_id,
+                         tcg.other_pay_date AS min_work_date,
+                         tcg.other_pay_date AS max_work_date,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 0
+                                AND isnull(pt.is_taxable, 1) = 1
+                                AND isnull(emp.employee_type_id, 0) != 2 THEN
+                             isnull(tcg.other_pay_total_gross, 0)
+                           ELSE
+                             0
+                         END AS taxable_gross,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 0
+                                AND isnull(pt.is_taxable, 1) = 1
+                                AND isnull(emp.employee_type_id, 0) = 2 THEN
+                             isnull(tcg.other_pay_total_gross, 0)
+                           ELSE
+                             0
+                         END AS corp_gross,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 0
+                                AND isnull(pt.is_taxable, 1) = 0 THEN
+                             isnull(tcg.other_pay_total_gross, 0)
+                           ELSE
+                             0
+                         END AS nontaxable_gross,
+                         CASE
+                           WHEN isnull(pt.is_artist, 0) = 1 THEN
+                             isnull(tcg.other_pay_total_gross, 0)
+                           ELSE
+                             0
+                         END AS artist_payment,
+                         isnull(tcg.other_pay_total_gross, 0) AS total_gross
+              FROM       #tmpkeys
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmpkeys.pay_sheet_id
+                                                           AND tch.is_deleted = 0
+              INNER JOIN Capspay.Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                     AND tcg.is_deleted = 0
+              INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+                                                        AND emp.is_deleted = 0
+              INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id) AS tcg
+      GROUP  BY
+        pay_sheet_id
 
       --  PR Cost
       --	EOR liability
@@ -482,12 +574,12 @@ AS
                                                   AND #tmpkeys.check_number = maxPayment.check_number
                                                   AND maxPayment.is_deleted = 0
       GROUP      BY
-#tmpkeys.pay_sheet_id,
-                 maxPayment.ps_payment_id,
-                 payment.check_number,
-                 payment.payment_type,
-                 payment.payment_status,
-                 payment.is_sep_expense
+        #tmpkeys.pay_sheet_id,
+        maxPayment.ps_payment_id,
+        payment.check_number,
+        payment.payment_type,
+        payment.payment_status,
+        payment.is_sep_expense
       ORDER      BY
         #tmpkeys.pay_sheet_id,
         payment.check_number
@@ -615,8 +707,6 @@ AS
       INNER JOIN Capspay.Ax_Office office ON ig.office_id = office.office_id
       LEFT JOIN  Capspay.Aa_Bank bank ON ig.bank_id = bank.bank_id
 
-	 
-
       --  Final resultset
       --  aggregate keys based on level of detail
       SELECT     DISTINCT
@@ -672,7 +762,7 @@ AS
                    WHEN @P_Aggregate_By LIKE '%Bank%' THEN
                      isnull(bank.bank_no, '')
                    WHEN @P_Aggregate_By LIKE '%GL%' THEN
-                     isnull(bank.Gl_Acct, '')
+                     isnull(bank.gl_acct, '')
                  END AS aggregate_by,
                  CASE
                    WHEN @P_Aggregate_By LIKE '%Invoice%' THEN
@@ -688,7 +778,7 @@ AS
                    WHEN @P_Aggregate_By LIKE '%Bank%' THEN
                      isnull(bank.bank_no, '')
                    WHEN @P_Aggregate_By LIKE '%GL%' THEN
-                     isnull(bank.Gl_Acct, '')
+                     isnull(bank.gl_acct, '')
                    ELSE
                      CONVERT(VARCHAR, chk.check_number)
                  END AS order_by_1,
@@ -779,4 +869,4 @@ AS
         DROP TABLE #tresult
   END
 
-Go
+Go 
