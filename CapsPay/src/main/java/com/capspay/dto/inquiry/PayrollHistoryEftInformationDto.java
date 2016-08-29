@@ -11,6 +11,8 @@ public class PayrollHistoryEftInformationDto implements Serializable {
 	private String routingNumber;
 	private String accountType;
 	private BigDecimal eftAmount;
+	private String checkNumber;
+	
 
 	public String getAccountNumber() {
 		return accountNumber;
@@ -42,6 +44,14 @@ public class PayrollHistoryEftInformationDto implements Serializable {
 
 	public void setEftAmount(BigDecimal eftAmount) {
 		this.eftAmount = eftAmount;
+	}
+
+	public String getCheckNumber() {
+		return checkNumber;
+	}
+
+	public void setCheckNumber(String checkNumber) {
+		this.checkNumber = checkNumber;
 	}
 
 }
