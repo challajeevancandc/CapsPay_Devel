@@ -282,7 +282,7 @@ AS
                                      OR (Ps.ssn >= @P_Ssn_From
                                          AND Ps.ssn <= @P_Ssn_To))
                                AND (@P_Office IS NULL
-                                     OR (Ofc.process_center_name = @P_Office))
+                                     OR (Ofc.Office_Id = @P_Office))
                                AND (@P_Client_Id IS NULL
                                      OR (Cl.client_id IN (SELECT *
                                                           FROM   #tmp_client_id)))
