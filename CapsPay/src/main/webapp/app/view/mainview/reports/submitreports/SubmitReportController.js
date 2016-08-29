@@ -1066,32 +1066,76 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 	},
 
+	getAllParams : function() {
+		var me = this;
+		/*var params = [];*/
+		var params = new Ext.util.HashMap();
+		for (var i = 0; i < me.tempParamList.length; i++) {
+			var name = me.tempParamList[i].get('parameterName');
+			//Lookup Range Combo
+			if (me.lookupReference('fromRange' + i) != null) {
+				params.add(name + '_from', me.lookupReference('fromRange' + i).getValue());
+			}
+			//Lookup Combo
+			if (me.lookupReference('cmbLookup' + i) != null) {
+				params.add(name, me.lookupReference('cmbLookup' + i).getValue());
+			}
+			
+			//Lookup Range Date
+			if (me.lookupReference('fromDate' + i) != null) {
+				params.add(name + '_from', me.lookupReference('fromDate' + i).getValue());
+			}
+			if (me.lookupReference('toDate' + i) != null) {
+				params.add(name + '_to', me.lookupReference('toDate' + i).getValue());
+			}
+			//Generic Text
+			if (me.lookupReference('txtGeneric' + i) != null) {
+				params.add(name, me.lookupReference('txtGeneric' + i).getValue());
+			}
+			//Generic Text Range
+			if (me.lookupReference('searchFrom' + i) != null) {
+				params.add(name + '_from', me.lookupReference('searchFrom' + i).getValue());
+			}
+			if (me.lookupReference('searchTo' + i) != null) {
+				params.add(name + '_to', me.lookupReference('searchTo' + i).getValue());
+			}
+			if (me.lookupReference('rdGrp' + i) != null) {
+				params.add(name, me.tempParamList[i].get('defaultValue'));
+			}
+		}
+		return params.map;
+	},
+	
 	onSubmitBtnClick : function() {
 		var me = this;
 		me.isSucess = false;
+		
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var reportcmb = this.lookupReference('cmbReportList').getSelection();
-		var currentForm = me.lookupReference('submitReportForm').getValues();
+		/*var currentForm = me.lookupReference('submitReportForm').getValues();
 		Ext.iterate(currentForm, function(key, value) {
 			if (Ext.isArray(value)) {
 				currentForm[key] = value.toString();
 			}
 		});
-		delete currentForm.undefined;
-		currentForm.reportId = reportcmb.get('reportId');
-		currentForm.isCrystal = reportcmb.get('isCrystal');
-		currentForm.pdfOnly = reportcmb.get('isExportPdf');
-		currentForm.userViewable = 1;
-		currentForm.pUserId = Helper.getLoginUserId();
-		currentForm.userName = Helper.getLoginData().userId;
-		currentForm.peor = eorId;
-		currentForm.reportSubmitType = 'UserSubmitted';
-		currentForm.exportDirectory = '/var/export_dir';
-
-		var params = {
-			params : Ext.encode(currentForm)
-		};
+		delete currentForm.undefined;*/
 		if (me.isValidateParams()) {
+			var currentForm = me.getAllParams();
+			currentForm.rptFmt = me.lookupReference('rdGrpReportFormat').items.get(0).inputValue;
+			currentForm.reportId = reportcmb.get('reportId');
+			currentForm.isCrystal = reportcmb.get('isCrystal');
+			currentForm.pdfOnly = reportcmb.get('isExportPdf');
+			currentForm.userViewable = 1;
+			currentForm.pUserId = Helper.getLoginUserId();
+			currentForm.userName = Helper.getLoginData().userId;
+			currentForm.peor = eorId;
+			currentForm.reportSubmitType = 'UserSubmitted';
+			currentForm.exportDirectory = '/var/export_dir';
+	
+			var params = {
+				params : Ext.encode(currentForm)
+			};
+		
 			me.myMask = new Ext.LoadMask({
 				msg : 'Working, Please wait...',
 				target : Ext.ComponentQuery.query('main-reports-submitreport')[0]
