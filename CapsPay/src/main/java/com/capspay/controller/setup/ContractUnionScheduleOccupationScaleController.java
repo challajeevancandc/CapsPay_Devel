@@ -114,6 +114,11 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 			columnHeaderList.add(columnHeader);
 			
 			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Scale Rate Id");
+			columnHeader.setIsHidden(1);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Prod");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
@@ -213,6 +218,12 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
 				columnData.setColumnValue(scaleRateDto.getContractUnionScheduleOccupationId().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(scaleRateDto.getContractUnionScheduleOccupationScaleId().toString());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();

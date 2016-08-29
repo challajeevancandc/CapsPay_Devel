@@ -50,7 +50,6 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		logger.info("VoidAdjustmentServiceImpl -> performWageMove");
 		try {
 			return this.voidAdjustmentDao.performWageMove(paySheetId, userId, adjustmentType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn);
-					
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -62,7 +61,6 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		logger.info("VoidAdjustmentServiceImpl -> performWrongEmployee");
 		try {
 			return this.voidAdjustmentDao.performWrongEmployee(batchId, paySheetId, userId, isNegativeOnly, negativeType, adjustmentType, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isForceGarnishmentsRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isNetReturned, voidType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn);
-					
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
