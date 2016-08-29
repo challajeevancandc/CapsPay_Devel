@@ -180,7 +180,7 @@ public class EtcController extends ErrorHandlingController {
 		
 		// Get PDF file.
 		if (resultParam != null) {
-			File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), Integer.parseInt(etcReportParams.getUserId()), response);
+			File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
 			
 			if (report != null && report.canRead()) {
 				return getBytesFromFile(report);
@@ -329,7 +329,7 @@ public class EtcController extends ErrorHandlingController {
 		
 		// Get PDF file.
 		if (resultParam != null) {
-			File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), Integer.parseInt(etcReportParams.getUserId()), response);
+			File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
 			
 			if (report != null && report.canRead()) {
 				return getBytesFromFile(report);
