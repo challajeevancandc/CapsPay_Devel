@@ -1138,3 +1138,10 @@ SET    file_name = 'insurance_employee_work.jasper',
 WHERE  report_id = 679; 
 
 GO 
+
+UPDATE Capspay.Rp_Report
+SET    file_name = 'aso_phbp_report.jasper',
+       update_count = update_count + 1,
+	  updated_on = GETDATE()
+WHERE  report_id = 706 ;
+GO 
