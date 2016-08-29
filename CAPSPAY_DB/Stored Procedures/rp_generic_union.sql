@@ -3,11 +3,9 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_generic_union] @P_Office              VARCHAR(50),
-                                              @P_Client_Id_From      VARCHAR(50),
-                                              @P_Client_Id_To        VARCHAR(50),
-                                              @P_Project_Id_From     VARCHAR(50),
-                                              @P_Project_Id_To       VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_generic_union] @P_Office              TINYINT,
+                                              @P_Client_Id           VARCHAR(MAX),
+                                              @P_Project_Id          VARCHAR(MAX),
                                               @P_Invoice_Group_From  BIGINT,
                                               @P_Invoice_Group_To    BIGINT,
                                               @P_Invoice_From        BIGINT,
@@ -32,8 +30,8 @@ CREATE PROCEDURE [CapsPay].[rp_generic_union] @P_Office              VARCHAR(50)
                                               @P_Aggregate_By        VARCHAR(50),
                                               @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
                                               @P_Print_Params        VARCHAR(1),
-                                              @P_Eor_Id              BIGINT,
-                                              @P_User_Id             BIGINT
+                                              @P_Eor_Id              TINYINT,
+                                              @P_User_Id             INT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -139,7 +137,7 @@ AS
             SELECT *
             FROM   #generic_union_data;
         END
-
+	
       -- DECLARE below temp TABLE IN calling stored PROCEDURE.
       --CREATE TABLE #generic_union_data
       --  (
@@ -601,6 +599,7 @@ AS
       -- 	Keys
       --	---------------------------
       -- CREATE TABLE if not exists 
+	  
       INSERT #generic_union_keys
       SELECT     MAX(CASE @P_Aggregate_By
                        WHEN 'Invoice' THEN
@@ -720,13 +719,13 @@ AS
                        OR (batch.Batch_Id >= @P_Batch_To
                            AND batch.Batch_Id <= @P_Batch_To))
                  AND (@P_Office IS NULL
-                       OR (office.Process_Center_Name = @P_Office))
-                 AND (@P_Client_Id_From IS NULL
-                       OR (cli.am_customer_num >= @P_Client_Id_From
-                           AND cli.am_customer_num <= @P_Client_Id_To))
-                 AND (@P_Project_Id_From IS NULL
-                       OR (proj.Proj_Name >= @P_Project_Id_From
-                           AND proj.Proj_Name <= @P_Project_Id_To))
+                       OR (office.Office_id = @P_Office))
+                 AND (@P_Client_Id IS NULL
+                       OR (cli.client_id IN (SELECT client_id
+                                             FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (Proj.project_id IN (SELECT project_id
+                                           FROM   #tmp_project_id)))
                  AND (@P_Invoice_Date_From IS NULL
                        OR (inv_grp.pay_date >= @P_Invoice_Date_From
                            AND inv_grp.pay_date <= @P_Invoice_Date_To))
@@ -737,8 +736,8 @@ AS
                        OR (sheet.pay_date >= @P_Check_Date_From
                            AND sheet.pay_date <= @P_Check_Date_To))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (unLocal.union_id >= @P_Union_Local_Id_From
-                           AND unLocal.union_id <= @P_Union_Local_Id_To))
+                       OR (unLocal.Union_Local_Id >= @P_Union_Local_Id_From
+                           AND unLocal.Union_Local_Id <= @P_Union_Local_Id_To))
                  AND (@P_Work_State_From IS NULL
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
@@ -746,8 +745,8 @@ AS
                        OR (unContBenefit.rate_group >= @P_Rate_Group_From
                            AND unContBenefit.rate_group <= @P_Rate_Group_To))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (cont.contract_name >= @P_Contract_Id_from
-                           AND cont.contract_name <= @P_Contract_Id_To))
+                       OR (cont.contract_id >= @P_Contract_Id_from
+                           AND cont.contract_id <= @P_Contract_Id_To))
                  AND ((@P_Show_Adjustment = 0
                        AND batch.Batch_Type != 'Adjustment') -- exclude adjustments 
                        OR (@P_Show_Adjustment = 2
@@ -893,13 +892,13 @@ AS
                        OR (batch.Batch_Id >= @P_Batch_To
                            AND batch.Batch_Id <= @P_Batch_To))
                  AND (@P_Office IS NULL
-                       OR (office.Process_Center_Name = @P_Office))
-                 AND (@P_Client_Id_From IS NULL
-                       OR (cli.am_customer_num >= @P_Client_Id_From
-                           AND cli.am_customer_num <= @P_Client_Id_To))
-                 AND (@P_Project_Id_From IS NULL
-                       OR (proj.Proj_Name >= @P_Project_Id_From
-                           AND proj.Proj_Name <= @P_Project_Id_To))
+                       OR (office.Office_id = @P_Office))
+                 AND (@P_Client_Id IS NULL
+                       OR (cli.client_id IN (SELECT client_id
+                                     FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (Proj.project_id IN (SELECT project_id
+                                        FROM   #tmp_project_id)))
                  AND (@P_Invoice_Date_From IS NULL
                        OR (inv_grp.pay_date >= @P_Invoice_Date_From
                            AND inv_grp.pay_date <= @P_Invoice_Date_To))
@@ -910,8 +909,8 @@ AS
                        OR (sheet.pay_date >= @P_Check_Date_From
                            AND sheet.pay_date <= @P_Check_Date_To))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (unLocal.union_id >= @P_Union_Local_Id_From
-                           AND unLocal.union_id <= @P_Union_Local_Id_To))
+                       OR (unLocal.union_local_id >= @P_Union_Local_Id_From
+                           AND unLocal.union_local_id <= @P_Union_Local_Id_To))
                  AND (@P_Work_State_From IS NULL
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
@@ -919,8 +918,8 @@ AS
                        OR (unContBenefit.rate_group >= @P_Rate_Group_From
                            AND unContBenefit.rate_group <= @P_Rate_Group_To))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (cont.contract_name >= @P_Contract_Id_from
-                           AND cont.contract_name <= @P_Contract_Id_To))
+                       OR (cont.contract_id >= @P_Contract_Id_from
+                           AND cont.contract_id <= @P_Contract_Id_To))
                  AND ((@P_Show_Adjustment = 0
                        AND batch.Batch_Type != 'Adjustment') -- exclude adjustments 
                        OR (@P_Show_Adjustment = 2
@@ -943,7 +942,7 @@ AS
         unCont.Contract_Id,
         pcGross.Schedule_Occupation_Id,
         iif(payType.description = 'DGA VACATION', 1, 0);
-
+		
       --
       -- 	header keys
       --
@@ -977,6 +976,7 @@ AS
       --
       -- 	header keys (union deductions)
       --
+	  
       INSERT #generic_keys_union_ded
       SELECT aggregate_by,
              idInvoice,
@@ -1009,6 +1009,7 @@ AS
       --
       -- 	header keys (non-union deductions)
       --
+	  
       INSERT #generic_keys_ded
       SELECT aggregate_by,
              idInvoice,
@@ -1045,6 +1046,7 @@ AS
       --
       --	fringe detail
       --
+	  
       INSERT INTO #tmpTx
                   (aggregate_by,
                    idInvoice,
