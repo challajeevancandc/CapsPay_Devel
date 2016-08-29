@@ -4,42 +4,38 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_employee]  @P_Office_Id       VARCHAR(50),
-                                                         @P_Client_Id_From       VARCHAR(MAX),
-                                                         @P_Client_Id_To         VARCHAR(MAX),
-                                                         @P_Project_Id_From      VARCHAR(MAX),
-                                                         @P_Project_Id_To        VARCHAR(MAX),
-                                                         @P_Invoice_Group_From   BIGINT,
-                                                         @P_Invoice_Group_To     BIGINT,
-                                                         @P_Invoice_Num_From     BIGINT,
-                                                         @P_Invoice_Num_to       BIGINT,
-                                                         @P_Batch_Id_from        BIGINT,
-                                                         @P_Batch_Id_to          BIGINT,
-                                                         @P_Union_From           VARCHAR(50),
-                                                         @P_Union_To             VARCHAR(50),
-                                                         @P_Contract_From        VARCHAR(50),
-                                                         @P_Contract_To          VARCHAR(50),
-                                                         @P_Work_State_From      VARCHAR(50),
-                                                         @P_Work_State_To        VARCHAR(50),
-                                                         @P_Invoice_Date_From    DATE,
-                                                         @P_Invoice_Date_To      DATE,
-                                                         @P_Check_Date_From      DATE,
-                                                         @P_Check_Date_To        DATE,
-                                                         @P_Work_Date_From       DATE,
-                                                         @P_Work_Date_To         DATE,
-                                                         @P_Transmission_Date    DATE,
-                                                         @P_Rpt_Fmt              VARCHAR(50),
-                                                         @P_User_Id              INT,
-                                                         @P_Eor_Id               TINYINT
+                                                         @P_Client_Id             VARCHAR(MAX),
+                                                         @P_Project_Id            VARCHAR(MAX),
+                                                         @P_Invoice_Group_From    BIGINT,
+                                                         @P_Invoice_Group_To      BIGINT,
+                                                         @P_Invoice_Num_From      BIGINT,
+                                                         @P_Invoice_Num_to        BIGINT,
+                                                         @P_Batch_Id_from         BIGINT,
+                                                         @P_Batch_Id_to           BIGINT,
+                                                         @P_Union_From            VARCHAR(50),
+                                                         @P_Union_To              VARCHAR(50),
+                                                         @P_Contract_From         VARCHAR(50),
+                                                         @P_Contract_To           VARCHAR(50),
+                                                         @P_Work_State_From       VARCHAR(50),
+                                                         @P_Work_State_To         VARCHAR(50),
+                                                         @P_Invoice_Date_From     DATE,
+                                                         @P_Invoice_Date_To       DATE,
+                                                         @P_Check_Date_From       DATE,
+                                                         @P_Check_Date_To         DATE,
+                                                         @P_Work_Date_From        DATE,
+                                                         @P_Work_Date_To          DATE,
+                                                         @P_Transmission_Date     DATE,
+                                                         @P_Rpt_Fmt               VARCHAR(50),
+                                                         @P_User_Id               INT,
+                                                         @P_Eor_Id                TINYINT
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 /*
 EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NULL,
-                                                         @P_Client_Id_From        = NULL,
-                                                         @P_Client_Id_To          = NULL,
-                                                         @P_Project_Id_From       = NULL,
-                                                         @P_Project_Id_To         = NULL,
+                                                         @P_Client_Id        = NULL,
+                                                         @P_Project_Id       = NULL,
                                                          @P_Invoice_Group_From  = NULL,
                                                          @P_Invoice_Group_To    = NULL,
                                                          @P_Invoice_Num_From       = 1000612880,
@@ -69,7 +65,33 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
       DECLARE @SWGV_pTransmissionDate VARCHAR(8000)
       DECLARE @SWGV_paramStr VARCHAR(8000)
       DECLARE @SWGV_rownum VARCHAR(8000)
-	  PRINT '000';
+	  DECLARE @Sql NVARCHAR(Max);
+
+
+
+	  CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+
       SET @SWGV_username = (SELECT isnull(CONVERT(VARCHAR, first_Name), '')
                                    + ' ' + isnull(CONVERT(VARCHAR, last_name), '')
                             FROM   CapsPay.sys_security_user
@@ -87,29 +109,29 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
         SET @SWGV_pTransmissionDate = GETDATE()
 
       SET @SWGV_paramStr = ''
-	  PRINT '010';
+
       IF @P_Office_Id IS NOT NULL
         SET @SWGV_paramStr = @SWGV_paramStr + 'Office: ' + @P_Office_Id + ';    '
 
-      IF @P_Client_Id_From IS NOT NULL
+      IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = @SWGV_paramStr + 'Client: ' + @P_Client_Id_From
+            SET @SWGV_paramStr = @SWGV_paramStr + 'Client: ' + @P_Client_Id
 
-            IF @P_Client_Id_To IS NOT NULL
-               AND @P_Client_Id_To != @P_Client_Id_From
-              SET @SWGV_paramStr = @SWGV_paramStr + @P_Client_Id_To + ';   '
-            ELSE
+            --IF @P_Client_Id_To IS NOT NULL
+            --   AND @P_Client_Id_To != @P_Client_Id_From
+            --  SET @SWGV_paramStr = @SWGV_paramStr + @P_Client_Id_To + ';   '
+            --ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
-	  PRINT '030';
-      IF @P_Project_Id_From IS NOT NULL
+	  
+      IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = @SWGV_paramStr + 'Project: ' + @P_Project_Id_From
+            SET @SWGV_paramStr = @SWGV_paramStr + 'Project: ' + @P_Project_Id
 
-            IF @P_Project_Id_To IS NOT NULL
-               AND @P_Project_Id_To != @P_Project_Id_From
-              SET @SWGV_paramStr = @SWGV_paramStr + @P_Project_Id_To + ';    '
-            ELSE
+            --IF @P_Project_Id_To IS NOT NULL
+            --   AND @P_Project_Id_To != @P_Project_Id_From
+            --  SET @SWGV_paramStr = @SWGV_paramStr + @P_Project_Id_To + ';    '
+            --ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
@@ -159,7 +181,7 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
             ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
-		PRINT '100';
+		
       IF @P_Contract_From IS NOT NULL
         BEGIN
             SET @SWGV_paramStr = @SWGV_paramStr + 'Contract: '
@@ -830,8 +852,8 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
         @P_Office_Id,
 		NULL,
 		NULL,
-        @P_Client_Id_From,
-        @P_Project_Id_From,
+        @P_Client_Id,
+        @P_Project_Id,
         @P_Union_From,
         @P_Union_To,
         NULL,
@@ -863,8 +885,8 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
         @P_Office_Id,
         NULL,
         NULL,
-        @P_Client_Id_From,
-        @P_Project_Id_From,
+        @P_Client_Id,
+        @P_Project_Id,
         NULL,
         NULL,
         @P_Union_From,
@@ -892,8 +914,8 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
         @P_Office_Id,
         NULL,
         NULL,
-        @P_Client_Id_From,
-        @P_Project_Id_From,
+        @P_Client_Id,
+        @P_Project_Id,
         @P_Union_From,
         @P_Union_To,
         NULL,
@@ -1954,6 +1976,13 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
 
       IF OBJECT_ID('tempdb..#tIAP_TCD') IS NOT NULL
         DROP TABLE #tIAP_TCD
+
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
   ----------------------------------------------------------------------------------------------------
   END 
 GO
