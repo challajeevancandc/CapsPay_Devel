@@ -44,7 +44,7 @@ public class ExcelExportService {
 		CreationHelper createHelper = wb.getCreationHelper();
 		Sheet sheet = wb.createSheet(sheetName);
 		
-		fileName = fileName + "_" + DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss") + ".XLS";
+		fileName = fileName + "_" + DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss") + ".xls";
 		logger.info("Generating XLS sheet for file name " + fileName);
 		CellStyle columnHeaderStyle = getTitleCellStyle(wb,createHelper);
 		CellStyle keyCellStyle = getKeyCellStyle(wb, createHelper);
@@ -124,7 +124,7 @@ public class ExcelExportService {
 			}
 		}
 		
-		sheet.createFreezePane(freezedColumnCount, 0); // Always header freezed
+		sheet.createFreezePane(freezedColumnCount, 1); // Always header freezed
 		
 		String filePath = environment.getProperty("FILESERVER_TMPPATH");
 		
@@ -137,7 +137,7 @@ public class ExcelExportService {
         logger.info("File is generating successfully in folder " + filePath);
         
         response.setContentType("application/xls");
-		response.setHeader("Content-Disposition",  "attachment; filename=\"" + fileName + ApplicationConstants.STR_PERIOD + "XLS\"");
+		response.setHeader("Content-Disposition",  "attachment; filename=\"" + fileName);
 		
 		return excelFile;
 	}
@@ -165,13 +165,14 @@ public class ExcelExportService {
 		csDefaultFont.setBoldweight(Font.BOLDWEIGHT_NORMAL);
 				
 	    dateStyle.setFont(csDefaultFont);
-		dateStyle.setDataFormat(createHelper.createDataFormat().getFormat("m/d/yy"));
+		dateStyle.setDataFormat(createHelper.createDataFormat().getFormat("yyyy-mm-dd"));
 		dateStyle.setFillForegroundColor(IndexedColors.WHITE.getIndex());
 	    dateStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
 	    dateStyle.setBorderBottom(CellStyle.BORDER_THIN);
 	    dateStyle.setBorderLeft(CellStyle.BORDER_THIN);
 	    dateStyle.setBorderTop(CellStyle.BORDER_THIN);
 	    dateStyle.setBorderRight(CellStyle.BORDER_THIN);
+	    dateStyle.setAlignment(CellStyle.ALIGN_LEFT);
 		
 		return dateStyle;
 	}
