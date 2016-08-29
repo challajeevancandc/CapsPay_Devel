@@ -266,7 +266,7 @@ Ext.define('Gearbox.data.file.reader.Reader', {
 					mappingSource = item.source;
 				}
 
-				var displayName = Gearbox.l10n('node', model.entityName, 'field', dataIndex);
+				var displayName = dataIndex; /* Gearbox.l10n('node', model.entityName, 'field', dataIndex);*/
 
 				// 2.3
 				var fieldCls = me.findField(model, dataIndex),
