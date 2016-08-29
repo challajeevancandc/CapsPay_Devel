@@ -143,7 +143,9 @@
 	<select id="getContractScheduleRateByContractId" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	
 		SELECT
+			
 		    hso.Schedule_Occupation_Id AS contractUnionScheduleOccupationId,
+		    COALESCE(hsr.Scale_Rate_Id, 0) AS contractUnionScheduleOccupationScaleId,
 		    hc.Contract_Name AS contractName,
 		    aul.Union_Id AS unionId,
 		    hs.Schedule_Code AS scheduleCode,
@@ -162,7 +164,7 @@
 		    COALESCE(hsr.Distant_Scale_Prod_Fee, 0.00) AS distantScaleProdFee,
 		    COALESCE(hsr.Benefit_Hourly_Scale_Rate, 0.00) AS benefitHourlyScaleRate
 		
-		FROM       Capspay.Hg_Schedule_Occupation hso WITH (NOLOCK)
+		FROM Capspay.Hg_Schedule_Occupation hso WITH (NOLOCK)
 		INNER JOIN Capspay.Hg_Schedule hs WITH (NOLOCK) ON hs.schedule_id = hso.schedule_id
 		                                     AND hs.is_deleted = 0
 		                                     AND hso.is_deleted = 0
@@ -178,7 +180,7 @@
 		                                                                  FROM   Capspay.Hg_Scale_Rate hsr2 WITH (NOLOCK)
 		                                                                  WHERE  hsr2.schedule_occupation_id = hso.schedule_occupation_id
 		                                                                         AND hsr2.is_deleted = 0) 
-		WHERE hc.Contract_Id = #{contractId}
+		WHERE hso.Is_Active = 1 AND hc.Contract_Id = #{contractId}
 	
 	</select>
 </mapper>

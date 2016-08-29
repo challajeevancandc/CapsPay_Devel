@@ -104,11 +104,15 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			
 			for (ContractUnionScheduleOccupationScaleDto occupationScaleDto : occupationScaleDtoList) {
 				ContractUnionScheduleOccupationScale occupationScale = new ContractUnionScheduleOccupationScale();
-				
+				occupationScaleDto.setDeleted(0);
 				//Concurrency Control
 				if (occupationScaleDto.getContractUnionScheduleOccupationScaleId() != null && occupationScaleDto.getContractUnionScheduleOccupationScaleId() > 0) {
 					occupationScale = getEntityById(ContractUnionScheduleOccupationScale.class, occupationScaleDto.getContractUnionScheduleOccupationScaleId());
-					checkConcurrencyControl(occupationScale.getUpdateCount(), occupationScaleDto.getUpdateCount());
+					
+					if (!occupationScale.getEffectiveDate().equals(occupationScaleDto.getEffectiveDate())) {
+						occupationScaleDto.setContractUnionScheduleOccupationScaleId(null);
+						occupationScale = new ContractUnionScheduleOccupationScale(); 
+					}
 				}
 				BeanUtils.copyProperties(occupationScaleDto, occupationScale);
 				
