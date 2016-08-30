@@ -34,9 +34,6 @@ public class ClientBillingContact implements Serializable {
 	@Column(name = "Addr_Type")
 	private String addressType;
 
-/*	@Column(name = "Client_Name")
-	private String clientName;*/
-
 	@Column(name = "Addr_Line_1")
 	private String address1;
 
@@ -57,9 +54,6 @@ public class ClientBillingContact implements Serializable {
 
 	@Column(name = "Contact_Title")
 	private String contactTitle;
-
-/*	@Column(name = "contact_dear")
-	private String contactDear;*/
 
 	@Column(name = "Contact_First_Name")
 	private String contactFirst;
@@ -82,9 +76,6 @@ public class ClientBillingContact implements Serializable {
 	@Column(name = "Production_Company")
 	private String productionCompany;
 
-	@Column(name = "Am_Customer_Num")
-	private String amCustomerNumber;
-
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
@@ -96,8 +87,31 @@ public class ClientBillingContact implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
-
 	
+	@Column(name = "Am_Customer_Num")
+	private String amCustomerNumber;
+	
+	@Column(name = "Worksite_Employer")
+	private String worksiteEmployer;
+	
+	@Column(name = "Check_Addr_Line_1")
+	private String checkAddressLine1;
+	
+	@Column(name = "Check_Addr_Line_2")
+	private String checkAddressLine2;
+	
+	@Column(name = "Check_City")
+	private String checkCity;
+	
+	@Column(name = "Check_State")
+	private String checkState;
+	
+	@Column(name = "Check_Zip")
+	private String checkZip;
+	
+	@Column(name = "Check_Country")
+	private String checkCountry;
+
 	public Integer getClientBillingContactId() {
 		return clientBillingContactId;
 	}
@@ -121,14 +135,6 @@ public class ClientBillingContact implements Serializable {
 	public void setAddressType(String addressType) {
 		this.addressType = addressType;
 	}
-
-/*	public String getClientName() {
-		return clientName;
-	}
-
-	public void setClientName(String clientName) {
-		this.clientName = clientName;
-	}*/
 
 	public String getAddress1() {
 		return address1;
@@ -186,14 +192,6 @@ public class ClientBillingContact implements Serializable {
 		this.contactTitle = contactTitle;
 	}
 
-/*	public String getContactDear() {
-		return contactDear;
-	}
-
-	public void setContactDear(String contactDear) {
-		this.contactDear = contactDear;
-	}*/
-
 	public String getContactFirst() {
 		return contactFirst;
 	}
@@ -250,14 +248,6 @@ public class ClientBillingContact implements Serializable {
 		this.productionCompany = productionCompany;
 	}
 
-	public String getAmCustomerNumber() {
-		return amCustomerNumber;
-	}
-
-	public void setAmCustomerNumber(String amCustomerNumber) {
-		this.amCustomerNumber = amCustomerNumber;
-	}
-
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -288,6 +278,70 @@ public class ClientBillingContact implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getAmCustomerNumber() {
+		return amCustomerNumber;
+	}
+
+	public void setAmCustomerNumber(String amCustomerNumber) {
+		this.amCustomerNumber = amCustomerNumber;
+	}
+
+	public String getWorksiteEmployer() {
+		return worksiteEmployer;
+	}
+
+	public void setWorksiteEmployer(String worksiteEmployer) {
+		this.worksiteEmployer = worksiteEmployer;
+	}
+
+	public String getCheckAddressLine1() {
+		return checkAddressLine1;
+	}
+
+	public void setCheckAddressLine1(String checkAddressLine1) {
+		this.checkAddressLine1 = checkAddressLine1;
+	}
+
+	public String getCheckAddressLine2() {
+		return checkAddressLine2;
+	}
+
+	public void setCheckAddressLine2(String checkAddressLine2) {
+		this.checkAddressLine2 = checkAddressLine2;
+	}
+
+	public String getCheckCity() {
+		return checkCity;
+	}
+
+	public void setCheckCity(String checkCity) {
+		this.checkCity = checkCity;
+	}
+
+	public String getCheckState() {
+		return checkState;
+	}
+
+	public void setCheckState(String checkState) {
+		this.checkState = checkState;
+	}
+
+	public String getCheckZip() {
+		return checkZip;
+	}
+
+	public void setCheckZip(String checkZip) {
+		this.checkZip = checkZip;
+	}
+
+	public String getCheckCountry() {
+		return checkCountry;
+	}
+
+	public void setCheckCountry(String checkCountry) {
+		this.checkCountry = checkCountry;
 	}
 
 }

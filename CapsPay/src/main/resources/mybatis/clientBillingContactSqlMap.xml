@@ -4,45 +4,52 @@
 
 <mapper namespace="clientBillingContactSqlMap">
     <select id="getClientBillingContactList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientBillingContactDto">
-    	SELECT  t1.client_billing_contact_id AS clientBillingContactId,
-		        t1.client_id AS clientId,
-		        t1.production_company AS productionCompany,
-		        t1.contact_title AS contactTitle,
-		        t1.addr_line_1 AS address1,
-		        t1.addr_line_2 AS address2,
-		        t1.addr_type AS addressType,
-		        t1.city AS city,
-		        t1.state AS state,
-		        t1.zip AS zip,
-		        t1.country AS country,
-		        t1.phone1 AS phone1,
-		        t1.phone2 AS phone2,
-		        t1.fax AS fax,
-		        t1.email AS email,
-		        t1.updated_on AS updateDatetime,
-		        t1.is_deleted AS deleted,
-		        t1.update_count AS updateCount,
-		        t1.updated_by AS updateUser,
-		        su.user_id AS userId,
-		        t1.Contact_First_Name AS contactFirst,
-			    t1.Contact_Last_Name AS contactLast
-		FROM    capspay.cl_client_billing_contact t1
-		        LEFT OUTER JOIN capspay.sys_security_user su ON t1.updated_by = su.security_user_id
-		WHERE   t1.is_deleted = 0
-		        AND t1.client_id = #{clientId}
-		ORDER BY t1.production_company,
-		        t1.contact_title,
-		        t1.addr_line_1,
-		        t1.addr_line_2,
-		        t1.addr_type,
-		        t1.city,
-		        t1.state,
-		        t1.zip,
-		        t1.country,
-		        t1.phone1,
-		        t1.phone2,
-		        t1.fax,
-		        t1.email;
+		SELECT  cl_contact.client_billing_contact_id AS clientBillingContactId,
+		        cl_contact.client_id AS clientId,
+		        cl_contact.production_company AS productionCompany,
+		        cl_contact.contact_title AS contactTitle,
+		        cl_contact.addr_line_1 AS address1,
+		        cl_contact.addr_line_2 AS address2,
+		        cl_contact.addr_type AS addressType,
+		        cl_contact.city AS city,
+		        cl_contact.state AS state,
+		        cl_contact.zip AS zip,
+		        cl_contact.country AS country,
+		        cl_contact.phone1 AS phone1,
+		        cl_contact.phone2 AS phone2,
+		        cl_contact.fax AS fax,
+		        cl_contact.email AS email,
+		        cl_contact.updated_on AS updateDatetime,
+		        cl_contact.is_deleted AS deleted,
+		        cl_contact.update_count AS updateCount,
+		        cl_contact.updated_by AS updateUser,
+		        sys_user.user_id AS userId,
+		        cl_contact.Contact_First_Name AS contactFirst,
+		        cl_contact.Contact_Last_Name AS contactLast,
+		        cl_contact.WORKSITE_EMPLOYER AS worksiteEmployer,
+		        cl_contact.Check_Addr_Line_1 AS checkAddressLine1,
+		        cl_contact.Check_Addr_Line_2 AS checkAddressLine2,
+		        cl_contact.Check_City AS checkCity,
+		        cl_contact.Check_State AS checkState,
+		        cl_contact.Check_Zip AS checkZip,
+		        cl_contact.Check_Country AS checkCountry
+		FROM    capspay.cl_client_billing_contact cl_contact
+		        LEFT OUTER JOIN capspay.sys_security_user sys_user ON cl_contact.updated_by = sys_user.security_user_id
+		WHERE   cl_contact.is_deleted = 0
+		        AND cl_contact.client_id = #{clientId}
+		ORDER BY cl_contact.production_company,
+		        cl_contact.contact_title,
+		        cl_contact.addr_line_1,
+		        cl_contact.addr_line_2,
+		        cl_contact.addr_type,
+		        cl_contact.city,
+		        cl_contact.state,
+		        cl_contact.zip,
+		        cl_contact.country,
+		        cl_contact.phone1,
+		        cl_contact.phone2,
+		        cl_contact.fax,
+		        cl_contact.email;
     </select>
     
     <select id="getClientBillingContactComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientBillingContactDto">
