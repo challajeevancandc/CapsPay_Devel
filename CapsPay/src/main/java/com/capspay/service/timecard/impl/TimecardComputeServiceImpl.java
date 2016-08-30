@@ -305,12 +305,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		Integer producerStartOfWeekDayNumber = null;
 		Calendar c = Calendar.getInstance();
 
+		// Check for producers start of week
 		if (StringUtils.isNotBlank(tch.getStartOfProducersWeek()) && tch.getIsOnProducerWeek() == 1) {
 			c.setTime(DateUtil.parseDate(tch.getStartOfProducersWeek()));
 			producerStartOfWeekDayNumber = c.get(Calendar.DAY_OF_WEEK);
 		}
+		
 		boolean isProdStartWeekApplied = false;
-		String producerStartOfWeek = tch.getStartOfProducersWeek();
 
 		CrewTimecardDayDto tcd = timecardDayList.get(firstDataEntryDay);
 
@@ -344,12 +345,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tcd = timecardDayList.get(i);
 			tcd.setGridIndex(i);
 			c.setTime(DateUtil.parseDate(tcd.getGridDate()));
-
-			System.out.println(tcd.getWorkStatus());
 			
 			if (dayNumber > 7 || (producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK))) {
-				dayNumber = 1;
-				consecutiveDayNumber = 1;
+				dayNumber = 0;
+				consecutiveDayNumber = 0;
 			}
 
 			HtgCdRule cdRule = getCdRule(tch, htgDetails, tcd, i, consecutiveDayNumber + 1, dayNumber + 1, firstDataEntryDay, false, tcd.getGridDate());
