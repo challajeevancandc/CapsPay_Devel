@@ -166,6 +166,12 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 	}, {
 		name : 'isUseCostcodeMapping',
 		type : 'int'
+	}, {
+		name : 'startOfProducersWeek',
+		type : 'string'
+	}, {
+		name : 'isOnProducerWeek',
+		type : 'int'
 	},
 
 	// Employee information

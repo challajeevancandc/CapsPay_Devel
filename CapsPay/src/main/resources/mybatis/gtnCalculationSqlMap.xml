@@ -307,7 +307,7 @@
 	 
 	<update id="updateInvoiceGroupPayDate" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
-		SET Status = #{payDate}
+		SET pay_date = #{payDate}
 		WHERE Invoice_Group_Id = #{invoiceGroupId};
 	 </update>
 	 
