@@ -386,15 +386,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtSSN').focus(false, 10);
 		var stateStore = me.getStore('stateComboList');
 		stateStore.filter('iso', 'US');
-		if (Permission.isUserAuthorized('EorEmployeeDeduction_RO', null)) {
+		if (Permission.isUserAuthorized('EorEmployeeDeduction_RO', null) && me.lookupReference('addEorEmployeeDeduction')) {
 			me.lookupReference('addEorEmployeeDeduction').disable();
 			me.lookupReference('deleteEorEmployeeDeduction').disable();
 		}
-		if (Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
+		if (Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null) && me.lookupReference('addEorEmployeeGarnishment')) {
 			me.lookupReference('addEorEmployeeGarnishment').disable();
 			me.lookupReference('deleteEorEmployeeGarnishment').disable();
 		}
-		if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
+		if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
 			me.lookupReference('addEorEmployeeMinorTrustFund').disable();
 			me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
 		}
