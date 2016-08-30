@@ -1505,6 +1505,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			con = dataSource.getConnection();
 
+			con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+			con.setReadOnly(true);
+			
 			String printFile = uniqFilename + ".jprint";
 			try {
 				JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), environment.getProperty("FILESERVER_TMPPATH") + printFile, fillParams, con);

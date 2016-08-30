@@ -34,7 +34,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.DateUtil;
 
 
-@Transactional (propagation = Propagation.REQUIRED, timeout = 1200)
+@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 @Service(value = "preInvoiceAuditService")
 public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtility implements PreInvoiceAuditService {
 
@@ -129,7 +129,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRED, timeout = 1200)
+	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updateUser) throws Exception {
 		int isFinalized = 0;
 		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
@@ -189,7 +189,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRED, timeout = 1200)
+	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
 		List<Long> batchIdList = new ArrayList<Long>();
 		
@@ -227,7 +227,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRED, timeout = 1200)
+	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
 		if (StringUtils.isBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
@@ -262,7 +262,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRED, timeout = 1200)
+	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto finalizeInvoiceGroup(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
 		if (StringUtils.isBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();

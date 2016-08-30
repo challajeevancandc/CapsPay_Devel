@@ -176,10 +176,11 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		
 		// update invoice group status
 		gtnCalculationService.updateInvoiceGroupsForCheck(checkPrintingDtos);
-				
+		
 		if (!isReprintChecks) {
 			try {
 				// get check number sequences
+				gtnService.saveInvoiceLog(jobs.get(0).getInvoiceGroupId(), jobs.get(0).getUserId(), "LockBankCheck");
 				checkNumberDto = gtnService.lockBankCheckNumber(jobs.get(0));
 				if (!checkNumberDto.isOk()) {
 					logger.error(checkNumberDto.getErrorMessage());
@@ -238,7 +239,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				if(jobs.size() == 0) {
 					return processedJobs;
 				}
-				
+				gtnService.saveInvoiceLog(jobs.get(0).getInvoiceGroupId(), jobs.get(0).getUserId(), "UnlockBankCheck");
 				if (gtnService.updateBankNextCheckNumber(checkNumberDto) != 1) {
 					String errorMessage = "Cannot update the Next Check number for the Bank";
 					jobs.get(0).setErrorMessage(errorMessage);
