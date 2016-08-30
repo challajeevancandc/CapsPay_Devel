@@ -386,6 +386,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtSSN').focus(false, 10);
 		var stateStore = me.getStore('stateComboList');
 		stateStore.filter('iso', 'US');
+		if (Permission.isUserAuthorized('EorEmployeeDeduction_RO', null)) {
+			me.lookupReference('addEorEmployeeDeduction').disable();
+			me.lookupReference('deleteEorEmployeeDeduction').disable();
+		}
+		if (Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
+			me.lookupReference('addEorEmployeeGarnishment').disable();
+			me.lookupReference('deleteEorEmployeeGarnishment').disable();
+		}
+		if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
+			me.lookupReference('addEorEmployeeMinorTrustFund').disable();
+			me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
+		}
 	},
 
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
@@ -2734,7 +2746,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				this.getUnionList('', null);
 				me.lookupReference('unionLocalCombo').setValue(selectedRecord.get('unionLocalId'));
 			}
-			me.lookupReference('deleteEorEmployeeDeduction').setDisabled(false);
+			if (!Permission.isUserAuthorized('EorEmployeeDeduction_RO', null)) {
+				me.lookupReference('deleteEorEmployeeDeduction').enable();
+			}
 		}
 	},
 
@@ -3497,7 +3511,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('garnishmentTypeCombo').select(selectedRecord.get('garnishmentTypeId'));
 			me.lookupReference('garnishmentTypeCombo').fireEvent('select', me.lookupReference('garnishmentTypeCombo'), selectedRecord.get('garnishmentTypeId'));
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('deleteEorEmployeeGarnishment').setDisabled(false);
+			if (!Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
+				me.lookupReference('deleteEorEmployeeGarnishment').enable();
+			}
 		}
 	},
 	loadGarnishmentTypeForm : function() {
@@ -3765,7 +3781,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('deleteEorEmployeeMinorTrustFund').setDisabled(false);
+			if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
+				me.lookupReference('deleteEorEmployeeMinorTrustFund').enable();
+			}
 		}
 	},
 
