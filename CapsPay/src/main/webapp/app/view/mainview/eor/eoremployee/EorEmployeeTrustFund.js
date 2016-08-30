@@ -120,6 +120,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 				items : [{
 					xtype : 'button',
 					text : 'Add / Update',
+					reference : 'addEorEmployeeMinorTrustFund',
 					handler : 'onAddUpdateEorEmployeeMinorTrustFundBtnClick'// onSaveBtnClick
 				}, {
 					xtype : 'button',
