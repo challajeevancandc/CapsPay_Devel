@@ -1083,10 +1083,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			
 			//Lookup Range Date
 			if (me.lookupReference('fromDate' + i) != null) {
-				params.add(name + '_from', me.lookupReference('fromDate' + i).getValue());
+				params.add(name + '_from', me.lookupReference('fromDate' + i).getRawValue());
 			}
 			if (me.lookupReference('toDate' + i) != null) {
-				params.add(name + '_to', me.lookupReference('toDate' + i).getValue());
+				params.add(name + '_to', me.lookupReference('toDate' + i).getRawValue());
 			}
 			//Generic Text
 			if (me.lookupReference('txtGeneric' + i) != null) {

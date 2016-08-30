@@ -137,7 +137,6 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 		isExportBtn : true,
 		isImportBtn : true,
 		permissionType : 'ClientSui',
-		// permissionType : 'ClClientSui',
 		reference : 'billingSuiForm'
 	}
 
