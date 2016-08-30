@@ -517,6 +517,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			 *  } else { me.getBatchDetailByBatchNumber(field.getRawValue(),me.lookupReference('headerEorCombo').getValue(), 0); }
 			 */}
 	},
+	
+	onBatchChange : function() {
+		var me = this;
+		if (me.lookupReference('headerBatchCombo').getValue() == null || me.lookupReference('headerBatchCombo').getValue() == '') {
+			Helper.removeDependentTabItem('isBatchHeaderDependent');
+		}
+	},
 
 	openTimecardScreen : function() {
 		var me = this;
@@ -616,6 +623,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		});
 
 	},
+	
 	afterAppHeaderViewRender : function() {
 
 		/*
