@@ -89,5 +89,26 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'worksiteEmployer',
+		type : 'string'
+	}, {
+		name : 'checkAddressLine1',
+		type : 'string'
+	}, {
+		name : 'checkAddressLine2',
+		type : 'string'
+	}, {
+		name : 'checkCity',
+		type : 'string'
+	}, {
+		name : 'checkState',
+		type : 'string'
+	}, {
+		name : 'checkZip',
+		type : 'string'
+	}, {
+		name : 'checkCountry',
+		type : 'string'
 	}]
 });

@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		labelSeparator : ''
 	},
 	defaults : {
-		labelWidth : 100,
+		labelWidth : 120,
 		anchor : '100%',
 		maxWidth : 700
 	},
@@ -77,6 +77,13 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		name : 'addressType'
 	}, {
 		xtype : 'customtextfield',
+		fieldLabel : 'Billing Client',
+		maxWidth : 400,
+		name : 'productionCompany',
+		reference : 'txtBillingClient',
+		maxLength : 100
+	}, {
+		xtype : 'customtextfield',
 		fieldLabel : 'Address 1',
 		maxWidth : 400,
 		allowBlank : false,
@@ -101,6 +108,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		layout : 'hbox',
 		items : [{
 			xtype : 'combo',
+			labelWidth : 120,
 			selectOnFocus : true,
 			fieldLabel : 'State',
 			bind : {
@@ -197,10 +205,91 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		maxLength : 90
 	}, {
 		xtype : 'textfield',
-		fieldLabel : 'Production Company',
+		fieldLabel : 'Worksite Employer',
 		maxWidth : 400,
-		name : 'productionCompany',
+		name : 'worksiteEmployer',
+		reference : 'txtWorksiteEmployer',
 		maxLength : 90
+	}, {
+		xtype : 'textfield',
+		fieldLabel : 'Check Address 1',
+		maxWidth : 400,
+		name : 'checkAddressLine1',
+		maxLength : 90
+	}, {
+		xtype : 'textfield',
+		fieldLabel : 'Check Address 2',
+		maxWidth : 400,
+		name : 'checkAddressLine2',
+		maxLength : 90
+	}, {
+		xtype : 'textfield',
+		fieldLabel : 'City', // check city
+		maxWidth : 400,
+		name : 'checkCity',
+		maxLength : 90
+	},
+	
+	{
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'State',
+			bind : {
+				store : '{stateComboList}'
+			},
+			listConfig : {
+				minWidth : 200
+			},
+			maxWidth : 180,
+			width : '50%',
+			labelWidth : 120,
+			valueField : 'state',
+			displayField : 'state',
+			queryMode : 'local',
+			reference : 'checkStateCombo',
+			tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
+			name : 'checkState'
+		}, {
+			xtype : 'customtextfield',
+			fieldLabel : 'Zip',
+			margin : '0 0 0 20',
+			maxWidth : 100,
+			labelWidth : 30,
+			minValue : 0,
+			name : 'checkZip',
+			reference : 'txtCheckZip',
+			width : '20%',
+			// minLength :5,
+			maxLength : 10
+		}, {
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Country',
+			bind : {
+				store : '{countryList}'
+			},
+			listConfig : {
+				minWidth : 300
+			},
+			maxWidth : 250,
+			labelWidth : 50,
+			width : '30%',
+			margin : '0 0 0 20',
+			allowBlank : true,
+			forceSelection : true,
+			valueField : 'iso',
+			displayField : 'name',
+			queryMode : 'local',
+			reference : 'checkCountryCombo',
+			name : 'checkCountry',
+			listeners : {
+				select : 'onCheckCountrySelect'
+			}
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

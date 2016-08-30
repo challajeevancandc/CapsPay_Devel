@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(clientBillingContactListStore, clientCmb);
 		me.getStore('stateComboList').filter('iso', 'US');
+		me.lookupReference('txtBillingClient').setValue(clientCmb.getRawValue());
 	},
 
 	onCountrySelect : function(cmb, rec, eOpts) {
@@ -43,6 +44,16 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		var stateStore = me.getStore('stateComboList');
 		if (countryCombo.getValue()) {
 			stateStore.filter('iso', countryCombo.getValue());
+		}
+	},
+	
+	onCheckCountrySelect : function(cmb, rec, eOpts) {
+		var me = this;
+		var checkCountryCombo = me.lookupReference('countryCombo');
+		me.lookupReference('checkStateCombo').clearValue();
+		var checkStateStore = me.getStore('stateComboList');
+		if (checkCountryCombo.getValue()) {
+			checkStateStore.filter('iso', checkCountryCombo.getValue());
 		}
 	},
 
@@ -68,8 +79,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		me.resetFormFields(me.lookupReference('clientBillingContactForm'));
 		me.getStore('stateComboList').filter('iso', 'US');
+		me.lookupReference('txtBillingClient').setValue(clientCmb.getRawValue());
 	},
 
 	isValidContent : function(clientBillingContactId, addressType) {
@@ -90,7 +103,9 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		me.reloadGrid(me.lookupReference('clientBillingContactGrid'), me.lookupReference('clientBillingContactForm'));
 		me.getStore('stateComboList').filter('iso', 'US');
+		me.lookupReference('txtBillingClient').setValue(clientCmb.getRawValue());
 	}
 });

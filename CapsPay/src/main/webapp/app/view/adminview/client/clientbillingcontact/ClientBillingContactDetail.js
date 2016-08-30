@@ -128,6 +128,41 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			hidden : true,
 			dataIndex : 'email'
 		}, {
+			text : 'Worksite Employer',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'worksiteEmployer'
+		}, {
+			text : 'Check Address 1',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'checkAddressLine1'
+		}, {
+			text : 'Check Address 2',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'checkAddressLine2'
+		}, {
+			text : 'Check City',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'checkCity'
+		}, {
+			text : 'Check State',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'checkState'
+		}, {
+			text : 'Check Zip',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'checkZip'
+		}, {
+			text : 'Check Country',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'checkCountry'
+		}, {
 			text : 'Update Count',
 			minWidth : 100,
 			flex : 1,
@@ -157,7 +192,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		url : 'clientBillingContactController/saveOrUpdateClientBillingContact',
 		region : 'south',
 		flex : 3,
-		maxHeight : 500,
+		maxHeight : 650,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

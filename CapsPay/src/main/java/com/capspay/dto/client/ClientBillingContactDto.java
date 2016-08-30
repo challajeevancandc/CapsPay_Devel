@@ -32,6 +32,13 @@ public class ClientBillingContactDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	private String worksiteEmployer;
+	private String checkAddressLine1;
+	private String checkAddressLine2;
+	private String checkCity;
+	private String checkState;
+	private String checkZip;
+	private String checkCountry;
 
 	public Integer getClientBillingContactId() {
 		return clientBillingContactId;
@@ -231,6 +238,62 @@ public class ClientBillingContactDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getWorksiteEmployer() {
+		return worksiteEmployer;
+	}
+
+	public void setWorksiteEmployer(String worksiteEmployer) {
+		this.worksiteEmployer = worksiteEmployer;
+	}
+
+	public String getCheckAddressLine1() {
+		return checkAddressLine1;
+	}
+
+	public void setCheckAddressLine1(String checkAddressLine1) {
+		this.checkAddressLine1 = checkAddressLine1;
+	}
+
+	public String getCheckAddressLine2() {
+		return checkAddressLine2;
+	}
+
+	public void setCheckAddressLine2(String checkAddressLine2) {
+		this.checkAddressLine2 = checkAddressLine2;
+	}
+
+	public String getCheckCity() {
+		return checkCity;
+	}
+
+	public void setCheckCity(String checkCity) {
+		this.checkCity = checkCity;
+	}
+
+	public String getCheckState() {
+		return checkState;
+	}
+
+	public void setCheckState(String checkState) {
+		this.checkState = checkState;
+	}
+
+	public String getCheckZip() {
+		return checkZip;
+	}
+
+	public void setCheckZip(String checkZip) {
+		this.checkZip = checkZip;
+	}
+
+	public String getCheckCountry() {
+		return checkCountry;
+	}
+
+	public void setCheckCountry(String checkCountry) {
+		this.checkCountry = checkCountry;
 	}
 
 }
