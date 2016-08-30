@@ -7,28 +7,28 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[rp_register] @P_Office                 VARCHAR(45),
-                                        @P_Client_Id              VARCHAR(Max),
-                                        @P_Project_Id             VARCHAR(Max),
-                                        @P_Client_Prod_Job_Num_Id VARCHAR(Max),
-                                        @P_Invoice_Group_From     BIGINT,
-                                        @P_Invoice_Group_To       BIGINT,
-                                        @P_Invoice_From           BIGINT,
-                                        @P_Invoice_To             BIGINT,
-                                        @P_Batch_From             BIGINT,
-                                        @P_Batch_To               BIGINT,
-                                        @P_Ssn_From               VARCHAR(10),
-                                        @P_Ssn_To                 VARCHAR(10),
-                                        @P_Invoice_Date_From      DATE,
-                                        @P_Invoice_Date_To        DATE,
-                                        @P_Work_Date_From         DATE,
-                                        @P_Work_Date_To           DATE,
-                                        @P_Check_Date_From        DATE,
-                                        @P_Check_Date_To          DATE,
-                                        @P_Aggregate_By           VARCHAR(50),
-                                        @P_Order_By               VARCHAR(50),
-                                        @P_Eor                    TINYINT,
-                                        @P_User_Id                INT,
-                                        @P_Is_Gtn_Process         BIT
+                                         @P_Client_Id              VARCHAR(Max),
+                                         @P_Project_Id             VARCHAR(Max),
+                                         @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                         @P_Invoice_Group_From     BIGINT,
+                                         @P_Invoice_Group_To       BIGINT,
+                                         @P_Invoice_From           BIGINT,
+                                         @P_Invoice_To             BIGINT,
+                                         @P_Batch_From             BIGINT,
+                                         @P_Batch_To               BIGINT,
+                                         @P_Ssn_From               VARCHAR(10),
+                                         @P_Ssn_To                 VARCHAR(10),
+                                         @P_Invoice_Date_From      DATE,
+                                         @P_Invoice_Date_To        DATE,
+                                         @P_Work_Date_From         DATE,
+                                         @P_Work_Date_To           DATE,
+                                         @P_Check_Date_From        DATE,
+                                         @P_Check_Date_To          DATE,
+                                         @P_Aggregate_By           VARCHAR(50),
+                                         @P_Order_By               VARCHAR(50),
+                                         @P_Eor                    TINYINT,
+                                         @P_User_Id                INT,
+                                         @P_Is_Gtn_Process         BIT
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -240,67 +240,67 @@ AS
 
       CREATE TABLE #tmp_iwr_register
         (
-           pay_sheet_id         BIGINT DEFAULT '0' NOT NULL,
-           process_center_name  VARCHAR(45) NOT NULL,
-           addr_line_1          VARCHAR(45) DEFAULT '' NOT NULL,
-           addr_line_2          VARCHAR(45) DEFAULT '' NOT NULL,
-           addr_city            VARCHAR(45) DEFAULT '' NOT NULL,
-           addr_state           VARCHAR(15) DEFAULT '' NOT NULL,
-           addr_zip             VARCHAR(10) DEFAULT '' NOT NULL,
-           addr_country         VARCHAR(25) DEFAULT '' NOT NULL,
-           phone                VARCHAR(20) DEFAULT '' NOT NULL,
-           am_customer_num      VARCHAR(15) DEFAULT NULL,
-           client_id            BIGINT DEFAULT '0' NOT NULL,
-           client_name          VARCHAR(4000),
-           client_type          VARCHAR(4000),
-           proj_name            VARCHAR(4000),
-           job_number           VARCHAR(4000),
-           project_id           BIGINT DEFAULT NULL,
-           project_employee_id  BIGINT DEFAULT NULL,
-           eor_employee_id      BIGINT NOT NULL,
-           ssn                  VARCHAR(10) DEFAULT NULL,
-           ssn_masked           VARCHAR(11) DEFAULT NULL,
-           payee                VARCHAR(95) DEFAULT '' NOT NULL,
-           emp_address          VARCHAR(171) DEFAULT NULL,
-           agent_name           VARCHAR(40),
-           agent_address        VARCHAR(157) DEFAULT NULL,
-           corp_name            VARCHAR(45) DEFAULT NULL,
-           fed_id               VARCHAR(11) DEFAULT NULL,
-           corp_address         VARCHAR(192) DEFAULT NULL,
-           is_corp              INT DEFAULT NULL,
-           employee_type        VARCHAR(200),
-           res_state            VARCHAR(2) DEFAULT NULL,
-           filing_status        VARCHAR(255),
-           num_allowances       SMALLINT DEFAULT '0',
-           res_statetaxfiling   VARCHAR(Max),
-           other_statetaxfiling VARCHAR(Max),
-           pay_date             DATE DEFAULT NULL,
-           invoice_group_id     BIGINT DEFAULT '0' NOT NULL,
-           Client_Prod_Job_Num_Id INT NULL,
-		 prod_job_num         VARCHAR(15) DEFAULT '' NOT NULL,
-           prod_job_desc        VARCHAR(60) DEFAULT '' NOT NULL,
-           invoices             VARCHAR(2000),
-           batches              VARCHAR(2000),
-           occ_description      VARCHAR(2000),
-           pay_frequency        VARCHAR(2) DEFAULT NULL,
-           unionlocal           VARCHAR(2000),
-           work_states          VARCHAR(2000),
-           min_work_date        DATE,
-           max_work_date        DATE,
-           work_days            VARCHAR(2000),
-           ps_payment_id        BIGINT DEFAULT NULL,
-           payment_type         VARCHAR(1) DEFAULT NULL,
-           check_number         VARCHAR(40) DEFAULT NULL,
-           check_status         VARCHAR(1) DEFAULT NULL,
-           check_amount         DECIMAL(38, 2) DEFAULT NULL,
-           dd_amount            DECIMAL(38, 2) DEFAULT NULL,
-           aggregate_by         VARCHAR(75) DEFAULT NULL,
-           aggregate_by_header  VARCHAR(75) DEFAULT NULL,
-           order_by_1           VARCHAR(115) DEFAULT NULL,
-           order_by_2           VARCHAR(115) DEFAULT NULL,
-           eor_name             VARCHAR(45) DEFAULT NULL,
-           logo_path            VARCHAR(8000) DEFAULT '' NOT NULL,
-           username             VARCHAR(50)
+           pay_sheet_id           BIGINT DEFAULT '0' NOT NULL,
+           process_center_name    VARCHAR(45) NOT NULL,
+           addr_line_1            VARCHAR(45) DEFAULT '' NOT NULL,
+           addr_line_2            VARCHAR(45) DEFAULT '' NOT NULL,
+           addr_city              VARCHAR(45) DEFAULT '' NOT NULL,
+           addr_state             VARCHAR(15) DEFAULT '' NOT NULL,
+           addr_zip               VARCHAR(10) DEFAULT '' NOT NULL,
+           addr_country           VARCHAR(25) DEFAULT '' NOT NULL,
+           phone                  VARCHAR(20) DEFAULT '' NOT NULL,
+           am_customer_num        VARCHAR(15) DEFAULT NULL,
+           client_id              BIGINT DEFAULT '0' NOT NULL,
+           client_name            VARCHAR(4000),
+           client_type            VARCHAR(4000),
+           proj_name              VARCHAR(4000),
+           job_number             VARCHAR(4000),
+           project_id             BIGINT DEFAULT NULL,
+           project_employee_id    BIGINT DEFAULT NULL,
+           eor_employee_id        BIGINT NOT NULL,
+           ssn                    VARCHAR(10) DEFAULT NULL,
+           ssn_masked             VARCHAR(11) DEFAULT NULL,
+           payee                  VARCHAR(95) DEFAULT '' NOT NULL,
+           emp_address            VARCHAR(171) DEFAULT NULL,
+           agent_name             VARCHAR(40),
+           agent_address          VARCHAR(157) DEFAULT NULL,
+           corp_name              VARCHAR(45) DEFAULT NULL,
+           fed_id                 VARCHAR(11) DEFAULT NULL,
+           corp_address           VARCHAR(192) DEFAULT NULL,
+           is_corp                INT DEFAULT NULL,
+           employee_type          VARCHAR(200),
+           res_state              VARCHAR(2) DEFAULT NULL,
+           filing_status          VARCHAR(255),
+           num_allowances         SMALLINT DEFAULT '0',
+           res_statetaxfiling     VARCHAR(Max),
+           other_statetaxfiling   VARCHAR(Max),
+           pay_date               DATE DEFAULT NULL,
+           invoice_group_id       BIGINT DEFAULT '0' NOT NULL,
+           client_prod_job_num_id INT NULL,
+           prod_job_num           VARCHAR(15) DEFAULT '' NOT NULL,
+           prod_job_desc          VARCHAR(60) DEFAULT '' NOT NULL,
+           invoices               VARCHAR(2000),
+           batches                VARCHAR(2000),
+           occ_description        VARCHAR(2000),
+           pay_frequency          VARCHAR(2) DEFAULT NULL,
+           unionlocal             VARCHAR(2000),
+           work_states            VARCHAR(2000),
+           min_work_date          DATE,
+           max_work_date          DATE,
+           work_days              VARCHAR(2000),
+           ps_payment_id          BIGINT DEFAULT NULL,
+           payment_type           VARCHAR(1) DEFAULT NULL,
+           check_number           VARCHAR(40) DEFAULT NULL,
+           check_status           VARCHAR(1) DEFAULT NULL,
+           check_amount           DECIMAL(38, 2) DEFAULT NULL,
+           dd_amount              DECIMAL(38, 2) DEFAULT NULL,
+           aggregate_by           VARCHAR(75) DEFAULT NULL,
+           aggregate_by_header    VARCHAR(75) DEFAULT NULL,
+           order_by_1             VARCHAR(115) DEFAULT NULL,
+           order_by_2             VARCHAR(115) DEFAULT NULL,
+           eor_name               VARCHAR(45) DEFAULT NULL,
+           logo_path              VARCHAR(8000) DEFAULT '' NOT NULL,
+           username               VARCHAR(50)
         --    PRIMARY KEY (pay_sheet_id),
         )
 
@@ -490,8 +490,8 @@ AS
                                                                        AND tch.is_deleted = 0
                           INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Tcd.client_prod_job_num_id, Tch.client_prod_job_num_id)
                           WHERE      tcg.is_deleted = 0
-                                     AND cpjn.Client_Prod_Job_Num_Id IN (SELECT *
-                                                               FROM   #tmp_client_prod_job_num_id)
+                                     AND cpjn.client_prod_job_num_id IN (SELECT *
+                                                                         FROM   #tmp_client_prod_job_num_id)
                           UNION ALL
                           SELECT     tch.pay_sheet_id
                           FROM       Capspay.Tc_Timecard_Gross tcg
@@ -500,8 +500,8 @@ AS
                           INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Tch.client_prod_job_num_id)
                           WHERE      tcg.is_deleted = 0
                                      AND tcg.timecard_day_id IS NULL
-                                     AND cpjn.Client_Prod_Job_Num_Id IN (SELECT *
-                                                               FROM   #tmp_client_prod_job_num_id)
+                                     AND cpjn.client_prod_job_num_id IN (SELECT *
+                                                                         FROM   #tmp_client_prod_job_num_id)
                           UNION ALL
                           SELECT     tch.pay_sheet_id
                           FROM       Capspay.Tc_Expense tce
@@ -509,8 +509,8 @@ AS
                                                                        AND tch.is_deleted = 0
                           INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(Tce.client_prod_job_num_id, Tch.client_prod_job_num_id)
                           WHERE      tce.is_deleted = 0
-                                     AND cpjn.Client_Prod_Job_Num_Id IN (SELECT *
-                                                               FROM   #tmp_client_prod_job_num_id)
+                                     AND cpjn.client_prod_job_num_id IN (SELECT *
+                                                                         FROM   #tmp_client_prod_job_num_id)
                           UNION ALL
                           SELECT     tch.pay_sheet_id
                           FROM       Capspay.Tc_Other_Pay tco
@@ -518,8 +518,8 @@ AS
                                                                        AND tch.is_deleted = 0
                           INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = Tch.client_prod_job_num_id
                           WHERE      tco.is_deleted = 0
-                                     AND cpjn.Client_Prod_Job_Num_Id IN (SELECT *
-                                                               FROM   #tmp_client_prod_job_num_id)) AS a
+                                     AND cpjn.client_prod_job_num_id IN (SELECT *
+                                                                         FROM   #tmp_client_prod_job_num_id)) AS a
               END
 
             --pay sheets for given parameters
@@ -1404,14 +1404,14 @@ AS
                                    ELSE
                                      tcg.client_name
                                  END)
-                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Client_name,
+                    FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Client_name,
              STUFF((SELECT DISTINCT
                            concat(',', tcg.proj_name)
                     FROM   #tmp_gross_lines tcg
                     WHERE  tcg.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER  BY
                      concat(',', tcg.proj_name)
-                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS proj_name,
+                    FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS proj_name,
              STUFF((SELECT DISTINCT
                            concat(',', tcg.contract_type)
                     FROM   #tmp_gross_lines tcg
@@ -1446,7 +1446,7 @@ AS
                     WHERE      I_iwr_keys.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER      BY
                      isnull(w4_res.w4_parms, '')
-                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS W4_parms,
+                    FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS W4_parms,
              STUFF((SELECT     DISTINCT
                                'Oth State:' + REPLICATE('&nbsp;', 5) + '<b>'
                                + isnull(W4_non_res2.state, '') + '</b>'
@@ -1464,7 +1464,7 @@ AS
                      + isnull(W4_non_res2.state, '') + '</b>'
                      + REPLICATE('&nbsp;', 18)
                      + isnull(W4_non_res2.w4_parms, '') + '<br>'
-                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS res_state_W4_parms,
+                    FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS res_state_W4_parms,
              STUFF((SELECT     DISTINCT
                                concat(',', inv.invoice_num)
                     FROM       #tmp_iwr_keys i_iwr_keys
@@ -1730,13 +1730,12 @@ AS
                  END AS Other_statetaxfiling,
                  Ig.pay_date Pay_date,
                  Ig.invoice_group_id AS Invoice_group_id,
-			  
                  CASE
                    WHEN (@P_Aggregate_By = 'CPJN'
                           OR isnull(@P_Client_Prod_Job_Num_Id, '') != '') THEN
-                     isnull(Cliprod.Client_Prod_Job_Num_Id, '')
+                     Cliprod.client_prod_job_num_id
                    ELSE
-                     ''
+                     NULL
                  END AS Client_Prod_Job_Num_Id,
                  CASE
                    WHEN (@P_Aggregate_By = 'CPJN'
@@ -1771,8 +1770,8 @@ AS
                    WHEN isnull(@P_Aggregate_By, 'Invoice') = 'Invoice' THEN
                      CAST(Ig.invoice_group_id AS CHAR)
                    WHEN @P_Aggregate_By = 'CPJN' THEN
-				   REPLACE(Cliprod.client_prod_job_num_id, '&amp;', '&')
-                     --ISNULL(concat(Cliprod.prod_job_num, ' : ', Cliprod.description), '')
+                     REPLACE(Cliprod.client_prod_job_num_id, '&amp;', '&')
+                   --ISNULL(concat(Cliprod.prod_job_num, ' : ', Cliprod.description), '')
                    WHEN @P_Aggregate_By = 'Project' THEN
                      REPLACE(Proj.project_id, '&amp;', '&')
                    WHEN @P_Aggregate_By = 'Employee' THEN
@@ -1951,8 +1950,8 @@ AS
                 #tmp_Iwr_Register.other_statetaxfiling,
                 #tmp_Iwr_Register.pay_date,
                 #tmp_Iwr_Register.invoice_group_id AS idinvoice_group,
-                #tmp_Iwr_Register.Client_Prod_Job_Num_Id,
-			 #tmp_Iwr_Register.prod_job_num,
+                #tmp_Iwr_Register.client_prod_job_num_id,
+                #tmp_Iwr_Register.prod_job_num,
                 #tmp_Iwr_Register.prod_job_desc,
                 #tmp_Iwr_Register.invoices,
                 #tmp_Iwr_Register.batches,
