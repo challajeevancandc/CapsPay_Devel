@@ -151,9 +151,9 @@ AS
       --  Non-wage compensation
       SELECT     CAST('Miscellaneous & Advances' AS CHAR(50)) AS category,
                  1 AS category_order,
-                 CAST(isnull(dedType.description, '') AS CHAR(50)) AS item_description,
+                 CAST(isnull(dedType.description, '') AS CHAR(255)) AS item_description,
                  CAST(billing.work_state AS CHAR(50)) AS state,
-                 CAST(NULL AS CHAR(50)) AS union_id,
+                 CAST(NULL AS CHAR(255)) AS union_id,
                  CAST(NULL AS CHAR(50)) AS schedule_code,
                  CAST(NULL AS CHAR(50)) AS contract_type,
                  CAST(NULL AS CHAR(50)) AS contract_name,
