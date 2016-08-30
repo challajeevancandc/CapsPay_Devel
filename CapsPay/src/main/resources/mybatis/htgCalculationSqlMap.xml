@@ -1036,7 +1036,7 @@
 	</select>
 	
 	<select id="getScaleRateInformation" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgDayScheduleRate">
-		SELECT TOP(1)
+		SELECT 
 			hso.schedule_occupation_id AS scheduleOccupationId,     	
    		    hs.max_basic_hourly_rate AS maxBasicHourlyRate,
    		    hsr.scale_rate AS scaleRate,
@@ -1068,7 +1068,10 @@
 	        AND hso.occ_code = #{scheduleOccCode}        
 	        AND un.is_deleted = 0
 	        AND hc.contract_id = #{contractId}
-	        <![CDATA[    AND ((SELECT TOP 1 hsr2.effective_date FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id) <= #{startOfWeek}) ]]>  
+	         <![CDATA[AND hsr.Effective_Date <= #{startOfWeek} ]]>
+	        ORDER BY hsr.Effective_Date DESC
+            OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
+<!-- 	        <![CDATA[    AND ((SELECT TOP 1 hsr2.effective_date FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id) <= #{startOfWeek}) ]]>   -->
 <!--             AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id)  -->
 	</select>
 
