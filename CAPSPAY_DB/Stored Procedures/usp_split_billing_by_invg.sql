@@ -95,7 +95,7 @@ AS
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        -- AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
@@ -107,6 +107,7 @@ AS
           WHERE           inv.invoice_group_id = @P_Invoice_Group_Id
                           AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND inv.is_deleted = 0
+					 AND tch.Is_Deleted=0
 
           CREATE INDEX Ix_#tmp_work_billing1
             ON #tmp_work_billing1 (timecard_header_id)
