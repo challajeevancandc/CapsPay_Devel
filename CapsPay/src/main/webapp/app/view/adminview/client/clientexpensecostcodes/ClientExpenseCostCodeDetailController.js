@@ -302,10 +302,10 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		if (!currentForm.isValid()) {
 			return;
 		}
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout : 360000, // 120 seconds
+			timeout : 600000, // 120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {

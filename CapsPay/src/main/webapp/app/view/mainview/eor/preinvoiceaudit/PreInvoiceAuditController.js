@@ -183,10 +183,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				process : 'unConsolidate'
 			};
 
-			Ext.Ajax.setTimeout(600000);
+			Ext.Ajax.setTimeout(6000000);
 			Ext.Ajax.request({
 				url : 'preInvoiceAuditController/unconsolidateInvoiceGroup',
-				timeout : 600000,
+				timeout : 6000000,
 				method : 'POST',
 				params : paramsObject,
 				success : function(response) {
@@ -279,10 +279,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
 
 			// me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
-			Ext.Ajax.setTimeout(600000);
+			Ext.Ajax.setTimeout(6000000);
 			Ext.Ajax.request({
 				url : 'gtnController/rerunInvoiceGroup',
-				timeout : 600000,
+				timeout : 6000000,
 				method : 'POST',
 				jsonData : paramsObject,
 				success : function(response) {
@@ -392,10 +392,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 
 	sendAjaxRequestForRegenerateReport : function(serviceUrl, paramsObject, preInvoiceStore) {
 		var me = this;
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout : 360000, // 120 seconds
+			timeout : 6000000, // 120 seconds
 			method : 'POST',
 			jsonData : paramsObject,
 			// jsonData : formValues,
@@ -434,10 +434,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	},
 
 	sendAjaxRequest : function(serviceUrl, paramsObject, preInvoiceStore) {
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout : 360000, // 120 seconds
+			timeout : 6000000, // 120 seconds
 			method : 'POST',
 			jsonData : paramsObject,
 			// jsonData : formValues,
@@ -478,10 +478,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	},
 	sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject) {
 		var me = this;
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout : 360000, // 120 seconds
+			timeout : 6000000, // 120 seconds
 			method : 'GET',
 			params : paramsObject,
 			// jsonData : formValues,
@@ -620,10 +620,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var rec = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
 		me.lookupReference('preInvoiceAuditListGrid').getStore().remove(rec);
 
-		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : 'gtnController/finalizeInvoiceGroup',
-			timeout : 600000, // 10 min
+			timeout : 6000000, // 10 min
 			method : 'POST',
 			jsonData : paramsObject,
 			// jsonData : formValues,

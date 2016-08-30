@@ -194,10 +194,10 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 	},
 
 	performConsolidateGtnProcess : function(viewController, paramsObject, currentForm, currentGrid) {
-		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : 'gtnController/performConsolidateGtnProcess',
-			timeout : 600000, // 120 seconds
+			timeout : 6000000, // 120 seconds
 			method : 'POST',
 			params : paramsObject,
 			success : function(response) {
