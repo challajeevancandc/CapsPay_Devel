@@ -2054,7 +2054,7 @@ AS
             ON #tbl_cc(eor_id)
 
           INSERT INTO #tbl_cc
-          SELECT     cgd.cost_group_id,
+          SELECT     DISTINCT cgd.cost_group_id,
                      cc.tk1_val,
                      cc.eor_id
           FROM       Capspay.Pr_Invoice_Group ig
