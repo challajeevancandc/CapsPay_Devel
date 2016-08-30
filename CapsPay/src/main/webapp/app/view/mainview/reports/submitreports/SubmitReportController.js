@@ -1087,7 +1087,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			
 			//Lookup Range Date
 			if (me.lookupReference('fromDate' + i) != null) {
-				if (me.lookupReference('fromDate' + i).getRawValue() != '' && me.lookupReference('fromDate' + i).getRawValue().length < 10) {
+				if (me.lookupReference('fromDate' + i).getRawValue() != '' && me.lookupReference('fromDate' + i).getRawValue().length != 10) {
 					params.add(name + '_from', me.lookupReference('fromDate' + i).getRawValue());
 				} else {
 					params.add(name + '_from', null);
@@ -1095,7 +1095,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 			if (me.lookupReference('toDate' + i) != null) {
 				params.add(name + '_to', me.lookupReference('toDate' + i).getRawValue());
-				if (me.lookupReference('toDate' + i).getRawValue() != '' && me.lookupReference('toDate' + i).getRawValue().length < 10) {
+				if (me.lookupReference('toDate' + i).getRawValue() != '' && me.lookupReference('toDate' + i).getRawValue().length != 10) {
 					params.add(name + '_to', me.lookupReference('toDate' + i).getRawValue());
 				} else {
 					params.add(name + '_to', null);
