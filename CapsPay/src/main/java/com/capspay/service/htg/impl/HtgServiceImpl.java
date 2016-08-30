@@ -117,7 +117,6 @@ public class HtgServiceImpl implements HtgService
 			htgDetails.setPreviousWeekWorkHours(BigDecimal.ZERO);
 		}
 		
-		System.out.println(timecardDay.getWorkStatus());
 		HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
 		
 		List<HtgDayPunchData> actualPunchList = new ArrayList<HtgDayPunchData>();
@@ -1897,7 +1896,6 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 			// For Flat penalty
-			
 			if ("F".equals(intervalCode)) {
 				mpAmount = mpAmount.add(intervalList.get(k).getIntervalAmount());
 			} else {
@@ -1963,19 +1961,14 @@ public class HtgServiceImpl implements HtgService
 					temp = temp.multiply(interval);
 					mpAmount = mpAmount.add(temp);
 				}
-				
-				
 			}
-			
-			
-			
+
 			currentTime = currentTime.add(interval);
 			
 			//Once the Last Interval has been reached, continue to use it
 			if ((k+1) < mealDetail.getNumIntervals()) {
 				 k++;
 			}
-			
 		}
 		
 		if (mpAmount.compareTo(BigDecimal.ZERO) > 0) {
