@@ -211,6 +211,7 @@ Ext.define('CapsPay.view.header.Header', {
 			},
 			listeners : {
 				select : 'onBatchSelect',
+				change : 'onBatchChange',
 				specialkey : 'onBatchEnter'
 			}
 		}]
