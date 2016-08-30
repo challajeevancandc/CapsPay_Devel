@@ -5,11 +5,11 @@
 <mapper namespace="crewTimecardSqlMap">
 
 	<select id="getCrewTimecardHeaderDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.CrewTimecardHeaderDto">
-		CapsPay.usp_htg_get_timecard_details_list #{timecardHeaderId}, null
+		CapsPay.usp_htg_get_timecard_details_list #{timecardHeaderId}, 0
     </select>
     
     <select id="getCrewTimecardHeaderDetailListByBatch" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.CrewTimecardHeaderDto">
-    	CapsPay.usp_htg_get_timecard_details_list null, #{batchId}
+    	CapsPay.usp_htg_get_timecard_details_list 0, #{batchId}
     </select>
       
     <select id="getCrewTimecardDayList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.CrewTimecardDayDto">
