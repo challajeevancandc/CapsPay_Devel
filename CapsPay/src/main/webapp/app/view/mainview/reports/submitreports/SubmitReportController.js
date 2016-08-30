@@ -1139,14 +1139,14 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var reportcmb = this.lookupReference('cmbReportList').getSelection();
 		/*var currentForm = me.lookupReference('submitReportForm').getValues();
-		Ext.iterate(currentForm, function(key, value) {
-			if (Ext.isArray(value)) {
-				currentForm[key] = value.toString();
-			}
-		});
 		delete currentForm.undefined;*/
 		if (me.isValidateParams()) {
 			var currentForm = me.getAllParams();
+			Ext.iterate(currentForm, function(key, value) {
+				if (Ext.isArray(value)) {
+					currentForm[key] = value.toString();
+				}
+			});
 			currentForm.rptFmt = me.lookupReference('rdGrpReportFormat').items.get(0).inputValue;
 			currentForm.reportId = reportcmb.get('reportId');
 			currentForm.isCrystal = reportcmb.get('isCrystal');
