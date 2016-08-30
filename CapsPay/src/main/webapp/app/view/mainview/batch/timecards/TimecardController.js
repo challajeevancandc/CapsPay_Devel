@@ -460,14 +460,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					// Hide the progress bar upon
 					// success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 				}
 			},
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
@@ -658,7 +660,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 
 				}
 			},
@@ -666,7 +670,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
@@ -792,7 +796,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 
 				}
 			},
@@ -800,7 +806,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
@@ -975,14 +981,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 				}
 			},
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
@@ -1023,14 +1031,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 				}
 			},
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
@@ -1148,14 +1158,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					} catch (ex) {
 						// Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						if (ex.Message) {
+							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
 					}
 				},
 				failure : function(response) {
 					if (response.responseText) {
 						Ext.Msg.alert('Error', response.responseText);
 					} else {
-						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+						//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 					}
 				}
 			});
@@ -1849,7 +1861,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 
 				}
 			},
@@ -1857,7 +1871,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});

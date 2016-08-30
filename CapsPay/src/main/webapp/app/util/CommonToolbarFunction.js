@@ -436,7 +436,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 
 				}
 			},
@@ -444,7 +446,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
