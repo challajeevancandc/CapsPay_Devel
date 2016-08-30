@@ -1404,14 +1404,14 @@ AS
                                    ELSE
                                      tcg.client_name
                                  END)
-                    FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Client_name,
+                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Client_name,
              STUFF((SELECT DISTINCT
                            concat(',', tcg.proj_name)
                     FROM   #tmp_gross_lines tcg
                     WHERE  tcg.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER  BY
                      concat(',', tcg.proj_name)
-                    FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS proj_name,
+                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS proj_name,
              STUFF((SELECT DISTINCT
                            concat(',', tcg.contract_type)
                     FROM   #tmp_gross_lines tcg
@@ -1446,7 +1446,7 @@ AS
                     WHERE      I_iwr_keys.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER      BY
                      isnull(w4_res.w4_parms, '')
-                    FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS W4_parms,
+                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS W4_parms,
              STUFF((SELECT     DISTINCT
                                'Oth State:' + REPLICATE('&nbsp;', 5) + '<b>'
                                + isnull(W4_non_res2.state, '') + '</b>'
@@ -1464,7 +1464,7 @@ AS
                      + isnull(W4_non_res2.state, '') + '</b>'
                      + REPLICATE('&nbsp;', 18)
                      + isnull(W4_non_res2.w4_parms, '') + '<br>'
-                    FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS res_state_W4_parms,
+                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS res_state_W4_parms,
              STUFF((SELECT     DISTINCT
                                concat(',', inv.invoice_num)
                     FROM       #tmp_iwr_keys i_iwr_keys
@@ -1492,6 +1492,8 @@ AS
       INTO   #tmp_concated_fields
       FROM   #tmp_iwr_keys O_iwr_keys
 
+	 CREATE INDEX IX_#tmp_concated_fields_pay_sheet_id ON #tmp_concated_fields(pay_sheet_id) INCLUDE(Occ_description,Unionlocal,Work_states,Client_name,proj_name,Client_type,Job_number,emp_addr_state,W4_parms,res_state_W4_parms,Invoices,Batches)
+
       SELECT pay_sheet_id,
              work_start_date AS min_work_date,
              work_end_date AS max_work_date,
@@ -1512,9 +1514,11 @@ AS
 
       SET @V_Pay_Sheets=(SELECT COUNT(*)
                          FROM   #tmp_pay_sheet_emp_work_dates)
+					
 
       WHILE @J <= @V_Pay_Sheets
         BEGIN
+	   
             SELECT @V_Min_Work_Date = min_work_date,
                    @V_Max_Work_Date = max_work_date
             FROM   #tmp_pay_sheet_emp_work_dates
@@ -1524,6 +1528,7 @@ AS
 
             WHILE @I <= @V_Date_Diff
               BEGIN
+		    
                   INSERT INTO #generic_gross_dates_stuff
                   SELECT DISTINCT
                          pay_sheet_id,
@@ -1541,6 +1546,7 @@ AS
             SET @J=@J + 1
         END
 
+  
       SELECT DISTINCT
              *
       INTO   #generic_dates_stuff
@@ -1612,7 +1618,7 @@ AS
                                                                AND tcha.is_deleted = 0
       GROUP      BY
         iwr_keys.pay_sheet_id
-
+	   
       --  ---------------------------------
       --  pay sheet header data
       --  ---------------------------------
@@ -1718,7 +1724,7 @@ AS
                  Eor_emp_addr.[state] AS Res_state,
                  W4lu.[description] AS Filing_status,
                  W4_fed.num_allowances AS Num_allowances,
-                 concat('<SPAN STYLE="white-space: pre">', REPLACE(Capspay.rpad('Res State:', 15, '^'), '^', '&nbsp;'), '<b>', REPLACE(Capspay.rpad(conc_fields.emp_addr_state, 20, '^'), '^', '&nbsp;')
+                 concat('<SPAN STYLE="white-space: pre">', REPLACE(SUBSTRING(isnull('Res State:', '')+ REPLICATE('^', 15), 1, 15), '^', '&nbsp;'), '<b>', REPLACE(SUBSTRING(isnull(conc_fields.emp_addr_state, '')+ REPLICATE('^', 20), 1, 20), '^', '&nbsp;')
                  ,
                  '</b>',
                  conc_fields.w4_parms, '</SPAN>') AS Res_statetaxfiling,
@@ -2041,6 +2047,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_ps_work_dates') IS NOT NULL
         DROP TABLE #tmp_ps_work_dates
   ----------------------------------------------------------------------------------------------------
+  
   END
 
 Go 
