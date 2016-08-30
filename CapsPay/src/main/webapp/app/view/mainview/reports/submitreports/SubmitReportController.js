@@ -1074,7 +1074,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var name = me.tempParamList[i].get('parameterName');
 			//Lookup Range Combo
 			if (me.lookupReference('fromRange' + i) != null) {
-				params.add(name + '_from', me.lookupReference('fromRange' + i).getValue());
+				if (me.lookupReference('fromRange' + i).getValue().length > 0) {
+					params.add(name + '_from', me.lookupReference('fromRange' + i).getValue());
+				} else {
+					params.add(name + '_from', null);
+				}
 			}
 			//Lookup Combo
 			if (me.lookupReference('cmbLookup' + i) != null) {
@@ -1083,21 +1087,43 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			
 			//Lookup Range Date
 			if (me.lookupReference('fromDate' + i) != null) {
-				params.add(name + '_from', me.lookupReference('fromDate' + i).getRawValue());
+				if (me.lookupReference('fromDate' + i).getRawValue() != '' && me.lookupReference('fromDate' + i).getRawValue().length < 10) {
+					params.add(name + '_from', me.lookupReference('fromDate' + i).getRawValue());
+				} else {
+					params.add(name + '_from', null);
+				}
 			}
 			if (me.lookupReference('toDate' + i) != null) {
 				params.add(name + '_to', me.lookupReference('toDate' + i).getRawValue());
+				if (me.lookupReference('toDate' + i).getRawValue() != '' && me.lookupReference('toDate' + i).getRawValue().length < 10) {
+					params.add(name + '_to', me.lookupReference('toDate' + i).getRawValue());
+				} else {
+					params.add(name + '_to', null);
+				}
 			}
 			//Generic Text
 			if (me.lookupReference('txtGeneric' + i) != null) {
-				params.add(name, me.lookupReference('txtGeneric' + i).getValue());
+				if (me.lookupReference('txtGeneric' + i).getValue() != '') {
+					params.add(name, me.lookupReference('txtGeneric' + i).getValue());
+				} else {
+					params.add(name, null);
+				}
+				
 			}
 			//Generic Text Range
 			if (me.lookupReference('searchFrom' + i) != null) {
-				params.add(name + '_from', me.lookupReference('searchFrom' + i).getValue());
+				if (me.lookupReference('searchFrom' + i).getValue() != '') {
+					params.add(name + '_from', me.lookupReference('searchFrom' + i).getValue());
+				} else {
+					params.add(name + '_from', null);
+				}
 			}
 			if (me.lookupReference('searchTo' + i) != null) {
-				params.add(name + '_to', me.lookupReference('searchTo' + i).getValue());
+				if (me.lookupReference('searchTo' + i).getValue() != '') {
+					params.add(name + '_to', me.lookupReference('searchTo' + i).getValue());
+				} else {
+					params.add(name + '_to', null);
+				}
 			}
 			if (me.lookupReference('rdGrp' + i) != null) {
 				params.add(name, me.tempParamList[i].get('defaultValue'));
