@@ -11,8 +11,7 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
-          IF @P_Tch_Id IS NULL
-             AND @P_Batch_Id IS NULL
+          IF @P_Tch_Id = 0 AND @P_Batch_Id = 0
             RETURN;
 
           -----Results
@@ -281,8 +280,8 @@ AS
                                                          AND COALESCE(txt.is_deleted, 0) = 0
                            WHERE  tch.is_deleted = 0
                                   AND txt.parent_table = 'TCH'
-                                  AND (COALESCE(@P_Tch_Id, 0) = 0 OR tch.timecard_header_id = @P_Tch_Id)
-                                  AND (COALESCE(@P_Batch_Id, 0) = 0 OR tch.batch_id = @P_Batch_Id)
+                                  AND (@P_Tch_Id = 0 OR tch.timecard_header_id = @P_Tch_Id)
+                                  AND (@P_Batch_Id = 0 OR tch.batch_id = @P_Batch_Id)
                            GROUP  BY
                             txt.parent_key) tch_txt ON tch_txt.parent_key = Tch.timecard_header_id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
@@ -323,8 +322,8 @@ AS
                                                                                       AND emp_addr.is_deleted = 0
           LEFT JOIN       Capspay.Sys_Security_User sysUsr ON sysUsr.security_user_id = tch.updated_by
           WHERE           tch.is_deleted = 0
-                          AND (COALESCE(@P_Batch_Id, 0) = 0 OR tch.batch_id = @P_Batch_Id)
-                          AND (COALESCE(@P_Tch_Id, 0) = 0 OR tch.timecard_header_id = @P_Tch_Id)
+                          AND (@P_Batch_Id = 0 OR tch.batch_id = @P_Batch_Id)
+                          AND (@P_Tch_Id = 0 OR tch.timecard_header_id = @P_Tch_Id)
                           AND (scale_rate.scale_rate_id = (SELECT          TOP(1) iscale_Rate.scale_rate_id
                                                            FROM            Capspay.Hg_Scale_Rate iscale_Rate
                                                            LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = iscale_Rate.contract_type_id
