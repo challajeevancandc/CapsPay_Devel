@@ -191,7 +191,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				params : paramsObject,
 				success : function(response) {
 					try {
-						var result = Ext.decode(response.responseText);
+//						var result = Ext.decode(response.responseText);
 						var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data.invoiceGroupId;
 						var msg = "Invoice Group " + invoiceGroupId + " has been unconsolidated";
 						Ext.Msg.show({
