@@ -1847,8 +1847,8 @@ public class HtgServiceImpl implements HtgService
 		int meal1UsedInterals = 0, meal2UsedInterals = 0;
 		int meal1Numbers = 0, meal2Numbers = 0;
 
-		// No MAX Hours
-		if (mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) <= 0) {
+		// No MAX Hours and already reached maximum meal penalties
+		if (mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) <= 0 || (mpRule.getMaximumMealsWithPenalty() > 0 && mealsWithPenalties >= mpRule.getMaximumMealsWithPenalty())) {
 			 return mealsWithPenalties;
 		}
 		

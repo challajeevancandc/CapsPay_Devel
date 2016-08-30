@@ -518,7 +518,8 @@
 			mpd.is_incl_travel_am AS isIncludeTravelAM,
 			mpd.is_incl_travel_pm AS isIncludeTravelPM,
 			mpd.is_incl_mkup_am AS isIncludeMakeupAM,
-			mpd.is_incl_mkup_pm AS isIncludeMakeupPM
+			mpd.is_incl_mkup_pm AS isIncludeMakeupPM,
+			mpd.Max_Meals_With_Penalty AS maximumMealsWithPenalty
 		FROM       Capspay.Hg_Meal_Penalty_Assignment mpa WITH (NOLOCK)
 		INNER JOIN Capspay.Hg_Meal_Penalty mp WITH (NOLOCK) ON Mp.meal_penalty_id = mpa.meal_penalty_id
 		                                         AND mpa.is_deleted = 0
