@@ -1,10 +1,16 @@
 package com.capspay.controller.inquiry;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
+import javax.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -18,7 +24,15 @@ import com.capspay.dto.inquiry.EmployeeInquiryDto;
 import com.capspay.dto.inquiry.PayTypeComboDto;
 import com.capspay.dto.inquiry.ProjectInquiryDto;
 import com.capspay.service.inquiry.EmployeeInquiryService;
+import com.capspay.utils.ExcelColumnDataTypeEnum;
+import com.capspay.utils.ExcelExportService;
+import com.capspay.utils.ExcelStyleTypeEnum;
 import com.capspay.utils.ResponseList;
+import com.capspay.utils.reports.ExcelColumnData;
+import com.capspay.utils.reports.ExcelColumnHeader;
+import com.capspay.utils.reports.ExcelRowData;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
 public class EmployeeInquiryController {
@@ -27,6 +41,9 @@ public class EmployeeInquiryController {
 	
 	@Autowired
 	private EmployeeInquiryService employeeInquiryService;
+	
+	@Autowired
+	ExcelExportService excelExportService;
 	
 	@RequestMapping(value = "/employeeInquiryController/getEmployeeInquiryList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -88,6 +105,313 @@ public class EmployeeInquiryController {
 	public @ResponseBody List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId) throws Exception {
 		logger.info("EmployeeInquiryController -> getPayTypeComboDetails");
 		return this.employeeInquiryService.getPayTypeComboDetails(description, eorEmployeeId);
+	}
+	
+	
+	@RequestMapping(value = "/employeeInquiryController/getEmployeeInquiryForCsv", method = RequestMethod.GET, produces = "application/xls")
+	public @ResponseBody FileSystemResource getEmployeeInquiryForCsv(String params, HttpServletResponse response) throws Exception {
+		logger.info("EmployeeInquiryController -> getEmployeeInquiryList");
+		
+		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>() {
+			// Convert string of parameters to map
+		});
+		List<EmployeeInquiryDto> employeeInquiryDetailList = new ArrayList<EmployeeInquiryDto>();
+		employeeInquiryDetailList = employeeInquiryService.getEmployeeInquiryListForCsv(parameterMap);
+		/*if (employeeInquiryDetailList != null && !employeeInquiryDetailList.isEmpty()) {
+			// Create column header
+			List<ExcelColumnHeader> columnHeaderList = new ArrayList<ExcelColumnHeader>();
+			
+			ExcelColumnHeader columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Project");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Batch");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("SSN");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Name");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Work Start Date");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Work End Date");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Client Name");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Loc");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Occ Code");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Pay Code");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Pay Units");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Pay Amount");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Hourly Scale Rate");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Pay Rate");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Union");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Contract Type");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Agent");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Invoice Number");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Check Number");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Check Date");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Exp Mask Corp");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Rev Mask");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Job Number");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Customer Number");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Voucher");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+
+			List<ExcelRowData> rowList = new ArrayList<ExcelRowData>();
+			// Create respective rows
+			for (EmployeeInquiryDto employeeInquiry : employeeInquiryDetailList) {
+				ExcelRowData row = new ExcelRowData();
+				
+				List<ExcelColumnData> columnDataList = new ArrayList<ExcelColumnData>();
+				
+				ExcelColumnData columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getProjectName());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.LONG);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getBatchId().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getSsn()); //SSN
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getEmployeeName());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DATE);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getWorkStartDate().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DATE);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getWorkEndDate().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getClientName());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getLocationCode());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getOccupationCode());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getPayCode());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getPayUnits().toString());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getPayAmount().toString());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getHourlyScaleRate().toString());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getPayRate().toString());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getUnionId());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getContractType());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getAgentNumber());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.LONG);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getInvoiceNumber().toString());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.LONG);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getCheckNumber().toString());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DATE);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getCheckDate().toString());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getRevMaskCorp());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getProjectName());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getJobNumber()); // job number
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getCustomerNumber());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(employeeInquiry.getVoucherNumber());
+				columnDataList.add(columnData);
+				
+				row.setExcelColumnDataList(columnDataList);
+				rowList.add(row);
+				
+			}
+			File excelFile = excelExportService.exportToExcel("EmployeeInquiry_", "Scale Rates", columnHeaderList, rowList, 5, response);
+			return new FileSystemResource(excelFile);
+		}*/
+		throw new Exception ("Not able to generate file");
 	}
 	
 	public void setEmployeeInquiryService(EmployeeInquiryService employeeInquiryService) {
