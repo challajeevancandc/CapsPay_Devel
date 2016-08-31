@@ -1,9 +1,5 @@
 SET QUOTED_IDENTIFIER ON
-
-GO
-
 SET ANSI_NULLS ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
@@ -57,7 +53,7 @@ AS
                       COALESCE(tch.guarantee_days, occ.guarantee_days) AS guarantee_days,
                       tch.start_of_week AS startOFWeek,
                       cont.[contract_name],
-                      '' AS fringe_name,
+				  '' AS fringe_name,
                       sched_occ.occ_code,
                       sched_occ.[description] AS occ_description,
                       tch.pay_rate,
@@ -66,19 +62,19 @@ AS
                       tch.hourly_ot_rate,
                       tch.total_gross,
                       car_code,
-                      car_amount AS CAR_Amount,
+                      ISNULL(car_amount, 0) AS CAR_Amount,
                       kit1_code,
-                      kit1_amount AS KIT1_Amount,
+                      ISNULL(kit1_amount, 0) AS KIT1_Amount,
                       kit2_code,
-                      kit2_amount AS KIT2_Amount,
+                      ISNULL(kit2_amount, 0) AS KIT2_Amount,
                       kit3_code,
-                      kit3_amount AS KIT3_Amount,
+                      ISNULL(kit3_amount, 0) AS KIT3_Amount,
                       pd_code,
-                      pd_amount AS PD_Amount,
+                      ISNULL(pd_amount, 0) AS PD_Amount,
                       mil_code,
-                      mil_amount AS MIL_Amount,
+                      ISNULL(mil_amount, 0) AS MIL_Amount,
                       ot_code,
-                      ot_amount AS OT_Amount,
+                      ISNULL(ot_amount, 0) AS OT_Amount,
                       COALESCE(txt.comment, '') AS notesText,
                       '' AS fringe_pay_type_code_VAC,
                       '' AS fringe_costcode_VAC,
@@ -118,7 +114,7 @@ AS
                       NY.addr_state AS NY_Addr_State,
                       NY.addr_zip AS NY_Addr_Zip,
                       NY.phone AS NY_phone,
-                      IIF(expense.exp_timecard_header_id IS NOT NULL, 1, 0) AS Has_Expense
+				  iif(expense.exp_timecard_header_id IS NOT NULL, 1, 0) AS Has_Expense
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                              AND 0 = pb.is_deleted
@@ -153,7 +149,7 @@ AS
       LEFT JOIN       (SELECT st.parent_key AS timecard_header_id,
                               COUNT(*) AS notes,
                               st.comment AS comment
-                       FROM   Capspay.Su_Text st
+                       FROM   CapsPay.Su_Text st
                        WHERE  st.is_deleted = 0
                               AND (parent_table = 'TCH')
                               AND LEN(RTRIM(LTRIM(st.comment))) > 0
@@ -349,11 +345,11 @@ AS
                                                                          END)) fringe_PF ON tch.timecard_header_id = fringe_PF.fringe_pf_timecard_header_id
       INNER JOIN      Capspay.Aa_Eor eor ON cl.eor_id = eor.eor_id
                                             AND eor.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office LA ON LA.office_id = 1 --office_abrev='LA'
+      LEFT JOIN       Capspay.Ax_Office LA ON LA.Office_Id = 1 --office_abrev='LA'
                                               AND LA.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office CH ON CH.office_id = 6 --office_abrev='CH'
+      LEFT JOIN       Capspay.Ax_Office CH ON CH.Office_Id = 6 --office_abrev='CH'
                                               AND CH.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office NY ON NY.office_id = 3 --office_abrev='NY'
+      LEFT JOIN       Capspay.Ax_Office NY ON NY.Office_Id = 3 --office_abrev='NY'
                                               AND NY.is_deleted = 0
       WHERE           (@P_Batch_Id IS NULL
                         OR tch.batch_id = @P_Batch_Id)
@@ -376,11 +372,12 @@ AS
                               ELSE
                                 0
                             END) = 1)
-                      AND ISNULL(tch.timecard_type_id, '') <> 5
+					   AND ISNULL(tch.timecard_type_id, '') <> 5
       ORDER           BY
         employeename,
         tch.start_of_week,
         tch.timecard_header_id;
   END
 
-GO 
+
+GO
