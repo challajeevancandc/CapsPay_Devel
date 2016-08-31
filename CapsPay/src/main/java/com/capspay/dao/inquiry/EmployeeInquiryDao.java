@@ -26,6 +26,5 @@ public interface EmployeeInquiryDao {
 	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId);
 	
 	public List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId);
-	
 
 }

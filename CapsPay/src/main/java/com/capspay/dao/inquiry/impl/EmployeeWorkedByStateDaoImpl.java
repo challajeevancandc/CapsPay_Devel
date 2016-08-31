@@ -12,8 +12,9 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.inquiry.EmployeeWorkedByStateDao;
 import com.capspay.dto.inquiry.EmployeeWorkedByStateDto;
-import com.capspay.utils.ApplicationConstants;
-
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
+import static com.capspay.utils.ApplicationConstants.NULL;
 @Repository
 public class EmployeeWorkedByStateDaoImpl implements EmployeeWorkedByStateDao {
 	private static final Logger logger = LoggerFactory.getLogger(EmployeeWorkedByStateDaoImpl.class);
@@ -31,14 +32,14 @@ public class EmployeeWorkedByStateDaoImpl implements EmployeeWorkedByStateDao {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("eorEmployeeId", eorEmployeeId);
 		parameters.put("officeId", officeId);
-		parameters.put("workState", workState == ApplicationConstants.EMPTY_STRING ? null : workState);
+		parameters.put("workState", workState == EMPTY_STRING ? null : workState);
 		parameters.put("allCheckDates", allCheckDates);
-		parameters.put("checkDateFrom", checkDateFrom == ApplicationConstants.EMPTY_STRING ? null : checkDateFrom);
-		parameters.put("checkDateTo", checkDateTo == ApplicationConstants.EMPTY_STRING ? null : checkDateTo);
+		parameters.put("checkDateFrom", checkDateFrom == EMPTY_STRING ? null : checkDateFrom);
+		parameters.put("checkDateTo", checkDateTo == EMPTY_STRING ? null : checkDateTo);
 		parameters.put("allWorkDates", allWorkDates);
-		parameters.put("workDateFrom", workDateFrom == ApplicationConstants.EMPTY_STRING ? null : workDateFrom);
-		parameters.put("workDateTo", workDateTo == ApplicationConstants.EMPTY_STRING ? null : workDateTo);
-		parameters.put("sortCol", sortColumn +" "+sortOrder);
+		parameters.put("workDateFrom", workDateFrom == EMPTY_STRING ? null : workDateFrom);
+		parameters.put("workDateTo", workDateTo == EMPTY_STRING ? null : workDateTo);
+		parameters.put("sortCol", sortColumn + EMPTY_SPACE + sortOrder);
 		parameters.put("consolidatedBy", consolidatedBy);
 		parameters.put("weekStartDay", weekStartDay);
 		parameters.put("pageOffset", pageOffset);

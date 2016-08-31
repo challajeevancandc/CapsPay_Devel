@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.inquiry.MonthlyWageCountDao;
 import com.capspay.dto.inquiry.MonthlyWageCountDto;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;;
 
 @Repository
 public class MonthlyWageCountDaoImpl implements MonthlyWageCountDao {
@@ -34,11 +35,11 @@ public class MonthlyWageCountDaoImpl implements MonthlyWageCountDao {
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		
 		parameter.put("eorId", eorId);
-		parameter.put("workStartDate", workStartDate);
-		parameter.put("workEndDate", workEndDate);
+		parameter.put("workStartDate", workStartDate == EMPTY_STRING || workStartDate.equals("null") ? null : workStartDate);
+		parameter.put("workEndDate", workEndDate == EMPTY_STRING || workEndDate.equals("null") ? null : workEndDate);
 		parameter.put("isAllWorkDates", isAllWorkDates);
-		parameter.put("checkDateFrom", checkDateFrom);
-		parameter.put("checkDateTo", checkDateTo);
+		parameter.put("checkDateFrom", checkDateFrom == EMPTY_STRING || checkDateFrom.equals("null") ? null : checkDateFrom);
+		parameter.put("checkDateTo", checkDateTo == EMPTY_STRING || checkDateTo.equals("null") ? null : checkDateTo);
 		parameter.put("isAllCheckDates", isAllCheckDates);
 		
 		List<MonthlyWageCountDto> monthlyWageCountList = sessionTemplate.selectList("monthlyWageCountSqlMap.getMonthlyWageCountList", parameter);

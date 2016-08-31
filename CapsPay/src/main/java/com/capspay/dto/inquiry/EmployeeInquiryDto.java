@@ -38,7 +38,9 @@ public class EmployeeInquiryDto implements Serializable {
 	private String employeeName;
 	private Integer IsCheckNumbersAssigned;
 	private Integer IsAdjustment;
-
+	private String ssn;
+	private String jobNumber;
+	
 	public String getProjectName() {
 		return projectName;
 	}
@@ -277,6 +279,22 @@ public class EmployeeInquiryDto implements Serializable {
 
 	public void setIsAdjustment(Integer isAdjustment) {
 		IsAdjustment = isAdjustment;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getJobNumber() {
+		return jobNumber;
+	}
+
+	public void setJobNumber(String jobNumber) {
+		this.jobNumber = jobNumber;
 	}
 	
 }

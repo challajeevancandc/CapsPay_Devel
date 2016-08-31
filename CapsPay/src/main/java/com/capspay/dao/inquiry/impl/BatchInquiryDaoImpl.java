@@ -14,7 +14,9 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.inquiry.BatchInquiryDao;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.inquiry.BatchInquiryDto;
-import com.capspay.utils.ApplicationConstants;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
+import static com.capspay.utils.ApplicationConstants.NULL;
 
 @Repository
 public class BatchInquiryDaoImpl implements BatchInquiryDao {
@@ -32,22 +34,21 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		parameters.put("batchId", batchId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
-		parameters.put("batchStatus", batchStatus == ApplicationConstants.EMPTY_STRING ? '*' : batchStatus);
-		parameters.put("invoiceNumber", invoiceNumber == ApplicationConstants.EMPTY_STRING ? null : invoiceNumber);
-		parameters.put("officeId", officeId);
+		parameters.put("batchStatus", batchStatus == EMPTY_STRING ? '*' : batchStatus);
+		parameters.put("invoiceNumber", invoiceNumber == EMPTY_STRING ? null : invoiceNumber);
+		parameters.put("officeId", officeId == null || officeId == 0 ? null : officeId);
 		parameters.put("allInvoice", allInvoice);
-		parameters.put("invoiceDateFrom", invoiceDateFrom == ApplicationConstants.EMPTY_STRING ? null : invoiceDateFrom);
-		parameters.put("invoiceDateTo", invoiceDateTo == ApplicationConstants.EMPTY_STRING ? null : invoiceDateTo);
+		parameters.put("invoiceDateFrom", invoiceDateFrom == EMPTY_STRING ? null : invoiceDateFrom);
+		parameters.put("invoiceDateTo", invoiceDateTo == EMPTY_STRING ? null : invoiceDateTo);
 		parameters.put("allDue", allDue);
-		parameters.put("dueDateFrom", dueDateFrom == ApplicationConstants.EMPTY_STRING ? null : dueDateFrom);
-		parameters.put("dueDateTo", dueDateTo == ApplicationConstants.EMPTY_STRING ? null : dueDateTo);
+		parameters.put("dueDateFrom", dueDateFrom == EMPTY_STRING ? null : dueDateFrom);
+		parameters.put("dueDateTo", dueDateTo == EMPTY_STRING ? null : dueDateTo);
 		parameters.put("allTrans", allTrans);
-		parameters.put("transactionDateFrom", transactionDateFrom == ApplicationConstants.EMPTY_STRING ? null : transactionDateFrom);
-		parameters.put("transactionDateTo",transactionDateTo == ApplicationConstants.EMPTY_STRING ? null : transactionDateTo);
-		parameters.put("sortCol", sortColumn +" "+sortOrder);
+		parameters.put("transactionDateFrom", transactionDateFrom == EMPTY_STRING ? null : transactionDateFrom);
+		parameters.put("transactionDateTo",transactionDateTo == EMPTY_STRING ? null : transactionDateTo);
+		parameters.put("sortCol", sortColumn + EMPTY_SPACE + sortOrder);
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
-		
 		
 		List<BatchInquiryDto> batchInquiryList = sessionTemplate.selectList("batchInquirySqlMap.getBatchInquiryList", parameters);
 		
