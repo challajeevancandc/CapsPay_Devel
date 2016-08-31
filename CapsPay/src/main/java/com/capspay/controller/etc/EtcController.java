@@ -344,7 +344,11 @@ public class EtcController extends ErrorHandlingController {
 		Map<String, String> parameters = new HashMap<String, String>();
 		
 		// {"reportName":"caps_tc_batch","batch_key":419354,"header_key":3594607,"only_flagged":0,"only_having_notes":0,"hide_gross":0}
-		parameters.put("reportName", "caps_tc_batch");
+		if ("COMMALLOC".equalsIgnoreCase(etcTimecardDto.getCardType())) {
+			parameters.put("reportName", "caps_tc_batch_Alloc");
+		} else {
+			parameters.put("reportName", "caps_tc_batch");
+		}
 		parameters.put("batch_key", etcTimecardDto.getBatchId());
 		parameters.put("header_key", etcTimecardDto.getTimecardHeaderId());
 		parameters.put("only_flagged", "0");
