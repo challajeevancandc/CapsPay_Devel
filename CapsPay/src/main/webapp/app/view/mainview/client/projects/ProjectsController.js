@@ -85,22 +85,26 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			clientProdJobNumberStore.load();
 
 			projectLocation1Store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
+				'clientId' : clientCmb.getValue(),
+				'isExternalUser' : Helper.isClientUser() ? 1 : 0
 			});
 			projectLocation1Store.load();
 
 			projectLocation2Store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
+				'clientId' : clientCmb.getValue(),
+				'isExternalUser' : Helper.isClientUser() ? 1 : 0
 			});
 			projectLocation2Store.load();
 
 			projectLocation3Store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
+				'clientId' : clientCmb.getValue(),
+				'isExternalUser' : Helper.isClientUser() ? 1 : 0
 			});
 			projectLocation3Store.load();
 
 			projectLocation4Store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
+				'clientId' : clientCmb.getValue(),
+				'isExternalUser' : Helper.isClientUser() ? 1 : 0
 			});
 			projectLocation4Store.load();
 		}

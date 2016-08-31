@@ -207,7 +207,9 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	public List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer isExternalUser) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> getClientWorkLocationList");
 		try {
-			isExternalUser = 0;
+			if (isExternalUser == null || isExternalUser == 0) {
+				isExternalUser = 0;
+			}
 			List<LocationComboDto> locationComboDto = projectLocationDao.getClientWorkLocationList(clientId, isExternalUser);
 			return locationComboDto;
 		} catch (Exception e) {
