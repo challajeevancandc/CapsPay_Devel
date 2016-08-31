@@ -116,7 +116,7 @@ public class EmployeeInquiryController {
 			// Convert string of parameters to map
 		});
 		List<EmployeeInquiryDto> employeeInquiryDetailList = new ArrayList<EmployeeInquiryDto>();
-		employeeInquiryDetailList = employeeInquiryService.getEmployeeInquiryListForCsv(parameterMap);
+		//employeeInquiryDetailList = employeeInquiryService.getEmployeeInquiryListForCsv(parameterMap);
 		/*if (employeeInquiryDetailList != null && !employeeInquiryDetailList.isEmpty()) {
 			// Create column header
 			List<ExcelColumnHeader> columnHeaderList = new ArrayList<ExcelColumnHeader>();
