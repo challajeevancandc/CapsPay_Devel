@@ -1,39 +1,39 @@
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_alloc] @P_Timecard_Header_Id BIGINT
 AS
   BEGIN
-      SELECT timecard_header_id,
+      SELECT timecard_header_id AS idtimecard_header,
              CONVERT(DATE, g_date) AS g_date,
-             g_mult,
-             g_work_zone,
-             occ_desc,
-             g_grid_index,
-             g_fixed_hdr,
-             mp1units,
-             mp2units,
-             g_mp_units_str,
+             g_mult AS g_mult,
+             g_work_zone AS g_work_zone,
+             occ_desc AS occ_desc,
+             g_grid_index AS g_grid_index,
+             g_fixed_hdr AS g_fixed_hdr,
+             mp1units AS mp1units,
+             mp2units AS mp2units,
+             g_mp_units_str AS g_mp_units_str,
              CASE
                WHEN colnumber = 100 THEN
-                 isnull(g_fixed_hdr, 'ST')
+                 ISNULL(g_fixed_hdr, 'ST')
              END AS col_hdr100,
              CASE
                WHEN colnumber = 150 THEN
-                 isnull(g_fixed_hdr, '1.5G')
+                 ISNULL(g_fixed_hdr, '1.5G')
              END AS col_hdr150,
              CASE
                WHEN colnumber = 151 THEN
-                 isnull(g_fixed_hdr, '1.5X')
+                 ISNULL(g_fixed_hdr, '1.5X')
              END AS col_hdr151,
              CASE
                WHEN colnumber = 200 THEN
-                 isnull(g_fixed_hdr, '2X')
+                 ISNULL(g_fixed_hdr, '2X')
              END AS col_hdr200,
              CASE
                WHEN colnumber = 1 THEN
@@ -49,45 +49,45 @@ AS
              END AS col_hdr3,
              CASE
                WHEN colnumber = 900 THEN
-                 isnull(g_fixed_hdr, 'MPs')
+                 ISNULL(g_fixed_hdr, 'MPs')
              END AS col_hdrMP,
              CASE
                WHEN colnumber = 901 THEN
-                 isnull(g_fixed_hdr, 'TURN-AROUND')
+                 ISNULL(g_fixed_hdr, 'TURN-AROUND')
              END AS col_hdrRV,
              CASE
                WHEN colnumber = 902 THEN
-                 isnull(g_fixed_hdr, 'Stunt Adjust.')
+                 ISNULL(g_fixed_hdr, 'Stunt Adjust.')
              END AS col_hdrTR,
              CASE
                WHEN colnumber = 903 THEN
-                 isnull(g_fixed_hdr, 'OTHER')
+                 ISNULL(g_fixed_hdr, 'OTHER')
              END AS col_hdrNP,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 100 THEN
                         (g_mult_units)
                     END, 0) AS col100_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 150 THEN
                         (g_mult_units)
                     END, 0) AS col150_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 151 THEN
                         (g_mult_units)
                     END, 0) AS col151_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 200 THEN
                         (g_mult_units)
                     END, 0) AS col200_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 1 THEN
                         (g_mult_units)
                     END, 0) AS col1_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 2 THEN
                         (g_mult_units)
                     END, 0) AS col2_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 3 THEN
                         (g_mult_units)
                     END, 0) AS col3_units,
@@ -95,138 +95,138 @@ AS
                WHEN colnumber = 900 THEN
                  (g_mp_units_str)
              END AS colMP_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 901 THEN
                         (g_mult_units)
                     END, 0) AS colRV_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 902 THEN
                         (g_mult_units)
                     END, 0) AS colTR_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 903 THEN
                         (g_mult_units)
                     END, 0) AS colNP_units,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 100 THEN
                         (g_gross)
                     END, 0) AS col100_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 150 THEN
                         (g_gross)
                     END, 0) AS col150_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 151 THEN
                         (g_gross)
                     END, 0) AS col151_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 200 THEN
                         (g_gross)
                     END, 0) AS col200_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 1 THEN
                         (g_gross)
                     END, 0) AS col1_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 2 THEN
                         (g_gross)
                     END, 0) AS col2_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 3 THEN
                         (g_gross)
                     END, 0) AS col3_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 900 THEN
                         (g_gross)
                     END, 0) AS colMP_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 901 THEN
                         (g_gross)
                     END, 0) AS colRV_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 902 THEN
                         (g_gross)
                     END, 0) AS colTR_gross,
-             isnull(CASE
+             ISNULL(CASE
                       WHEN colnumber = 903 THEN
                         (g_gross)
                     END, 0) AS colNP_gross,
-             isnull((CASE
+             ISNULL((CASE
                        WHEN colnumber = 902 THEN
                          (g_fixed_hdr)
                      END), 'Stunt Adjust.') AS col_hdrSA,
-             isnull(sag_stunt_adj, 0) AS colSag_stunt_adj,
-             isnull(g_gross, 0) AS g_gross,
+             ISNULL(sag_stunt_adj, 0) AS colSag_stunt_adj,
+             ISNULL(g_gross, 0) AS g_gross,
              CASE
-               WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
+               WHEN ISNULL(actual_unpaid_travel_hours, 0) > 0 THEN
                  'unpaid'
                ELSE
                  ''
              END AS colTR_unpaid_label,
-             tcdtk1_val,
-             tcdtk2_val,
-             tcdtk3_val,
-             tcdtk4_val,
-             tcdtk5_val,
-             tcdtk6_val,
-             tcdtk7_val,
-             tcdtk8_val,
-             tcdtk9_val,
-             tcdtk10_val,
-             split_type,
-             calc_by,
-             tk1_val,
-             tk2_val,
-             tk3_val,
-             tk4_val,
-             tk5_val,
-             tk6_val,
-             tk7_val,
-             tk8_val,
-             tk9_val,
-             tk10_val,
-             tk1_name,
-             tk2_name,
-             tk3_name,
-             tk4_name,
-             tk5_name,
-             tk6_name,
-             tk7_name,
-             tk8_name,
-             tk9_name,
-             tk10_name,
-             pay_rate,
-             g_is_waive_mp1 tc_timecard_detail_G_Is_Waive_Mp1,
-             g_is_waive_mp2 tc_timecard_detail_G_Is_Waive_Mp2,
-             g_is_work tc_timecard_detail_g_is_work,
-             w_status,
-             g_is_idle tc_timecard_detail_g_Idle,
-             g_is_holiday tc_timecard_detail_g_Holiday,
-             g_is_travel tc_timecard_detail_g_Travel,
-             g_is_ndb tc_timecard_detail_g_ndb,
-             travel_to_leave tc_timecard_detail_travel_to_leave,
-             travel_to_arrive tc_timecard_detail_travel_to_arrive,
-             sag_makeup_ward_to_in tc_timecard_detail_sag_makeup_ward_to_in,
-             sag_makeup_ward_to_out tc_timecard_detail_sag_makeup_ward_to_out,
-             g_time_in tc_timecard_detail_g_In,
-             g_time_out tc_timecard_detail_g_Out,
-             g_time_m1_out tc_timecard_detail_g_m1_Out,
-             g_time_m1_in tc_timecard_detail_g_m1_In,
-             g_time_out tc_timecard_detail_g_m2_Out,
-             g_time_m2_in tc_timecard_detail_g_m2_In,
-             g_time_set_dismissal,
-             sag_makeup_ward_from_in tc_timecard_detail_sag_makeup_ward_from_in,
-             sag_makeup_ward_from_out tc_timecard_detail_sag_makeup_ward_from_out,
-             travel_from_leave tc_timecard_detail_travel_from_leave,
-             travel_from_arrive tc_timecard_detail_travel_from_arrive,
+             tcdtk1_val AS tcdtk1_val,
+             tcdtk2_val AS tcdtk2_val,
+             tcdtk3_val AS tcdtk3_val,
+             tcdtk4_val AS tcdtk4_val,
+             tcdtk5_val AS tcdtk5_val,
+             tcdtk6_val AS tcdtk6_val,
+             tcdtk7_val AS tcdtk7_val,
+             tcdtk8_val AS tcdtk8_val,
+             tcdtk9_val AS tcdtk9_val,
+             tcdtk10_val AS tcdtk10_val,
+             split_type AS split_type,
+             calc_by AS calc_by,
+             tk1_val AS tk1_val,
+             tk2_val AS tk2_val,
+             tk3_val AS tk3_val,
+             tk4_val AS tk4_val,
+             tk5_val AS tk5_val,
+             tk6_val AS tk6_val,
+             tk7_val AS tk7_val,
+             tk8_val AS tk8_val,
+             tk9_val AS tk9_val,
+             tk10_val AS tk10_val,
+             tk1_name AS tk1_name,
+             tk2_name AS tk2_name,
+             tk3_name AS tk3_name,
+             tk4_name AS tk4_name,
+             tk5_name AS tk5_name,
+             tk6_name AS tk6_name,
+             tk7_name AS tk7_name,
+             tk8_name AS tk8_name,
+             tk9_name AS tk9_name,
+             tk10_name AS tk10_name,
+             pay_rate AS pay_rate,
+             g_is_waive_mp1 AS tc_timecard_detail_g_waiveMP1,
+             g_is_waive_mp2 AS tc_timecard_detail_g_waiveMP2,
+             g_is_work AS tc_timecard_detail_g_Work,
+             w_status AS w_status,
+             g_is_idle AS tc_timecard_detail_g_Idle,
+             g_is_holiday AS tc_timecard_detail_g_Holiday,
+             g_is_travel AS tc_timecard_detail_g_Travel,
+             g_is_ndb AS tc_timecard_detail_g_ndb,
+             travel_to_leave AS tc_timecard_detail_travel_to_leave,
+             travel_to_arrive AS tc_timecard_detail_travel_to_arrive,
+             sag_makeup_ward_to_in AS tc_timecard_detail_sag_makeup_ward_to_in,
+             sag_makeup_ward_to_out AS tc_timecard_detail_sag_makeup_ward_to_out,
+             g_time_in AS tc_timecard_detail_g_In,
+             g_time_out AS tc_timecard_detail_g_Out,
+             g_time_m1_out AS tc_timecard_detail_g_m1_Out,
+             g_time_m1_in AS tc_timecard_detail_g_m1_In,
+             g_time_out AS tc_timecard_detail_g_m2_Out,
+             g_time_m2_in AS tc_timecard_detail_g_m2_In,
+             g_time_set_dismissal AS g_time_set_dismissal,
+             sag_makeup_ward_from_in AS tc_timecard_detail_sag_makeup_ward_from_in,
+             sag_makeup_ward_from_out AS tc_timecard_detail_sag_makeup_ward_from_out,
+             travel_from_leave AS tc_timecard_detail_travel_from_leave,
+             travel_from_arrive AS tc_timecard_detail_travel_from_arrive,
              CASE
-               WHEN isnull(g_gross, 0) = 0 THEN
+               WHEN ISNULL(g_gross, 0) = 0 THEN
                  NULL
                ELSE
                  cost_code
              END AS Cost_Code,
-             card_has_set_dismissal,
-             sort_order
+             card_has_set_dismissal AS card_has_set_dismissal,
+             sort_order AS sort_order
       FROM   (SELECT tcg.timecard_header_id,
                      tcg.g_date,
                      g_work_zone,
@@ -237,7 +237,7 @@ AS
                      actual_unpaid_travel_hours,
                      CASE
                        WHEN colnumber = 900 THEN
-                         concat(CONVERT(VARCHAR(10), tcg.mp1units), ' / ', CONVERT(VARCHAR(10), tcg.mp2units))
+                         CONCAT(CONVERT(VARCHAR(10), tcg.mp1units), ' / ', CONVERT(VARCHAR(10), tcg.mp2units))
                        ELSE
                          ''
                      END AS g_mp_units_str,
@@ -341,16 +341,16 @@ AS
                          13
                      END AS sort_order
               FROM   (SELECT     tcd.g_grid_index,
-                                 format(grid.grid_date, 'ddd') AS WeekDayName,
+                                 FORMAT(grid.grid_date, 'ddd') AS WeekDayName,
                                  grid.grid_date AS g_date,
                                  g_work_zone,
                                  CASE
                                    WHEN tcd.occupation_id = tch.occupation_id THEN
                                      ''
                                    ELSE
-                                     isnull(sched_occ.description, '')
+                                     ISNULL(sched_occ.description, '')
                                  END AS occ_desc,
-                                 isnull(actual_unpaid_travel_hours, 0) actual_unpaid_travel_hours,
+                                 ISNULL(actual_unpaid_travel_hours, 0) actual_unpaid_travel_hours,
                                  tcd.tk1_val tcdtk1_val,
                                  tcd.tk2_val tcdtk2_val,
                                  tcd.tk3_val tcdtk3_val,
@@ -370,31 +370,31 @@ AS
                                  --tcd.g_time_m2_in,
                                  tcg.g_mult,
                                  COALESCE(tca.split_hours, tcg.g_hours, 0) AS g_hours,
-                                 CONVERT(FLOAT, iif((pay_type_code IN('MP', 'MA', 'MBUY')
+                                 CONVERT(FLOAT, IIF((pay_type_code IN('MP', 'MA', 'MBUY')
                                                      AND tcg.g_mp1units = 1), tca.split_hours, 0)) AS MP1Units,
-                                 CONVERT(FLOAT, iif((pay_type_code IN('MP', 'MA', 'MBUY')
+                                 CONVERT(FLOAT, IIF((pay_type_code IN('MP', 'MA', 'MBUY')
                                                      AND tcg.g_mp2units = 1), tca.split_hours, 0)) AS MP2Units,
                                  --(ISNULL(g_mp1units, 0) + ISNULL(g_mp2units, 0)) AS MPUnits,
-                                 isnull(tca.tk1_val, tcg.tk1_val) AS tk1_val,
-                                 isnull(tca.tk2_val, tcg.tk2_val) AS tk2_val,
-                                 isnull(tca.tk3_val, tcg.tk3_val) AS tk3_val,
-                                 isnull(tca.tk4_val, tcg.tk4_val) AS tk4_val,
-                                 isnull(tca.tk5_val, tcg.tk5_val) AS tk5_val,
-                                 isnull(tca.tk6_val, tcg.tk6_val) AS tk6_val,
-                                 isnull(tca.tk7_val, tcg.tk7_val) AS tk7_val,
-                                 isnull(tca.tk8_val, tcg.tk8_val) AS tk8_val,
-                                 isnull(tca.tk9_val, tcg.tk9_val) AS tk9_val,
-                                 isnull(tca.tk10_val, tcg.tk10_val) AS tk10_val,
-                                 iif(tk_set.is_tk1_allow = 1, tk_set.tk1_name, NULL) AS tk1_name,
-                                 iif(tk_set.is_tk2_allow = 1, tk_set.tk2_name, NULL) AS tk2_name,
-                                 iif(tk_set.is_tk3_allow = 1, tk_set.tk3_name, NULL) AS tk3_name,
-                                 iif(tk_set.is_tk4_allow = 1, tk_set.tk4_name, NULL) AS tk4_name,
-                                 iif(tk_set.is_tk5_allow = 1, tk_set.tk5_name, NULL) AS tk5_name,
-                                 iif(tk_set.is_tk6_allow = 1, tk_set.tk6_name, NULL) AS tk6_name,
-                                 iif(tk_set.is_tk7_allow = 1, tk_set.tk7_name, NULL) AS tk7_name,
-                                 iif(tk_set.is_tk8_allow = 1, tk_set.tk8_name, NULL) AS tk8_name,
-                                 iif(tk_set.is_tk9_allow = 1, tk_set.tk9_name, NULL) AS tk9_name,
-                                 iif(tk_set.is_tk10_allow = 1, tk_set.tk10_name, NULL) AS tk10_name,
+                                 ISNULL(tca.tk1_val, tcg.tk1_val) AS tk1_val,
+                                 ISNULL(tca.tk2_val, tcg.tk2_val) AS tk2_val,
+                                 ISNULL(tca.tk3_val, tcg.tk3_val) AS tk3_val,
+                                 ISNULL(tca.tk4_val, tcg.tk4_val) AS tk4_val,
+                                 ISNULL(tca.tk5_val, tcg.tk5_val) AS tk5_val,
+                                 ISNULL(tca.tk6_val, tcg.tk6_val) AS tk6_val,
+                                 ISNULL(tca.tk7_val, tcg.tk7_val) AS tk7_val,
+                                 ISNULL(tca.tk8_val, tcg.tk8_val) AS tk8_val,
+                                 ISNULL(tca.tk9_val, tcg.tk9_val) AS tk9_val,
+                                 ISNULL(tca.tk10_val, tcg.tk10_val) AS tk10_val,
+                                 IIF(tk_set.is_tk1_allow = 1, tk_set.tk1_name, NULL) AS tk1_name,
+                                 IIF(tk_set.is_tk2_allow = 1, tk_set.tk2_name, NULL) AS tk2_name,
+                                 IIF(tk_set.is_tk3_allow = 1, tk_set.tk3_name, NULL) AS tk3_name,
+                                 IIF(tk_set.is_tk4_allow = 1, tk_set.tk4_name, NULL) AS tk4_name,
+                                 IIF(tk_set.is_tk5_allow = 1, tk_set.tk5_name, NULL) AS tk5_name,
+                                 IIF(tk_set.is_tk6_allow = 1, tk_set.tk6_name, NULL) AS tk6_name,
+                                 IIF(tk_set.is_tk7_allow = 1, tk_set.tk7_name, NULL) AS tk7_name,
+                                 IIF(tk_set.is_tk8_allow = 1, tk_set.tk8_name, NULL) AS tk8_name,
+                                 IIF(tk_set.is_tk9_allow = 1, tk_set.tk9_name, NULL) AS tk9_name,
+                                 IIF(tk_set.is_tk10_allow = 1, tk_set.tk10_name, NULL) AS tk10_name,
                                  tca.split_type,
                                  tca.calc_by,
                                  CASE
@@ -440,7 +440,7 @@ AS
                                          WHEN tcg.g_mult = 600 THEN
                                            '6X'
                                          ELSE
-                                           concat(RTRIM(CAST(CAST(tcg.g_mult / 100.0 AS DECIMAL(5, 2)) AS CHAR(6))), 'X')
+                                           CONCAT(RTRIM(CAST(CAST(tcg.g_mult / 100.0 AS DECIMAL(5, 2)) AS CHAR(6))), 'X')
                                        END) AS CHAR(6)) AS g_mult_hdr,
                                  CASE
                                    WHEN pay_type_code IN('MP', 'MA', 'MBUY') THEN
@@ -486,7 +486,7 @@ AS
                                  tcd.g_is_idle,
                                  tcd.g_is_holiday,
                                  tcd.g_is_travel,
-                                 isnull(tcd.g_is_ndb, 0) AS g_is_ndb,
+                                 ISNULL(tcd.g_is_ndb, 0) AS g_is_ndb,
                                  tcd.travel_to_leave,
                                  tcd.travel_to_arrive,
                                  tcd.sag_makeup_ward_to_in,
@@ -502,26 +502,26 @@ AS
                                  tcd.sag_makeup_ward_from_out,
                                  tcd.travel_from_leave,
                                  tcd.travel_from_arrive,
-                                 concat(COALESCE(tcd.tk1_val, ''), CASE
+                                 CONCAT(COALESCE(tcd.tk1_val, ''), CASE
                                                                      WHEN (COALESCE(tcd.tk2_val, '') = '') THEN
                                                                        ''
                                                                      ELSE
-                                                                       concat('.', COALESCE(tcd.tk2_val, ''))
+                                                                       CONCAT('.', COALESCE(tcd.tk2_val, ''))
                                                                    END, CASE
                                                                           WHEN (COALESCE(tcd.tk3_val, '') = '') THEN
                                                                             ''
                                                                           ELSE
-                                                                            concat('.', COALESCE(tcd.tk3_val, ''))
+                                                                            CONCAT('.', COALESCE(tcd.tk3_val, ''))
                                                                         END, CASE
                                                                                WHEN (COALESCE(tcd.tk4_val, '') = '') THEN
                                                                                  ''
                                                                                ELSE
-                                                                                 concat('.', COALESCE(tcd.tk4_val, ''))
+                                                                                 CONCAT('.', COALESCE(tcd.tk4_val, ''))
                                                                              END, CASE
                                                                                     WHEN (COALESCE(tcd.tk5_val, '') = '') THEN
                                                                                       ''
                                                                                     ELSE
-                                                                                      concat('.', COALESCE(tcd.tk5_val, ''))
+                                                                                      CONCAT('.', COALESCE(tcd.tk5_val, ''))
                                                                                   END) AS Cost_Code,
                                  CASE
                                    WHEN COALESCE(g_time_set_dismissal, 0) > 0 THEN
@@ -563,4 +563,4 @@ AS
         sort_order
   END
 
-Go 
+GO 
