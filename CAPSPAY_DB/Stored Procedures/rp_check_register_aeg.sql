@@ -82,7 +82,7 @@ AS
       DECLARE @ReportTitle VARCHAR(23);
       DECLARE @RowNumber VARCHAR(10);
       DECLARE @idPay_Sheet VARCHAR(10);
-	  DECLARE @Sql VARCHAR(MAX); 
+	  DECLARE @Sql NVARCHAR(MAX); 
 
       IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from CR, not Application
         BEGIN
@@ -179,7 +179,7 @@ AS
         DROP TABLE #tmpCTab;
 
 	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE tmp_client_id;
+        DROP TABLE #tmp_client_id;
 
 	  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
         DROP TABLE #tmp_project_id;
@@ -1003,13 +1003,7 @@ AS
                                                                      AND sheet2.Is_Deleted = 0
                                    INNER JOIN CapsPay.Pr_Invoice_Group inv_grp2 ON sheet2.Invoice_Group_Id = inv_grp2.Invoice_Group_Id
                                                                            AND inv_grp2.Is_Deleted = 0
-                                   INNER JOIN Capspay.Pr_Invoice inv2 ON inv_grp2.Invoice_Group_Id = inv2.Invoice_Group_Id
-                                                                 AND inv2.Is_Deleted = 0
-                                   INNER JOIN CapsPay.Pa_Batch batch2 ON inv2.Invoice_Id = batch2.Invoice_Id
-                                                                 AND batch2.Is_Deleted = 0
-                                   INNER JOIN CapsPay.Cl_Project proj2 ON inv_grp2.Project_Id = proj2.Project_Id
-                                   INNER JOIN CapsPay.Cl_Client cli2 ON inv_grp2.Client_Id = cli2.Client_Id
-								   INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on batch2.batch_id = tcHed.Batch_Id
+								   INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on sheet2.Pay_Sheet_Id = tcHed.Pay_Sheet_Id
 																AND tcHed.Is_Deleted = 0
                                    INNER JOIN CapsPay.Tc_Timecard_Gross pcGross2 ON tcHed.Timecard_Header_Id = pcGross2.Timecard_Header_Id
                                                                             AND pcGross2.Is_Deleted = 0
@@ -1578,5 +1572,10 @@ AS
 
       IF OBJECT_ID('tempdb..#tmpCTab') IS NOT NULL
         DROP TABLE #tmpCTab;
+
+	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id;
+
+	  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id;
   END; 
-GO
