@@ -201,7 +201,10 @@ Ext.define('CapsPay.model.client.Projects', {
 		type : 'int'
 	}, {
 		name : 'isActive',
-		type : 'int'
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Active" : "Inactive";
+		},
 	}, {
 		name : 'isInternalUse',
 		type : 'int'
