@@ -41,17 +41,45 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
 		var me = this;
 		me.lookupReference('monthlyWageDateSearchForm').reset();
 		me.fetchMonthlyWageCountList();
-		/*me.lookupReference('cbAllCheckDates').setValue(false);
-		me.lookupReference('cbAllWorkDates').setValue(false);
-		me.lookupReference('workEndDate').setDisabled(true);
-		me.lookupReference('workStartDate').setDisabled(true);
-		me.lookupReference('checkDateFrom').setDisabled(true);
-		me.lookupReference('checkDateTo').setDisabled(true);
-		me.lookupReference('checkDateFrom').setValue('');
-		me.lookupReference('checkDateTo').setValue('');
-		me.lookupReference('workStartDate').setValue('');
-		me.lookupReference('workEndDate').setValue('');*/
+		/*
+		 * me.lookupReference('cbAllCheckDates').setValue(false); me.lookupReference('cbAllWorkDates').setValue(false); me.lookupReference('workEndDate').setDisabled(true); me.lookupReference('workStartDate').setDisabled(true); me.lookupReference('checkDateFrom').setDisabled(true);
+		 * me.lookupReference('checkDateTo').setDisabled(true); me.lookupReference('checkDateFrom').setValue(''); me.lookupReference('checkDateTo').setValue(''); me.lookupReference('workStartDate').setValue(''); me.lookupReference('workEndDate').setValue('');
+		 */
 	},
+	
+	onCSVBtnClick : function() {
+		var me = this;
+		var isAllWorkDates = me.lookupReference('cbAllWorkDates').getValue();
+		var isAllCheckDates = me.lookupReference('cbAllCheckDates').getValue();
+		var checkDateTo = me.lookupReference('checkDateTo').getValue();
+		var checkDateFrom = me.lookupReference('checkDateFrom').getValue();
+		var workStartDate = me.lookupReference('workStartDate').getValue();
+		var workEndDate = me.lookupReference('workEndDate').getValue();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+
+		me.currentForm = me.lookupReference('monthlyWageDateSearchForm');
+		if (me.lookupReference('monthlyWageCountGrid').getStore().data.length > 0) {
+			var paramsObject = {
+					eorId : eorId,
+					isAllWorkDates : isAllWorkDates == false ? 0 : 1,
+					isAllCheckDates : isAllCheckDates == false ? 0 : 1,
+					checkDateFrom : checkDateFrom == undefined || checkDateFrom == '' ? null : checkDateFrom,
+					checkDateTo : checkDateTo == undefined ||  checkDateTo == '' ? null : checkDateTo,
+					workStartDate : workStartDate == undefined || workStartDate == '' ? null : workStartDate,
+					workEndDate : workEndDate == undefined || workEndDate == '' ? null : workEndDate
+				};
+			me.sendAjaxRequestforExportScaleRate('monthlyWageCountController/getMonthlyWageCountListCsv', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+		}
+	},
+	
+	sendAjaxRequestforExportScaleRate : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?eorId=" + paramsObject.eorId + "&isAllWorkDates=" + paramsObject.isAllWorkDates + "&isAllCheckDates=" + paramsObject.isAllCheckDates
+				+ "&checkDateFrom=" + paramsObject.checkDateFrom + "&checkDateTo=" + paramsObject.checkDateTo + "&workStartDate=" + paramsObject.workStartDate + "&workEndDate=" + paramsObject.workEndDate, "_blank");
+		return;
+	},
+	
 	onSearchBtnClick : function(btn) {
 		var me = this;
 		me.fetchMonthlyWageCountList();

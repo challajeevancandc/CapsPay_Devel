@@ -161,7 +161,67 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 	},
 
 	onCSVBtnClick : function(btn) {
+		var me = this;
+		var currentForm = me.lookupReference('employeeSearchForm').getValues();
+		var paymentStatus = 1;
+		var consolidatedBy = 0;
+		if (me.lookupReference('employeeGrid').getStore().data.length > 0) {
+			
+			if (currentForm.paymentStatus == 'Both') {
+				paymentStatus = 1;
+			} else if (currentForm.paymentStatus == 'Paid') {
+				paymentStatus = 2;
+			} else {
+				paymentStatus = 3;
+			}
 
+			if (currentForm.consolidateBy == 'N') {
+				consolidatedBy = 0;
+			} else if (currentForm.consolidateBy == 'B') {
+				consolidatedBy = 1;
+			} else {
+				consolidatedBy = 2;
+			}
+			
+			var paramsObject = {
+					eorEmployeeId : me.lookupReference('txtEorEmployeeId').getValue(),
+					clientId : currentForm.clientId,
+					projectId : currentForm.projectId,
+					unionLocalId : currentForm.unionLocalId,
+					occupationCode : currentForm.occupationCode,
+					payType : currentForm.payTypeId,
+					batchId : currentForm.batchId,
+					voucherNumber : currentForm.voucherNumber == undefined ? '' : currentForm.voucherNumber,
+					checkNumber : currentForm.checkNumber,
+					isAllWorkDates : currentForm.isAllWorkDates,
+					workStartDateFrom : currentForm.workStartDateFrom == undefined ? '' : currentForm.workStartDateFrom,
+					workStartDateTo : currentForm.workStartDateTo == undefined ? '' : currentForm.workStartDateTo,
+					isAllCheckDates : currentForm.isAllCheckDates,
+					checkDateFrom : currentForm.checkDateFrom == undefined ? '' : currentForm.checkDateFrom,
+					checkDateTo : currentForm.checkDateTo == undefined ? '' : currentForm.checkDateTo,
+					consolidatedBy : consolidatedBy,
+					paymentStatus : paymentStatus,
+					startIndex : 0,
+					sortColumn : 'checkDate',
+					sortOrder : 'ASC', 
+					pageSize : 10000 // change
+			};
+			me.sendAjaxRequestforEmployeeInquiryCsv('employeeInquiryController/getEmployeeInquiryForCsv', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+		}
+	},
+	
+	sendAjaxRequestforEmployeeInquiryCsv : function(serviceUrl, paramsObject) {
+		
+		window.open(serviceUrl + "?eorEmployeeId=" + paramsObject.eorEmployeeId + "&clientId=" + paramsObject.clientId + "&projectId=" + paramsObject.projectId + "&unionLocalId=" 
+				+ paramsObject.unionLocalId + "&occupationCode=" + paramsObject.occupationCode + "&payType=" + paramsObject.payType + "&batchId=" + paramsObject.batchId + "&voucherNumber=" 
+				+ paramsObject.voucherNumber + "&checkNumber=" + paramsObject.checkNumber + "&isAllWorkDates=" + paramsObject.isAllWorkDates + "&workStartDateFrom=" + paramsObject.workStartDateFrom + "&workStartDateTo=" 
+				+ paramsObject.workStartDateTo + "&isAllCheckDates=" + paramsObject.isAllCheckDates + "&checkDateFrom=" + paramsObject.checkDateFrom + "&checkDateTo=" + paramsObject.checkDateTo + "&consolidatedBy=" 
+				+ paramsObject.consolidatedBy + "&paymentStatus=" + paramsObject.paymentStatus + "&startIndex=" + 0 +
+				"&sortColumn=" + paramsObject.sortColumn + "&sortOrder=" + paramsObject.sortOrder + "&pageSize=" + 10000, "_blank"); // change hardcoded values
+		return;
+		
 	},
 
 	onSelectConsolidateBy : function(combo, record) {

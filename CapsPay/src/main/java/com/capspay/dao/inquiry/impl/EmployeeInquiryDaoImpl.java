@@ -52,11 +52,11 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		params.put("workStartDateFrom", workStartDateFrom == EMPTY_STRING ? null : workStartDateFrom);
 		params.put("workStartDateTo", workStartDateTo == EMPTY_STRING ? null : workStartDateTo);
 		params.put("isAllCheckDates", isAllCheckDates);
-		params.put("checkDateFrom", checkDateFrom  == EMPTY_STRING ? null : checkDateFrom);
+		params.put("checkDateFrom", checkDateFrom  == EMPTY_STRING  ? null : checkDateFrom);
 		params.put("checkDateTo", checkDateTo  == EMPTY_STRING ? null : checkDateTo);
 		params.put("consolidatedBy", consolidatedBy);
 		params.put("paymentStatus", paymentStatus);
-		params.put("orderBy", sortColumn+" "+sortOrder);
+		params.put("orderBy", sortColumn + " " + sortOrder);
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
 		
@@ -108,11 +108,6 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId) {
 		logger.info("EmployeeInquiryDaoImpl -> getPerformanceTypeComboDetails");
 		List<OccupationcodeComboDto> occupationCodeList = new ArrayList<OccupationcodeComboDto>();
-		/*if (contractUnionScheduleOccupationId == -1) {
-			occupationCodeList = sessionManager.selectList("timecardSqlMap.getOccupationCodeList", projectEmployeeId);
-		} else {
-			occupationCodeList = sessionManager.selectList("employeeInquirySqlMap.performanceComboListBasedOnScheduleOccupation", projectEmployeeId);
-		}*/
 		occupationCodeList = sessionManager.selectList("employeeInquirySqlMap.performanceComboListBasedOnScheduleOccupation", eorEmployeeId);
 		return occupationCodeList;
 	}
@@ -138,4 +133,5 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 	public void setSessionManager(SqlSessionTemplate sessionManager) {
 		this.sessionManager = sessionManager;
 	}
+
 }

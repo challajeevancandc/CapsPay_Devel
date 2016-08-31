@@ -104,7 +104,16 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 		}
 	}
 	
+	/*@Override
+	public List<EmployeeInquiryDto> getEmployeeInquiryListForCsv(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer unionLocalId, String occupationCode, Integer payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates 
+			, String workStartDateFrom, String workStartDateTo, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer consolidatedBy, Integer paymentStatus, Integer startIndex 
+			, String sortColumn, String sortOrder, Integer pageSize) {
+		logger.info("EmployeeInquiryServiceImpl -> getEmployeeInquiryListForCsv");
+		return this.employeeInquiryDao.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId, occupationCode, payType, batchId, voucherNumber, checkNumber, isAllWorkDates, workStartDateFrom, workStartDateTo, isAllCheckDates, checkDateFrom, checkDateTo, consolidatedBy, paymentStatus, startIndex, sortColumn, sortOrder, pageSize, 1);
+	}*/
+	
 	public void setEmployeeInquiryDao(EmployeeInquiryDao employeeInquiryDao) {
 		this.employeeInquiryDao = employeeInquiryDao;
 	}
+
 }

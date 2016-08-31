@@ -28,6 +28,7 @@ public class ApplicationConstants {
 	public static final String EMPTY_SPACE = " ";
 	public static final String HYPHEN = "-";
 	public static final String PERCENT = "%";
+	public static final String NULL = "null";
 	
 	public static final String CONCURRENCY_ERROR = "Some other user modified the data, Please refresh and save again.";
 	public static final String CANNOT_DELETE_OCCUPATION_MSG = "This Schedule Occupation is in use and cannot be deleted";

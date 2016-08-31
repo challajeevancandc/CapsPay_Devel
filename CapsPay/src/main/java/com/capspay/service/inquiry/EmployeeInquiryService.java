@@ -27,4 +27,5 @@ public interface EmployeeInquiryService {
 	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId) throws Exception;
 	
 	public List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId) throws Exception;
+	
 }

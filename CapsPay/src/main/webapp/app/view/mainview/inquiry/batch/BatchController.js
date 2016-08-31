@@ -242,6 +242,45 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 		}
 	},
 	onCSVBtnClick : function(btn) {
-
+		var me = this;
+		var currentForm = me.lookupReference('batchsearchForm').getValues();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		if (eorId > 0) {
+			if (me.lookupReference('batchGrid').getStore().data.length > 0) {
+				var paramsObject = {
+					batchId : currentForm.batchId,
+					clientId : currentForm.clientId,
+					projectId : currentForm.projectId,
+					batchStatus : currentForm.batchStatus ? currentForm.batchStatus : '',
+					invoiceNumber : currentForm.invoiceNumber,
+					officeId : currentForm.officeId,
+					allInvoice : currentForm.allInvoice == 0 ? null : currentForm.allInvoice,
+					allTrans : currentForm.allTrans == 0 ? null : currentForm.allTrans,
+					allDue : currentForm.allDue == 0 ? null : currentForm.allDue,
+					invoiceDateFrom : currentForm.invoiceDateFrom == undefined ? '' : currentForm.invoiceDateFrom,
+					invoiceDateTo : currentForm.invoiceDateTo == undefined ? '' : currentForm.invoiceDateTo,
+					transactionDateFrom : currentForm.transDateFrom == undefined ? '' : currentForm.transDateFrom,
+					transactionDateTo : currentForm.transDateTo == undefined ? '' : currentForm.transDateTo,
+					dueDateFrom : currentForm.dueDateFrom == undefined ? '' : currentForm.dueDateFrom,
+					dueDateTo : currentForm.dueDateTo == undefined ? '' : currentForm.dueDateTo,
+					sortOrder : 'DESC',
+					sortColumn : 'batchId'
+				};
+				me.sendAjaxRequestforBatchInquiry('batchInquiryController/getBatchInquiryListCsv', paramsObject);
+			} else {
+				Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+			}
+		}
+	},
+	
+	sendAjaxRequestforBatchInquiry : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?batchId=" + paramsObject.batchId + "&clientId=" + paramsObject.clientId + "&projectId=" + paramsObject.projectId
+				+ "&batchStatus=" + paramsObject.batchStatus + "&invoiceNumber=" + paramsObject.invoiceNumber + "&officeId=" + paramsObject.officeId 
+				+ "&allInvoice=" + paramsObject.allInvoice + "&allTrans=" + paramsObject.allTrans + "&allDue=" + paramsObject.allDue + "&invoiceDateFrom=" 
+				+ paramsObject.invoiceDateFrom + "&invoiceDateTo=" + paramsObject.invoiceDateTo + "&transactionDateFrom=" + paramsObject.transactionDateFrom
+				 + "&transactionDateTo=" + paramsObject.transactionDateTo + "&dueDateFrom=" + paramsObject.dueDateFrom + "&dueDateTo=" + paramsObject.dueDateTo + 
+				 "&startIndex=" + 0 + "&sortColumn=" + paramsObject.sortColumn + "&sortDirection=" + paramsObject.sortOrder + "&pageSize=" + 10000
+				 , "_blank");
+		return;
 	}
 });

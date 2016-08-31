@@ -37,7 +37,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		var selectedRecord = me.lookupReference('employeeWorkedByStateGrid').getSelectionModel().getSelection()[0].data;
 		var workStartDate = selectedRecord.workStartDate;
 		var workEndDate = selectedRecord.workEndDate;
-		var eorEmployeeId = selectedRecord.eorEmployeeId;
 		var drillId = currentForm.drillId;
 		if (drillId == '1') {
 			var ssn = currentForm.ssn;
@@ -106,8 +105,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		me.getEmployeeWorkedByStateList();
 	},
 	/*
-	 * onSelectWeek : function() { var me = this; me.getEmployeeWorkedByStateList();
-	 *  },
+	 * onSelectWeek : function() { var me = this; me.getEmployeeWorkedByStateList(); },
 	 */
 	onSelectWeek : function(field, newValue, oldValue, eOpts) {
 		var me = this;
@@ -140,8 +138,39 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 
 	},
 	onCSVBtnClick : function(btn) {
-
+		var me = this;
+		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
+		if (me.lookupReference('employeeWorkedByStateGrid').getStore().data.length > 0) {
+			var paramsObject = {
+				eorEmployeeId : currentForm.eorEmployeeId,
+				officeId : currentForm.officeId,
+				searchState : currentForm.state,
+				allCheckDates : currentForm.isCheckDate ? 1 : 0,
+				allWorkDates : currentForm.isWorkStartDate ? 1 : 0,
+				workDateFrom : currentForm.workDateFrom ? currentForm.workDateFrom : '',
+				workDateTo : currentForm.workDateTo ? currentForm.workDateTo : '',
+				checkDateFrom : currentForm.fromCheckDate ? currentForm.fromCheckDate : '',
+				checkDateTo : currentForm.toCheckDate ? currentForm.toCheckDate : '',
+				consolidateBy : currentForm.showTotals == 'showDailyTotal' ? 1 : 2,
+				weekStartDay : currentForm.endOfWeek == 'sunday' ? 2 : 1,
+				sortColumn : 'workStartDate',
+				sortOrder : 'ASC'
+			};
+			me.sendAjaxRequestforEmployeeWorkedByState('employeeWorkedByStateController/getEmployeeWorkedByStateListCsv', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+		}
 	},
+	
+	sendAjaxRequestforEmployeeWorkedByState : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?eorEmployeeId=" + paramsObject.eorEmployeeId + "&officeId=" + paramsObject.officeId + "&searchState=" + paramsObject.searchState
+				+ "&allCheckDates=" + paramsObject.allCheckDates + "&allWorkDates=" + paramsObject.allWorkDates + "&workDateFrom=" + paramsObject.workDateFrom 
+				+ "&workDateTo=" + paramsObject.workDateTo + "&checkDateFrom=" + paramsObject.checkDateFrom + "&checkDateTo=" + paramsObject.checkDateTo
+				+ "&consolidateBy=" + paramsObject.consolidateBy + "&weekStartDay=" + paramsObject.weekStartDay + "&startIndex=" + 0 +
+				"&sortColumn=" + paramsObject.sortColumn + "&sortOrder=" + paramsObject.sortOrder + "&pageSize=" + 10000, "_blank"); // change hardcoded
+		return;
+	},
+	
 	getEmployeeWorkedByStateList : function() {
 		var me = this;
 		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
