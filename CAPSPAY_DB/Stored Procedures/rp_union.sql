@@ -46,8 +46,8 @@ AS
                                    @P_Invoice_Group_To = NULL,
                                    @P_Invoice_From = NULL,
                                    @P_Invoice_To = NULL,
-                                   @P_Batch_From = 418442,
-                                   @P_Batch_To = 418442,
+                                   @P_Batch_From = 419506,
+                                   @P_Batch_To = 419506,
                                    @P_Union_Local_Id_From = NULL,
                                    @P_Union_Local_Id_To = NULL,
                                    @P_Contract_Id_From = NULL,
@@ -71,6 +71,8 @@ AS
 select * from capspay.ax_union_local order by union_id;
 	exec capspay.rp_union NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'419506',N'419506',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'Invoice',1,1,N'1',N'707'
 	exec capspay.rp_union null,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,null, null,NULL,NULL,NULL,NULL,NULL,NULL,N'2016-08-16',N'2016-08-16',NULL,NULL,NULL,NULL,NULL,N'Invoice',1,N'1',1,707
+	exec sp_execute 1,N'1',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'621',N'621',NULL,NULL,NULL,NULL,NULL,NULL,N'2016-08-01',N'2016-08-31',NULL,NULL,NULL,NULL,N'SSN',N'Invoice',1,0,N'1',N'707'
+
   EXEC CapsPay.rp_union  @P_Office              = NULL,
                                    @P_Client_Id = NULL,
                                    @P_Project_Id = NULL,
