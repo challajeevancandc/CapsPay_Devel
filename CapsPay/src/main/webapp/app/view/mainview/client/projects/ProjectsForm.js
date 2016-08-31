@@ -968,6 +968,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				width : '25%',
 				maxWidth : 150,
 				checked : true,
+				reference : 'isActiveRef',
 				name : 'isActive'
 			}]
 		}, {

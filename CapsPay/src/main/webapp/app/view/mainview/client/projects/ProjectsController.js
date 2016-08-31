@@ -828,8 +828,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			// Getting the current form object
 			me = this;
 			me.currentForm = me.lookupReference('projectsForm');
+			
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
+			if (selectedRecord.get('isActive') == 'Active') {
+				me.lookupReference('isActiveRef').setValue(true);
+			} else {
+				me.lookupReference('isActiveRef').setValue(false);
+			}
 			var workZoneRecord = me.getStore('defaultWorkZoneComboList').findExact('workZone', selectedRecord.get('defaultWorkZone'));
 			if (workZoneRecord < 0) {
 				me.lookupReference('defaultWorkZoneCmb').setValue("");

@@ -331,6 +331,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('allocationPrintButton').hide();
 			me.lookupReference('arrowNext').hide();
 			me.lookupReference('arrowPrev').hide();
+			me.lookupReference('crewTimecardGrid').setHeight(395);
 		}
 		// navigation buttons end
 
