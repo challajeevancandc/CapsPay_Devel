@@ -26,7 +26,7 @@ AS
            fulladdress      VARCHAR(200),
            eorloanoutcorpid INT,
            employeetypeid   SMALLINT,
-           id               INT IDENTITY PRIMARY KEY
+		 employee_id INT
         )
 
       INSERT INTO #tmp_results
@@ -42,7 +42,8 @@ AS
                       concat(COALESCE(eor_address.addr_line_1, ''), ' ', COALESCE(eor_address.addr_line_2, ''), ' ', COALESCE(eor_address.city, ''), ' ', COALESCE(eor_address.[state], ''), ' ',
                       COALESCE(eor_address.zip, '')) AS fullAddress,
                       emp.eor_loan_out_corp_id AS eorLoanOutCorpId,
-                      emp.employee_type_id AS employeeTypeId
+                      emp.employee_type_id AS employeeTypeId,
+				  cl_emp.employee_id
       FROM            Capspay.Em_Employee cl_emp
       LEFT JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
                                                      AND Emp.is_deleted = 0
@@ -64,6 +65,6 @@ AS
       SELECT *
       FROM   #tmp_results
       ORDER  BY
-        id;
+        employee_id DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
   END 
 GO
