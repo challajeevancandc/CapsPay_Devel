@@ -3,7 +3,7 @@
 <mapper namespace="oneDaySagTimecardSqlMap">
 
 <select id="getTimecardHeaderDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.OneDaySagHeaderDto">
-		CapsPay.usp_htg_get_timecard_details_list #{timecardHeaderId}, null;
+		CapsPay.usp_htg_get_timecard_details_list #{timecardHeaderId}, 0;
 </select>
 
   <select id="getTimecardDayList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.CrewTimecardDayDto">
