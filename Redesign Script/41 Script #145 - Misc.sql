@@ -1211,3 +1211,10 @@ INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
 WHERE tch.Is_Deleted = 0 AND pb.Is_Deleted = 0 AND pb.Batch_Status = 'Open' AND tch.Eor_Employee_Id IS NULL 
 AND epe.Is_Deleted = 0 AND em.Is_Deleted = 0
 AND (em.Eor_Employee_Id IS NOT NULL OR em.Eor_Employee_Id  != 0)		   
+
+IF EXISTS(SELECT 1 FROM capspay.rp_report WHERE report_code = 'TJ_MOUNION' AND Is_Deleted=0 AND File_name != 'monthly_union.jasper')
+	UPDATE capspay.rp_report SET File_Name = 'monthly_union.jasper' WHERE report_code = 'TJ_MOUNION' AND Is_Deleted = 0 AND File_name != 'monthly_union.jasper'
+ELSE
+	PRINT 'Not updated:  TJ_MOUNION was already updated with the jasper report:  monthly_union.jasper'
+
+
