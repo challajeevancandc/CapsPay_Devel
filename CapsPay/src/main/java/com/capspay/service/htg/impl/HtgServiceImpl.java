@@ -1805,10 +1805,10 @@ public class HtgServiceImpl implements HtgService
 							&& hoursSincePriorMeal.subtract(temp).compareTo(
 									mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
 						// Walking Meal in effect, meals must be paid
-						tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + tcd.getGridDate()));
+						tch.getMessageList().add(new MessageDto(0, "Walking Meal in effect on " + tcd.getGridDate()));
 						hoursSincePriorMeal = BigDecimal.ZERO;
 					} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0) {
-						tch.getMessageList().add(new MessageDto(1, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
+						tch.getMessageList().add(new MessageDto(0, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
 					}
 				}
 			}
@@ -1818,7 +1818,7 @@ public class HtgServiceImpl implements HtgService
 				if (tcd.getIsApplyWrapPeriod() == 1) {
 					// TODO - Warning message -  Meal Penalties waived as within Wrap Period on #12554
 					tch.setIsSucces(1);
-					tch.getMessageList().add(new MessageDto(1, "Meal "+ totalMeals +" - Meal Penalties waived as within Wrap Period on " + sdfShort.format(gDate)));
+					tch.getMessageList().add(new MessageDto(0, "Meal "+ totalMeals +" - Meal Penalties waived as within Wrap Period on " + sdfShort.format(gDate)));
 				}
 				return;
 			}
