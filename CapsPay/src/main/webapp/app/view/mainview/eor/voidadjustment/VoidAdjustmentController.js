@@ -164,7 +164,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					} else if (selectedRecord.paymentStatus != 'C') {
 						Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
 					}*/
-					if (recordsSelected == undefined || recordsSelected.length > 1) {
+					if (targetssn == '') {
+						Ext.Msg.alert("Error", "Please search for the wage-move SSN, or blank out the SSN field.");
+					} else if (recordsSelected == undefined || recordsSelected.length > 1) {
 						Ext.Msg.alert("Error", "You must select one row in order to perform a wrong employee - all pay for that employee will be moved!");
 					} else if (selectedRecord.eorEmployeeId == targetEorEmployeeId) {
 						Ext.Msg.alert("Error", "For a wrong eor employee, the SSNs must be different!");
@@ -314,7 +316,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
 					targetSsn : me.lookupReference('txtTargetssn').getValue()
 				};
-				me.sendAjaxRequestforWrongEmployee('voidAdjustmentController/performWrongEmployee', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
+				me.sendAjaxRequestforWrongEmployee('voidAdjustmentController/performWrongEmployee', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true, newBatchId);
 
 		} else {
 			var paramsObject = {
@@ -411,7 +413,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		});
 	},
 
-	sendAjaxRequestforWrongEmployee : function(serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid) {
+	sendAjaxRequestforWrongEmployee : function(serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, newBatchId) {
 		var me = this;
 		// /Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
@@ -427,7 +429,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				try {
 					Ext.Msg.show({
 						title : 'Void/Adjustments',
-						msg : 'Wrong Eor Employee paid completed',
+						msg : 'Adjustment(s) created in batch ' + newBatchId,
 						buttons : Ext.Msg.OK,
 						fn : function(btn) {
 							if (btn === 'ok') {
