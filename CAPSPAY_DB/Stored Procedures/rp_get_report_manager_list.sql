@@ -21,7 +21,8 @@ AS
                 rp.file_name AS fileName,
                 rp.report_submit_type AS reportSubmitType,
                 iif(rp.is_crystal = 1, 'Crystal', 'Jasper') AS program,
-                rp.report_params AS params
+                rp.report_params AS params,
+			 IIF(rp.Report_Complete_Datetime IS NULL,'Running','Completed') AS reportStatus
       FROM      Capspay.rp_submit_Report_audit rp WITH ( Nolock )
       LEFT JOIN Capspay.Pr_Invoice_Group invGrp WITH ( Nolock ) ON invGrp.invoice_group_id = rp.invoice_group_id
       LEFT JOIN Capspay.Pa_Batch paBch WITH ( Nolock ) ON paBch.batch_id = rp.batch_id
