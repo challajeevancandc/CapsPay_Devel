@@ -2555,8 +2555,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 			} else {
 				// No Interval specified, calculate based on complete days
+				
 				invadedHours = tcd.getActaulHours();
-				invadedGross = tcd.getActaulHours().multiply(rate);
+				
+				// If guar hours are more than worked hours
+				if (tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 && tcd.getGuaranteeHours().compareTo(invadedHours) > 0) {
+					invadedHours = tcd.getGuaranteeHours();
+				}
+
+				invadedGross = invadedHours.multiply(rate);
 
 				if (additionalMultiplier.compareTo(BigDecimal.ZERO) <= 0) {
 					invadedGross = invadedGross.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
