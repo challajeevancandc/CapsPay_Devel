@@ -150,6 +150,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		delete selectedRecord.eorId;
+		delete selectedRecord.clientType;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 		// me.getRoleList(null);
 	},
