@@ -290,9 +290,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			unfinalizeList.isExecutivePay = selectedRecord[i].get('isExecutivePay');
 			unfinalizeInvoiceList.push(unfinalizeList);
 		}
+		var msg = null;
+		if (selectedRecord.length == 1) {
+			msg = 'Are you sure you want to unFinalize this Invoice Groups';
+		} else {
+			msg = 'Are you sure you want to unFinalize these Invoice Groups';
+		}
 		Ext.Msg.show({
 			title : 'Confirm',
-			msg : 'Are you sure you want to unFinalize these Invoice Groups',
+			msg : msg,
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
