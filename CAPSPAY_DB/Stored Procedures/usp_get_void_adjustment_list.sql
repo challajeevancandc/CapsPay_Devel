@@ -20,8 +20,8 @@ CREATE PROCEDURE [CapsPay].[usp_get_void_adjustment_list] (@P_Eor_Employee_Id   
                                                            @P_Pagelimit             INT,
                                                            @P_Reissue_Chk           INT)
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       IF OBJECT_ID('tempdb..#tmp_pay_sheets') IS NOT NULL
@@ -55,7 +55,7 @@ AS
       CREATE INDEX Ix_tmp_pay_sheets_pay_sheet_id
         ON #tmp_pay_sheets (pay_sheet_id)
 
-      BEGIN Try
+      BEGIN TRY
           INSERT INTO #tmp_pay_sheets
           SELECT     DISTINCT
                      Ps.pay_sheet_id
@@ -94,7 +94,7 @@ AS
                      AND ig.is_sent_to_accounting = 1
 
           SELECT *,
-                 row_number()
+                 ROW_NUMBER()
                    OVER(
                      ORDER BY bankname, checknumbersmaximum) AS R_num,
                  NULL AS totalRows
@@ -124,7 +124,8 @@ AS
                              Bat.max_idbatch AS Maxbatchid,
                              Bat.batch_type AS Batchtype,
                              Ps.net_amount AS Paymentamount,
-                             'PensionAdjustments' AS Eorstatus
+                             'PensionAdjustments' AS Eorstatus,
+					    ps.Eor_Employee_Id AS eorEmployeeId
                   FROM       Capspay.Ps_Pay_Sheet Ps
                   INNER JOIN #tmp_pay_sheets Zz ON Ps.pay_sheet_id = Zz.pay_sheet_id
                   INNER JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Ps.invoice_group_id
@@ -139,7 +140,7 @@ AS
                               FROM       Capspay.Ps_Payment pp
                               INNER JOIN #tmp_pay_sheets zz ON Zz.pay_sheet_id = Pp.pay_sheet_id
                               WHERE      Pp.is_deleted = 0
-                                         AND isnull(Pp.payment_status, '') != 'V'
+                                         AND ISNULL(Pp.payment_status, '') != 'V'
                               GROUP      BY
                                Pp.pay_sheet_id,
                                payment_status,
@@ -156,7 +157,7 @@ AS
                              INNER JOIN #tmp_pay_sheets zz ON Zz.pay_sheet_id = Tch.pay_sheet_id
                              INNER JOIN Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
                                                                AND Pb.is_deleted = 0
-                                                               AND isnull(Pb.batch_status, '') != 'open'
+                                                               AND ISNULL(Pb.batch_status, '') != 'open'
                              INNER JOIN Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                                    AND Proj.is_deleted = 0
                              INNER JOIN Capspay.Cl_Client cl ON Cl.client_id = Proj.client_id
@@ -210,15 +211,16 @@ AS
                        '' AS Batchtype,
                        0 AS Paymentamount,
                        '' AS Eorstatus,
+				   '' AS eorEmployeeId,
                        NULL AS rownum,
                        COUNT(*) AS totalRows
                 FROM   #tmp_results
             END
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
 
       IF OBJECT_ID('tempdb..#tmp_pay_sheets') IS NOT NULL
         DROP TABLE #tmp_pay_sheets
