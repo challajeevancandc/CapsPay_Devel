@@ -1352,7 +1352,7 @@ Alter table Cl_Client_Billing_Contact Alter Column Phone1 varchar(20)
 GO
 Alter table Cl_Client_Billing_Contact Alter Column Phone2 varchar(20)
 GO
-Alter table Cl_Client_Billing_Contact Alter Column Production_Company varchar(45)
+Alter table Cl_Client_Billing_Contact Alter Column Production_Company varchar(100)
 GO
 Alter table Cl_Client_Billing_Contact Alter Column State varchar(15)
 GO
