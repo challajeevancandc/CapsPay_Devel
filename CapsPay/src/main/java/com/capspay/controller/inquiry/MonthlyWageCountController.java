@@ -82,13 +82,13 @@ public class MonthlyWageCountController extends ErrorHandlingController {
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
 				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
 				columnData.setColumnValue(monthlyWageCount.getMonthToDateGross() == null ? null : monthlyWageCount.getMonthToDateGross().toString());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setDataType(ExcelColumnDataTypeEnum.LONG);
 				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
 				columnData.setColumnValue(monthlyWageCount.getMonthToDateCount() == null ? null : monthlyWageCount.getMonthToDateCount().toString());
 				columnDataList.add(columnData);

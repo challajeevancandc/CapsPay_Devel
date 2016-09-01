@@ -224,8 +224,8 @@ public class BatchInquiryController extends ErrorHandlingController {
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setDataType(ExcelColumnDataTypeEnum.LONG);
+				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
 				columnData.setColumnValue(batchInquiryDto.getInvoiceNumber());
 				columnDataList.add(columnData);
 				
@@ -242,9 +242,9 @@ public class BatchInquiryController extends ErrorHandlingController {
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
-				columnData.setColumnValue(batchInquiryDto.getPayAmount());
+				columnData.setDataType(ExcelColumnDataTypeEnum.LONG);
+				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
+				columnData.setColumnValue(batchInquiryDto.getPayAmount() == null ? "0" : batchInquiryDto.getPayAmount());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
@@ -266,20 +266,20 @@ public class BatchInquiryController extends ErrorHandlingController {
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
 				columnData.setColumnValue(batchInquiryDto.getTaxableWages());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
 				columnData.setColumnValue(batchInquiryDto.getNonTaxableWages());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
 				columnData.setColumnValue(batchInquiryDto.getCorporateWages());
 				columnDataList.add(columnData);
 				
