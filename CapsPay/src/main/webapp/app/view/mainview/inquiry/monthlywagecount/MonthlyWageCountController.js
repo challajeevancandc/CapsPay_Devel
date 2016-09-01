@@ -63,10 +63,10 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
 					eorId : eorId,
 					isAllWorkDates : isAllWorkDates == false ? 0 : 1,
 					isAllCheckDates : isAllCheckDates == false ? 0 : 1,
-					checkDateFrom : checkDateFrom == undefined || checkDateFrom == '' ? null : checkDateFrom,
-					checkDateTo : checkDateTo == undefined ||  checkDateTo == '' ? null : checkDateTo,
-					workStartDate : workStartDate == undefined || workStartDate == '' ? null : workStartDate,
-					workEndDate : workEndDate == undefined || workEndDate == '' ? null : workEndDate
+					checkDateFrom : checkDateFrom == undefined || checkDateFrom == '' ? '' : Ext.util.Format.date(checkDateFrom, 'm-d-Y'),
+					checkDateTo : checkDateTo == undefined ||  checkDateTo == '' ? '' : Ext.util.Format.date(checkDateTo, 'm-d-Y'),
+					workStartDate : workStartDate == undefined || workStartDate == '' ? '' : Ext.util.Format.date(workStartDate, 'm-d-Y'),
+					workEndDate : workEndDate == undefined || workEndDate == '' ? '' : Ext.util.Format.date(workEndDate, 'm-d-Y')
 				};
 			me.sendAjaxRequestforExportScaleRate('monthlyWageCountController/getMonthlyWageCountListCsv', paramsObject);
 		} else {

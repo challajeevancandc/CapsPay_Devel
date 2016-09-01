@@ -23,6 +23,7 @@ import com.capspay.dto.inquiry.EmployeeInquiryDto;
 import com.capspay.dto.inquiry.PayTypeComboDto;
 import com.capspay.dto.inquiry.ProjectInquiryDto;
 import com.capspay.service.inquiry.EmployeeInquiryService;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
 import com.capspay.utils.ExcelExportService;
 import com.capspay.utils.ExcelStyleTypeEnum;
@@ -272,8 +273,8 @@ public class EmployeeInquiryController {
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setDataType(ExcelColumnDataTypeEnum.LONG);
+				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
 				columnData.setColumnValue(employeeInquiry.getSsn()); //SSN
 				columnDataList.add(columnData);
 				
@@ -284,15 +285,15 @@ public class EmployeeInquiryController {
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.DATE);
-				columnData.setStyleType(ExcelStyleTypeEnum.DATE);
-				columnData.setColumnValue(employeeInquiry.getWorkStartDate() == null ? null : employeeInquiry.getWorkStartDate().toString());
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(employeeInquiry.getWorkStartDate() == null ? null : DateUtil.getFormatDate(employeeInquiry.getWorkStartDate()).toString());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.DATE);
-				columnData.setStyleType(ExcelStyleTypeEnum.DATE);
-				columnData.setColumnValue(employeeInquiry.getWorkEndDate() == null ? null : employeeInquiry.getWorkEndDate().toString());
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(employeeInquiry.getWorkEndDate() == null ? null : DateUtil.getFormatDate(employeeInquiry.getWorkEndDate()).toString());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();

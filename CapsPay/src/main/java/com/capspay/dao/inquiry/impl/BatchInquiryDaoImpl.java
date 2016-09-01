@@ -1,5 +1,8 @@
 package com.capspay.dao.inquiry.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,9 +17,6 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.inquiry.BatchInquiryDao;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.inquiry.BatchInquiryDto;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
-import static com.capspay.utils.ApplicationConstants.NULL;
 
 @Repository
 public class BatchInquiryDaoImpl implements BatchInquiryDao {
@@ -37,15 +37,15 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		parameters.put("batchStatus", batchStatus == EMPTY_STRING ? '*' : batchStatus);
 		parameters.put("invoiceNumber", invoiceNumber == EMPTY_STRING ? null : invoiceNumber);
 		parameters.put("officeId", officeId == null || officeId == 0 ? null : officeId);
-		parameters.put("allInvoice", allInvoice);
+		parameters.put("allInvoice", allInvoice == null || allInvoice == 0 ? null : allInvoice);
 		parameters.put("invoiceDateFrom", invoiceDateFrom == EMPTY_STRING ? null : invoiceDateFrom);
 		parameters.put("invoiceDateTo", invoiceDateTo == EMPTY_STRING ? null : invoiceDateTo);
-		parameters.put("allDue", allDue);
+		parameters.put("allDue", allDue == null || allDue == 0 ? null : allDue);
 		parameters.put("dueDateFrom", dueDateFrom == EMPTY_STRING ? null : dueDateFrom);
 		parameters.put("dueDateTo", dueDateTo == EMPTY_STRING ? null : dueDateTo);
-		parameters.put("allTrans", allTrans);
+		parameters.put("allTrans", allTrans == null || allTrans == 0 ? null : allTrans);
 		parameters.put("transactionDateFrom", transactionDateFrom == EMPTY_STRING ? null : transactionDateFrom);
-		parameters.put("transactionDateTo",transactionDateTo == EMPTY_STRING ? null : transactionDateTo);
+		parameters.put("transactionDateTo", transactionDateTo == EMPTY_STRING ? null : transactionDateTo);
 		parameters.put("sortCol", sortColumn + EMPTY_SPACE + sortOrder);
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
