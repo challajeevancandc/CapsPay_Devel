@@ -549,8 +549,8 @@ ALTER TABLE CapsPay.Hg_Contract WITH NOCHECK ADD  CONSTRAINT  FK_Hg_Contract_Con
 GO
 ALTER TABLE CapsPay.Tc_Timecard_Header WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Header_Batch_Id_Pa_Batch FOREIGN KEY (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
 GO
-ALTER TABLE CapsPay.Tc_Timecard_Header WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Header_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num FOREIGN KEY (Client_Prod_Job_Num_Id) REFERENCES CapsPay.Cl_Client_Prod_Job_Num(Client_Prod_Job_Num_Id)
-GO
+--ALTER TABLE CapsPay.Tc_Timecard_Header WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Header_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num FOREIGN KEY (Client_Prod_Job_Num_Id) REFERENCES CapsPay.Cl_Client_Prod_Job_Num(Client_Prod_Job_Num_Id)
+--GO
 ALTER TABLE CapsPay.Tc_Timecard_Header WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Header_Contract_Id_Hg_Contract FOREIGN KEY (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
 GO
 ALTER TABLE CapsPay.Tc_Timecard_Header WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Header_Eor_Employee_Id_Eo_Eor_Employee FOREIGN KEY (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
@@ -787,8 +787,8 @@ ALTER TABLE CapsPay.Fr_Fringe_Rule_Assignment WITH NOCHECK ADD  CONSTRAINT  FK_F
 GO
 ALTER TABLE CapsPay.Fr_Fringe_Rule_Assignment WITH NOCHECK ADD  CONSTRAINT  FK_Fr_Fringe_Rule_Assignment_Project_Special_Rule_Id_Cl_Project_Special_Rule FOREIGN KEY (Project_Special_Rule_Id) REFERENCES CapsPay.Cl_Project_Special_Rule(Project_Special_Rule_Id)
 GO
-ALTER TABLE CapsPay.Tc_Timecard_Day WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Day_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num FOREIGN KEY (Client_Prod_Job_Num_Id) REFERENCES CapsPay.Cl_Client_Prod_Job_Num(Client_Prod_Job_Num_Id)
-GO
+--ALTER TABLE CapsPay.Tc_Timecard_Day WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Day_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num FOREIGN KEY (Client_Prod_Job_Num_Id) REFERENCES CapsPay.Cl_Client_Prod_Job_Num(Client_Prod_Job_Num_Id)
+--GO
 ALTER TABLE CapsPay.Tc_Timecard_Day WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Day_Hg_Change_Of_Day_Rule_Id_Hg_Change_Of_Day_Rule FOREIGN KEY (Hg_Change_Of_Day_Rule_Id) REFERENCES CapsPay.Hg_Change_Of_Day_Rule(Hg_Change_Of_Day_Rule_Id)
 GO
 ALTER TABLE CapsPay.Tc_Timecard_Day WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Day_Hg_Consec_Day_Rule_Id_Hg_Consec_Day_Rule FOREIGN KEY (Hg_Consec_Day_Rule_Id) REFERENCES CapsPay.Hg_Consec_Day_Rule(Hg_Consec_Day_Rule_Id)
@@ -839,8 +839,8 @@ ALTER TABLE CapsPay.Cc_Overhead_Type WITH NOCHECK ADD  CONSTRAINT  FK_Cc_Overhea
 GO
 ALTER TABLE CapsPay.Tc_Timecard_Deduction WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Deduction_Batch_Deduction_Id_Pa_Batch_Deduction FOREIGN KEY (Batch_Deduction_Id) REFERENCES CapsPay.Pa_Batch_Deduction(Batch_Deduction_Id)
 GO
-ALTER TABLE CapsPay.Tc_Timecard_Deduction WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Deduction_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num FOREIGN KEY (Client_Prod_Job_Num_Id) REFERENCES CapsPay.Cl_Client_Prod_Job_Num(Client_Prod_Job_Num_Id)
-GO
+--ALTER TABLE CapsPay.Tc_Timecard_Deduction WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Deduction_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num FOREIGN KEY (Client_Prod_Job_Num_Id) REFERENCES CapsPay.Cl_Client_Prod_Job_Num(Client_Prod_Job_Num_Id)
+--GO
 ALTER TABLE CapsPay.Tc_Timecard_Deduction WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Deduction_Deduction_Type_Id_Pr_Deduction_Type FOREIGN KEY (Deduction_Type_Id) REFERENCES CapsPay.Pr_Deduction_Type(Deduction_Type_Id)
 GO
 ALTER TABLE CapsPay.Tc_Timecard_Deduction WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Deduction_Eor_Employee_Deduction_Id_Eo_Eor_Employee_Deduction FOREIGN KEY (Eor_Employee_Deduction_Id) REFERENCES CapsPay.Eo_Eor_Employee_Deduction(Eor_Employee_Deduction_Id)
@@ -1003,8 +1003,8 @@ ALTER TABLE CapsPay.Hg_Scale_Rate WITH NOCHECK ADD  CONSTRAINT  FK_Hg_Scale_Rate
 GO
 ALTER TABLE CapsPay.Cl_Project_Payfreq_Override WITH NOCHECK ADD  CONSTRAINT  FK_Cl_Project_Payfreq_Override_Project_Id_Cl_Project FOREIGN KEY (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
 GO
-ALTER TABLE CapsPay.Tc_Timecard_Gross WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Gross_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num FOREIGN KEY (Client_Prod_Job_Num_Id) REFERENCES CapsPay.Cl_Client_Prod_Job_Num(Client_Prod_Job_Num_Id)
-GO
+--ALTER TABLE CapsPay.Tc_Timecard_Gross WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Gross_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num FOREIGN KEY (Client_Prod_Job_Num_Id) REFERENCES CapsPay.Cl_Client_Prod_Job_Num(Client_Prod_Job_Num_Id)
+--GO
 ALTER TABLE CapsPay.Tc_Timecard_Gross WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract FOREIGN KEY (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
 GO
 ALTER TABLE CapsPay.Tc_Timecard_Gross WITH NOCHECK ADD  CONSTRAINT  FK_Tc_Timecard_Gross_Location_Id_Su_Location FOREIGN KEY (Location_Id) REFERENCES CapsPay.Su_Location(Location_Id)
