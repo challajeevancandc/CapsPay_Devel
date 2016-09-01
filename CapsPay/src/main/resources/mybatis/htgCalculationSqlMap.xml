@@ -709,42 +709,46 @@
 	</select>
 	
 	<select id="verifyProdFee" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT hpfa.Is_Pay_Prod_Fee AS isPayProdFee FROM CapsPay.Hg_Prod_Fee_Assignment hpfa WITH (NOLOCK) 
-		INNER JOIN CapsPay.Hg_Contract hc WITH (NOLOCK) ON hc.Contract_Id = hpfa.Contract_Id AND hpfa.Is_Deleted = 0 AND hc.Is_Deleted = 0
+		SELECT TOP(1) hpfa.Is_Pay_Prod_Fee AS isPayProdFee
+		FROM CapsPay.Hg_Prod_Fee_Assignment hpfa WITH (NOLOCK) 
 		LEFT JOIN  Capspay.Cl_budget_type bt WITH (NOLOCK) ON bt.budget_type_id = hpfa.budget_type_id
-				                              AND bt.is_deleted = 0
+						                    AND bt.is_deleted = 0
 		LEFT JOIN  Capspay.Cl_project_category cpc WITH (NOLOCK) ON cpc.project_category_id = hpfa.project_category_id
-				                                  AND cpc.is_deleted = 0
+						                        AND cpc.is_deleted = 0
 		LEFT JOIN  Capspay.Cl_project_special_rule cpsr WITH (NOLOCK) ON cpsr.project_special_rule_id = hpfa.project_special_rule_id
-				                                          AND cpsr.is_deleted = 0
-		WHERE      
-		    hpfa.contract_id = #{contractId}
+						                                AND cpsr.is_deleted = 0
+		WHERE hpfa.Is_Deleted  = 0
+		    AND hpfa.contract_id = #{contractId}
 		    AND (hpfa.union_contract_id = #{unionContractId} OR hpfa.union_contract_id IS NULL)
 		    AND (hpfa.schedule_id = #{scheduleId} OR hpfa.schedule_id IS NULL)
+		    AND (hpfa.schedule_occupation_id = #{scheduleOccupationId} OR hpfa.schedule_occupation_id IS NULL)
+				    
 		    AND (hpfa.project_category_id = #{projectCategoryId} OR COALESCE(hpfa.project_category_id, '') = '')
 		    AND (hpfa.project_special_rule_id = #{projectSpecialRuleId} OR hpfa.project_special_rule_id IS NULL)
 		    AND (hpfa.budget_type_id = #{budgetId}  OR hpfa.budget_type_id IS NULL)
-		    AND (hpfa.schedule_occupation_id = #{scheduleOccupationId} OR hpfa.schedule_occupation_id IS NULL)
 		    AND hpfa.work_zone IN (#{workZone}, '')
 		    AND hpfa.is_prod IN (#{prod}, '') 
-		    AND hpfa.day_type IN (#{dayType}, '')    
-		    AND hmca.day_of_week IN (#{dayOfWeek}, '')
-		    AND COALESCE(hpfa.work_status_desc, '') IN (#{workStatusDesc}, '')
-		    AND hpfa.work_status IN (#{workStatus}, '')
+		    AND (hpfa.day_type = #{dayType} OR COALESCE(hpfa.day_type, '')  = '')		
+		    AND (hpfa.day_of_week = #{dayOfWeek} OR COALESCE(hpfa.day_of_week, '')  = '')		   
+		    <![CDATA[  	
+			   AND (COALESCE(hpfa.day_number, '') IN (#{dayNumber}, '')
+				  OR (hpfa.day_number = '5' AND #{dayNumber} <= '5')
+				  OR (hpfa.day_number = '5X' AND #{dayNumber} = '5'))	            
 			
-		ORDER BY 
-		    COALESCE(hpfa.schedule_occupation_id, -1) DESC,
-		    COALESCE(hpfa.schedule_id, -1) DESC,
-		    COALESCE(hpfa.union_contract_id, -1) DESC,
-		    bt.budget_type DESC,
-		    COALESCE(cpsr.project_special_rule, '') DESC,
-		    COALESCE(cpc.project_category, '') DESC,
-		    hpfa.work_zone DESC,
-		    hpfa.is_prod DESC,
-		    hpfa.work_status DESC,
-		    hpfa.work_status_desc DESC,
-		    hpfa.day_number DESC,
-		    hpfa.day_of_week DESC
+		    ]]>   
+		
+	    ORDER BY 
+	    	COALESCE(hpfa.union_contract_id, -1) DESC,
+		   	COALESCE(hpfa.schedule_id, -1) DESC,
+		   	COALESCE(hpfa.schedule_occupation_id, -1) DESC,
+		   	bt.budget_type DESC,
+		   	COALESCE(cpsr.project_special_rule, '') DESC,
+			COALESCE(cpc.project_category, '') DESC,
+			hpfa.work_zone DESC,
+			hpfa.is_prod DESC,    
+			COALESCE(hpfa.day_type, '') DESC,	   
+			COALESCE(hpfa.day_number, '0') DESC,
+			COALESCE(hpfa.day_of_week, '0') DESC
 	</select>
 	
 	<select id="getOtRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgOtRule">

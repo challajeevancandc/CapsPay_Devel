@@ -109,7 +109,8 @@ public class HtgTimecardDayDto implements Serializable {
 
 	private String workState;
 
-	private int isPayProdFee; // not in ui
+	private int isPayProdFee; 
+	private BigDecimal prodFee = BigDecimal.ZERO;
 
 	private BigDecimal lastUsedMultiplier;
 	private BigDecimal lastUsedRate;
@@ -908,6 +909,14 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setIsMeal2Ignored(int isMeal2Ignored) {
 		this.isMeal2Ignored = isMeal2Ignored;
+	}
+
+	public BigDecimal getProdFee() {
+		return prodFee;
+	}
+
+	public void setProdFee(BigDecimal prodFee) {
+		this.prodFee = prodFee;
 	}
 
 }
