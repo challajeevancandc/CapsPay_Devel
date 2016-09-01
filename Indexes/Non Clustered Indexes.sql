@@ -548,8 +548,14 @@ CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Invoice_Group_Id_Eor_Employee_Id ON Ca
 GO
 CREATE NONCLUSTERED INDEX Ix_ps_pay_sheet_invoice_group_id_is_deleted ON CapsPay.Ps_Pay_Sheet (  Invoice_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Eor_Employee_Address_Res_Id , Eor_Employee_Id , Eor_Employee_W4_Fed_Id , Is_Pay_To_Agent , Net_Amount , Pay_Date , Ssn , State_W4_Effective_Date )   
 GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Is_Deleted ASC  )   INCLUDE ( Agent_Id , Check_Number , Eor_Employee_Id , First_Name , Invoice_Group_Id , Last_Name , Middle_Initial , Pay_Date , Pay_Frequency , Pay_Period_Bw , Pay_Period_D , Pay_Period_Q , Pay_Period_Sa , Pay_Period_Sm , Pay_Period_W , Pay_Sheet_Id , Pay_Year , Pay_Year_Month , Payee , Project_Employee_Id , Ssn )   
-GO
+CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted
+  ON Capspay.Ps_pay_sheet ( is_deleted ASC )
+  Include (  Check_number,   Pay_date, Pay_period_bw, Pay_period_d, Pay_period_q, Pay_period_sa,
+Pay_period_sm, Pay_period_w, Pay_year, Pay_year_month, Payee,
+[Pay_Sheet_Id], [Invoice_Group_Id], [Eor_Employee_Id], [Employee_Type_Id], [Project_Employee_Id], [Ssn], [Eor_Loan_Out_Corp_Id], [Is_Pay_To_Agent], [Agent_Id], [Pay_Frequency], [Last_Name],
+[First_Name], [Middle_Initial], [Eor_Employee_Address_Res_Id], [Eor_Employee_Address_Mail_Id], [Eor_Employee_W4_Fed_Id] ) WITH DROP_EXISTING
+
+Go
 CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted_Net_Amount ON CapsPay.Ps_Pay_Sheet (  Is_Deleted ASC  , Net_Amount ASC  )   INCLUDE ( Eor_Employee_Id , Invoice_Group_Id , Pay_Sheet_Id )   
 GO
 CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Pay_Date_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Pay_Date ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Pay_Sheet_Id )   
