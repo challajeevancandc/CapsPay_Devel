@@ -782,6 +782,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						fn : function(btn) {
 							if (btn === 'ok') {
 								me.getTimecardList();
+								me.updateBatchHeader();
 								// Ext.MessageBox.hide();
 								me.setButtonsDisabled();
 								var batchesView = Ext.ComponentQuery.query('project-batches')[0];
