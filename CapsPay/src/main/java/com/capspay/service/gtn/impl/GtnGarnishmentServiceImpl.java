@@ -63,10 +63,15 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 
 						if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 							// It is calculated based on check date
-							BigDecimal garnishmentAmount = garnishmentDto.getDisposibleIncome()
-									.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
-									.setScale(2, RoundingMode.HALF_UP);
+							BigDecimal garnishmentAmount = BigDecimal.ZERO;
 							
+							if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0) {
+								garnishmentAmount = garnishmentDto.getPayPeriodAmount();
+							} else {
+								garnishmentAmount = garnishmentDto.getDisposibleIncome()
+										.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
+										.setScale(2, RoundingMode.HALF_UP);
+							}
 							
 							BigDecimal amountDue = garnishmentDto.getAmountDue();
 							
