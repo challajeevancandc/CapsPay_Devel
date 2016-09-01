@@ -12,8 +12,8 @@ public class PayrollHistoryW4InformationDto implements Serializable {
 	private BigDecimal federalAdditionalWh;
 	private String residentState;
 	private String suiState;
-	private Integer Allowances;
-	private Integer additionalAllowances;
+	private String Allowances;
+	private String additionalAllowances;
 
 	public String getMaritalStatus() {
 		return maritalStatus;
@@ -55,19 +55,21 @@ public class PayrollHistoryW4InformationDto implements Serializable {
 		this.suiState = suiState;
 	}
 
-	public Integer getAllowances() {
+	public String getAllowances() {
 		return Allowances;
 	}
 
-	public void setAllowances(Integer allowances) {
+	public void setAllowances(String allowances) {
 		Allowances = allowances;
 	}
 
-	public Integer getAdditionalAllowances() {
+	public String getAdditionalAllowances() {
 		return additionalAllowances;
 	}
 
-	public void setAdditionalAllowances(Integer additionalAllowances) {
+	public void setAdditionalAllowances(String additionalAllowances) {
 		this.additionalAllowances = additionalAllowances;
 	}
+
+
 }
