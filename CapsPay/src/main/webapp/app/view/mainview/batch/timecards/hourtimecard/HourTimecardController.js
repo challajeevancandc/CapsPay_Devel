@@ -650,8 +650,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	onBlur : function(field) {
 		var me = this;
-		if (workStartDateCascade)
+		if (workStartDateCascade) {
 			me.lookupReference('workEndDateField').setValue(me.lookupReference('workStartDateField').getValue());
+		}
 	},
 	onFocus : function(field) {
 		var me = this;

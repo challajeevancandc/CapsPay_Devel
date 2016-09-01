@@ -34,6 +34,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/contractUnionScheduleOccupationScaleController/exportScaleRates")
 				&& !request.getRequestURL().toString().contains("/timecardController/displayReport")
 				&& !request.getRequestURL().toString().contains("/timecardController/pointZeroReport")
+				&& !request.getRequestURL().toString().contains("/timecardController/auditReport")
 				&& !request.getRequestURL().toString().contains("/submitReportController/displaySubmitReport")
 				&& !request.getRequestURL().toString().contains("/gtnController/displayReport")
 				&& !request.getRequestURL().toString().contains("/employeeInquiryController/getEmployeeInquiryForCsv")
