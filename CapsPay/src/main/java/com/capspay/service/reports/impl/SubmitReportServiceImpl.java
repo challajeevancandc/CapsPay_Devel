@@ -713,17 +713,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			for (int i = 0; i < paramKeys.size(); i++) {
 				key = paramKeys.get(i);
 				val = paramsCopy.get(key);
-				if ((key.endsWith("_from") || key.endsWith("_to")) && oldKey == null && oldVal == null && !key.contains("Client") && !key.contains("Project")) {
+				if (key.endsWith("_from") && oldKey == null && oldVal == null && !key.contains("Client") && !key.contains("Project")) {
 					oldKey = key;
 					oldVal = val;
 				}
-				if ((key.endsWith("_from") || key.endsWith("_to")) && oldKey != null && oldVal != null && StringUtils.isBlank(val) && !val.getClass().equals(Date.class)) {
-					if (key.endsWith("_from") && oldKey.substring(0, oldKey.length() - 3).equals(key.substring(0, key.length() - 5)) 
-							|| oldKey != null && val != null && key.endsWith("_to") && oldKey.substring(0, oldKey.length() - 5).equals(key.substring(0, key.length() - 3))) {
-						val = oldVal;
-						oldKey = null;
-						oldVal = null;
-					}
+				if (key.endsWith("_to") && oldKey != null && oldVal != null && StringUtils.isBlank(val) && !key.getClass().equals(Date.class) && oldKey.substring(0, oldKey.length() - 5).equals(key.substring(0, key.length() - 3))) {
+					val = oldVal;
+					oldKey = null;
+					oldVal = null;
 				}
 				callParms = callParms + key + "=" + val + " ";
 				if (val == null || val.isEmpty()) {
