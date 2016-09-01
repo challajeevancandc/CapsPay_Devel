@@ -1101,7 +1101,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				break;
 			case "11":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.DC_ADMINISTRATIVE_FUNDING_TAX, new Rate(0), false);	
-				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.DC_SOLVENCY_TAX, new Rate(0), false);	
 				break;
 			case "13":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.GEORGIA_ADMINISTRATIVE_ASSESSMENT_TAX, new Rate(0), false);	
@@ -1143,7 +1142,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				break;
 			case "29":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MISSOURI_AUTOMATION_SURCHARGE, new Rate(0), false);	
-				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MISSOURI_SURCHARGE, new Rate(0), false);	
 				break;
 			case "30":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MONTANA_ADMINISTRATIVE_FUND_TAX, new Rate(0), false);	//Some Rates are EOR specific
@@ -1185,7 +1183,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	@SuppressWarnings({"unchecked" })
 	private void loadLocalTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		ArrayList<TaxItem> taxList = ste.getTaxList();
-		String miPredominantCity = EMPTY_STRING;
 		String localTaxCode = EMPTY_STRING;
 		String localCode = EMPTY_STRING;
 		String countyCode = EMPTY_STRING;
