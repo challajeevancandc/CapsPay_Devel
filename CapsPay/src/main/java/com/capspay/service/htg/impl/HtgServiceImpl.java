@@ -549,13 +549,36 @@ public class HtgServiceImpl implements HtgService
 		// Write to TCG
 		writeToTcg(htgDetails, timecardDay, modifiedPunchList, cdRule);
 		
-		// Combine all travel TCG to For commercial travel
-		
-		/*if (htgDetails.getIsCommercialCard() == 1 && TC_STATUS_TRAVEL.equalsIgnoreCase(timecardDay.getWorkStatus())) {
-			// 
-			combineTravelHours(timecardDay, cdRule);
-		}*/
-		
+		// Calculate for PROD Fee
+		if (timecardDay.getIsPayProdFee() == 1 && !tch.getRateUnit().equalsIgnoreCase("H")) {
+			BigDecimal prodFee = timecardDay.getProdFee();
+			
+			// If weekly, calculate prod fee / guar days.
+			if (tch.getRateUnit().equalsIgnoreCase("W")) {
+				
+				if (tch.getGuaranteeDays() > 0) {
+					prodFee = prodFee.divide(new BigDecimal(tch.getGuaranteeDays())).setScale(2, RoundingMode.HALF_UP);	
+				} else {
+					// Assume 5 working days
+					prodFee = prodFee.divide(new BigDecimal(5)).setScale(2, RoundingMode.HALF_UP);
+				}
+			}
+			
+			TimecardGrossDto tcg = new TimecardGrossDto();
+			
+			tcg.setPayTypeCode("PF");
+			tcg.setMp1Units(0);
+			tcg.setMp2Units(0);
+			tcg.setHours(BigDecimal.ONE);
+			tcg.setActualWorkHours(BigDecimal.ZERO);
+			tcg.setMultiplier(new BigDecimal(100));
+			tcg.setCalcPayRate(prodFee);
+			tcg.setGross(prodFee);
+			tcg.setPensionHours(BigDecimal.ZERO);
+			tcg.setHourlyPayRate(timecardDay.getHourlyPayRate());
+			timecardDay.setTotalGross(timecardDay.getTotalGross().add(prodFee));
+			timecardDay.getTimecardGrossList().add(tcg);
+		}
 		
 		// Check for drive time
 		if (htgDetails.getIsHideDriveTime() == 0 && timecardDay.getTravelHours().compareTo(BigDecimal.ZERO) > 0) {
@@ -1005,6 +1028,8 @@ public class HtgServiceImpl implements HtgService
 						tcg.setPayTypeCode(TC_STATUS_TRAVEL);
 					} else if ("IDLE".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 						tcg.setPayTypeCode("IDLE");
+					} else if ("HNW".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+						tcg.setPayTypeCode("HOL");
 					} else {
 						tcg.setPayTypeCode(punchData.getPayType());
 					}

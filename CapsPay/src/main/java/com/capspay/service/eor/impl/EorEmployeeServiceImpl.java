@@ -10,6 +10,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -509,12 +510,23 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (eorEmployeeW4Federal.getEorEmployeeW4FederalId() != null) {
 						this.eorEmployeeDao.updateEorEmployeeW4Federal(eorEmployeeDataDto.getEorEmployeeId());
 					}
+					
 					if (eorEmployeeW4Federal.getW4FedEorEmployeeId() == null) {
 						eorEmployeeW4Federal.setW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
                     }
-					eorEmployeeW4Federal.setW4FederalExemptExpiry(eorEmployeeW4Federal.getW4FederalExemptExpiry() == null || eorEmployeeW4Federal.getW4FederalExemptExpiry().equals(EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalExemptExpiry());
-					eorEmployeeW4Federal.setW4FederalSuiState(eorEmployeeW4Federal.getW4FederalSuiState() == null || eorEmployeeW4Federal.getW4FederalSuiState().equals(EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalSuiState());
-					eorEmployeeW4Federal.setW4FederalFilingStatus(eorEmployeeW4Federal.getW4FederalFilingStatus() == null || eorEmployeeW4Federal.getW4FederalFilingStatus().equals(EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalFilingStatus());
+					
+					if (StringUtils.isBlank(eorEmployeeW4Federal.getW4FederalExemptExpiry())) {
+						eorEmployeeW4Federal.setW4FederalExemptExpiry(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeW4Federal.getW4FederalSuiState())) {
+						eorEmployeeW4Federal.setW4FederalSuiState(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeW4Federal.getW4FederalFilingStatus())) {
+						eorEmployeeW4Federal.setW4FederalFilingStatus(null);
+					}
+					
 					eorEmployeeW4Federal.setW4FederalEffectiveDate(effctiveDate);
 					eorEmployeeW4Federal.setW4FederalUpdateDatetime(new Date());
 					eorEmployeeW4Federal.setW4FederalCreateDatetime(new Date());
@@ -609,22 +621,53 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					EorEmployeeI9 eorEmployeeI9 = new EorEmployeeI9();
 					BeanUtils.copyProperties(eorEmployeeDataDto.getEorEmployeeI9Dto(), eorEmployeeI9);
 					
-					eorEmployeeI9.setExpiryDateA(eorEmployeeI9.getExpiryDateA() == null || eorEmployeeI9.getExpiryDateA().equals(EMPTY_STRING) ? null : eorEmployeeI9.getExpiryDateA());
-					eorEmployeeI9.setExpiryDateB(eorEmployeeI9.getExpiryDateB() == null || eorEmployeeI9.getExpiryDateB().equals(EMPTY_STRING) ? null : eorEmployeeI9.getExpiryDateB());
-					eorEmployeeI9.setExpiryDateC(eorEmployeeI9.getExpiryDateC() == null || eorEmployeeI9.getExpiryDateC().equals(EMPTY_STRING) ? null : eorEmployeeI9.getExpiryDateC());
+					if (StringUtils.isBlank(eorEmployeeI9.getExpiryDateA())) {
+						eorEmployeeI9.setExpiryDateA(null);
+					}
 					
-					eorEmployeeI9.setDocumentA(eorEmployeeI9.getDocumentA() == null || eorEmployeeI9.getDocumentA().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentA());
-					eorEmployeeI9.setDocumentB(eorEmployeeI9.getDocumentB() == null || eorEmployeeI9.getDocumentB().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentB());
-					eorEmployeeI9.setDocumentC(eorEmployeeI9.getDocumentC() == null || eorEmployeeI9.getDocumentC().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentC());
+					if (StringUtils.isBlank(eorEmployeeI9.getExpiryDateB())) {
+						eorEmployeeI9.setExpiryDateB(null);
+					}
 					
-					eorEmployeeI9.setDocumentNumberA(eorEmployeeI9.getDocumentNumberA() == null || eorEmployeeI9.getDocumentNumberA().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentNumberA());
-					eorEmployeeI9.setDocumentNumberB(eorEmployeeI9.getDocumentNumberB() == null || eorEmployeeI9.getDocumentNumberB().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentNumberB());
-					eorEmployeeI9.setDocumentNumberC(eorEmployeeI9.getDocumentNumberC() == null || eorEmployeeI9.getDocumentNumberC().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentNumberC());
+					if (StringUtils.isBlank(eorEmployeeI9.getExpiryDateC())) {
+						eorEmployeeI9.setExpiryDateC(null);
+					}
 					
-					eorEmployeeI9.setIssuingAuthorityA(eorEmployeeI9.getIssuingAuthorityA() == null || eorEmployeeI9.getIssuingAuthorityA().equals(EMPTY_STRING) ? null : eorEmployeeI9.getIssuingAuthorityA());
-					eorEmployeeI9.setIssuingAuthorityB(eorEmployeeI9.getIssuingAuthorityB() == null || eorEmployeeI9.getIssuingAuthorityB().equals(EMPTY_STRING) ? null : eorEmployeeI9.getIssuingAuthorityB());
-					eorEmployeeI9.setIssuingAuthorityC(eorEmployeeI9.getIssuingAuthorityC() == null || eorEmployeeI9.getIssuingAuthorityC().equals(EMPTY_STRING) ? null : eorEmployeeI9.getIssuingAuthorityC());
-
+					if (StringUtils.isBlank(eorEmployeeI9.getDocumentA())) {
+						eorEmployeeI9.setDocumentA(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeI9.getDocumentB())) {
+						eorEmployeeI9.setDocumentB(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeI9.getDocumentC())) {
+						eorEmployeeI9.setDocumentC(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeI9.getDocumentNumberA())) {
+						eorEmployeeI9.setDocumentNumberA(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeI9.getDocumentNumberB())) {
+						eorEmployeeI9.setDocumentNumberB(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeI9.getDocumentNumberC())) {
+						eorEmployeeI9.setDocumentNumberC(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeI9.getIssuingAuthorityA())) {
+						eorEmployeeI9.setIssuingAuthorityA(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeI9.getIssuingAuthorityB())) {
+						eorEmployeeI9.setIssuingAuthorityB(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeI9.getIssuingAuthorityC())) {
+						eorEmployeeI9.setIssuingAuthorityC(null);
+					}
 					
 					// Save/Update/Delete Eor Employee I9
 					if (eorEmployeeI9.getEorEmployeeI9Id() == null || eorEmployeeI9.getEorEmployeeI9Id() <= 0) {

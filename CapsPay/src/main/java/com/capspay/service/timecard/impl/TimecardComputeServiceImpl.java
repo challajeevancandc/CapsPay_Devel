@@ -545,7 +545,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 
 				// Load OT rule for CD set up
-				
 				if (cdRule != null 
 						&& !cdRule.getRuleName().equals("Work Default - GUAR / Neg / Pension - PAID")
 						&& (cdRule.getPayCode().equals(PAY_CODE_GUAR)
@@ -678,6 +677,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				HtgTimecardDayDto htgTcd = new HtgTimecardDayDto();
 				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 				BeanUtils.copyProperties(htgTcd, crewTimecardDayDto);
+				
+				if ("DISTANT".equalsIgnoreCase(crewTimecardDayDto.getWorkZone())) {
+					htgTcd.setProdFee(crewTimecardDayDto.getDistantProdFee());
+				}
 				
 				tch.getTimecardDayList().add(htgTcd);
 			}
@@ -894,7 +897,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (tcd.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
 					tcd.setHourlyScaleRate(originalTch.getHourlyScaleRate());
 				}
-				
 			}
 		} catch (Exception e) {
 			tch.setIsSucces(0);
