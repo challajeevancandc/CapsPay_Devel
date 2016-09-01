@@ -320,6 +320,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getValues();
 			w4FedList.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
 			w4FedList.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
+			w4FedList.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getValue();
+			w4FedList.w4FederalIsFwtExempt = me.lookupReference('cbFwtExempt').getValue() == true ? 1 : 0;
 			if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 				w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
 				w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
