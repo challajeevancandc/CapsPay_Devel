@@ -20,6 +20,9 @@ Ext.define('CapsPay.model.eor.VoidAdjustment', {
 		name : 'ssn',
 		type : 'string'
 	}, {
+		name : 'eorEmployeeId',
+		type : 'int'
+	}, {
 		name : 'firstName',
 		type : 'string'
 	}, {

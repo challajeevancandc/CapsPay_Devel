@@ -10,6 +10,7 @@ public class VoidAdjustmentDto implements Serializable {
 
 	private String bankName;
 	private String ssn;
+	private Integer eorEmployeeId;
 	private String firstName;
 	private String lastName;
 	private Date payDate;
@@ -44,6 +45,14 @@ public class VoidAdjustmentDto implements Serializable {
 
 	public void setSsn(String ssn) {
 		this.ssn = ssn;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
 	}
 
 	public String getFirstName() {

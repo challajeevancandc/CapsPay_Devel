@@ -125,6 +125,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 
 			var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
 			var targetssn = me.lookupReference('txtTargetssn').getValue();
+			var targetEorEmployeeId = me.lookupReference('txtTargetEorEmployeeId').getValue();
 			var rdVoidCheck = me.lookupReference('rdVoidCheck');
 			var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect');
 			var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
@@ -135,7 +136,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					var recordsSelected = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();
 					if (recordsSelected == undefined || recordsSelected.length > 1) {
 						Ext.Msg.alert("Error", "You must select one row in order to perform a wage move - all pay for that employee will be moved!");
-					} else if (selectedRecord.ssn == targetssn) {
+					} else if (selectedRecord.eorEmployeeId == targetEorEmployeeId) {
 						Ext.Msg.alert("Error", "For a Wage Move, the SSNs must be different!");
 					} else if (selectedRecord.paymentStatus != 'C') {
 						Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
@@ -165,7 +166,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					}*/
 					if (recordsSelected == undefined || recordsSelected.length > 1) {
 						Ext.Msg.alert("Error", "You must select one row in order to perform a wrong employee - all pay for that employee will be moved!");
-					} else if (selectedRecord.ssn == targetssn) {
+					} else if (selectedRecord.eorEmployeeId == targetEorEmployeeId) {
 						Ext.Msg.alert("Error", "For a wrong eor employee, the SSNs must be different!");
 					} else if (me.lookupReference('adjustmentCmb').getValue() == "") {
 						Helper.showMessage('Error', "Please select an adjustment type.", null, Ext.MessageBox.INFO);
@@ -238,6 +239,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			Ext.Msg.alert("Error", "No rows are selected!");
 		}
 	},
+	
 	performVoidAdjustment : function(me) {
 		var selectedRecords = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();// [0].data;
 		var paySheetIds = "";
