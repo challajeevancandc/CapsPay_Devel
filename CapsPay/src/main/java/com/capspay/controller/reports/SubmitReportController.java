@@ -79,7 +79,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("pBatch_from", batchId);
 		parameters.put("pBatch_to", batchId);
 		parameters.put("reportId", reportId + EMPTY_STRING);
-		parameters.put("rptFmt", "PDF");
+		parameters.put("pRptFmt", "PDF");
 		parameters.put("pUserId", updateUser);
 		parameters.put("pAggregateBy", "Timecard");
 		parameters.put("pPrintParams", "true");
