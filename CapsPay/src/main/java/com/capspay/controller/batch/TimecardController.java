@@ -331,13 +331,12 @@ public class TimecardController extends ErrorHandlingController {
 									htgDto.setSSN(crewTimecardDto.getSsn());
 									htgDto.setCreatedOn(new Date());
 									htgDto.setProcessType("HTG");
-									if (htgMessage.getIsError() == 1) {
+									if (htgMessage.getIsError() == 1 || crewTimecardDto.getIsSucces() == 0) {
 										htgDto.setSeverity("E");
 										isErrored = true;
 									} else {
 										htgDto.setSeverity("W");
 									}
-									System.out.println(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
 									htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
 									htgDto.setDeleted(0);
 									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
@@ -353,27 +352,29 @@ public class TimecardController extends ErrorHandlingController {
 				}
 				
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
-					if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
-						// Calculate fringes
-						if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-							Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
-							if (!result) {
-								isErrored = true;
+					if (crewTimecardDto.getIsSucces() == 1) {
+						if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
+							// Calculate fringes
+							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+								Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
+								if (!result) {
+									isErrored = true;
+								}
+							} else {
+								Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
+								if (!result) {
+									isErrored = true;
+								}
 							}
-						} else {
-							Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
-							if (!result) {
-								isErrored = true;
-							}
+							
+							// Calculate Deductions  
+							HourTimecardDto hourTimecardDto = new HourTimecardDto();
+							BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+							BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
+							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
+							htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 						}
-						
-						// Calculate Deductions  
-						HourTimecardDto hourTimecardDto = new HourTimecardDto();
-						BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-						BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
-						hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
-						htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-					}
+					} 
 				}
 			}
 		} catch (Exception e) {
@@ -384,7 +385,6 @@ public class TimecardController extends ErrorHandlingController {
 		if (isErrored) {
 			computeBatchDto.setBatchErrorStatus("Errored");
 		}
-		//computeBatchDto.setBatchErrorStatus("Errored");
 		computeBatchDto.setResponseList(getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize));
 		return computeBatchDto;
 	}
