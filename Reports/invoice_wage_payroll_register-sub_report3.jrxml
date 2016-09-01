@@ -94,6 +94,9 @@
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Long(1)]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGtnProcess" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_register_state_summary
 $P{pOffice},
@@ -116,7 +119,7 @@ $P{pCheckDate_from},
 $P{pCheckDate_to},
 $P{pAggregateBy},
 $P{peor},
-0]]>
+$P{pIsGtnProcess}]]>
 	</queryString>
 	<field name="work_state" class="java.lang.String"/>
 	<field name="taxable_gross" class="java.math.BigDecimal"/>
