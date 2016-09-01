@@ -637,6 +637,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	sendAjaxRequestForReport : function(serviceUrl, paramsObject) {
 		var me = this;
+		Helper.showProgressWin('Working, Please Wait...', 'Please wait...');
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 360000,
@@ -657,6 +658,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						};
 						me.sendAjaxRequestforDisplayReport('timecardController/displayReport', param);
 					}
+					Ext.MessageBox.hide();
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
