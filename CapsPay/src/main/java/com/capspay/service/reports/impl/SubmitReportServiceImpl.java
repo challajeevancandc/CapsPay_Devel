@@ -231,11 +231,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.remove("eorExportDir");
 
 		// Default fileExt is PDF
-		if (parameters.get("rptFmt") == null) {
+		if (parameters.get("pRptFmt") == null ) {
 			parameters.put("reportFormat", "PDF");
-			parameters.put("rptFmt", "PDF");
+			parameters.put("pRptFmt", "PDF");
 		} else {
-			parameters.put("reportFormat", parameters.get("rptFmt"));
+			parameters.put("reportFormat", parameters.get("pRptFmt"));
 		}
 
 		// Create a list of reports to run
@@ -432,7 +432,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					filledParametersMap.put(parameter.getName(), ReportUtil.typeParameter(parameter.getValueClass(), parameter.getName(), parameterValue));
 				}
+				System.out.println(parameter.getName() + " :: " + parameterValue); 
 			}
+			
 			filledParametersMap.put("SUBREPORT_DIR", environment.getProperty("FILESERVER_RPTPATH"));
 			filledParametersMap.put(JRParameter.REPORT_VIRTUALIZER, new JRFileVirtualizer(100, environment.getProperty("FILESERVER_TMPPATH")));
 
@@ -563,6 +565,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.toString(), e);
 			results.put("ERROR", e.getMessage());
 		} catch (Exception e) {
+			e.printStackTrace();
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
@@ -648,12 +651,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
 		StringBuffer call = new StringBuffer();
-		call.append("{call ").append("CapsPay." + storedProcedure).append("(");
-
+/*		call.append("{call ").append("CapsPay." + storedProcedure).append("(");*/
+		call.append("Exec ").append("CapsPay." + storedProcedure+" ");
 		List<String> paramKeys = new ArrayList<String>();
 		Iterator<String> keyItr = paramsCopy.keySet().iterator();
 		String comma = "";
-		if (report.isDiskExport() == false) {
+		if (report.isDiskExport() == true) {
 			paramKeys.add("pInvoice_from");
 			paramKeys.add("pInvoice_to");
 			paramKeys.add("preportFormat");
@@ -663,16 +666,20 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			while (keyItr.hasNext()) {
 				String paramKey = keyItr.next();
-
 				// Sanity check
 				if (paramKey.startsWith("p") && !paramKey.equals("pdfOnly")) {
 					paramKeys.add(paramKey);
 					call.append(comma).append("?");
 					comma = ",";
 				}
+				
+/*				if (paramKey.equals("ppRptFmt")) {
+					paramKey = "pRptFmt";
+				}*/
+				
 			}
 		}
-		call.append(")}");
+		//call.append(")}");
 
 		Connection con = null;
 		CallableStatement cs = null;
@@ -706,7 +713,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			for (int i = 0; i < paramKeys.size(); i++) {
 				key = paramKeys.get(i);
 				val = paramsCopy.get(key);
-				if ((key.endsWith("_from") || key.endsWith("_to")) && oldKey == null && oldVal == null) {
+				if ((key.endsWith("_from") || key.endsWith("_to")) && oldKey == null && oldVal == null && !key.contains("Client") && !key.contains("Project")) {
 					oldKey = key;
 					oldVal = val;
 				}
@@ -753,6 +760,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		  catch (Exception e) {
 			buildStart.setEndTime();
+			e.printStackTrace();
 			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
