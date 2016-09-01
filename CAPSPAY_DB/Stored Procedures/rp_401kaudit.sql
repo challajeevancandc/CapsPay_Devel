@@ -2,13 +2,11 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_401kaudit] @P_Office_From      VARCHAR(50),-- office 
-										  @P_Office_To        VARCHAR(50),-- office 
+CREATE PROCEDURE [CapsPay].[rp_401kaudit] @P_Office_Id      VARCHAR(MAX),-- office 
 										  @P_Client_Id      VARCHAR(MAX),-- Customer or Client Number
 										  @P_Invoice_From     BIGINT,-- Invoice number
 										  @P_Invoice_To       BIGINT,-- Invoice number
-										  @P_Job_From         VARCHAR(50),-- Job number
-										  @P_Job_To           VARCHAR(50),-- Job number
+										  @P_Job_Id         VARCHAR(MAX),-- Job number
 										  @P_Batch_From       BIGINT,-- Transaction or Batch number
 										  @P_Batch_To         BIGINT,-- Transaction or Batch number
 										  @P_Invoice_Date_From DATE,-- invoice date
@@ -35,13 +33,11 @@ AS
 
       IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from CR, not Application
         BEGIN
-            SET @P_Office_From = NULL
-            SET @P_Office_To = NULL
+            SET @P_Office_Id = NULL
             SET @P_Client_Id = 'RIPC01'
             SET @P_Invoice_From = NULL
             SET @P_Invoice_To = NULL
-            SET @P_Job_From = NULL
-            SET @P_Job_To = NULL
+            SET @P_Job_Id = NULL
             SET @P_Batch_From = NULL
             SET @P_Batch_To = NULL
             SET @P_Invoice_Date_From = '2016-01-01'
@@ -57,26 +53,99 @@ AS
 
         END
 
+      -- Drop temp tables
+      IF OBJECT_ID('tempdb..#tYTD401K') IS NOT NULL
+        DROP TABLE #tYTD401K
+
+      IF OBJECT_ID('tempdb..#tYTDGross') IS NOT NULL
+        DROP TABLE #tYTDGross
+
+      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+        DROP TABLE #tWorking
+
+      IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
+        DROP TABLE #tFinal
+
+	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+	  
+	  IF OBJECT_ID('tempdb..#tmp_office_id') IS NOT NULL
+        DROP TABLE #tmp_office_id
+
+	  IF OBJECT_ID('tempdb..#tmp_job_id') IS NOT NULL
+        DROP TABLE #tmp_job_id
+
+	  -- --------------------------------------
+	  -- Find Clients and projects
+	  -- --------------------------------------
+
+	  CREATE TABLE #tmp_office_id
+	    (
+	       office_id INT
+	    )
+	  IF @P_Office_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_office_id Select '
+	           + REPLACE(@P_Office_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
+
+	  CREATE TABLE #tmp_job_id
+	    (
+	       project_id INT
+	    )
+	  IF @P_Job_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_job_id Select '
+	           + REPLACE(@P_Job_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
+
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+	  IF @P_Client_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
+
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
+
       SET @ParamStr = ''
+
+	  IF @P_Client_Id IS NOT NULL
+		SET @ParamStr = concat(@ParamStr, 'Client #: ', (SELECT     CONVERT(VARCHAR(Max), clc.am_customer_num) + ', '
+                                     FROM      CapsPay.cl_client clc
+									 INNER JOIN #tmp_Client_id	on clc.Client_Id = #tmp_Client_id.Client_Id
+                                     FOR Xml Path('')))
 
       IF @P_Eor IS NOT NULL
         SET @ParamStr = concat(@ParamStr, 'Corp: ', (SELECT corp_name
                                                                FROM   CapsPay.Aa_Eor
                                                                WHERE  Eor_Id = @P_Eor), ';    ')
 
-      IF @P_Office_From IS NOT NULL
-        BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Office: ', @P_Office_From)
-
-            IF @P_Office_To IS NOT NULL
-               AND @P_Office_To != @P_Office_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Office_To, ';    ')
-            ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
-        END
+      IF @P_Office_Id IS NOT NULL        
+            SET @ParamStr = concat(@ParamStr, 'Office: ', (select (SELECT     CONVERT(VARCHAR(Max), axo.process_center_name) + ', '
+                                     FROM      CapsPay.Ax_Office axo
+									 INNER JOIN #tmp_office_id	on axo.Office_Id = #tmp_office_Id.office_id
+                                     FOR Xml Path('')) as office_name))
 
 
       IF @P_Invoice_From IS NOT NULL
@@ -90,15 +159,12 @@ AS
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Job_From IS NOT NULL
+      IF @P_Job_Id IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Job #: ', @P_Job_From)
-
-            IF @P_Job_To IS NOT NULL
-               AND @P_Job_To != @P_Job_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Job_To, ';    ')
-            ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+            SET @ParamStr = concat(@ParamStr, 'Job #: ', (select (SELECT     CONVERT(VARCHAR(Max), clp.Job_Number) + ', '
+                                     FROM      CapsPay.cl_Project clp
+									 INNER JOIN #tmp_job_id	on clp.Project_Id = #tmp_job_id.project_id
+                                     FOR Xml Path('')) as job_name))
         END
 
       IF @P_Batch_From IS NOT NULL
@@ -155,39 +221,7 @@ AS
       ELSE
         SET @ParamStr = concat(@ParamStr, ';    ')
 
-      -- Drop temp tables
-      IF OBJECT_ID('tempdb..#tYTD401K') IS NOT NULL
-        DROP TABLE #tYTD401K
 
-      IF OBJECT_ID('tempdb..#tYTDGross') IS NOT NULL
-        DROP TABLE #tYTDGross
-
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tWorking
-
-      IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
-        DROP TABLE #tFinal
-
-	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
-
-	  -- --------------------------------------
-	  -- Find Clients and projects
-	  -- --------------------------------------
-	  CREATE TABLE #tmp_client_id
-	    (
-	       client_id INT
-	    )
-	  IF @P_Client_Id IS NOT NULL
-      
-	  BEGIN
-
-	  SET @Sql='INSERT INTO #tmp_client_id Select '
-	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
-
-	  EXEC sp_executesql
-	    @Sql
-		END
 
       -- amounts per project.
       CREATE TABLE #tYTD401K
@@ -445,12 +479,16 @@ AS
                                         AND axo.Is_Deleted = 0
              LEFT JOIN CapsPay.Sys_Security_User ss_user ON ss_user.Security_User_Id = @P_User_Id
       WHERE  prig.Eor_Id = @P_Eor
-             AND axo.Process_Center_Name BETWEEN isnull(@P_Office_To, axo.Process_Center_Name) AND isnull(@P_Office_To, axo.Process_Center_Name)
+			 AND ( @P_Office_Id IS NULL
+                              OR (axo.Office_Id IN (SELECT *
+                                                       FROM   #tmp_office_id)) )
              AND ( @P_Client_Id IS NULL
                               OR (clc.Client_Id IN (SELECT *
                                                        FROM   #tmp_client_id)) )
              AND pri.invoice_num BETWEEN isnull(@P_Invoice_From, pri.invoice_num) AND isnull(@P_Invoice_To, pri.invoice_num)
-             AND clp.job_number BETWEEN isnull(@P_Job_From, clp.job_number) AND isnull(@P_Job_To, clp.job_number)
+			 AND ( @P_Job_Id IS NULL
+                              OR (clp.Project_Id IN (SELECT *
+                                                       FROM   #tmp_job_id)) )
              AND pab.Batch_Id BETWEEN isnull(@P_Batch_From, pab.Batch_Id) AND isnull(@P_Batch_To, pab.Batch_Id)
              AND prig.pay_date BETWEEN isnull(@P_Invoice_Date_From, prig.pay_date) AND isnull(@P_Invoice_Date_To, prig.pay_date)
              AND prig.due_date BETWEEN isnull(@P_Due_Date_From, prig.due_date) AND isnull(@P_Due_Date_To, prig.due_date)
@@ -556,10 +594,18 @@ AS
 
       IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
         DROP TABLE #tFinal
+
+	  IF OBJECT_ID('tempdb..#tmp_office_id') IS NOT NULL
+        DROP TABLE #tmp_office_id
+
+	  IF OBJECT_ID('tempdb..#tmp_job_id') IS NOT NULL
+        DROP TABLE #tmp_job_id
+
+	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
   END 
 
 
 
 
 
-GO
