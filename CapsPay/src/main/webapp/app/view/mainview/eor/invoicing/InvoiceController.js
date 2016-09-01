@@ -425,7 +425,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	},
 
-	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, message, isHoldBtnClick) {
+	/*sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, message, isHoldBtnClick) {
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : serviceUrl,
@@ -464,7 +464,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 		});
-	},
+	},*/
 
 	onRecalcFeesBtnClick : function(btn) {
 		// write recal fees code here
@@ -762,7 +762,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.enableDisablebuttons(null);
 		}
 	},
-	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, message) {
+	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, message, isHoldBtnClick) {
 		var me = this;
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
@@ -783,6 +783,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 					if (message != '' && message != null) {
 						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
+					}
+					if (isHoldBtnClick) {
+						if (viewController.lookupReference('holdFromGLBtn').getText() == "Hold from GL")
+							viewController.lookupReference('holdFromGLBtn').setText('Release Hold');
+						if (viewController.lookupReference('holdFromGLBtn').getText() == "Release Hold")
+							viewController.lookupReference('holdFromGLBtn').setText('Hold from GL');
+
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
