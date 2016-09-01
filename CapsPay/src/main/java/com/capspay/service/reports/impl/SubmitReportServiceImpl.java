@@ -752,7 +752,20 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			fileWrite.setEndTime();
 			buildStart.setEndTime();
+			SubmitReportAuditDto SubmitReportAuditDto= new SubmitReportAuditDto();
+			if (auditRow != null) {
+				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
+				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 
+				if (usingOutPath && auditRow.getReportAuditId() != null) {
+					//this.gtnCalculationService.saveReportAuditRow(auditRow);
+					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
+					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+				}
+
+				// TODO: will need to handle user viewerable options.
+				//results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
+			}
 			// TODO: will need to handle user viewerable options.
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			results.put("fileExt", paramsCopy.get("fileExt"));

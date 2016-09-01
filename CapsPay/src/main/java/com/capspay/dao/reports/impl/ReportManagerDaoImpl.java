@@ -33,7 +33,7 @@ public class ReportManagerDaoImpl implements ReportManagerDao {
 			parameterMap.put("reportInterval", reportInterval);
 			parameterMap.put("searchOptional", searchOptional.equals("") ? null : searchOptional);
 			parameterMap.put("basedOnId", basedOnId);
-			parameterMap.put("reportType", reportType.equals("All") ? "User Submitted" : reportType);
+			parameterMap.put("reportType", reportType);
 			parameterMap.put("programType", programType);
 			
 			reportManagerList = sessionTemplate.selectList("reportManagerSqlMap.getReportManagerList", parameterMap);
