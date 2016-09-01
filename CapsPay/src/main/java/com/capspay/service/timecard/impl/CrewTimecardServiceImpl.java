@@ -1240,6 +1240,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		
+		// Delete messages 
+		Map<String, Object> params = new HashMap<String, Object>();
+		
+		if (tch.getTimecardHeaderId() != null  && tch.getTimecardHeaderId() != 0) {
+			// Delete all error or warning message
+			params = new HashMap<String, Object>();
+			params.put("timecardHeaderId", tch.getTimecardHeaderId());
+			params.put("batchId", 0);
+			params.put("processType", "*");
+			params.put("updateUser", tch.getUpdateUser());
+			timecardMessageDao.deleteTimecardMessage(params);	
+		}
+		
 		// Read Batch Information
 		
 		//crewTimeCardHtgDetails = htgCalculationDao.getBatchInformation(tch.getBatchId());
@@ -1263,19 +1276,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		crewTimeCardHtgDetails.setPayPremiumOtType(htgSpecialRuleDto.getPayPremiumOtType());
 		crewTimeCardHtgDetails.setIsIgnorePremiumOt(htgSpecialRuleDto.getIsIgnorePremiumOt());
 		crewTimeCardHtgDetails.setIsAllowWalkingMeal(htgSpecialRuleDto.getIsAllowWalkingMeal());
-		
-		Map<String, Object> params = new HashMap<String, Object>();
-		
-		if (tch.getTimecardHeaderId() != null  && tch.getTimecardHeaderId() != 0) {
-			// Delete all error or warning message
-			params = new HashMap<String, Object>();
-			params.put("timecardHeaderId", tch.getTimecardHeaderId());
-			params.put("batchId", 0);
-			params.put("processType", "*");
-			params.put("updateUser", tch.getUpdateUser());
-			timecardMessageDao.deleteTimecardMessage(params);	
-		}
-		
 		
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 		
