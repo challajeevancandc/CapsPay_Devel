@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_register] @P_Office                 VARCHAR(45),
+ALTER PROCEDURE [CapsPay].[rp_register] @P_Office                 VARCHAR(45),
                                          @P_Client_Id              VARCHAR(Max),
                                          @P_Project_Id             VARCHAR(Max),
                                          @P_Client_Prod_Job_Num_Id VARCHAR(Max),
@@ -1406,11 +1406,16 @@ AS
                                  END)
                     FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Client_name,
              STUFF((SELECT DISTINCT
-                           concat(',', tcg.proj_name)
-                    FROM   #tmp_gross_lines tcg
-                    WHERE  tcg.pay_sheet_id = O_iwr_keys.pay_sheet_id
+                           concat(',', iproj.proj_name)
+                    FROM   #tmp_iwr_keys ikeys
+				INNER JOIN CapsPay.Ps_Pay_Sheet ips ON ips.Pay_Sheet_Id = ikeys.pay_sheet_id AND ips.Is_Deleted=0
+				INNER JOIN CapsPay.Pr_Invoice_Group iig ON iig.Invoice_Group_Id = ips.Invoice_Group_Id AND iig.Is_Deleted=0
+				INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Group_Id = iig.Invoice_Group_Id AND iinv.Is_Deleted=0
+				INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Invoice_Id = iinv.Invoice_Id AND ipb.Is_Deleted=0
+				INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = ipb.Project_Id AND iproj.Is_Deleted=0
+                    WHERE  ikeys.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER  BY
-                     concat(',', tcg.proj_name)
+                     concat(',', iproj.proj_name)
                     FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS proj_name,
              STUFF((SELECT DISTINCT
                            concat(',', tcg.contract_type)
