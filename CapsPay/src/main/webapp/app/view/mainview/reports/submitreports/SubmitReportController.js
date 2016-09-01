@@ -588,6 +588,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			if (currentDateRef != undefined && currentDateRef != null) {
 				if (field.getRawValue() != '') {
 					me.lookupReference(toDateRef).setValue(field.getRawValue());
+//					me.lookupReference(toDateRef).focus();
+//					me.lookupReference(toDateRef).selectText();
 				}
 				me.lookupReference('btnSubmitReport').enable();
 			}
@@ -1126,7 +1128,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				}
 			}
 			if (me.lookupReference('rdGrp' + i) != null) {
-				params.add(name, me.tempParamList[i].get('defaultValue'));
+				params.add(name, me.lookupReference('rdGrp' + i).items.get(0).getGroupValue());
 			}
 		}
 		return params.map;
@@ -1211,12 +1213,19 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
+					me.isSucess = true;
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 				}
 			},
 			failure : function(response) {
+				if (me.myMask != null) {
+					me.myMask.hide();
+					me.myMask = null;
+				}
+				me.isSucess = true;
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
