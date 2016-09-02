@@ -123,4 +123,6 @@ public interface GtnCalculationService {
 	List<GtnGarnishmentRecoupDto> getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(Long paySheetId,
 			Integer workPeriod);
 
+	GtnBatchInfoDto getBatchInfoByBatchIds(List<Long> batchIds);
+
 }

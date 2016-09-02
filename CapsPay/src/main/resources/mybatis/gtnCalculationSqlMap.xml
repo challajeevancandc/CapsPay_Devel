@@ -37,6 +37,44 @@
 		
 	</select>
 	
+	<select id="getBatchInfoByBatchIds" parameterType="java.util.List" resultType="com.capspay.dto.gtn.GtnBatchInfoDto">
+	
+		SELECT TOP(1)  pb.batch_id AS batchId,
+		        inv.invoice_id AS invoiceId,
+		        inv.invoice_group_id AS invoiceGroupId,
+		        pb.batch_type AS batchType,
+		        pb.batch_status AS batchStatus,
+		        pb.due_date AS dueDate,
+		        ig.pay_date AS payDate,
+		        pb.office_id AS officeId,
+		        pb.invoice_office_id AS invoiceOfficeId,
+		        cl.eor_id AS eorId,
+		        cl.client_id AS clientId,
+		        cl.wc_group_id AS wcGroupId,
+		        cp.project_id AS projectId,
+		        tcha.Adjustment_Type AS adjustmentType,
+		        tcha.Void_Type AS voidType,
+		        tcha.Is_Net_Returned AS isNetReturned
+		FROM    Capspay.pa_batch pb WITH (NOLOCK) 
+		        INNER JOIN Capspay.cl_project cp  WITH (NOLOCK) ON cp.project_id = pb.project_id
+		        LEFT JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Batch_Id = pb.Batch_Id AND tch.is_deleted = 0
+			   	LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha WITH (NOLOCK)  ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.is_deleted = 0
+		        INNER JOIN Capspay.cl_client cl  WITH (NOLOCK) ON cl.client_id = cp.client_id
+		        LEFT JOIN Capspay.pr_invoice inv  WITH (NOLOCK) ON inv.invoice_id = pb.invoice_id		                                            
+		        LEFT JOIN CapsPay.pr_invoice_group ig  WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id		                                            
+		WHERE   pb.is_deleted = 0
+		        AND cp.is_deleted = 0
+		        AND cl.is_deleted = 0
+		        AND pb.batch_id IN 
+		         	<foreach item="batchId" index="index" collection="list" open="(" separator="," close=")">
+				          #{batchId}
+				    </foreach>
+		ORDER BY COALESCE(tcha.Is_Negative_Adjustment, 0) DESC; 
+		
+	</select>
+	
+	
+	
 	<select id="getTaxableGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.TaxableGrossDto">
 		EXEC CapsPay.usp_gtn_get_taxable_gross_list #{invoiceGroupId}, #{type};
 	</select>

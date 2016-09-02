@@ -106,4 +106,6 @@ public interface GtnService {
 
 	void updateOffsettingDeductions(List<GtnGarnishmentRecoupDto> deductions);
 
+	GtnBatchInfoDto getBatchInfoByBatchIds(List<Long> batchIds) throws Exception;
+
 }
