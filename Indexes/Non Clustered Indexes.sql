@@ -553,7 +553,7 @@ CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted
   Include (  Check_number,   Pay_date, Pay_period_bw, Pay_period_d, Pay_period_q, Pay_period_sa,
 Pay_period_sm, Pay_period_w, Pay_year, Pay_year_month, Payee,
 [Pay_Sheet_Id], [Invoice_Group_Id], [Eor_Employee_Id], [Employee_Type_Id], [Project_Employee_Id], [Ssn], [Eor_Loan_Out_Corp_Id], [Is_Pay_To_Agent], [Agent_Id], [Pay_Frequency], [Last_Name],
-[First_Name], [Middle_Initial], [Eor_Employee_Address_Res_Id], [Eor_Employee_Address_Mail_Id], [Eor_Employee_W4_Fed_Id] ) WITH DROP_EXISTING
+[First_Name], [Middle_Initial], [Eor_Employee_Address_Res_Id], [Eor_Employee_Address_Mail_Id], [Eor_Employee_W4_Fed_Id] )
 
 Go
 CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted_Net_Amount ON CapsPay.Ps_Pay_Sheet (  Is_Deleted ASC  , Net_Amount ASC  )   INCLUDE ( Eor_Employee_Id , Invoice_Group_Id , Pay_Sheet_Id )   
