@@ -28,7 +28,8 @@ AS
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
 
-			 SELECT    tcg.*                
+			 SELECT    tcg.*
+			 INTO #tmp_gross_lines                
                 FROM      Capspay.Vw_Gross_Lines tcg
                 LEFT JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tcg.timecard_header_id
                                                                         AND tcha.is_deleted = 0
