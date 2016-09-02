@@ -85,6 +85,39 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 			throw e;
 		}
 	}
+	
+	@Override
+	public void saveImportedClientBillingSuiList(List<ClientBillingSuiDto> clientBillingSuiList) {
+		logger.info("ClientBillingSuiServiceImpl -> saveImportedClientBillingSuiList");
+		
+		for (ClientBillingSuiDto clientBillingSuiDto : clientBillingSuiList) {
+			
+			ClientBillingSui clientBillingSui = new ClientBillingSui();
+			
+			Integer clientBillingSuiId = clientBillingSuiDao.getExistingBillingSuiId(clientBillingSuiDto.getClientId(), clientBillingSuiDto.getYear(), clientBillingSuiDto.getState(), clientBillingSuiDto.getEffectiveDate());
+			
+			if (clientBillingSuiId != null) {
+				clientBillingSuiDto.setClientBillingSuiId(clientBillingSuiId);
+			}
+			
+			BeanUtils.copyProperties(clientBillingSuiDto, clientBillingSui);
+			//Save/Update Record 
+			if (clientBillingSui.getClientBillingSuiId() == null || clientBillingSui.getClientBillingSuiId() < 1 || clientBillingSui.getClientBillingSuiId().equals(ApplicationConstants.EMPTY_STRING)) {
+				clientBillingSui.setClientBillingSuiId(null);
+				clientBillingSui.setUpdateCount(0);
+				clientBillingSui.setCreateDatetime(new Date());
+			} else {
+				clientBillingSui.setUpdateCount(clientBillingSuiDto.getUpdateCount() + 1);
+			}
+			clientBillingSui.setImportDateTime(new Date());
+			clientBillingSui.setUpdateDatetime(new Date());
+			clientBillingSui.setDeleted(0);
+			if (clientBillingSui.getEorId() == null || clientBillingSui.getEorId() == 0) {
+				clientBillingSui.setEorId(null);
+			}
+			clientBillingSuiDao.saveOrUpdateClientBillingSui(clientBillingSui);
+		}
+	}
 
 	public void setClientBillingSuiDao(ClientBillingSuiDao clientBillingSuiDao) {
 		this.clientBillingSuiDao = clientBillingSuiDao;

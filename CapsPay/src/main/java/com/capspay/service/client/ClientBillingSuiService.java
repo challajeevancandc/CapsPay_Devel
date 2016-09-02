@@ -10,5 +10,7 @@ public interface ClientBillingSuiService {
 	List<ClientBillingSuiDto> getClientBillingSuiList(Integer clientId,Integer eorId, Integer year) throws Exception;
 	
 	ClientBillingSuiDto saveOrUpdateClientBillingSui(ClientBillingSuiDto clientBillingSuiDto) throws Exception;
+	
+	void saveImportedClientBillingSuiList(List<ClientBillingSuiDto> clientBillingSuiList);
 
 }

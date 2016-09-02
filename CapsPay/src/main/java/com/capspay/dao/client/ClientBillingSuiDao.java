@@ -12,5 +12,7 @@ public interface ClientBillingSuiDao {
 	List<ClientBillingSuiDto> getClientBillingSuiList(Integer eorId, Integer clientId, Integer year);
 	
 	ClientBillingSui saveOrUpdateClientBillingSui(ClientBillingSui clientBillingSui);
+	
+	Integer getExistingBillingSuiId(Integer clientId, Integer year, String state, String effectiveDate);
 
 }
