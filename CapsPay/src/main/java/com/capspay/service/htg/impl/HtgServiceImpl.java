@@ -550,7 +550,7 @@ public class HtgServiceImpl implements HtgService
 		writeToTcg(htgDetails, timecardDay, modifiedPunchList, cdRule);
 		
 		// Calculate for PROD Fee
-		if (timecardDay.getIsPayProdFee() == 1 && !tch.getRateUnit().equalsIgnoreCase("H")) {
+		if (timecardDay.getIsPayProdFee() == 1 && !tch.getRateUnit().equalsIgnoreCase("H") && timecardDay.getProdFee().compareTo(BigDecimal.ZERO) > 0) {
 			BigDecimal prodFee = timecardDay.getProdFee();
 			
 			// If weekly, calculate prod fee / guar days.
