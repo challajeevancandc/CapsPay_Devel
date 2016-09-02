@@ -1,13 +1,11 @@
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
 
 
-CREATE PROCEDURE [CapsPay].[rp_newhire_export] @P_StateCodeRange_From VARCHAR(2),
-											@P_StateCodeRange_To   VARCHAR(2),
-											@P_EmployeeType_From   VARCHAR(5),
-											@P_EmployeeType_To     VARCHAR(5),
+CREATE PROCEDURE [CapsPay].[rp_newhire_export] @P_State_Code VARCHAR(MAX),
+											@P_Employee_Type_Id   VARCHAR(MAX),
 											@P_HireDate_From       VARCHAR(50),
 											@P_HireDate_To         VARCHAR(50),
 											@P_Status              VARCHAR(2),
@@ -25,6 +23,7 @@ AS
       -- --------------------------------------------------------------------------------
       DECLARE @Field_Delimiter VARCHAR(8000)
       DECLARE @Rownum BIGINT
+	  DECLARE @Sql NVARCHAR(MAX)
 
       SET @Rownum=@Rownum + 1
 
@@ -47,8 +46,52 @@ AS
       IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
         DROP TABLE #tExport
 
+	  IF OBJECT_ID('tempdb..#tmp_employee_id') IS NOT NULL
+        DROP TABLE #tmp_employee_id
+
+	  IF OBJECT_ID('tempdb..#tmp_state_code') IS NOT NULL
+        DROP TABLE #tmp_state_code
+
       ----------------------------------------------------------------------------------------------------
       --
+
+	  CREATE TABLE #tmp_employee_id
+	    (
+	       employee_type_id INT
+	    )
+	  IF @P_Employee_Type_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_employee_id Select '
+	           + REPLACE(@P_Employee_Type_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
+	  
+	  CREATE TABLE #tmp_state_code
+	    (
+	       state_code VARCHAR(2)
+	    )
+      
+	  IF @P_State_Code IS NOT NULL     
+	  
+	  
+	  BEGIN
+	  
+	  INSERT into #tmp_state_code
+		SELECT LTRIM(RTRIM(m.n.value('.[1]','varchar(8000)')))  AS state_code
+				FROM
+					(
+						SELECT CAST('<XMLRoot><RowData>' + REPLACE(@P_State_Code,',','</RowData><RowData>') + '</RowData></XMLRoot>' AS XML) AS x
+					)t
+			CROSS APPLY x.nodes('/XMLRoot/RowData')m(n)
+	  
+	  END
+
+
+
       SELECT    distinct eorem.Eor_Employee_Id 
       INTO       #nHire
       FROM       CapsPay.Eo_Eor_Employee eorem
@@ -171,20 +214,6 @@ AS
 													 and eoa.Is_Deleted = 0
 													 and eoa.Addr_Type = 'P'
 													 and eoa.Is_Latest = 1
-				--(SELECT     eor_emp_addr_max.Eor_Employee_Id,
-    --                         MAX(eor_emp_addr_max.effective_date) AS max_effective_date
-    --              FROM       #nHire
-    --              INNER JOIN CapsPay.Eo_Eor_Employee_Address eor_emp_addr_max ON #nHire.Eor_Employee_Id = eor_emp_addr_max.Eor_Employee_Id
-    --              WHERE      eor_emp_addr_max.Is_Deleted = 0
-    --                         AND eor_emp_addr_max.Addr_Type = 'P'
-    --                         --AND CONVERT(DATE, eor_emp_addr_max.effective_date) <= CONVERT(DATE, GETDATE())
-				--			 and eor_emp_addr_max.Is_Latest = 1
-    --              GROUP      BY
-    --               eor_emp_addr_max.Eor_Employee_Id) eor_emp_addr_effective ON eorem.Eor_Employee_Id = eor_emp_addr_effective.Eor_Employee_Id
-      --LEFT JOIN  CapsPay.Eo_Eor_Employee_Address eorema ON eor_emp_addr_effective.Eor_Employee_Id = eorema.Eor_Employee_Id
-      --                                             AND eor_emp_addr_effective.max_effective_date = eorema.effective_date
-      --                                             AND eorema.Addr_Type = 'P'
-      --                                             AND eorema.Is_Deleted = 0
       LEFT JOIN  (SELECT     paysht.Eor_Employee_Id
                   FROM       #nHire
                   INNER JOIN CapsPay.Ps_Pay_Sheet paysht ON #nHire.Eor_Employee_Id = paysht.Eor_Employee_Id
@@ -216,14 +245,15 @@ AS
                                               AND ss_user.Is_Deleted = 0
       LEFT JOIN  CapsPay.Aa_Employee_Type atype ON atype.Employee_Type_Id = eorem.Employee_Type_Id
                                      AND atype.Is_Deleted = 0
-      WHERE      (isnull(@P_StateCodeRange_From, '') = ''
-                   OR @P_StateCodeRange_From <= eoa.state)
-                 AND (isnull(@P_StateCodeRange_To, '') = ''
-                       OR @P_StateCodeRange_To >= eoa.state)
-                 AND (isnull(@P_EmployeeType_From, '') = ''
-                       OR @P_EmployeeType_From <= atype.employee_type)
-                 AND (isnull(@P_EmployeeType_To, '') = ''
-                       OR @P_EmployeeType_To >= atype.employee_type)
+      WHERE      ( @P_State_Code IS NULL
+                              OR (eoa.state IN (SELECT *
+                                                       FROM   #tmp_state_code)) )
+				 AND ( @P_Employee_Type_Id IS NULL
+                              OR (eorem.Employee_Type_Id IN (SELECT *
+                                                       FROM   #tmp_employee_id)) )
+                 AND ( @P_Employee_Type_Id IS NULL
+                              OR (eorem.Employee_Type_Id IN (SELECT *
+                                                       FROM   #tmp_employee_id)) )
                  AND (isnull(@P_RadioButton, 'No') = 'No'
                        OR nonZeroGross.Eor_Employee_Id IS NOT NULL)
 
@@ -320,9 +350,14 @@ AS
 
       IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
         DROP TABLE #tExport
+
+	  IF OBJECT_ID('tempdb..#tmp_employee_id') IS NOT NULL
+        DROP TABLE #tmp_employee_id
+
+	  IF OBJECT_ID('tempdb..#tmp_state_code') IS NOT NULL
+        DROP TABLE #tmp_state_code
   ----------------------------------------------------------------------------------------------------
   END
 
 
 
-GO
