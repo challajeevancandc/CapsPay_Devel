@@ -138,9 +138,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 						Ext.Msg.alert("Error", "You must select one row in order to perform a wage move - all pay for that employee will be moved!");
 					} else if (selectedRecord.eorEmployeeId == targetEorEmployeeId) {
 						Ext.Msg.alert("Error", "For a Wage Move, the SSNs must be different!");
-					} else if (selectedRecord.paymentStatus != 'C') {
+					} /*else if (selectedRecord.paymentStatus != 'C') {
 						Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
-					} else {
+					}*/ else {
 						Ext.Msg.show({
 							title : 'Confirm',
 							msg : 'A Wage Move will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?',
