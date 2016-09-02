@@ -1,27 +1,31 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
-                                                            @P_Original_Pay_Sheet_Id      VARCHAR(Max),
-                                                            @P_User_Id                    INT,
-                                                            @P_Is_Neg_Only                BIT,
-                                                            @P_Neg_Type                   VARCHAR(10),
-                                                            @P_Adj_Type                   VARCHAR(15),
-                                                            @P_Is_Adj_Billing             BIT,
-                                                            @P_Adj_Eor                    BIT,
-                                                            @P_Use_Orig_Res_Geocode       BIT,
-                                                            @P_Use_Orig_Fed_State_W4      BIT,
-                                                            @P_Refund_Orig_Fees           BIT,
-                                                            @P_Force_Mtf_Refund           BIT,
-                                                            @P_Force_Garnishments_Refund  BIT,
-                                                            @P_Reduce_Fwt_To_Avoid_Recoup BIT,
-                                                            @P_Reduce_Swt_To_Avoid_Recoup BIT,
-                                                            @P_Net_Returned               BIT,
-                                                            @P_Void_Type                  VARCHAR(20),
-                                                            @P_Batch_Notes                VARCHAR(255),
-                                                            @P_Customer_Notes             VARCHAR(255),
-                                                            @P_Eor_Employee_Id_To         INT)
+                                                                           @P_Original_Pay_Sheet_Id      VARCHAR(Max),
+                                                                           @P_User_Id                    INT,
+                                                                           @P_Is_Neg_Only                BIT,
+                                                                           @P_Neg_Type                   VARCHAR(10),
+                                                                           @P_Adj_Type                   VARCHAR(15),
+                                                                           @P_Is_Adj_Billing             BIT,
+                                                                           @P_Adj_Eor                    BIT,
+                                                                           @P_Use_Orig_Res_Geocode       BIT,
+                                                                           @P_Use_Orig_Fed_State_W4      BIT,
+                                                                           @P_Refund_Orig_Fees           BIT,
+                                                                           @P_Force_Mtf_Refund           BIT,
+                                                                           @P_Force_Garnishments_Refund  BIT,
+                                                                           @P_Reduce_Fwt_To_Avoid_Recoup BIT,
+                                                                           @P_Reduce_Swt_To_Avoid_Recoup BIT,
+                                                                           @P_Net_Returned               BIT,
+                                                                           @P_Void_Type                  VARCHAR(20),
+                                                                           @P_Batch_Notes                VARCHAR(255),
+                                                                           @P_Customer_Notes             VARCHAR(255),
+                                                                           @P_Eor_Employee_Id_To         INT)
 AS
     SET Nocount ON;
 
@@ -771,7 +775,7 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                AND Tcha.is_deleted = 0
       INNER JOIN #tmp_tch_schedule_occupation_id ON #tmp_Tch_Schedule_Occupation_Id.timecard_header_id = Tch.timecard_header_id
-      INNER JOIN Capspay.Em_Occupation occ ON Occ.project_employee_id = #tmp_New_Eor_Project_Employee_Id.project_employee_id
+      LEFT JOIN  Capspay.Em_Occupation occ ON Occ.project_employee_id = #tmp_New_Eor_Project_Employee_Id.project_employee_id
                                               AND Occ.schedule_occupation_id = #tmp_Tch_Schedule_Occupation_Id.schedule_occupation_id
                                               AND Occ.is_deleted = 0
       WHERE      Tch.is_deleted = 0
@@ -1143,7 +1147,7 @@ AS
                                                        AND Tch_new.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                AND Tcha.is_deleted = 0
-      INNER JOIN Capspay.Em_Occupation occ ON Occ.project_employee_id = Tch_new.project_employee_id
+      LEFT JOIN  Capspay.Em_Occupation occ ON Occ.project_employee_id = Tch_new.project_employee_id
                                               AND Occ.schedule_occupation_id = Tcd.schedule_occupation_id
                                               AND Occ.is_deleted = 0
       WHERE      Tcd.is_deleted = 0
@@ -1333,7 +1337,7 @@ AS
                                                     AND Tcd_new.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                AND Tcha.is_deleted = 0
-      INNER JOIN Capspay.Em_Occupation occ ON Occ.project_employee_id = Tch_new.project_employee_id
+      LEFT JOIN  Capspay.Em_Occupation occ ON Occ.project_employee_id = Tch_new.project_employee_id
                                               AND Occ.schedule_occupation_id = Tcg.schedule_occupation_id
                                               AND Occ.is_deleted = 0
       WHERE      Tcg.is_deleted = 0
@@ -2812,5 +2816,6 @@ AS
              INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tco.timecard_header_id
                                                           AND Tch.is_deleted = 0
       WHERE  Tch.batch_id = @P_Cred_Debt_Batch_Id
-  END 
-GO
+  END
+
+Go 
