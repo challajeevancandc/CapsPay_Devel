@@ -73,6 +73,17 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 		return clientBillingSui;
 	}
 	
+	@Override
+	public Integer getExistingBillingSuiId(Integer clientId, Integer year, String state, String effectiveDate) {
+		logger.info("ClientBillingSuiDaoImpl -> getExistingBillingSuiId");
+		Map<String, Object> parameter = new HashMap<String, Object>();
+		parameter.put("clientId", clientId);
+		parameter.put("year", year);
+		parameter.put("state", state);
+		parameter.put("effectiveDate", effectiveDate);
+		return sessionTemplate.selectOne("clientBillingSuiSqlMap.getExistingBillingSuiId", parameter);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

@@ -43,7 +43,7 @@
      
      <select id="getExistingBillingSuiId" parameterType="java.util.Map" resultType="java.lang.Integer">
 	
-		SELECT Client_Sui_Id as billingSuiId
+		SELECT TOP 1 Client_Sui_Id as billingSuiId
 		FROM    CapsPay.Cl_Client_Sui
 		WHERE   YEAR = #{year}
 		        AND State = #{state}

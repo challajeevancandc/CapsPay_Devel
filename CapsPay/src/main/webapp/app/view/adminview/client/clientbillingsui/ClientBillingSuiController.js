@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	requires : ['CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiImportWindow'],
 	alias : 'controller.client-clientbillingsui-viewctrl',
 
 	// For year combo store
@@ -135,14 +136,42 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 		this.resetFormFields(this.lookupReference('clientBillingSuiForm'));
 		this.lookupReference('fileUpload').hide();
 	},
+	
 	onExportBtnClick : function(btn) {
-		// export code will go here
+		var me = this;
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var yearCmb = me.lookupReference('clientBillingSuiYearCmb');
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientBillingSuiGridStore = me.lookupReference('clientBillingSuiGrid').getStore();
+		if (clientBillingSuiGridStore.data.length > 0) {
+			var paramsObject = {
+					eorId : eorCmb.getValue(),
+					year : yearCmb.getRawValue() == '' ? clientBillingSuiGridStore.getAt(0).data.year : yearCmb.getRawValue(),
+					clientId : clientCmb.getValue()
+			};
+			me.sendAjaxRequestforClientBillingSui('clientbillingSuiController/getClientBillingSuiListExport', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+		}
 	},
+	
+	sendAjaxRequestforClientBillingSui : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?clientId=" + paramsObject.clientId + "&eorId=" + paramsObject.eorId + "&year=" + paramsObject.year, "_blank");
+		return;
+	},
+	
 	onImportBtnClick : function(btn) {
 		// import code will go here
-		this.lookupReference('fileUpload').show();
-	},
-	onUploadBtnClick : function(btn) {
-		alert('btn click');
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		if (eorId != null) {
+			var importWindow = Ext.create('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiImportWindow');
+			var importWindowViewController = importWindow.getController();
+			importWindowViewController.lookupReference('clientBillingSuiImportGrid').getStore().removeAll();
+			importWindowViewController.lookupReference('eorIdRef').setValue(eorId);
+			importWindowViewController.lookupReference('clientIdRef').setValue(clientId);
+		} else {
+			Helper.showMessage('Error', 'You must select eor before importing.', null, Ext.MessageBox.ERROR);
+		}
 	}
 });

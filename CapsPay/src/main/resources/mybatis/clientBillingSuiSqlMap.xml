@@ -32,4 +32,17 @@
 		        t1.updated_on; 
 
 	</select>
+	
+	
+	<select id="getExistingBillingSuiId" parameterType="java.util.Map" resultType="java.lang.Integer">
+	
+		SELECT TOP 1 Client_Sui_Id as clientBillingSuiId
+		FROM    CapsPay.Cl_Client_Sui
+		WHERE   YEAR = #{year}
+		        AND State = #{state}
+		        AND Effective_Date = #{effectiveDate}
+		        AND Client_Id = #{clientId}
+		        AND Is_Deleted = 0;	
+	</select>
+	
 	</mapper>

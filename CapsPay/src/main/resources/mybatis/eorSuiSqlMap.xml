@@ -6,7 +6,7 @@
 
 	<select id="getExistingEorSuiId" parameterType="java.util.Map" resultType="java.lang.Integer">
 	
-		SELECT Eor_Sui_Id as eorSuiId
+		SELECT TOP 1 Eor_Sui_Id as eorSuiId
 		FROM    CapsPay.Aa_Eor_Sui
 		WHERE   YEAR = #{year}
 		        AND State = #{state}

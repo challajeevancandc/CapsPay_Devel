@@ -45,6 +45,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/billingSuiController/getBillingSuiListExport")
 				&& !request.getRequestURL().toString().contains("/eorSUIController/importEorSui")
 				&& !request.getRequestURL().toString().contains("/employeeCheckController/getEmployeeCheckListCsv")
+				&& !request.getRequestURL().toString().contains("/clientbillingSuiController/getClientBillingSuiListExport")
+				&& !request.getRequestURL().toString().contains("/clientbillingSuiController/importClientBillingSui")
 				
 				) {
 			boolean isSecured = false;
