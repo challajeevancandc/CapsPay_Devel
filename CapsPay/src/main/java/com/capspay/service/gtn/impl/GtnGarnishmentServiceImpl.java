@@ -64,6 +64,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 						if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 							// It is calculated based on check date
 							BigDecimal garnishmentAmount = BigDecimal.ZERO;
+							BigDecimal creditAmount = BigDecimal.ZERO;
 							
 							if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0) {
 								garnishmentAmount = garnishmentDto.getPayPeriodAmount();
@@ -95,8 +96,6 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								// Check for any garnishment credit
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
 									
-									BigDecimal creditAmount = BigDecimal.ZERO;
-									
 									if (garnishmentDto.getGarnishmentCreditAmount().compareTo(garnishmentAmount) >= 0) {
 										// If more credit amount, take full garnishment.
 										creditAmount = garnishmentAmount;
@@ -126,12 +125,13 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentCreditDto.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
 									
 									employeeGarnishmentCredits.add(garnishmentCreditDto);
+									
 								} else if (garnishmentAmount.compareTo(BigDecimal.ZERO) == 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
 									// Only During adjustments with check cashed. Get all recoup deduction
 									List<GtnGarnishmentRecoupDto> deductionList = gtnCalculationService.getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(garnishmentDto.getPaySheetId(), garnishmentDto.getWorkPeriod());
 									if (deductionList != null && !deductionList.isEmpty()) {
 										for (GtnGarnishmentRecoupDto deductionDto : deductionList) {
-											BigDecimal creditAmount = BigDecimal.ZERO;
+											creditAmount = BigDecimal.ZERO;
 											
 											if (garnishmentDto.getGarnishmentCreditAmount().compareTo(deductionDto.getRecoupAmount().abs()) >= 0) {
 												// If more credit amount, take full offseting deduction.
@@ -169,7 +169,6 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								}
 								
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
-									
 									netAmount = netAmount.subtract(garnishmentAmount);
 									
 									GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
@@ -186,8 +185,11 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
 									employeeGarnishment.setWorkPeriod(garnishmentDto.getWorkPeriod());
 									
-								
 									employeeGarnishments.add(employeeGarnishment);
+								}
+								
+								if (creditAmount.compareTo(BigDecimal.ZERO) > 0 && netAmount.compareTo(BigDecimal.ZERO) > 0) {
+									netAmount = netAmount.subtract(creditAmount);
 								}
 							}
 						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
@@ -199,6 +201,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							
 							BigDecimal decimalAmount = netAmount.subtract(subNetAmount.multiply(new BigDecimal(garnishmentWorkPerildList.size())));
 							BigDecimal garnishmentAmount = BigDecimal.ZERO;
+							BigDecimal creditAmount = BigDecimal.ZERO;
 							
 							for (GtnGarnishmentWorkPeriod gtnGarnishmentWorkPeriod : garnishmentWorkPerildList) {
 								if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
@@ -238,8 +241,6 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								// Check for any garnishment credit
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
 									
-									BigDecimal creditAmount = BigDecimal.ZERO;
-									
 									if (garnishmentDto.getGarnishmentCreditAmount().compareTo(garnishmentAmount) >= 0) {
 										// If more credit amount, take full garnishment.
 										creditAmount = garnishmentAmount;
@@ -272,7 +273,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									List<GtnGarnishmentRecoupDto> deductionList = gtnCalculationService.getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(garnishmentDto.getPaySheetId(), gtnGarnishmentWorkPeriod.getWorkPeriod());
 									if (deductionList != null && !deductionList.isEmpty()) {
 										for (GtnGarnishmentRecoupDto deductionDto : deductionList) {
-											BigDecimal creditAmount = BigDecimal.ZERO;
+											creditAmount = BigDecimal.ZERO;
 											
 											BigDecimal actaulGarnishmentAmount = deductionDto.getNetAmount().subtract(garnishmentDto.getAmountDue());
 											
@@ -336,6 +337,10 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
 									employeeGarnishment.setWorkPeriod(gtnGarnishmentWorkPeriod.getWorkPeriod());
 									employeeGarnishments.add(employeeGarnishment);
+								}
+								
+								if (creditAmount.compareTo(BigDecimal.ZERO) > 0 && netAmount.compareTo(BigDecimal.ZERO) > 0) {
+									netAmount = netAmount.subtract(creditAmount);
 								}
 							}
 							
