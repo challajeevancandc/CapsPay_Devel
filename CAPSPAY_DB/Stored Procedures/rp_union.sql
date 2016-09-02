@@ -80,8 +80,8 @@ select * from capspay.ax_union_local order by union_id;
                                    @P_Invoice_Group_To = NULL,
                                    @P_Invoice_From = NULL,
                                    @P_Invoice_To = NULL,
-                                   @P_Batch_From = 419506,
-                                   @P_Batch_To = 419506,
+                                   @P_Batch_From = 419366,
+                                   @P_Batch_To = 419366,
                                    @P_Union_Local_Id_From = NULL,
                                    @P_Union_Local_Id_To = NULL,
                                    @P_Contract_Id_From = NULL,
@@ -933,7 +933,7 @@ select * from capspay.ax_union_local order by union_id;
                  MAX(tmpWork.union_name) AS union_name,
                  tmpWork.contract_type AS contract_type,
                  tmpWork.contract_name AS contract_name,
-                 MAX(tmpWork.rate_group) AS rate_group,
+                 tmpWork.rate_group AS rate_group,
                  tmpWork.is_dga_vacation,
                  tmpWork.fringe_effective_date,
                  MAX(tmpWork.benefit_grp_id) AS benefit_grp_id,
@@ -1102,8 +1102,8 @@ select * from capspay.ax_union_local order by union_id;
         tmpWork.fringe_effective_date,
         tmpWork.ssn,
         tmpWork.ideor_loan_out_corp,
-        tmpWork.is_negative
-
+        tmpWork.is_negative,
+		tmpwork.rate_group;
       --
       -- fringe summary (agg. by invoice,union,contract,fringe_included_pay,fringe,rate,rate type ("02-feedtot")
       --	
@@ -1133,7 +1133,7 @@ select * from capspay.ax_union_local order by union_id;
                  MAX(tmpWork.union_name) AS union_name,
                  tmpWork.contract_type,
                  tmpWork.contract_name,
-                 MAX(tmpWork.rate_group) AS rate_group,
+                 tmpWork.rate_group AS rate_group,
                  tmpWork.is_dga_vacation,
                  tmpWork.fringe_effective_date,
                  MAX(tmpWork.benefit_grp_id) AS benefit_grp_id,
@@ -1237,7 +1237,8 @@ select * from capspay.ax_union_local order by union_id;
         tmpWork.fringe_effective_date,
         tmpWork.fringe_description,
         tmpWork.fringe_rate,
-        tmpWork.display_rate_type
+        tmpWork.display_rate_type,
+		tmpWork.rate_group;
 
       --	----------------------------
       --	final, sorted resultset
