@@ -1483,6 +1483,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tch.setIsNdbAllowed(crewTimeCardHtgDetails.getIsNdbAllowed());
 		tch.setIsOnCallIndicator(crewTimeCardHtgDetails.getIsOnCallIndicator());
 		
+		tch.setProdFee(crewTimeCardHtgDetails.getProdFee());
+		tch.setDistantProdFee(crewTimeCardHtgDetails.getDistantProdFee());
+		
 		if (tch.getTimecardType() == null || !tch.getTimecardType().equals("1DSAG")) {
 			tch.setTimecardType(crewTimeCardHtgDetails.getTimecardType());
 			tch.setTimecardTypeId(crewTimeCardHtgDetails.getTimecardTypeId());
@@ -1523,6 +1526,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
 				if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
 					tcd.setContractId(contractIds.get(0));
+					tcd.setDistantProdFee(tch.getDistantProdFee());
+					tcd.setProdFee(tch.getProdFee());
 					if ((StringUtils.isNotBlank(tcd.getOccupationCode()) || StringUtils.isNotBlank(tch.getOccupationCode())) || (tcd.getLocationId() != null && tcd.getLocationId() > 0 )) {
 						// check for the occupation - contract information and validate against the header contract. get the occupation level scale rates.
 						
@@ -1561,7 +1566,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							
 						}
 						tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
-						tcd.setProdFee(tcd.getProdFee());
+						tcd.setProdFee(dayScheduleRate.getProdFee());
 						tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
 					} else {
 						if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {

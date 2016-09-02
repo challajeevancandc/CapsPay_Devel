@@ -728,7 +728,6 @@
 		    AND (hpfa.budget_type_id = #{budgetId}  OR hpfa.budget_type_id IS NULL)
 		    AND hpfa.work_zone IN (#{workZone}, '')
 		    AND hpfa.is_prod IN (#{prod}, '') 
-		    AND (hpfa.day_type = #{dayType} OR COALESCE(hpfa.day_type, '')  = '')		
 		    AND (hpfa.day_of_week = #{dayOfWeek} OR COALESCE(hpfa.day_of_week, '')  = '')		   
 		    <![CDATA[  	
 			   AND (COALESCE(hpfa.day_number, '') IN (#{dayNumber}, '')
@@ -746,7 +745,6 @@
 			COALESCE(cpc.project_category, '') DESC,
 			hpfa.work_zone DESC,
 			hpfa.is_prod DESC,    
-			COALESCE(hpfa.day_type, '') DESC,	   
 			COALESCE(hpfa.day_number, '0') DESC,
 			COALESCE(hpfa.day_of_week, '0') DESC
 	</select>
