@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 -- =============================================
@@ -52,7 +52,7 @@ AS
                    updated_by)
       SELECT     DISTINCT
                  ig.invoice_group_id AS invoiceGroupId,
-                 COALESCE(tch.eor_employee_id, em.eor_employee_id) AS eorEmployeeId,
+                 tch.eor_employee_id AS eorEmployeeId,
                  emp.employee_type_id,
                  @P_Pay_Date,
                  emp_w4_fed.effective_date,
@@ -75,7 +75,7 @@ AS
                                                        ELSE
                                                          2
                                                      END AS payPeriodSa,
-                 tch.project_employee_id AS projectEmployeeId,
+                 NULL AS projectEmployeeId,
                  emp_m.ssn,
                  emp.eor_loan_out_corp_id,
                  emp.is_pay_to_agent,
@@ -100,11 +100,7 @@ AS
                                          AND bat.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = bat.batch_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
-                                                    AND epe.is_deleted = 0
-      INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
-                                           AND em.is_deleted = 0
-      INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = em.eor_employee_id
+      INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                 AND emp.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr_res ON emp_addr_res.eor_employee_id = emp.eor_employee_id
                                                                  AND emp_addr_res.addr_type = 'P'
@@ -122,7 +118,7 @@ AS
                                                          AND emp_m.is_deleted = 0
       WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
                  AND ig.is_deleted = 0
-                 AND COALESCE(tch.eor_employee_id, em.eor_employee_id) IS NOT NULL
+                 AND tch.eor_employee_id IS NOT NULL
 
       -- Insert PR_INVOICE_SHEET
       INSERT INTO Capspay.Pr_Invoice_Sheet
@@ -254,4 +250,3 @@ AS
 
 
 
-GO
