@@ -1408,9 +1408,7 @@ AS
                             Tcg.contract_id,
                             Tcg.union_local_id,
                             Tcg.union_id,
-                            COALESCE(Tcg.project_location_id,
-                                     Tcdnew.project_location_id,
-                                     Tchnew.project_location_id),
+                            Proj_loc_new.Project_Location_Id,
                             Tcg.expense_location,
                             Tcg.occupation_id,
                             Tcg.location_id
@@ -1418,12 +1416,10 @@ AS
                             INNER JOIN #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
                                                              AND ISNULL(Tchnew.timecard_type_id,
                                                               0) = 5
-                                                             --AND ISNULL(Tchnew.prev_timecard_type_id,
-                                                             -- 0) = 0
                             INNER JOIN Capspay.Tc_Timecard_Day Tcdnew ON Tcdnew.timecard_header_id = Zz.timecard_header_id_new
                             INNER JOIN Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_header_id = Zz.timecard_header_id
                                                               AND Tcg.timecard_day_id = Tcdnew.temp_id
-                            INNER JOIN Capspay.Em_Occupation Occ ON Occ.occupation_id = Tcdnew.occupation_id
+                            INNER JOIN Capspay.Em_Occupation Occ ON Occ.occupation_id = tcg.occupation_id
                             INNER JOIN Capspay.Em_Occupation Occ_new ON Occ_new.project_employee_id = Zz.project_employee_id_new
                                                               AND Occ_new.is_deleted = 0
                                                               AND ( ( @V_Copy_To_Diff_Project = 1
@@ -1434,7 +1430,7 @@ AS
                                                               )
                                                               )
                             LEFT OUTER JOIN Capspay.Cl_Project_Location Proj_loc ON Proj_loc.project_id = Zz.project_id
-                                                              AND Tcdnew.project_location_id = Proj_loc.project_location_id
+                                                              AND tcg.project_location_id = Proj_loc.project_location_id
                                                               AND Proj_loc.is_deleted = 0
                             LEFT OUTER JOIN Capspay.Cl_Project_Location Proj_loc_new ON Proj_loc_new.project_id = Zz.project_id_new
                                                               AND Proj_loc.location_id = Proj_loc_new.location_id
