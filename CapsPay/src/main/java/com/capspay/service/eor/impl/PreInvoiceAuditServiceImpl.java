@@ -209,11 +209,28 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		gtnService.createPaySheetsByInvoiceGroup(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate);
 				
+		
+		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());
 		result.setClientId(batchInfo.getClientId());
 		result.setEorId(batchInfo.getEorId());
 		result.setPayDate(invoiceDate);
+		
+		if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
+			try {
+				gtnService.createNegativesForAdjustments(batchInfo.getInvoiceGroupId(), updateUser);
+				
+				if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
+					gtnService.processInvoiceGroupAdjustments(batchInfo.getInvoiceGroupId(), updateUser);
+				}
+			} catch (Exception e) {
+				e.printStackTrace();
+				result.setStatus(ERRORED);
+				gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, result.getStatus(), 0);
+				return result;
+			}
+		}
 		
 		result.setStatus(runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0));
 		

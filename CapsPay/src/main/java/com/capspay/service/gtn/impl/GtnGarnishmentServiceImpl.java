@@ -117,8 +117,14 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentCreditDto.setIsDeleted(0);
 									garnishmentCreditDto.setUpdateCount(0);
 									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
-									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+									garnishmentCreditDto.setUpdatedOn(DateUtil.getFullDate());
 									garnishmentCreditDto.setUpdatedBy(updateUser);
+									
+									garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
+									garnishmentCreditDto.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
+									garnishmentCreditDto.setGarnishmentTypeId(garnishmentDto.getGarnishmentTypeId());
+									garnishmentCreditDto.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
+									
 									employeeGarnishmentCredits.add(garnishmentCreditDto);
 								} else if (garnishmentAmount.compareTo(BigDecimal.ZERO) == 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
 									// Only During adjustments with check cashed. Get all recoup deduction
