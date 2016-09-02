@@ -400,6 +400,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('addEorEmployeeMinorTrustFund').disable();
 			me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
 		}
+		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && me.lookupReference('addEorEmployeeDirectDeposit')) {
+			me.lookupReference('addEorEmployeeDirectDeposit').disable();
+			me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
+		}
 	},
 
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
@@ -3277,7 +3281,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('deleteEorEmployeeDirectDeposit').setDisabled(false);
+			if (Permission.isUserAuthorized('EorEmployeePayment_RW', null)) {
+				me.lookupReference('deleteEorEmployeeDirectDeposit').enable();
+			}
 		}
 	},
 	onAddUpdateEorEmployeeDirectDepositBtnClick : function(btn) {
