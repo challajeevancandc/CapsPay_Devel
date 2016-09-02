@@ -1,5 +1,6 @@
 Ext.define('CapsPay.view.adminview.eor.bilingsui.BillingSuiImportStore', {
 	extend : 'Gearbox.data.file.Store',
+	//BillingSuiImportStore
 	fields : [{
 		name : 'billingSuiId',
 		type : 'int',
