@@ -103,11 +103,6 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 					billingSuiDto.setBillingSuiId(billingSuiId);
 				}
 
- 				//Concurrency Control
-				if (billingSuiDto.getBillingSuiId() != null && billingSuiDto.getBillingSuiId() > 0) {
-					billingSui = getEntityById(BillingSui.class, billingSuiDto.getBillingSuiId());
-					checkConcurrencyControl(billingSui.getUpdateCount(), billingSuiDto.getUpdateCount());
-				}
 				BeanUtils.copyProperties(billingSuiDto, billingSui);
 				
 				//Save/Update/Delete

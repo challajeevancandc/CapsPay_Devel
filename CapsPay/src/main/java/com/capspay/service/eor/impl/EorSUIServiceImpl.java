@@ -108,12 +108,6 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 				eorSuiDto.setEorSuiId(eorSuiId);
 			}
 			
-			//Concurrency Control
-			if (eorSuiDto.getEorSuiId() != null && eorSuiDto.getEorSuiId() > 0) {
-				eorSUI = getEntityById(EorSUI.class, eorSuiDto.getEorSuiId());
-				checkConcurrencyControl(eorSUI.getUpdateCount(), eorSuiDto.getUpdateCount());
-			}
-			
 			BeanUtils.copyProperties(eorSuiDto, eorSUI);
 			
 			//Save/Update
