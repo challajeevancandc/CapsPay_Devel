@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_register] @P_Office                 VARCHAR(45),
+CREATE PROCEDURE [CapsPay].[rp_register] @P_Office                 VARCHAR(45),
                                          @P_Client_Id              VARCHAR(Max),
                                          @P_Project_Id             VARCHAR(Max),
                                          @P_Client_Prod_Job_Num_Id VARCHAR(Max),

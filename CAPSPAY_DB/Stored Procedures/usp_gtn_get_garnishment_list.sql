@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -453,13 +452,13 @@ AS
                                            AND sheet.pay_period_sa = t1.workperiod))
                       GROUP      BY
                        sheet.eor_employee_id) periodNet ON periodNet.eor_employee_id = garn.eoremployeeid
-          LEFT JOIN  (SELECT t1.eorEmployeeId,
+          LEFT JOIN  (SELECT t1.eorEmployeeId, t1.garnishmentTypeId,
                              SUM(garn_cred.amount) AS amount
                       FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
 				  INNER JOIN #zz_final_garn t1 ON t1.eorEmployeeId = garn_cred.Eor_Employee_Id AND t1.garnishmentTypeId = garn_cred.garnishment_type_id
 				  WHERE garn_cred.Is_Deleted = 0 
-				  GROUP BY  t1.eorEmployeeId
-		) emp_garn_credit ON garn.eorEmployeeId = emp_garn_credit.eorEmployeeId
+				  GROUP BY  t1.eorEmployeeId, t1.garnishmentTypeId
+		) emp_garn_credit ON garn.eorEmployeeId = emp_garn_credit.eorEmployeeId AND garn.garnishmentTypeId = emp_garn_credit.garnishmentTypeId
           ORDER      BY
             garn.eoremployeeid,
             -- garn.garnishmenttype,
