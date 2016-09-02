@@ -107,6 +107,12 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
+	public GtnBatchInfoDto getBatchInfoByBatchIds(List<Long> batchIds) {
+		logger.info("GtnCalculationServiceImpl -> getBatchInfo");
+		return gtnCalculationDao.getBatchInfoByBatchIds(batchIds);
+	}
+	
+	@Override
 	public List<TaxableGrossDto> getTaxableGrossList(final Long invoiceGroupId, final String type) {
 		logger.info("GtnCalculationServiceImpl -> getTaxableGrossList");
 		return gtnCalculationDao.getTaxableGrossList(invoiceGroupId, type);

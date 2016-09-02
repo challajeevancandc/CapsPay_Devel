@@ -357,6 +357,13 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	public GtnBatchInfoDto getBatchInfoByBatchIds(final List<Long> batchIds) throws Exception {
+		logger.info("GtnServiceImpl -> getBatchInfoByBatchIds");
+		return gtnCalculationService.getBatchInfoByBatchIds(batchIds);
+	}
+	
+	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void createPaySheetsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) throws Exception {
 		logger.info("GtnServiceImpl -> createPaySheetsByInvoiceGroup");

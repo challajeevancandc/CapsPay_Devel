@@ -67,7 +67,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getBatchInfo");
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.getBatchInfo", batchId);
 	}
-
+	
+	@Override
+	public GtnBatchInfoDto getBatchInfoByBatchIds(final List<Long> batchIds) {
+		logger.info("GtnCalculationDaoImpl -> getBatchInfo");
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getBatchInfoByBatchIds", batchIds);
+	}
+	
 	@Override
 	public List<TaxableGrossDto> getTaxableGrossList(final Long invoiceGroupId, final String type) {
 		logger.info("GtnCalculationDaoImpl -> getTaxableGrossList");
