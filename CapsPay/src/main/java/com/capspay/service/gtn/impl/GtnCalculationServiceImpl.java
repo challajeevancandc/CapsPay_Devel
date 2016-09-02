@@ -289,7 +289,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public void loadEorEmployeeCurrentPeriodList(GtnGrossData gtnData) {
-		List<GtnYtdTaxGrossDto> currentPeriodGrossList = gtnCalculationDao.getEorEmployeeCurrentPeriodList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate(), gtnData.getPayFrequncey(), gtnData.getPayPeriod());
+		List<GtnYtdTaxGrossDto> currentPeriodGrossList = gtnCalculationDao.getEorEmployeeCurrentPeriodList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate(), gtnData.getPayFrequncey(), gtnData.getWorkPeriod());
 		
 		if (currentPeriodGrossList != null && !currentPeriodGrossList.isEmpty()) {
 			for (GtnYtdTaxGrossDto currentPeriodGross : currentPeriodGrossList) {
@@ -485,7 +485,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			if (ytdGross.getIsSupplemental() == 1) {
 				grossYtdData.setTaxableSupplemental(ytdGross.getTaxable());
 			}
-			
+			System.out.println(ytdGross.getTaxType());
 			gtnData.getCurrentPayGrossList().put(ytdGross.getTaxType(), grossYtdData);
 		}
 		logger.info("addCurrentPeriodGrossForEmployee - Completed");
