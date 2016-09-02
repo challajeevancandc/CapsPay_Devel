@@ -216,9 +216,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		for (Long batchId : batchIdList) {
 			if (invoiceGroupId == null || invoiceGroupId == 0) {
 				batchInfo = getBatchInfoByBatchIds(batchIdList);	
-				batchInfo = createInvoiceGroup(batchId, updateUser, invoiceDate);
-				invoiceGroupId = batchInfo.getInvoiceGroupId();
+				GtnBatchInfoDto tempBatchInfo = createInvoiceGroup(batchId, updateUser, invoiceDate);
+				invoiceGroupId = tempBatchInfo.getInvoiceGroupId();
 				batchInfo.setInvoiceGroupId(invoiceGroupId);
+				batchInfo.setInvoiceId(tempBatchInfo.getInvoiceId());
 			} else {
 				// Reload batch and update batch information
 				Batch pb = getEntityById(Batch.class, batchId);
