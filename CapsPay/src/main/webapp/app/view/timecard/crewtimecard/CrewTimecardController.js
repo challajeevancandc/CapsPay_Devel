@@ -1268,6 +1268,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							// record.set('gridDayOfWeek', startDate.getDay());
 							record.commit();
 							startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
+							record.set('isHoliday', false);
 						}
 						me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(me.lookupReference('startofWeekField').getValue()), Ext.Date.DAY, 7);
 						me.lookupReference('holidayColumn').hide();
