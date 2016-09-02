@@ -1,58 +1,34 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
+Go
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_summary] @P_Office             VARCHAR(50),
-                                                 @P_Client_Id          VARCHAR(50),
-                                                 @P_Project_Id         VARCHAR(50),
-                                                 @P_Invoice_Group_From VARCHAR(50),
-                                                 @P_Invoice_Group_To   VARCHAR(50),
-                                                 @P_Invoice_From       VARCHAR(50),
-                                                 @P_Invoice_To         VARCHAR(50),
-                                                 @P_Cpjob_Id           VARCHAR(50),
-                                                 @P_Batch_From         VARCHAR(50),
-                                                 @P_Batch_To           VARCHAR(50),
-                                                 @P_Invoice_Date_From  VARCHAR(50),
-                                                 @P_Invoice_Date_To    VARCHAR(50),
-                                                 @P_Work_Date_From     VARCHAR(50),
-                                                 @P_Work_Date_To       VARCHAR(50),
-                                                 @P_Aggregate_By       VARCHAR(50),
-                                                 @P_Print_Params       VARCHAR(1),
-                                                 @P_Eor                BIGINT,
-                                                 @P_User_Id            BIGINT
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_cost_code_summary] @P_Office_Id              VARCHAR(Max),
+                                                  @P_Client_Id              VARCHAR(Max),
+                                                  @P_Project_Id             VARCHAR(Max),
+                                                  @P_Invoice_Group_Id_From  BIGINT,
+                                                  @P_Invoice_Group_Id_To    BIGINT,
+                                                  @P_Invoice_From           BIGINT,
+                                                  @P_Invoice_To             BIGINT,
+                                                  @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                                  @P_Batch_Id_From          BIGINT,
+                                                  @P_Batch_Id_To            BIGINT,
+                                                  @P_Invoice_Date_From      DATE,
+                                                  @P_Invoice_Date_To        DATE,
+                                                  @P_Work_Date_From         DATE,
+                                                  @P_Work_Date_To           DATE,
+                                                  @P_Aggregate_By           VARCHAR(50),
+                                                  @P_Print_Params           BIT,
+                                                  @P_Eor_Id                 TINYINT,
+                                                  @P_User_Id                INT
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
-      /* 
-      EXEC [CapsPay].[rp_cost_code_summary] @P_Office            = null,
-                                                 @P_Client_Id       = '11283',
-                                                 --@P_Client_To         = null,
-                                                 @P_Project_Id      = '45078',
-                                                 --@P_Project_To        = null,
-                                                 @P_Invoice_Group_From = null,
-                                                 @P_Invoice_Group_To   = null,
-                                                 @P_Invoice_From      = null, -- '1000599302',
-                                                 @P_Invoice_To        = null, -- '1000599302',
-                                                 @P_Cpjob_Id        = null,
-                                                 --@P_Cpjob_To          = null,
-                                                 @P_Batch_From        = null,
-                                                 @P_Batch_To          = null,
-                                                 @P_Invoice_Date_From  = null,
-                                                 @P_Invoice_Date_To    = null,
-                                                 @P_Work_Date_From     = '2016-04-01',
-                                                 @P_Work_Date_To       = '2016-04-30',
-                                                 @P_Aggregate_By       = 'Invoice',
-                                                 @P_Print_Params       = 0,
-                                                 @P_Eor               = 1,
-                                                 @P_User_Id            = 7003
-      
-      
-      
-      */
       DECLARE @V_Param_Str VARCHAR(8000)
       DECLARE @V_Office_Id VARCHAR(50)
       DECLARE @V_User_Name VARCHAR(50)
@@ -91,31 +67,31 @@ AS
         )
 
       SET @V_Sql='INSERT INTO #tmp_cpjn_id Select '
-                 + REPLACE(@P_Cpjob_Id, ',', ' UNION ALL Select ')
+                 + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @V_Sql
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from report design, not Application
+      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from report design, not Application
         BEGIN
-            SET @P_Office = NULL
+            SET @P_Office_Id = NULL
             SET @P_Client_Id = NULL
             --SET @P_Client_To = NULL
             SET @P_Project_Id = NULL
             --SET @P_Project_To = NULL
-            SET @P_Invoice_Group_From = 323
-            SET @P_Invoice_Group_To = 323
+            SET @P_Invoice_Group_Id_From = 323
+            SET @P_Invoice_Group_Id_To = 323
             SET @P_Invoice_From = NULL
             SET @P_Invoice_To = NULL
-            SET @P_Cpjob_Id = NULL
+            SET @P_Client_Prod_Job_Num_Id = NULL
             --SET @P_Cpjob_To = NULL
-            SET @P_Batch_From = NULL
-            SET @P_Batch_To = NULL
+            SET @P_Batch_Id_From = NULL
+            SET @P_Batch_Id_To = NULL
             SET @P_Invoice_Date_From = NULL
             SET @P_Invoice_Date_To = NULL
             SET @P_Work_Date_From = NULL
             SET @P_Work_Date_To = NULL
-            SET @P_Eor = '57' -- set to 57 when finished with dev
+            SET @P_Eor_Id = '57' -- set to 57 when finished with dev
             SET @P_User_Id = 8
         END
 
@@ -125,7 +101,8 @@ AS
       --  default to 'Invoice'
       IF @P_Aggregate_By IS NULL
         SET @P_Aggregate_By = 'Invoice' -- 'Invoice', 'Project' or 'CPJN' 
-      IF isnull(@P_Cpjob_Id, '') != ''
+
+      IF isnull(@P_Client_Prod_Job_Num_Id, '') != ''
          AND ((SELECT COUNT(cpjn_id)
                FROM   #tmp_cpjn_id) = 1)
         SET @P_Aggregate_By = 'CPJN'
@@ -133,8 +110,8 @@ AS
       --  Parameter/criteria string
       SET @V_Param_Str = ''
 
-      IF @P_Office IS NOT NULL
-        SET @V_Param_Str = concat(@V_Param_Str, 'Office: ', @P_Office, ';    ')
+      IF @P_Office_Id IS NOT NULL
+        SET @V_Param_Str = concat(@V_Param_Str, 'Office: ', @P_Office_Id, ';    ')
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
@@ -146,12 +123,12 @@ AS
             SET @V_Param_Str = concat(@V_Param_Str, 'Project: ', @P_Project_Id, ';    ')
         END
 
-      IF @P_Invoice_Group_From IS NOT NULL
+      IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Invoice Group: ', @P_Invoice_Group_From)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Invoice Group: ', @P_Invoice_Group_Id_From)
 
-            IF @P_Invoice_Group_To IS NOT NULL
-               AND @P_Invoice_Group_To != @P_Invoice_Group_From
+            IF @P_Invoice_Group_Id_To IS NOT NULL
+               AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
               SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Invoice_To, ';    ')
             ELSE
               SET @V_Param_Str = concat(@V_Param_Str, ';    ')
@@ -168,18 +145,18 @@ AS
               SET @V_Param_Str =concat(@V_Param_Str, ';    ')
         END
 
-      IF @P_Cpjob_Id IS NOT NULL
+      IF @P_Client_Prod_Job_Num_Id IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Client Production Job: ', @P_Cpjob_Id, ';    ')
+            SET @V_Param_Str = concat(@V_Param_Str, 'Client Production Job: ', @P_Client_Prod_Job_Num_Id, ';    ')
         END
 
-      IF @P_Batch_From IS NOT NULL
+      IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Batch: ', @P_Batch_From)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Batch: ', @P_Batch_Id_From)
 
-            IF @P_Batch_To IS NOT NULL
-               AND @P_Batch_To != @P_Batch_From
-              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Batch_To, ';    ')
+            IF @P_Batch_Id_To IS NOT NULL
+               AND @P_Batch_Id_To != @P_Batch_Id_From
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Batch_Id_To, ';    ')
             ELSE
               SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
@@ -212,18 +189,18 @@ AS
       --  Variables/Temp tables 
       SET @V_Office_Id = (SELECT office_id
                           FROM   Capspay.Ax_Office
-                          WHERE  process_center_name = @P_Office
+                          WHERE  process_center_name = @P_Office_Id
                                  AND is_deleted = 0)
       SET @V_User_Name = (SELECT concat(isnull(usr.first_name, ''), ' ', isnull(usr.last_name, ''))
                           FROM   Capspay.Sys_Security_User usr
                           WHERE  usr.security_user_id = @P_User_Id)
       SET @V_Eor_Name = (SELECT corp_name
                          FROM   Capspay.Aa_Eor
-                         WHERE  eor_id = @P_Eor
+                         WHERE  eor_id = @P_Eor_Id
                                 AND is_deleted = 0)
       SET @V_Logo_Path = (SELECT isnull(CONVERT(VARCHAR, logo_path), '')
                           FROM   Capspay.Aa_Eor
-                          WHERE  eor_id = @P_Eor
+                          WHERE  eor_id = @P_Eor_Id
                                  AND is_deleted = 0)
       SET @V_Report_Title = 'COST CODE SUMMARY REPORT'
 
@@ -380,9 +357,9 @@ AS
       --  -----------------------------------
       --  Grab the keys
       --  -----------------------------------
-
-	  INSERT INTO @V_Timecard_Header_Id
-      SELECT     DISTINCT tch.timecard_header_id                 
+      INSERT INTO @V_Timecard_Header_Id
+      SELECT     DISTINCT
+                 tch.timecard_header_id
       FROM       Capspay.Pr_Invoice_Group inv_grp
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -395,40 +372,40 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
       INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-      WHERE      (inv_grp.eor_id = @P_Eor
+      WHERE      (inv_grp.eor_id = @P_Eor_Id
                   AND (@V_Office_Id IS NULL
                         OR (batch.office_id = @V_Office_Id))
                   AND (@P_Invoice_From IS NULL
                         OR (inv.invoice_num >= @P_Invoice_From
                             AND inv.invoice_num <= @P_Invoice_To))
-                  AND (@P_Invoice_Group_From IS NULL
-                        OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
-                            AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
+                  AND (@P_Invoice_Group_Id_From IS NULL
+                        OR (inv_grp.invoice_group_id >= @P_Invoice_Group_Id_From
+                            AND inv_grp.invoice_group_id <= @P_Invoice_Group_Id_To))
                   AND (@P_Client_Id IS NULL
                         OR (cli.client_id IN (SELECT client_id
                                               FROM   #tmp_client_id)))
                   AND (@P_Project_Id IS NULL
                         OR (proj.project_id IN (SELECT project_id
                                                 FROM   #tmp_project_id)))
-                  AND (@P_Batch_From IS NULL
-                        OR (batch.batch_id >= @P_Batch_From
-                            AND batch.batch_id <= @P_Batch_To))
+                  AND (@P_Batch_Id_From IS NULL
+                        OR (batch.batch_id >= @P_Batch_Id_From
+                            AND batch.batch_id <= @P_Batch_Id_To))
                   AND (@P_Invoice_Date_From IS NULL
                         OR (inv_grp.pay_date >= @P_Invoice_Date_From
                             AND inv_grp.pay_date <= @P_Invoice_Date_To))
                   AND (inv_grp.is_sent_to_accounting = 1
-                        OR ((@P_Invoice_Group_From IS NOT NULL
-                             AND @P_Invoice_Group_From = @P_Invoice_Group_To)
+                        OR ((@P_Invoice_Group_Id_From IS NOT NULL
+                             AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
                              OR (@P_Invoice_From IS NOT NULL
                                  AND @P_Invoice_From = @P_Invoice_To)
-                             OR (@P_Batch_From IS NOT NULL
-                                 AND @P_Batch_From = @P_Batch_To)))
+                             OR (@P_Batch_Id_From IS NOT NULL
+                                 AND @P_Batch_Id_From = @P_Batch_Id_To)))
                   AND inv_grp.is_deleted = 0)
-              
-	  INSERT INTO @V_Gross_Lines
+
+      INSERT INTO @V_Gross_Lines
       EXEC Capspay.[rp_gross_lines]
         @V_Timecard_Header_Id
-	  
+
       INSERT #tmp_cr_keys
       SELECT     tcg.timecard_header_id,
                  inv_grp.eor_id AS ideor,
@@ -472,9 +449,9 @@ AS
                                                            AND cliProd.is_deleted = 0
       INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON sheet.eor_employee_id = eor_emp.eor_employee_id
-      WHERE      ((@P_Cpjob_Id IS NULL
-                        OR (cliProd.client_prod_job_num_id IN (SELECT cpjn_id
-                                                               FROM   #tmp_cpjn_id)))
+      WHERE      ((@P_Client_Prod_Job_Num_Id IS NULL
+                    OR (cliProd.client_prod_job_num_id IN (SELECT cpjn_id
+                                                           FROM   #tmp_cpjn_id)))
                   AND (@P_Work_Date_From IS NULL
                         OR (tcg.work_start_date >= @P_Work_Date_From
                             AND tcg.work_start_date <= @P_Work_Date_To)))
@@ -491,7 +468,6 @@ AS
         cli.tracking_key_set_id,
         clType.client_type
 
-	  SELECT * FROM #tmp_cr_keys
       --  create dummy pay_sheet (id = -1)row for each invoice (used for batch fees)
       SELECT TOP 0 *
       INTO   #tmp_cr_keys0
@@ -651,7 +627,7 @@ AS
       LEFT JOIN  Capspay.Su_Location loc ON pcGross.location_id = loc.location_id
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON #tmp_Cr_Keys.idtracking_key_set = tks.tracking_key_set_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(pcGross.client_prod_job_num_id, #tmp_Cr_Keys.idclient_prod_job_num, 0) = cliProd.client_prod_job_num_id
-      WHERE      (@P_Cpjob_Id IS NULL
+      WHERE      (@P_Client_Prod_Job_Num_Id IS NULL
                    OR (cliProd.client_prod_job_num_id IN (SELECT cpjn_id
                                                           FROM   #tmp_cpjn_id)))
       GROUP      BY
@@ -855,7 +831,7 @@ AS
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON #tmp_Cr_Keys.idtracking_key_set = tks.tracking_key_set_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(billing.client_prod_job_num_id, #tmp_Cr_Keys.idclient_prod_job_num, 0) = cliProd.client_prod_job_num_id
       WHERE      isnull(billing.line_type, '') != 'W'
-                 AND (@P_Cpjob_Id IS NULL
+                 AND (@P_Client_Prod_Job_Num_Id IS NULL
                        OR (cliProd.client_prod_job_num_id IN (SELECT cpjn_id
                                                               FROM   #tmp_cpjn_id)))
       GROUP      BY
@@ -940,18 +916,6 @@ AS
         billing.line_type DESC,
         tx_description
 
-	  SELECT DISTINCT
-             wc_state.Wc_Group_Id,
-             --wc_state.idwc_code,
-             LEFT(wc_code.wc_code, 4),
-             wc_state.state
-      FROM   CapsPay.Cf_Wc_State wc_state
-      JOIN   CapsPay.Cf_Wc_Code wc_code ON wc_code.Wc_Code_Id = wc_state.Wc_Code_Id
-                                       AND wc_code.Is_Deleted = 0
-      WHERE  wc_state.Wc_Group_Id = 676
-             AND wc_state.is_employee_workers_comp = 0 
-      
-
       --  Fringes (WC)
       --  effective dated WC rates
       SELECT     #tmp_Cr_Keys.idinvoice,
@@ -977,7 +941,7 @@ AS
         ws.wc_group_id,
         ws.wc_code_id,
         ws.state
-		SELECT * FROM #wc_state_effective
+
       INSERT #tmp_cr_tx
              (idinvoice,
               idtimecard_header,
@@ -1086,7 +1050,7 @@ AS
       LEFT JOIN  Capspay.Ax_Union_Local unionlocal ON hgUnionContract.union_local_id = unionlocal.union_local_id
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON #tmp_Cr_Keys.idtracking_key_set = tks.tracking_key_set_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(billing.client_prod_job_num_id, #tmp_Cr_Keys.idclient_prod_job_num, 0) = cliProd.client_prod_job_num_id
-      WHERE      @P_Cpjob_Id IS NULL
+      WHERE      @P_Client_Prod_Job_Num_Id IS NULL
                   OR (cliProd.client_prod_job_num_id IN (SELECT cpjn_id
                                                          FROM   #tmp_cpjn_id))
       GROUP      BY
@@ -1123,8 +1087,6 @@ AS
         COALESCE(unionlocal.description, #tmp_Cr_Keys.union_name),
         billing.description,
         wcState.rate
-
-		SELECT * FROM #tmp_cr_tx WHERE tx_col = 'WC'
 
       --  Fringes (Union)
       INSERT #tmp_cr_tx
@@ -1236,7 +1198,7 @@ AS
                        AND frLine.is_pay_to_employee = 0)
                        OR (frType.is_vacation = 1
                            AND frLine.is_pay_to_employee = 0))
-                     AND (@P_Cpjob_Id IS NULL
+                     AND (@P_Client_Prod_Job_Num_Id IS NULL
                            OR (cliProd.client_prod_job_num_id IN (SELECT cpjn_id
                                                                   FROM   #tmp_cpjn_id)))
       GROUP      BY
@@ -1385,7 +1347,7 @@ AS
                                                     AND clientfee.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(batch.client_prod_job_num_id, #tmp_Cr_Keys.idclient_prod_job_num, 0) = cliProd.client_prod_job_num_id
       WHERE      #tmp_Cr_Keys.idpay_sheet = -1
-                 AND (@P_Cpjob_Id IS NULL
+                 AND (@P_Client_Prod_Job_Num_Id IS NULL
                        OR (cliProd.client_prod_job_num_id IN (SELECT cpjn_id
                                                               FROM   #tmp_cpjn_id)))
       GROUP      BY
@@ -2261,6 +2223,4 @@ AS
         DROP TABLE #tmp_cc
   END
 
-
-
-GO
+Go 
