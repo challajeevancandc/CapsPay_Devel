@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.2000000000000073"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="677"/>
+	<property name="ireport.y" value="438"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -199,6 +199,7 @@ $P{pIsGtnProcess}
 	<field name="is_paper_less" class="java.lang.Integer"/>
 	<field name="project_id" class="java.lang.String"/>
 	<field name="client_prod_job_num_id" class="java.lang.String"/>
+	<field name="Params" class="java.lang.String"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -2312,7 +2313,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textElement markup="html">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Params}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement uuid="dfa5dc76-2a07-4964-bce2-8a0aa3c74d3b" positionType="FixRelativeToBottom" stretchType="RelativeToBandHeight" x="2" y="33" width="152" height="17"/>
