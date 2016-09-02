@@ -647,7 +647,7 @@ AS
 
       UPDATE tch
       SET    occupation_id = Occ.occupation_id,
-             Update_count = Update_count + 1,
+             Update_count = tch.Update_count + 1,
              Updated_on = GETDATE(),
              Updated_by = @P_User_Id,
              Project_employee_id = @V_Project_Employee_Id,
@@ -667,7 +667,7 @@ AS
       UPDATE tcd
       SET    occupation_id = Occ.occupation_id,
              Is_deleted = 0,
-             Update_count = Update_count + 1,
+             Update_count = tcd.Update_count + 1,
              Updated_on = GETDATE(),
              Updated_by = @P_User_Id,
              Tcd.Temp_Id = tcd.timecard_day_id
@@ -688,7 +688,7 @@ AS
       UPDATE tcg
       SET    schedule_occupation_id = Occ.schedule_occupation_id,
              Is_deleted = 0,
-             Update_count = Update_count + 1,
+             Update_count = tcg.Update_count + 1,
              Updated_on = GETDATE(),
              Updated_by = @P_User_Id,
              Temp_id = Tcg.timecard_gross_id,
