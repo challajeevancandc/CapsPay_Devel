@@ -198,10 +198,22 @@ Build Number : <b> <%=buildNumber%> </b>
 		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
 			<script type="text/javascript" src="ext/build/ext-all.js?buildNumber=<%= buildNumber %>"></script>
 			<script type="text/javascript" src= "build/production/CapsPay/classic/app.js?buildNumber=<%= buildNumber %>"></script>
+			
+			<script type="text/javascript" src= "build/production/CapsPay/lib/comma-separated-values/csv.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/lib/filesaver/FileSaver.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/lib/fuzzyset.js/lib/fuzzyset.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/lib/js-xls/dist/xls.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/lib/js-xlsx/dist/xlsx.full.min.js?buildNumber=<%= buildNumber %>"></script>
 		</c:when>
 		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV'}">
 			<script type="text/javascript" src="ext/build/ext-all-debug.js?buildNumber=<%= buildNumber %>"></script>
 			<script type="text/javascript" src= "build/testing/CapsPay/classic/app.js?buildNumber=<%= buildNumber %>"></script>
+			
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/comma-separated-values/csv.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/filesaver/FileSaver.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/fuzzyset.js/lib/fuzzyset.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/js-xls/dist/xls.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/js-xlsx/dist/xlsx.full.min.js?buildNumber=<%= buildNumber %>"></script>
 		</c:when>
 		<c:otherwise>
 			<script id="microloader" data-app="69555b59-c06e-4c3c-a9f7-971f5931242f" type="text/javascript" src="bootstrap.js"></script>	 	
