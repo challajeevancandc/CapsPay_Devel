@@ -32,14 +32,14 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	private EntityManager entityManager;
 	
 	@Autowired
-	private SqlSessionTemplate sessiontemplate;
+	private SqlSessionTemplate sessionTemplate;
 	
 	public List<BillingSuiDto> getBillingSuiList(Integer eorId, Integer year) {
 		logger.info("BillingSuiDaoImpl -> getBillingSuiList");
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		parameter.put("eorId", eorId);
 		parameter.put("year", year);
-		return sessiontemplate.selectList("billingSuiSqlMap.getBillingSuiList", parameter);
+		return sessionTemplate.selectList("billingSuiSqlMap.getBillingSuiList", parameter);
 	}
 
 	/**
@@ -61,11 +61,24 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	public List<BillingSuiDto> getYearBillingSuiComboList(final Integer eorId, final String filterParam) {
 
 		logger.info("BillingSuiDaoImpl -> getYearBillingSuiComboList");
-		return sessiontemplate.selectList("billingSuiSqlMap.getYearBillingSuiComboList", eorId);
+		return sessionTemplate.selectList("billingSuiSqlMap.getYearBillingSuiComboList", eorId);
+	}
+	
+	@Override
+	public Integer getExistingBillingSuiId(Integer eorId, Integer year, String state, String effectiveDate) {
+		logger.info("BillingSuiDaoImpl -> getExistingBillingSuiId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("year", year);
+		params.put("state", state);
+		params.put("effectiveDate", effectiveDate);
+		
+		return sessionTemplate.selectOne("billingSuiSqlMap.getExistingBillingSuiId", params);
 	}
 		
-	public void setSessiontemplate(SqlSessionTemplate sessiontemplate) {
-		this.sessiontemplate = sessiontemplate;
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

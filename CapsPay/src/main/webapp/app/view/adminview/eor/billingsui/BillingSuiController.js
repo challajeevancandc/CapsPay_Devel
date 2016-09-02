@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	requires : ['CapsPay.view.adminview.eor.billingsui.BillingSuiImportWindow'],
 	alias : 'controller.eor-billingsui-viewctrl',
 
 	// For year combo store
@@ -18,6 +19,19 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 		var store = this.getStore('yearComboList');
 		// load billing sui list based upon year
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
+	},
+	
+	onImportBtnClick : function(btn) {
+		// import code will go here
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		if (eorId != null) {
+			var importWindow = Ext.create('CapsPay.view.adminview.eor.billingsui.BillingSuiImportWindow');
+			var importWindowViewController = importWindow.getController();
+			importWindowViewController.lookupReference('billingSuiImportGrid').getStore().removeAll();
+			importWindowViewController.lookupReference('eorIdRef').setValue(eorId);
+		} else {
+			Helper.showMessage('Error', 'You must select eor before importing.', null, Ext.MessageBox.ERROR);
+		}
 	},
 
 	onYearSelect : function(cmb, rec, eOpts) {
@@ -116,13 +130,28 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 		this.resetFormFields(this.lookupReference(this.getView().formReference));
 		this.lookupReference('fileUpload').hide();
 	},
+	
 	onExportBtnClick : function(btn) {
-		// export code will go here
+		var me = this;
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var yearCmb = me.lookupReference('billingSuiYearCombo');
+		var billingSuiGridStore = me.lookupReference('billingSuiGrid').getStore();
+		if (billingSuiGridStore.data.length > 0) {
+			var paramsObject = {
+					eorId : eorCmb.getValue(),
+					year : yearCmb.getRawValue() == '' ? billingSuiGridStore.getAt(0).data.year : yearCmb.getRawValue()	
+			};
+			me.sendAjaxRequestforBillingSui('billingSuiController/getBillingSuiListExport', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+		}
 	},
-	onImportBtnClick : function(btn) {
-		// import code will go here
-		this.lookupReference('fileUpload').show();
+	
+	sendAjaxRequestforBillingSui : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?eorId=" + paramsObject.eorId + "&year=" + paramsObject.year, "_blank");
+		return;
 	},
+	
 	onUploadBtnClick : function(btn) {
 		alert('btn click');
 	}

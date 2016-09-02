@@ -106,6 +106,4 @@ public class MonthlyWageCountController extends ErrorHandlingController {
 	public void setMonthlyWageCountService(MonthlyWageCountService monthlyWageCountService) {
 		this.monthlyWageCountService = monthlyWageCountService;
 	}
-
-	
 }

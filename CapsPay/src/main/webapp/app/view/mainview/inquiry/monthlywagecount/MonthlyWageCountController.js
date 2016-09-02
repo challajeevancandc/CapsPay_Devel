@@ -68,13 +68,13 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
 					workStartDate : workStartDate == undefined || workStartDate == '' ? '' : Ext.util.Format.date(workStartDate, 'm-d-Y'),
 					workEndDate : workEndDate == undefined || workEndDate == '' ? '' : Ext.util.Format.date(workEndDate, 'm-d-Y')
 				};
-			me.sendAjaxRequestforExportScaleRate('monthlyWageCountController/getMonthlyWageCountListCsv', paramsObject);
+			me.sendAjaxRequestforMonthlyWageCount('monthlyWageCountController/getMonthlyWageCountListCsv', paramsObject);
 		} else {
 			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
 		}
 	},
 	
-	sendAjaxRequestforExportScaleRate : function(serviceUrl, paramsObject) {
+	sendAjaxRequestforMonthlyWageCount : function(serviceUrl, paramsObject) {
 		window.open(serviceUrl + "?eorId=" + paramsObject.eorId + "&isAllWorkDates=" + paramsObject.isAllWorkDates + "&isAllCheckDates=" + paramsObject.isAllCheckDates
 				+ "&checkDateFrom=" + paramsObject.checkDateFrom + "&checkDateTo=" + paramsObject.checkDateTo + "&workStartDate=" + paramsObject.workStartDate + "&workEndDate=" + paramsObject.workEndDate, "_blank");
 		return;

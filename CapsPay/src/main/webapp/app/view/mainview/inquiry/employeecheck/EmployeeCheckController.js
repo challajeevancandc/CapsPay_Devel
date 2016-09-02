@@ -18,34 +18,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var me = this;
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
 		if (selectedCheck != undefined) {
-		/*var checkStubWin = Ext.create('Ext.window.Window', {
-			width : 250,
-			height : 120,
-			closable : true,
-			autoShow : true,
-			layout : 'vbox',
-			title : 'Check Stub',
-			defaults : {
-				labeWidth : 80
-			},
-			items : [{
-				xtype : 'displayfield',
-				itemId : 'checkNumberitemId',
-				fieldLabel : 'Check #'
-			},{
-				xtype : 'displayfield',
-				itemId : 'checkDateitemId',
-				fieldLabel : 'Check Date'
-			},{
-				xtype : 'displayfield',
-				itemId : 'payeeNameitemId',
-				fieldLabel : 'Name'
-			}]
-		});
-		
-		checkStubWin.down('#checkNumberitemId').setValue(selectedCheck.get('checkNumber'));
-		checkStubWin.down('#checkDateitemId').setValue(selectedCheck.get('checkDate'));
-		checkStubWin.down('#payeeNameitemId').setValue(selectedCheck.get('payeeName'));*/
 			Helper.showMessage("Info", "Check# " + selectedCheck.get('checkNumber') + " is generating. Please wait ", btn, Ext.MessageBox.INFO);
 
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
@@ -83,7 +55,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 						var param = {
 							auditReportId : result.reportAuditId,
 							userId : Helper.getLoginUserId()
-						}
+						};
 						me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
 					}
 				} catch (ex) {
@@ -104,7 +76,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	},
 
 	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
-		var me = this;
 		window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
 		return;
 		var win = Ext.create('Ext.window.Window', {
@@ -124,10 +95,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	},
 
 	PostToTarget : function(data, target, url) {
-		// / <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
-		// / <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
-		// / <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
-		// Reuse the Form also
 		try {
 			var pForm = $j('#formPost');
 			pForm.remove();
@@ -282,16 +249,69 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			me.getEmployeeCheckList();
 		}
 	},
-	onCSVBtnClick : function(btn) {
+	onCSVBtnClick : function() {
+		
+		var me = this;
+		var currentForm = me.lookupReference('empCheckForm').getValues();
+		/*var eorEmployeeId = currentForm.eorEmployeeId;
+		var checkNumber = currentForm.checkNumber;*/
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		
+		if (me.lookupReference('employeeCheckGrid').getStore().data.length > 0) {
+			var checkStatus = 0;
+			var quarter = 0;
+			if (currentForm.checks == 'allChecks') {
+				checkStatus = 'A';
+			} else if (currentForm.checks == 'activeChecks') {
+				checkStatus = 'C';
+			} else {
+				checkStatus = 'V';
+			}
+			if (currentForm.taxCalPeriod == 5) {
+				quarter = 5;
+			} else if (currentForm.taxCalPeriod == 1) {
+				quarter = 1;
+			} else if (currentForm.taxCalPeriod == 2) {
+				quarter = 2;
+			} else if (currentForm.taxCalPeriod == 3) {
+				quarter = 3;
+			} else {
+				quarter = 4;
+			}
+			var paramsObject = {
+				eorId : eorId,	
+				eorEmployeeId : currentForm.eorEmployeeId,
+				checkNumber : currentForm.checkNumber,
+				searchState : currentForm.state ? currentForm.state : '',
+				allCheckDates : currentForm.isCheckDate ? 1 : 0,
+				checkDateFrom : currentForm.checkDateFrom ? currentForm.checkDateFrom : '',
+				checkDateTo : currentForm.checkDateTo ? currentForm.checkDateTo : '',
+				taxYear : currentForm.taxYear ? currentForm.taxYear : '',
+				checkStatus : checkStatus == 0 ? 0 : checkStatus,
+				quarter : quarter,
+				sortColumn : 'checkDate', 
+				sortOrder : 'ASC'
 
+			};
+
+			me.sendAjaxRequestforEmployeeCheck('employeeCheckController/getEmployeeCheckListCsv', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+		}
 	},
+	
+	sendAjaxRequestforEmployeeCheck : function(serviceUrl, paramsObject) {
+		
+		window.open(serviceUrl + "?eorId=" + paramsObject.eorId  + "&eorEmployeeId=" + paramsObject.eorEmployeeId  + "&checkNumber=" + paramsObject.checkNumber  + "&allCheckDates=" + paramsObject.allCheckDates  + "&checkDateFrom=" + paramsObject.checkDateFrom 
+				 + "&checkDateTo=" + paramsObject.checkDateTo  + "&taxYear=" + paramsObject.taxYear  + "&quarter=" + paramsObject.quarter  + "&checkStatus=" + paramsObject.checkStatus  + "&sortColumn=" + paramsObject.sortColumn  + "&sortOrder=" + paramsObject.sortOrder  + "&startIndex=" + 0  
+				 + "&pageSize=" +10000, "_blank");
+		return;
+	},
+	
 	getEmployeeCheckList : function() {
 		var me = this;
 		var currentForm = me.lookupReference('empCheckForm').getValues();
-		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		/*
-		 * var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(); var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
-		 */
+//		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		me.getStore('employeeCheckList').removeAll();
 		var employeeCheckListStore = me.getStore('employeeCheckList');
 		var eorEmployeeId = currentForm.eorEmployeeId;

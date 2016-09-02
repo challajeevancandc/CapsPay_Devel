@@ -131,14 +131,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			source : 'Benefit Hourly Scale Rate'
 		},
 		mandatory : true
-	}/*, {
-		name : 'contractType',
-		type : 'string',
-		mapping : {
-			source : 'Contract Type'
-		},
-		mandatory : true
-	}*/],
+	}],
 	autoGuessMapping : false,
 	proxy : {
 		type : 'file',

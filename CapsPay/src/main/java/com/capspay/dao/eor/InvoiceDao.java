@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
-import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.InvoiceGroup;
 
