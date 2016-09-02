@@ -599,6 +599,12 @@ AS
       INNER JOIN capspay.hg_contract cont ON unCont.Contract_id = cont.Contract_id
 	  INNER JOIN Capspay.Hg_Contract_Type ct ON ct.contract_type_id = cont.contract_type_id
       INNER JOIN capspay.ax_office office ON inv_grp.Office_id = office.Office_Id
+	 -- LEFT JOIN [CapsPay].fn_get_union_rate_group_info(pcGross.[Schedule_Occupation_Id], pcGross.[Contract_Id], pcGross.[Union_Local_Id], pcGross.[Work_Start_Date]) urgi
+	 -- ON urgi.Schedule_Occupation_id = pcGross.Schedule_Occupation_Id 
+		--AND urgi.Contract_Id = pcgross.Contract_id 
+		--AND rgi.Union_Local_Id = pcGross.Union_Local_id 
+		--AND urgi.work_start_date = pcGross.work_start_date
+	 --   and urgi.row_id = 1
       WHERE      inv_grp.EOR_id = @P_Eor_Id
                  AND (@P_Invoice_Group_From IS NULL
                        OR (inv_grp.Invoice_group_Id >= @P_Invoice_Group_From
@@ -2492,8 +2498,48 @@ AS
 --		AND gd.idtimecard_day = p.idtimecard_day
 		AND gd.idscheduleoccupation = p.idscheduleoccupation;
 
-      IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL
-        DROP TABLE #tmpTx
+
+	DECLARE @P_Schedule_Occupation_Id BIGINT, @P_Contract_Id BIGINT, @P_Union_Local_Id BIGINT, @P_Work_Date DATE;
+	CREATE TABLE #t_occs (Schedule_Occupation_Id BIGINT,
+	Contract_Id BIGINT,
+	Union_Local_Id BIGINT,
+	Work_Date DATE,
+	Benefit_group VARCHAR(10), 
+	effective_date DATE,
+	union_code VARCHAR(20),
+	Rate_group VARCHAR(20),
+	Production_code VARCHAR(20),
+	row_id INT);
+
+	DECLARE C1 CURSOR
+	FOR SELECT DISTINCT
+		idscheduleoccupation, 
+		idcontract, 
+		idunionlocal,
+		work_start_date
+	FROM #generic_union_data;
+	OPEN C1;
+	FETCH NEXT FROM C1 INTO @P_Schedule_Occupation_Id, @P_Contract_Id, @P_Union_Local_Id, @P_Work_Date;
+	WHILE @@FETCH_STATUS = 0
+	BEGIN
+		INSERT INTO #t_occs SELECT * FROM [CapsPay].fn_get_union_rate_group_info (@P_Schedule_Occupation_Id, @P_Contract_Id, @P_Union_Local_Id,	@P_Work_Date)
+		FETCH NEXT FROM C1 INTO @P_Schedule_Occupation_Id, @P_Contract_Id, @P_Union_Local_Id, @P_Work_Date;
+	END;
+	CLOSE C1;
+	DEALLOCATE C1;
+
+	 UPDATE #generic_union_data
+	 SET rate_group = t.rate_group, 
+		benefit_group = t.benefit_group
+	 FROM #generic_union_data gd
+	 JOIN #t_occs t
+	 ON gd.idscheduleoccupation = t.schedule_occupation_id
+		and gd.idcontract = t.contract_id
+		and gd.idunionlocal = t.union_local_id
+		and gd.work_start_date = t.work_date;
+
+      IF OBJECT_ID('tempdb..#t_occs') IS NOT NULL
+        DROP TABLE #t_occs
 
       IF OBJECT_ID('tempdb..#tmpTx2') IS NOT NULL
         DROP TABLE #tmpTx2
