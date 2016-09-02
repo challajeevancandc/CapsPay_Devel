@@ -40,4 +40,17 @@
 		        AND t1.eor_id = #{eorId}
 		ORDER BY t1.year
      </select>
+     
+     <select id="getExistingBillingSuiId" parameterType="java.util.Map" resultType="java.lang.Integer">
+	
+		SELECT Client_Sui_Id as billingSuiId
+		FROM    CapsPay.Cl_Client_Sui
+		WHERE   YEAR = #{year}
+		        AND State = #{state}
+		        AND Effective_Date = #{effectiveDate}
+		        AND Eor_Id = #{eorId}
+		        AND Is_Deleted = 0;	
+	</select>
+     
+     
 </mapper>

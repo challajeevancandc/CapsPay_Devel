@@ -11,4 +11,6 @@ public interface BillingSuiService {
 	BillingSuiDto saveOrUpdateBillingSui(BillingSuiDto billingSuiDto)throws Exception;
 
 	List<BillingSuiDto> getYearBillingSuiComboList(Integer eorId, String filterParam)throws Exception;
+
+	void saveOrUpdateBillingSuiList(List<BillingSuiDto> billingSuiList);
 }

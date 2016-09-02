@@ -3,13 +3,12 @@ package com.capspay.service.eor.impl;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.BillingSuiDao;
 import com.capspay.dto.eor.BillingSuiDto;
@@ -61,6 +60,7 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 			if (billingSui.getBillingSuiId() == null || billingSui.getBillingSuiId() <= 0) {
 				billingSui.setBillingSuiId(null);
 				billingSui.setUpdateCount(0);
+				billingSui.setCreateDatetime(new Date());
 			} else {
 				billingSui.setUpdateCount(billingSuiDto.getUpdateCount() + 1);
 			}
@@ -88,9 +88,49 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 			throw e;
 		}
 	}
+	
+	@Override
+	public void saveOrUpdateBillingSuiList(List<BillingSuiDto> billingSuiList) {
+		logger.info("BillingSuiServiceImpl -> saveOrUpdateBillingSuiList");
+		try {
+			for (BillingSuiDto billingSuiDto : billingSuiList) {
+				
+				BillingSui billingSui = new BillingSui();
+				
+				Integer billingSuiId = billingSuiDao.getExistingBillingSuiId(billingSuiDto.getEorId(), billingSuiDto.getYear(), billingSuiDto.getState(), billingSuiDto.getEffectiveDate());
+				
+				if (billingSuiId != null) {
+					billingSuiDto.setBillingSuiId(billingSuiId);
+				}
+
+ 				//Concurrency Control
+				if (billingSuiDto.getBillingSuiId() != null && billingSuiDto.getBillingSuiId() > 0) {
+					billingSui = getEntityById(BillingSui.class, billingSuiDto.getBillingSuiId());
+					checkConcurrencyControl(billingSui.getUpdateCount(), billingSuiDto.getUpdateCount());
+				}
+				BeanUtils.copyProperties(billingSuiDto, billingSui);
+				
+				//Save/Update/Delete
+				if (billingSui.getBillingSuiId() == null || billingSui.getBillingSuiId() <= 0) {
+					billingSui.setBillingSuiId(null);
+					billingSui.setUpdateCount(0);
+					billingSui.setCreateDatetime(new Date());
+				} else {
+					billingSui.setUpdateCount(billingSuiDto.getUpdateCount() + 1);
+				}
+				billingSui.setImportDateTime(new Date());
+				billingSui.setUpdateDatetime(new Date());
+				if (billingSui.getClientId() == null || billingSui.getClientId() == 0) {
+					billingSui.setClientId(null);
+				}
+				billingSuiDao.saveOrUpdateBillingSui(billingSui);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 
 	public void setBillingSuiDao(BillingSuiDao billingSuiDao) {
 		this.billingSuiDao = billingSuiDao;
 	}
-
 }

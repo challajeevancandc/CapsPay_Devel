@@ -110,6 +110,7 @@
         <mapper resource="mybatis/systemPrinterSqlMap.xml"/>
         <mapper resource="mybatis/contractWorkLocationSqlMap.xml"/>
         <mapper resource="mybatis/contractHireLocationSqlMap.xml"/>
+        <mapper resource="mybatis/eorSuiSqlMap.xml"/>
 		
 					<!-- 	Main   -->
 		<mapper resource="mybatis/agentMaintenanceSqlMap.xml"/>

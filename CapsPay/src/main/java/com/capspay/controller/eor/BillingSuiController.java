@@ -1,10 +1,15 @@
 package com.capspay.controller.eor;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
+
+import javax.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -14,10 +19,16 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.BillingSuiDto;
 import com.capspay.service.eor.BillingSuiService;
+import com.capspay.utils.ExcelColumnDataTypeEnum;
+import com.capspay.utils.ExcelExportService;
+import com.capspay.utils.ExcelStyleTypeEnum;
+import com.capspay.utils.reports.ExcelColumnData;
+import com.capspay.utils.reports.ExcelColumnHeader;
+import com.capspay.utils.reports.ExcelRowData;
 
 /**
  * This controller is used to perform CRUD operation on cl_client_sui(eor
- * EorSUI) table.
+ * BillingSui) table.
  * 
  * @author svangara
  * 
@@ -25,10 +36,14 @@ import com.capspay.service.eor.BillingSuiService;
 
 @RestController
 public class BillingSuiController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(BillingSuiController.class);
 
 	@Autowired
 	private BillingSuiService billingSuiService;
+	
+	@Autowired
+	ExcelExportService excelExportService;
 
 	/**
 	 * get all BillingSui list of eor section
@@ -77,6 +92,100 @@ public class BillingSuiController extends ErrorHandlingController {
 			eorId = 1;
 		}
 		return this.billingSuiService.getYearBillingSuiComboList(eorId, filterParam);
+	}
+	
+	
+	@RequestMapping(value = "/billingSuiController/getBillingSuiListExport", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
+	public @ResponseBody FileSystemResource getBillingSuiListExport(Integer eorId, Integer year, HttpServletResponse response) throws Exception {
+		logger.info("billingSuiController -> getBillingSuiListCsv");
+		
+		List<BillingSuiDto> billingSuiList = billingSuiService.getBillingSuiList(eorId, year);
+		
+		if (billingSuiList != null && !billingSuiList.isEmpty()) {
+			List<ExcelColumnHeader> columnHeaderList = new ArrayList<ExcelColumnHeader>();
+			
+			ExcelColumnHeader columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("State");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Year");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Rate");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Include Other State SUI Wages In YTD");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Effective Date");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			List<ExcelRowData> rowList = new ArrayList<ExcelRowData>();
+			
+			// Create respective rows
+			for (BillingSuiDto billingSui : billingSuiList) {
+				ExcelRowData row = new ExcelRowData();
+				
+				List<ExcelColumnData> columnDataList = new ArrayList<ExcelColumnData>();
+				
+				ExcelColumnData columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(billingSui.getState());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.INTEGER);
+				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
+				columnData.setColumnValue(billingSui.getYear().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
+				columnData.setColumnValue(billingSui.getRate().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.INTEGER);
+				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
+				columnData.setColumnValue(billingSui.getIncludeOtherStateSuiWagesInYtd() == null ? "0" : billingSui.getIncludeOtherStateSuiWagesInYtd().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(billingSui.getEffectiveDate());
+				columnDataList.add(columnData);
+				
+				row.setExcelColumnDataList(columnDataList);
+				rowList.add(row);
+			}
+			
+			File excelFile = excelExportService.exportToExcel("BillingSui_", "Billing Sui", columnHeaderList, rowList, 1, response);
+			return new FileSystemResource(excelFile);
+		}
+		throw new Exception ("Not able to generate file");
+	}
+	
+	@RequestMapping(value = "/billingSUIController/importBillingSui", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody String importBillingSui(@RequestBody List<BillingSuiDto> BillingSuiList) throws Exception {
+		try {
+			billingSuiService.saveOrUpdateBillingSuiList(BillingSuiList);
+		} catch(Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return "success";
 	}
 
 	public void setBillingSuiService(BillingSuiService billingSuiService) {

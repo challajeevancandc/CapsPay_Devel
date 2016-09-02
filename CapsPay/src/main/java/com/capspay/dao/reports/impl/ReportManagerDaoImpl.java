@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.reports.ReportManagerDao;
 import com.capspay.dto.reports.ReportManagerDto;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;;
 
 @Repository
 public class ReportManagerDaoImpl implements ReportManagerDao {
@@ -31,7 +32,7 @@ public class ReportManagerDaoImpl implements ReportManagerDao {
 			Map<String, Object> parameterMap = new HashMap<String, Object>();
 			parameterMap.put("userId", userId);
 			parameterMap.put("reportInterval", reportInterval);
-			parameterMap.put("searchOptional", searchOptional.equals("") ? null : searchOptional);
+			parameterMap.put("searchOptional", searchOptional.equals(EMPTY_STRING) ? null : searchOptional);
 			parameterMap.put("basedOnId", basedOnId);
 			parameterMap.put("reportType", reportType);
 			parameterMap.put("programType", programType);

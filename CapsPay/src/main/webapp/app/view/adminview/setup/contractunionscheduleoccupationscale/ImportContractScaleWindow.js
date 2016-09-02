@@ -121,13 +121,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Im
 			renderer : Ext.util.Format.numberRenderer('0.000000'),
 			// flex : 1,
 			hidden : true
-		}, /*{
-			text : 'Contract Type',
-			dataIndex : 'contractType',
-			minWidth : 120,
-			// flex : 1,
-			hidden : true
-		}, */{
+		}, {
 			text : 'Scale Prod Fee',
 			renderer : Ext.util.Format.numberRenderer('0.000000'),
 			dataIndex : 'scaleProdFee',

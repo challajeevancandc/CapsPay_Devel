@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="eorSuiSqlMap">
+
+	<select id="getExistingEorSuiId" parameterType="java.util.Map" resultType="java.lang.Integer">
+	
+		SELECT Eor_Sui_Id as eorSuiId
+		FROM    CapsPay.Aa_Eor_Sui
+		WHERE   YEAR = #{year}
+		        AND State = #{state}
+		        AND Effective_Date = #{effectiveDate}
+		        AND Eor_Id = #{eorId}
+		        AND Is_Deleted = 0;	
+	</select>
+	
+</mapper>

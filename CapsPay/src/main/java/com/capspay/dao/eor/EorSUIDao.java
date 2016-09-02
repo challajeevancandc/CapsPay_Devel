@@ -12,4 +12,6 @@ public interface EorSUIDao {
 	EorSUI saveOrUpdateEorSUI(EorSUI eorSUI);
 
 	List<Object[]> getYearComboList(Integer ideor, String filterParam);
+	
+	Integer getExistingEorSuiId(Integer eorId, Integer year, String state, String effectiveDate);
 }

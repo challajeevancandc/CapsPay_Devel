@@ -10,21 +10,39 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController', {
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	requires : ['CapsPay.view.adminview.eor.eorsui.EorSuiImportWindow'],
 	alias : 'controller.eor-sui-viewctrl',
+	
+	
+	onImportBtnClick : function(btn) {
+		// import code will go here
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+//		var year = me.lookupReference('eorSuiYearCombo').getRawValue();
+		if (eorId != null) {
+			var importWindow = Ext.create('CapsPay.view.adminview.eor.eorsui.EorSuiImportWindow');
+			var importWindowViewController = importWindow.getController();
+			importWindowViewController.lookupReference('eorSuiImportGrid').getStore().removeAll();
+			importWindowViewController.lookupReference('eorIdRef').setValue(eorId);
+		} else {
+			Helper.showMessage('Error', 'You must select eor before importing.', null, Ext.MessageBox.ERROR);
+		}
+	},
 
 	// For year combo store
 	onYearViewRender : function() {
+		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var store = this.getStore('yearComboList');
+		var store = me.getStore('yearComboList');
 		// load year combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
 
 	onYearSelect : function(cmb, rec, eOpts) {
+		var me = this;
 		// load eor sui list
-		this.loadEorSuiListByYear();
+		me.loadEorSuiListByYear();
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
@@ -32,29 +50,32 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController', {
 	},
 
 	onYearEnter : function(field, e) {
+		var me = this;
 		if (e.getKey() == e.ENTER) {
 			// load eor sui list
-			this.loadEorSuiListByYear();
+			me.loadEorSuiListByYear();
 		}
 	},
 
 	onKeyUp : function(field, e, eOpts) {
+		var me = this;
 		if (field.getRawValue().trim() != '' && field.getRawValue().length == 4) {
 			// load eor sui list
-			this.loadEorSuiListByYear();
+			me.loadEorSuiListByYear();
 		}
 	},
 
 	loadEorSuiListByYear : function() {
+		var me = this;
 		var regExp = /^\.?\d+$/;
-		if (!regExp.test(this.lookupReference('eorSuiYearCombo').getRawValue().trim())) {
+		if (!regExp.test(me.lookupReference('eorSuiYearCombo').getRawValue().trim())) {
 			Helper.showMessage('Information', 'Please enter valid year', null, Ext.MessageBox.INFO);
 			return;
 		}
 		// load eor sui list based upon year
-		var store = this.getStore('eorSuiList');
+		var store = me.getStore('eorSuiList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var yearCmb = this.lookupReference('eorSuiYearCombo');
+		var yearCmb = me.lookupReference('eorSuiYearCombo');
 		if (eorCmb) {
 			store.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue(),
@@ -62,43 +83,46 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController', {
 			});
 			store.load();
 		}
-		var recordIndex = this.getStore('yearComboList').findExact('year', parseInt(this.lookupReference('eorSuiYearCombo').getRawValue()));
+		var recordIndex = me.getStore('yearComboList').findExact('year', parseInt(me.lookupReference('eorSuiYearCombo').getRawValue()));
 		if (recordIndex == -1) {
 			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 			saveBtn.setDisabled(false);
 			// if year does not exist in combo then reload year combo
-			this.getStore('yearComboList').reload();
+			me.getStore('yearComboList').reload();
 		}
 	},
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		if (this.lookupReference('eorSuiYearCombo').getRawValue().trim() == "") {
-			var gridStore = this.lookupReference('eorSuiGrid').getStore();
+		var me = this;
+		if (me.lookupReference('eorSuiYearCombo').getRawValue().trim() == "") {
+			var gridStore = me.lookupReference('eorSuiGrid').getStore();
 			gridStore.getProxy().setExtraParams({});
 		}
-		this.reloadGrid(this.lookupReference(this.getView().gridReference), this.lookupReference(this.getView().formReference));
+		me.reloadGrid(me.lookupReference(me.getView().gridReference), me.lookupReference(me.getView().formReference));
 	},
 	// overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('eorSuiForm');
-		this.currentGrid = this.lookupReference('eorSuiGrid');
+		var me = this;
+		me.currentForm = me.lookupReference('eorSuiForm');
+		me.currentGrid = me.lookupReference('eorSuiGrid');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.year = this.lookupReference('eorSuiYearCombo').getRawValue();
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.year = me.lookupReference('eorSuiYearCombo').getRawValue();
 		formFieldValues.eorId = eorCmb.getValue();
 		// Mixin - function to save the form
-		if (this.currentForm.isValid() && this.isYearValid()) {
+		if (me.currentForm.isValid() && me.isYearValid()) {
 			if (formFieldValues.eorSuiId != null && formFieldValues.eorSuiId != '') { // update the record
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
 
 	isYearValid : function() {
-		var year = this.lookupReference('eorSuiYearCombo').getValue();
+		var me = this;
+		var year = me.lookupReference('eorSuiYearCombo').getValue();
 		if (year == null) {
 			Helper.showMessage('Error', 'You must select Year', null, Ext.MessageBox.ERROR);
 			return false;
@@ -109,22 +133,38 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController', {
 	 * used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	 */
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	},
 	// Reseting the form
 	onClearBtnClick : function(btn) {
-		this.resetFormFields(this.lookupReference('eorSuiForm'));
-		this.lookupReference('fileUpload').hide();
+		var me = this;
+		me.resetFormFields(me.lookupReference('eorSuiForm'));
+		me.lookupReference('fileUpload').hide();
 	},
 	onExportBtnClick : function(btn) {
-		// export code will go here
+		var me = this;
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var yearCmb = me.lookupReference('eorSuiYearCombo');
+		var eorGridStore = me.lookupReference('eorSuiGrid').getStore();
+		if (eorGridStore.data.length > 0) {
+			var paramsObject = {
+					eorId : eorCmb.getValue(),
+					year : yearCmb.getRawValue() == '' ? eorGridStore.getAt(0).data.year : yearCmb.getRawValue()	
+			};
+			me.sendAjaxRequestforEorSui('eorSUIController/getEorSUIListExport', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+		}
 	},
-	onImportBtnClick : function(btn) {
-		// import code will go here
-		this.lookupReference('fileUpload').show();
+	
+	sendAjaxRequestforEorSui : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?eorId=" + paramsObject.eorId + "&year=" + paramsObject.year, "_blank");
+		return;
 	},
+	
 	onUploadBtnClick : function(btn) {
 		alert('btn click');
 	}

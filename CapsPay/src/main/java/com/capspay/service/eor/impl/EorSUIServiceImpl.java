@@ -94,6 +94,43 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 	}
 
+	@Override
+	public void saveOrUpdateEorSuiList(List<EorSUIDto> eorSUIList) throws Exception {
+		logger.info("EorSUIServiceImpl -> saveOrUpdateEorSuiList");
+		
+		for (EorSUIDto eorSuiDto : eorSUIList) {
+			
+			EorSUI eorSUI = new EorSUI();
+			// check if there any record with the same Effective date, State and Year
+			Integer eorSuiId = eorSUIDao.getExistingEorSuiId(eorSuiDto.getEorId(), eorSuiDto.getYear(), eorSuiDto.getState(), eorSuiDto.getEffectiveDate());
+			
+			if (eorSuiId != null) {
+				eorSuiDto.setEorSuiId(eorSuiId);
+			}
+			
+			//Concurrency Control
+			if (eorSuiDto.getEorSuiId() != null && eorSuiDto.getEorSuiId() > 0) {
+				eorSUI = getEntityById(EorSUI.class, eorSuiDto.getEorSuiId());
+				checkConcurrencyControl(eorSUI.getUpdateCount(), eorSuiDto.getUpdateCount());
+			}
+			
+			BeanUtils.copyProperties(eorSuiDto, eorSUI);
+			
+			//Save/Update
+			if (eorSUI.getEorSuiId() == null || eorSUI.getEorSuiId() <= 0) {
+				eorSUI.setEorSuiId(null);
+				eorSUI.setUpdateCount(0);
+				eorSUI.setCreateDatetime(new Date());
+			} else {
+				eorSUI.setUpdateCount(eorSuiDto.getUpdateCount() + 1);
+			}
+			eorSUI.setImportDatetime(new Date());
+			eorSUI.setUpdateDatetime(new Date());
+			eorSUIDao.saveOrUpdateEorSUI(eorSUI);
+		}
+		
+	}
+	
 	public void setEorSUIDao(EorSUIDao eorSUIDao) {
 		this.eorSUIDao = eorSUIDao;
 	}

@@ -12,4 +12,7 @@ public interface EorSUIService {
 	EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto) throws Exception;
 	
 	List<Object[]> getYearComboList(Integer eorId, String filterParam) throws Exception;
+	
+	void saveOrUpdateEorSuiList(List<EorSUIDto> eorSUIList) throws Exception;
+	
 }
