@@ -38,7 +38,8 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		var updateUser = Helper.getLoginUserId();
 		if (clientCmb.getValue()) {
 			projectLocationStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
+				'clientId' : clientCmb.getValue(),
+				'isExternalUser' : Helper.isClientUser() ? 1 : 0
 			});
 			projectLocationStore.load();
 		}
