@@ -212,7 +212,7 @@ CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Eor_Id_Eor_Loan_Out_Corp_Id_Is_Dele
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Eor_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee (  Eor_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Employee_Type_Id , Eor_Employee_Id , Eor_Employee_Master_Id , Eor_Loan_Out_Corp_Id , Pay_Frequency , Status )   
 GO
-CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Eor_Id_Is_Deleted_Eor_Employee_Master_Id ON CapsPay.Eo_Eor_Employee (  Eor_Id ASC  , Is_Deleted ASC  , Eor_Employee_Master_Id ASC  )   INCLUDE ( Employee_Type_Id , Eor_Employee_Id , Eor_Loan_Out_Corp_Id )   
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Eor_Id_Is_Deleted_Eor_Employee_Master_Id ON CapsPay.Eo_Eor_Employee (  Eor_Id ASC  , Is_Deleted ASC  , Eor_Employee_Master_Id ASC  )   INCLUDE ( Employee_Type_Id , Eor_Employee_Id , Eor_Loan_Out_Corp_Id,Status )   
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Eor_Loan_Out_Corp_Id ON CapsPay.Eo_Eor_Employee (  Eor_Loan_Out_Corp_Id ASC  )   INCLUDE ( Agent_Commission , Agent_Id , Check_Memo , Created_On , Employee_Type_Id , Eor_Employee_Id , Eor_Employee_Master_Id , Eor_Hire_Date , Eor_Id , Is_Deleted , Is_Direct_Deposit , Is_Expense_On_Sep_Check , Is_Pay_To_Agent , Pay_Frequency , Status , Term_Date , Update_Count , Updated_By , Updated_On , Warning_Message )   
 GO
@@ -230,7 +230,7 @@ CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Is_Lat
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Address_Addr_Type_State_Is_Deleted_Is_Latest_City ON CapsPay.Eo_Eor_Employee_Address (  Addr_Type ASC  , State ASC  , Is_Deleted ASC  , Is_Latest ASC  , City ASC  )   INCLUDE ( Eor_Employee_Id )   
 GO
-CREATE NONCLUSTERED INDEX Ix_eo_eor_employee_address_eor_employee_id_addr_type ON CapsPay.Eo_Eor_Employee_Address (  Eor_Employee_Id ASC  , Addr_Type ASC  )   INCLUDE ( Addr_Geocode , Country , Effective_Date , Is_Deleted , Is_Latest , State )   
+CREATE NONCLUSTERED INDEX Ix_eo_eor_employee_address_eor_employee_id_addr_type ON CapsPay.Eo_Eor_Employee_Address (  Eor_Employee_Id ASC  , Addr_Type ASC  )   INCLUDE ( Addr_Geocode , Country , Effective_Date , Is_Deleted , Is_Latest , State,Addr_Line_1,Addr_Line_2,City,Zip )   
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Address_State ON CapsPay.Eo_Eor_Employee_Address (  State ASC  )    
 GO
@@ -268,7 +268,7 @@ CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_Last_Name ON CapsPay.Eo_Eor_
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_Last_Name_First_Name ON CapsPay.Eo_Eor_Employee_Master (  Last_Name ASC  , First_Name ASC  )   INCLUDE ( Eor_Employee_Master_Id , Phone1 , Phone2 , SSN )   
 GO
-CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_SSN ON CapsPay.Eo_Eor_Employee_Master (  SSN ASC  )    
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_SSN ON CapsPay.Eo_Eor_Employee_Master (  SSN ASC  ) INCLUDE(Last_Name,First_Name,Phone1,Phone2)    
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Minor_Trust_Fund_Created_On ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund (  Created_On ASC  )    
 GO
@@ -420,7 +420,7 @@ CREATE NONCLUSTERED INDEX IX_Pa_Batch_Fee_Batch_Id_Is_Deleted ON CapsPay.Pa_Batc
 GO
 CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Created_On ON CapsPay.Pr_Invoice (  Created_On ASC  )    
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Invoice_Group_Id_Is_Deleted ON CapsPay.Pr_Invoice (  Invoice_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Id )   
+CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Invoice_Group_Id_Is_Deleted ON CapsPay.Pr_Invoice (  Invoice_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Id,Invoice_Num )   
 GO
 CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Invoice_Id_Is_Deleted ON CapsPay.Pr_Invoice (  Invoice_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Invoice_Num )   
 GO
@@ -434,7 +434,7 @@ CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Client_Id_Is_Sent_To_Accounting_Is
 GO
 CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Created_On ON CapsPay.Pr_Invoice_Group (  Created_On ASC  )    
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Eor_Id_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Eor_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Id , Invoice_Group_Id , Invoice_Office_Id , Is_Checks_Printed , Is_Sent_To_Accounting , Office_Id , Pay_Date , Project_Id )   
+CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Eor_Id_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Eor_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Id , Invoice_Group_Id , Invoice_Office_Id , Is_Checks_Printed , Is_Sent_To_Accounting , Office_Id , Pay_Date , Project_Id,Is_Finalized )   
 GO
 CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Eor_Id_Is_Finalized_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Eor_Id ASC  , Is_Finalized ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Pay_Date )   
 GO
@@ -662,7 +662,7 @@ CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fr
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Timecard_Day_Id_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fringe (  Timecard_Day_Id ASC  , Is_Deleted ASC  , Fringe_Amount ASC  )   INCLUDE ( Fr_Fringe_Line_Id , Tc_Fringe_Id )   
 GO
-CREATE NONCLUSTERED INDEX Ix_tc_fringe_timecard_header_id_is_deleted ON CapsPay.Tc_Fringe (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num_Id , Fr_Fringe_Line_Id , Fringe_Amount , Fringe_Effective_Date , Fringe_Quantity , Fringe_Rate , Multiplier_Code , Schedule_Occupation_Id , Timecard_Day_Id , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val )   
+CREATE NONCLUSTERED INDEX Ix_tc_fringe_timecard_header_id_is_deleted ON CapsPay.Tc_Fringe (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num_Id , Fr_Fringe_Line_Id , Fringe_Amount , Fringe_Effective_Date , Fringe_Quantity , Fringe_Rate , Multiplier_Code , Schedule_Occupation_Id , Timecard_Day_Id , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val,Calc_By )   
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fringe (  Timecard_Header_Id ASC  , Is_Deleted ASC  , Fringe_Amount ASC  )   INCLUDE ( Calc_By , Fr_Fringe_Line_Id , Fringe_Effective_Date , Fringe_Quantity , Fringe_Rate , Multiplier_Code , Schedule_Occupation_Id , Tc_Fringe_Id , Timecard_Day_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On )   
 GO
@@ -682,7 +682,7 @@ CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Is_Deleted ON CapsPay
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_State ON CapsPay.Tc_Timecard_Billing_Deduction (  State ASC  )    
 GO
-CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Deduction_Type_Id , Schedule_Occupation_Id , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Work_Date , Work_State )   
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Deduction_Type_Id , Schedule_Occupation_Id , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Work_Date , Work_State,Update_Count )   
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Fee_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Fee (  Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Calc_By , Client_Prod_Job_Num_Id , Country , Created_On , Description , Fee_Type_Id , Fr_Fringe_Line_Id , Is_Flat , Line_Type , Schedule_Occupation_Id , State , Tax_Rate , Taxable_Amount , Temp_Id , Timecard_Billing_Fee_Id , Timecard_Header_Id , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On , Wc_Code_Id , Wc_State_Id , Work_Date , Work_State )   
 GO
@@ -732,7 +732,7 @@ CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Is_Deleted_Union_Contract_Ded
 GO
 CREATE NONCLUSTERED INDEX Ix_tc_timecard_deduction_is_not_taken_is_deleted ON CapsPay.Tc_Timecard_Deduction (  Is_Not_Taken ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Deduction_Type_Id , Is_Zero_Net , Timecard_Header_Id )   
 GO
-CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Deduction (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Calculated_On , Calc_By , Calc_Rate , Created_On , Deduction_Date , Deduction_Type_Id , Eor_Employee_Deduction_Id , Is_Not_Taken , Is_One_Time_Deduction , Is_Zero_Net , Note , Pr_Vendor_Id , Timecard_Deduction_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Union_Contract_Deduction_Id , Update_Count , Updated_By , Updated_On )   
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Deduction (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Calculated_On , Calc_By , Calc_Rate , Created_On , Deduction_Date , Deduction_Type_Id , Eor_Employee_Deduction_Id , Is_Not_Taken , Is_One_Time_Deduction , Is_Zero_Net , Note , Pr_Vendor_Id , Timecard_Deduction_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Union_Contract_Deduction_Id , Update_Count , Updated_By , Updated_On,Batch_Deduction_Id ) 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Union_Contract_Deduction_Id_Is_One_Time_Deduction_Is_Deleted ON CapsPay.Tc_Timecard_Deduction (  Union_Contract_Deduction_Id ASC  , Is_One_Time_Deduction ASC  , Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id )   
 GO
