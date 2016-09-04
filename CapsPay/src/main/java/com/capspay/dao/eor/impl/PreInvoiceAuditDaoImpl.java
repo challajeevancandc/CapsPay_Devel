@@ -8,6 +8,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,13 +53,13 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("loginUserId", loginUserId);
 
 
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == EMPTY_STRING) {
+		if (StringUtils.isBlank(searchStartDate)) {
 			parameters.put("searchStartDate", null);
 		} else {
 			parameters.put("searchStartDate", searchStartDate);
 		}
 		
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == EMPTY_STRING) {
+		if (StringUtils.isBlank(searchEndDate)) {
 			parameters.put("searchEndDate", null);
 		} else {
 			parameters.put("searchEndDate", searchEndDate);
