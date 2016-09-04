@@ -204,26 +204,26 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		vtype : 'email',
 		maxLength : 90
 	}, {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		fieldLabel : 'Worksite Employer',
 		maxWidth : 400,
 		name : 'worksiteEmployer',
 		reference : 'txtWorksiteEmployer',
 		maxLength : 90
 	}, {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		fieldLabel : 'Check Address 1',
 		maxWidth : 400,
 		name : 'checkAddressLine1',
 		maxLength : 90
 	}, {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		fieldLabel : 'Check Address 2',
 		maxWidth : 400,
 		name : 'checkAddressLine2',
 		maxLength : 90
 	}, {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		fieldLabel : 'City', // check city
 		maxWidth : 400,
 		name : 'checkCity',
