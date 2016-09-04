@@ -14,12 +14,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : false,
-			pageSize : 100,// Helper.getDefaultPageSize(),
+			pageSize : 200,
 			startIndex : 0,
 			remoteFilter : false,
-			/*
-			 * sorters : [ { property : 'glAccount', direction : 'asc' } ],
-			 */
 			proxy : {
 				type : 'ajax',
 				url : 'invoiceController/getInvoiceList',
@@ -38,10 +35,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 					totalProperty : 'total'
 				}
 			}
-		/*
-		 * pageLimit : 100,//Helper.getDefaultPageSize(), pageOffset : 0, remoteFilter : false, sorters : [ { property : 'invoiceGroupId', direction : 'asc' } ], proxy : { type : 'ajax', url : 'invoiceController/getInvoiceList', rsimpleSortMode : false, startParam : 'pageOffset', limitParam :
-		 * 'pageLimit', startParam : 'startIndex', limitParam : 'pageSize', sortParam : 'sortColumn', directionParam : 'sortDirection', actionMethods : { read : 'GET' }, jsonData : true, reader : { type : 'json', rootProperty : 'data', totalProperty : 'total' } }
-		 */
 		},
 		invoiceOfficeComboList : {
 			model : 'CapsPay.model.eor.PreInvoice',
