@@ -5,38 +5,26 @@
 <mapper namespace="preInvoiceAuditSqlMap">
 
 	<select id="getPreInvoiceAuditList" resultType ="com.capspay.dto.eor.PreInvoiceAuditDto" parameterType = "java.util.Map">
-	
 		EXEC capspay.usp_preinvoice_list #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{batchType}, #{status}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit};
-		
 	</select>
 	
-	<select id="getPreInvoiceAuditListCount" resultType ="java.lang.Integer" parameterType = "java.util.Map">
-	
-		EXEC capspay.usp_preinvoice_list #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{batchType}, #{status}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit};
-		
-	</select>
 	
 	<update id="updateDueDateOfInvoiceGroup" parameterType = "java.util.Map">
-	
 		UPDATE  CapsPay.pr_invoice_group
 		SET     pay_date = #{payDate},
 		        updated_on = GETDATE(),
 		        updated_by = #{updateUser}
 		WHERE   invoice_group_id = #{invoiceGroupId};
-	
 	</update>
 	
 	<select id ="getMessagesOrWarnings" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
-	
-	SELECT concat('(', inv_msgs.severity, ') ', inv_msgs.message) AS computeMessage
-	FROM   Capspay.Pr_Invoice_Messages inv_msgs
-	WHERE  inv_msgs.invoice_group_id = #{invoiceGroupId}
-           AND inv_msgs.message_type != 'HTG'
-           AND inv_msgs.is_deleted = 0
-	
+		SELECT concat('(', inv_msgs.severity, ') ', inv_msgs.message) AS computeMessage
+		FROM   Capspay.Pr_Invoice_Messages inv_msgs
+		WHERE  inv_msgs.invoice_group_id = #{invoiceGroupId}
+	           AND inv_msgs.message_type != 'HTG'
+	           AND inv_msgs.is_deleted = 0
 	</select>
 	<select id ="getInvoiceNotes" parameterType = "java.lang.Long" resultType = "com.capspay.dto.common.NoteDto">
-	
 		SELECT  t1.text_id AS textId,
 		        t1.updated_on AS updateDatetime,
 		        t1.comment AS note,
@@ -58,7 +46,6 @@
 		WHERE   inv.invoice_group_id = #{invoiceGroupId}
 		        AND t1.is_deleted = 0
 		ORDER BY t1.updated_on DESC;
-		 
 	</select>
 	
 	<select id="getAuditRowByFuzzyName" parameterType="java.lang.String" resultType="java.lang.Integer">

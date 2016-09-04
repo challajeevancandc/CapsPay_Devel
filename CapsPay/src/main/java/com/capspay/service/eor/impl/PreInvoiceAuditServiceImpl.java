@@ -114,14 +114,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) {
-		logger.info("PreInvoiceAuditServiceImpl -> getPreInvoiceAuditListCount");
-		return this.preInvoiceAuditDao.getPreInvoiceAuditListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchType, status);
-	}
-	
-	
-	
-	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updateUser) throws Exception {
 		int isFinalized = 0;

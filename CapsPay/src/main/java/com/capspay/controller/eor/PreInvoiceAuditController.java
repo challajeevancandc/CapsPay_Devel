@@ -30,7 +30,10 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	public ResponseList<List<PreInvoiceAuditDto>>  getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditController -> getPreInvoiceAuditList");
 		List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchType, status);
-		Integer totalRecords = this.preInvoiceAuditService.getPreInvoiceAuditListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchType, status);
+		int totalRecords = 0;
+		if (preInvoiceAuditDtoList != null && !preInvoiceAuditDtoList.isEmpty()) {
+				totalRecords = preInvoiceAuditDtoList.get(0).getTotalCount(); 			
+		}
 		ResponseList<List<PreInvoiceAuditDto>> response = new ResponseList<List<PreInvoiceAuditDto>>(preInvoiceAuditDtoList, totalRecords, true);
 		return response;
 	}

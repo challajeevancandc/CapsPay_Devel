@@ -5,27 +5,15 @@
 <mapper namespace="invoiceSqlMap">
 
 	<select id="getInvoiceList" resultType ="com.capspay.dto.eor.PreInvoiceAuditDto" parameterType = "java.util.Map">
-	
 		EXEC capspay.usp_invoice_list  #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{batchType}, #{status}, #{showActive}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit};
-		
-	</select>
-	
-	<select id="getInvoiceListCount" resultType ="java.lang.Integer" parameterType = "java.util.Map">
-	
-		EXEC capspay.usp_invoice_list  #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{batchType}, #{status}, #{showActive}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit};
-		
 	</select>
 
 	<select id="unfinalizeInvoiceGroup" parameterType = "java.util.Map" statementType="CALLABLE">
-	
 		EXEC capspay.usp_unfinalize_invoice_group #{nonExecutiveInvoiceGrp}, #{userId}, #{procedureReturnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer};
-		
 	</select>
 	
 	<select id="unfinalizeExecutiveInvoiceGroup" parameterType = "java.util.Map" statementType="CALLABLE">
-	
 		EXEC capspay.usp_unfinalize_executive_invoice_group #{executiveInvoiceGrp}, #{userId}, #{procedureReturnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer};
-		
 	</select>
 	
 	<select id="updateInvoiceGroupOnHold" resultType ="java.lang.Integer" parameterType = "java.util.Map">

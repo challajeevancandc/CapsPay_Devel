@@ -58,6 +58,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String exportDirectory;
 	private Integer eorId;
 	private String date; // payDateAsString
+	
+	private int totalCount;
 
 	public Integer getOfficeId() {
 		return officeId;
@@ -417,6 +419,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setDate(String date) {
 		this.date = date;
+	}
+
+	public int getTotalCount() {
+		return totalCount;
+	}
+
+	public void setTotalCount(int totalCount) {
+		this.totalCount = totalCount;
 	}
 
 }

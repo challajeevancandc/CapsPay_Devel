@@ -26,10 +26,6 @@ public interface PreInvoiceAuditDao {
 
 	List<NoteDto> getInvoiceNotes(Long invoiceGroupId);
 
-	Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId,
-			Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate,
-			String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status);
-
 	InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup);
 
 	Invoice saveOrUpdateInvoice(Invoice invoice);
