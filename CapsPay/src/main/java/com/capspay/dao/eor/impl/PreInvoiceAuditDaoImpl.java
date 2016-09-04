@@ -1,5 +1,7 @@
 package com.capspay.dao.eor.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +24,6 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 
 @Repository
@@ -117,42 +118,6 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceNotes");
 		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceNotes", invoiceGroupId);
 	}
-	
-	@Override
-	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) {
-		logger.info("PreInvoiceAuditDaoImpl -> getPreInvoiceAuditList");
-		
-		Integer preInvoiceAuditListCount = 0;
-		Map<String, Object> parameters = new HashMap<String, Object>();
-		parameters.put("eorId", eorId);
-		parameters.put("invoiceGroupId", invoiceGroupId);
-		parameters.put("invoiceNumber", invoiceNumber);
-		parameters.put("batchId", batchId);
-		parameters.put("officeId", officeId);
-		parameters.put("clientId", clientId);
-		parameters.put("projectId", projectId);
-		parameters.put("batchType", (batchType == EMPTY_STRING ? null : batchType));
-		parameters.put("status", (status == EMPTY_STRING ? null : status));
-		parameters.put("loginUserId", loginUserId);
-		
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == EMPTY_STRING) {
-			parameters.put("searchStartDate", null);
-		} else {
-			parameters.put("searchStartDate", searchStartDate);
-		}
-		
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == EMPTY_STRING) {
-			parameters.put("searchEndDate", null);
-		} else {
-			parameters.put("searchEndDate", searchEndDate);
-		}
-		parameters.put("pageOffset", null);
-		parameters.put("pageLimit", null);
-		
-		preInvoiceAuditListCount =  sessionTemplate.selectOne("preInvoiceAuditSqlMap.getPreInvoiceAuditListCount", parameters);
-		return preInvoiceAuditListCount;
-	}
-
 	
 	@Override
 	public InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) {

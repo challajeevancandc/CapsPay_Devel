@@ -29,10 +29,14 @@ public class InvoiceController extends ErrorHandlingController {
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
 	@ResponseBody
 	public ResponseList<List<PreInvoiceAuditDto>> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize) throws Exception {
-		logger.info("InvoiceController -> getInvoiceList");
+		logger.info("InvoiceController -> getInvoiceList - START");
 		List<PreInvoiceAuditDto> invoiceList = invoiceService.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize);
-		Integer totalRecords = this.invoiceService.getInvoiceListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize);
+		int totalRecords = 0;
+		if (invoiceList != null && !invoiceList.isEmpty()) {
+			totalRecords = invoiceList.get(0).getTotalCount();
+		}
 		ResponseList<List<PreInvoiceAuditDto>> response = new ResponseList<List<PreInvoiceAuditDto>>(invoiceList, totalRecords, true);
+		logger.info("InvoiceController -> getInvoiceList - END");
 		return response;
 	}
 	
