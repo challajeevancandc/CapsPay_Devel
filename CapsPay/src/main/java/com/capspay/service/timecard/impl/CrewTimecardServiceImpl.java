@@ -1543,7 +1543,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							params.put("scheduleOccCode", tch.getOccupationCode());
 						}
 						
-						params.put("startOfWeek", tcd.getGridDate());
+						params.put("startOfWeek", tch.getStartOfWeek());
 						HtgDayScheduleRate dayScheduleRate =  htgCalculationDao.getScaleRateInformation(params);
 						
 						if (dayScheduleRate == null) {
