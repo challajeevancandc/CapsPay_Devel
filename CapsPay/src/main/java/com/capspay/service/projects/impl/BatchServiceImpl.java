@@ -128,9 +128,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					checkConcurrencyControl(batch.getUpdateCount(), batchDto.getUpdateCount());
 				}
 				
+				// processing office is same as invoice office.
 				if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
 					batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
 				}
+				
 				if (batchDto.getClientProductionJobNumberId() == null || batchDto.getClientProductionJobNumberId() == 0) {
 					batchDto.setClientProductionJobNumberId(null);
 				}
@@ -144,6 +146,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (StringUtils.isBlank(batchDto.getDueDate())) {
 					batchDto.setDueDate(null);
 				}
+				
 				if (StringUtils.isBlank(batchDto.getWorkStartDate())) {
 					batchDto.setWorkStartDate(null);
 				}

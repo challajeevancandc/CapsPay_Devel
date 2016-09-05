@@ -1807,14 +1807,16 @@ public class GtnServiceHelper {
 			
 			// state taxes
 			GtnGrossYtdData stateTax = taxes.getYtdStateTaxGross().get(taxType);
-			// Tax found
-			if (stateTax.getCalculatedOn().abs().compareTo(ytdLimit) < 0) {
+			if (stateTax != null) {
+				// Tax found
+				if (stateTax.getCalculatedOn().abs().compareTo(ytdLimit) < 0) {
+					taxes.setOverWageBase(overWageBase);
+					return stateTax.getTaxable().abs().subtract(stateTax.getCalculatedOn().abs());
+				} 
+				overWageBase = stateTax.getCalculatedOn().abs().subtract(ytdLimit);
 				taxes.setOverWageBase(overWageBase);
-				return stateTax.getTaxable().abs().subtract(stateTax.getCalculatedOn().abs());
-			} 
-			overWageBase = stateTax.getCalculatedOn().abs().subtract(ytdLimit);
-			taxes.setOverWageBase(overWageBase);
-			return stateTax.getTaxable().abs().subtract(ytdLimit);
+				return stateTax.getTaxable().abs().subtract(ytdLimit);
+			}
 		}
 
 		taxes.setOverWageBase(overWageBase);
