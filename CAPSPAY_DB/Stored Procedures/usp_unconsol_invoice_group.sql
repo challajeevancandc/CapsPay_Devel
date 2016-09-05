@@ -124,22 +124,14 @@ AS
                                     'Approved'
                                 END,
                  is_reviewed = 0,
-                 process_status = ''
-          FROM   Capspay.Pa_Batch bat
-                 INNER JOIN #tmp_unconsol_rows ucr ON bat.batch_id = ucr.batch_id
-                                                      AND bat.is_deleted = 0
-
-          SET @V_Bat_Rows = @@ROWCOUNT
-
-          --
-          UPDATE Capspay.Pa_Batch
-          SET    invoice_id = NULL
+                 process_status = '',
+			  invoice_id=IIF((pb.batch_type IN('Adjustment', 'Reissue-Checks', 'FeeOnly')
+                   OR (@V_Num_Batches > 1)),NULL,pb.invoice_id)
           FROM   Capspay.Pa_Batch pb
                  INNER JOIN #tmp_unconsol_rows ucr ON pb.batch_id = ucr.batch_id
                                                       AND pb.is_deleted = 0
-          WHERE  (pb.batch_type IN('Adjustment', 'Reissue-Checks', 'FeeOnly')
-                   OR (@V_Num_Batches > 1))
 
+          SET @V_Bat_Rows = @@ROWCOUNT
           --
           UPDATE Capspay.Pr_Invoice_Sheet
           SET    is_deleted = 1
