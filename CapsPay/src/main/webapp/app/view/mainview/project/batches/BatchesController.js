@@ -57,6 +57,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		Helper.removeDependentTabItem('isBatchHeaderDependent');
 		Helper.setBatchId(batchNumber);
 		Helper.setBatchType(batchType);
+		headerController.getCurrentBatchDetail(Helper.getBatchId());
 		var field = headerBatchCombo;
 		headerController.loadClientAndProject(field);
 		/*
