@@ -2230,7 +2230,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
 				}
 			} else if (me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
-				if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && timecardHeaderRecord.get('rateUnit') == "W") {
+				if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1 || me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 0) && timecardHeaderRecord.get('rateUnit') == "W") {
 					if (timecardHeaderRecord.get('guaranteeDays') > noofdays) {
 						me.lookupReference('allowPartialWorkWeekCheckBox').show();
 						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(true);
