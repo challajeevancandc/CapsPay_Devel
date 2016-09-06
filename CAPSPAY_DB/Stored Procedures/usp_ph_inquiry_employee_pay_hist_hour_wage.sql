@@ -23,7 +23,7 @@ AS
       BEGIN Try
           IF @P_Chk_Num IS NOT NULL
             BEGIN
-                SET @P_Pay_Sheet_Id = (SELECT          DISTINCT
+                SET @P_Pay_Sheet_Id = (SELECT          TOP 1
                                                        COALESCE(Ppr.pay_sheet_id, Ps.pay_sheet_id) AS Idpay_sheet
                                        FROM            Capspay.Ps_Pay_Sheet ps
                                        INNER JOIN      Capspay.Ps_Payment pp ON Ps.pay_sheet_id = Pp.pay_sheet_id
