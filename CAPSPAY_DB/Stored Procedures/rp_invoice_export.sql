@@ -3,26 +3,24 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_invoice_export] @pOffice VARCHAR(50),
-    @pClient_from VARCHAR(50),
-    @pClient_to VARCHAR(50),
-    @pProject_from VARCHAR(50),
-    @pProject_to VARCHAR(50),
-    @pInvoiceGroup_from VARCHAR(50),
-    @pInvoiceGroup_to VARCHAR(50),
-    @pInvoice_from VARCHAR(50),
-    @pInvoice_to VARCHAR(50),
-    @pBatch_from BIGINT,
-    @pBatch_to BIGINT,
-    @pInvoiceDate_from DATETIME,
-    @pInvoiceDate_to DATETIME,
-    @pWorkDate_from DATETIME,
-    @pWorkDate_to DATETIME,
-    @pInvoiceState SMALLINT,    --  0 = sent to A/C; 1 = finalized only (default), but not sent to A/C; 2 = unfinalized; 3 = Any State 
-    @pOrderBy VARCHAR(50),
-    @pRptFmt VARCHAR(50),
-    @pUserId BIGINT,
-    @peor BIGINT 
+CREATE  PROCEDURE [CapsPay].[rp_invoice_export] @P_Office_Id VARCHAR(MAX),
+    @P_Client_Id VARCHAR(MAX),
+    @P_Project_Id VARCHAR(MAX),
+    @P_Invoice_Group_From VARCHAR(50),
+    @P_Invoice_Group_To VARCHAR(50),
+    @P_Invoice_From VARCHAR(50),
+    @P_Invoice_To VARCHAR(50),
+    @P_Batch_From BIGINT,
+    @P_Batch_To BIGINT,
+    @P_Invoice_Date_From DATETIME,
+    @P_Invoice_Date_To DATETIME,
+    @P_Work_Date_From DATETIME,
+    @P_Work_Date_To DATETIME,
+    @P_Invoice_State SMALLINT,    --  0 = sent to A/C; 1 = finalized only (default), but not sent to A/C; 2 = unfinalized; 3 = Any State 
+    @P_Order_By VARCHAR(50),
+    @P_Rpt_Fmt VARCHAR(50),
+    @P_User_Id BIGINT,
+    @P_Eor BIGINT 
 AS
 
 BEGIN
@@ -64,55 +62,110 @@ rp_invoice_export
 */
 
 -- --------------------------------------------------------------------------------
-   DECLARE @SWGV_idbenefit_group VARCHAR(50)
-   DECLARE @SWGV_benefit_group VARCHAR(50)
-   DECLARE @SWGV_field_delimiter VARCHAR(50)
-   IF ISNULL(@peor,0) = 0 -- test/dev  
+   DECLARE @IdBenefit_Group VARCHAR(50)
+   DECLARE @Benefit_Group VARCHAR(50)
+   DECLARE @Field_Delimiter VARCHAR(50)
+   IF ISNULL(@P_Eor,0) = 0 -- test/dev  
    BEGIN
-      SET @pOffice = NULL
-      SET @pClient_from = NULL
-      SET @pClient_to = NULL
-      SET @pProject_from = NULL
-      SET @pProject_to = NULL
-      SET @pInvoiceGroup_from = NULL
-      SET @pInvoiceGroup_to = NULL
-      SET @pInvoice_from = NULL
-      SET @pInvoice_to = NULL
-      SET @pBatch_from = NULL
-      SET @pBatch_to = NULL
-      SET @pInvoiceDate_from = NULL
-      SET @pInvoiceDate_to = NULL
-      SET @pWorkDate_from = NULL
-      SET @pWorkDate_to = NULL
-      SET @pInvoiceState = NULL    --  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = don't care (default)
-      SET @pOrderBy = NULL
-      SET @pRptFmt = 'CSV'
-      SET @peor = 1
-      SET @pUserId =(SELECT Security_User_Id FROM CapsPay.Sys_Security_User WHERE user_id = 'manusd' AND Is_Deleted = 0)
+      SET @P_Office_Id = NULL
+      SET @P_Client_Id = NULL
+      SET @P_Project_Id = NULL
+      SET @P_Invoice_Group_From = NULL
+      SET @P_Invoice_Group_To = NULL
+      SET @P_Invoice_From = NULL
+      SET @P_Invoice_To = NULL
+      SET @P_Batch_From = NULL
+      SET @P_Batch_To = NULL
+      SET @P_Invoice_Date_From = NULL
+      SET @P_Invoice_Date_To = NULL
+      SET @P_Work_Date_From = NULL
+      SET @P_Work_Date_To = NULL
+      SET @P_Invoice_State = NULL    --  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = don't care (default)
+      SET @P_Order_By = NULL
+      SET @P_Rpt_Fmt = 'CSV'
+      SET @P_Eor = 1
+      SET @P_User_Id =(SELECT Security_User_Id FROM CapsPay.Sys_Security_User WHERE user_id = 'manusd' AND Is_Deleted = 0)
    END
 
---  --------------------------
---  temp tables and variables
---  --------------------------
-   SET @SWGV_idbenefit_group = CAST(0 AS VARCHAR(10))
-   SET @SWGV_benefit_group = 'MPIPHP'
-   SET @SWGV_idbenefit_group = (SELECT Benefit_Group_Id FROM CapsPay.Cc_Benefit_Group WHERE benefit_group = 'MPIPHP') 
-   IF UPPER(@pRptFmt) = 'CSV'
-      SET @SWGV_field_delimiter = '|' 
-ELSE
-   SET @SWGV_field_delimiter = '' 
-
-   IF @pInvoiceState IS NULL
-      SET @pInvoiceState = 0  --  default to 'sent to accounting'
-
-   IF @pOrderBy IS NULL
-      SET @pOrderBy = 'Invoice'
 	----------------------------------------------------------------------------------------------------
 	-- Temp tables
 		IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL DROP TABLE #tmpKeys;
 		IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL DROP TABLE #tmpTx;
 		IF OBJECT_ID('tempdb..#tmpExport') IS NOT NULL DROP TABLE #tmpExport;
+		IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL DROP TABLE #tmp_client_id
+		IF OBJECT_ID('tempdb..#tmp_office_id') IS NOT NULL DROP TABLE #tmp_office_id
+		IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL DROP TABLE #tmp_project_id
 	----------------------------------------------------------------------------------------------------
+
+
+
+	  -- --------------------------------------
+	  -- Find Clients and projects
+	  -- --------------------------------------
+	  DECLARE @Sql NVARCHAR(MAX)
+
+	  CREATE TABLE #tmp_office_id
+	    (
+	       office_id INT
+	    )
+	  IF @P_Office_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_office_id Select '
+	           + REPLACE(@P_Office_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
+
+	  CREATE TABLE #tmp_project_id
+	    (
+	       project_id INT
+	    )
+	  IF @P_Project_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_project_id Select '
+	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
+
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+	  IF @P_Client_Id IS NOT NULL
+      
+	  BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
+
+--  --------------------------
+--  temp tables and variables
+--  --------------------------
+   SET @IdBenefit_Group = CAST(0 AS VARCHAR(10))
+   SET @Benefit_Group = 'MPIPHP'
+   SET @IdBenefit_Group = (SELECT Benefit_Group_Id FROM CapsPay.Cc_Benefit_Group WHERE benefit_group = 'MPIPHP') 
+   IF UPPER(@P_Rpt_Fmt) = 'CSV'
+      SET @Field_Delimiter = '|' 
+ELSE
+   SET @Field_Delimiter = '' 
+
+   IF @P_Invoice_State IS NULL
+      SET @P_Invoice_State = 0  --  default to 'sent to accounting'
+
+   IF @P_Order_By IS NULL
+      SET @P_Order_By = 'Invoice'
+
 --  --------------------------
 --  Grab the keys
 --  --------------------------
@@ -141,23 +194,23 @@ SELECT * INTO #tmpKeys FROM(
 													AND tcHed.Is_Deleted = 0
 	  INNER JOIN CapsPay.Tc_Timecard_Gross tcGross	ON tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
 													AND tcGross.IS_Deleted = 0
-      WHERE prgroup.Eor_Id = @peor
-      AND (@pInvoiceGroup_from IS NULL OR (prgroup.Invoice_Group_Id >= @pInvoiceGroup_from AND prgroup.Invoice_Group_Id <= @pInvoiceGroup_to))
-      AND (@pInvoice_from IS NULL OR (inv.invoice_num >= @pInvoice_from AND inv.invoice_num <= @pInvoice_to))
-      AND (@pBatch_from IS NULL OR (batch.Batch_Id >= @pBatch_from AND batch.Batch_Id <= @pBatch_to))
-      AND (@pOffice IS NULL OR (office.Process_Center_Name = @pOffice))
-      AND (@pClient_from IS NULL OR (cli.am_customer_num >= @pClient_from AND cli.am_customer_num <= @pClient_to))
-      AND (@pProject_from IS NULL OR (proj.proj_name >= @pProject_from AND proj.proj_name <= @pProject_to))
-      AND (CAST(@pInvoiceDate_from AS VARCHAR(30)) IS NULL OR (prgroup.pay_date >= CAST(@pInvoiceDate_from AS VARCHAR(30)) AND prgroup.pay_date <= CAST(@pInvoiceDate_to AS VARCHAR(30))))
-      AND (CAST(@pWorkDate_from AS VARCHAR(30)) IS NULL OR (tcGross.work_start_date >= CAST(@pWorkDate_from AS VARCHAR(30)) AND tcGross.work_start_date <= CAST(@pWorkDate_to AS VARCHAR(30))))
+      WHERE prgroup.Eor_Id = @P_Eor
+      AND (@P_Invoice_Group_From IS NULL OR (prgroup.Invoice_Group_Id >= @P_Invoice_Group_From AND prgroup.Invoice_Group_Id <= @P_Invoice_Group_To))
+      AND (@P_Invoice_From IS NULL OR (inv.invoice_num >= @P_Invoice_From AND inv.invoice_num <= @P_Invoice_To))
+      AND (@P_Batch_From IS NULL OR (batch.Batch_Id >= @P_Batch_From AND batch.Batch_Id <= @P_Batch_To))
+      AND (@P_Office_Id IS NULL OR (office.Office_Id IN (SELECT * FROM   #tmp_office_id)) )
+      AND (@P_Client_Id IS NULL OR (prgroup.Client_Id IN (SELECT * FROM   #tmp_client_id)) )
+      AND (@P_Project_Id IS NULL OR (proj.Project_Id IN (SELECT * FROM   #tmp_project_id)) )
+      AND (CAST(@P_Invoice_Date_From AS VARCHAR(30)) IS NULL OR (prgroup.pay_date >= CAST(@P_Invoice_Date_From AS VARCHAR(30)) AND prgroup.pay_date <= CAST(@P_Invoice_Date_To AS VARCHAR(30))))
+      AND (CAST(@P_Work_Date_From AS VARCHAR(30)) IS NULL OR (tcGross.work_start_date >= CAST(@P_Work_Date_From AS VARCHAR(30)) AND tcGross.work_start_date <= CAST(@P_Work_Date_To AS VARCHAR(30))))
       AND (
-            (@pInvoiceState = 0 AND prgroup.is_sent_to_accounting = 1)  -- sent to A/C 
+            (@P_Invoice_State = 0 AND prgroup.is_sent_to_accounting = 1)  -- sent to A/C 
       OR
-            (@pInvoiceState = 1 AND (prgroup.is_finalized = 1 AND prgroup.is_sent_to_accounting = 0))   -- finalized, not sent
+            (@P_Invoice_State = 1 AND (prgroup.is_finalized = 1 AND prgroup.is_sent_to_accounting = 0))   -- finalized, not sent
       OR
-            (@pInvoiceState = 2 AND prgroup.is_finalized = 0)   -- unfinalized
+            (@P_Invoice_State = 2 AND prgroup.is_finalized = 0)   -- unfinalized
       OR
-            (ISNULL(@pInvoiceState,3) = 3)   -- don't care
+            (ISNULL(@P_Invoice_State,3) = 3)   -- don't care
         )
       AND prgroup.Is_Deleted = 0
       GROUP BY batch.Batch_Id
@@ -186,23 +239,23 @@ UNION ALL
 													AND tcHed.Is_Deleted = 0
 	  INNER JOIN CapsPay.Tc_Expense expense	ON tcHed.Timecard_Header_Id = expense.Timecard_Header_Id
 													AND expense.IS_Deleted = 0
-      WHERE prgroup.Eor_Id = @peor
-      AND (@pInvoiceGroup_from IS NULL OR (prgroup.Invoice_Group_Id >= @pInvoiceGroup_from AND prgroup.Invoice_Group_Id <= @pInvoiceGroup_to))
-      AND (@pInvoice_from IS NULL OR (inv.invoice_num >= @pInvoice_from AND inv.invoice_num <= @pInvoice_to))
-      AND (@pBatch_from IS NULL OR (batch.Batch_Id >= @pBatch_from AND batch.Batch_Id <= @pBatch_to))
-      AND (@pOffice IS NULL OR (office.Process_Center_Name = @pOffice))
-      AND (@pClient_from IS NULL OR (cli.am_customer_num >= @pClient_from AND cli.am_customer_num <= @pClient_to))
-      AND (@pProject_from IS NULL OR (proj.proj_name >= @pProject_from AND proj.proj_name <= @pProject_to))
-      AND (CAST(@pInvoiceDate_from AS VARCHAR(30)) IS NULL OR (prgroup.pay_date >= CAST(@pInvoiceDate_from AS VARCHAR(30)) AND prgroup.pay_date <= CAST(@pInvoiceDate_to AS VARCHAR(30))))
-      AND (CAST(@pWorkDate_from AS VARCHAR(30)) IS NULL OR (expense.expense_date >= CAST(@pWorkDate_from AS VARCHAR(30)) AND expense.expense_date <= CAST(@pWorkDate_to AS VARCHAR(30))))
+      WHERE prgroup.Eor_Id = @P_Eor
+      AND (@P_Invoice_Group_From IS NULL OR (prgroup.Invoice_Group_Id >= @P_Invoice_Group_From AND prgroup.Invoice_Group_Id <= @P_Invoice_Group_To))
+      AND (@P_Invoice_From IS NULL OR (inv.invoice_num >= @P_Invoice_From AND inv.invoice_num <= @P_Invoice_To))
+      AND (@P_Batch_From IS NULL OR (batch.Batch_Id >= @P_Batch_From AND batch.Batch_Id <= @P_Batch_To))
+      AND (@P_Office_Id IS NULL OR (office.Office_Id IN (SELECT * FROM   #tmp_office_id)) )
+      AND (@P_Client_Id IS NULL OR (prgroup.Client_Id IN (SELECT * FROM   #tmp_client_id)) )
+      AND (@P_Project_Id IS NULL OR (proj.Project_Id IN (SELECT * FROM   #tmp_project_id)) )
+      AND (CAST(@P_Invoice_Date_From AS VARCHAR(30)) IS NULL OR (prgroup.pay_date >= CAST(@P_Invoice_Date_From AS VARCHAR(30)) AND prgroup.pay_date <= CAST(@P_Invoice_Date_To AS VARCHAR(30))))
+      AND (CAST(@P_Work_Date_From AS VARCHAR(30)) IS NULL OR (expense.expense_date >= CAST(@P_Work_Date_From AS VARCHAR(30)) AND expense.expense_date <= CAST(@P_Work_Date_To AS VARCHAR(30))))
       AND (
-            (@pInvoiceState = 0 AND prgroup.is_sent_to_accounting = 1)  -- sent to A/C 
+            (@P_Invoice_State = 0 AND prgroup.is_sent_to_accounting = 1)  -- sent to A/C 
       OR
-            (@pInvoiceState = 1 AND (prgroup.is_finalized = 1 AND prgroup.is_sent_to_accounting = 0))   -- finalized, not sent
+            (@P_Invoice_State = 1 AND (prgroup.is_finalized = 1 AND prgroup.is_sent_to_accounting = 0))   -- finalized, not sent
       OR
-            (@pInvoiceState = 2 AND prgroup.is_finalized = 0)   -- unfinalized
+            (@P_Invoice_State = 2 AND prgroup.is_finalized = 0)   -- unfinalized
       OR
-            (ISNULL(@pInvoiceState,3) = 3)  
+            (ISNULL(@P_Invoice_State,3) = 3)  
         )
       AND prgroup.Is_Deleted = 0
       GROUP BY batch.Batch_Id
@@ -231,23 +284,23 @@ UNION ALL
 													AND tcHed.Is_Deleted = 0
 	  INNER JOIN CapsPay.Tc_Other_Pay other	ON tcHed.Timecard_Header_Id = other.Timecard_Header_Id
 													AND other.IS_Deleted = 0
-      WHERE prgroup.Eor_Id = @peor
-      AND (@pInvoiceGroup_from IS NULL OR (prgroup.Invoice_Group_Id >= @pInvoiceGroup_from AND prgroup.Invoice_Group_Id <= @pInvoiceGroup_to))
-      AND (@pInvoice_from IS NULL OR (inv.invoice_num >= @pInvoice_from AND inv.invoice_num <= @pInvoice_to))
-      AND (@pBatch_from IS NULL OR (batch.Batch_Id >= @pBatch_from AND batch.Batch_Id <= @pBatch_to))
-      AND (@pOffice IS NULL OR (office.Process_Center_Name = @pOffice))
-      AND (@pClient_from IS NULL OR (cli.am_customer_num >= @pClient_from AND cli.am_customer_num <= @pClient_to))
-      AND (@pProject_from IS NULL OR (proj.proj_name >= @pProject_from AND proj.proj_name <= @pProject_to))
-      AND (CAST(@pInvoiceDate_from AS VARCHAR(30)) IS NULL OR (prgroup.pay_date >= CAST(@pInvoiceDate_from AS VARCHAR(30)) AND prgroup.pay_date <= CAST(@pInvoiceDate_to AS VARCHAR(30))))
-      AND (CAST(@pWorkDate_from AS VARCHAR(30)) IS NULL OR (other.Other_Pay_Date >= CAST(@pWorkDate_from AS VARCHAR(30)) AND other.Other_Pay_Date <= CAST(@pWorkDate_to AS VARCHAR(30))))
+      WHERE prgroup.Eor_Id = @P_Eor
+      AND (@P_Invoice_Group_From IS NULL OR (prgroup.Invoice_Group_Id >= @P_Invoice_Group_From AND prgroup.Invoice_Group_Id <= @P_Invoice_Group_To))
+      AND (@P_Invoice_From IS NULL OR (inv.invoice_num >= @P_Invoice_From AND inv.invoice_num <= @P_Invoice_To))
+      AND (@P_Batch_From IS NULL OR (batch.Batch_Id >= @P_Batch_From AND batch.Batch_Id <= @P_Batch_To))
+      AND (@P_Office_Id IS NULL OR (office.Office_Id IN (SELECT * FROM   #tmp_office_id)) )
+      AND (@P_Client_Id IS NULL OR (prgroup.Client_Id IN (SELECT * FROM   #tmp_client_id)) )
+      AND (@P_Project_Id IS NULL OR (proj.Project_Id IN (SELECT * FROM   #tmp_project_id)) )
+      AND (CAST(@P_Invoice_Date_From AS VARCHAR(30)) IS NULL OR (prgroup.pay_date >= CAST(@P_Invoice_Date_From AS VARCHAR(30)) AND prgroup.pay_date <= CAST(@P_Invoice_Date_To AS VARCHAR(30))))
+      AND (CAST(@P_Work_Date_From AS VARCHAR(30)) IS NULL OR (other.Other_Pay_Date >= CAST(@P_Work_Date_From AS VARCHAR(30)) AND other.Other_Pay_Date <= CAST(@P_Work_Date_To AS VARCHAR(30))))
       AND (
-            (@pInvoiceState = 0 AND prgroup.is_sent_to_accounting = 1)  -- sent to A/C 
+            (@P_Invoice_State = 0 AND prgroup.is_sent_to_accounting = 1)  -- sent to A/C 
       OR
-            (@pInvoiceState = 1 AND (prgroup.is_finalized = 1 AND prgroup.is_sent_to_accounting = 0))   -- finalized, not sent
+            (@P_Invoice_State = 1 AND (prgroup.is_finalized = 1 AND prgroup.is_sent_to_accounting = 0))   -- finalized, not sent
       OR
-            (@pInvoiceState = 2 AND prgroup.is_finalized = 0)   -- unfinalized
+            (@P_Invoice_State = 2 AND prgroup.is_finalized = 0)   -- unfinalized
       OR
-            (ISNULL(@pInvoiceState,3) = 3)  
+            (ISNULL(@P_Invoice_State,3) = 3)  
         )
       AND prgroup.Is_Deleted = 0
       GROUP BY batch.Batch_Id
@@ -264,11 +317,11 @@ UNION ALL
 											AND inv2.Is_Deleted = 0
       INNER JOIN CapsPay.Pa_Batch batch2	ON inv2.Invoice_Id = batch2.Invoice_Id
 											AND batch2.Is_Deleted = 0
-      WHERE prgroup.Eor_Id = @peor
+      WHERE prgroup.Eor_Id = @P_Eor
       AND (
-        (prgroup.Invoice_Group_Id >= @pInvoiceGroup_from AND prgroup.Invoice_Group_Id <= @pInvoiceGroup_to)
-      OR (inv.invoice_num >= @pInvoice_from AND inv.invoice_num <= @pInvoice_to)
-      OR (batch.Batch_Id >= @pBatch_from AND batch.Batch_Id <= @pBatch_to))
+        (prgroup.Invoice_Group_Id >= @P_Invoice_Group_From AND prgroup.Invoice_Group_Id <= @P_Invoice_Group_To)
+      OR (inv.invoice_num >= @P_Invoice_From AND inv.invoice_num <= @P_Invoice_To)
+      OR (batch.Batch_Id >= @P_Batch_From AND batch.Batch_Id <= @P_Batch_To))
       AND prgroup.Is_Deleted = 0
       GROUP BY batch.Batch_Id
 UNION   --  no gross pay (e.g., fee only invoice)
@@ -286,22 +339,22 @@ UNION   --  no gross pay (e.g., fee only invoice)
       INNER JOIN CapsPay.Cl_Project proj	ON prgroup.Project_Id = proj.Project_Id
       INNER JOIN CapsPay.Cl_Client cli		ON proj.Client_Id = cli.Client_Id
       INNER JOIN CapsPay.Ax_Office office	ON batch.Office_Id = office.Office_Id
-      WHERE prgroup.Eor_Id = @peor
-      AND (@pInvoiceGroup_from IS NULL OR (prgroup.Invoice_Group_Id >= @pInvoiceGroup_from AND prgroup.Invoice_Group_Id <= @pInvoiceGroup_to))
-      AND (@pInvoice_from IS NULL OR (inv.invoice_num >= @pInvoice_from AND inv.invoice_num <= @pInvoice_to))
-      AND (@pBatch_from IS NULL OR (batch.Batch_Id >= @pBatch_from AND batch.Batch_Id <= @pBatch_to))
-      AND (@pOffice IS NULL OR (office.Process_Center_Name = @pOffice))
-      AND (@pClient_from IS NULL OR (cli.am_customer_num >= @pClient_from AND cli.am_customer_num <= @pClient_to))
-      AND (@pProject_from IS NULL OR (proj.proj_name >= @pProject_from AND proj.proj_name <= @pProject_to))
-      AND (CAST(@pInvoiceDate_from AS VARCHAR(30))IS NULL OR (prgroup.pay_date >= CAST(@pInvoiceDate_from AS VARCHAR(30)) AND prgroup.pay_date <= CAST(@pInvoiceDate_to AS VARCHAR(30))))
+      WHERE prgroup.Eor_Id = @P_Eor
+      AND (@P_Invoice_Group_From IS NULL OR (prgroup.Invoice_Group_Id >= @P_Invoice_Group_From AND prgroup.Invoice_Group_Id <= @P_Invoice_Group_To))
+      AND (@P_Invoice_From IS NULL OR (inv.invoice_num >= @P_Invoice_From AND inv.invoice_num <= @P_Invoice_To))
+      AND (@P_Batch_From IS NULL OR (batch.Batch_Id >= @P_Batch_From AND batch.Batch_Id <= @P_Batch_To))
+      AND (@P_Office_Id IS NULL OR (office.Office_Id IN (SELECT * FROM   #tmp_office_id)) )
+      AND (@P_Client_Id IS NULL OR (prgroup.Client_Id IN (SELECT * FROM   #tmp_client_id)) )
+      AND (@P_Project_Id IS NULL OR (proj.Project_Id IN (SELECT * FROM   #tmp_project_id)) )
+      AND (CAST(@P_Invoice_Date_From AS VARCHAR(30))IS NULL OR (prgroup.pay_date >= CAST(@P_Invoice_Date_From AS VARCHAR(30)) AND prgroup.pay_date <= CAST(@P_Invoice_Date_To AS VARCHAR(30))))
       AND (
-            (@pInvoiceState = 0 AND prgroup.is_sent_to_accounting = 1)  -- sent to A/C 
+            (@P_Invoice_State = 0 AND prgroup.is_sent_to_accounting = 1)  -- sent to A/C 
       OR
-            (@pInvoiceState = 1 AND (prgroup.is_finalized = 1 AND prgroup.is_sent_to_accounting = 0))   -- finalized, not sent
+            (@P_Invoice_State = 1 AND (prgroup.is_finalized = 1 AND prgroup.is_sent_to_accounting = 0))   -- finalized, not sent
       OR
-            (@pInvoiceState = 2 AND prgroup.is_finalized = 0)   -- unfinalized
+            (@P_Invoice_State = 2 AND prgroup.is_finalized = 0)   -- unfinalized
       OR
-            (ISNULL(@pInvoiceState,3) = 3)   -- don't care
+            (ISNULL(@P_Invoice_State,3) = 3)   -- don't care
         )
       AND prgroup.Is_Deleted = 0
       GROUP BY batch.Batch_Id
@@ -381,34 +434,34 @@ CREATE TABLE  #tmpExport
    INSERT #tmpExport
    SELECT 0,
     'aaaaa',
-   CONCAT('Inv #', @SWGV_field_delimiter,
-    'Inv Date' ,@SWGV_field_delimiter,
-    'Client',@SWGV_field_delimiter,
-    'Batch #',@SWGV_field_delimiter,
-    'Inv Grp #',@SWGV_field_delimiter,
-    'Job Name',@SWGV_field_delimiter,
-    'Union #',@SWGV_field_delimiter,
-    'Union Name',@SWGV_field_delimiter,
-    'Amount',@SWGV_field_delimiter) AS output_record
+   CONCAT('Inv #', @Field_Delimiter,
+    'Inv Date' ,@Field_Delimiter,
+    'Client',@Field_Delimiter,
+    'Batch #',@Field_Delimiter,
+    'Inv Grp #',@Field_Delimiter,
+    'Job Name',@Field_Delimiter,
+    'Union #',@Field_Delimiter,
+    'Union Name',@Field_Delimiter,
+    'Amount',@Field_Delimiter) AS output_record
     
 
    INSERT #tmpExport
    SELECT 1,
    CONCAT(
-    CASE  WHEN  @pOrderBy  =  'Invoice'  THEN  MAX(inv.invoice_num)
-         WHEN  @pOrderBy  =  'Invoice Date'  THEN  CAST(MAX(prgroup.pay_date) AS VARCHAR(30))
-         WHEN  @pOrderBy  =  'Client'  THEN  MAX(cli.client_name)
-         WHEN  @pOrderBy  =  'Union'  THEN  union_id
+    CASE  WHEN  @P_Order_By  =  'Invoice'  THEN  MAX(inv.invoice_num)
+         WHEN  @P_Order_By  =  'Invoice Date'  THEN  CAST(MAX(prgroup.pay_date) AS VARCHAR(30))
+         WHEN  @P_Order_By  =  'Client'  THEN  MAX(cli.client_name)
+         WHEN  @P_Order_By  =  'Union'  THEN  union_id
      END,
     CONCAT(MAX(inv.invoice_num),batch.Batch_Id),
     union_id) AS ouput_sort,
-    CONCAT(MAX(inv.invoice_num), @SWGV_field_delimiter,CAST(MAX(prgroup.pay_date) AS VARCHAR(30)), @SWGV_field_delimiter,
-    MAX(cli.client_name), @SWGV_field_delimiter,
-    MAX(batch.Batch_Id), @SWGV_field_delimiter,
-    MAX(prgroup.Invoice_Group_Id), @SWGV_field_delimiter,
-    MAX(proj.proj_name), @SWGV_field_delimiter,
-    union_id , @SWGV_field_delimiter,
-    union_name, @SWGV_field_delimiter,
+    CONCAT(MAX(inv.invoice_num), @Field_Delimiter,CAST(MAX(prgroup.pay_date) AS VARCHAR(30)), @Field_Delimiter,
+    MAX(cli.client_name), @Field_Delimiter,
+    MAX(batch.Batch_Id), @Field_Delimiter,
+    MAX(prgroup.Invoice_Group_Id), @Field_Delimiter,
+    MAX(proj.proj_name), @Field_Delimiter,
+    union_id , @Field_Delimiter,
+    union_name, @Field_Delimiter,
     SUM(amount)) AS output_record
    FROM #tmpKeys
    INNER JOIN CapsPay.Pa_Batch batch
@@ -428,10 +481,10 @@ CREATE TABLE  #tmpExport
    ON #tmpKeys.Batch_Id = #tmpTx.Batch_Id
    GROUP BY batch.Batch_Id,union_id,union_name
    ORDER BY
-   CASE WHEN @pOrderBy = 'Invoice' THEN MAX(inv.invoice_num)
-   WHEN @pOrderBy = 'Invoice Date' THEN CAST(MAX(prgroup.pay_date) AS VARCHAR(30))
-   WHEN @pOrderBy = 'Client' THEN MAX(cli.client_name)
-   WHEN @pOrderBy = 'Union' THEN union_id
+   CASE WHEN @P_Order_By = 'Invoice' THEN MAX(inv.invoice_num)
+   WHEN @P_Order_By = 'Invoice Date' THEN CAST(MAX(prgroup.pay_date) AS VARCHAR(30))
+   WHEN @P_Order_By = 'Client' THEN MAX(cli.client_name)
+   WHEN @P_Order_By = 'Union' THEN union_id
    END,MAX(inv.invoice_num),batch.Batch_Id,union_id
     
 --  replace any commas with space, then replace any '|' with comma (for CSV)
@@ -443,6 +496,9 @@ CREATE TABLE  #tmpExport
 		IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL DROP TABLE #tmpKeys;
 		IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL DROP TABLE #tmpTx;
 		IF OBJECT_ID('tempdb..#tmpExport') IS NOT NULL DROP TABLE #tmpExport;
+		IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL DROP TABLE #tmp_client_id
+		IF OBJECT_ID('tempdb..#tmp_office_id') IS NOT NULL DROP TABLE #tmp_office_id
+		IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL DROP TABLE #tmp_project_id
 	----------------------------------------------------------------------------------------------------
    
 END
@@ -466,4 +522,3 @@ END
 
 
 
-GO
