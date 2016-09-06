@@ -158,6 +158,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					xtype : 'hiddenfield',
 					name : 'startOfProducersWeek'
 				}, {
+					xtype : 'hiddenfield',
+					name : 'prodFeeCap'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'distantProdFeeCap'
+				}, {
 					xtype : 'displayfield',
 					margin : '0 0 0 5',
 					fieldLabel : 'EID',

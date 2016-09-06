@@ -199,6 +199,12 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 	}, {
 		name : 'isCorp',
 		type : 'int'
+	}, {
+		name : 'prodFeeCap',
+		type : 'float'
+	}, {
+		name : 'distantProdFeeCap',
+		type : 'float'
 	}]
 
 });

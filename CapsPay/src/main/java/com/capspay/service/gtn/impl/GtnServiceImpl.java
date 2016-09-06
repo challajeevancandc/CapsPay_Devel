@@ -35,7 +35,6 @@ import com.capspay.dto.gtn.GtnPsPaymentDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
-import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.gtn.BankCheckNumberAudit;
 import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.GtnInvoiceLog;

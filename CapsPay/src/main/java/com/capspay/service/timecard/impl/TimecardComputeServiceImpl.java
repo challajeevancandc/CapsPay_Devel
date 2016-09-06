@@ -678,8 +678,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 				BeanUtils.copyProperties(htgTcd, crewTimecardDayDto);
 				
+				tch.setProdFeeCap(originalTch.getProdFeeCap());
 				if ("DISTANT".equalsIgnoreCase(crewTimecardDayDto.getWorkZone())) {
 					htgTcd.setProdFee(crewTimecardDayDto.getDistantProdFee());
+					tch.setProdFeeCap(originalTch.getDistantProdFeeCap());
 				}
 				
 				tch.getTimecardDayList().add(htgTcd);

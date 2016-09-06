@@ -564,20 +564,33 @@ public class HtgServiceImpl implements HtgService
 				}
 			}
 			
-			TimecardGrossDto tcg = new TimecardGrossDto();
+			// Check weekly production fee limit
+			if (tch.getProdFeeCap().compareTo(BigDecimal.ZERO) > 0) {
+				if (htgDetails.getTotalProdFee().compareTo(tch.getProdFeeCap()) >= 0) {
+					prodFee = BigDecimal.ZERO;
+				} else if (htgDetails.getTotalProdFee().add(prodFee).compareTo(tch.getProdFeeCap()) >= 0) {
+					// Partial prod fee
+					prodFee = tch.getProdFeeCap().subtract(htgDetails.getTotalProdFee());
+				}
+			}
 			
-			tcg.setPayTypeCode("PF");
-			tcg.setMp1Units(0);
-			tcg.setMp2Units(0);
-			tcg.setHours(BigDecimal.ONE);
-			tcg.setActualWorkHours(BigDecimal.ZERO);
-			tcg.setMultiplier(new BigDecimal(100));
-			tcg.setCalcPayRate(prodFee);
-			tcg.setGross(prodFee);
-			tcg.setPensionHours(BigDecimal.ZERO);
-			tcg.setHourlyPayRate(timecardDay.getHourlyPayRate());
-			timecardDay.setTotalGross(timecardDay.getTotalGross().add(prodFee));
-			timecardDay.getTimecardGrossList().add(tcg);
+			if (prodFee.compareTo(BigDecimal.ZERO) > 0) {
+				TimecardGrossDto tcg = new TimecardGrossDto();
+				
+				tcg.setPayTypeCode("PF");
+				tcg.setMp1Units(0);
+				tcg.setMp2Units(0);
+				tcg.setHours(BigDecimal.ONE);
+				tcg.setActualWorkHours(BigDecimal.ZERO);
+				tcg.setMultiplier(new BigDecimal(100));
+				tcg.setCalcPayRate(prodFee);
+				tcg.setGross(prodFee);
+				tcg.setPensionHours(BigDecimal.ZERO);
+				tcg.setHourlyPayRate(timecardDay.getHourlyPayRate());
+				timecardDay.setTotalGross(timecardDay.getTotalGross().add(prodFee));
+				htgDetails.setTotalProdFee(htgDetails.getTotalProdFee().add(prodFee));
+				timecardDay.getTimecardGrossList().add(tcg);
+			}
 		}
 		
 		// Check for drive time
