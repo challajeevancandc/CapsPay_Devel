@@ -3151,39 +3151,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	 */
 
 	isOpen : function() {
-		var me = this;
-		var isOpen = false;
-		try {
-			var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-			var batchInformation = null;
-			if (headerBatchCombo != undefined) {
-				batchInformation = headerBatchCombo.getSelectedRecord();
-			}
-			if ((Permission.isUserAuthorized("PcWorkBatch", null) ? "1" : "0") == "0") {
-				return false;
-			}
-			var status = "";
-			var isNegativeAdjustment = false;
-			var isEtcBatch = false;
-			if (me.crewTimecardData != null) {
-				status = batchInformation.get('batchStatus');
-				// isNegativeAdjustment = me.hourcardHeaderDetail.isNegativeAdjustment;
-				isEtcBatch = batchInformation.get('isEtcBatch') == 1 ? true : false;
-			} else {
-				status = me.crewTimecardData.batchStatus;
-				// If the pay amount for the hourcard gross is negative
-				isNegativeAdjustment = me.crewTimecardData.isNegativeAdjustment == 1 ? true : false;
-			}
-
-			if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isClientUser() && ((isEtcBatch == false && status.toLowerCase() == 'submitted') || status.toLowerCase() == 'inreview'))) && (!isNegativeAdjustment)) {
-				isOpen = true;
-			}
-			return isOpen;
-		} catch (e) {
-			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
-			throw e;
+		var me = this, batchInformation = Helper.getCurrentBatchData(), batchType = batchInformation.batchType, batchStatus = batchInformation.batchStatus;
+		
+		if (me.crewTimecardData.isNegativeAdjustment == 0 && (batchStatus.toLowerCase() == 'open' 
+				|| (!Helper.isClientUser() && ((batchInformation.isEtcBatch == false && batchStatus.toLowerCase() == 'submitted') || batchStatus.toLowerCase() == 'inreview')))) {
+			return true;
 		}
-		return isOpen;
+		
+		return false;
 	},
 
 	loadDependentCombo : function(crewTimecardData, request) {
