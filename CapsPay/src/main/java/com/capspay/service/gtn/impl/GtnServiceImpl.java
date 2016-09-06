@@ -900,14 +900,14 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			}
 			// check is there any employee has missing check numbers
 			String message = checkPrintDao.checkMissingPaySheetCheckNumbers(checkNumberDto);
-			if (message != null && !message.isEmpty()) {
+			if (StringUtils.isNotBlank(message)) {
 				checkNumberDto.setErrorMessage(message);
 				return checkNumberDto;
 			}
 			
 			// check is there any employee has missing amount
 			message = checkPrintDao.checkMissingPayments(checkNumberDto);
-			if (message != null && !message.isEmpty()) {
+			if (StringUtils.isNotBlank(message)) {
 				checkNumberDto.setErrorMessage(message);
 				return checkNumberDto;
 			}

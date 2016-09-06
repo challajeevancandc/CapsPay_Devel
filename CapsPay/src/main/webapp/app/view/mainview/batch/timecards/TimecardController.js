@@ -2236,6 +2236,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (me.lookupReference('checkMemoTxt')) {
 						me.lookupReference('checkMemoTxt').show();
 					}
+					
+					if (me.lookupReference('tbMatchBtn')) {
+						me.lookupReference('tbMatchBtn').enable();
+					}
 				}
 				newTimeCardBtn.enable();
 				newHourCardBtn.enable();
@@ -2279,6 +2283,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				newHourCardBtn.disable();
 				newTimeCardBtn.disable();
 				computeBatchBtn.disable();
+				if (me.lookupReference('tbMatchBtn')) {
+					me.lookupReference('tbMatchBtn').hide();
+				}
 				clearBtn.disable();
 				saveBtn.disable();
 				moveCardsBtn.disable();
