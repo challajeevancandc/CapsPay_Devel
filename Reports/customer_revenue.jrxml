@@ -12,7 +12,7 @@
 	<parameter name="pInvoice_to" class="java.lang.String"/>
 	<parameter name="pInvoiceDate_from" class="java.lang.String"/>
 	<parameter name="pInvoiceDate_to" class="java.lang.String"/>
-	<parameter name="pStateList" class="java.lang.String"/>
+	<parameter name="pWorkState" class="java.lang.String"/>
 	<parameter name="pWCpercent" class="java.lang.String"/>
 	<parameter name="pAggregateBy" class="java.lang.String"/>
 	<parameter name="pBreakBy" class="java.lang.String"/>
@@ -29,7 +29,7 @@ $P{pInvoice_from},
 $P{pInvoice_to},
 $P{pInvoiceDate_from},
 $P{pInvoiceDate_to},
-$P{pStateList},
+$P{pWorkState},
 $P{pWCpercent},
 $P{pAggregateBy},
 $P{pBreakBy},
