@@ -1,7 +1,11 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[rp_customer_revenue] @P_Corp              TINYINT,
                                                  @P_Office_Id         TINYINT,
                                                  @P_Parent_Client_Id  VARCHAR(Max),
@@ -95,6 +99,42 @@ AS
       IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
         DROP TABLE #tmp_project_id
 
+      IF OBJECT_ID('tempdb..#tmp_parent_client_id') IS NOT NULL
+        DROP TABLE #tmp_parent_client_id
+
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
+
+      SET @V_Sql='INSERT INTO #tmp_client_id Select '
+                 + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @V_Sql
+
+      CREATE TABLE #tmp_parent_client_id
+        (
+           parent_client_id INT
+        )
+
+      SET @V_Sql='INSERT INTO #tmp_parent_client_id Select '
+                 + REPLACE(@P_Parent_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @V_Sql
+
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
+
+      SET @V_Sql='INSERT INTO #tmp_project_id Select '
+                 + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @V_Sql
+
       SET @V_Office_Id = (SELECT office_id
                           FROM   Capspay.Ax_Office
                           WHERE  office_id = @P_Office_Id
@@ -102,6 +142,42 @@ AS
       SET @V_User_Name = (SELECT concat(isnull(usr.first_name, ''), ' ', isnull(usr.last_name, ''))
                           FROM   Capspay.Sys_Security_User usr
                           WHERE  usr.security_user_id = @P_User_Id)
+
+      CREATE TABLE #tmpclients
+        (
+           client_id VARCHAR(15)
+        )
+
+      IF @P_Parent_Client_Id IS NOT NULL
+        BEGIN
+            INSERT INTO #tmpclients
+            SELECT DISTINCT
+                   @P_Parent_Client_Id AS client_id
+            FROM   Capspay.Cl_Client
+            WHERE  client_parent_id IN (SELECT client_id
+                                        FROM   Capspay.Cl_Client
+                                        WHERE  client_parent_id IN (SELECT *
+                                                                    FROM   #tmp_parent_client_id))
+            UNION ALL
+            SELECT DISTINCT
+                   client_id
+            FROM   Capspay.Cl_Client
+            WHERE  client_parent_id IN (SELECT client_id
+                                        FROM   Capspay.Cl_Client
+                                        WHERE  client_parent_id IN (SELECT *
+                                                                    FROM   #tmp_parent_client_id))
+                   AND (@P_Client_Id IS NULL
+                         OR client_id IN (SELECT *
+                                          FROM   #tmp_client_id))
+        END
+      ELSE
+        BEGIN
+            INSERT INTO #tmpclients
+            SELECT client_id
+            FROM   Capspay.Cl_Client
+            WHERE  client_id IN (SELECT *
+                                 FROM   #tmp_client_id)
+        END
 
       CREATE TABLE #tmp_keys
         (
@@ -189,28 +265,6 @@ AS
            paramstr              VARCHAR(4000)
         )
 
-      CREATE TABLE #tmp_client_id
-        (
-           client_id INT
-        )
-
-      SET @V_Sql='INSERT INTO #tmp_client_id Select '
-                 + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @V_Sql
-
-      CREATE TABLE #tmp_project_id
-        (
-           project_id INT
-        )
-
-      SET @V_Sql='INSERT INTO #tmp_project_id Select '
-                 + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @V_Sql
-
       IF @P_Eor_Id IS NULL
         BEGIN
             SELECT *
@@ -286,6 +340,40 @@ AS
 
       IF @P_Office_Id IS NOT NULL
         SET @V_Param_String = concat(@V_Param_String, 'Office: ', @P_Office_Id, ';    ')
+
+      IF @P_Client_Id IS NOT NULL
+        BEGIN
+            SET @V_Param_String = concat(@V_Param_String, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+                                                                                             concat(';', client_name)
+                                                                                      FROM   Capspay.Cl_Client icl
+                                                                                      JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                      ORDER  BY
+                                                                                       concat(';', client_name)
+                                                                                      FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
+        END
+
+      IF @P_Project_Id IS NOT NULL
+        BEGIN
+            SET @V_Param_String = concat(@V_Param_String, 'Project : ', (SELECT DISTINCT
+                                                                                STUFF((SELECT DISTINCT
+                                                                                              concat(';', icl.proj_name)
+                                                                                       FROM   Capspay.Cl_Project icl
+                                                                                       JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                       ORDER  BY
+                                                                                        concat(';', icl.proj_name)
+                                                                                       FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
+        END
+
+      IF @P_Invoice_From IS NOT NULL
+        BEGIN
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice: ', @P_Invoice_From)
+
+            IF @P_Invoice_To IS NOT NULL
+               AND @P_Invoice_To != @P_Invoice_From
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_To, ';    ')
+            ELSE
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
+        END
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
@@ -413,8 +501,8 @@ AS
                               OR (office.office_id = @V_Office_Id))
                         AND ((@P_Client_Id IS NULL
                               AND @P_Parent_Client_Id IS NULL)
-                              OR cl.client_id IN (SELECT *
-                                                  FROM   #tmp_client_id))
+                              OR cl.client_id IN (SELECT client_id
+                                                  FROM   #tmpclients))
                         AND (@P_Project_Id IS NULL
                               OR (Proj.project_id IN (SELECT *
                                                       FROM   #tmp_project_id)))
@@ -424,6 +512,8 @@ AS
                         AND (@P_Invoice_From IS NULL
                               OR (inv.invoice_num >= @P_Invoice_From
                                   AND inv.invoice_num <= @P_Invoice_To))
+                        AND (tcg.work_state IN(SELECT paramvalue
+                                               FROM   #tmp_work_states))
                         AND (ig.is_sent_to_accounting = 1
                               OR (@P_Invoice_From IS NOT NULL
                                   AND @P_Invoice_From = @P_Invoice_To))
@@ -456,8 +546,8 @@ AS
                               OR (office.office_id = @V_Office_Id))
                         AND ((@P_Client_Id IS NULL
                               AND @P_Parent_Client_Id IS NULL)
-                              OR cl.client_id IN (SELECT *
-                                                  FROM   #tmp_client_id))
+                              OR cl.client_id IN (SELECT client_id
+                                                  FROM   #tmpclients))
                         AND (@P_Project_Id IS NULL
                               OR (Proj.project_id IN (SELECT *
                                                       FROM   #tmp_project_id)))
@@ -467,6 +557,7 @@ AS
                         AND (@P_Invoice_From IS NULL
                               OR (inv.invoice_num >= @P_Invoice_From
                                   AND inv.invoice_num <= @P_Invoice_To))
+                        AND @P_State_List IS NULL
                         AND (ig.is_sent_to_accounting = 1
                               OR (@P_Invoice_From IS NOT NULL
                                   AND @P_Invoice_From = @P_Invoice_To))
@@ -511,7 +602,7 @@ AS
                         AND ((@P_Client_Id IS NULL
                               AND @P_Parent_Client_Id IS NULL)
                               OR cl.client_id IN (SELECT client_id
-                                                  FROM   #tmp_client_id))
+                                                  FROM   #tmpclients))
                         AND (@P_Project_Id IS NULL
                               OR (Proj.project_id IN (SELECT *
                                                       FROM   #tmp_project_id)))
@@ -556,7 +647,7 @@ AS
                         AND ((@P_Client_Id IS NULL
                               AND @P_Parent_Client_Id IS NULL)
                               OR cl.client_id IN (SELECT client_id
-                                                  FROM   #tmp_client_id))
+                                                  FROM   #tmpclients))
                         AND (@P_Project_Id IS NULL
                               OR (Proj.project_id IN (SELECT *
                                                       FROM   #tmp_project_id)))
@@ -566,6 +657,7 @@ AS
                         AND (@P_Invoice_From IS NULL
                               OR (inv.invoice_num >= @P_Invoice_From
                                   AND inv.invoice_num <= @P_Invoice_To))
+                        AND @P_State_List IS NULL
                         AND (ig.is_sent_to_accounting = 1
                               OR (@P_Invoice_From IS NOT NULL
                                   AND @P_Invoice_From = @P_Invoice_To))
@@ -592,6 +684,9 @@ AS
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tch.is_deleted = 0
+                         AND (@P_State_List IS NULL
+                               OR (tcg.work_state IN (SELECT paramvalue
+                                                      FROM   #tmp_work_states)))
               UNION ALL
               --Hour card expenses with no timecard day
               SELECT     tch.pay_sheet_id,
@@ -608,6 +703,9 @@ AS
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tch.is_deleted = 0
                          AND tcg.timecard_day_id IS NULL
+                         AND (@P_State_List IS NULL
+                               OR (tcg.work_state IN (SELECT paramvalue
+                                                      FROM   #tmp_work_states)))
               --Expenses
               UNION ALL
               SELECT     tch.pay_sheet_id,
@@ -640,7 +738,10 @@ AS
               INNER JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
-              WHERE      tch.is_deleted = 0)gl
+              WHERE      tch.is_deleted = 0
+                         AND (@P_State_List IS NULL
+                               OR (loc.loc_state IN (SELECT paramvalue
+                                                     FROM   #tmp_work_states))))gl
 
       IF OBJECT_ID('tempdb..#tmpCli') IS NOT NULL
         DROP TABLE #tmpcli
@@ -836,13 +937,13 @@ AS
       FROM       #tmp_keys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmp_Keys.pay_sheet_id = tcHeader.pay_sheet_id
                                                         AND tcHeader.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Billing_Fee billing ON tcHeader.timecard_header_id = billing.timecard_header_id
-                                                            AND billing.is_deleted = 0
+      INNER JOIN Capspay.Vw_Timecard_Billing billing ON tcHeader.timecard_header_id = billing.timecard_header_id
+                                                        AND billing.is_deleted = 0
       LEFT JOIN  Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
       LEFT JOIN  Capspay.Pr_Gl_Acct acc ON acc.glacct_id = feeType.glacct_id
                                            AND acc.is_deleted = 0
       LEFT JOIN  #tmp_gl_overhead_type OHType ON acc.gl_acct = OHType.acct_id
-      WHERE      (@P_State_List = ''
+      WHERE      (@P_State_List IS NULL
                    OR (CASE
                          WHEN isnull(billing.tk_work_state, '') != '' THEN
                            billing.tk_work_state
@@ -932,7 +1033,7 @@ AS
                                                AND eor_tax.is_deleted = 0
       INNER JOIN Capspay.Pr_Tax_Type taxType ON eor_tax.tax_type_id = taxType.tax_type_id
                                                 AND taxType.is_employer = 1
-      WHERE      (@P_State_List = ''
+      WHERE      (@P_State_List IS NULL
                    OR (eor_tax.state IN(SELECT paramvalue
                                         FROM   #tmp_work_states)))
       GROUP      BY
@@ -984,6 +1085,8 @@ AS
       FROM      #tmp_keys
       LEFT JOIN #tmptx tx ON #tmp_Keys.idinvoice_group = tx.idinvoice_group
                              AND #tmp_Keys.pay_sheet_id = tx.pay_sheet_id
+      WHERE     @P_State_List IS NULL
+                 OR tx.state IS NOT NULL
       GROUP     BY
         tx.idinvoice_group,
         CASE
@@ -1531,4 +1634,4 @@ AS
         DROP TABLE #tmp_work_states
   END
 
-GO
+Go 
