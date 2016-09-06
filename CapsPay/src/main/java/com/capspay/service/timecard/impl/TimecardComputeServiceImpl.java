@@ -845,6 +845,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 			} 
 			
+			// TODO: Caclulate weekly guar hours
+			
 			// Copy calculated result from HtgTimecardHeader to original Time card 
 			
 			originalTch.setHourlyPayRate(tch.getHourlyPayRate());
@@ -2077,13 +2079,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		String dayNumber = EMPTY_STRING;
 
-		if ((consecutiveDayNumber + incr > 7) || (gridDayNumber + incr > 7)) {
+		if ((consecutiveDayNumber > 7) || (gridDayNumber > 7)) {
 			dayNumber = "5";
 		} else {
 			if (consecutiveDayNumber + incr <= 5) {
 				dayNumber = "5";
 			} else {
-				dayNumber = EMPTY_STRING + (consecutiveDayNumber + incr);
+				dayNumber = EMPTY_STRING + (consecutiveDayNumber);
 			}
 		}
 		return dayNumber;
