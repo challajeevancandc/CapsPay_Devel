@@ -15,6 +15,7 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer locationId;
 	private Integer projectLocationId;
 	private Integer clientProductionJobNumberId;
+	private Integer projectId;
 	private Long batchId;
 	private String batchStatus;
 	private Integer projectEmployeeId;
@@ -124,6 +125,14 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
 	}
 
 	public Long getBatchId() {

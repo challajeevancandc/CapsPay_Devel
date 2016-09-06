@@ -851,6 +851,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						// setting current client data
 						Helper.setCurrentBatchData(record);
 						Helper.setBatchId(record.batchId);
+						me.lookupReference('timecardForm').reset();
+						me.selectedRecordId = [];
 						me.getTimecardList();
 					}
 				}
@@ -1107,6 +1109,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						// setting current client data
 						Helper.setCurrentBatchData(record);
 						Helper.setBatchId(record.batchId);
+						me.lookupReference('timecardForm').reset();
+						me.selectedRecordId = [];
 						me.getTimecardList();
 					}
 				}
@@ -2620,6 +2624,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				deleteTimecardBtn.hide();
 				moveCardsBtn.hide();
 				changeLocationBtn.hide();
+			}
+			if (batchInformation.batchType == "Adjustment") {
+				matchBtn.hide();
 			}
 			notesBtn.enable();
 			notesBtn.show();

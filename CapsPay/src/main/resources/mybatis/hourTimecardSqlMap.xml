@@ -308,6 +308,7 @@
      
 		SELECT  tch.timecard_header_id AS timecardHeaderId,
 		        tch.batch_id AS batchId,
+		        proj.project_id AS projectId,
 		        tch.project_employee_id AS projectEmployeeId,
 		        tch.occupation_id AS occupationId,
 		        tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId, 
