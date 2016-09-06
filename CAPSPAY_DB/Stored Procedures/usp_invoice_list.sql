@@ -88,14 +88,14 @@ AS
                            OR Inv.invoice_num = @P_Invoice_Num)
                      AND (@P_Invoice_Group_Id IS NULL
                            OR Ig.invoice_group_id = @P_Invoice_Group_Id)
-                     AND (@P_Client_Id IS NULL
+                     AND (@P_Client_Id =0
                            OR Cl.client_id = @P_Client_Id)
-                     AND (@P_Project_Id IS NULL
+                     AND (@P_Project_Id =0
                            OR Proj.project_id = @P_Project_Id)
                      AND Ig.is_sent_to_accounting <> @P_Show_Active
                      AND (@P_Office_Id IS NULL
                            OR isnull(Ig.invoice_office_id, Ig.office_id) = @P_Office_Id)
-                     AND (@P_User_Id IS NULL
+                     AND (ISNULL(@P_User_Id,0) =0
                            OR Ig.updated_by = @P_User_Id)
                      AND (@P_Pay_Date_From IS NULL
                            OR Ig.pay_date BETWEEN @P_Pay_Date_From AND @P_Pay_Date_To)
@@ -133,14 +133,14 @@ AS
                            OR Inv.invoice_num = @P_Invoice_Num)
                      AND (@P_Invoice_Group_Id IS NULL
                            OR Ig.invoice_group_id = @P_Invoice_Group_Id)
-                     AND (@P_Client_Id IS NULL
+                     AND (ISNULL(@P_Client_Id,0) =0
                            OR Cl.client_id = @P_Client_Id)
-                     AND (@P_Project_Id IS NULL
+                     AND (ISNULL(@P_Project_Id,0) =0
                            OR Proj.project_id = @P_Project_Id)
                      AND Ig.is_sent_to_accounting <> @P_Show_Active
                      AND (@P_Office_Id IS NULL
                            OR isnull(Ig.invoice_office_id, Ig.office_id) = @P_Office_Id)
-                     AND (@P_User_Id IS NULL
+                     AND (ISNULL(@P_User_Id,0) =0
                            OR Ig.updated_by = @P_User_Id)
                      AND (@P_Pay_Date_From IS NULL
                            OR Ig.pay_date BETWEEN @P_Pay_Date_From AND @P_Pay_Date_To)
