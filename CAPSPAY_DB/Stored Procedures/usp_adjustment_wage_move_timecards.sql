@@ -6,11 +6,11 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_adjustment_wage_move_timecards] (@P_Original_Pay_Sheet_Id VARCHAR(Max),
-                                                                 @P_User_Id               INT,
-                                                                 @P_Batch_Notes           VARCHAR(255),
-                                                                 @P_Customer_Notes        VARCHAR(255),
-                                                                 @P_Eor_Employee_Id_To    INT)
+ALTER PROCEDURE [CapsPay].[usp_adjustment_wage_move_timecards] (@P_Original_Pay_Sheet_Id VARCHAR(Max),
+                                                                @P_User_Id               INT,
+                                                                @P_Batch_Notes           VARCHAR(255),
+                                                                @P_Customer_Notes        VARCHAR(255),
+                                                                @P_Eor_Employee_Id_To    INT)
 AS
     SET Nocount ON;
 
@@ -647,7 +647,7 @@ AS
 
       UPDATE tch
       SET    occupation_id = Occ.occupation_id,
-             Update_count = tch.Update_count + 1,
+             Update_count = tch.update_count + 1,
              Updated_on = GETDATE(),
              Updated_by = @P_User_Id,
              Project_employee_id = @V_Project_Employee_Id,
@@ -667,7 +667,7 @@ AS
       UPDATE tcd
       SET    occupation_id = Occ.occupation_id,
              Is_deleted = 0,
-             Update_count = tcd.Update_count + 1,
+             Update_count = tcd.update_count + 1,
              Updated_on = GETDATE(),
              Updated_by = @P_User_Id,
              Tcd.Temp_Id = tcd.timecard_day_id
@@ -688,7 +688,7 @@ AS
       UPDATE tcg
       SET    schedule_occupation_id = Occ.schedule_occupation_id,
              Is_deleted = 0,
-             Update_count = tcg.Update_count + 1,
+             Update_count = tcg.update_count + 1,
              Updated_on = GETDATE(),
              Updated_by = @P_User_Id,
              Temp_id = Tcg.timecard_gross_id,
@@ -711,6 +711,53 @@ AS
                                                      AND Occ.is_deleted = 0
       WHERE  Tcg.is_deleted = 0
              AND isnull(Tcha.is_negative_adjustment, 0) = 0
+
+      UPDATE Capspay.Pr_Invoice_Sheet
+      SET    eor_employee_id = @P_Eor_Employee_Id_To,
+             project_employee_id = @V_Project_Employee_Id,
+             update_count = ivs.update_count + 1
+      FROM   #tmp_pay_sheet_id
+	 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = #tmp_pay_sheet_id.pay_sheet_id AND ps.Is_Deleted=0
+	 INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id=ps.Invoice_Group_Id
+	 INNER JOIN Capspay.Pr_Invoice_Sheet ivs ON ivs.Invoice_Id = inv.Invoice_Id AND ivs.Project_Employee_Id=@V_Eor_Employee_Id_From
+      WHERE  ivs.is_deleted = 0
+
+      UPDATE ps
+      SET    eor_employee_id = @P_Eor_Employee_Id_To,
+             Ps.Employee_Type_Id = emp.employee_type_id,
+             Ps.Payee = concat(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
+             Ps.State_W4_Effective_Date = emp_w4_fed.effective_date,
+             ssn = emp_m.ssn,
+             Ps.Eor_Loan_Out_Corp_Id = emp.eor_loan_out_corp_id,
+             Ps.Is_Pay_To_Agent = emp.is_pay_to_agent,
+             Ps.Agent_Id = emp.agent_id,
+             Ps.Pay_Frequency = emp.pay_frequency,
+             Ps.Last_Name = emp_m.last_name,
+             Ps.First_Name = emp_m.first_name,
+             Ps.Middle_Initial = emp_m.middle_initial,
+             Ps.Eor_Employee_Address_Res_Id = emp_addr_res.eor_employee_address_id,
+             Ps.Eor_Employee_Address_Mail_Id = emp_addr_mail.eor_employee_address_id,
+             Ps.Eor_Employee_W4_Fed_Id = emp_w4_fed.eor_employee_w4_fed_id,
+             Ps.Update_Count = emp.update_count + 1
+      FROM   Capspay.Ps_Pay_Sheet ps
+             INNER JOIN #tmp_pay_sheet_id zz ON ps.pay_sheet_id = zz.pay_sheet_id
+             INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = @P_Eor_Employee_Id_To
+                                                       AND emp.is_deleted = 0
+             INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                                AND emp_m.is_deleted = 0
+             LEFT JOIN Capspay.Eo_Eor_Employee_Address emp_addr_res ON emp_addr_res.eor_employee_id = emp.eor_employee_id
+                                                                       AND emp_addr_res.addr_type = 'P'
+                                                                       AND emp_addr_res.is_latest = 1
+                                                                       AND emp_addr_res.is_deleted = 0
+             LEFT JOIN Capspay.Eo_Eor_Employee_Address emp_addr_mail ON emp_addr_mail.eor_employee_id = emp.eor_employee_id
+                                                                        AND emp_addr_mail.addr_type = 'M'
+                                                                        AND emp_addr_mail.is_latest = 1
+                                                                        AND emp_addr_mail.is_mailing_active = 1
+                                                                        AND emp_addr_mail.is_deleted = 0
+             LEFT JOIN Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON emp_w4_fed.eor_employee_id = emp.eor_employee_id
+                                                                    AND emp_w4_fed.is_latest = 1
+                                                                    AND emp_w4_fed.is_deleted = 0
+      WHERE  ps.is_deleted = 0
 
       --Updating temp id null for reuse
       UPDATE Capspay.Tc_Timecard_Header
