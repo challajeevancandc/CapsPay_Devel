@@ -1,10 +1,3 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
 
 CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
                                                   @P_Project_Id             VARCHAR(Max),
@@ -1221,7 +1214,7 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                         AND Cpjn.is_deleted = 0
       WHERE      (@P_Client_Prod_Job_Num_Id IS NULL
-                   OR Cpjn.client_prod_job_num_id IN (@P_Client_Prod_Job_Num_Id))
+                   OR Cpjn.client_prod_job_num_id IN (SELECT * FROM #tmp_client_prod_job_num_id))
       GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
