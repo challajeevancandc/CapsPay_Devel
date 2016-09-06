@@ -1149,7 +1149,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					currentForm[key] = value.toString();
 				}
 			});
-			currentForm.pRptFmt = me.lookupReference('rdGrpReportFormat').items.get(0).inputValue;
+			currentForm.pRptFmt = me.lookupReference('rdGrpReportFormat').items.get(0).getGroupValue();
 			currentForm.reportId = reportcmb.get('reportId');
 			currentForm.isCrystal = reportcmb.get('isCrystal');
 			currentForm.pdfOnly = reportcmb.get('isExportPdf');
