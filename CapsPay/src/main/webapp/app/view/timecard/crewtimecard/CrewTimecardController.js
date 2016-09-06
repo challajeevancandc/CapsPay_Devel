@@ -1095,6 +1095,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		});
 	},
+	
+	loadTimecardWorkLocation : function(projectId) {
+		var me = this;
+		var workLocationStore = me.getStore('workLocationComboList');
+		workLocationStore.getProxy().setExtraParams({
+			'projectId' : projectId,
+			'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
+		// that is based upon external user
+		});
+		workLocationStore.load(function(records, operation, success) {
+			if (success) {
+				/*
+				 * if (workLocationStore.getCount() == 1) { var selectedRecord = workLocationStore.getAt(0); var workLocationCombo = me.lookupReference('workLocationCombo'); workLocationCombo.select(selectedRecord);
+				 * workLocationCombo.fireEvent('select',workLocationCombo,selectedRecord); }
+				 */
+			}
+		});
+	},
 
 	loadClientProdJobNumbers : function() {
 		var me = this;
@@ -1400,6 +1418,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var crewTimecardDetail = Ext.decode(operation._response.responseText);
 				if (crewTimecardDetail != undefined) {
 					me.crewTimecardData = crewTimecardDetail;
+					me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
 					// load crew timecard
 					me.loadTimecard(crewTimecardDetail, request);
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);

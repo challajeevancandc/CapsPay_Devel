@@ -312,6 +312,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.getView().destroy();
 			return;
 		}
+		var workLocationStore = me.getStore('workLocationComboList');
+		workLocationStore.getProxy().setExtraParams({
+			'projectId' : hourcardDetail.projectId,
+			'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
+		// that is based upon external user
+		});
+		workLocationStore.load();
 		if (hourcardDetail.isSickTimeAccrual == 1 && Helper.isInternalUser()) {
 			Permission.getIsMasterAdmin() ? me.lookupReference('sickTimeAccrualCheckBox').show() : me.lookupReference('sickTimeAccrualCheckBox').hide();
 			me.lookupReference('sickTimeAccrualCheckBox').setValue((hourcardDetail.isSickTimeAccrual == 1 ? true : false));
