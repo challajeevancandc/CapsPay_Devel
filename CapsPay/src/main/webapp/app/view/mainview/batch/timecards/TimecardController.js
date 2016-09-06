@@ -2721,7 +2721,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (Helper.isCommercialClient() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
 				// me.lookupReference('newTimecardBtnSep').show();
 				// if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
-				if (Helper.isOpen(batchStatus)) {
+				if (Helper.isOpen(batchStatus) && "Adjustment" != batchType) {
+					
 					me.lookupReference('newTimecardBtn').show();
 					if (me.lookupReference('newHourCardBtn')) {
 						me.lookupReference('newHourCardBtn').show();

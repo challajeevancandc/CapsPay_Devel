@@ -33,7 +33,7 @@
 		        AND cp.is_deleted = 0
 		        AND cl.is_deleted = 0
 		        AND pb.batch_id = #{batchId}
-		ORDER BY COALESCE(tcha.Is_Negative_Adjustment, 0) DESC; 
+		ORDER BY COALESCE(tcha.Timecard_Header_Id, 0) DESC; 
 		
 	</select>
 	
