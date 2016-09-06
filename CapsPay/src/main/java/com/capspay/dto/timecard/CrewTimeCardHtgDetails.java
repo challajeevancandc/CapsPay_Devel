@@ -135,6 +135,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal totalWeeklyWorkedHours = BigDecimal.ZERO;
 	private BigDecimal totalMealHours = BigDecimal.ZERO;
 	private BigDecimal totalElapsedHours = BigDecimal.ZERO;
+	private BigDecimal totalProdFee = BigDecimal.ZERO;
 
 	// Used for RV & NP calculation
 	private BigDecimal workStartTime = BigDecimal.ZERO;
@@ -1121,6 +1122,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setUnionLocalId(int unionLocalId) {
 		this.unionLocalId = unionLocalId;
+	}
+
+	public BigDecimal getTotalProdFee() {
+		return totalProdFee;
+	}
+
+	public void setTotalProdFee(BigDecimal totalProdFee) {
+		this.totalProdFee = totalProdFee;
 	}
 
 }
