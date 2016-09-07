@@ -109,7 +109,7 @@ public class HtgTimecardDayDto implements Serializable {
 
 	private String workState;
 
-	private int isPayProdFee; 
+	private int isPayProdFee;
 	private BigDecimal prodFee = BigDecimal.ZERO;
 
 	private BigDecimal lastUsedMultiplier;
@@ -143,11 +143,18 @@ public class HtgTimecardDayDto implements Serializable {
 	private int isMeal1Ignored = 0;
 	private int isMeal2Ignored = 0;
 
+	private String sickOrVacation;
+	private BigDecimal sickOrVacationHours = BigDecimal.ZERO;
+	private BigDecimal sickOrVacationRate = BigDecimal.ZERO;
+	private BigDecimal totalHours = BigDecimal.ZERO;
+	
+
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -917,6 +924,38 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setProdFee(BigDecimal prodFee) {
 		this.prodFee = prodFee;
+	}
+
+	public String getSickOrVacation() {
+		return sickOrVacation;
+	}
+
+	public void setSickOrVacation(String sickOrVacation) {
+		this.sickOrVacation = sickOrVacation;
+	}
+
+	public BigDecimal getSickOrVacationHours() {
+		return sickOrVacationHours;
+	}
+
+	public void setSickOrVacationHours(BigDecimal sickOrVacationHours) {
+		this.sickOrVacationHours = sickOrVacationHours;
+	}
+
+	public BigDecimal getSickOrVacationRate() {
+		return sickOrVacationRate;
+	}
+
+	public void setSickOrVacationRate(BigDecimal sickOrVacationRate) {
+		this.sickOrVacationRate = sickOrVacationRate;
+	}
+
+	public BigDecimal getTotalHours() {
+		return totalHours;
+	}
+
+	public void setTotalHours(BigDecimal totalHours) {
+		this.totalHours = totalHours;
 	}
 
 }
