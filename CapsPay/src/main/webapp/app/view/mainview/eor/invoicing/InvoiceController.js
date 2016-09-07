@@ -162,12 +162,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		if (!Permission.isUserAuthorized("InvoiceHoldFromGL",null)) {
 			me.lookupReference('holdFromGLBtn').hide();
 		}
-		/*if (!Permission.isUserAuthorized("InvoiceUnFinalize",null)) {
-			me.lookupReference('btnUnFinalize').hide();
-		}
-		if (!Permission.isUserAuthorized("InvoiceUnFinalize",null)) {
-			me.lookupReference('btnUnFinalize').hide();
-		}*/
 	},
 	populateDefaultValuesAfterViewRender : function() {
 		// Write code here to populate default values in view after view render

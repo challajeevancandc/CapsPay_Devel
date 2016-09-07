@@ -251,6 +251,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('payPremiumOvertimeCb').show();
 			me.lookupReference('dspNote').show();
 		}
+		
+		if (!Permission.isUserAuthorized('PaBatch', null)) {
+			me.lookupReference('tbSaveBtn').hide();
+			me.lookupReference('tbDeleteBtn').hide();
+			me.lookupReference('tbCopyTimeCardsBtn').hide();
+			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
+		}
+		/*if (!Permission.isUserAuthorized('PaBatchCopyToDiffProj', null)) {
+			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
+		}*/
+		
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
