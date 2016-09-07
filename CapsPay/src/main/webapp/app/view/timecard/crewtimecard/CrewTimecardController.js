@@ -4674,7 +4674,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.crewTimecardData = responseObj;
 						if (Helper.isClientUser() && Helper.isCommercialClient()) {
 							me.showTotalFlag = 0;
-							me.onPrintBtnClick();
+							if (responseObj.isCalcError == 1) {
+								me.onPrintBtnClick();
+							}
 						} else {
 							me.showTotalFlag = 1;
 						}
