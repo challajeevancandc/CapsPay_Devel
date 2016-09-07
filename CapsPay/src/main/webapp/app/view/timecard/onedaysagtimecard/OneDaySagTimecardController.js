@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	prevTimecardType : null,
 	expenseList : [],
 	tempDeductionList : [],
+	requestType : null,
 
 	initViewModel : function(viewModel) {
 		var me = this;
@@ -89,6 +90,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('oneDaySagVoucherForm').disable();
 		me.lookupReference('oneDaySagVoucherForm').reset();
 		me.lookupReference('totalsGrid').getStore().removeAll();
+	},
+	
+	onRetainTimesForNextTimecardBtnClick : function() {
+		var me = this;
+		me.lookupReference('employeeDetailPanel').show();
+		me.lookupReference('oneDaySagVoucherForm').disable();
+		me.timecardHeaderId = null;
+		me.lookupReference('employeeInformationForm').reset();
+		me.lookupReference('totalsGrid').getStore().removeAll();
+		me.lookupReference('txtNotes').setValue('');
+		me.lookupReference('txtEstimatedGross').setValue(0);
+		me.requestType = "CopyTimesNewEmployee";
 	},
 	
 	onSaveOnlyBtnClick : function() {
@@ -202,6 +215,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				try {
 					var responseObj = Ext.decode(response.responseText);
 					var errorList = [];
+					me.requestType = null;
 					me.errorList = null;
 					var isMsgBoxHidden = false;
 					if (responseObj.messageList != "" && responseObj.messageList != null) {
@@ -419,8 +433,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		// load form
 		var oneDaySagRecord = Ext.create('Ext.data.Model');
 		Ext.apply(oneDaySagRecord.data, sagTimecardData);
-		me.lookupReference('oneDaySagVoucherForm').loadRecord(oneDaySagRecord);
-
+		if (me.requestType == 'CopyTimesNewEmployee') {
+			me.lookupReference('employeeInformationForm').loadRecord(oneDaySagRecord);
+		} else {
+			me.lookupReference('oneDaySagVoucherForm').loadRecord(oneDaySagRecord);
+		}
 		// load detail
 		me.lookupReference('workLocationField').setValue(Ext.util.Format.ellipsis(oneDaySagRecord.get('workLocation'), 30));
 		var unionLocalStore = me.getStore('unionLocalComboList');
