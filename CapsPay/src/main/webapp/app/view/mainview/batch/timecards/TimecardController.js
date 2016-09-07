@@ -173,6 +173,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if (me.lookupReference('timecardForm')) {
 					me.lookupReference('timecardForm').reset();
 				}
+				me.selectedRecordId = [];
 				me.setButtonsDisabled();
 				me.lookupReference('lastName').setReadOnly(false);
 				me.lookupReference('firstName').setReadOnly(false);
