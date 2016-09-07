@@ -1135,8 +1135,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 									contractUnionScheduleOccStore.load(function(records, operation, success) {
 										if (success) {
 											// load form data
-											me.setOTFields();
 											me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
+											me.setOTFields();
 											Ext.MessageBox.hide();
 										}
 									});
