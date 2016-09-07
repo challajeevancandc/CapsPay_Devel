@@ -549,6 +549,13 @@ public class HtgServiceImpl implements HtgService
 		// Write to TCG
 		writeToTcg(htgDetails, timecardDay, modifiedPunchList, cdRule);
 		
+		if (tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_WEEK)) {
+			if (cdRule.getIsIncludeDayInWeeklyGuar() == 1) {
+				htgDetails.setTotalWeeklyGaurHours(htgDetails.getTotalWeeklyGaurHours().add(timecardDay.getGuaranteeHours()));
+				htgDetails.setTotalWeeklyGaurGross(htgDetails.getTotalWeeklyGaurGross().add(timecardDay.getTotalGross()));
+			}
+		}
+		
 		// Calculate for PROD Fee
 		if (timecardDay.getIsPayProdFee() == 1 && !tch.getRateUnit().equalsIgnoreCase("H") && timecardDay.getProdFee().compareTo(BigDecimal.ZERO) > 0) {
 			BigDecimal prodFee = timecardDay.getProdFee();

@@ -476,6 +476,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			return;
 		}
 		
+		int lastWorkingDay = 0;
 		// Iterate each day and get rule associated
 		for (int i = 0; i < timecardDayCount; i++) {
 			tcd = timecardDayList.get(i);
@@ -485,6 +486,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Non-Blank Work Status or Hours entered
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) {
 				// Get previous time card gross id;
+				lastWorkingDay = i;
 			}
 
 			// Only process if some form of time to calculate, e.g. Work,
@@ -584,7 +586,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// TODO: 7154
 		
 		startHtgService(tch, htgDetails);
-
+		
 		if (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayRv() == 1) {
 			// Check for Rest violation rule
 			for (int i = 0; i < timecardDayCount; i++) {
@@ -628,7 +630,28 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 
-		
+		// Check for weekly gaurantee
+		if (tch.getIsAllowPartialWorkWeek() == 0 && RATE_UNIT_WEEK.equalsIgnoreCase(tch.getRateUnit()) 
+				&& tch.getNegotiationRate().compareTo(htgDetails.getTotalWeeklyGaurGross()) < 0) {
+			TimecardGrossDto tcg = new TimecardGrossDto();
+			
+			CrewTimecardDayDto lastTcd = timecardDayList.get(lastWorkingDay);
+			tcg.setPayTypeCode("REG+");
+			
+			tcg.setGross(tch.getNegotiationRate().subtract(htgDetails.getTotalWeeklyGaurGross()));
+			tcg.setHours(tch.getGuaranteeHours().subtract(htgDetails.getTotalWeeklyGaurHours()));
+			tcg.setPensionHours(tcg.getHours());
+			tcg.setHourlyPayRate(lastTcd.getHourlyPayRate());
+			tcg.setMultiplier(new BigDecimal(100));
+			tcg.setMp1Units(0);
+			tcg.setMp2Units(0);
+			tcg.setIsActualWork(0);
+			tcg.setActualWorkHours(BigDecimal.ZERO);
+			
+			lastTcd.getTimecardGrossList().add(tcg);
+			
+		}
+
 		// distribute gross by client mapping
 		
 		// update weekly total

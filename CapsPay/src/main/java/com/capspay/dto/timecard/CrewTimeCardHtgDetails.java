@@ -136,6 +136,10 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal totalMealHours = BigDecimal.ZERO;
 	private BigDecimal totalElapsedHours = BigDecimal.ZERO;
 	private BigDecimal totalProdFee = BigDecimal.ZERO;
+	
+	private BigDecimal totalWeeklyGaurHours = BigDecimal.ZERO;  // Applies to only Weeky timecards
+	private BigDecimal totalWeeklyGaurGross = BigDecimal.ZERO;  // Applies to only Weeky timecards
+	
 
 	// Used for RV & NP calculation
 	private BigDecimal workStartTime = BigDecimal.ZERO;
@@ -1130,6 +1134,22 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setTotalProdFee(BigDecimal totalProdFee) {
 		this.totalProdFee = totalProdFee;
+	}
+
+	public BigDecimal getTotalWeeklyGaurHours() {
+		return totalWeeklyGaurHours;
+	}
+
+	public void setTotalWeeklyGaurHours(BigDecimal totalWeeklyGaurHours) {
+		this.totalWeeklyGaurHours = totalWeeklyGaurHours;
+	}
+
+	public BigDecimal getTotalWeeklyGaurGross() {
+		return totalWeeklyGaurGross;
+	}
+
+	public void setTotalWeeklyGaurGross(BigDecimal totalWeeklyGaurGross) {
+		this.totalWeeklyGaurGross = totalWeeklyGaurGross;
 	}
 
 }
