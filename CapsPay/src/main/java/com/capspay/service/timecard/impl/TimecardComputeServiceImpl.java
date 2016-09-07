@@ -1198,7 +1198,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (timecardDay.getIsRateLessThanScale() == 0) {
 					originalTch.setIsCalcError(1);
 					timecardDay.setIsRateLessThanScale(1);
-					originalTch.getMessageList().add(new MessageDto(0, "Hourly Negotiated Rate (" + timecardDay.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + timecardDay.getGridDate()));
+					originalTch.getMessageList().add(new MessageDto(1, "Hourly Negotiated Rate (" + timecardDay.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + timecardDay.getGridDate()));
 				}
 				
 				//return;
@@ -1248,14 +1248,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (dailyPayRate.compareTo(minimumFederalHourlyRate) < 0)) {
 							originalTch.setIsCalcError(1);
 							timecardDay.setIsRateLessThanStateMinWage(1);
-							originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
+							originalTch.getMessageList().add(new MessageDto(1, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
 						} else if (dailyPayRate.compareTo(minimumStateRate) < 0) {
 							originalTch.setIsCalcError(1);
 							timecardDay.setIsRateLessThanStateMinWage(1);
 							if (locationId > 0) {
-								originalTch.getMessageList().add(new MessageDto(0, "Rate is less than Location Minimum Wage of " + minimumStateRate));
+								originalTch.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + minimumStateRate));
 							} else {
-								originalTch.getMessageList().add(new MessageDto(0, "Rate is less than State Minimum Wage of " + minimumStateRate));
+								originalTch.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
 							}
 						}
 					}
