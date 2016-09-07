@@ -1328,7 +1328,7 @@ AS
 --                   ELSE
 --                     LTRIM(RTRIM(COALESCE(btax.tk1_val_fringe, bfee.tk1_val_fringe, bwc.tk1_val_fringe)))
 --                 END 
-				 ded.tk1_val_fringe AS tk1_val_fringe,
+				 COALESCE(ded.tk1_val, ded.tk1_val_fringe) AS tk1_val_fringe,
                  Hg_Schedule_Occupation.occ_code,
                  Hg_Schedule_Occupation.description AS occ_description,
                  null AS idFeeType,

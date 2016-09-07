@@ -1120,7 +1120,7 @@ AS
                  ded.tk8_val AS tk8_val,
                  ded.tk9_val AS tk9_val,
                  ded.tk10_val AS tk10_val,
-				 ded.tk1_val_fringe AS tk1_val_fringe,
+				 COALESCE(ded.tk1_val, ded.tk1_val_fringe) AS tk1_val_fringe,
                  Hg_Schedule_Occupation.occ_code,
                  Hg_Schedule_Occupation.description AS occ_description,
                  null AS idFeeType,
