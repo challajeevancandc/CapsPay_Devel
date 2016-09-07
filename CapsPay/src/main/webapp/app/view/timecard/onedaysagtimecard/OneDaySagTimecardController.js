@@ -83,6 +83,14 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		}
 	},
 
+	onInputNextTimecardBtnClick : function() {
+		var me = this;
+		me.lookupReference('employeeDetailPanel').show();
+		me.lookupReference('oneDaySagVoucherForm').disable();
+		me.lookupReference('oneDaySagVoucherForm').reset();
+		me.lookupReference('totalsGrid').getStore().removeAll();
+	},
+	
 	onSaveOnlyBtnClick : function() {
 
 	},
@@ -890,6 +898,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		var me = this;
 		me.showRules();
 	},
+	
 	showRules : function() {
 		var me = this;
 		try {
