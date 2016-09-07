@@ -347,7 +347,8 @@
 		       project_location_id = #{targetProjectLocationId},
 		       update_count = update_count + 1,
 		       updated_on = GETDATE(),
-		       updated_by = #{updateUser}
+		       updated_by = #{updateUser},
+		       Is_Calc_Error = CASE WHEN timecard_type_id = 5 THEN 0 ELSE 1 END
 		WHERE  timecard_header_id IN (${timecardHeaderIds}) 
 			   AND Is_Deleted = 0
      
