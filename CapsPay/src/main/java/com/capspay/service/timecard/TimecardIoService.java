@@ -5,7 +5,7 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 
 public interface TimecardIoService {
 
-	void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate) throws Exception;
+	void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate, boolean isPaidFullWeek) throws Exception;
 
 	void deleteTimecardGross(Long timecardHeaderId, Integer updateUser) throws Exception;
 

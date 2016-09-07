@@ -139,6 +139,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	
 	private BigDecimal totalWeeklyGaurHours = BigDecimal.ZERO;  // Applies to only Weeky timecards
 	private BigDecimal totalWeeklyGaurGross = BigDecimal.ZERO;  // Applies to only Weeky timecards
+	private int isPaidFullWeek = 0;
 	
 
 	// Used for RV & NP calculation
@@ -1150,6 +1151,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setTotalWeeklyGaurGross(BigDecimal totalWeeklyGaurGross) {
 		this.totalWeeklyGaurGross = totalWeeklyGaurGross;
+	}
+
+	public int getIsPaidFullWeek() {
+		return isPaidFullWeek;
+	}
+
+	public void setIsPaidFullWeek(int isPaidFullWeek) {
+		this.isPaidFullWeek = isPaidFullWeek;
 	}
 
 }

@@ -58,7 +58,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate) throws Exception {
+	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate, boolean isPaidFullWeek) throws Exception {
 
 		logger.info("TimecardIoServiceImpl -> saveTimecard");
 		TimecardHeader timecardHeader = new TimecardHeader();
@@ -626,11 +626,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		if (totalHours.compareTo(BigDecimal.ZERO) <= 0 && crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK)) {
 			totalHours = hourlyRate.multiply(new BigDecimal(numberOfTimeCards));
-			System.out.println("numberOfTimeCards "+hourlyRate.multiply(new BigDecimal(numberOfTimeCards)));
+			System.out.println("numberOfTimeCards " + hourlyRate.multiply(new BigDecimal(numberOfTimeCards)));
 		}
 		if (crewTimecardDto.getIsOnCallIndicator() == 0 
 				&& !crewTimecardDto.getTimecardType().equalsIgnoreCase("CREW2") 
 				&& crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK) 
+				&& !isPaidFullWeek
 				&& crewTimecardDto.getGuaranteeHours().compareTo(totalHours) > 0) {
 			crewTimecardDto.getMessageList().add(new MessageDto(0, "TOTAL HOURS ("+totalHours+") ARE LESS THAN GUARANTEED WEEKLY HOURS ("+crewTimecardDto.getGuaranteeHours()+")"));
 		}

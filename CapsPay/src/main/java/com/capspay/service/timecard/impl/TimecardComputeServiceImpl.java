@@ -632,7 +632,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// Check for weekly gaurantee
 		if (tch.getIsAllowPartialWorkWeek() == 0 && RATE_UNIT_WEEK.equalsIgnoreCase(tch.getRateUnit()) 
-				&& tch.getNegotiationRate().compareTo(htgDetails.getTotalWeeklyGaurGross()) < 0) {
+				&& tch.getNegotiationRate().compareTo(htgDetails.getTotalWeeklyGaurGross()) > 0) {
 			TimecardGrossDto tcg = new TimecardGrossDto();
 			
 			CrewTimecardDayDto lastTcd = timecardDayList.get(lastWorkingDay);
@@ -647,6 +647,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tcg.setMp2Units(0);
 			tcg.setIsActualWork(0);
 			tcg.setActualWorkHours(BigDecimal.ZERO);
+			
+			htgDetails.setIsPaidFullWeek(1);
 			
 			lastTcd.getTimecardGrossList().add(tcg);
 			
