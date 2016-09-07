@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 		region : 'center',
 		xtype : 'customgrid',
 		reference : 'adjustBillingListGrid',
+		modelName : 'CapsPay.model.eor.AdjustBilling',
 		enableGridFilter : true,
 		dockedItems : [{
 			xtype : 'toolbar',
