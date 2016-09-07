@@ -538,25 +538,25 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				xtype : 'button',
 				text : 'UnFinalize',
 				reference : 'btnUnFinalize',
-				/* hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null), */
+//				hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null),
 				handler : 'onUnFinalizeBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Recalc Fees',
 				reference : 'btnRecalcFees',
-				hidden : (!(Permission.isUserAuthorized("Invoicing", null)) || !Permission.getIsMasterAdmin()) ? false : true,
+//				hidden : (!(Permission.isUserAuthorized("Invoicing", null)) || !Permission.getIsMasterAdmin()) ? false : true,
 				handler : 'onRecalcFeesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Regenerate Reports',
 				reference : 'btnRegenerateReports',
-				hidden : (!(Permission.isUserAuthorized("Invoicing", null)) || (!Permission.getIsMasterAdmin())) ? false : true,
+//				hidden : (!(Permission.isUserAuthorized("Invoicing", null)) || (!Permission.getIsMasterAdmin())) ? false : true,
 				handler : 'onRegenerateReportBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Taxes',
 				reference : 'btnAujustTaxes',
-				hidden : Permission.isUserAuthorized("InvoiceAdjustTaxes", null),
+//				hidden : Permission.isUserAuthorized("InvoiceAdjustTaxes", null),
 				handler : 'onAdjustTaxesBtnClick'
 			}, {
 				xtype : 'button',
@@ -590,7 +590,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				text : 'Notes',
 				reference : 'btnNotes',
 				iconCls : 'note-icon',
-				hidden : (!Permission.isUserAuthorized("Invoicing", null) || !Permission.getIsMasterAdmin()) ? false : true,
+//				hidden : (!Permission.isUserAuthorized("Invoicing", null) || !Permission.getIsMasterAdmin()) ? false : true,
 				handler : 'onNotesBtnClick'
 			}, {
 				xtype : 'button',
