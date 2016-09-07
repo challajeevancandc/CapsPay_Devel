@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.validator.cfg.defs.DecimalMaxDef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,6 +58,9 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 					BigDecimal netAmount = garnishmentDto.getNetAmount();
 					Integer eorEmployeeId = garnishmentDto.getEorEmployeeId();
 					
+					BigDecimal totalStateGarnishment = BigDecimal.ZERO;
+					BigDecimal totalOtherGarnishment = BigDecimal.ZERO;
+					
 					while (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId())) {
 
 						if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
@@ -66,18 +68,19 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							BigDecimal garnishmentAmount = BigDecimal.ZERO;
 							BigDecimal creditAmount = BigDecimal.ZERO;
 							
+							BigDecimal maxGarnishmentAmt = garnishmentDto.getDisposibleIncome()
+									.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
+									.setScale(2, RoundingMode.HALF_UP);
+							
 							if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0) {
 								garnishmentAmount = garnishmentDto.getPayPeriodAmount();
 							} else {
-								garnishmentAmount = garnishmentDto.getDisposibleIncome()
-										.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
-										.setScale(2, RoundingMode.HALF_UP);
+								garnishmentAmount = maxGarnishmentAmt;
 							}
 							
 							BigDecimal amountDue = garnishmentDto.getAmountDue();
 							
 							// Check whether YTD crossed
-							
 							if (!(amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount()) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0) && netAmount.compareTo(garnishmentDto.getFedMinWage()) > 0) {
 								// Already met the limit, no need to process this garnishment
 								// If disposible income is less than the federal minimum wage
@@ -93,6 +96,29 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentAmount = netAmount.subtract(garnishmentDto.getFedMinWage());
 								}
 								
+								if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+									if (totalStateGarnishment.compareTo(maxGarnishmentAmt) > 0) {
+										// Already maxed out garnishment
+										garnishmentAmount = BigDecimal.ZERO;
+									} else if (totalStateGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
+										// partial garnishment
+										garnishmentAmount = maxGarnishmentAmt.subtract(totalStateGarnishment);
+									}
+									
+									totalStateGarnishment = totalStateGarnishment.add(garnishmentAmount);
+								} else {
+									if (totalOtherGarnishment.compareTo(maxGarnishmentAmt) > 0) {
+										// Already maxed out garnishment
+										garnishmentAmount = BigDecimal.ZERO;
+									} else if (totalOtherGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
+										// partial garnishment
+										garnishmentAmount = maxGarnishmentAmt.subtract(totalStateGarnishment);
+									}
+									
+									totalOtherGarnishment = totalOtherGarnishment.add(garnishmentAmount);
+								}
+								
+								
 								// Check for any garnishment credit
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
 									
@@ -105,7 +131,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 										creditAmount = garnishmentDto.getGarnishmentCreditAmount();
 										garnishmentAmount = garnishmentAmount.subtract(garnishmentDto.getGarnishmentCreditAmount());
 									}
-
+									
 									// update credit amount
 									garnishmentDto.setGarnishmentCreditAmount(garnishmentDto.getGarnishmentCreditAmount().subtract(creditAmount));
 											
