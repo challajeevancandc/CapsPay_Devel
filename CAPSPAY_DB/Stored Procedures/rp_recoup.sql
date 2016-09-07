@@ -1,5 +1,5 @@
 CREATE PROCEDURE [Capspay].[rp_recoup] @P_Client_Id      VARCHAR(Max),
-                                      @P_Invoice_From   B,-- Recoup Invoice --
+                                      @P_Invoice_From   VARCHAR(50),-- Recoup Invoice --
                                       @P_Invoice_To     VARCHAR(50),
                                       @P_Invoice1_From  VARCHAR(50),-- Credit Invoice --
                                       @P_Invoice1_To    VARCHAR(50),
