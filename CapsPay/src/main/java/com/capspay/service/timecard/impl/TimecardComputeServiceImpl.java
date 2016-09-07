@@ -587,6 +587,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		startHtgService(tch, htgDetails);
 		
+		if (htgDetails.getHasPriorTcHours() == 1) {
+			tch.getMessageList().add(new MessageDto(0, "Counted hours from prior timecard(s)"));
+		}
+		
 		if (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayRv() == 1) {
 			// Check for Rest violation rule
 			for (int i = 0; i < timecardDayCount; i++) {
@@ -2252,6 +2256,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					htgDetails.setPrevious1xWeekHours(prevTotalHours.getTotal1xHours());
 					htgDetails.setPrevious1xWeekWorkHours(prevTotalHours.getTotalWorked1xHours());
 					htgDetails.setPreviousWeekWorkHours(prevTotalHours.getTotalWorkedHours());
+					htgDetails.setHasPriorTcHours(1);
 				}
 			}
 			
