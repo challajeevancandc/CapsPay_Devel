@@ -132,7 +132,7 @@ AS
                                                                              AND emp_work_mtf.state = mt.work_state
                                                                              AND emp_work_mtf.is_deleted = 0
           WHERE     ((is_match_res_state = 1 AND emp_res_mtf.eor_employee_id IS NULL)
-                      OR (is_match_work_state = 1 AND emp_work_mtf.eor_employee_id IS NULL))
+                      OR (is_match_res_state = 0 AND is_match_work_state = 1 AND emp_work_mtf.eor_employee_id IS NULL))
                 AND      inv.is_deleted = 0
                            AND inv.invoice_group_id = @P_Invoice_Group_Id
 
@@ -162,7 +162,7 @@ AS
                                                                              AND emp_work_mtf.state = mt.work_state
                                                                              AND emp_work_mtf.is_deleted = 0
           WHERE     ((is_match_res_state = 1 AND emp_res_mtf.eor_employee_id IS NULL)
-                      OR (is_match_work_state = 1 AND emp_work_mtf.eor_employee_id IS NULL))
+                      OR (is_match_res_state = 0 AND is_match_work_state = 1 AND emp_work_mtf.eor_employee_id IS NULL))
 
           INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
                       (eor_employee_id,
@@ -180,7 +180,7 @@ AS
                        created_on,
                        updated_on,
                        updated_by)
-          SELECT    mt.eor_employee_id AS Eor_Employee_Id,
+          SELECT    DISTINCT mt.eor_employee_id AS Eor_Employee_Id,
                     NULL AS Pr_Vendor_Id,
                     NULL AS Pr_Vendor2_Id,
                     iif(((is_match_res_state = 1
@@ -212,7 +212,7 @@ AS
                                                                              AND emp_work_mtf.state = mt.work_state
                                                                              AND emp_work_mtf.is_deleted = 0
           WHERE     ((is_match_res_state = 1 AND emp_res_mtf.eor_employee_id IS NULL)
-                      OR (is_match_work_state = 1 AND emp_work_mtf.eor_employee_id IS NULL))            
+                      OR (is_match_res_state = 0 AND is_match_work_state = 1 AND emp_work_mtf.eor_employee_id IS NULL))            
 
           IF OBJECT_ID('tempdb..#tmp_mtf') IS NOT NULL
             DROP TABLE #tmp_mtf
