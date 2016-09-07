@@ -104,6 +104,22 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.requestType = "CopyTimesNewEmployee";
 	},
 	
+	onDuplicateEmployeeToFollowingdayBtnClick : function(btn) {
+		var me = this;
+		me.timecardHeaderId = null;
+		me.lookupReference('timecardHeaderId').setValue(null);
+		me.requestType = "NewTimesSameEmployee";
+		// Increment Start Date by 1 Week
+		me.lookupReference('startOfWeekField').getRawValue();
+		var startDate = Ext.Date.parse(me.lookupReference('startOfWeekField').getRawValue(), 'm/d/Y');
+		startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
+		var workLocation = me.lookupReference('workLocationField').getValue();
+		me.lookupReference('dayInformationForm').reset();
+		me.lookupReference('totalsGrid').getStore().removeAll();
+		me.lookupReference('startOfWeekField').setValue(startDate);
+		me.lookupReference('workLocationField').setValue(workLocation);
+	},
+	
 	onSaveOnlyBtnClick : function() {
 
 	},
