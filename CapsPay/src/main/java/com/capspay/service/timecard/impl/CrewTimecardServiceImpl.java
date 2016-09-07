@@ -1945,9 +1945,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					tcd.setPaidAllHours(BigDecimal.ZERO);
 				//}
 				
-				//if (tcd.getSickOrVacationHours() == null) {
+				if (tcd.getSickOrVacationHours() == null) {
 					tcd.setSickOrVacationHours(BigDecimal.ZERO);
-				//}
+				}
 				
 				if (tcd.getScaleOtRate() == null) {
 					tcd.setScaleOtRate(BigDecimal.ZERO);
