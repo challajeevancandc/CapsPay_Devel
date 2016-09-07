@@ -23,6 +23,9 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 			me.getBatchStatus();
 		}
 		me.setTrackingKeys();
+		if (!Permission.isUserAuthorized('PaBatchFeeNegative', null)) {
+			me.lookupReference('txtRate').setMinValue(0);
+		}
 	},
 
 	// On Grid Data selection populate detail form
