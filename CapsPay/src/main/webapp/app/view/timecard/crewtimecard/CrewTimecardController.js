@@ -5305,6 +5305,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		record.data.timecardDayId = 0;
 		record.data.gridDate = gridDate;
 		record.data.gridIndex = gridIndex;
+		record.data.isHoliday = false;
 		record.commit();
 		// record.set('gridDate', gridDate);
 		// record.set('id', dayId);
