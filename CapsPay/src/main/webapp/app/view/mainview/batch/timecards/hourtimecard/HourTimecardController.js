@@ -2127,7 +2127,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var me = this;
 			var selected = me.onEnableFringeHourcardSelect(selectedRecord);
 			if (selected) {
-				Helper.showProgressWin('Loading...', 'Please wait...');
+//				Helper.showProgressWin('Loading...', 'Please wait...');
 				var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
 				var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 				Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
