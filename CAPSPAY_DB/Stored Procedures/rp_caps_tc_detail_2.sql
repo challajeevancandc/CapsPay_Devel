@@ -1,9 +1,8 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@P_Timecard_Header_Id INT,
+CREATE  PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@P_Timecard_Header_Id INT,
                                                   @P_Report_Id          TINYINT=NULL)
 AS
   BEGIN
@@ -358,7 +357,7 @@ AS
                               INNER JOIN Capspay.Cl_Project_Location cpl ON cpl.project_location_id = COALESCE(tcd.project_location_id, tch.project_location_id)
                                                                             AND cpl.is_deleted = 0
                               LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                                          AND tcg.is_deleted = 0
+                                                                          AND tcg.is_deleted = 0  AND tcg.g_mult != 0
                               LEFT JOIN  Capspay.Hg_Schedule_Occupation sch ON sch.schedule_occupation_id = tcd.schedule_occupation_id
                                                                                AND sch.is_deleted = 0
                               INNER JOIN Capspay.Hg_Contract cont ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
@@ -373,7 +372,8 @@ AS
                               WHERE      days.timecard_header_id = @P_Timecard_Header_Id
                                          AND COALESCE(tcg.pay_type_code, '') NOT LIKE 'FR-%'
                                          AND COALESCE(tcg.pay_type_code, '') != 'PF'
-								 AND ISNULL(tch.Timecard_Type_Id,'')<>5
+								 AND ISNULL(tch.Timecard_Type_Id,'') <> 5								
+
                               GROUP      BY
                                tch.timecard_header_id,tcg.Timecard_Day_Id,
                                day_date,
