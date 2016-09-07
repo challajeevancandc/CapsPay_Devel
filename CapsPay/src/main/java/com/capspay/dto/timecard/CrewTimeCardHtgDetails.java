@@ -141,6 +141,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal totalWeeklyGaurGross = BigDecimal.ZERO;  // Applies to only Weeky timecards
 	private int isPaidFullWeek = 0;
 	
+	private int hasPriorTcHours = 0;
 
 	// Used for RV & NP calculation
 	private BigDecimal workStartTime = BigDecimal.ZERO;
@@ -1159,6 +1160,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsPaidFullWeek(int isPaidFullWeek) {
 		this.isPaidFullWeek = isPaidFullWeek;
+	}
+
+	public int getHasPriorTcHours() {
+		return hasPriorTcHours;
+	}
+
+	public void setHasPriorTcHours(int hasPriorTcHours) {
+		this.hasPriorTcHours = hasPriorTcHours;
 	}
 
 }
