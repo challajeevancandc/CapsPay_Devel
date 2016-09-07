@@ -6,24 +6,32 @@ SET QUOTED_IDENTIFIER ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data] @P_Client_Ids       VARCHAR(MAX),-- Customer or Client Number
-                                                       @P_Invoicedate_From DATE,-- invoice date
-                                                       @P_Invoicedate_To   DATE,-- invoice date    
-                                                       @P_Ssn_From         VARCHAR(50),-- SSN
-                                                       @P_Ssn_To           VARCHAR(50),-- SSN
-                                                       @P_Eor_Id           BIGINT-- peor
+CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data] @P_Client_Ids        VARCHAR(MAX),-- Customer or Client Number
+                                                       @P_Invoice_Date_From DATE,-- invoice date
+                                                       @P_Invoice_Date_To   DATE,-- invoice date    
+                                                       @P_Ssn_From          VARCHAR(50),-- SSN
+                                                       @P_Ssn_To            VARCHAR(50),-- SSN
+                                                       @P_Eor_Id            SMALLINT-- peor
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
+      /*EXECUTE CapsPay.rp_sick_time_accrual_data 
+        @P_Client_Ids = '10699', -- varchar(max)
+        @P_Invoicedate_From = NULL, -- date
+        @P_Invoicedate_To = NULL, -- date
+        @P_Ssn_From = '606347599', -- varchar(50)
+        @P_Ssn_To = '606347599', -- varchar(50)
+        @P_Eor_Id = 1 -- bigint
+      */
       DECLARE @Sql NVARCHAR(MAX);
 
-      IF @P_Invoicedate_From IS NULL
-        SET @P_Invoicedate_From = '2014-01-01'
+      IF @P_Invoice_Date_From IS NULL
+        SET @P_Invoice_Date_From = '2014-01-01'
 
-      IF @P_Invoicedate_To IS NULL
-        SET @P_Invoicedate_To = FORMAT(GETDATE(), 'yyyy-MM-dd')
+      IF @P_Invoice_Date_To IS NULL
+        SET @P_Invoice_Date_To = FORMAT(GETDATE(), 'yyyy-MM-dd')
 
       CREATE TABLE #tmp_client_id
         (
@@ -65,8 +73,8 @@ AS
                  AND (@P_Ssn_From IS NULL
                        OR (emp_master.ssn >= @P_Ssn_From
                            AND emp_master.ssn <= @P_Ssn_To))
-                 AND s_data.last_run_date > @P_Invoicedate_From
-                 AND s_data.last_run_date <= @P_Invoicedate_To
+                 AND s_data.last_run_date > @P_Invoice_Date_From
+                 AND s_data.last_run_date <= @P_Invoice_Date_To
       GROUP      BY
         s_data.client_id,
         s_data.eor_employee_id,
