@@ -44,9 +44,9 @@ public class OneDaySagHeaderDto implements Serializable {
 	
 	private int isForcePremOtBased10;
 	
-	private int isContractUnionHoliday;
+	private Integer isContractUnionHoliday = 0;
 	
-	private int isHoliday;
+	private Integer isHoliday = 0;
 
 	private BigDecimal negotiationRate = BigDecimal.ZERO;
 
@@ -491,19 +491,19 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.isForcePremOtBased10 = isForcePremOtBased10;
 	}
 
-	public int getIsContractUnionHoliday() {
+	public Integer getIsContractUnionHoliday() {
 		return isContractUnionHoliday;
 	}
 
-	public void setIsContractUnionHoliday(int isContractUnionHoliday) {
+	public void setIsContractUnionHoliday(Integer isContractUnionHoliday) {
 		this.isContractUnionHoliday = isContractUnionHoliday;
 	}
 
-	public int getIsHoliday() {
+	public Integer getIsHoliday() {
 		return isHoliday;
 	}
 
-	public void setIsHoliday(int isHoliday) {
+	public void setIsHoliday(Integer isHoliday) {
 		this.isHoliday = isHoliday;
 	}
 
