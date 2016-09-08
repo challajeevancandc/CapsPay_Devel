@@ -134,7 +134,7 @@ AS
                        OR (Proj.project_id IN (SELECT *
                                                FROM   #tmp_project_id)))
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
-                       OR (cliProd.client_prod_job_num_id IN (SELECT *
+                       OR (cliProd.Prod_Job_Num IN (SELECT *
                                                               FROM   #tmp_client_prod_job_num_id)))
                  AND (@P_Invoice_Num_From IS NULL
                        OR (inv.invoice_num >= isnull(@P_Invoice_Num_From, inv.invoice_num)
