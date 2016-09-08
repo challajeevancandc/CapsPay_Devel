@@ -86,6 +86,33 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
+		
+		var cmbUSState = me.lookupReference('cmbUSState').getValue();
+		var taxYearCmb = me.lookupReference('taxYearCmb');
+
+		var ytdCalculation = me.lookupReference('ytdCalculation');
+		var firstQtr = me.lookupReference('firstQtr');
+		var secondQtr = me.lookupReference('secondQtr');
+		var thirdQtr = me.lookupReference('thirdQtr');
+		var fourthQtr = me.lookupReference('fourthQtr');
+
+		if (ytdCalculation.getValue() == true) {
+			taxQuarter = 5;
+			me.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue() + '12');
+		} else if (firstQtr.getValue() != false) {
+			taxQuarter = 1;
+			me.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue() + '03');
+		} else if (secondQtr.getValue() != false) {
+			taxQuarter = 2;
+			me.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue() + '06');
+		} else if (thirdQtr.getValue() != false) {
+			taxQuarter = 3;
+			me.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue() + '09');
+		} else if (fourthQtr.getValue() != false) {
+			taxQuarter = 4;
+			me.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue() + '12');
+		}
+		
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		me.currentForm = me.lookupReference('taxPaymentForm');
 		me.currentGrid = me.lookupReference('taxPaymentGrid');
@@ -130,21 +157,15 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
 							if (currentGrid.modelName != undefined) {
 								if (isGridListRefresh == null || !isGridListRefresh) {
-//									var modelObj = Ext.create(currentGrid.modelName);
 									me.reloadGrid(currentGrid, currentForm);
-									/*// copy all record data to model object
-									Ext.apply(modelObj.data, record);
-									var uniqueFieldNameToSearch = modelObj.getIdProperty();
-									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-									me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);*/
 								} else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid, currentForm);
 									// me.lookupReference(me.getView().gridReference).reload();
 								}
 							} else {
-								me.reloadGrid(currentGrid, currentForm);
 								// Hide the progress bar upon success of operation
+								me.reloadGrid(currentGrid, currentForm);
 								Ext.MessageBox.hide();
 							}
 						}

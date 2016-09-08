@@ -49,6 +49,8 @@ public class TaxPaymentServiceImpl extends ConcurrencyControllServiceUtility imp
 		taxPayment.setTaxPaymentId(null);
 		taxPayment.setUpdateCount(0);
 		
+		taxPayment.setTaxYearMonth(Integer.parseInt(taxPaymentDto.getToPayYearMonth()));
+		taxPayment.setPaymentYearMonth(Integer.parseInt(taxPaymentDto.getFromPayYearMonth()));
 		if (taxPayment.getBankId() == null || taxPayment.getBankId() == 0) {
 			taxPayment.setBankId(null);
 		}
