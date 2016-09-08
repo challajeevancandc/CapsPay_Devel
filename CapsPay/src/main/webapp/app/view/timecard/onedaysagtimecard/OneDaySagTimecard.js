@@ -407,7 +407,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						inputValue : 1,
 						uncheckedValue : 0,
 						reference : 'holidayField',
-
 						name : 'isHoliday'
 					}, {
 						xtype : 'displayfield',
