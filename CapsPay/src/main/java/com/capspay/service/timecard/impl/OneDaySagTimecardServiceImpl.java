@@ -1,5 +1,7 @@
 package com.capspay.service.timecard.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;
@@ -17,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.FringeDao;
@@ -27,6 +28,7 @@ import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
@@ -59,6 +61,7 @@ import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.HtgServiceHelper;
 
 @Service(value = "oneDaySagTimecardService")
 @Transactional
@@ -475,6 +478,14 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			
 			if (totalOtBump.compareTo(BigDecimal.ZERO) > 0) {
 				// change the ot rate for each line
+				CrewTimecardDayDto timecadDay = crewTimecardDto.getTimecardDayList().get(0);
+				HtgOtRule otRule = 	htgResultDetails.getOtRules().get(timecadDay.getGridDate());
+				BigDecimal hours = oneDaySagHeaderDto.getGuaranteeHours();
+				
+				if (otRule != null) {
+					hours = HtgServiceHelper.calculateHours(otRule, "D", hours);	
+				}
+				
 				BigDecimal newRate = oneDaySagHeaderDto.getNegotiationRate().add(totalOtBump).divide(oneDaySagHeaderDto.getGuaranteeHours()).setScale(6, RoundingMode.HALF_UP);
 				
 				for (TimecardGrossDto tcg : crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList()) {

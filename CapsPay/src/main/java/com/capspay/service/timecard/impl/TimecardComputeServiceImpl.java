@@ -83,6 +83,7 @@ import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.HtgConstants;
+import com.capspay.utils.HtgServiceHelper;
 
 @Transactional(readOnly = true)
 @Service
@@ -974,7 +975,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tch.setHourlyPayRate(originalTch.getNegotiationRate());
 				} else if (tch.getRateUnit().equals(RATE_UNIT_DAY)) {
 					// hourly
-					regHours = calculateHours(otRule, tch.getRateUnit(), originalTch.getGuaranteeHours());
+					regHours = HtgServiceHelper.calculateHours(otRule, tch.getRateUnit(), originalTch.getGuaranteeHours());
 					savedRegHours = regHours;
 					
 					tch.setHourlyPayRate(originalTch.getNegotiationRate().divide(regHours, 6, RoundingMode.HALF_UP));
@@ -1128,7 +1129,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						} else {
 							//Different Rate and/or Hours
 							if (timecardDay.getGuaranteeHours().compareTo(tch.getGuaranteeHours()) != 0 && timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
-								regHours = calculateHours(otRule, tch.getRateUnit(), timecardDay.getGuaranteeHours());
+								regHours = HtgServiceHelper.calculateHours(otRule, tch.getRateUnit(), timecardDay.getGuaranteeHours());
 							}
 							if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
 								timecardDay.setGuaranteeHours(tch.getGuaranteeHours());
@@ -1275,50 +1276,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 	}
 	
-	// Calculates hours worked for the week / day after applying OT rule
-	private BigDecimal calculateHours(HtgOtRule otRule, String rateUnit, BigDecimal hours) {
-		BigDecimal regHours = BigDecimal.ZERO;
-		List<OtRuleMultiplierDetailDto> otMultiplierList = otRule.getOtRuleMultiplierDetailList();
-		
-		if (otRule.getOtRuleMultiplierDetailListFor1to5() != null && !otRule.getOtRuleMultiplierDetailListFor1to5().isEmpty()) {
-			otMultiplierList = otRule.getOtRuleMultiplierDetailListFor1to5();
-		}
-
-		if (rateUnit.equalsIgnoreCase(RATE_UNIT_WEEK)) {
-			if (otRule.getWeekOtAfter().compareTo(hours) >= 0) {
-				// All hours are flat
-				regHours = hours;
-			} else {
-				// Calc hours, e.g. 54 hours with 1.5X after 40 = 40 + (14 *
-				// 1.5) = 61
-				regHours = hours.subtract(otRule.getWeekOtAfter());
-				regHours = regHours.multiply(new BigDecimal("1.50"));
-				regHours = regHours.add(otRule.getWeekOtAfter());
-			}
-		} else {
-			BigDecimal newHours = BigDecimal.ZERO;
-			int j = 0;
-			OtRuleMultiplierDetailDto otMultiplier = otMultiplierList.get(j);
-			BigDecimal usedHours = BigDecimal.ZERO;
-
-			while (hours.compareTo(BigDecimal.ZERO) > 0) {
-				BigDecimal mult = otMultiplier.getRuleMultiplier().divide(NUMBER_100, 4, RoundingMode.HALF_UP);
-				if (hours.compareTo(otMultiplier.getRuleHours()) <= 0) {
-					newHours = newHours.add((hours.subtract(usedHours)).multiply(mult));
-					usedHours = usedHours.add(otMultiplier.getRuleHours().subtract(usedHours));
-					break;
-				} else {
-					newHours = newHours.add((otMultiplier.getRuleHours().subtract(usedHours)).multiply(mult));
-					usedHours = usedHours.add(otMultiplier.getRuleHours().subtract(usedHours));
-					otMultiplier = otMultiplierList.get(++j);
-				}
-			}
-			regHours = newHours;
-
-		}
-		return regHours;
-	}
-
 	private HtgOtRule loadOtRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
 
 		HtgOtRule otRule = new HtgOtRule();
