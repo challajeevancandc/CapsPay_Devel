@@ -145,7 +145,6 @@ public class HtgTimecardDayDto implements Serializable {
 
 	private String sickOrVacation;
 	private BigDecimal sickOrVacationHours = BigDecimal.ZERO;
-	private BigDecimal sickOrVacationRate = BigDecimal.ZERO;
 	private BigDecimal totalHours = BigDecimal.ZERO;
 	
 
@@ -940,14 +939,6 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setSickOrVacationHours(BigDecimal sickOrVacationHours) {
 		this.sickOrVacationHours = sickOrVacationHours;
-	}
-
-	public BigDecimal getSickOrVacationRate() {
-		return sickOrVacationRate;
-	}
-
-	public void setSickOrVacationRate(BigDecimal sickOrVacationRate) {
-		this.sickOrVacationRate = sickOrVacationRate;
 	}
 
 	public BigDecimal getTotalHours() {
