@@ -12,7 +12,7 @@ CREATE PROCEDURE [Capspay].[rp_recoup] @P_Client_Id      VARCHAR(Max),
                                       @P_Radio_Button   VARCHAR(50),-- recoup status (active, inactive, deleted)
                                       @P_Aggregate_By   VARCHAR(50),-- SSN
                                       @P_Printparams    SMALLINT,
-                                      @P_Eor_Id         BIGINT,
+                                      @P_Eor_Id         TINYINT,
                                       @P_User_Id        BIGINT
 AS
     SPROC:
