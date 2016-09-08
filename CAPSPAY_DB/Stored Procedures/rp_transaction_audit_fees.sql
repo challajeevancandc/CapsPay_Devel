@@ -90,12 +90,19 @@ AS
            client_prod_job_num_id BIGINT
         )
 
+		IF @P_Client_Prod_Job_Num_Id!=''
+		BEGIN
       SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
                + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
-
+		END
+        ELSE
+		BEGIN
+		    INSERT INTO #tmp_client_prod_job_num_id
+		    SELECT @P_Client_Prod_Job_Num_Id
+		END
       --  Grab all the keys
       SELECT     DISTINCT
                  proj.project_id AS Project_id,
