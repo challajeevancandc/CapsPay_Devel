@@ -425,7 +425,7 @@ AS
                                 AND batch.batch_id <= @P_Batch_To)))
                  AND inv_grp.is_deleted = 0
                  AND (@P_Cpjob_Ids IS NULL
-                       OR (cliProd.client_prod_job_num_id IN (SELECT cpjn_id
+                       OR (cliProd.Prod_Job_Num IN (SELECT cpjn_id
                                                               FROM   #tmp_cpjn_id)))
                  AND (@P_Work_Date_From IS NULL
                        OR (pcGross.work_start_date >= @P_Work_Date_From

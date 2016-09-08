@@ -1348,7 +1348,7 @@ AS
       WHERE     (@P_Resident_State IS NULL
                   OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                 AND (@P_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
+                      OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
                                                                   FROM   #tmp_client_prod_job_num_id)))
 
       SELECT TOP 0 *
@@ -1783,7 +1783,7 @@ AS
                  AND (@P_Resident_State IS NULL
                        OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                 AND (@P_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
+                      OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
                                                                   FROM   #tmp_client_prod_job_num_id)))
 
       INSERT INTO #tworking
@@ -2190,7 +2190,7 @@ AS
                 AND (@P_Resident_State IS NULL
                       OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                 AND (@P_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
+                      OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
                                                                   FROM   #tmp_client_prod_job_num_id)))
 
       INSERT INTO #tworking
@@ -2558,7 +2558,7 @@ AS
       LEFT JOIN Capspay.Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
                                             AND Cc_Overhead_Type.is_deleted = 0
       WHERE                     (@P_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id IN (SELECT *
+                      OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
                                                                   FROM   #tmp_client_prod_job_num_id)))
 
       -- Ticket -- 2154 - Use Production Company for Client Name if it's available
