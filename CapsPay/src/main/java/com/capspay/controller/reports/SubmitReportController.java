@@ -71,7 +71,7 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/submitReportController/batchEntryAuditReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> batchEntryAuditReport(String batchId, String updateUser) throws Exception {
+	public Map<String, String> batchEntryAuditReport(String batchId, String updateUser, Integer eorId) throws Exception {
 		logger.info("SubmitReportController -> batchEntryAuditReport");
 		String reportName = "Batch Entry Audit";
 		Integer reportId = submitReportService.getBatchEntryAuditReportId(reportName);
@@ -87,10 +87,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("isCrystal", "0");
 		parameters.put("pdfOnly", "0");
 		parameters.put("userViewable", "1");
-		parameters.put("peor", "1");
+		parameters.put("peor", ""+eorId);
 		parameters.put("reportSubmitType", "UserSubmitted");
 		parameters.put("exportDirectory", "/var/export_dir");
-		parameters.put("pReportId", "1");
 		parameters.put("pIsGtnProcess", "0");
 		return this.submitReportService.buildReport(parameters);
 	}

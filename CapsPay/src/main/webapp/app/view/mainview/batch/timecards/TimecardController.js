@@ -1203,7 +1203,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 			var paramsObject = {
 				batchId : batchId,
-				updateUser : Helper.getLoginUserId()
+				updateUser : Helper.getLoginUserId(),
+				eorId : Helper.getEorId()
 			};
 			Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({
