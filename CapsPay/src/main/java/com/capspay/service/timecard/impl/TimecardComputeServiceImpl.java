@@ -370,6 +370,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setGridConsecutiveDay(consecutiveDayNumber);
 				htgDetails.setIsPreviousDayIdle(0);
 				htgDetails.setConsecutiveIdleDays(0);
+				
+				if (cdRule.getIsWork() == 1) {
+					cdRule.setIsIncludeDayInWeeklyGuar(1);
+				}
 			} else {
 				// If there is no work status, check for CD rule whether to
 				// count towards work, consecutive or idle days
@@ -380,6 +384,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (cdRule.getIsWork() == 1) {
 					consecutiveDayNumber++;
 					dayNumber++;
+					cdRule.setIsIncludeDayInWeeklyGuar(1);
 				} else if (cdRule != null && cdRule.getCdRuleId() > 0 && StringUtils.isNotBlank(tcd.getWorkStatus()) 
 						&& !(TC_STATUS_DOWN.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus()))) {
 					
