@@ -2556,9 +2556,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				invadedHours = tcd.getActaulHours();
 				
+				BigDecimal gaurHours = tch.getGuaranteeHours();
+				
+				if (tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
+					gaurHours = tcd.getGuaranteeHours(); 
+				}
+				
 				// If guar hours are more than worked hours
-				if (tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 && tcd.getGuaranteeHours().compareTo(invadedHours) > 0) {
-					invadedHours = tcd.getGuaranteeHours();
+				if (gaurHours.compareTo(BigDecimal.ZERO) > 0 && gaurHours.compareTo(invadedHours) > 0) {
+					invadedHours = gaurHours;
 				}
 
 				invadedGross = invadedHours.multiply(rate);
