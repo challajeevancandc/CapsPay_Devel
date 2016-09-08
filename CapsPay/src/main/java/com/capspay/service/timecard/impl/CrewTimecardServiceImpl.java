@@ -314,12 +314,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				 holidayList = crewTimecardDao.getWorkWeeksHolidayList(crewTimecardHeader.getTimecardHeaderId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
 			}
 		}
-		
 		//Update Holiday Ind in Grid
 		for(HolidayDateDto holidayDateDto : holidayList) {
 			for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
 				if(holidayDateDto.getHolidayDate().equals(timecardDayDto.getGridDate())) {
 					timecardDayDto.setIsContractUnionHoliday(1);
+					if (crewTimecardHeader.getTimecardTypeId() == 1) {
+						crewTimecardHeader.setIsHolidayFound(1);
+					}
 			 		timecardDayDto.setHolidayName(holidayDateDto.getHolidayName());
 			 		if (timecardDayDto.getTimecardHeaderId() == null || timecardDayDto.getTimecardHeaderId() < 1 || crewTimecardHeader.getIsStartOfWeekChanged() == 1) {
 			 			timecardDayDto.setIsHoliday(1);

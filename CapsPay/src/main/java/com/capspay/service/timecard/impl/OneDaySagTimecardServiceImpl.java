@@ -230,11 +230,11 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		
 		dayDto.setMeal2TimeOut(oneDaySagHeaderDto.getMeal2Start());
 		dayDto.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
-		
+		dayDto.setIsHoliday(oneDaySagHeaderDto.getIsHoliday() == 1 ? 1 : 0);
 		timecardDayList.add(dayDto);
 		crewTimecardDto.setTimecardDayList(timecardDayList);
 		List<MessageDto> messageList = new ArrayList<MessageDto>();
-		crewTimecardDto.setIsHolidayFound(oneDaySagHeaderDto.getIsHoliday());
+//		crewTimecardDto.setIsHolidayFound(oneDaySagHeaderDto.getIsHoliday());
 		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);
 		
 		if (htgResultDetails != null) {
@@ -655,8 +655,12 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				
 				BeanUtils.copyProperties(oneDaySagHeaderDto, timecardDayDto);
 				
-				timecardDayDto.setIsHoliday(tcd.getIsHoliday() == 1 ? 1 : 0);
-				timecardDayDto.setIsContractUnionHoliday(tcd.getIsContractUnionHoliday() == 1 ? 1 : 0);
+				if (crewTimecardDto.getIsHolidayFound() == 1) {
+					timecardDayDto.setIsHoliday(tcd.getIsHoliday() == 1 ? 1 : 0);
+					timecardDayDto.setIsContractUnionHoliday(tcd.getIsContractUnionHoliday() == 1 ? 1 : 0);
+				} else {
+					timecardDayDto.setIsHoliday(0);
+				}
 				
 				timecardDayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
 				timecardDayDto.setIsApplyGracePeriod1(oneDaySagHeaderDto.getMeal1Grace());
