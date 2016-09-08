@@ -461,7 +461,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						
 						//if this otherpay affects the OT rate, add it to totalBumps
 						if (otherPayScaleRateData.getIsAffectsOtRate() == 1) {
-							totalOtBump = totalOtBump.add(timecardDayDto.getBump().add(timecardOtherPayDto.getOtherPayTotalGross())); 
+							totalOtBump = totalOtBump.add(timecardDayDto.getBump().add(otherPayScaleRateData.getContractScaleRate())); 
 						}
 						
 						timecardOtherPayDto.setOtherPayRate(otherPayScaleRateData.getContractScaleRate());
@@ -473,6 +473,20 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				}
 			}
 			
+			if (totalOtBump.compareTo(BigDecimal.ZERO) > 0) {
+				// change the ot rate for each line
+				BigDecimal newRate = oneDaySagHeaderDto.getNegotiationRate().add(totalOtBump).divide(oneDaySagHeaderDto.getGuaranteeHours()).setScale(6, RoundingMode.HALF_UP);
+				
+				for (TimecardGrossDto tcg : crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList()) {
+					if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0) {
+						tcg.setHourlyOtRate(newRate);
+						tcg.setHourlyPayRate(newRate);
+						crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().subtract(tcg.getGross()));
+						tcg.setGross(newRate.multiply(tcg.getHours()).setScale(2, RoundingMode.HALF_UP));
+						crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().add(tcg.getGross()));
+					}
+				}
+			}
 			// Set up Expense Details 
 			List<ExpenseDefDto> expenseCodeList = new ArrayList<ExpenseDefDto>();
 			ExpenseDefDto expenseDef = new ExpenseDefDto();
