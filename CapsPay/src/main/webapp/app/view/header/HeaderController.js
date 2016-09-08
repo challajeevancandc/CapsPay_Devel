@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		var me = this;
 		// store eor value in local storage
 		localStorage.setItem('eorId', cmb.getValue());
+		Helper.setEorId(cmb.getValue());
 		// clear the header store combo
 		me.lookupReference('headerBatchType').reset();
 		me.clearStoreData(true, true, true);
