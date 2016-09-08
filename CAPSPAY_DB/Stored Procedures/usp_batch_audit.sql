@@ -89,7 +89,7 @@ AS
                                             AND 0 = C.Is_deleted
           INNER JOIN Capspay.Em_project_employee pe ON Tch.Project_employee_id = Pe.Project_employee_id
                                                        AND 0 = Pe.Is_deleted
-          INNER JOIN Capspay.Cl_department dept ON Dept.Department_id = Pe.Department_id
+          LEFT JOIN Capspay.Cl_department dept ON Dept.Department_id = Pe.Department_id
                                                    AND Dept.Is_deleted = 0
           INNER JOIN Capspay.Em_employee ee ON Pe.Employee_id = Ee.Employee_id
                                                AND 0 = Ee.Is_deleted
