@@ -143,6 +143,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 									// me.lookupReference(me.getView().gridReference).reload();
 								}
 							} else {
+								me.reloadGrid(currentGrid, currentForm);
 								// Hide the progress bar upon success of operation
 								Ext.MessageBox.hide();
 							}
