@@ -60,6 +60,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 					
 					BigDecimal totalStateGarnishment = BigDecimal.ZERO;
 					BigDecimal totalOtherGarnishment = BigDecimal.ZERO;
+					BigDecimal totalSupportGarnishment = BigDecimal.ZERO;
 					
 					while (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId())) {
 
