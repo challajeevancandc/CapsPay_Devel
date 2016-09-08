@@ -48,6 +48,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			// To populate Union Local Combo based on contractID
 			store.getProxy().setExtraParams({
 				'projectId' : projectCmb.getValue(),
+				'isExternalUser' : Helper.isClientUser() ? 1 : 0,
 				'isCopyLocations' : false,
 				'updateUser' : updateUser
 			});
@@ -75,6 +76,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 					// Showing the progress bar
 					store.getProxy().setExtraParams({
 						'projectId' : projectCmb.getValue(),
+						'isExternalUser' : Helper.isClientUser() ? 1 : 0,
 						'isCopyLocations' : true,
 						'updateUser' : updateUser
 					});
@@ -119,6 +121,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			var gridStore = me.lookupReference('projectLocationsGrid').getStore();
 			gridStore.getProxy().setExtraParams({
 				'projectId' : projectCmb.getValue(),
+				'isExternalUser' : Helper.isClientUser() ? 1 : 0,
 				'isCopyLocations' : false,
 				'updateUser' : updateUser
 			});
