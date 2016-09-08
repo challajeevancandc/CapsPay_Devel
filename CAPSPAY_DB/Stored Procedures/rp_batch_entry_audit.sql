@@ -274,6 +274,11 @@ AS
       CREATE NONCLUSTERED INDEX Ix_#working_table_consecutive_sets_id
         ON [dbo].[#working_table] ([consecutive_sets_id])
 
+
+            CREATE TABLE #tmp_client_prod_job_num_id
+              (
+                 client_prod_job_num_id BIGINT
+              )
       --  -------------------------
       --  Keys
       --  -------------------------
@@ -389,11 +394,6 @@ AS
 
             EXEC sp_executesql
               @Sql
-
-            CREATE TABLE #tmp_client_prod_job_num_id
-              (
-                 client_prod_job_num_id BIGINT
-              )
 
             SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
                      + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
