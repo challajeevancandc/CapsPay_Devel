@@ -73,12 +73,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			}
 		}
 		var netTotal = Ext.util.Format.number(amountCalculatedOn - totalAmount, '0.00');
-		if (netTotal < 0) {
+		me.lookupReference('eorTaxesNetTotal').setValue('US$' + netTotal);
+		
+		
+		/*if (netTotal < 0) {
 			Helper.showMessage('ERROR', 'This change would create a Negative Net Total which is not allowed!', null, Ext.MessageBox.ERROR);
 			return;
 		} else {
 			me.lookupReference('eorTaxesNetTotal').setValue('US$' + netTotal);
-		}
+		}*/
 
 	},
 
@@ -162,7 +165,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			if (netTotal < 0) {
 				Ext.MessageBox.show({
 					title : 'Error',
-					msg : 'No Taxes have been changed.',
+					msg : 'This change would create a Negative Net Total which is not allowed!',
 					buttons : Ext.MessageBox.OK,
 					animateTarget : btn != null ? btn.el : null,
 					icon : Ext.MessageBox.ERROR
