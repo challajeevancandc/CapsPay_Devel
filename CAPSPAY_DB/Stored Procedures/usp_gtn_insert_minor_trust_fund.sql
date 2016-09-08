@@ -31,12 +31,14 @@ AS
           IF OBJECT_ID('tempdb..#tmp_payments') IS NOT NULL
             DROP TABLE #tmp_payments
 
-          SELECT *
+          SELECT tcg.*
           INTO   #tmp_gross_lines
-          FROM   Capspay.Vw_Gross_Lines
-          WHERE  invoice_group_id = @P_Invoice_Group_Id
-                 AND is_deleted = 0
-                 AND is_taxable = 1
+          FROM   Capspay.Vw_Gross_Lines tcg
+		LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tcg.timecard_header_id AND tcha.Is_Deleted=0
+          WHERE  tcg.invoice_group_id = @P_Invoice_Group_Id
+                 AND tcg.is_deleted = 0
+                 AND tcg.is_taxable = 1
+			  AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)
