@@ -211,7 +211,7 @@ WHERE           ig.eor_id = @P_Eor
                        OR (cpjn.Prod_Job_Num IN (SELECT *
                                                            FROM   #tmp_client_prod_job_num_id)))
                       OR (@P_Aggregate_By = 'CPJN'
-                          AND @P_Client_Prod_Job_Num_Id IS NULL
+                          AND ISNULL(@P_Client_Prod_Job_Num_Id,'')=''
                           AND cpjn.client_prod_job_num_id IS NULL))
                 AND (@P_Invoice_Date_From IS NULL
                       OR (ig.pay_date >= @P_Invoice_Date_From
