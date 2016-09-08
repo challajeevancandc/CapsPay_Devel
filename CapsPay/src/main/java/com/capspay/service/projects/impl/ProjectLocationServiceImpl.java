@@ -48,7 +48,10 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				//Copying Previous year Holidays
 				projectLocationDao.insertAllLocations(projectId, updateUser);
 			}
-			isExternalUser = 0;
+			
+			if (isExternalUser == null || isExternalUser == 0) {
+				isExternalUser = 0;
+			}
 			List<ProjectLocationDto> projectLocationList = projectLocationDao.getProjectLocationList(projectId, isExternalUser);
 			return projectLocationList;
 		} catch (Exception e) {
