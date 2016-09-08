@@ -320,6 +320,21 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.hideTrackingKeys();
 	},
 
+	// Deleting the form
+	onDeleteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('projectsForm');
+		me.currentGrid = me.lookupReference('projectsGrid');
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		if (selectedRecord.isActive == 'Active') {
+			selectedRecord.isActive = 1;
+		} else {
+			selectedRecord.isActive = 0;
+		}
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		var store = me.getStore('projectsList');
