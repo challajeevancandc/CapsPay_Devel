@@ -858,7 +858,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						tcg.setPayTypeCode(TC_STATUS_IDLE);
 						tcg.setMp1Units(0);
 						tcg.setMp2Units(0);
-						tcg.setHours(BigDecimal.ONE);
+						tcg.setHours(BigDecimal.ZERO);
 						tcg.setActualWorkHours(BigDecimal.ZERO);
 						tcg.setMultiplier(new BigDecimal(100));
 						tcg.setCalcPayRate(tcd.getHourlyPayRate());
