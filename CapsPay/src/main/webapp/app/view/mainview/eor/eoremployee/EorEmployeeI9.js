@@ -176,7 +176,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 			},
 			name : 'documentC',
 			listeners : {
-				change : 'onEorI9ListCDocumentComboSelect'
+				select : 'onEorI9ListCDocumentComboSelect'
 			}
 		}, {
 			xtype : 'customtextfield',
