@@ -1436,6 +1436,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord() != null) {
 				/*var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');*/
 				var batchStatus = Helper.getCurrentBatchData().batchStatus; // to get Batch Status
+				var batchType = Helper.getCurrentBatchData().batchType; 
 				me.lookupReference('lastName').setReadOnly(true);
 				me.lookupReference('firstName').setReadOnly(true);
 				me.lookupReference('ssn').setReadOnly(true);
@@ -1459,12 +1460,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 				}
 
-				if (batchStatus == "Open" || batchStatus == "Approved" || batchStatus == "Submitted" || batchStatus == "InReview") {
-					if (batchStatus != "Adjustment") {
+				if ((batchStatus == "Open" || batchStatus == "Submitted" || batchStatus == "InReview") && batchType != 'Adjustment') {
 						matchBtn.show();
-					} else {
-						matchBtn.hide();
-					}
 				} else {
 					matchBtn.hide();
 				}

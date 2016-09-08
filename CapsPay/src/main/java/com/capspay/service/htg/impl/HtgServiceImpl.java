@@ -545,22 +545,6 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 		}
-		// Find the Hourly Rate unit for sick hours;
-		if (!tch.getTimecardType().equalsIgnoreCase("1DSAG")) {
-			timecardDay.setSickOrVacationRate(tch.getNegotiationRate());
-			if (tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_HOUR)) {
-				timecardDay.setSickOrVacationRate(tch.getNegotiationRate());
-			} else {
-				for (int i = 0; i < 7; i++) {
-					HtgTimecardDayDto htgDto = new HtgTimecardDayDto();
-					htgDto = tch.getTimecardDayList().get(i);
-					if (htgDto.getSickOrVacationHours().compareTo(new BigDecimal("0.0")) > 0  && htgDto.getPaid1xHours().compareTo(new BigDecimal("0.0")) > 0) {
-						timecardDay.setSickOrVacationRate(htgDto.getPaid1xHours());
-						break;
-					}
-				}
-			}
-		}
 		
 		// Write to TCG
 		writeToTcg(htgDetails, timecardDay, modifiedPunchList, cdRule);
@@ -1220,13 +1204,13 @@ public class HtgServiceImpl implements HtgService
 			timecardGrossList.add(tcg);	
 		}
 		
-		// TODO: sick/ Vacation
+		// sick/ Vacation
 		if (timecardDay.getSickOrVacationHours().compareTo(BigDecimal.ZERO) > 0) {
 			tcg = new TimecardGrossDto();
 			
 			tcg.setMultiplier(new BigDecimal(100));
 			tcg.setHours(timecardDay.getSickOrVacationHours());
-			tcg.setGross(timecardDay.getSickOrVacationHours().multiply(timecardDay.getSickOrVacationRate()));//replace BigDecimal.ONE with tcd.getSickTimeRate()
+			tcg.setGross(timecardDay.getSickOrVacationHours().multiply(timecardDay.getHourlyPayRate()));
 			tcg.setSickTimeHours(timecardDay.getSickOrVacationHours());
 			
 			if (timecardDay.getSickOrVacation().equalsIgnoreCase("S")) {
