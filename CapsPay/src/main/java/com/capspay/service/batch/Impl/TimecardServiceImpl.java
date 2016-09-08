@@ -652,12 +652,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<CrewTimecardHeaderDto> crewTimecardDtoList = new ArrayList<CrewTimecardHeaderDto>();
 		try {
 			String batchStatus = batchDao.getBatchStatus(batchId);
-			if (!batchStatus.equalsIgnoreCase("open")) {
-				logger.error("Error: Can not compute batch which is not open");
-				throw new Exception("Can not compute batch which is not open");
+			if (batchStatus.equals("Open") || batchStatus.equals("Submitted") ) {
+				return crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
 			}
-			return crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
-			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

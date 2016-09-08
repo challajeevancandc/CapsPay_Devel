@@ -292,6 +292,7 @@ public class TimecardController extends ErrorHandlingController {
 			
 			if (crewTimecardDtoList.size() > 0) {
 				
+				String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
 				// Update batch status to block multiple batch compute.
 				timecardService.updateBatchStatus(batchId, userId, "Running");
 				
@@ -376,12 +377,12 @@ public class TimecardController extends ErrorHandlingController {
 						}
 					} 
 				}
+				timecardService.updateBatchStatus(batchId, userId, batchStatus);
 			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		
-		timecardService.updateBatchStatus(batchId, userId, "Open");
 		if (isErrored) {
 			computeBatchDto.setBatchErrorStatus("Errored");
 		}
