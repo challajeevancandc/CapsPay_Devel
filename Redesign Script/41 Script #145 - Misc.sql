@@ -217,7 +217,7 @@ UPDATE CapsPay.Rp_Param Set Filter= 'cf_wc_code.Wc_Code_Id' Where Filter='cf_wc_
 UPDATE CapsPay.Rp_Param Set Filter= 'cf_wc_group.Wc_Code_Id' Where Filter='cf_wc_group.wc_code'
 UPDATE CapsPay.Rp_Param Set Filter= 'cl_client.client_id' Where Filter='cl_client.am_customer_num'
 UPDATE CapsPay.Rp_Param Set Filter= 'cl_client.client_id' Where Filter='cl_client.Client_Name'
-UPDATE CapsPay.Rp_Param Set Filter= 'cl_client_prod_job_num.Client_Prod_Job_Num_Id' Where Filter='cl_client_prod_job_num.prod_job_num'
+--UPDATE CapsPay.Rp_Param Set Filter= 'cl_client_prod_job_num.Client_Prod_Job_Num_Id' Where Filter='cl_client_prod_job_num.prod_job_num'
 
 UPDATE CapsPay.Rp_Param Set Filter= 'eo_eor_employee_master.Eor_Employee_Master_Id' Where Filter='eo_eor_employee.employee_number'
 
@@ -259,7 +259,7 @@ UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Invoice_id' Where Source_Repor
 UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Location_Id' Where Source_Report_Value='loc_state'
 UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'pay_type_id' Where Source_Report_Value='pay_type'
 UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'office_id' Where Source_Report_Value='Process_Center_Name'
-UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Client_Prod_Job_Num_Id' Where Source_Report_Value='prod_job_num'
+--UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Client_Prod_Job_Num_Id' Where Source_Report_Value='prod_job_num'
 UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'product_line_id' Where Source_Report_Value='product_line'
 UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'project_id' Where Source_Report_Value='Proj_Name'
 
