@@ -105,6 +105,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					sortParams.append("isActive " + sortOrder);
 				} else if ("numberOfBatches".equalsIgnoreCase(sortColumn)) {
 					sortParams.append("numberOfBatches " + sortOrder);
+				} else if ("contactName".equalsIgnoreCase(sortColumn)) {
+					sortParams.append("contactName " + sortOrder);
 				} else {
 					sortParams.append("projectName " + sortOrder);
 				}
