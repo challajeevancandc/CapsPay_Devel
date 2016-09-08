@@ -224,8 +224,13 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				minWidth : 200,
 				dataIndex : 'taxDue',
 				field : {
-					xtype : 'numberfield',
-					allowBlank : false
+					xtype : 'customnegitivenumberfield',
+					decimalPrecision : 2,
+					allowNegative : true,
+					name : 'taxDue',
+					listeners : {
+						blur : 'changeTaxDue'
+					}
 				}
 			}],
 			region : 'center',

@@ -189,6 +189,12 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 			me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue() + '12');
 		}
 	},
+	
+	changeTaxDue : function() {
+		var me = this;
+		var taxDue = me.lookupReference('taxPaymentGrid').getSelection()[0].getData().taxDue;
+		me.lookupReference('nfAmount').setValue(taxDue);
+	},
 
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
 		var me = this;
