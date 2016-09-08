@@ -4087,9 +4087,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	// feature buttons handler
 	onPrintBtnClick : function(btn) {
 		var me = this;
-		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
+		var batchInformation = Helper.getCurrentBatchData();
 		if (batchInformation != null) {
-			var batchType = batchInformation.get('batchType');
+			var batchType = batchInformation.batchType;
 			var reportName = "caps_tc_batch";
 			var timecardHeaderId = null;
 			var hideGross = Helper.isHideGross() ? 1 : 0;
@@ -4223,11 +4223,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// write code here to save the crew timecard
 		var me = this;
 		try {
-			var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+			var headerBatchCombo = Helper.getCurrentBatchData();
 			// var batchInformation = null;
-			if (headerBatchCombo != undefined) {
-				var batchInformation = headerBatchCombo.getSelectedRecord();
-				var status = batchInformation.get('batchStatus');
+			if (headerBatchCombo != null) {
+				var batchInformation = headerBatchCombo;
+				var status = batchInformation.batchStatus;
 				var isOpen = false;
 				if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isExternalUser() && (status.toLowerCase() == 'submitted') || status.toLowerCase() == 'inreview'))) {
 					isOpen = true;
@@ -4259,10 +4259,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// Project Info
 			crewTimecardData.projectId = Helper.getProjectId();
 			// Batch information
-			if (headerBatchCombo.getRawValue().trim() != '') {
-				var batchRecord = headerBatchCombo.getSelectedRecord();
-				crewTimecardData.batchId = batchRecord.get('batchId');
-				crewTimecardData.batchStatus = batchRecord.get('batchStatus');
+			if (headerBatchCombo != null) {
+				var batchRecord = headerBatchCombo;
+				crewTimecardData.batchId = batchRecord.batchId;
+				crewTimecardData.batchStatus = batchRecord.batchStatus;
 				crewTimecardData.batchType = Helper.getBatchType();
 			}
 
@@ -6333,6 +6333,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			return "";
 		}
 		return jobTitleList.getAt(jobTitleIndex).get('jobTitle');
+	},
+	
+	sickOrVacationRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
+		var me = this;
+		var sickOrVacationList = me.getStore('sickOrVacationComboList');
+		var sickOrVacationIndex = sickOrVacationList.findExact('sickOrVacation', value);
+
+		if (sickOrVacationIndex < 0) {
+			return "";
+		}
+		return sickOrVacationList.getAt(sickOrVacationIndex).get('description');
 	},
 
 	comboValueRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
