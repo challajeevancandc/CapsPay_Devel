@@ -1,6 +1,26 @@
-$line-height: dynamic(14px);
-$font-weight: dynamic(normal);
+@import url(http://fonts.googleapis.com/css?family=Lobster);
+@import url(http://fonts.googleapis.com/css?family=Roboto);
+
+//   CSS Global Variables  
+//$base-color: darken(#32404e, 5%);
+
+//$color: darken(#32404e, 5%);
+
+$body-background-color: transparent;
+$font-size: 12px;
+$font-family: 'Roboto', 'Helvetica Neue', helvetica, arial, verdana, 'Lobster'
+$enable-font-smoothing: true;
+
+//$panel-base-color: #32404e;
+$panel-body-background-color: #fafafa;
+//$panel-frame-background-color: lighten($base-color, 20%);
+$panel-header-font-size: 12px;
+$panel-header-font-weight: 400;
+
+
+//$line-height: dynamic(14px);
+//$font-weight: dynamic(normal);
 //$font-weight-bold: dynamic(bold);
-$font-size: dynamic(12px);
-$font-weight-bold: dynamic(400);
-$body-background-color: #222326;
+//$font-size: dynamic(12px);
+//$font-weight-bold: dynamic(400);
+//$body-background-color: #222326;
