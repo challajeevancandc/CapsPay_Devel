@@ -318,7 +318,7 @@ AS
                                   OR (Proj.project_id IN (SELECT *
                                                           FROM   #tmp_project_id))) )
                        AND ( @P_Client_Prod_Job_Num_Id IS NULL
-                              OR (cliProd.client_prod_job_num_id IN (SELECT *
+                              OR (cliProd.Prod_Job_Num IN (SELECT *
                                                                       FROM   #tmp_client_prod_job_num_id)) )
                        AND ( @P_Batch_From IS NULL
                               OR ( batch.Batch_Id >= @P_Batch_From
@@ -412,7 +412,7 @@ AS
                               OR (Proj.project_id IN (SELECT *
                                                           FROM   #tmp_project_id)) )
                        AND ( @P_Client_Prod_Job_Num_Id IS NULL
-                              OR (cliProd.client_prod_job_num_id IN (SELECT *
+                              OR (cliProd.Prod_Job_Num IN (SELECT *
                                                                       FROM   #tmp_client_prod_job_num_id)) )
                        AND ( @P_Batch_From IS NULL
                               OR ( batch.Batch_Id >= @P_Batch_From
@@ -597,7 +597,7 @@ AS
                AND ( @P_Project_Id IS NULL
                       OR (Proj.project_id IN (SELECT * FROM   #tmp_project_id)) )
                AND ( @P_Client_Prod_Job_Num_Id IS NULL
-                      OR (cliProd.client_prod_job_num_id IN (SELECT *
+                      OR (cliProd.Prod_Job_Num IN (SELECT *
                                                                       FROM   #tmp_client_prod_job_num_id)) )
                AND ( @P_Batch_From IS NULL
                       OR ( batch.Batch_Id >= @P_Batch_From
