@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 	extend : 'Ext.form.Panel',
 	xtype : 'eor-taxpayment',
 	title : 'Tax Payments',
-	requires : ['Ext.container.Container', 'CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel', 'CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', 'CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm'],
+	requires : ['Ext.container.Container', 'CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel', 'CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', 'CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', 'Ext.grid.plugin.CellEditing'],
 	controller : 'eor-taxpayment-viewctrl',
 	viewModel : {
 		type : 'eor-taxpayment-viewmodel'
@@ -146,22 +146,35 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			pack : 'start'
 		},
 		items : [{
-			xtype : 'customgrid',
+			xtype : 'grid',
 			// this model name property is used to add column level filter based upon model data type
-			modelName : 'CapsPay.model.eor.TaxPayment',
-			// selType : 'cellmodel',
+//			modelName : 'CapsPay.model.eor.TaxPayment',
 			reference : 'taxPaymentGrid',
-			selModel : {
+			
+			selType : 'cellmodel',
+			plugins : [{
+				ptype : 'cellediting',
+				clicksToEdit : 1,
+				pluginId : 'cellediting',
+				listeners : {
+					beforeedit : 'onGridEditorBeforeEdit'
+				}
+
+			}],
+			/*selModel : {
 				selType : 'checkboxmodel',
-				mode : 'MULTI'/*
-								 * , listeners : { select : 'onGridRecordSelect' }
-								 */
-			},
-			/*
-			 * plugins : [ { ptype : 'rowediting', clicksToMoveEditor : 1, autoCancel : false, pluginId : 'rowediting'
-			 * 
-			 *  } ],
-			 */
+				mode : 'MULTI'
+			},*/
+			selModel: Ext.create ('Ext.selection.CheckboxModel'),
+		        /*checkOnly: true,
+		        listeners: {
+		            selectionchange: function(model, records) {
+		                if (records[0] && !cellediting.editing) {
+		                	cellediting.startEdit(records[0], 2);    // 2 is the number of column you want to edit
+		                }
+		            }
+		        }
+		    }),*/
 			columns : [{
 				text : 'Tax Type Id',
 				minWidth : 100,
@@ -220,7 +233,10 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				store : '{taxPaymentList}'
 			},
 			flex : 1,
-			split : true
+			split : true,
+			listeners : {
+				itemclick : 'onGridRecordSelect'
+			}
 		}, {
 			xtype : 'eor-taxpaymentform',
 			url : 'taxPaymentController/saveOrUpdateTaxPayment',
