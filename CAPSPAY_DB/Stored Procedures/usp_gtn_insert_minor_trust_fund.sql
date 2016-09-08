@@ -330,7 +330,7 @@ AS
           UPDATE ps
           SET    Net_Amount = ps.net_amount - mtf.amount
           FROM   Capspay.Ps_Pay_Sheet ps
-                 INNER JOIN #tmp_mtf_deductions mtf ON mtf.pay_sheet_id = ps.pay_sheet_id
+                 INNER JOIN (SELECT Pay_Sheet_id,SUM(amount) AS amount FROM #tmp_mtf_deductions GROUP BY Pay_Sheet_id) mtf ON mtf.pay_sheet_id = ps.pay_sheet_id
           WHERE  ps.is_deleted = 0
 
           SELECT *,
@@ -352,7 +352,7 @@ AS
                              Partition BY ps.pay_sheet_id
                              ORDER BY pp.payment_number DESC) AS pp_rownum
                   FROM   Capspay.Ps_Payment pp
-                  JOIN   #tmp_mtf_deductions mtf ON mtf.pay_sheet_id = pp.pay_sheet_id
+                  JOIN   (SELECT Pay_Sheet_id,SUM(amount) AS amount FROM #tmp_mtf_deductions GROUP BY Pay_Sheet_id) mtf ON mtf.pay_sheet_id = pp.pay_sheet_id
                   JOIN   Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
                                                     AND ps.is_deleted = 0
                   WHERE  pp.is_deleted = 0 --AND ps.Pay_Sheet_Id=2740824
