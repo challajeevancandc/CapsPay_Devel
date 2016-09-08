@@ -2008,6 +2008,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				return;
 			}
 			// Set header details
+			me.getCurrentBatchDetail(headerBatchId);
 			timecardDetailStore.load(function(records, operation, success) {
 				if (success) {
 					/*
