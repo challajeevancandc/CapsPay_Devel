@@ -1047,6 +1047,14 @@ public class HtgServiceImpl implements HtgService
 						tcg.setPayTypeCode("IDLE");
 					} else if ("HNW".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 						tcg.setPayTypeCode("HOL");
+					} else if ("CANC".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+						tcg.setPayTypeCode("CANC");
+					} else if ("HWDAY".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+						tcg.setPayTypeCode("HWDAY");
+					} else if ("DOWN".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+						tcg.setPayTypeCode("DOWN");
+					} else if ("WOT".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+						tcg.setPayTypeCode("WOT");
 					} else {
 						tcg.setPayTypeCode(punchData.getPayType());
 					}
