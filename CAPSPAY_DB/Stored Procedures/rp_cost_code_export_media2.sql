@@ -3,13 +3,27 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_media2] @P_Invoice_Number_From BIGINT,
+ALTER PROCEDURE [CapsPay].[rp_cost_code_export_media2] @P_Invoice_Number_From BIGINT,
                                                         @P_Invoice_Number_To   BIGINT,
                                                         @P_Rpt_Format          VARCHAR(50),
                                                         @P_User_Id             INT,
                                                         @P_Eor_Id              TINYINT
 AS
   BEGIN
+  /*
+
+
+exec [CapsPay].[rp_cost_code_export_media2] @P_Invoice_Number_From = 1000614422,
+                                                        @P_Invoice_Number_To   = 1000614422,
+                                                        @P_Rpt_Format          = 'CSV',
+                                                        @P_User_Id             = 707,
+                                                        @P_Eor_Id              = 1
+
+
+
+
+
+  */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -666,8 +680,6 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 
 
 
-
-
       INSERT INTO #tresult
                   (record_type,
                    invoice_number,
@@ -961,9 +973,13 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 
       -- If there are no earnings records, then it is a batch fee only billing and we must create a "dummy employee" earnings record using fringe record info
       --
+
+
+
       SELECT @Earnings_Record_Count = COUNT(*)
       FROM   #tresult
       WHERE  record_type = 'Earnings';
+
 
       IF @Earnings_Record_Count < 1
         BEGIN
@@ -1040,7 +1056,10 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
              --	'\r'
              ''
       FROM   #tresultfinal tResult
-      WHERE  ((isnull(tresult.earnings_amount, 0)
+      WHERE  ((isnull(tresult.vacation, 0))
+			+ (isnull(tresult.holiday, 0))
+			+ (isnull(tresult.overtime_amount, 0))
+			  + (isnull(tresult.earnings_amount, 0)
                + isnull(tResult.rate, 0)
                + isnull(tResult.earnings_units, 0)) <> 0)
       ORDER  BY
@@ -1097,6 +1116,10 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
       ORDER  BY
         record_order,
         rec_id
+
+
+
+
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
