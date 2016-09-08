@@ -691,13 +691,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			Object contextConn = null;
 			if (dbConnectorNum > 0) {
 				try {
-					contextConn = context.lookup("java:/comp/env/jdbc/capspayReport" + dbConnectorNum);
+					contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport" + dbConnectorNum);
 				} catch (Exception e) {
 					dbConnectorNum = 0;
 				}
 			}
 			if ((dbConnectorNum == 0) || (contextConn == null)) {
-				contextConn = context.lookup("java:/comp/env/jdbc/capspayReport");
+				contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport");
 			}
 
 			DataSource dataSource = (DataSource) contextConn;
@@ -1254,6 +1254,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							 * group is run-by-cpjn, the run-by-invoice flag
 							 * will be zero on all reports
 							 */
+							
 							/*
 							 * for(String invoiceNum :
 							 * gtnData.getInvoiceList()){ invoiceParams =
