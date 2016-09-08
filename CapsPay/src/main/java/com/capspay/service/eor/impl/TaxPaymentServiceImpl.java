@@ -46,12 +46,9 @@ public class TaxPaymentServiceImpl extends ConcurrencyControllServiceUtility imp
 		BeanUtils.copyProperties(taxPaymentDto, taxPayment);
 		
 		//Save/Update/Delete
-		if (taxPaymentDto.getTaxPaymentId() == null || taxPaymentDto.getTaxPaymentId() < 1) {
-			taxPayment.setTaxPaymentId(null);
-			taxPayment.setUpdateCount(0);
-		} else {
-			taxPayment.setUpdateCount(taxPaymentDto.getUpdateCount() + 1);
-		}
+		taxPayment.setTaxPaymentId(null);
+		taxPayment.setUpdateCount(0);
+		
 		if (taxPayment.getBankId() == null || taxPayment.getBankId() == 0) {
 			taxPayment.setBankId(null);
 		}
