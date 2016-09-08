@@ -769,12 +769,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 					me.lookupReference('tbDeleteBtn').setDisabled(false);
-					Ext.MessageBox.hide();
+//					Ext.MessageBox.hide();
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 				}
 			},
 			failure : function(response) {
@@ -951,6 +952,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			params : paramsObject,
 			success : function(response) {
 				try {
+					Ext.MessageBox.hide();
 					if (response.responseText != "") {
 						var result = Ext.decode(response.responseText);
 						result.updateDatetime = Ext.util.Format.date(new Date(result.updateDatetime), Helper.getDefaultDateTimeFormat());
@@ -958,7 +960,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						Ext.apply(eorEmployeeI9Record.data, result);
 						me.eorEmployeeI9Detail = eorEmployeeI9Record;
 						me.lookupReference('eorEmployeeI9Form').loadRecord(eorEmployeeI9Record);
-						me.setEorEmployeeI9(eorEmployeeI9Record.data)
+						me.setEorEmployeeI9(eorEmployeeI9Record.data);
+						me.checkCDocument(eorEmployeeI9Record.data);
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -975,7 +978,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		});
 	},
-
+	
+	checkCDocument : function(record) {
+		var me = this;
+		if (record.documentC == 'C01') {
+			me.lookupReference('listCIssuingAuthority').hide();
+			me.lookupReference('listCDocumentNumber').hide();
+			
+			me.lookupReference('listCIssuingAuthorityDspField').setValue(record.issuingAuthorityC);
+			me.lookupReference('listCDocumentNumberDspField').setValue(record.documentNumberC);
+			me.lookupReference('listCIssuingAuthorityDspField').show();
+			me.lookupReference('listCDocumentNumberDspField').show();
+		} else {
+			me.lookupReference('listCIssuingAuthority').show();
+			me.lookupReference('listCDocumentNumber').show();
+			
+			me.lookupReference('listCIssuingAuthorityDspField').setValue('');
+			me.lookupReference('listCDocumentNumberDspField').setValue('');
+			me.lookupReference('listCIssuingAuthorityDspField').hide();
+			me.lookupReference('listCDocumentNumberDspField').hide();
+		}
+	},
+	
 	setEorEmployeeI9 : function(record) {
 		var me = this;
 		me.prevEorEmployeeI9 = {
