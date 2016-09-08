@@ -14,7 +14,7 @@ CREATE PROCEDURE [CapsPay].[usp_adjustment_credit_debit_timecards] (@P_Cred_Debt
                                                                 @P_Use_Orig_Fed_State_W4      BIT,
                                                                 @P_Refund_Orig_Fees           BIT,
                                                                 @P_Force_Mtf_Refund           BIT,
-																@P_Force_Garnishments_Refund  BIT,
+												    @P_Force_Garnishments_Refund  BIT,
                                                                 @P_Reduce_Fwt_To_Avoid_Recoup BIT,
                                                                 @P_Reduce_Swt_To_Avoid_Recoup BIT,
                                                                 @P_Net_Returned               BIT,												    
@@ -282,7 +282,7 @@ AS
                    created_on,
                    updated_by,
                    updated_on)
-      SELECT     tch.timecard_header_id AS Timecard_Header_Id,
+      SELECT     DISTINCT tch.timecard_header_id AS Timecard_Header_Id,
                  0 AS Is_Negative_Adjustment,
                  @P_Is_Adj_Billing AS Is_Adjust_Billing,
                  @P_Adj_Eor AS Is_Adjust_EOR,
@@ -303,7 +303,6 @@ AS
                  @P_User_Id AS Updated_By,
                  GETDATE() AS Updated_On
       FROM       Capspay.Tc_Timecard_Header tch
-      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      batch_id = @P_Cred_Debt_Batch_Id
@@ -1370,7 +1369,7 @@ AS
                    created_on,
                    updated_by,
                    updated_on)
-      SELECT     tch.timecard_header_id AS Timecard_Header_Id,
+      SELECT     DISTINCT tch.timecard_header_id AS Timecard_Header_Id,
                  @P_Is_Neg_Only AS Is_Negative_Adjustment,
                  @P_Is_Adj_Billing AS Is_Adjust_Billing,
                  @P_Adj_Eor AS Is_Adjust_EOR,
@@ -1396,6 +1395,7 @@ AS
                                                                AND tcha.is_deleted = 0
       WHERE      batch_id = @P_Cred_Debt_Batch_Id
                  AND isnull(tcha.is_negative_adjustment, 0) = 0
+			  AND tch.Is_Deleted=0
 
       INSERT INTO Capspay.Tc_Timecard_Day
                   (timecard_header_id,
