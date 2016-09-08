@@ -208,7 +208,7 @@ WHERE           ig.eor_id = @P_Eor
                       OR (Proj.project_id IN (SELECT *
                                               FROM   #tmp_project_id)))
                 AND ((@P_Client_Prod_Job_Num_Id IS NULL
-                       OR (cpjn.client_prod_job_num_id IN (SELECT *
+                       OR (cpjn.Prod_Job_Num IN (SELECT *
                                                            FROM   #tmp_client_prod_job_num_id)))
                       OR (@P_Aggregate_By = 'CPJN'
                           AND @P_Client_Prod_Job_Num_Id IS NULL

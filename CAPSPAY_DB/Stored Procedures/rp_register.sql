@@ -490,7 +490,7 @@ AS
                                                                        AND tch.is_deleted = 0
                           INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Tcd.client_prod_job_num_id, Tch.client_prod_job_num_id)
                           WHERE      tcg.is_deleted = 0
-                                     AND cpjn.client_prod_job_num_id IN (SELECT *
+                                     AND cpjn.Prod_Job_Num IN (SELECT *
                                                                          FROM   #tmp_client_prod_job_num_id)
                           UNION ALL
                           SELECT     tch.pay_sheet_id
@@ -500,7 +500,7 @@ AS
                           INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Tch.client_prod_job_num_id)
                           WHERE      tcg.is_deleted = 0
                                      AND tcg.timecard_day_id IS NULL
-                                     AND cpjn.client_prod_job_num_id IN (SELECT *
+                                     AND cpjn.Prod_Job_Num IN (SELECT *
                                                                          FROM   #tmp_client_prod_job_num_id)
                           UNION ALL
                           SELECT     tch.pay_sheet_id
@@ -509,7 +509,7 @@ AS
                                                                        AND tch.is_deleted = 0
                           INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(Tce.client_prod_job_num_id, Tch.client_prod_job_num_id)
                           WHERE      tce.is_deleted = 0
-                                     AND cpjn.client_prod_job_num_id IN (SELECT *
+                                     AND cpjn.Prod_Job_Num IN (SELECT *
                                                                          FROM   #tmp_client_prod_job_num_id)
                           UNION ALL
                           SELECT     tch.pay_sheet_id
@@ -518,7 +518,7 @@ AS
                                                                        AND tch.is_deleted = 0
                           INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = Tch.client_prod_job_num_id
                           WHERE      tco.is_deleted = 0
-                                     AND cpjn.client_prod_job_num_id IN (SELECT *
+                                     AND cpjn.Prod_Job_Num IN (SELECT *
                                                                          FROM   #tmp_client_prod_job_num_id)) AS a
               END
 
