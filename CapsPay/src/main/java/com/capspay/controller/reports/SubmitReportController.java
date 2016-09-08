@@ -90,6 +90,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("peor", ""+eorId);
 		parameters.put("reportSubmitType", "UserSubmitted");
 		parameters.put("exportDirectory", "/var/export_dir");
+		parameters.put("pReportId", "1");
 		parameters.put("pIsGtnProcess", "0");
 		return this.submitReportService.buildReport(parameters);
 	}
