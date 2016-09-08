@@ -91,6 +91,14 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		me.currentGrid = me.lookupReference('taxPaymentGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.eorId = eorCmb.getValue();
+		formFieldValues.sentToGl = me.lookupReference('cbIsSentToGl').getValue() ? 1 : 0;
+		formFieldValues.checkNumber = me.lookupReference('txtCheckNumber').getValue();
+		formFieldValues.bankId = me.lookupReference('cmbBank').getValue();
+		formFieldValues.fromPayYearMonth = me.lookupReference('dspPaymentYearMonth').getValue();
+		formFieldValues.toPayYearMonth = me.lookupReference('dspTaxYearMonth').getValue();
+		
+		formFieldValues.taxTypeId = me.lookupReference('taxPaymentGrid').getSelection()[0].getData().taxTypeId;
+		
 		if (me.currentForm.isValid() && me.isTaxPaymentValid(me.lookupReference('cmbCheckType'), me.lookupReference('txtCheckNumber'))) {
 			if (formFieldValues.taxPaymentId != null && formFieldValues.taxPaymentId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -98,6 +106,65 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		// Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout : 6000000, // 120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						// me.showPageSpecificMessageBasedUponUpdateCount(record);
+						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+							if (currentGrid.modelName != undefined) {
+								if (isGridListRefresh == null || !isGridListRefresh) {
+//									var modelObj = Ext.create(currentGrid.modelName);
+									me.reloadGrid(currentGrid, currentForm);
+									/*// copy all record data to model object
+									Ext.apply(modelObj.data, record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);*/
+								} else {
+									// reload grid data if isGridListRefresh = true
+									me.reloadGrid(currentGrid, currentForm);
+									// me.lookupReference(me.getView().gridReference).reload();
+								}
+							} else {
+								// Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+						}
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 
 	isTaxPaymentValid : function(cmbCheckType, txtCheckNumber) {
@@ -123,6 +190,15 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		}
 	},
 
+	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
+		var me = this;
+		me.currentRowIndex = ctx.rowIdx;
+		me.currentColIndex = ctx.colIdx;
+		if (ctx.record.getData().isOkToUpdate == 0) {
+			return false;
+		}
+	},
+	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
