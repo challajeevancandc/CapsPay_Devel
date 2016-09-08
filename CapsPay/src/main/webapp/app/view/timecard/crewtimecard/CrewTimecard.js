@@ -1942,7 +1942,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'sickOrVacationColumn',
 					// flex : 1,
 					align : 'center',
-					renderer : 'comboValueRenderer',
+					renderer : 'sickOrVacationRenderer',
 					editor : {
 						xtype : 'combo',
 						selectOnFocus : true,
