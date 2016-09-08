@@ -545,8 +545,8 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 		}
-		// TODO :Find the Hourly Rate unit for sick hours;
-		/*if (!tch.getTimecardType().equalsIgnoreCase("1DSAG")) {
+		// Find the Hourly Rate unit for sick hours;
+		if (!tch.getTimecardType().equalsIgnoreCase("1DSAG")) {
 			timecardDay.setSickOrVacationRate(tch.getNegotiationRate());
 			if (tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_HOUR)) {
 				timecardDay.setSickOrVacationRate(tch.getNegotiationRate());
@@ -560,7 +560,7 @@ public class HtgServiceImpl implements HtgService
 					}
 				}
 			}
-		}*/
+		}
 		
 		// Write to TCG
 		writeToTcg(htgDetails, timecardDay, modifiedPunchList, cdRule);
@@ -1221,7 +1221,7 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// TODO: sick/ Vacation
-		/*if (timecardDay.getSickOrVacationHours().compareTo(BigDecimal.ZERO) > 0) {
+		if (timecardDay.getSickOrVacationHours().compareTo(BigDecimal.ZERO) > 0) {
 			tcg = new TimecardGrossDto();
 			
 			tcg.setMultiplier(new BigDecimal(100));
@@ -1251,7 +1251,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setContractUnionScheduleOccupationId(null);
 			
 			timecardGrossList.add(tcg);	
-		}*/
+		}
 		
 		timecardDay.setTimecardGrossList(timecardGrossList);
 	}
