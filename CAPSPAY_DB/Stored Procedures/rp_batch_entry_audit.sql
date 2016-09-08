@@ -1,4 +1,3 @@
-
 CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
                                                   @P_Project_Id             VARCHAR(Max),
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(Max),
@@ -432,7 +431,7 @@ AS
                                                                                                 concat(';', icl.prod_job_num)
                                                                                          FROM   Capspay.Cl_Client_Prod_Job_Num icl
                                                                                          JOIN   #tmp_client_prod_job_num_id ON #tmp_Client_Prod_Job_Num_Id.client_prod_job_num_id =
-                                                                                                                               icl.client_prod_job_num_id
+                                                                                                                               icl.Prod_Job_Num
                                                                                          ORDER  BY
                                                                                           concat(';', icl.prod_job_num)
                                                                                          FOR Xml Path ('')), 1, 1, '') AS Prod_Job_Num), ';    ')
@@ -582,7 +581,7 @@ AS
                                   OR (Proj.project_id IN (SELECT *
                                                           FROM   #tmp_project_id)))
                             AND (@P_Client_Prod_Job_Num_Id IS NULL
-                                  OR (Cpjn.client_prod_job_num_id IN (SELECT *
+                                  OR (Cpjn.Prod_Job_Num IN (SELECT *
                                                                       FROM   #tmp_client_prod_job_num_id)))
                             AND (@P_Invoice_Date_From IS NULL
                                   OR (Ig.pay_date >= @P_Invoice_Date_From
@@ -1214,7 +1213,7 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                         AND Cpjn.is_deleted = 0
       WHERE      (@P_Client_Prod_Job_Num_Id IS NULL
-                   OR Cpjn.client_prod_job_num_id IN (SELECT * FROM #tmp_client_prod_job_num_id))
+                   OR Cpjn.Prod_Job_Num IN (SELECT * FROM #tmp_client_prod_job_num_id))
       GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
