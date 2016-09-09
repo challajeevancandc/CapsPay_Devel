@@ -492,8 +492,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			if (Helper.getIsAdminApp()) {
 				me.openTimecardScreen();
 			}
-		} else {
-			me.getBatchDetailByBatchNumber(field.getRawValue().trim(), me.lookupReference('headerEorCombo').getValue(), 0);
+		} else {			
+			if (!Helper.isClientUser()) {
+				me.getBatchDetailByBatchNumber(field.getRawValue().trim(), me.lookupReference('headerEorCombo').getValue(), 0);
+			}/* else if (!Helper.isProjectUser()) {
+				me.getBatchDetailByBatchNumber(field.getRawValue().trim(), me.lookupReference('headerEorCombo').getValue(), me.lookupReference('headerClientCombo').getValue());
+			}*/
+			
 		}
 
 	},
@@ -503,7 +508,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		if (e.getKey() == e.ENTER) {
 			if (!Helper.isClientUser()) {
 				me.loadClientAndProject(field);
-			} else {
+			}/* else if (!Helper.isProjectUser()) {
+				me.loadClientAndProject(field);
+			}*/ else {
 				Helper.showMessage('Alert', 'The batch you entered does not exist', null, Ext.MessageBox.INFO);
 				return;
 			}
