@@ -261,7 +261,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	private void saveBillableDeductions(TimecardDeduction timecardDeduction) {
+	public void saveBillableDeductions(TimecardDeduction timecardDeduction) {
 		
 		BillingDeduction billingDeduction = new BillingDeduction();
 		
