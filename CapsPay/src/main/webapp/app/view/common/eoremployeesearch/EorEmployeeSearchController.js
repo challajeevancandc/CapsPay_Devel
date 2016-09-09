@@ -77,7 +77,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.setDefaultValues(selectedRecord);
 				me.parentViewController.getEmployeeWorkedByStateList();
 			} else if (me.parentViewController.type == 'eor-eoremployee-viewctrl') { // Eor Employee
-				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+				me.parentViewController.lookupReference('txtSSN').setValue('');
 				if (me.parentViewController.lookupReference('txtEorEmployeeId') != null) {
 					me.parentViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
 				}
@@ -92,7 +92,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				}
 				me.parentViewController.loadEorEmployeeData(selectedRecord);
 				me.parentViewController.loadEorEmployeeDataNoteTabList(selectedRecord);
-			} else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') { // Eor Employee
+			} else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') { // void adjustment
 				if (me.isTargetSsn == true) {
 					// var eorEmployeeId = selectedRecord.get('eorEmployeeId');
 					me.parentViewController.lookupReference('txtTargetssn').setValue(selectedRecord.get('ssn'));
