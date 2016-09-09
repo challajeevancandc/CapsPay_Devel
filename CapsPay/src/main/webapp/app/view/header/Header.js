@@ -42,6 +42,7 @@ Ext.define('CapsPay.view.header.Header', {
 		xtype : 'button',
 		scale : 'medium',
 		// type: 'logout',
+		tabIndex: -1,
 		iconCls : 'x-fa fa-question-circle',
 		tooltip : 'Click to see user guide',
 		listeners : {
@@ -51,6 +52,7 @@ Ext.define('CapsPay.view.header.Header', {
 		xtype : 'button',
 		scale : 'medium',
 		// type: 'logout',
+		tabIndex: -2,
 		iconCls : 'x-fa fa-sign-out',
 		tooltip : 'Click to log off',
 		listeners : {

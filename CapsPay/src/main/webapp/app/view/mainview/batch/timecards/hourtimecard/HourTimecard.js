@@ -649,27 +649,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								fieldLabel : 'TK1',
 								reference : 'tk1Name',
 								name : 'tk1Value',
-								tabIndex : 6
+								tabIndex : 6,
+								enableKeyEvent:true,
+								listeners:{
+									specialkey:function(field,e){
+										if(e.getKey()===e.TAB){
+											e.stopEvent();
+											var form=field.up('form');
+											var btn=form.up().down('*[itemId=saveandNewBtn]');
+											btn.focus();
+										}
+									}
+								}
 							}, {
 								fieldLabel : 'TK2',
 								reference : 'tk2Name',
-								name : 'tk2Value',
-								tabIndex : 6
+								name : 'tk2Value'
 							}, {
 								fieldLabel : 'TK3',
 								reference : 'tk3Name',
-								name : 'tk3Value',
-								tabIndex : 6
+								name : 'tk3Value'
 							}, {
 								fieldLabel : 'TK4',
 								reference : 'tk4Name',
-								name : 'tk4Value',
-								tabIndex : 6
+								name : 'tk4Value'
 							}, {
 								fieldLabel : 'TK5',
 								reference : 'tk5Name',
-								name : 'tk5Value',
-								tabIndex : 6
+								name : 'tk5Value'
 							}]
 						}, {
 							xtype : 'fieldcontainer',
@@ -733,8 +740,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								valueField : 'clientProductionJobNumberId',
 								displayField : 'productionJobNumberDescription',
 								queryMode : 'local',
-								name : 'clientProductionJobNumberId',
-								tabIndex : 6
+								name : 'clientProductionJobNumberId'
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'Work Zone',
@@ -752,15 +758,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								 * tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{workZone} - {workZoneDescription}', '</div>', '</tpl>' ),
 								 */
 								queryMode : 'local',
-								name : 'workZone',
-								tabIndex : 7
+								name : 'workZone'
 							}, {
 								xtype : 'checkbox',
 								fieldLabel : 'On Production',
 								inputValue : 1,
 								name : 'isProduction',
-								uncheckedValue : 0,
-								tabIndex : 8
+								uncheckedValue : 0
 							}]
 						}, {
 							columnWidth : 0.40,
@@ -773,8 +777,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								xtype : 'textfield',
 								fieldLabel : 'Voucher #',
 								maxLength : 15,
-								name : 'voucherNumber',
-								tabIndex : 6
+								name : 'voucherNumber'
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'Work Status',
@@ -792,8 +795,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								 * tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{workStatus} - {workStatusDescription}', '</div>', '</tpl>' ),
 								 */
 								queryMode : 'local',
-								name : 'workStatus',
-								tabIndex : 7
+								name : 'workStatus'
 							}, {
 								xtype : 'numberfield',
 								minValue : 0, // prevents negative numbers
@@ -806,8 +808,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								maxValue : 8,
 								fieldLabel : 'Day',
 								reference : 'dayField',
-								name : 'day',
-								tabIndex : 8
+								name : 'day'
 							}]
 						}]
 					}]
@@ -820,22 +821,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					buttons : [{
 						xtype : 'button',
 						margin : '0 0 0 5',
-						text : 'Save As New',
+						text : 'Save New',
+						itemId:'saveandNewBtn',
 						reference : 'saveAsNewButton',
 						handler : 'onSaveAsNewBtnClick',
-						tabIndex : -1
+						tabIndex : 7
 					}, {
 						xtype : 'button',
 						margin : '0 0 0 5',
 						text : 'Update',
 						reference : 'updateButton',
-						handler : 'onUpdateBtnClick'
+						handler : 'onUpdateBtnClick',
+						tabIndex : 8
+							
 					}, {
 						xtype : 'button',
 						margin : '0 0 0 5',
 						text : 'Delete',
 						reference : 'deleteButton',
-						handler : 'onDeleteBtnClick'
+						handler : 'onDeleteBtnClick',
+						tabIndex : 9
 					}]
 				}]
 			}]
