@@ -49,7 +49,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var me = this;
 		if (selectedRecord != undefined) {
 			me.lookupReference('timecardExpenseForm').loadRecord(selectedRecord);
-			me.lookupReference('deleteButton').enable();
+			if (me.crewTimecardController.isOpen(me.batchStatus)) {
+				me.lookupReference('deleteButton').enable();
+			}
 		}
 	},
 
