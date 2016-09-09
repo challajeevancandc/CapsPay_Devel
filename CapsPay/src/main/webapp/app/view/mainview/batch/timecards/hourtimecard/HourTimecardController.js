@@ -1546,10 +1546,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		return me.lookupReference('hourcardGrid').getStore().last().data.workEndDate;
 	},
 
-	/*
-	 * returns true if the passed status is 'Open'
-	 */
-
 	isOpen : function() {
 		var me = this;
 		var batchInformation = Helper.getCurrentBatchData();
