@@ -1956,7 +1956,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						displayField : 'description',
 						queryMode : 'local'
 					},
-					width : 120
+					width : 100
 				}, {
 					text : "Hours",
 					dataIndex : 'sickOrVacationHours',
@@ -1970,7 +1970,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						minValue : 0,
 						maxValue : 8
 					},
-					width : 60
+					width : 70
 				}]
 			},
 			layout : 'fit',
