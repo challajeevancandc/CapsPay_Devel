@@ -1146,6 +1146,13 @@ SET    file_name = 'aso_phbp_report.jasper',
 WHERE  report_id = 706 ;
 GO 
 
+UPDATE Capspay.Rp_Report
+SET    file_name = 'sag_pphp_report.jasper',
+       update_count = update_count + 1,
+	  updated_on = GETDATE()
+WHERE  report_id = 601 ;
+GO 
+
 
 SELECT     -- emaster.Eor_Employee_Master_Id, eo.Eor_Employee_Id, eo.Eor_Id, eo.Employee_Type_Id, em.Employee_Id, em.*
 em.employee_id
