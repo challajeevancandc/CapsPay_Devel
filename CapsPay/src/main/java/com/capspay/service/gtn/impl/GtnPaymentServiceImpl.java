@@ -92,7 +92,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			BigDecimal savedCashedNet = BigDecimal.ZERO;
 			
 			boolean isBillableDeduction  = false;
-			int deductionTypeId = 1;
+			Integer deductionTypeId = 1;
 			
 			while (paymentData != null) {
 				

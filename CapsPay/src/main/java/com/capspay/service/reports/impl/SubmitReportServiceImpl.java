@@ -617,7 +617,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
 		
-		if (report.isDiskExport() == true) {
+		if (report.isDiskExport() == true || report.getReportCode().startsWith("TJ_COST_CODE_EXPORT")) {
 			uniqueFilename = paramsCopy.get("pInvoice_from");
 		} 
 
