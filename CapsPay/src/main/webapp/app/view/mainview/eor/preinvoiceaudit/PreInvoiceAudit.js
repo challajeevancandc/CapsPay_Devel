@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 		region : 'center',
 		xtype : 'grid',
 		viewConfig : {
+			enableTextSelection:true,
 			// based upon adjustment change the row
 			// color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
