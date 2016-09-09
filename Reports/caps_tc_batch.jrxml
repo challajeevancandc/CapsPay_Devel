@@ -773,7 +773,7 @@ $]]></text>
 					<text><![CDATA[OTHER
 $]]></text>
 				</staticText>
-				<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
 					<reportElement uuid="22ac78b6-6d50-49f9-9e12-74863bb4a5ef" key="textField-7" x="86" y="47" width="50" height="12">
 						<printWhenExpression><![CDATA[new Boolean($F{MIL_Amount}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
 					</reportElement>
