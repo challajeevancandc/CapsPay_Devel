@@ -163,6 +163,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					xtype : 'hiddenfield',
 					name : 'distantProdFeeCap'
+				},{
+					xtype : 'hiddenfield',
+					name : 'prodFeeUnits'
 				}, {
 					xtype : 'displayfield',
 					margin : '0 0 0 5',

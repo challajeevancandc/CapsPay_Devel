@@ -856,6 +856,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
 			detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
 			detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
+			
+			// Update prod fee details
+			if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+				detailProjectEmployeeOccupationDto.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
+				detailProjectEmployeeOccupationDto.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
+				detailProjectEmployeeOccupationDto.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
+			}
+			
 			detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
 			crewTimecardDto.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
 			crewTimecardDto.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());

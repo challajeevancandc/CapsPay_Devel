@@ -52,6 +52,8 @@ public class HtgTimecardHeaderDto implements Serializable {
 	private int isSucces = 1;
 	
 	private BigDecimal prodFeeCap = BigDecimal.ZERO;
+	
+	private String prodFeeUnits;
 
 	List<HtgTimecardDayDto> timecardDayList = new ArrayList<HtgTimecardDayDto>();
 
@@ -239,6 +241,14 @@ public class HtgTimecardHeaderDto implements Serializable {
 
 	public void setProdFeeCap(BigDecimal prodFeeCap) {
 		this.prodFeeCap = prodFeeCap;
+	}
+
+	public String getProdFeeUnits() {
+		return prodFeeUnits;
+	}
+
+	public void setProdFeeUnits(String prodFeeUnits) {
+		this.prodFeeUnits = prodFeeUnits;
 	}
 
 }

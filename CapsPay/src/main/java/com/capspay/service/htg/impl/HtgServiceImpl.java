@@ -557,7 +557,7 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// Calculate for PROD Fee
-		if (timecardDay.getIsPayProdFee() == 1 && !tch.getRateUnit().equalsIgnoreCase("H") && timecardDay.getProdFee().compareTo(BigDecimal.ZERO) > 0) {
+		if (htgDetails.getIsPayProdFee() == 1 && !tch.getRateUnit().equalsIgnoreCase("H") && timecardDay.getProdFee().compareTo(BigDecimal.ZERO) > 0) {
 			BigDecimal prodFee = timecardDay.getProdFee();
 			
 			// If weekly, calculate prod fee / guar days.
@@ -573,11 +573,19 @@ public class HtgServiceImpl implements HtgService
 			
 			// Check weekly production fee limit
 			if (tch.getProdFeeCap().compareTo(BigDecimal.ZERO) > 0) {
-				if (htgDetails.getTotalProdFee().compareTo(tch.getProdFeeCap()) >= 0) {
-					prodFee = BigDecimal.ZERO;
-				} else if (htgDetails.getTotalProdFee().add(prodFee).compareTo(tch.getProdFeeCap()) >= 0) {
-					// Partial prod fee
-					prodFee = tch.getProdFeeCap().subtract(htgDetails.getTotalProdFee());
+				if ("W".equalsIgnoreCase(tch.getProdFeeUnits())) {
+					// Weekly limit
+					if (htgDetails.getTotalProdFee().compareTo(tch.getProdFeeCap()) >= 0) {
+						prodFee = BigDecimal.ZERO;
+					} else if (htgDetails.getTotalProdFee().add(prodFee).compareTo(tch.getProdFeeCap()) >= 0) {
+						// Partial prod fee
+						prodFee = tch.getProdFeeCap().subtract(htgDetails.getTotalProdFee());
+					}
+				} else if ("D".equalsIgnoreCase(tch.getProdFeeUnits())) {
+					// Daily limit
+					if (tch.getProdFeeCap().compareTo(prodFee) >= 0) {
+						prodFee = tch.getProdFeeCap();
+					}
 				}
 			}
 			
