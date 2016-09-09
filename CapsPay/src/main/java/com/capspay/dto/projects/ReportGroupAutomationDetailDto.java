@@ -30,6 +30,8 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 
 	private int isGroupEditCopies;
 	private int isGroupInvoiceCopies;
+	
+	private String diskFormat;
 
 	public Long getReportId() {
 		return reportId;
@@ -165,6 +167,14 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 
 	public void setIsGroupInvoiceCopies(int isGroupInvoiceCopies) {
 		this.isGroupInvoiceCopies = isGroupInvoiceCopies;
+	}
+
+	public String getDiskFormat() {
+		return diskFormat;
+	}
+
+	public void setDiskFormat(String diskFormat) {
+		this.diskFormat = diskFormat;
 	}
 
 }

@@ -1,5 +1,7 @@
 package com.capspay.service.reports.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.BufferedWriter;
@@ -34,20 +36,6 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExporterParameter;
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
-import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
-import net.sf.jasperreports.engine.util.JRLoader;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -95,6 +83,20 @@ import com.lowagie.text.pdf.PdfName;
 import com.lowagie.text.pdf.PdfNumber;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
+
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -607,16 +609,21 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String rptName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
 
 		String invGrp = paramsCopy.get("pInvoiceGroup_from");
-		if ("TJ_COST_CODE_EXPORT".equals(report.getReportCode()) && invGrp != null && !invGrp.isEmpty())
-		rptName += "_IG" + invGrp;
+		if ("TJ_COST_CODE_EXPORT".equals(report.getReportCode()) && invGrp != null && !invGrp.isEmpty()) {
+			rptName += "_IG" + invGrp;
+		}
 		paramsCopy.put("reportName", rptName);
 		String reportName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
 
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
+		
+		if (report.isDiskExport() == true) {
+			uniqueFilename = paramsCopy.get("pInvoice_from");
+		} 
 
 		paramsCopy.put("uniqFilename", uniqueFilename);
 
-		String reportFormat = paramsCopy.get("reportFormat");
+		String reportFormat = paramsCopy.get("reportFormat"); 
 		if (report.isDiskExport()) {
 			String expF = report.getReportFormats();
 			if ((expF != null) && (expF.length() < 4)) {
@@ -712,7 +719,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			String callParms = "";
 			for (int i = 0; i < paramKeys.size(); i++) {
 				key = paramKeys.get(i);
-				val = paramsCopy.get(key);
+				if ("pPrintParams".equals(key)) {
+					val = "1";
+				} else {
+					val = paramsCopy.get(key);	
+				}
+				
 				if (key.endsWith("_from") && oldKey == null && oldVal == null && !key.contains("Client") && !key.contains("Project")) {
 					oldKey = key;
 					oldVal = val;
@@ -723,6 +735,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					oldVal = null;
 				}
 				callParms = callParms + key + "=" + val + " ";
+				
 				if (val == null || val.isEmpty()) {
 					cs.setNull(i + 1, Types.VARCHAR);
 
@@ -731,6 +744,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 
+			System.err.println(callParms);
+			
 			ResultSet rs = cs.executeQuery();
 			callSproc.setEndTime();
 
@@ -759,11 +774,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
 					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
-
-				// TODO: will need to handle user viewerable options.
-				//results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			}
-			// TODO: will need to handle user viewerable options.
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			results.put("fileExt", paramsCopy.get("fileExt"));
 
@@ -1108,6 +1119,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new LinkedList<ReportGroupAutomationDetailDto>();
 						
 						int groupCopies = 1;
+						
+						String clientDiskFromat= null;
 
 						// Iterate through all reports
 						for (ReportGroupAutomationDetailDto report : automationDetail) {
@@ -1117,6 +1130,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							/*if ((isEdit ? report.isEditCopies() : report.getInvoiceCopies() == 0) !report.isEditCopies() || (!report.isCheck() && preInvoiceAudit.getIsCheckReissue() == 1)) {
 								continue;
 							}*/
+							
+							if (StringUtils.isNotBlank(report.getDiskFormat())) {
+								clientDiskFromat = report.getDiskFormat();
+							}
 							
 							if (invoiceGroup.getIsFinalized() == 0  && report.getReportName().contains("Batch Entry")) {
 								batchEntryAuditReports.add(report);
@@ -1249,61 +1266,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 
 							/***
-							 * Do disk export for reports with child reports -
-							 * first make another clone of the params If the
-							 * group is run-by-cpjn, the run-by-invoice flag
-							 * will be zero on all reports
-							 */
-							
-							/*
-							 * for(String invoiceNum :
-							 * gtnData.getInvoiceList()){ invoiceParams =
-							 * BWReportUtil.cloneParams(params);
-							 * invoiceParams.put("pInvoice_from",invoiceNum);
-							 * invoiceParams.put("pInvoice_to", invoiceNum);
-							 * 
-							 * for(RpReportAutomatedRow _report : exportRpts){
-							 * report = _report; String fileName = ""; if
-							 * (report.getIsCheck() != 1) {
-							 * 
-							 * if ((report.getChildReportCode() != null) &&
-							 * (!report.getChildReportCode().isEmpty()) &&
-							 * (invoiceNum != null)) { //handle child reports
-							 * for disk export String idEor =
-							 * invoiceParams.get("peor"); if ((idEor != null)) {
-							 * 
-							 * SqlMapClient sqlMapper =
-							 * IbatisConfig.getSqlMapInstance(); Long idReport =
-							 * new Long(report.getIdReport()); RpReportRow row =
-							 * (RpReportRow) sqlMapper.queryForObject(
-							 * "RpReportSqlMap.getChildReport", idReport); if
-							 * ((row!=null) && (row.isGenericDiskExport())) {
-							 * RpReportRow rowE =
-							 * RpReportSqlServiceImpl.getClientDiskReport
-							 * (idReport, invoiceNum, sqlMapper, idEor);
-							 * 
-							 * if ((rowE != null) && (rowE.getExportDir() !=
-							 * null) && (!rowE.getExportDir().isEmpty())) {
-							 * rowE.setChild(true); rowE.setDiskExport(true);
-							 * rowE.setIsGenericDiskExport(0); boolean
-							 * usingOutPath = true; String exportDir =
-							 * invoiceParams.get("eorExportDir"); if ((exportDir
-							 * == null) || (exportDir.isEmpty())) { exportDir =
-							 * ServerProperties.fileServerOutPath; //"/var/tmp";
-							 * } File eorExportDir = new File(exportDir); File
-							 * baseDir; baseDir = new
-							 * File(eorExportDir,rowE.getExportDir());
-							 * if(rowE.getSproc()!=null &&
-							 * !rowE.getSproc().isEmpty()){ //ignore returned
-							 * map, since it will write file
-							 * BWStoredProcedureReport
-							 * .buildReport(invoiceParams, rowE, baseDir,
-							 * eorExportDir, usingOutPath); } } } } }
-							 * 
-							 * } } }
-							 */
-
-							/***
 							 * 
 							 * Do check reports last
 							 * 
@@ -1325,21 +1287,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 								}
 							}
-
-						/*} catch (FileNotFoundException fnfe) {
-							String msg = "File " + report.getFileName() + " could not be found on the file system " + environment.getProperty("FILESERVER_RPTPATH");
-							preInvoiceAudit.setErrorMessage(msg);
-							return preInvoiceAudit;
-						} catch (JRException e) {
-							String msg = e.getMessage().isEmpty() ? e.toString() : e.getMessage();
-							// All or nothing successful completion of all
-							// reports
-
-							logger.error(e.toString());
-
-							preInvoiceAudit.setErrorMessage(msg);
-							return preInvoiceAudit;
-*/						} catch (Exception e) {
+						} catch (Exception e) {
 							String msg = e.getMessage().isEmpty() ? e.toString() : e.getMessage();
 							// All or nothing successful completion of all
 							// reports
@@ -1423,15 +1371,27 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, "Processed");
 						}
 					
-
-						if (logger.isDebugEnabled()) {
-							logger.debug("******************* BWReportAutomatedService.buildReportGroupProject EVENTS");
-							for (ReportEvent event : reportEvents) {
-								logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
+						try {
+							// Client disk export 
+							if (StringUtils.isNotBlank(clientDiskFromat) && invoiceGroup.getIsFinalized() == 1) {
+								List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
+								ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+								File eorExportDir = new File(exportDirectory);
+								File baseDir;
+								baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
+								clientDiskReport.setDiskExport(true);
+								for (String invoiceNumber : invoiceList) {
+									parameters.put("pInvoice_from", invoiceNumber);
+									parameters.put("pInvoice_to", invoiceNumber);
+									parameters.put("reportFormat", clientDiskReport.getReportFormats());
+									parameters.put("pRptFmt", clientDiskReport.getReportFormats());
+									
+									buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
+								}
 							}
-							logger.debug("******************* END BWReportAutomatedService.buildReportGroupProject EVENTS");
+						} catch (Exception e) {
+							
 						}
-
 					}
 				}
 			}
