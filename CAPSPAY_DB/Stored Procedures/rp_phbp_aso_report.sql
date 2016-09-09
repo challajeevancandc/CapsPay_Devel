@@ -28,40 +28,40 @@ CREATE PROCEDURE [CapsPay].[rp_phbp_aso_report]  @P_Office_Id          INT,
                                                 @P_User_Id            INT
 -- User running report
 AS
-  BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
-      DECLARE @Swgv_Username VARCHAR(8000);
-      DECLARE @Swgv_Field_Delimiter VARCHAR(8000);
-      DECLARE @Swgv_Ptransmissiondate VARCHAR(8000);
-      DECLARE @Swgv_Paramstr VARCHAR(8000);
-      DECLARE @Swgv_Rownum VARCHAR(8000);
-      DECLARE @Sql NVARCHAR(MAX);
-
-      IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '57' -- running from CR, not Application
-        BEGIN
-            SET @P_Office_Id = NULL;
-            SET @P_Client_Id = 'RSAU01';
-            SET @P_Union_Local_Id = NULL;
-            SET @P_Contract_Id = 'PHBP, PHBP2-PSA-AICP';
-            SET @P_Invoice_Num_From = NULL;
-            SET @P_Invoice_Num_To = NULL;
-            SET @P_Job_Num = NULL;
-            SET @P_Batch_Id_From = NULL;
-            SET @P_Batch_Id_To = NULL;
-            SET @P_Invoice_Date_From = '2014-02-02';
-            SET @P_Invoice_Date_To = '2014-02-21';
-            SET @P_Check_Date_From = NULL;
-            SET @P_Check_Date_To = NULL;
-            SET @P_Work_Date_From = NULL;
-            SET @P_Work_Date_To = NULL;
-            SET @P_Sort_By = 'Client';
-            SET @P_Eor_Id = '1';
-            SET @P_User_Id = (SELECT security_user_id
-                              FROM   Capspay.Sys_Security_User
-                              WHERE  user_id = 'manusd'
-                                     AND is_deleted = 0);
+  BEGIN																						
+      SET NOCOUNT ON;																			
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;												
+																							
+      DECLARE @Swgv_Username VARCHAR(8000);															
+      DECLARE @Swgv_Field_Delimiter VARCHAR(8000);													
+      DECLARE @Swgv_Ptransmissiondate VARCHAR(8000);													
+      DECLARE @Swgv_Paramstr VARCHAR(8000);															
+      DECLARE @Swgv_Rownum VARCHAR(8000);															
+      DECLARE @Sql NVARCHAR(MAX);																	
+																							
+      IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '57' -- running from CR, not Application					
+        BEGIN																					
+            SET @P_Office_Id = NULL;																
+            SET @P_Client_Id = 'RSAU01';															
+            SET @P_Union_Local_Id = NULL;															
+            SET @P_Contract_Id = 'PHBP, PHBP2-PSA-AICP';												
+            SET @P_Invoice_Num_From = NULL;															
+            SET @P_Invoice_Num_To = NULL;															
+            SET @P_Job_Num = NULL;																	
+            SET @P_Batch_Id_From = NULL;															
+            SET @P_Batch_Id_To = NULL;																
+            SET @P_Invoice_Date_From = '2014-02-02';													
+            SET @P_Invoice_Date_To = '2014-02-21';													
+            SET @P_Check_Date_From = NULL;															
+            SET @P_Check_Date_To = NULL;															
+            SET @P_Work_Date_From = NULL;															
+            SET @P_Work_Date_To = NULL;																
+            SET @P_Sort_By = 'Client';																
+            SET @P_Eor_Id = '1';																	
+            SET @P_User_Id = (SELECT security_user_id													
+                              FROM   Capspay.Sys_Security_User											
+                              WHERE  user_id = 'manusd'												
+                                     AND is_deleted = 0);												
         END;
 
       CREATE TABLE #tmp_client_id
@@ -132,7 +132,7 @@ AS
                              + ';    ';
 
       IF @P_Office_Id IS NOT NULL
-        SET @Swgv_Paramstr = @Swgv_Paramstr + 'Office: ' + @P_Office_Id
+        SET @Swgv_Paramstr = @Swgv_Paramstr + 'Office: ' +  ( SELECT Process_Center_Name FROM CapsPay.Ax_Office WHERE Office_Id = @P_Office_Id)
                              + ';    ';
 
       IF @P_Client_Id IS NOT NULL
@@ -615,7 +615,7 @@ AS
                          AND (@P_Batch_Id_From IS NULL
                                OR pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To)
                          AND (@P_Invoice_Date_From IS NULL
-                               OR ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Check_Date_To)
+                               OR ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                          AND (@P_Check_Date_From IS NULL
                                OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
                          AND (@P_Work_Date_From IS NULL
