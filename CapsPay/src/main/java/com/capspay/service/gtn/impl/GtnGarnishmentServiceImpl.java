@@ -263,6 +263,18 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									 if (netAmount.subtract(garnishmentAmount).compareTo(garnishmentDto.getFedMinWage()) < 0 || gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
 										 garnishmentAmount = BigDecimal.ZERO;
 									 }
+									 
+									 if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
+										 if (totalSupportGarnishment.compareTo(garnishmentAmount) > 0) {
+												// Already maxed out garnishment
+												garnishmentAmount = BigDecimal.ZERO;
+										} else if (totalSupportGarnishment.add(garnishmentAmount).compareTo(garnishmentAmount) > 0) {
+											// partial garnishment
+											garnishmentAmount = garnishmentAmount.subtract(totalSupportGarnishment);
+										}
+										 
+										totalSupportGarnishment = totalSupportGarnishment.add(garnishmentAmount);
+									 }
 								}
 
 								// Check for any garnishment credit
