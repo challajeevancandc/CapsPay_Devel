@@ -235,7 +235,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							width : 205,
 							format : 'm/d/Y',
 							reference : 'startOfWeekField',
-							name : 'startOfWeek'
+							name : 'startOfWeek',
+							tabIndex : 1
 						}, {
 							xtype : 'datefield',
 							fieldLabel : 'Work Start Date',
@@ -251,7 +252,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							listeners : {
 								blur : 'onBlur',
 								focus : 'onFocus'
-							}
+							},
+							tabIndex : 1
 						}, {
 							xtype : 'datefield',
 							fieldLabel : 'Work End Date',
@@ -261,7 +263,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							submitFormat : 'D m/d/Y',
 							allowBlank : false,
 							reference : 'workEndDateField',
-							name : 'workEndDate'
+							name : 'workEndDate',
+							tabIndex : 1
 						/*
 						 * , itemId: 'workEndDateField', vtype: 'daterange', startDateField: 'workStartDateField'
 						 */
@@ -281,7 +284,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						name : 'projectLocationId',
 						bind : {
 							store : '{workLocationComboList}'
-						}
+						},
+						tabIndex : 1
 					}, {
 						xtype : 'checkbox',
 						margin : '0 0 0 10',
@@ -293,7 +297,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						name : 'isSickTimeAccrual',
 						listeners : {
 							change : 'onSickTimeAccrualChange'
-						}
+						},
+						tabIndex : 1
 					}]
 				}, {
 					xtype : 'fieldcontainer',
@@ -328,7 +333,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							},
 							listeners : {
 								select : 'onContractNameSelect'
-							}
+							},
+							tabIndex : 2
 						}]
 					}, {
 						xtype : 'combo',
@@ -351,7 +357,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						reference : 'unionLocalCombo',
 						listeners : {
 							select : 'onUnionLocalSelect'
-						}
+						},
+						tabIndex : 2
 					}, {
 						xtype : 'combo',
 						margin : '0 0 0 10',
@@ -370,7 +377,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						reference : 'scheduleCombo',
 						listeners : {
 							select : 'onScheduleSelect'
-						}
+						},
+						tabIndex : 2
 					}]
 				}, {
 					xtype : 'fieldcontainer',
@@ -408,7 +416,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							name : 'contractUnionScheduleOccupationId',
 							listeners : {
 								select : 'onJobTitleSelect'
-							}
+							},
+							tabIndex : 3
 						}]
 					}, {
 						xtype : 'checkbox',
@@ -422,7 +431,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						reference : 'hideRateCheckBox',
 						listeners : {
 							change : 'onHideRateChange'
-						}
+						},
+						tabIndex : 3
 					}, {
 						xtype : 'checkbox',
 						margin : '0 0 0 10',
@@ -432,7 +442,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						inputValue : 1,
 						uncheckedValue : 0,
 						reference : 'isCwftExemptCheckBox',
-						name : 'isCwftExempt'
+						name : 'isCwftExempt',
+						tabIndex : 3
 					}, {
 						xtype : 'checkbox',
 						margin : '0 0 0 10',
@@ -445,7 +456,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						reference : 'overrideSickTimeHours',
 						listeners : {
 							change : 'onOverrideSickTimeHoursChange'
-						}
+						},
+						tabIndex : 3
 					}]
 				}, {
 					xtype : 'fieldcontainer',
@@ -463,7 +475,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						reference : 'calculateRateField',
 						listeners : {
 							change : 'calculateAmount'
-						}
+						},
+						tabIndex : 4
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Pay Units',
@@ -474,7 +487,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						name : 'payUnits',
 						listeners : {
 							change : 'calculateAmount'
-						}
+						},
+						tabIndex : 4
 					}, {
 						xtype : 'fieldcontainer',
 						layout : 'hbox',
@@ -494,7 +508,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								blur : 'getPayTypeDetailByPayType',
 								specialkey : 'onEnterPayTypeDetailByPayType',
 								change : 'onPayTypeValueChange'
-							}
+							},
+							tabIndex : 4
 						}, {
 							xtype : 'hiddenfield',
 							fieldLabel : 'Pay Type Id',
@@ -508,7 +523,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							height : 25,
 							listeners : {
 								click : 'onFindPayTypeBtnClick'
-							}
+							},
+							tabIndex : 4
 						}/*
 							 * , { xtype : 'hiddenfield', fieldLabel :'revMask', reference : 'revMask', name : 'revMask' }, { xtype : 'hiddenfield', fieldLabel :'revMaskCorp', reference : 'revMaskCorp', name : 'revMaskCorp' }, { xtype : 'hiddenfield', fieldLabel :'expMask', reference : 'expMask',
 							 * name : 'expMask' }, { xtype : 'hiddenfield', fieldLabel :'expMaskCorp', reference : 'expMaskCorp', name : 'expMaskCorp' }, { xtype : 'hiddenfield', fieldLabel :'isCommissionable', reference : 'isCommissionable', name : 'isCommissionable' }, { xtype : 'hiddenfield',
@@ -553,7 +569,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						listeners : {
 							specialkey : 'onScaleEnter',
 							change : 'calculateAmount'
-						}
+						},
+						tabIndex : 5
 					}, {
 						xtype : 'customnumberfield',
 						width : 205,
@@ -564,7 +581,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						reference : 'payAmountField',
 						listeners : {
 							change : 'calculateAmount'
-						}
+						},
+						tabIndex : 5
 					}, {
 						xtype : 'checkbox',
 						width : 115,
@@ -576,7 +594,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						uncheckedValue : 0,
 						listeners : {
 							change : 'onOverrideAmountChange'
-						}
+						},
+						tabIndex : 5
 					}, {
 						xtype : 'customnumberfield',
 						margin : '0 0 0 10',
@@ -584,7 +603,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						labelWidth : 90,
 						fieldLabel : 'Pension Hours',
 						reference : 'pensionHoursField',
-						name : 'pensionHours'
+						name : 'pensionHours',
+						tabIndex : 5
 					}, {
 						xtype : 'customnumberfield',
 						margin : '0 0 0 10',
@@ -592,7 +612,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						labelWidth : 100,
 						fieldLabel : 'Sick Time Hours',
 						reference : 'sickTimeHoursField',
-						name : 'sickTimeHours'
+						name : 'sickTimeHours',
+						tabIndex : 5
 					}, {
 						xtype : 'customtextfield',
 						margin : '0 0 0 10',
@@ -601,7 +622,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						fieldLabel : 'Expense Location',
 						maxLength : 50,
 						reference : 'expenseLocationField',
-						name : 'expenseLocation'
+						name : 'expenseLocation',
+						tabIndex : 5
 					}]
 				}, {
 					xtype : 'form',
@@ -626,23 +648,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							items : [{
 								fieldLabel : 'TK1',
 								reference : 'tk1Name',
-								name : 'tk1Value'
+								name : 'tk1Value',
+								tabIndex : 6
 							}, {
 								fieldLabel : 'TK2',
 								reference : 'tk2Name',
-								name : 'tk2Value'
+								name : 'tk2Value',
+								tabIndex : 6
 							}, {
 								fieldLabel : 'TK3',
 								reference : 'tk3Name',
-								name : 'tk3Value'
+								name : 'tk3Value',
+								tabIndex : 6
 							}, {
 								fieldLabel : 'TK4',
 								reference : 'tk4Name',
-								name : 'tk4Value'
+								name : 'tk4Value',
+								tabIndex : 6
 							}, {
 								fieldLabel : 'TK5',
 								reference : 'tk5Name',
-								name : 'tk5Value'
+								name : 'tk5Value',
+								tabIndex : 6
 							}]
 						}, {
 							xtype : 'fieldcontainer',
@@ -706,7 +733,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								valueField : 'clientProductionJobNumberId',
 								displayField : 'productionJobNumberDescription',
 								queryMode : 'local',
-								name : 'clientProductionJobNumberId'
+								name : 'clientProductionJobNumberId',
+								tabIndex : 6
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'Work Zone',
@@ -724,13 +752,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								 * tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{workZone} - {workZoneDescription}', '</div>', '</tpl>' ),
 								 */
 								queryMode : 'local',
-								name : 'workZone'
+								name : 'workZone',
+								tabIndex : 7
 							}, {
 								xtype : 'checkbox',
 								fieldLabel : 'On Production',
 								inputValue : 1,
 								name : 'isProduction',
-								uncheckedValue : 0
+								uncheckedValue : 0,
+								tabIndex : 8
 							}]
 						}, {
 							columnWidth : 0.40,
@@ -743,7 +773,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								xtype : 'textfield',
 								fieldLabel : 'Voucher #',
 								maxLength : 15,
-								name : 'voucherNumber'
+								name : 'voucherNumber',
+								tabIndex : 6
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'Work Status',
@@ -761,7 +792,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								 * tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{workStatus} - {workStatusDescription}', '</div>', '</tpl>' ),
 								 */
 								queryMode : 'local',
-								name : 'workStatus'
+								name : 'workStatus',
+								tabIndex : 7
 							}, {
 								xtype : 'numberfield',
 								minValue : 0, // prevents negative numbers
@@ -774,7 +806,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								maxValue : 8,
 								fieldLabel : 'Day',
 								reference : 'dayField',
-								name : 'day'
+								name : 'day',
+								tabIndex : 8
 							}]
 						}]
 					}]
@@ -789,7 +822,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						margin : '0 0 0 5',
 						text : 'Save As New',
 						reference : 'saveAsNewButton',
-						handler : 'onSaveAsNewBtnClick'
+						handler : 'onSaveAsNewBtnClick',
+						tabIndex : -1
 					}, {
 						xtype : 'button',
 						margin : '0 0 0 5',
