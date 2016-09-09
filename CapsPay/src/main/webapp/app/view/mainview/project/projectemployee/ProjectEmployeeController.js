@@ -1019,7 +1019,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			// Getting the current form object
-			Helper.showProgressWin('Loading...', 'Please wait...');
+//			Helper.showProgressWin('Loading...', 'Please wait...');
 			var me = this;
 			// store feeTypeId
 			me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
