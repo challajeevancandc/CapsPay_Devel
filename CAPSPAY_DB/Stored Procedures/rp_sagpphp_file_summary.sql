@@ -226,9 +226,9 @@ AS
                        OR (ps.pay_date >= @P_Checkdate_From
                            AND ps.pay_date <= @P_Checkdate_To))
                  AND (@P_Union_Local_Id IS NULL
-                       OR (unLocal.union_id >= @P_Union_Local_Id))
+                       OR (unLocal.Union_Local_Id IN (SELECT * FROM #tmp_union_id)))
                  AND (@P_Contract_Id IS NULL
-                       OR (cont.contract_name >= @P_Contract_Id))
+                       OR (cont.Contract_Id IN (SELECT * FROM #tmp_contract_id)))
                  AND (cont.contract_name LIKE '%SAG%'
                        OR bg.benefit_group = @V_Benefit_Group
                        OR unLocal.description LIKE '%SAG%'
@@ -284,9 +284,15 @@ AS
                                                        AND pbg.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON ig.eor_id = eor.eor_id
       WHERE      office.Office_Id = isnull(@Poffice, office.Office_Id)
-                 AND cli.Client_Id >= isnull(@P_Client_Id, cli.Client_Id)
-                 AND proj.Project_Id >= isnull(@P_Project_Id, proj.Project_Id)
-                 AND proj.job_number >= isnull(@P_Client_Prod_Job_Num_Id, proj.Job_Number)
+                 AND (@P_Client_Id IS NULL
+                       OR (cli.client_id IN (SELECT client_id
+                                             FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (proj.project_id IN (SELECT project_id
+                                               FROM   #tmp_project_id)))
+                 AND (@P_Client_Prod_Job_Num_Id IS NULL
+                       OR (proj.job_number IN (SELECT client_prod_job_num_id
+                                               FROM   #tmp_client_prod_job_num_id)))
       GROUP      BY
         cli.am_customer_num,
         #fringe_Data.union_code,
