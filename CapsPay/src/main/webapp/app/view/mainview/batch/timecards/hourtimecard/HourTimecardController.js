@@ -2126,7 +2126,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			if (selected) {
 //				Helper.showProgressWin('Loading...', 'Please wait...');
 				/*var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');*/
-				var batchStatus = Helper.setCurrentBatchData().batchStatus;
+				var batchStatus = Helper.getCurrentBatchData().batchStatus;
 				var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 				Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
 				hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
