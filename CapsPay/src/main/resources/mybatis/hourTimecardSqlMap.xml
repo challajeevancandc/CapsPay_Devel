@@ -299,8 +299,7 @@
 		FROM    CapsPay.em_occupation occ WITH (NOLOCK) 
 		WHERE   occ.is_deleted = 0
 		        AND occ.project_employee_id = #{projectEmployeeId}
-		        AND occ.schedule_occupation_id = #{contractUnionScheduleOccupationId}
-		        AND <![CDATA[occ.effective_date <= GETDATE()]]>
+		        AND occ.schedule_occupation_id = #{contractUnionScheduleOccupationId}		      
 		ORDER BY occ.effective_date DESC; 
      </select>
      
