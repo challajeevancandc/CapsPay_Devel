@@ -198,7 +198,6 @@ AS
                  fr.timecard_header_id,
                  isnull(MAX(unLocal.union_local_id), 0) AS idUnionLocal,
                  isnull(COALESCE(fr.schedule_occupation_id, tcd.schedule_occupation_id), 0) AS idScheduleOccupation,
-                 --MAX(CapsPay.fn_greatestdate(COALESCE(tcDay.g_date, tcDay.startOfWeek), tcHeader.startOFWeek)) AS payroll_end_date,
                  MAX(ig.pay_date) AS payroll_end_date,
                  isnull(CONVERT(VARCHAR, MAX(unContBenefit.union_code)), '') AS union_code,
                  SUM(isnull(fr.fringe_quantity, 0)) AS gross_wages,
@@ -242,19 +241,12 @@ AS
       INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON fr.fr_fringe_line_id = frLine.fr_fringe_line_id
-      -- *D            AND frLine.Deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
-      -- *D            AND frType.Deleted = 0
       INNER JOIN Capspay.Hg_Schedule_Occupation hgScheduleOcc ON COALESCE(fr.schedule_occupation_id, tcd.schedule_occupation_id) = hgScheduleOcc.schedule_occupation_id
-      -- *D           AND hgScheduleOcc.deleted = 0 
       INNER JOIN Capspay.Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
-      -- *D           AND hgSchedule.deleted = 0 
       INNER JOIN Capspay.Hg_Union_Contract unCont ON hgSchedule.union_contract_id = unCont.union_contract_id
-      -- *D           AND unCont.deleted = 0 
       INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
-      -- *D          AND unLocal.Deleted = 0
       INNER JOIN Capspay.Hg_Contract cont ON unCont.contract_id = cont.contract_id
-      -- *D          AND cont.deleted = 0 
       LEFT JOIN  Capspay.Hg_Union_Contract_Benefit_Group unContBenefit ON unCont.union_contract_id = unContBenefit.union_contract_id
                                                                           AND unContBenefit.is_deleted = 0
                                                                           AND unContBenefit.benefit_group_id = @V_Benefit_Group_Id
@@ -378,9 +370,15 @@ AS
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON ps.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
       -- *D            AND eor_emp_addr.Deleted = 0
       WHERE      office.office_id = isnull(@Poffice, office.office_id)
-                 AND cli.am_customer_num >= isnull(@P_Client_Id, cli.am_customer_num)
-                 AND proj.proj_name >= isnull(@P_Project_Id, proj.proj_name)
-                 AND proj.job_number >= isnull(@P_Client_Prod_Job_Num_Id, proj.job_number)
+                 AND (@P_Client_Id IS NULL
+                       OR (cli.client_id IN (SELECT client_id
+                                             FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (proj.project_id IN (SELECT project_id
+                                               FROM   #tmp_project_id)))
+                 AND (@P_Client_Prod_Job_Num_Id IS NULL
+                       OR (proj.job_number IN (SELECT client_prod_job_num_id
+                                               FROM   #tmp_client_prod_job_num_id)))
       GROUP      BY
         emp.ssn,
         proj.proj_name,
