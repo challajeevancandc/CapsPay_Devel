@@ -3,8 +3,6 @@ GO
 SET ANSI_NULLS ON
 GO
 
-
-
 CREATE PROCEDURE [CapsPay].[rp_invoice_detail_to_am] 
 (
     @P_Invoice_Id BIGINT 
@@ -13,8 +11,64 @@ AS
 BEGIN
 /*
 select * from capspay.pr_invoice where Invoice_group_id = 192583;
-EXEC capspay.rp_invoice_detail_to_am 199028;
+select * from capspay.pr_invoice where Invoice_group_id = 204470;
+select * from capspay.pr_invoice where Invoice_group_id = 217864;
+select * from capspay.pr_invoice where Invoice_group_id = 217864;
+select * from capspay.pr_invoice where Invoice_group_id = 253813;
 
+EXEC capspay.rp_invoice_detail_to_am 224475;
+EXEC capspay.rp_invoice_detail_to_am 253813;
+EXEC capspay.rp_invoice_detail_to_am 224475;
+
+
+
+select Invoice_id from capspay.pr_invoice where invoice_num = '1000408770'
+
+
+SELECT t1.Batch_Id, t1.bb_amount, t2.paid_out
+FROM
+(
+
+SELECT t1.*, t2.*
+FROM
+(
+SELECT -- ba.Batch_Id, ba.pay_date, bb.*
+	ig.Invoice_Group_Id,
+	ba.Batch_Id, SUM(amount) as bb_amount
+FROM [CapsPay].pr_invoice_group ig
+	JOIN [CapsPay].pr_invoice inv on ig.Invoice_Group_Id = inv.Invoice_Group_id
+		AND ig.Is_Deleted = 0
+		AND ig.is_sent_to_accounting = 1
+	JOIN [CapsPay].pa_batch ba ON inv.Invoice_Id = ba.Invoice_Id
+		AND ba.Is_Deleted = 0
+JOIN [CapsPay].pa_batch_billing bb on ba.Batch_Id = bb.Batch_Id
+	AND ba.Is_Deleted = 0
+	AND bb.Is_Deleted = 0
+GROUP BY ba.Batch_Id, ig.Invoice_Group_Id
+) t1
+JOIN
+(
+SELECT 
+	ig.Invoice_Group_Id,
+	tch.Batch_Id, SUM(G_Gross) paid_out
+FROM [CapsPay].pr_invoice_group ig
+	JOIN [CapsPay].pr_invoice inv on ig.Invoice_Group_Id = inv.Invoice_Group_id
+		AND ig.Is_Deleted = 0
+		AND ig.is_sent_to_accounting = 1
+	JOIN [CapsPay].pa_batch ba ON inv.Invoice_Id = ba.Invoice_Id
+		AND ba.Is_Deleted = 0
+	JOIN [CapsPay].tc_timecard_header tch
+		on tch.Batch_Id = ba.Batch_Id
+	JOIN [CapsPay].tc_timecard_gross tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+		AND tch.Is_Deleted = 0
+		and tcg.Is_Deleted = 0
+GROUP BY tch.Batch_Id, ig.Invoice_Group_Id
+) t2
+ON t1.Invoice_Group_Id = t2.Invoice_Group_Id
+	AND t1.Batch_id = t2.Batch_Id
+ORDER BY bb_amount, paid_out
+
+1000408770 -> batch fees of 4320, invoice total of 114939.74
 
 */
 
@@ -78,6 +132,9 @@ CREATE TABLE #tmpTx (
 ) ;
 -- PRINT 'CREATE TABLE #tmpTx';
 
+
+
+/*
 INSERT INTO  #tmpTx (
     Invoice_Id,
     Batch_Id,
@@ -184,6 +241,141 @@ GROUP BY tch.Timecard_Header_Id,
 	billing.work_state
 
 ;
+*/
+
+
+INSERT #tmpTx (
+    Invoice_Id,
+    Batch_Id,
+    category,
+    category_order,
+    -- Pay_Card_Id ,
+    -- Timecard_Header_Id ,
+    item_type ,
+    item_code ,
+    item_description ,
+    -- union_name ,
+    -- contract_type ,
+    -- contract_name ,
+    -- schedule_code ,
+    state ,
+    sort_order ,
+    billed_on ,
+    -- calc_rate ,
+    -- rate_type ,
+    item_amount,
+    -- Pay_Type_Id,
+    -- Deduction_Type_Id,
+    --Fringe_Type_Id,
+    --Fr_Fringe_Line_Id,
+    --Fee_Type_Id,
+    --WC_Code_Id,
+    --Tax_Type_Id,
+    --tax_state,
+    --rev_mask,
+    --exp_mask,
+    --rev_mask_corp,
+    --exp_mask_corp,
+	pay_type_id,
+	deduction_type_id,
+	fringe_type_id,
+	fr_fringe_line_id,
+	fee_type_id,
+	wc_code_id,
+	tax_type_id,
+	tax_state,
+    rev_gl_acct,
+    exp_gl_acct,
+	rev_mask_corp,
+	exp_mask_corp,
+    gl_acct_deduction,
+    lia_gl_acct,
+	invoice_group_id,
+	acct_id,
+	distribution)
+SELECT -- 0 AS idTable,
+    ba.Invoice_Id,
+    ba.Batch_Id,
+    '1' AS category,
+    1 AS category_order,
+    'Miscellaneous & Advances' AS item_type,
+    et.Expense_Code AS item_code,
+    et.Expense_Description AS item_description,
+    SPACE(2) AS state,
+    '01' AS sort_order,
+    SUM(ISNULL(tcb.Expense_Quantity,0)) AS billed_on,
+    SUM(ISNULL(tcb.Expense_Amount,0)) AS item_amount,
+--    SPACE(30) AS acct_id,
+    999999999 AS Pay_Type_Id,
+    et.Expense_Definition_Id AS Deduction_Type_Id,
+    999999999 AS Fringe_Type_Id,
+    999999999 AS Fr_Fringe_Line_Id,
+    999999999 AS Fee_Type_Id,
+    999999999 AS WC_Code_Id,
+    999999999 AS Tax_Type_Id,
+    SPACE(2) AS tax_state,
+	  COALESCE(tcb.rev_mask, tcb.rev_mask_corp, '4750-00-00') AS rev_mask,
+	  COALESCE(tcb.exp_mask, tcb.exp_mask_corp, '6850-00-00') AS exp_mask,
+	  COALESCE(tcb.rev_mask_corp, tcb.rev_mask) AS rev_mask_corp,
+	  COALESCE(tcb.exp_mask_corp, tcb.exp_mask) AS exp_mask_corp,
+    '0000-00-00' AS gl_acct_deduction,
+    '0000-00-00' AS lia_gl_acct,
+--    '0000-00-00' AS rev_gl_acct,
+--    '0000-00-00' AS exp_gl_acct,
+	ig.Invoice_Group_Id,
+	null AS acct_id,
+	null AS distribution
+FROM [CapsPay].pr_invoice_group ig (NOLOCK)
+JOIN [CapsPay].pr_invoice inv (NOLOCK) ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+	AND ig.Is_Deleted = 0
+	AND inv.Is_Deleted = 0
+JOIN [CapsPay].pa_batch ba (NOLOCK) ON inv.Invoice_Id = ba.Invoice_Id
+	AND ba.Is_Deleted = 0
+JOIN [CapsPay].cl_project proj (NOLOCK) ON proj.Project_Id = ba.Project_Id
+	AND proj.Is_Deleted = 0
+JOIN [CapsPay].cl_client cli (NOLOCK) ON proj.Client_Id = cli.Client_Id
+	AND cli.Is_Deleted = 0
+JOIN [CapsPay].ps_pay_sheet ps (NOLOCK) on ig.Invoice_Group_Id = ps.Invoice_Group_Id
+	AND ps.Is_Deleted = 0
+JOIN [CapsPay].tc_timecard_header tch (NOLOCK) on ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+	AND tch.Is_Deleted = 0
+JOIN [CapsPay].Tc_Expense tcb (NOLOCK) ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id
+	AND tcb.Is_Deleted = 0
+LEFT JOIN [CapsPay].As_Expense_Definition et (NOLOCK) on tcb.Expense_Definition_Id = et.Expense_Definition_Id
+	AND et.Is_Deleted = 0
+LEFT JOIN [CapsPay].eo_eor_employee ee (NOLOCK) on ps.Eor_Employee_Id = ee.Eor_Employee_Id
+	AND ee.Is_Deleted = 0
+LEFT JOIN [CapsPay].eo_eor_employee_master emast (NOLOCK) on ee.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id
+	AND emast.Is_Deleted = 0
+--left JOIN [CapsPay].hg_schedule_occupation hgSchOcc (NOLOCK) ON tcb.Schedule_Occupation_Id = hgSchOcc.Schedule_Occupation_Id
+--left JOIN [CapsPay].hg_schedule hgSch (NOLOCK) ON hgSchOcc.Schedule_Id = hgSch.Schedule_Id
+--            AND hgSch.Is_Deleted = 0
+--left JOIN [CapsPay].hg_union_contract hgUnCon (NOLOCK) ON hgSch.Union_Contract_Id = hgUnCon.Union_Contract_Id
+--            AND hgUnCon.Is_Deleted = 0
+--left JOIN [CapsPay].ax_union_local uloc (NOLOCK) ON hgUnCon.Union_Local_Id = uloc.Union_Local_Id
+--           AND uloc.Is_Deleted = 0
+LEFT JOIN [CapsPay].cl_client_type clt (NOLOCK) ON cli.Client_Type_Id = clt.Client_Type_Id
+	AND clt.Is_Deleted = 0
+LEFT JOIN [CapsPay].aa_employee_type emt (NOLOCK) ON ee.Employee_Type_Id = emt.Employee_Type_Id
+	AND emt.Is_Deleted = 0
+LEFT JOIN [CapsPay].Eo_Eor_Loan_Out_Corp corp (NOLOCK) ON ee.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id
+	AND corp.Is_Deleted = 0
+WHERE inv.Invoice_Id = @P_Invoice_Id
+-- ig.is_sent_to_accounting = 1 AND ig.invoice_group_id = 217864 -- 204470
+GROUP BY ba.Invoice_Id,
+    ba.Batch_Id,
+	ig.Invoice_Group_Id,
+	et.expense_code,
+	et.expense_description,
+	et.expense_definition_id,
+	tcb.rev_mask,
+	tcb.exp_mask,
+	tcb.rev_mask_corp,
+	tcb.exp_mask_corp
+
+
+
+
 --PRINT 'INSERT INTO  #tmpTx (Miscellaneous & Advances - Earnings MISC)';
 --  
 --  Earnings: Misc
@@ -302,6 +494,7 @@ GROUP BY tch.Timecard_Header_Id,
 --
 
 
+/*
 
 INSERT #tmpTx (
     Invoice_Id,
@@ -386,8 +579,8 @@ FROM Capspay.pa_batch batch
                                                AND tch.is_deleted = 0
       --INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
       --                                   AND ps.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Billing_Fee billing ON tch.timecard_header_id = billing.timecard_header_id
-                                      AND billing.is_deleted = 0 AND billing.Line_Type='R'
+      INNER JOIN Capspay.Tc_Timecard_Billing_Fringe billing ON tch.timecard_header_id = billing.timecard_header_id
+                                      AND billing.is_deleted = 0
     --INNER JOIN Capspay.tc_timecard_day tcDay
     --   ON billing.Timecard_Day_Id = tcDay.Timecard_day_Id
     --        AND tcDay.Is_Deleted = 0
@@ -442,6 +635,133 @@ GROUP BY
 	batch.Batch_Id
 --	, payCard.Pay_Card_Id 
 -- ORDER BY NULL;
+*/
+
+INSERT #tmpTx (
+    Invoice_Id,
+    Batch_Id,
+    category,
+    category_order,
+--    Pay_Card_Id ,
+--    Timecard_Header_Id ,
+    item_type ,
+    item_code ,
+    item_description ,
+    union_name ,
+--    contract_type ,
+--    contract_name ,
+    --schedule_code ,
+--    state ,
+    sort_order ,
+    billed_on ,
+--    calc_rate ,
+--    rate_type ,
+    item_amount,
+    Pay_Type_Id,
+    Deduction_Type_Id,
+    Fringe_Type_Id,
+    Fr_Fringe_Line_Id,
+    Fee_Type_Id,
+    WC_Code_Id,
+    Tax_Type_Id,
+    tax_state,
+    rev_mask,
+    exp_mask,
+    rev_mask_corp,
+    exp_mask_corp,
+    gl_acct_deduction,
+    lia_gl_acct,
+    rev_gl_acct,
+    exp_gl_acct,
+	Invoice_Group_Id,
+	acct_id,
+	distribution
+	)
+SELECT ba.Invoice_Id,
+    ba.Batch_Id,
+    2 AS category,
+    1 AS category_order,
+    'Union Fringes' AS item_type,
+    MAX(frType.fringe_sub_type) AS item_code,
+    -- CONCAT(ISNULL(MAX(uloc.description),''), ' - ', ISNULL(MAX(frType.fringe_sub_type),'')) AS item_description,    
+	uloc.description AS item_description,    
+    uloc.description AS union_name,
+    MAX(frType.print_order) AS sort_order,
+    SUM(ISNULL(tcb.fringe_quantity,0)) AS billed_on,
+    SUM(ISNULL(tcb.fringe_amount,0)) AS item_amount,
+    999999999 AS Pay_Type_Id,
+    999999999 AS Deduction_Type_Id,
+    MAX(frType.Fr_Fringe_type_id) AS Fringe_Type_Id,
+    999999999 AS Fr_Fringe_Line_Id,
+    999999999 AS Fee_Type_Id,
+    999999999 AS WC_Code_Id,
+    999999999 AS Tax_Type_Id,
+    SPACE(2) AS tax_state,
+	  '0000-00-00' AS rev_mask,
+	  '0000-00-00' AS exp_mask,
+	  '0000-00-00' AS rev_mask_corp,
+	  '0000-00-00' AS exp_mask_corp,
+    '0000-00-00' AS gl_acct_deduction,
+    frType.lia_gl_acct AS lia_gl_acct,
+    '0000-00-00' AS rev_gl_acct,
+    '0000-00-00' AS exp_gl_acct,
+	ig.Invoice_Group_Id,
+	null AS acct_id,
+	null AS distribution
+FROM [CapsPay].pr_invoice_group ig (NOLOCK)
+JOIN [CapsPay].pr_invoice inv (NOLOCK) ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+	AND ig.Is_Deleted = 0
+	AND inv.Is_Deleted = 0
+JOIN [CapsPay].pa_batch ba (NOLOCK) ON inv.Invoice_Id = ba.Invoice_Id
+	AND ba.Is_Deleted = 0
+JOIN [CapsPay].cl_project proj (NOLOCK) ON proj.Project_Id = ba.Project_Id
+	AND proj.Is_Deleted = 0
+JOIN [CapsPay].cl_client cli (NOLOCK) ON proj.Client_Id = cli.Client_Id
+	AND cli.Is_Deleted = 0
+JOIN [CapsPay].ps_pay_sheet ps (NOLOCK) on ig.Invoice_Group_Id = ps.Invoice_Group_Id
+	AND ps.Is_Deleted = 0
+JOIN [CapsPay].tc_timecard_header tch (NOLOCK) on ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+	AND tch.Is_Deleted = 0
+JOIN [CapsPay].Tc_Fringe tcb (NOLOCK) ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id
+	AND tcb.Is_Deleted = 0
+JOIN [Capspay].fr_fringe_line frLine (NOLOCK)
+    ON tcb.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id
+    AND frLine.Is_bill_to_client = 1
+    AND tcb.Is_Deleted = 0
+JOIN [Capspay].fr_fringe_type frType (NOLOCK)
+    ON frLine.Fr_Fringe_type_Id = frType.Fr_Fringe_type_Id
+	AND frType.Is_Deleted = 0
+JOIN [CapsPay].eo_eor_employee ee (NOLOCK) on ps.Eor_Employee_Id = ee.Eor_Employee_Id
+	AND ee.Is_Deleted = 0
+JOIN [CapsPay].eo_eor_employee_master emast (NOLOCK) on ee.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id
+	AND emast.Is_Deleted = 0
+left JOIN [CapsPay].hg_schedule_occupation hgSchOcc (NOLOCK) ON tcb.Schedule_Occupation_Id = hgSchOcc.Schedule_Occupation_Id
+left JOIN [CapsPay].hg_schedule hgSch (NOLOCK) ON hgSchOcc.Schedule_Id = hgSch.Schedule_Id
+            AND hgSch.Is_Deleted = 0
+left JOIN [CapsPay].hg_union_contract hgUnCon (NOLOCK) ON hgSch.Union_Contract_Id = hgUnCon.Union_Contract_Id
+            AND hgUnCon.Is_Deleted = 0
+left JOIN [CapsPay].ax_union_local uloc (NOLOCK) ON hgUnCon.Union_Local_Id = uloc.Union_Local_Id
+           AND uloc.Is_Deleted = 0
+LEFT JOIN [CapsPay].cl_client_type clt (NOLOCK) ON cli.Client_Type_Id = clt.Client_Type_Id
+	AND clt.Is_Deleted = 0
+LEFT JOIN [CapsPay].aa_employee_type emt (NOLOCK) ON ee.Employee_Type_Id = emt.Employee_Type_Id
+	AND emt.Is_Deleted = 0
+LEFT JOIN [CapsPay].Eo_Eor_Loan_Out_Corp corp (NOLOCK) ON ee.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id
+	AND corp.Is_Deleted = 0
+WHERE inv.Invoice_id = @P_Invoice_Id
+-- ig.is_sent_to_accounting = 1 AND ig.invoice_group_id = 217864 -- 204470
+GROUP BY ba.Invoice_Id,
+    ba.Batch_Id,
+	ig.Invoice_Group_Id,
+--	frType.fringe_sub_type,
+--	frType.Fr_Fringe_type_id,
+	uloc.description,
+	frType.lia_gl_acct
+order by  uloc.description
+
+
+
+
 --PRINT 'INSERT INTO  #tmpTx (Fringes Payroll Taxes)';
 --
 --  Fringes: Payroll Taxes
@@ -561,6 +881,7 @@ GROUP BY tch.Timecard_Header_Id,
 --
 --  Fringes: W/C
 --
+/* old code: do not use
 SELECT COALESCE(cl.WC_Group_Id, inv_grp.WC_Group_Id) AS WC_Group_Id,
     ws.WC_Code_Id,
     ws.state,
@@ -741,6 +1062,118 @@ GROUP BY batch.Invoice_Id,
     cf_wc_group.exp_gl_acct
 -- ORDER BY NULL
 ;
+*/
+
+
+	INSERT INTO #tmpTx (
+	[Invoice_id], -- [int] NULL,
+	[batch_id],
+	[category], -- [char](50) NULL,
+	[category_order], -- [int] NULL,
+	[item_type], -- [char](50) NULL,
+	[item_description], -- [varchar](max) NULL,
+	[sort_order], -- [char](10) NULL,
+	[item_amount], -- [money] NULL,
+	[Pay_type_id], -- [int] NULL,
+	[Deduction_type_id], -- [int] NULL,
+	[Fringe_type_id], -- [int] NULL,
+	[Fr_fringe_line_id], -- [int] NULL,
+	[Fee_type_id], -- [int] NULL,
+	[wc_code_id], -- [int] NULL,
+	[Tax_type_id], -- [int] NULL,
+	[state], -- [char](2) NULL,
+	[rev_mask], -- [char](50) NULL,
+	[exp_mask], -- [char](50) NULL,
+	[rev_mask_corp], -- [char](50) NULL,
+	[exp_mask_corp], -- [char](50) NULL,
+	[gl_acct_deduction], -- [char](50) NULL,
+	[lia_gl_acct], -- [char](50) NULL,
+	[rev_gl_acct], -- [char](50) NULL,
+	[exp_gl_acct], -- [char](50) NULL,
+	[Invoice_group_id], -- [int] NULL,
+	[acct_id], -- [char](30) NULL,
+	[distribution] -- [decimal](18, 6) NULL
+) 
+select inv.Invoice_Id,
+	ba.batch_id,
+	'5' as category,
+	2  AS category_order,
+	'Employer Fringes' AS item_type,
+	LEFT(CONCAT('Workers Compensation - ', LEFT(ISNULL(tcb.work_state, ''), 3)) , 50) AS item_description,
+	tcb.work_state AS sort_order,
+    SUM(ISNULL(tcb.amount,0)) AS item_amount,
+    999999999 AS Pay_Type_Id,
+    999999999 AS Deduction_Type_Id,
+    999999999 AS Fringe_Type_Id,
+    999999999 AS Fr_Fringe_Line_Id,
+    999999999 AS Fee_Type_Id,
+    tcb.WC_Code_Id,
+    999999999 AS Tax_Type_Id,
+    LEFT(tcb.work_state, 3) AS state,
+	  '0000-00-00' AS rev_mask,
+	  '0000-00-00' AS exp_mask,
+	  '0000-00-00' AS rev_mask_corp,
+	  '0000-00-00' AS exp_mask_corp,
+    '0000-00-00' AS gl_acct_deduction,
+    cf_wc_group.lia_gl_acct AS lia_gl_acct,
+    cf_wc_group.rev_gl_acct AS rev_gl_acct,
+    cf_wc_group.exp_gl_acct AS exp_gl_acct,
+	ig.Invoice_Group_Id,
+	null as acct_id,
+	null as distribution
+FROM [CapsPay].pr_invoice_group ig (NOLOCK)
+JOIN [CapsPay].pr_invoice inv (NOLOCK) ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+	AND ig.Is_Deleted = 0
+	AND inv.Is_Deleted = 0
+JOIN [CapsPay].pa_batch ba (NOLOCK) ON inv.Invoice_Id = ba.Invoice_Id
+	AND ba.Is_Deleted = 0
+JOIN [CapsPay].cl_project proj (NOLOCK) ON proj.Project_Id = ba.Project_Id
+	AND proj.Is_Deleted = 0
+JOIN [CapsPay].cl_client cli (NOLOCK) ON proj.Client_Id = cli.Client_Id
+	AND cli.Is_Deleted = 0
+JOIN [CapsPay].ps_pay_sheet ps (NOLOCK) on ig.Invoice_Group_Id = ps.Invoice_Group_Id
+	AND ps.Is_Deleted = 0
+JOIN [CapsPay].tc_timecard_header tch (NOLOCK) on ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+	AND tch.Is_Deleted = 0
+JOIN [CapsPay].Tc_timecard_billing_workers_comp tcb (NOLOCK) ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id
+	AND tcb.Is_Deleted = 0
+LEFT JOIN [CapsPay].Cf_Wc_State (NOLOCK) ON Cf_Wc_State.Wc_State_id = tcb.Wc_State_Id AND Cf_Wc_State.Wc_Code_Id = tcb.Wc_Code_Id
+	AND cf_Wc_state.is_Deleted = 0
+LEFT JOIN [CapsPay].Cf_Wc_Group (NOLOCK) ON Cf_Wc_Group.Wc_Group_Id = COALESCE(proj.WC_Group_Id, cli.WC_Group_Id, ig.WC_Group_Id, Cf_Wc_State.Wc_Group_Id)
+	AND Cf_Wc_Group.Is_Deleted = 0
+JOIN [CapsPay].eo_eor_employee ee (NOLOCK) on ps.Eor_Employee_Id = ee.Eor_Employee_Id
+	AND ee.Is_Deleted = 0
+JOIN [CapsPay].eo_eor_employee_master emast (NOLOCK) on ee.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id
+	AND emast.Is_Deleted = 0
+left JOIN [CapsPay].hg_schedule_occupation hgSchOcc (NOLOCK) ON tcb.Schedule_Occupation_Id = hgSchOcc.Schedule_Occupation_Id
+left JOIN [CapsPay].hg_schedule hgSch (NOLOCK) ON hgSchOcc.Schedule_Id = hgSch.Schedule_Id
+            AND hgSch.Is_Deleted = 0
+left JOIN [CapsPay].hg_union_contract hgUnCon (NOLOCK) ON hgSch.Union_Contract_Id = hgUnCon.Union_Contract_Id
+            AND hgUnCon.Is_Deleted = 0
+left JOIN [CapsPay].ax_union_local uloc (NOLOCK) ON hgUnCon.Union_Local_Id = uloc.Union_Local_Id
+           AND uloc.Is_Deleted = 0
+LEFT JOIN [CapsPay].cl_client_type clt (NOLOCK) ON cli.Client_Type_Id = clt.Client_Type_Id
+	AND clt.Is_Deleted = 0
+LEFT JOIN [CapsPay].aa_employee_type emt (NOLOCK) ON ee.Employee_Type_Id = emt.Employee_Type_Id
+	AND emt.Is_Deleted = 0
+LEFT JOIN [CapsPay].Eo_Eor_Loan_Out_Corp corp (NOLOCK) ON ee.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id
+	AND corp.Is_Deleted = 0
+WHERE inv.Invoice_Id = @P_Invoice_Id 
+-- ig.is_sent_to_accounting = 1 AND ig.invoice_group_id = 217864  -- 204470
+GROUP BY ig.Invoice_Group_Id, 
+	ba.batch_id,
+	inv.Invoice_Id, tcb.work_state, tcb.Wc_Code_Id,
+    cf_wc_group.lia_gl_acct,
+    cf_wc_group.rev_gl_acct,
+    cf_wc_group.exp_gl_acct,
+	COALESCE(proj.WC_Group_Id, cli.WC_Group_Id, ig.WC_Group_Id, Cf_Wc_State.Wc_Group_Id)
+
+
+
+
+
+
+
 --PRINT 'INSERT INTO  #tmpTx (handling fees)';
 --  Fees: Handling
 --
@@ -783,7 +1216,7 @@ INSERT #tmpTx (
     exp_gl_acct)
 SELECT batch.Invoice_Id,
     batch.Batch_Id,
-    '4' AS category,
+    '6' AS category,
     1 AS category_order,
     tch.Timecard_Header_Id as Pay_Card_Id,
     tch.Timecard_Header_Id, 
@@ -815,7 +1248,7 @@ SELECT batch.Invoice_Id,
 	  '0000-00-00' AS exp_mask_corp,
     '0000-00-00' AS gl_acct_deduction,
     '0000-00-00' AS lia_gl_acct,
-    feeType.glacct_id AS rev_gl_acct,
+    gl.gl_acct AS rev_gl_acct,
     '0000-00-00' AS exp_gl_acct
 FROM capspay.pa_batch batch
     --INNER JOIN pc_pay_card payCard
@@ -829,6 +1262,9 @@ FROM capspay.pa_batch batch
     LEFT JOIN capspay.cf_fee_type feeType
         ON billing.Fee_Type_Id = feeType.Fee_Type_Id
             AND feeType.Is_Deleted = 0
+	LEFT JOIN capspay.pr_gl_acct gl
+			ON feeType.glacct_id = gl.glacct_id
+			AND gl.is_deleted = 0
     LEFT JOIN capspay.su_lookup lu
         ON lu.lookup_name = 'RATE_TYPE'
             AND lu.value = COALESCE(feeType.Rate_Type, billing.calc_by) 
@@ -839,7 +1275,8 @@ GROUP BY tch.Timecard_Header_Id,
     COALESCE(billing.description, feeType.description),
     billing.work_state,
     billing.Fee_Type_Id,
-    feeType.glacct_id	,
+    gl.gl_acct	,
+
     billing.Fr_Fringe_Line_Id,
 	batch.Invoice_Id,
 	batch.Batch_Id,
@@ -894,7 +1331,7 @@ INSERT #tmpTx (
     exp_gl_acct)
 SELECT batch.Invoice_Id,
     batch.Batch_Id,
-   '4' AS category,
+   '7' AS category,
     2 AS category_order,
     0 AS Pay_Card_Id, 
     0 AS Timecard_Header_Id, 
@@ -1178,5 +1615,7 @@ ORDER BY category, category_order, item_type, item_description, sort_order;
 
 END
 
+GO
+GRANT EXECUTE ON  [CapsPay].[rp_invoice_detail_to_am] TO [db_executor]
 
 GO
