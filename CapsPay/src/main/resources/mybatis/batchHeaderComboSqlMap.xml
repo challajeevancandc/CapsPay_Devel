@@ -107,9 +107,8 @@
 		        AND t2.is_deleted = 0
 		        AND t1.batch_id = #{batchId}
 		        AND t3.eor_id = #{eorId}
-		        AND ( t2.client_id = #{clientId}
-		              OR 0 = #{clientId}
-		            )
+		        AND ( t2.client_id = #{clientId} OR 0 = #{clientId} )
+		        AND ( t2.Is_Active = 1 OR #{isClientAdmin} = 0 )
 		 ORDER BY t1.batch_id;
     </select>
     
