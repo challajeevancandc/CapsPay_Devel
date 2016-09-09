@@ -1552,11 +1552,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	isOpen : function() {
 		var me = this;
-		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var batchInformation = null;
-		if (headerBatchCombo != undefined) {
-			batchInformation = headerBatchCombo.getSelectedRecord();
-		}
+		var batchInformation = Helper.getCurrentBatchData();
+		
 		if ((Permission.isUserAuthorized("PcWorkBatch", null) ? "1" : "0") == "0") {
 			return false;
 		}
@@ -1566,9 +1563,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var isNegativeAdjustment = false;
 		var isEtcBatch = false;
 		if (me.hourcardHeaderDetail != null) {
-			status = batchInformation.get('batchStatus');
+			status = batchInformation.batchStatus;
 			isNegativeAdjustment = me.hourcardHeaderDetail.isNegativeAdjustment;
-			isEtcBatch = batchInformation.get('isEtcBatch') == 1 ? true : false;
+			isEtcBatch = batchInformation.isEtcBatch == 1 ? true : false;
 		} else {
 			status = me.hourcardHeaderDetail.batchStatus;
 			// If the pay amount for the hourcard gross is negative
@@ -2128,7 +2125,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var selected = me.onEnableFringeHourcardSelect(selectedRecord);
 			if (selected) {
 //				Helper.showProgressWin('Loading...', 'Please wait...');
-				var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
+				/*var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');*/
+				var batchStatus = Helper.setCurrentBatchData().batchStatus;
 				var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 				Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
 				hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
