@@ -638,7 +638,7 @@ AS
           SELECT     Emp_m.ssn,emp.Eor_Employee_Id,
                      Emp_m.first_name,
                      Emp_m.last_name,
-                     invoice_group_id,
+                     invoice_group_id,tcg.Timecard_Header_Id,
                      SUM(tcg.pay_amount) AS gross,
                      SUM(iif(ded_type.deduction_type = 'CANADA', tc_ded.amount, 0)) AS ded_amount,
                      tch.is_cfwt_exempt
@@ -662,7 +662,7 @@ AS
             Emp_m.ssn,emp.Eor_Employee_Id,
             Emp_m.first_name,
             Emp_m.last_name,
-            invoice_group_id,
+            invoice_group_id,tcg.Timecard_Header_Id,
             tch.is_cfwt_exempt
 
           --missing canada taxes
