@@ -18,6 +18,7 @@ import com.capspay.dao.timecard.DeductionDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.model.batch.TimecardDeduction;
+import com.capspay.model.eor.BillingDeduction;
 
 @Repository
 public class DeductionDaoImpl implements DeductionDao {
@@ -53,6 +54,13 @@ public class DeductionDaoImpl implements DeductionDao {
 	public TimecardDeduction saveOrUpdateTimecardDeduction(TimecardDeduction timecardDeduction) {
 		logger.info("DeductionDaoImpl -> saveOrUpdateTimecardDeduction");
 		return entityManager.merge(timecardDeduction);
+	}
+	
+	@Override
+	public void saveOrUpdateBillingDeduction(BillingDeduction billingDeduction) {
+		logger.info("DeductionDaoImpl -> saveOrUpdateTimecardDeduction");
+		entityManager.merge(billingDeduction);
+		entityManager.flush();
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

@@ -12,6 +12,7 @@ import static com.capspay.utils.GtnConstants.VOID_TYPE_CHECK_CASHED_W;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
@@ -735,6 +736,13 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 				billingDeduction.setCountry("US");
 				billingDeduction.setState(EMPTY_STRING);
 				
+				billingDeduction.setDeleted(0);
+				billingDeduction.setCreateDatetime(DateUtil.getFullDate());
+				billingDeduction.setUpdateDatetime(DateUtil.getFullDate());
+				billingDeduction.setUpdateCount(0);
+				billingDeduction.setIsFlat(1);
+				
+				
 				if (deductionTypeId == null || deductionTypeId == 0) {
 					billingDeduction.setDeductionTypeId(null);
 				}
@@ -747,6 +755,8 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 				if (billingDeduction.getContractUnionScheduleOccupationId() == null || billingDeduction.getContractUnionScheduleOccupationId() == 0) {
 					billingDeduction.setContractUnionScheduleOccupationId(null);
 				}
+				
+				deductionService.saveOrUpdateBillingDeduction(billingDeduction);
 			}
 		} catch (Exception e) {
 			e.printStackTrace();

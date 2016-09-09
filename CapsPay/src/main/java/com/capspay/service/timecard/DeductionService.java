@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
+import com.capspay.model.eor.BillingDeduction;
 
 public interface DeductionService {
 
@@ -12,5 +13,7 @@ public interface DeductionService {
 	public List<DeductionTypeComboDto> getTimecardDeductionTypeComboList(String deductionTypeSearch, Integer isBillableDeduction) throws Exception;
 	
 	public TimecardDeductionDto saveOrUpdateTimecardDeduction(TimecardDeductionDto timecardDeductionDto) throws Exception;
+
+	void saveOrUpdateBillingDeduction(BillingDeduction billingDeduction);
 	
 }

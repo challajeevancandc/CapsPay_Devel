@@ -45,7 +45,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("projectId", projectId);
 		params.put("batchId", batchId);
 		params.put("ssn", ssn);
-		params.put("eorEmployeeId", eorEmployeeId);
+		if (eorEmployeeId == null) {
+			params.put("eorEmployeeId", 0);
+		} else {
+			params.put("eorEmployeeId", eorEmployeeId);	
+		}
+		
 		params.put("timecardHeaderId", timecardHeaderId);
 		crewTimecardList = sessionTemplate.selectList("crewTimecardSqlMap.getCrewTimecardDefaultsSettingBySsn", params);
 		return crewTimecardList;

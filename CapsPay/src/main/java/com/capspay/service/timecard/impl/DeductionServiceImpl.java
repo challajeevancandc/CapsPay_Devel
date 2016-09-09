@@ -16,6 +16,7 @@ import com.capspay.dao.timecard.DeductionDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.model.batch.TimecardDeduction;
+import com.capspay.model.eor.BillingDeduction;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.DeductionService;
 
@@ -121,6 +122,12 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		
 		BeanUtils.copyProperties(timecardDeduction, timecardDeductionDto);
 		return timecardDeductionDto;
+	}
+	
+	@Override
+	public void saveOrUpdateBillingDeduction(BillingDeduction billingDeduction) {
+		logger.info("DeductionServiceImpl -> saveOrUpdateBillingDeduction");
+		deductionDao.saveOrUpdateBillingDeduction(billingDeduction);
 	}
 	
 	public void setDeductionDao(DeductionDao deductionDao) {
