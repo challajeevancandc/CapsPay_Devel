@@ -1,23 +1,27 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(Max),
-                                                      @P_Project_Id             VARCHAR(Max),
-                                                      @P_Client_Prod_Job_Num_Id VARCHAR(Max),
-                                                      @P_Invoice_Group_Id_From  BIGINT,
-                                                      @P_Invoice_Group_Id_To    BIGINT,
-                                                      @P_Invoice_Num_From       BIGINT,
-                                                      @P_Invoice_Num_To         BIGINT,
-                                                      @P_Batch_Id_From          BIGINT,
-                                                      @P_Batch_Id_To            BIGINT,
-                                                      @P_Ssn_From               VARCHAR(10),
-                                                      @P_Ssn_To                 VARCHAR(10),
-                                                      @P_Invoice_Date_From      DATE,
-                                                      @P_Invoice_Date_To        DATE,
-                                                      @P_Aggregate_By           VARCHAR(50),
-                                                      @P_Eor_Id                 TINYINT,
-                                                      @P_User_Id                INT
+                                                       @P_Project_Id             VARCHAR(Max),
+                                                       @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                                       @P_Invoice_Group_Id_From  BIGINT,
+                                                       @P_Invoice_Group_Id_To    BIGINT,
+                                                       @P_Invoice_Num_From       BIGINT,
+                                                       @P_Invoice_Num_To         BIGINT,
+                                                       @P_Batch_Id_From          BIGINT,
+                                                       @P_Batch_Id_To            BIGINT,
+                                                       @P_Ssn_From               VARCHAR(10),
+                                                       @P_Ssn_To                 VARCHAR(10),
+                                                       @P_Invoice_Date_From      DATE,
+                                                       @P_Invoice_Date_To        DATE,
+                                                       @P_Aggregate_By           VARCHAR(50),
+                                                       @P_Eor_Id                 TINYINT,
+                                                       @P_User_Id                INT
 AS
   BEGIN
       SET Nocount ON;
@@ -90,19 +94,20 @@ AS
            client_prod_job_num_id BIGINT
         )
 
-		IF @P_Client_Prod_Job_Num_Id!=''
-		BEGIN
-      SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
-               + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+      IF @P_Client_Prod_Job_Num_Id != ''
+        BEGIN
+            SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
+                     + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
 
-      EXEC sp_executesql
-        @Sql
-		END
-        ELSE
-		BEGIN
-		    INSERT INTO #tmp_client_prod_job_num_id
-		    SELECT @P_Client_Prod_Job_Num_Id
-		END
+            EXEC sp_executesql
+              @Sql
+        END
+      ELSE
+        BEGIN
+            INSERT INTO #tmp_client_prod_job_num_id
+            SELECT @P_Client_Prod_Job_Num_Id
+        END
+
       --  Grab all the keys
       SELECT     DISTINCT
                  proj.project_id AS Project_id,
@@ -141,8 +146,8 @@ AS
                        OR (Proj.project_id IN (SELECT *
                                                FROM   #tmp_project_id)))
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
-                       OR (cliProd.Prod_Job_Num IN (SELECT *
-                                                              FROM   #tmp_client_prod_job_num_id)))
+                       OR (cliProd.prod_job_num IN (SELECT *
+                                                    FROM   #tmp_client_prod_job_num_id)))
                  AND (@P_Invoice_Num_From IS NULL
                        OR (inv.invoice_num >= isnull(@P_Invoice_Num_From, inv.invoice_num)
                            AND inv.invoice_num <= isnull(@P_Invoice_Num_To, inv.invoice_num)))
@@ -297,7 +302,8 @@ AS
       SELECT     ws.wc_group_id,
                  ws.wc_code_id,
                  ws.state,
-                 MAX(ws.effective_date) AS effective_date
+                 MAX(ws.effective_date) AS effective_date,
+			  MAX(ISNULL(ws.sub_wc_code,'')) AS sub_wc_code
       INTO       #wc_state_effective
       FROM       #bea2keys
       INNER JOIN Capspay.Pr_Invoice_Group ig ON #bea2keys.invoice_group_id = ig.invoice_group_id
@@ -350,15 +356,21 @@ AS
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id
       INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id
-      LEFT JOIN  (SELECT DISTINCT #wc_State_Effective.wc_group_id,#wc_State_Effective.wc_code_id,#wc_State_Effective.state,wcstate.Rate
-	 FROM #wc_state_effective INNER JOIN Capspay.Cf_Wc_State wcState ON #wc_State_Effective.wc_group_id = wcState.wc_group_id
-                                                AND #wc_State_Effective.wc_code_id = wcState.wc_code_id
-                                                AND #wc_State_Effective.state = wcState.state
-                                                AND #wc_State_Effective.effective_date = wcState.effective_date
-                                                AND wcState.is_deleted = 0
-                                                AND wcState.is_employee_workers_comp = 0) wc ON cl.wc_group_id = wc.wc_group_id
-                                        AND billing.wc_code_id = wc.wc_code_id
-                                        AND billing.work_state = wc.state
+      LEFT JOIN  (SELECT     DISTINCT
+                             #wc_State_Effective.wc_group_id,
+                             #wc_State_Effective.wc_code_id,
+                             #wc_State_Effective.state,
+                             wcstate.rate
+                  FROM       #wc_state_effective
+                  INNER JOIN Capspay.Cf_Wc_State wcState ON #wc_State_Effective.wc_group_id = wcState.wc_group_id
+                                                            AND #wc_State_Effective.wc_code_id = wcState.wc_code_id
+                                                            AND #wc_State_Effective.state = wcState.state
+                                                            AND #wc_State_Effective.effective_date = wcState.effective_date
+												AND ISNULL(wcState.sub_wc_code,'') = #wc_state_effective.sub_wc_code
+                                                            AND wcState.is_deleted = 0
+                                                            AND wcState.is_employee_workers_comp = 0) wc ON cl.wc_group_id = wc.wc_group_id
+                                                                                                            AND billing.wc_code_id = wc.wc_code_id
+                                                                                                            AND billing.work_state = wc.state
       WHERE      billing.line_type = 'W'
       GROUP      BY
         isnull(wcType.description, ''),
@@ -488,5 +500,6 @@ AS
       IF OBJECT_ID('tempdb..#wc_State_effective') IS NOT NULL
         DROP TABLE #wc_state_effective
   ----------------------------------------------------------------------------------------------------
-  END 
-GO
+  END
+
+Go 
