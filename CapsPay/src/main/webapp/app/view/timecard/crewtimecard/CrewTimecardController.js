@@ -2239,26 +2239,27 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					noofdays = noofdays + 1;
 				}
 			}
-			
-			if (me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
-				if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 0) && timecardHeaderRecord.get('rateUnit') == "W") {
-					if (timecardHeaderRecord.get('guaranteeDays') > noofdays) {
-						me.lookupReference('allowPartialWorkWeekCheckBox').show();
+			if (!Helper.isCommercialClient()) {
+				if (me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
+					if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 0) && timecardHeaderRecord.get('rateUnit') == "W") {
+						if (timecardHeaderRecord.get('guaranteeDays') > noofdays) {
+							me.lookupReference('allowPartialWorkWeekCheckBox').show();
+						} else {
+							me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+							me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+						}
+					} else if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && timecardHeaderRecord.get('rateUnit') == "W") {
+						if (timecardHeaderRecord.get('guaranteeDays') > noofdays) {
+							me.lookupReference('allowPartialWorkWeekCheckBox').show();
+							me.lookupReference('allowPartialWorkWeekCheckBox').setValue(true);
+						} else {
+							me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+							me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+						}
 					} else {
 						me.lookupReference('allowPartialWorkWeekCheckBox').hide();
 						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
 					}
-				} else if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && timecardHeaderRecord.get('rateUnit') == "W") {
-					if (timecardHeaderRecord.get('guaranteeDays') > noofdays) {
-						me.lookupReference('allowPartialWorkWeekCheckBox').show();
-						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(true);
-					} else {
-						me.lookupReference('allowPartialWorkWeekCheckBox').hide();
-						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
-					}
-				} else {
-					me.lookupReference('allowPartialWorkWeekCheckBox').hide();
-					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
 				}
 			}
 			if (timecardHeaderRecord.get('isScaleOT') == 1) {
@@ -4548,41 +4549,45 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	checkNoOfDay : function(crewTimecardData) {
 		var me = this;
-		var timecardDayList = me.getStore('timecardDayList');
-		var numOfEnteredRows = 0;
-		for (var i = 0; i < timecardDayList.getCount(); i++ ) {
-			var record = timecardDayList.getAt(i);
-			if (record.get('workStatusDescription') != null && record.get('workStatusDescription') != "") {
-				numOfEnteredRows = numOfEnteredRows + 1;
+		if (!Helper.isCommercialClient()) {
+			var timecardDayList = me.getStore('timecardDayList');
+			var numOfEnteredRows = 0;
+			for (var i = 0; i < timecardDayList.getCount(); i++ ) {
+				var record = timecardDayList.getAt(i);
+				if (record.get('workStatusDescription') != null && record.get('workStatusDescription') != "") {
+					numOfEnteredRows = numOfEnteredRows + 1;
+				}
 			}
-		}
-		var allowPartail = true;
-
-		if (me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
-			if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 0) && crewTimecardData.rateUnit == "W") {
-				if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
-					me.lookupReference('allowPartialWorkWeekCheckBox').show();
-					return true;
+			var allowPartail = true;
+	
+			if (me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
+				if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 0) && crewTimecardData.rateUnit == "W") {
+					if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
+						me.lookupReference('allowPartialWorkWeekCheckBox').show();
+						return true;
+					} else {
+						me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+					}
+				} else if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && crewTimecardData.rateUnit == "W") {
+					if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
+						me.lookupReference('allowPartialWorkWeekCheckBox').show();
+						Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Guaranteed Days', null, Ext.MessageBox.ERROR);
+						allowPartail = me.checkIsAllowPartial();
+						return allowPartail;
+					} else {
+						me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+					}
 				} else {
 					me.lookupReference('allowPartialWorkWeekCheckBox').hide();
 					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
 				}
-			} else if ((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && crewTimecardData.rateUnit == "W") {
-				if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
-					me.lookupReference('allowPartialWorkWeekCheckBox').show();
-					Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Guaranteed Days', null, Ext.MessageBox.ERROR);
-					allowPartail = me.checkIsAllowPartial();
-					return allowPartail;
-				} else {
-					me.lookupReference('allowPartialWorkWeekCheckBox').hide();
-					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
-				}
-			} else {
-				me.lookupReference('allowPartialWorkWeekCheckBox').hide();
-				me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
 			}
+			return allowPartail;
+		} else {
+			return true;
 		}
-		return allowPartail;
 	},
 	
 	checkIsAllowPartial : function() {
@@ -4659,10 +4664,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						for (var i = 0; i < responseObj.messageList.length; i++ ) {
 							errorList.push(responseObj.messageList[i].message);
 						}
-						me.checkNoOfDayValidation(responseObj);
-						if (me.checkAllowPartial == 1) {
-							me.checkAllowPartial = 0;
-							errorList.push('Allow Partial Work should be Checked if No of days is less than Guaranteed Days');
+						if (!Helper.isCommercialClient()) {
+							me.checkNoOfDayValidation(responseObj);
+							if (me.checkAllowPartial == 1) {
+								me.checkAllowPartial = 0;
+								errorList.push('Allow Partial Work should be Checked if No of days is less than Guaranteed Days');
+							}
 						}
 						me.errorList = errorList;
 						me.showErrors(errorList);
