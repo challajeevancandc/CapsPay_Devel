@@ -71,7 +71,7 @@ AS
 
       CREATE TABLE #tmp_client_prod_job_num_id
         (
-           client_prod_job_num_id BIGINT
+           client_prod_job_num_id VARCHAR(15)
         )
 
       SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '

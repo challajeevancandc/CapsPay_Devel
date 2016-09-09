@@ -110,7 +110,7 @@ AS
 
       CREATE TABLE #tmp_cpjn_id
         (
-           cpjn_id INT
+           cpjn_id BIGINT
         )
 
       SET @V_Sql='INSERT INTO #tmp_cpjn_id Select '
