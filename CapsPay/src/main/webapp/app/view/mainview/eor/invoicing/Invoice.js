@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		region : 'center',
 		xtype : 'customgrid',
 		viewConfig : {
+			enableTextSelection:true,
 			// based upon adjustment change the row color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
 

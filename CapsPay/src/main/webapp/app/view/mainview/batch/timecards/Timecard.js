@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		viewConfig : {
+			enableTextSelection:true,
 			getRowClass : function(record, rowIndex, rowParams, store) {
 				if (record.get('batchType') == 'Adjustment' || record.get('batchType') == "Reissue-Checks") {
 					if (record.get('isChecksPrinted') === 1) {
