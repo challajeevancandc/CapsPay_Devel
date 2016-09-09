@@ -11,8 +11,8 @@ CREATE PROCEDURE [CapsPay].[rp_stt_earnings_ftv] @P_Eor_Id                TINYIN
                                                  @P_Batch_Id_From         BIGINT,
                                                  @P_Batch_Id_To           BIGINT,
                                                  @P_Office_Id             TINYINT,
-                                                 @P_Client_Id             INT,
-                                                 @P_Project_Id            INT,
+                                                 @P_Client_Id             VARCHAR(MAX),
+                                                 @P_Project_Id            VARCHAR(MAX),
                                                  @P_Union_Local_Id_From   INT,
                                                  @P_Union_Local_Id_To     INT,
                                                  @P_Contract_Id_From      INT,
@@ -31,7 +31,7 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
-
+	  DECLARE @Sql NVARCHAR(Max);
 
 
           SELECT *,
@@ -39,6 +39,32 @@ AS
           INTO   #stt_earnings_clone1
           FROM   #stt_earnings
           WHERE  1 = 2;
+	  IF Object_id('tempdb..#tmp_Client_Id') IS NOT NULL
+        DROP TABLE #tmp_Client_Id
+
+	  IF Object_id('tempdb..#tmp_project_Id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+
+	  CREATE TABLE #tmp_project_id
+	    (
+	       project_id INT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_project_id Select '
+	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
 
 INSERT INTO #tmp_gross_lines
 SELECT *
