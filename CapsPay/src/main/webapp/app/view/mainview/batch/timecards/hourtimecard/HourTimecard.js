@@ -1053,7 +1053,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 	}],
 
 	listeners : {
-		'beforeclose' : 'checkBeforeCloseHourcard'
+		'beforeclose' : 'checkBeforeCloseHourcard',
+		afterlayout : 'onHourCardRender'
 	}
 
 });

@@ -2204,6 +2204,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 	},
 
+	onHourCardRender : function(field) {
+		var me = this;
+		if (!me.lookupReference('employeeDetailPanel').isHidden()) {
+			me.lookupReference('txtSSN').focus(false, 10);
+		} else {
+			me.lookupReference('workStartDateField').focus(false, 10);
+		}
+	},
+	
 	initViewModel : function(viewModel) {
 		var me = this;
 		// initially disable all fields in timecardheader

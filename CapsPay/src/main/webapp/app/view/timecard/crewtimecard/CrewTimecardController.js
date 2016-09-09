@@ -28,6 +28,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	isExternalUser : 0,
 	checkAllowPartial : 0,
 
+	onCrewTimeCardRender : function(field) {
+		var me = this;
+		if (!me.lookupReference('employeeDetailPanel').isHidden()) {
+			me.lookupReference('txtSSN').focus(false, 10);
+		} else {
+			me.lookupReference('workLocationCombo').focus(false, 10);
+		}
+	},
+	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
