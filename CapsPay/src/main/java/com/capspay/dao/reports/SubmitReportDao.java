@@ -44,5 +44,5 @@ public interface SubmitReportDao {
 
 	SubmitReportAuditDto getAuditRowById(Integer auditReportId);
 	
-	Integer getBatchEntryAuditReportId (String reportName);
+	Integer getBatchEntryAuditReportId (Integer projectId);
 }

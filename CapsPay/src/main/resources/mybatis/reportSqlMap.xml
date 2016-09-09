@@ -159,10 +159,14 @@
 		        AND Rp.Is_check = 1;     
     </select>
     
-    <select id="getBatchEntryAuditReportId" parameterType="java.lang.String" resultType="java.lang.Integer">
-		SELECT report_id
-		FROM   Capspay.Rp_Report
-		WHERE  report_name = #{reportName}    
+    <select id="getBatchEntryAuditReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT     TOP 1 report.report_id
+		FROM       Capspay.Rp_Report report
+		INNER JOIN Capspay.Rp_Report_Group_Detail rp ON rp.report_id = report.report_id
+		INNER JOIN Capspay.Rp_Report_Group rpgroup ON rp.report_group_id = rpgroup.report_group_id
+		INNER JOIN Capspay.Cl_Project proj ON proj.report_group_id = rpgroup.report_group_id
+		WHERE      proj.project_id = #{projectId}
+		           AND report.report_name LIKE 'Batch Entry%' 
     </select>
     
     <select id="getReportGroupAutomationDetailByName" parameterType="java.lang.String" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">

@@ -27,7 +27,7 @@ import com.capspay.model.reports.SubmitReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 @Repository
-public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility implements SubmitReportDao{
+public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility implements SubmitReportDao {
 
 	public static final Logger logger = LoggerFactory.getLogger(SubmitReportDaoImpl.class);
 
@@ -254,9 +254,9 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		return sessionTemplate.selectOne("reportSqlMap.getCheckStubReportId", clientId);
 	}
 	@Override
-	public Integer getBatchEntryAuditReportId (String reportName) {
+	public Integer getBatchEntryAuditReportId (Integer projectId) {
 		logger.info("SubmitReportDaoImpl -> getBatchEntryAuditReportId");
-		return sessionTemplate.selectOne("reportSqlMap.getBatchEntryAuditReportId", reportName);
+		return sessionTemplate.selectOne("reportSqlMap.getBatchEntryAuditReportId", projectId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
