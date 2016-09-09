@@ -240,7 +240,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 		var crewTimecardGrid = me.lookupReference('crewTimecardGrid');
 		if (crewTimecardGrid != null) {
-			crewTimecardGrid.getView().setHeight(170);
+			crewTimecardGrid.getView().setHeight(180);
 			crewTimecardGrid.getView().refresh();
 		}
 	},
