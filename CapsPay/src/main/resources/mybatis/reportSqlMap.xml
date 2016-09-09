@@ -194,6 +194,34 @@
     <select id="getPointZeroData" parameterType="java.lang.Integer" resultType="com.capspay.dto.reports.PointZeroDto">
     	EXEC capspay.usp_pc_point_zero #{batchId};
     </select>
-	<!-- End of submit report --> 
+	
+	<select id="getReportByDiskFormat" parameterType ="java.lang.String" resultType="com.capspay.dto.combo.ReportComboDto">		
+ 		SELECT TOP(1)
+ 			report_id AS reportId,
+			report_code AS reportCode,
+			report_name AS reportName,
+			is_kodak_report AS isKodakReport,
+			is_usercol AS isUserColumn,
+			is_exportpdf AS isExportPdf,
+			export_dir AS exportDirectory,
+			is_crystal AS isCrystal,
+			file_name AS fileName,
+			is_database_connection AS isDatabaseConnection,
+			report_formats AS reportFormats,
+			sproc AS storeProcedureName,
+			is_generic_disk_export AS isGenericDiskExport,
+			update_count AS updateCount,
+			updated_by AS updateUser,
+			updated_on AS updateDatetime,
+			is_deleted AS deleted
+ 		FROM capspay.rp_report WITH (NOLOCK)
+ 		WHERE is_deleted = 0 
+ 			AND Report_Code = CONCAT('TJ_COST_CODE_EXPORT_', #{diskFormat})
+    </select> 
+    
+    <select id="getInvoiceNumberByIg" parameterType="java.lang.Long"  resultType="java.lang.String">
+    	SELECT Invoice_Num FROM CapsPay.Pr_Invoice
+		WHERE Is_Deleted = 0 AND Invoice_Group_Id = #{invoiceGroupId};
+    </select>
 	
 </mapper>

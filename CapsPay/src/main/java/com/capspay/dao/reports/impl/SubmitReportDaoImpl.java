@@ -136,6 +136,12 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("SubmitReportDaoImpl -> getReportById");
 		return (ReportComboDto) sessionTemplate.selectOne("reportSqlMap.getReportById", reportId);
 	}
+	
+	@Override
+	public ReportComboDto getReportByDiskFormat(String diskFormat) {
+		logger.info("SubmitReportDaoImpl -> getReportById");
+		return (ReportComboDto) sessionTemplate.selectOne("reportSqlMap.getReportByDiskFormat", diskFormat);
+	}
 
 	@Override
 	public ReportComboDto getChildReportById(int reportId) {
@@ -248,16 +254,25 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("SubmitReportDaoImpl -> getPointZeroData");
 		return sessionTemplate.selectList("reportSqlMap.getPointZeroData", batchId);
 	}
+	
 	@Override
 	public Integer getCheckStubReportId (Integer clientId) {
 		logger.info("SubmitReportDaoImpl -> getCheckStubReportId");
 		return sessionTemplate.selectOne("reportSqlMap.getCheckStubReportId", clientId);
 	}
+	
 	@Override
 	public Integer getBatchEntryAuditReportId (Integer projectId) {
 		logger.info("SubmitReportDaoImpl -> getBatchEntryAuditReportId");
 		return sessionTemplate.selectOne("reportSqlMap.getBatchEntryAuditReportId", projectId);
 	}
+	
+	@Override
+	public List<String> getInvoiceNumberByIg(Long invoiceGroupId) {
+		logger.info("SubmitReportDaoImpl -> getInvoiceNumberByIg");
+		return sessionTemplate.selectList("reportSqlMap.getInvoiceNumberByIg", invoiceGroupId);
+	}
+	
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

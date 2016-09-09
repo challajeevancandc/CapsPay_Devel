@@ -45,4 +45,8 @@ public interface SubmitReportDao {
 	SubmitReportAuditDto getAuditRowById(Integer auditReportId);
 	
 	Integer getBatchEntryAuditReportId (Integer projectId);
+
+	ReportComboDto getReportByDiskFormat(String diskFormat);
+
+	List<String> getInvoiceNumberByIg(Long invoiceGroupId);
 }
