@@ -59,13 +59,13 @@ public class TimecardDeduction implements Serializable {
 	private BigDecimal amountCalculatedOn;
 	
 	@Column(name = "Is_Not_Taken")
-	private int isNotTaken;
+	private Integer isNotTaken;
 	
 	@Column(name = "Is_One_Time_Deduction")
-	private int isOneTimeDeduction;
+	private Integer isOneTimeDeduction;
 	
 	@Column(name = "Is_Zero_Net")
-	private int isZeroNet;
+	private Integer isZeroNet = 0;
 	
 	@Column(name = "Calc_By")
 	private String calculateBy;
@@ -226,27 +226,27 @@ public class TimecardDeduction implements Serializable {
 		this.amountCalculatedOn = amountCalculatedOn;
 	}
 
-	public int getIsNotTaken() {
+	public Integer getIsNotTaken() {
 		return isNotTaken;
 	}
 
-	public void setIsNotTaken(int isNotTaken) {
+	public void setIsNotTaken(Integer isNotTaken) {
 		this.isNotTaken = isNotTaken;
 	}
 
-	public int getIsOneTimeDeduction() {
+	public Integer getIsOneTimeDeduction() {
 		return isOneTimeDeduction;
 	}
 
-	public void setIsOneTimeDeduction(int isOneTimeDeduction) {
+	public void setIsOneTimeDeduction(Integer isOneTimeDeduction) {
 		this.isOneTimeDeduction = isOneTimeDeduction;
 	}
 
-	public int getIsZeroNet() {
+	public Integer getIsZeroNet() {
 		return isZeroNet;
 	}
 
-	public void setIsZeroNet(int isZeroNet) {
+	public void setIsZeroNet(Integer isZeroNet) {
 		this.isZeroNet = isZeroNet;
 	}
 
