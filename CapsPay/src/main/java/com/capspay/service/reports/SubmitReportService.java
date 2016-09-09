@@ -35,7 +35,7 @@ public interface SubmitReportService {
 	
 	Integer getCheckStubReportId (Integer clientId);
 	
-	Integer getBatchEntryAuditReportId (String reportName);
+	Integer getBatchEntryAuditReportId (Integer projectId);
 	
 //	Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) throws Exception;
 }
