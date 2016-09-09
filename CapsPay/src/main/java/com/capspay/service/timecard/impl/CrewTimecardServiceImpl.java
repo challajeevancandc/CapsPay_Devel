@@ -1530,7 +1530,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					tcd.setContractId(contractIds.get(0));
 					tcd.setDistantProdFee(tch.getDistantProdFee());
 					tcd.setProdFee(tch.getProdFee());
-					if ((StringUtils.isNotBlank(tcd.getOccupationCode()) || StringUtils.isNotBlank(tch.getOccupationCode())) || (tcd.getLocationId() != null && tcd.getLocationId() > 0 )) {
+					if ((StringUtils.isNotBlank(tcd.getOccupationCode()) && StringUtils.isNotBlank(tch.getOccupationCode())) || (tcd.getLocationId() != null && tcd.getLocationId() > 0 )) {
 						// check for the occupation - contract information and validate against the header contract. get the occupation level scale rates.
 						
 						if (tcd.getLocationId() != null && tcd.getLocationId() > 0) {
