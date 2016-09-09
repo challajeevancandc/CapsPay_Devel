@@ -2245,7 +2245,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 			listeners : {
 				'beforeedit' : 'beforeTimecardDayEdit',
 				'itemcontextmenu' : 'onContextMenuClick',
-				afterlayout : 'onCrewTimeCardRender'
+				boxready : 'onCrewTimeCardRender'
 			}
 		}]
 	}]

@@ -30,10 +30,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	onCrewTimeCardRender : function(field) {
 		var me = this;
-		if (!me.lookupReference('employeeDetailPanel').isHidden()) {
-			me.lookupReference('txtSSN').focus(false, 10);
-		} else {
-			me.lookupReference('workLocationCombo').focus(false, 10);
+		if (me.crewTimecardData == null) {
+			if (!me.lookupReference('employeeDetailPanel').isHidden()) {
+				me.lookupReference('txtSSN').focus(false, 10);
+			} else {
+				me.lookupReference('workLocationCombo').focus(false, 10);
+			}
 		}
 	},
 	
