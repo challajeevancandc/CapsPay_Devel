@@ -160,13 +160,22 @@
     </select>
     
     <select id="getBatchEntryAuditReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-		SELECT     TOP 1 report.report_id
+		WITH report(report_id)
+		AS
+		(SELECT     TOP 1 report.report_id
 		FROM       Capspay.Rp_Report report
 		INNER JOIN Capspay.Rp_Report_Group_Detail rp ON rp.report_id = report.report_id
 		INNER JOIN Capspay.Rp_Report_Group rpgroup ON rp.report_group_id = rpgroup.report_group_id
 		INNER JOIN Capspay.Cl_Project proj ON proj.report_group_id = rpgroup.report_group_id
 		WHERE      proj.project_id = #{projectId}
-		           AND report.report_name LIKE 'Batch Entry%' 
+		           AND report.report_name LIKE 'Batch Entry%')
+		SELECT report_id FROM report
+		UNION
+		SELECT rpt.Report_Id
+		FROM CapsPay.Rp_Report rpt
+		LEFT JOIN report ON 1=1
+		WHERE rpt.Report_Name='Batch Entry Audit'
+		AND report.report_id IS NULL
     </select>
     
     <select id="getReportGroupAutomationDetailByName" parameterType="java.lang.String" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
