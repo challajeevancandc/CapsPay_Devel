@@ -68,6 +68,13 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("batchId", batchId);
 		params.put("eorId", eorId);
 		params.put("clientId", clientId);
+		
+		if (clientId != null && clientId > 0) {
+			params.put("isClientAdmin", 1);
+		} else {
+			params.put("isClientAdmin", 0);
+		}
+		
 		try {
 			batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchHeaderComboByBatchNumber", params);
 		} catch (Exception e) {

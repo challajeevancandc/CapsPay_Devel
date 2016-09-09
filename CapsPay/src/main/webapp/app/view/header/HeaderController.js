@@ -274,7 +274,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						projectComboStore.getProxy().setExtraParams({
 							'clientId' : clientId,
 							'projectId' : 0,
-							'isClientUser' : Helper.isClientUser() == true ?  1 : 0
+							'isClientUser' : Helper.isClientUser() == true ? 1 : 0
 						});
 						projectComboStore.load(function(records, operation, success) {
 							if (success) {
@@ -345,8 +345,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					// if client is not there then load default client list
 					// me.getClientList(eorId, '', 0);
 				}/*
-					 * else { if(me.lookupReference('headerClientCombo')) me.lookupReference('headerClientCombo').expand(); }
-					 */
+				 * else { if(me.lookupReference('headerClientCombo')) me.lookupReference('headerClientCombo').expand(); }
+				 */
 			}
 
 		});
@@ -412,7 +412,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		projectComboStore.getProxy().setExtraParams({
 			'clientId' : clientId,
 			'projectId' : projectId,
-			'isClientUser' : Helper.isClientUser() == true ?  1 : 0
+			'isClientUser' : Helper.isClientUser() == true ? 1 : 0
 		});
 		projectComboStore.load(function(records, operation, success) {
 			if (success) {
@@ -432,7 +432,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		var projectComboStore = me.getStore('projectComboList');
 		projectComboStore.getProxy().setExtraParams({
 			'clientId' : clientId,
-			'isClientUser' : Helper.isClientUser() == true ?  1 : 0
+			'isClientUser' : Helper.isClientUser() == true ? 1 : 0
 		});
 		projectComboStore.getProxy().url = 'projectController/getRecentProjectHeaderComboListByClientId';
 		projectComboStore.load(function(records, operation, success) {
@@ -492,15 +492,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			if (Helper.getIsAdminApp()) {
 				me.openTimecardScreen();
 			}
-		} else {			
+		} else {
 			if (!Helper.isClientUser()) {
 				me.getBatchDetailByBatchNumber(field.getRawValue().trim(), me.lookupReference('headerEorCombo').getValue(), 0);
-			}/* else if (!Helper.isProjectUser()) {
+			} else if (!Helper.isProjectUser()) {
 				me.getBatchDetailByBatchNumber(field.getRawValue().trim(), me.lookupReference('headerEorCombo').getValue(), me.lookupReference('headerClientCombo').getValue());
-			}*/
-			
+			}
 		}
-
 	},
 
 	onBatchEnter : function(field, e) {
@@ -508,9 +506,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		if (e.getKey() == e.ENTER) {
 			if (!Helper.isClientUser()) {
 				me.loadClientAndProject(field);
-			}/* else if (!Helper.isProjectUser()) {
+			} else if (!Helper.isProjectUser()) {
 				me.loadClientAndProject(field);
-			}*/ else {
+			} else {
 				Helper.showMessage('Alert', 'The batch you entered does not exist', null, Ext.MessageBox.INFO);
 				return;
 			}
@@ -525,7 +523,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			 *  } else { me.getBatchDetailByBatchNumber(field.getRawValue(),me.lookupReference('headerEorCombo').getValue(), 0); }
 			 */}
 	},
-	
+
 	onBatchChange : function() {
 		var me = this;
 		if (me.lookupReference('headerBatchCombo').getValue() == null || me.lookupReference('headerBatchCombo').getValue() == '') {
@@ -571,7 +569,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			'projectId' : projectId,
 			'batchStatus' : batchStatus,
 			'batchType' : batchType,
-			'isClientUser' : Helper.isClientUser() == true ?  0 : 1
+			'isClientUser' : Helper.isClientUser() == true ? 0 : 1
 		});
 		batchComboStore.load(function(records, operation, success) {
 			if (success) {
@@ -631,7 +629,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		});
 
 	},
-	
+
 	afterAppHeaderViewRender : function() {
 
 		/*
@@ -709,7 +707,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						// load specific project
 						projectComboStore.getProxy().setExtraParams({
 							'clientId' : headerClientCombo.getValue(),
-							'isClientUser' : Helper.isClientUser() == true ?  1 : 0
+							'isClientUser' : Helper.isClientUser() == true ? 1 : 0
 						});
 						// projectComboStore.getProxy().setExtraParams({'clientId' : headerClientCombo.getValue(), 'projectId' : localStorage.getItem('projectId')});
 						projectComboStore.load(function(records, operation, success) {
