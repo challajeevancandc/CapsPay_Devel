@@ -277,8 +277,14 @@ AS
 
             CREATE TABLE #tmp_client_prod_job_num_id
               (
-                 client_prod_job_num_id BIGINT
+                 client_prod_job_num_id VARCHAR(15)
               )
+
+            SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
+                     + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql
       --  -------------------------
       --  Keys
       --  -------------------------
@@ -391,12 +397,6 @@ AS
 
             SET @Sql='INSERT INTO #tmp_project_id Select '
                      + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
-
-            EXEC sp_executesql
-              @Sql
-
-            SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
-                     + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
 
             EXEC sp_executesql
               @Sql

@@ -209,7 +209,7 @@ AS
 
       CREATE TABLE #tmp_client_prod_job_num_id
         (
-           client_prod_job_num_id INT
+           client_prod_job_num_id VARCHAR(15)
         )
 
       SET @Sql='INSERT INTO #tmp_client_prod_job_num_id Select '
