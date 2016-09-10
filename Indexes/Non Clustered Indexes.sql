@@ -134,7 +134,7 @@ CREATE NONCLUSTERED INDEX IX_Em_Employee_Is_Deleted_Updated_By ON CapsPay.Em_Emp
 GO
 CREATE NONCLUSTERED INDEX IX_Em_Employee_Ssn_Is_Deleted ON CapsPay.Em_Employee (  Ssn ASC  , Is_Deleted ASC  )    
 GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Billing_Contact_Addr_Type_Is_Deleted ON CapsPay.Cl_Client_Billing_Contact (  Addr_Type ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Id , Production_Company )   
+CREATE NONCLUSTERED INDEX IX_Cl_Client_Billing_Contact_Addr_Type_Is_Deleted ON CapsPay.Cl_Client_Billing_Contact (  Addr_Type ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Id , Production_Company,[Addr_Line_1], [Addr_Line_2], [City], [State], [Zip] ) 
 GO
 CREATE NONCLUSTERED INDEX IX_Cl_Client_Billing_Contact_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Billing_Contact (  Client_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Addr_Line_1 , Addr_Line_2 , City , Contact_First_Name , Contact_Last_Name , Country , Production_Company , State , Zip )   
 GO
@@ -320,7 +320,7 @@ CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Line_Id_Timecard_Header_Id_Is_Deleted ON 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Fr_Fringe_Line_Id_Is_Deleted ON CapsPay.Tc_Fringe (  Fr_Fringe_Line_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Fringe_Amount , Timecard_Day_Id , Timecard_Header_Id )   
 GO
-CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Is_Deleted ON CapsPay.Tc_Fringe (  Is_Deleted ASC  )   INCLUDE ( Fr_Fringe_Line_Id , Fringe_Amount , Timecard_Header_Id )   
+CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Is_Deleted ON CapsPay.Tc_Fringe (  Is_Deleted ASC  )   INCLUDE ( Fr_Fringe_Line_Id , Fringe_Amount , Timecard_Header_Id,Timecard_Day_Id )   
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fringe (  Is_Deleted ASC  , Fringe_Amount ASC  )   INCLUDE ( Fr_Fringe_Line_Id , Tc_Fringe_Id , Timecard_Day_Id )   
 GO
@@ -772,7 +772,7 @@ CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Adjustment_Timecard_Header_Id_Is
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Adjustment_Void_Type_Is_Deleted ON CapsPay.Tc_Timecard_Header_Adjustment (  Void_Type ASC  , Is_Deleted ASC  )   INCLUDE ( Adjustment_Type , Is_Negative_Adjustment , Is_Void_Check , Timecard_Header_Id )   
 GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Am_Customer_Num ON CapsPay.Cl_Client (  Am_Customer_Num ASC  )    
+CREATE NONCLUSTERED INDEX IX_Cl_Client_Am_Customer_Num ON CapsPay.Cl_Client (  Am_Customer_Num ASC  ) INCLUDE([Client_Id], [Client_Name], [Client_Parent_Id])   
 GO
 CREATE NONCLUSTERED INDEX IX_Cl_Client_Client_Billing_Pool_Id ON CapsPay.Cl_Client (  Client_Billing_Pool_Id ASC  )   INCLUDE ( Client_Id , Update_Count , Updated_By , Updated_On )   
 GO
