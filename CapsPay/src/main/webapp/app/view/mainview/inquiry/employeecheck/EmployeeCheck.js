@@ -425,7 +425,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		enablePaging : {
 			storeName : '{employeeCheckList}'
 		},
-
+		viewConfig : {
+			enableTextSelection:true
+		},
 		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'bottom',
