@@ -10,6 +10,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 	requires : ['CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', 'CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo'],
 	employeePayrollHistoryResult : null,
 	w4InfoWindow : null,
+	
+	onPayrollHistoryRender : function() {
+		var me = this;
+		me.lookupReference('txtSSN').focus(false, 10);
+	},
+	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -332,6 +338,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						// close the window
 						// payrollEmployeeSearchWindow.destroy();
 						me.getPayrollHistory();
+						me.lookupReference('txtSSN').selectText();
 					}
 				} else {
 					var ssn = me.lookupReference('txtSSN').getValue();
