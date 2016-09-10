@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_payment_list] @P_Invoice_Group_Id BIGINT
@@ -49,7 +49,7 @@ AS
                           0.00 AS employeeTaxes,
                           0.00 AS employeeDeductions,
                           0 AS isZeroNet,
-                          0 AS idDeductionType,
+                          0 AS deductionTypeId,
                           0 AS isBillableDeduction,
                           '' AS tk1,
                           '' AS tk2,
@@ -125,7 +125,7 @@ AS
                      SUM(eor_tax.amount) AS employeeTaxes,
                      0.00 AS employeeDeductions,
                      0 AS isZeroNet,
-                     0 AS idDeductionType,
+                     0 AS deductionTypeId,
                      0 AS isBillableDeduction,
                      '' AS tk1,
                      '' AS tk2,
@@ -180,7 +180,7 @@ AS
                      0.00 AS employeeTaxes,
                      0.00 AS employeeDeductions,
                      0 AS isZeroNet,
-                     0 AS idDeductionType,
+                     0 AS deductionTypeId,
                      0 AS isBillableDeduction,
                      '' AS tk1,
                      '' AS tk2,
@@ -237,7 +237,7 @@ AS
                              0
                          END) AS employeeDeductions,
                      tc_ded.is_zero_net AS isZeroNet,
-                     ded_type.deduction_type_id AS idDeductionType,
+                     ded_type.deduction_type_id AS deductionTypeId,
                      ded_type.is_billable_deduction AS isBillableDeduction,
                      COALESCE(tc_ded.tk1_val, '') AS tk1,
                      COALESCE(tc_ded.tk2_val, '') AS tk2,
@@ -309,7 +309,7 @@ AS
                           SUM(eor_tax.amount) AS employeeTaxes,
                           0.00 AS employeeDeductions,
                           0 AS isZeroNet,
-                          0 AS idDeductionType,
+                          0 AS deductionTypeId,
                           0 AS isBillableDeduction,
                           '' AS tk1,
                           '' AS tk2,
@@ -371,7 +371,7 @@ AS
                           SUM(eor_tax.amount) AS employeeTaxes,
                           0.00 AS employeeDeductions,
                           0 AS isZeroNet,
-                          0 AS idDeductionType,
+                          0 AS deductionTypeId,
                           0 AS isBillableDeduction,
                           '' AS tk1,
                           '' AS tk2,
@@ -439,7 +439,7 @@ AS
                      0.00 AS employeeTaxes,
                      0.00 AS employeeDeductions,
                      0 AS isZeroNet,
-                     0 AS idDeductionType,
+                     0 AS deductionTypeId,
                      0 AS isBillableDeduction,
                      '' AS tk1,
                      '' AS tk2,
@@ -489,4 +489,5 @@ AS
   END
 
 
-GO
+
+
