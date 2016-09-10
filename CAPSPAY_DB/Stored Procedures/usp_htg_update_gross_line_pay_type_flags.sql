@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -90,7 +89,7 @@ AS
                                   AND Tch.is_deleted = 0) Pay
           WHERE  Tc_Timecard_Gross.timecard_gross_id = Pay.timecard_gross_id
                  AND (Tc_Timecard_Gross.pay_type <= ' '
-                       OR Tc_Timecard_Gross.pay_type IS NULL)
+                       OR Tc_Timecard_Gross.pay_type IS NULL OR CapsPay.Tc_Timecard_Gross.pay_type LIKE '---')
                  AND Tc_Timecard_Gross.timecard_header_id = @P_Timecard_Header_Id
                  AND Tc_Timecard_Gross.is_deleted = 0
 
