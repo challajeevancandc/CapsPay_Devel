@@ -434,12 +434,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'bankNumber'
 		}, {
 			text : 'FromCheckNum',
-			width : 80,
+			width : 90,
 			hidden : false,
 			dataIndex : 'fromCheckNumber'
 		}, {
 			text : 'ToCheckNum',
-			width : 80,
+			width : 90,
 			hidden : false,
 			dataIndex : 'toCheckNumber'
 		}, {
