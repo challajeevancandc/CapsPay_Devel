@@ -1,7 +1,5 @@
 SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET ANSI_NULLS ON GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_header_details]
     @P_Client_Id INT,
@@ -51,7 +49,11 @@ AS
                     COALESCE(tch.is_pay_premium_ot, occ.is_pay_premium_ot) AS isPayPremiumOt,
                     COALESCE(tch.ot_premium_based_on, occ.ot_premium_based_on) AS payPremiumOtBasedOn,
                     ISNULL(cont.is_force_prem_ot_based_10, 0) AS isForcePremOtBased10,
-				eo.eor_employee_id AS eorEmployeeId
+					eo.eor_employee_id AS eorEmployeeId,
+					COALESCE(Tch.Start_of_week, '2000-01-01') AS startOfWeek,
+					Epe.Updated_on AS epe_updated_on,
+                    Occ.Updated_on AS occ_updated_on,
+					1 AS row_id
             FROM    Capspay.Em_Employee em
                     INNER JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
                     INNER JOIN Capspay.Cl_Client cl ON cl.client_id = em.client_id
@@ -96,10 +98,65 @@ AS
                     AND cl.client_id = @P_Client_Id
                     AND cp.project_id = @P_Project_Id
                     AND em.ssn = @P_Ssn
-            ORDER BY COALESCE(tch.start_of_week, '2000-01-01') DESC,
-                    epe.updated_on DESC,
-                    occ.updated_on DESC,
-                    epe.project_employee_id;
+
+		  UNION
+			 SELECT TOP(1)
+                    @P_Project_Id AS Projectid,
+                    Eomaster.Last_name AS Lastname,
+                    Eomaster.First_name AS Firstname,
+                    @P_Ssn AS Ssn,
+                    Concat(COALESCE(Addr.Addr_line_1, ''), ' ',
+                           COALESCE(Addr.Addr_line_2, ''), ' ',
+                           COALESCE(Addr.City, ''), ' ',
+                           COALESCE(Addr.State, ''), ' ',
+                           COALESCE(Addr.Zip, '')) AS Fulladdress,
+                    Et.Employee_type AS Employeetypename,
+                    Eo_corp.Corp_name AS Corporationname,
+                    NULL AS Unionid,
+                    '' AS Schedulecode,
+                    NULL AS Employeeid,
+                    NULL AS Projectemployeeid,
+                    NULL AS Contractunionid,
+                    NULL AS Scheduleid,
+                    '' AS Wccompcode,
+                    0 AS Overtimeexempt,
+                    0 AS Restrictto8day,
+                    0 AS Isallowbelowscalerate,
+                    00 AS Payrate,
+                    '' AS Rateunit,
+                    '' AS Occupationcode,
+                    ''  AS Jobtitle,
+                    00  AS Hourlypayrate,
+                    00  AS Hourlyotrate,
+                    00  AS Mincallhours,
+                    00 AS Guaranteehours,
+                    00 AS Guaranteedays,
+                    00 AS Ispaypremiumot,
+                    00 AS Paypremiumotbasedon,
+                    0 AS Isforcepremotbased10,
+					Eo.Eor_employee_id AS Eoremployeeid,
+					'2000-01-01'AS startOfWeek,
+					0 epe_updated_on,
+                    0 occ_updated_on,
+					2 AS row_id
+            FROM    Capspay.Eo_eor_employee_master Eomaster
+                    INNER JOIN Capspay.Eo_eor_employee Eo ON Eo.Eor_employee_master_id = Eomaster.Eor_employee_master_id
+                                                            AND Eo.Is_deleted = 0
+                    LEFT JOIN Capspay.Eo_eor_employee_address Addr ON Addr.Eor_employee_id = Eo.Eor_employee_id
+                                                              AND Addr.Addr_type = 'P'
+                                                              AND Addr.Is_latest = 1
+                    LEFT JOIN Capspay.Aa_employee_type Et ON Et.Employee_type_id = Eo.Employee_type_id
+                    LEFT JOIN Capspay.Eo_eor_loan_out_corp Eo_corp ON Eo_corp.Eor_loan_out_corp_id = Eo.Eor_loan_out_corp_id
+                                                              AND Eo_corp.Is_deleted = 0
+            WHERE   Eomaster.Is_deleted = 0
+                    AND Eo.Is_deleted = 0
+				AND Eo.Eor_id = @P_Eor_Id
+                    AND Eomaster.Ssn = @P_Ssn          
+		  
+		  ORDER BY row_id, startOfWeek DESC,
+                    epe_updated_on DESC,
+                    occ_updated_on DESC,
+                    Projectemployeeid;
         ELSE
             SELECT TOP ( 1 )
                     @P_Project_Id AS projectId,
@@ -188,4 +245,3 @@ AS
                     occ.updated_on DESC,
                     epe.project_employee_id;
     END; 
-GO
