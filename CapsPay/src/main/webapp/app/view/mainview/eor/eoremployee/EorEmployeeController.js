@@ -566,6 +566,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 							// close the window
 							me.loadEorEmployeeData(selectedRecord);
 							me.loadEorEmployeeDataNoteTabList(selectedRecord);
+							me.lookupReference('txtSSN').focus(false, 10);
 						}
 					} else {
 						if (params.searchType == "SSN4LastName") {
