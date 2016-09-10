@@ -572,5 +572,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		},
 		flex : 1,
 		split : true
-	}]
+	}],
+	listeners : {
+		afterrender : 'onEmployeeCheckRender'
+	}
 });

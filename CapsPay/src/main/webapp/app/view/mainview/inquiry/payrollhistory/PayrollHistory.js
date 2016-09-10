@@ -462,5 +462,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 		bind : {
 			store : '{taxDeductionList}'
 		}
-	}]
+	}],
+	listeners : {
+		afterrender : 'onPayrollHistoryRender'
+	}
 });

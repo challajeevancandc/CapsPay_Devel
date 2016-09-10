@@ -637,5 +637,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		},
 		flex : 1,
 		split : true
-	}]
+	}],
+	listeners : {
+		afterrender : 'onEmployeeRender'
+	}
 });

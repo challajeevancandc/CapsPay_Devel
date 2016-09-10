@@ -9,6 +9,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.inquiry-employee-viewctrl',
 	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch'],
+	
+	onEmployeeRender : function() {
+		var me = this;
+		me.lookupReference('txtSSN').focus(false, 10);
+	},
 
 	onWorkStartDateChange : function(field, newVal, oldVal, eOpts) {
 		var me = this;
@@ -665,6 +670,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 						me.getPayTypeComboList();
 						me.getUnionLocalComboList();
 						me.getBatchList();
+						me.lookupReference('txtSSN').selectText();
 					}
 				} else {
 					var ssn = me.lookupReference('txtSSN').getValue();

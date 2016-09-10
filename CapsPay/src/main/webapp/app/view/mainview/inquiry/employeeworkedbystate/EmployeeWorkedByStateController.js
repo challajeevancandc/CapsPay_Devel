@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		// Write code here to populate default values in view
 		// after view render
 		var me = this;
+		me.lookupReference('txtSSN').focus(false, 10);
 		var employeeWorkedByStateOfficeStore = me.getStore('OfficeComboList');
 		employeeWorkedByStateOfficeStore.load(function(records, operation, success) {
 			if (success && records.length > 0) {
@@ -405,6 +406,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						// close the window
 						// eorEmployeeWorkedSearchWindow.destroy();
 						me.getEmployeeWorkedByStateList();
+						me.lookupReference('txtSSN').selectText();
 					}
 				} else {
 					var ssn = me.lookupReference('txtSSN').getValue();

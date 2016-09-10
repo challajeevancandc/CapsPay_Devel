@@ -14,6 +14,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch'],
 	eorEmployeeId : null,
 
+	onEmployeeCheckRender : function() {
+		var me = this;
+		me.lookupReference('txtSSN').focus(false, 10);
+	},
+	
 	onCheckStubBtnClick : function(btn) {
 		var me = this;
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
@@ -562,6 +567,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 						// close the window
 						// eorEmployeeCheckSearchWindow.destroy();
 						me.getEmployeeCheckList();
+						me.lookupReference('txtSSN').selectText();
 					}
 				} else {
 					var ssn = me.lookupReference('txtSSN').getValue();
