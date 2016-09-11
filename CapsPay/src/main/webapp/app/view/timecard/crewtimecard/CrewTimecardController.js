@@ -33,6 +33,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (me.crewTimecardData == null) {
 			if (!me.lookupReference('employeeDetailPanel').isHidden()) {
 				me.lookupReference('txtSSN').focus(false, 10);
+				if (Helper.isClientUser()) {
+					me.lookupReference('addressField').hide();
+				}
 			} else {
 				me.lookupReference('workLocationCombo').focus(false, 10);
 			}
@@ -1520,6 +1523,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.deleteTimecardData = [];
 		// enable fields and button
 		me.enableDisableFields(false);
+		me.lookupReference('workLocationCombo').focus(false, 10);
 		// load header detail
 		me.loadDependentCombo(crewTimecardData, request);
 
