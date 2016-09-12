@@ -94,6 +94,15 @@ AS
       IF OBJECT_ID('tempdb..#tmppreresults') IS NOT NULL
         DROP TABLE #tmppreresults
 
+      IF OBJECT_ID('tempdb..#tmp_ps_occ') IS NOT NULL
+        DROP TABLE #tmp_ps_occ
+
+      IF OBJECT_ID('tempdb..#tmp_ps_concatenated_occ') IS NOT NULL
+        DROP TABLE #tmp_ps_concatenated_occ
+
+      IF OBJECT_ID('tempdb..#tmp_nswt') IS NOT NULL
+        DROP TABLE #tmp_nswt
+
       CREATE TABLE #tmp_office_id
         (
            office_id TINYINT
@@ -398,7 +407,7 @@ AS
              client_id,
              invoice_group_id,
              eor_employee_id,
-             pay_sheet_id,
+             a.pay_sheet_id,
              work_state,
              res_state,
              #tmp_ps_concatenated_occ.Occ_code AS occ_code,
@@ -571,23 +580,23 @@ AS
                                                             AND eor_emp.is_deleted = 0
               LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON ps.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
               LEFT JOIN  Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
-                                                             AND tc_type.is_deleted = 0
-              INNER JOIN #tmp_ps_concatenated_occ ON #tmp_Ps_Concatenated_Occ.pay_sheet_id = #tmp_Keys_Ps.pay_sheet_id
+                                                             AND tc_type.is_deleted = 0              
               WHERE      (@P_Work_Date_From IS NULL
                            OR (tcg.other_pay_date >= @P_Work_Date_From
                                AND tcg.other_pay_date <= @P_Work_Date_To))
                          AND (@P_Work_State IS NULL
                                OR (tcg.work_state IN (@P_Work_State)))) AS a
+      INNER JOIN #tmp_ps_concatenated_occ ON #tmp_Ps_Concatenated_Occ.pay_sheet_id = a.pay_sheet_id
       GROUP  BY
         project_id,
         client_id,
         invoice_group_id,
         eor_employee_id,
-        pay_sheet_id,
+        a.pay_sheet_id,
         work_state,
         res_state,
-        #tmp_ps_concatenated_occ.Occ_code,
-        #tmp_ps_concatenated_occ.Occ_description
+        Occ_code,
+        Occ_description
 
       CREATE INDEX Ix_tmpdata_pay_sheet_id
         ON #tmp_gross_lines(pay_sheet_id)
@@ -769,15 +778,15 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = tch.timecard_header_id
                                                AND emp_tax.is_deleted = 0
-      INNER JOIN Pr_Tax_Type tax_type ON emp_tax.tax_type_id = tax_type.tax_type_id
-                                         AND tax_type.deleted = 0
+      INNER JOIN CapsPay.Pr_Tax_Type tax_type ON emp_tax.tax_type_id = tax_type.tax_type_id
+                                         AND tax_type.is_deleted = 0
       WHERE      emp_tax.is_employee_tax = 1
                  AND (@P_Res_State IS NULL
                        OR (emp_tax.state IN (@P_Res_State)))
                  AND (@P_Work_State IS NULL
                        OR (emp_tax.state IN (@P_Work_State)))
                  AND tax_type.is_state = 1
-                 AND emp_tax.deleted = 0
+                 AND emp_tax.is_deleted = 0
       GROUP      BY
         #tmp_Keys_Ps.pay_sheet_id,
         emp_tax.state
