@@ -1159,6 +1159,12 @@ SET    file_name = 'sag_pphp_report.jasper',
 WHERE  report_id = 601 ;
 GO 
 
+UPDATE Capspay.Rp_Report
+SET    file_name = 'production_tax_credit_ny.jasper',
+Updated_On = GETDATE()
+WHERE  report_id = 1017 
+GO 
+
 
 SELECT     -- emaster.Eor_Employee_Master_Id, eo.Eor_Employee_Id, eo.Eor_Id, eo.Employee_Type_Id, em.Employee_Id, em.*
 em.employee_id
