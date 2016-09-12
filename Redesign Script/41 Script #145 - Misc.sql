@@ -778,10 +778,13 @@ AND ISNULL(Batch_Status,'')<>'Invoiced'
 CREATE INDEX Ix_pa_batch_batch_id
   ON #tmp_batch_id(batch_id)
 
-    UPDATE Capspay.Pa_Batch
-    SET    is_deleted = 1
+    UPDATE pb
+    SET    is_deleted = 1,
+    pb.Updated_By=4756,
+    pb.Updated_On=GETDATE()
+    FROM CapsPay.Pa_Batch pb
+    INNER JOIN #tmp_batch_id ON #tmp_batch_id.Batch_Id = pb.Batch_Id
     WHERE  is_deleted = 0
-		 AND YEAR(created_on) < 2014
 
     UPDATE tcg
     SET    Is_Deleted = 1
