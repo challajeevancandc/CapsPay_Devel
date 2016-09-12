@@ -914,7 +914,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			
 			// update check numbers to PS_PAYMENT
 			updated = checkPrintDao.applyCheckNumbersToPayments(checkNumberDto);
-			if (updated < 0) {
+			if (updated <= 0) {
 				checkNumberDto.setErrorMessage("Cannot apply check numbers to the Invoice Group Checks");
 				return checkNumberDto;
 			}
