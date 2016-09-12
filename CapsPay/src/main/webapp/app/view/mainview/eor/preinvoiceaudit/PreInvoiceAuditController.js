@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		// Write code here to enable /hide any button based upon
 		// priviledge
 		var me = this;
-		if (Permission.isUserAuthorized("PreInvAudit_RO",null)) {
+		if (!Permission.isUserAuthorized("PreInvAudit",null)) {
 			me.lookupReference('btnUpdateDueDate').hide();
 			me.lookupReference('btnUnConsolidate').hide();
 			me.lookupReference('btnReRunInvoicing').hide();
