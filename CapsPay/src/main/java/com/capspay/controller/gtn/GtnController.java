@@ -7,6 +7,7 @@ import java.util.List;
 
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -100,7 +101,7 @@ public class GtnController  extends ErrorHandlingController {
 		printJobs = checkPrintService.printChecks(printJobs);
 		logger.info("Re-generating Reports after checks printed");
 		for (PrintJobDto job : printJobs) {
-			if (job.getIsReprintChecks() != 1 && (job.getErrorMessage() == null || job.getErrorMessage().trim().isEmpty())) {
+			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
 				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
 				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
 				invoiceData.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());

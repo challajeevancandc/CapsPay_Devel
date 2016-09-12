@@ -316,7 +316,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			// Assign check numbers to paysheets, ps_payments and pr_invoice_group
 			checkNumberDto = gtnService.assignCheckNumbers(checkNumberDto);
 			
-			if (checkNumberDto.getErrorMessage() != null && !checkNumberDto.getErrorMessage().isEmpty()) {
+			if (StringUtils.isNotBlank(checkNumberDto.getErrorMessage())) {
 				logger.error(checkNumberDto.getErrorMessage());
 				job.setErrorMessage(checkNumberDto.getErrorMessage());
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
