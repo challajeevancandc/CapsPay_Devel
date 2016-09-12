@@ -1373,7 +1373,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					
 						try {
 							// Client disk export 
-							if (StringUtils.isNotBlank(clientDiskFromat) && invoiceGroup.getIsFinalized() == 1) {
+							if (StringUtils.isNotBlank(clientDiskFromat) && invoiceGroup.getIsFinalized() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1) {
 								List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
 								ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
 								File eorExportDir = new File(exportDirectory);
