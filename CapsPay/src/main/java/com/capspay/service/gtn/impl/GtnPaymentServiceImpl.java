@@ -334,9 +334,17 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 					if (net.compareTo(BigDecimal.ZERO) < 0) {
 						
 						if (ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0) {
-							// TODO: Adjustments
 							savedCashedNet = net;
             				net = BigDecimal.ZERO;
+            				boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, savedCashedNet,
+									"System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group - " + invoiceGroupId, updateUser);
+            				
+            				if (!isSuccess) {
+            					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
+                						"Employee - " + prevName + " SSN " + prevSsn + " - Failed to create 1-Time Offsetting Deduction for Invoice Group " + invoiceGroupId);	
+            					return false;
+            				}
+            				
 						} else if (prevIsNetReturned == 1) {
 							savedCashedNet = net;
             				net = BigDecimal.ZERO;
@@ -353,7 +361,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						}
 					} else if (savedCashedNet.compareTo(BigDecimal.ZERO) < 0) {
 						//Add deduction for previously cashed amount
-						boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, savedCashedNet,
+						boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, savedCashedNet.abs(),
 								"System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group - " + invoiceGroupId, updateUser);
 						
 						if (isSuccess) {
