@@ -7,12 +7,14 @@ import java.util.List;
 import java.util.Random;
 
 import org.apache.commons.lang.RandomStringUtils;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import com.capspay.dao.login.LoginDao;
 import com.capspay.dao.security.UserDao;
@@ -32,6 +34,7 @@ import com.capspay.utils.PasswordEncryptionService;
 
 @Service(value = "loginService")
 @Transactional
+@PropertySource("file:///var/capspay/login.properties")
 public class LoginServiceImpl implements LoginService {
 
 	private static final Logger logger = LoggerFactory.getLogger(LoginServiceImpl.class);
@@ -44,6 +47,9 @@ public class LoginServiceImpl implements LoginService {
 	
 	@Autowired
 	UserService userService;
+	
+	@Autowired
+	Environment environment;
 	
 	@Override
 	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
@@ -68,7 +74,7 @@ public class LoginServiceImpl implements LoginService {
 		
 		userDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
 		userDto.setSalt(ApplicationConstants.EMPTY_STRING);
-		if (userDto.getSystemMessage() == null || StringUtils.isEmpty(userDto.getSystemMessage())) {
+		if (StringUtils.isBlank(userDto.getSystemMessage())) {
 			userDto.setSystemMessage(ApplicationConstants.EMPTY_STRING);
 		}			
 		return userDto;
@@ -213,6 +219,13 @@ public class LoginServiceImpl implements LoginService {
 		return false;
 	}
 	private UserDto validateUser(UserDto userDto, final String password, boolean isChangePassword) {
+		
+		String userLoginType = environment.getProperty("USER_LOGIN_TYPE");
+		
+		if (StringUtils.isNotBlank(userLoginType) && (userDto.getClientId() != 0 && userLoginType.equals("1")) || (userDto.getClientId() == 0 && userLoginType.equals("2"))) {
+			userDto.setErrorMessage(ApplicationConstants.INVALID_SERVER_LOGIN);
+			return userDto;
+		} 
 		
 		// Verify authentication- compare encrypted password with DB's encrypted password.
 		if (userDto.getPasswordHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {
