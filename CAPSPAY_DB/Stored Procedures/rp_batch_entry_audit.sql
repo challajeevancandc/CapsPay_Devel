@@ -404,11 +404,11 @@ AS
             IF @P_Client_Id IS NOT NULL
               BEGIN
                   SET @V_Print_Params = concat(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
-                                                                                                   concat(';', client_name)
+                                                                                                   concat(';', icl.Am_Customer_Num)
                                                                                             FROM   Capspay.Cl_Client icl
                                                                                             JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
                                                                                             ORDER  BY
-                                                                                             concat(';', client_name)
+                                                                                             concat(';', icl.Am_Customer_Num)
                                                                                             FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
               END
 
@@ -482,6 +482,8 @@ AS
               END
 
             IF @P_Aggregate_By IS NOT NULL
+              SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+			              IF @P_Aggregate_By IS NOT NULL
               SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
             INSERT INTO #beakeys
