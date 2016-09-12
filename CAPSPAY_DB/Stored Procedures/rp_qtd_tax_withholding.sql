@@ -90,7 +90,7 @@ AS
       SET @V_Pay_Period_Q = NULL
 
       IF isnull(CONVERT(VARCHAR, @P_Quarter), '') != ''
-        SET @V_Pay_Period_Q = concat(CAST(@P_Year AS CHAR(4)), Dbo.lpad(CAST(@P_Quarter AS CHAR(2)), 2, '0'))
+        SET @V_Pay_Period_Q = concat(CAST(@P_Year AS CHAR(4)), CapsPay.lpad(CAST(@P_Quarter AS CHAR(2)), 2, '0'))
 
       -- +RIGHT(REPLICATE('0', 2) + LEFT(CAST(@P_Quarter  AS  CHAR(2)), 2), 2) )
       SET @V_Is_Include_Zero_Gross = 1
