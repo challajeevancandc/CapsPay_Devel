@@ -633,6 +633,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 						maxWidth : 100,
 						name : 'targetssn',
 						reference : 'txtTargetssn',
+						maskType : 'ssn',
+						maskRe : /[+0-9]/,
 						listeners : {
 							specialkey : 'onTargetEnterKeyPressed'
 						}
