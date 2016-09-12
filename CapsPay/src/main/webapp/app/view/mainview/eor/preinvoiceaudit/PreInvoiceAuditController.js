@@ -16,6 +16,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	checkPreviledgeBeforeViewRender : function() {
 		// Write code here to enable /hide any button based upon
 		// priviledge
+		var me = this;
+		if (Permission.isUserAuthorized("PreInvAudit_RO",null)) {
+			me.lookupReference('btnUpdateDueDate').hide();
+			me.lookupReference('btnUnConsolidate').hide();
+			me.lookupReference('btnReRunInvoicing').hide();
+			me.lookupReference('btnRegenerateReports').hide();
+			me.lookupReference('btnFinalize').hide();
+		}
 	},
 	populateDefaultValuesAfterViewRender : function() {
 		// Write code here to populate default values in view
