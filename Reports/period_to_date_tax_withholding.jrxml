@@ -23,23 +23,15 @@
 		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_to" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pProject_to" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pSSN_from" class="java.lang.String">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pSSN_to" class="java.lang.String">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -79,17 +71,15 @@
 	<parameter name="peor" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[new Long(1l)]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pUserId" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[new Long(8)]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[exec rp_qtd_tax_withholding
+		<![CDATA[exec capspay.rp_qtd_tax_withholding
 $P{pCorp},
 $P{pTaxState},
 $P{pClient_from},
-$P{pClient_to},
 $P{pProject_from},
-$P{pProject_to},
 $P{pSSN_from},
 $P{pSSN_to},
 $P{pQuarter},
@@ -102,8 +92,7 @@ $P{pOrderBy},
 $P{pShowAdjustment},
 $P{pPrintParams},
 $P{peor},
-$P{pUserId}
-]]>
+$P{pUserId}]]>
 	</queryString>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="aggregate_level" class="java.lang.String"/>
@@ -216,12 +205,12 @@ new BigDecimal(0)]]></variableExpression>
 +
     (
         $P{pClient_from} == null ? "" :
-        ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_to}.equals($P{pClient_from}) ? "" : " to <b>" + $P{pClient_to} + "</b>;   "))
+        ("Client: <b>" + $P{pClient_from} + "</b>   ")
      )
 +
     (
         $P{pProject_from} == null ? "" :
-        ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "" : " to <b>" + $P{pProject_to} + "</b>;   "))
+        ("Project: <b>" + $P{pProject_from} + "</b>   ")
     )
 +
     (
@@ -275,12 +264,12 @@ new BigDecimal(0)]]></variableExpression>
 +
     (
         $P{pClient_from} == null ? "" :
-        ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_to}.equals($P{pClient_from}) ? "" : " to <b>" + $P{pClient_to} + "</b>;   "))
+        ("Client: <b>" + $P{pClient_from} + "</b>   ")
      )
 +
     (
         $P{pProject_from} == null ? "" :
-        ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "" : " to <b>" + $P{pProject_to} + "</b>;   "))
+        ("Project: <b>" + $P{pProject_from} + "</b>   ")
     )
 +
     (
