@@ -265,6 +265,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				job.setTotalNetAmount(NumberFormat.getCurrencyInstance().format(totalNetAmount));
 				printCheckJob(job, checkNumberDto);
 				processedJobs.add(job);
+				
+				if (StringUtils.isNotBlank(job.getErrorMessage())) {
+					gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
+				}
 			} catch (Exception e) {
 				e.printStackTrace();
 				logger.error(e.getLocalizedMessage());
@@ -345,7 +349,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			try {
 				if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch())) {
 					checkPrintParams.put("pPrintCheck", "true");
-					File reportFile = buildJasperCheckPDF(report, checkPrintParams, fileServerReportPath, fileServerOutPath);
+					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath);
 					PrintJobber printJobber = PrintJobber.getInstance();
 					printJobber.printJob(job, reportFile);
 					if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
@@ -412,7 +416,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		logger.info("printCheckReport - Completed");
 	}
 
-	private File buildJasperCheckPDF(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath) throws FileNotFoundException {
+	private File buildJasperCheckPdf(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath) throws FileNotFoundException {
 		logger.info("buildJasperCheckPDF - Started");
 		String outputFilename = "." + UUID.randomUUID().toString();
 		String fileServerTmpPath = environment.getProperty("FILESERVER_TMPPATH");
@@ -454,7 +458,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			fillParameters.put("SUBREPORT_DIR", fileServerReportPath);
 
 			Context context = new InitialContext();
-			DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayAdmin");
+			DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayReport");
 			connection = dataSource.getConnection();
 
 			fillFile = new File(fileServerTmpPath, outputFilename + ".jprint");
@@ -474,9 +478,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			IOUtils.closeQuietly(fileInputStream);
 			FileUtils.deleteQuietly(fillFile);
-			if (logger.isDebugEnabled()) {
-				logger.debug("******************* ReportAutomatedService.buildJasperPDF EVENTS");
-			}
+			logger.debug("******************* ReportAutomatedService.buildJasperPDF EVENTS");
 		}
 		logger.info("buildJasperCheckPDF - Completed");
 		return outputFile;
