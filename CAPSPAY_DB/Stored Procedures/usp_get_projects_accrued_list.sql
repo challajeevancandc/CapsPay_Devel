@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_projects_accrued_list] (@P_Project_Id           INT,
@@ -90,9 +90,9 @@ AS
                                        AND Usedhnw.tc_timecard_day_hnw_payout_id IS NULL
                                        AND Pb.is_deleted = 0
                                        AND Tcd.g_time_out = 0
-                                       --AND tcg.pay_type_code = 'HOL'
+                                      
                                        /*pay_type_code is not matching when tc override to HRC type, changing condition to pay_type rather pay_type_code*/
-                                       AND tcg.pay_type = '172'
+                                        AND (tcg.pay_type_code = 'HOL'  OR tcg.pay_type = '172')
                                        AND Tcd.work_status NOT IN ('Work', 'Travel', 'Idle', 'Paid Idle', 'Hold')
                                        AND Tcd.g_is_holiday = 1
                                        AND Tch.start_of_week BETWEEN isnull(@P_Start_Of_Week_From, Tch.start_of_week) AND isnull(@P_Start_Of_Week_To, Tch.start_of_week)
@@ -164,4 +164,3 @@ AS
         DROP TABLE #tmp_results;
   END
 
-GO
