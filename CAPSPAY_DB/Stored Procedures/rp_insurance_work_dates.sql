@@ -1,8 +1,5 @@
-SET QUOTED_IDENTIFIER ON;
-
-GO
-
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 
 GO
 
@@ -190,24 +187,12 @@ AS
 
     IF @P_Client_Ids IS NOT NULL
       BEGIN
-          SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Clients: ', @P_Client_Ids);
-
-          IF @P_Client_Ids IS NOT NULL
-             AND @P_Client_Ids != @P_Client_Ids
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, @P_Client_Ids, ';   ');
-          ELSE
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
+          SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Clients: ', @P_Client_Ids, ';   ');
       END;
 
     IF @P_Project_Ids IS NOT NULL
       BEGIN
-          SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Projects: ', @P_Project_Ids);
-
-          IF @P_Project_Ids IS NOT NULL
-             AND @P_Project_Ids != @P_Project_Ids
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, @P_Project_Ids, ';    ');
-          ELSE
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
+          SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Projects: ', @P_Project_Ids, ';    ');
       END;
 
     IF @P_Invoice_Group_Id_From IS NOT NULL
@@ -352,32 +337,24 @@ AS
                                                    AND tc_type.is_deleted = 0
     WHERE      (inv_grp.eor_id = @P_Eor_Id)
                AND (@P_Work_Date_From IS NULL
-                     OR (tcg.work_start_date >= @P_Work_Date_From
-                         AND tcg.work_end_date <= @P_Work_Date_To))
+                     OR (tcg.work_start_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To))
                AND (@P_Work_States IS NULL
-                     OR (tcg.work_state = @P_Work_States))
+                     OR (tcg.work_state IN (@P_Work_States)))
                AND (inv_grp.is_sent_to_accounting = 1)
                AND (@P_Invoice_Date_From IS NULL
-                     OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                         AND inv_grp.pay_date <= @P_Invoice_Date_To))
+                     OR (inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
                AND (@P_Ssn_From IS NULL
-                     OR (emp_master.ssn >= @P_Ssn_From
-                         AND emp_master.ssn <= @P_Ssn_To))
+                     OR (emp_master.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
                AND (@P_Invoice_Group_Id_From IS NULL
-                     OR (inv_grp.invoice_group_id >= @P_Invoice_Group_Id_From
-                         AND inv_grp.invoice_group_id <= @P_Invoice_Group_Id_To))
+                     OR (inv_grp.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
                AND (@P_Invoice_Id_From IS NULL
-                     OR (inv.invoice_num >= @P_Invoice_Id_From
-                         AND inv.invoice_num <= @P_Invoice_Id_To))
+                     OR (inv.invoice_num BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
                AND (@P_Client_Ids IS NULL
-                     OR (cli.am_customer_num >= @P_Client_Ids
-                         AND cli.am_customer_num <= @P_Client_Ids))
+                     OR (cli.client_id IN (@P_Client_Ids)))
                AND (@P_Project_Ids IS NULL
-                     OR (proj.project_id >= @P_Project_Ids
-                         AND proj.project_id <= @P_Project_Ids))
+                     OR (proj.project_id IN (@P_Project_Ids)))
                AND (@P_Batch_Id_From IS NULL
-                     OR (batch.batch_id >= @P_Batch_Id_From
-                         AND batch.batch_id <= @P_Batch_Id_To))
+                     OR (batch.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
     GROUP      BY
       tch.timecard_header_id,
       COALESCE(tcg.timecard_day_id, 0),
@@ -714,6 +691,4 @@ AS
       DROP TABLE #tmp_client_id;
 
 ----------------------------------------------------------------------------------------------------
-GO
-
 GO 
