@@ -147,6 +147,7 @@ AS
       EXEC sp_executesql
         @Sql
 
+
       --  Parameter/criteria string
       SET @V_Print_Params = ''
 
@@ -275,10 +276,33 @@ AS
                               ELSE
                                 'Production Tax Credit Report'
                             END
+
       SET @P_Work_State='''' + REPLACE(@P_Work_State, ',', ''',''')
                         + ''''
       SET @P_Res_State='''' + REPLACE(@P_Res_State, ',', ''',''')
                        + ''''
+
+      CREATE TABLE #tmp_work_state
+        (
+           work_state VARCHAR(20)
+        )
+
+      SET @Sql='INSERT INTO #tmp_work_state Select '
+               + REPLACE(@P_Work_State, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_res_state
+        (
+           res_state VARCHAR(20)
+        )
+
+      SET @Sql='INSERT INTO #tmp_res_state Select '
+               + REPLACE(@P_Res_State, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
 
       --	keys
       SELECT     DISTINCT
@@ -328,9 +352,9 @@ AS
                        OR (ig.pay_date >= @P_Check_Date_From
                            AND ig.pay_date <= @P_Check_Date_To))
                  AND (@P_Work_State IS NULL
-                       OR (tcg.work_state IN (@P_Work_State)))
+                       OR (tcg.work_state IN (SELECT work_state FROM #tmp_work_state)))
                  AND (@P_Res_State IS NULL
-                       OR (eor_emp_addr.state IN (@P_Res_State)))
+                       OR (eor_emp_addr.state IN (SELECT res_state FROM #tmp_res_state)))
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
                            AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
@@ -481,7 +505,7 @@ AS
                            OR (tcg.work_start_date >= @P_Work_Date_From
                                AND tcg.work_start_date <= @P_Work_Date_To))
                          AND (@P_Work_State IS NULL
-                               OR (tcg.work_state IN (@P_Work_State)))
+                               OR (tcg.work_state IN (SELECT work_state FROM #tmp_work_state)))
               UNION ALL
               SELECT     #tmp_Keys_Ps.project_id AS project_id,
                          #tmp_Keys_Ps.client_id AS client_id,
@@ -533,7 +557,7 @@ AS
                            OR (tcg.expense_date >= @P_Work_Date_From
                                AND tcg.expense_date <= @P_Work_Date_To))
                          AND (@P_Work_State IS NULL
-                               OR (tcg.work_state IN (@P_Work_State)))
+                               OR (tcg.work_state IN (SELECT work_state FROM #tmp_work_state)))
               UNION ALL
               SELECT     #tmp_Keys_Ps.project_id AS project_id,
                          #tmp_Keys_Ps.client_id AS client_id,
@@ -585,7 +609,7 @@ AS
                            OR (tcg.other_pay_date >= @P_Work_Date_From
                                AND tcg.other_pay_date <= @P_Work_Date_To))
                          AND (@P_Work_State IS NULL
-                               OR (tcg.work_state IN (@P_Work_State)))) AS a
+                               OR (tcg.work_state IN (SELECT work_state FROM #tmp_work_state)))) AS a
       INNER JOIN #tmp_ps_concatenated_occ ON #tmp_Ps_Concatenated_Occ.pay_sheet_id = a.pay_sheet_id
       GROUP  BY
         project_id,
@@ -657,7 +681,7 @@ AS
                                             AND ps.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Address addr ON ps.eor_employee_address_res_id = addr.eor_employee_address_id
       WHERE      (@P_Res_State IS NULL
-                   OR (addr.state IN (@P_Res_State)))
+                   OR (addr.state IN (SELECT res_state FROM #tmp_res_state)))
                  AND (@P_Work_State IS NULL
                        OR (CASE
                              WHEN isnull((billing.tk_work_state), '') != '' THEN
@@ -669,7 +693,7 @@ AS
                                   ELSE
                                     billing.state
                                 END)
-                           END IN (@P_Work_State)))
+                           END IN (SELECT work_state FROM #tmp_work_state)))
       GROUP      BY
         #tmp_Keys_St.pay_sheet_id,
         ps.eor_employee_id,
@@ -782,9 +806,9 @@ AS
                                          AND tax_type.is_deleted = 0
       WHERE      emp_tax.is_employee_tax = 1
                  AND (@P_Res_State IS NULL
-                       OR (emp_tax.state IN (@P_Res_State)))
+                       OR (emp_tax.state IN (SELECT res_state FROM #tmp_res_state)))
                  AND (@P_Work_State IS NULL
-                       OR (emp_tax.state IN (@P_Work_State)))
+                       OR (emp_tax.state IN (SELECT work_state FROM #tmp_work_state)))
                  AND tax_type.is_state = 1
                  AND emp_tax.is_deleted = 0
       GROUP      BY
