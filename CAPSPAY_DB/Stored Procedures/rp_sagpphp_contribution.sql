@@ -109,7 +109,6 @@ AS
       EXEC sp_executesql
         @Sql;
 
-      /*Read Contract*/
       CREATE TABLE #tmp_contract_id
         (
            contract_id INT
@@ -132,7 +131,6 @@ AS
       EXEC sp_executesql
         @Sql;
 
-      /*Read Contract*/
       CREATE TABLE #tmp_job_num
         (
            job_num VARCHAR(50)
@@ -220,19 +218,12 @@ AS
       INNER JOIN Capspay.Pr_Invoice inv ON batch.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON billing.fr_fringe_line_id = frLine.fr_fringe_line_id
-      -- *D            AND frLine.Is_Deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
-      -- *D            AND frType.Is_Deleted = 0
       INNER JOIN Capspay.Hg_Schedule_Occupation hgScheduleOcc ON COALESCE(billing.schedule_occupation_id, tcDay.schedule_occupation_id) = hgScheduleOcc.schedule_occupation_id
-      -- *D            AND hgScheduleOcc.Is_Deleted = 0 
       INNER JOIN Capspay.Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
-      -- *D            AND hgSchedule.Is_Deleted = 0 
       INNER JOIN Capspay.Hg_Union_Contract unCont ON hgSchedule.union_contract_id = unCont.union_contract_id
-      -- *D            AND unCont.Is_Deleted = 0 
       INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
-      -- *D            AND unLocal.Is_Deleted = 0
       INNER JOIN Capspay.Hg_Contract cont ON unCont.contract_id = cont.contract_id
-      -- *D            AND cont.Is_Deleted = 0 
       LEFT JOIN  Capspay.Hg_Union_Contract_Benefit_Group unContBenefit ON unCont.union_contract_id = unContBenefit.union_contract_id
                                                                           AND unContBenefit.is_deleted = 0
       LEFT JOIN  Capspay.Cc_Benefit_Group benrfit_group ON unContBenefit.benefit_group_id = benrfit_group.benefit_group_id
@@ -241,7 +232,7 @@ AS
                                          AND lu.value = billing.calc_by
       WHERE      inv_grp.eor_id = @P_Eor_Id
                  AND (@P_Invoice_Num_From IS NULL
-                       OR inv.invoice_num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_From)
+                       OR inv.invoice_num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To)
                  AND (@P_Batch_Id_From IS NULL
                        OR tch.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To)
                  AND (@P_Invoice_Date_From IS NULL
@@ -249,11 +240,9 @@ AS
                  AND (@P_Check_Date_From IS NULL
                        OR sheet.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
                  AND (@P_Union_Local_Id IS NULL
-                       OR unLocal.union_id IN (SELECT union_local_id
-                                               FROM   #tmp_union_id))
+                       OR unLocal.Union_Local_Id IN (@P_Union_Local_Id))
                  AND (@P_Contract_Id IS NULL
-                       OR cont.contract_id IN (SELECT contract_id
-                                               FROM   #tmp_contract_id))
+                       OR cont.contract_id IN (@P_Contract_Id))
                  AND (cont.contract_name LIKE '%SAG%'
                        OR benrfit_group.benefit_group = @Swgv_Benefit_Group
                        OR unLocal.description LIKE '%SAG%'
@@ -273,7 +262,6 @@ AS
       --  ---------------------------------
       SELECT     ISNULL(cbg.benefit_grp_id, '') AS bene_employer_code,
                  MAX(ISNULL(proj.principal_photo_start_date, #tmp_Fringe_Data.work_start_date)) AS photo_start_date,
-                 --    proj.principal_photo_start_date AS photo_start_date,
                  MAX(#tmp_Fringe_Data.payroll_end_date) AS payroll_end_date,
                  MAX(#tmp_Fringe_Data.union_code) AS union_code,
                  SUM(ISNULL(#tmp_Fringe_Data.gross_wages, 0)) AS gross_wages,
@@ -286,29 +274,20 @@ AS
       FROM       #tmp_fringe_data
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON #tmp_Fringe_Data.idinvoice_group = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
-      --INNER JOIN Pc_Pay_Card payCard ON #tmp_Fringe_Data.idpay_card = tch.Idpay_card
-      --                                  AND tch.Is_deleted = 0
       INNER JOIN Capspay.Ax_Office office ON inv_grp.office_id = office.office_id
-      -- *D            AND office.Is_Deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON #tmp_Fringe_Data.idproject = proj.project_id
-      -- *D            AND proj.Is_Deleted = 0
       INNER JOIN Capspay.Cl_Client cli ON #tmp_Fringe_Data.idclient = cli.client_id
-      -- *D            AND cli.Is_Deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Benefit_Grp cbg ON cli.client_id = cbg.client_id
                                                       AND cbg.benefit_group_id = @Swgv_Benefit_Group_Id
                                                       AND cbg.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
-      -- *D            AND eor.Is_Deleted = 0
       WHERE      office.office_id = ISNULL(@P_Office_Id, office.office_id)
                  AND (@P_Client_Id IS NULL
-                       OR (cli.client_id IN (SELECT client_id
-                                             FROM   #tmp_client_id)))
+                       OR (cli.client_id IN (@P_Client_Id)))
                  AND (@P_Project_Id IS NULL
-                       OR (proj.project_id IN (SELECT project_id
-                                               FROM   #tmp_project_id)))
+                       OR (proj.project_id IN (@P_Project_Id)))
                  AND (@P_Job_Num IS NULL
-                       OR (proj.job_number IN (SELECT job_num
-                                               FROM   #tmp_job_num)))
+                       OR (proj.job_number IN (@P_Job_Num)))
       GROUP      BY
         ISNULL((cbg.benefit_grp_id), ''),
         cli.am_customer_num,
