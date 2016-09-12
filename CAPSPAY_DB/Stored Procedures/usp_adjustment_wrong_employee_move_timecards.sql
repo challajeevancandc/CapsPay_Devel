@@ -912,8 +912,8 @@ AS
           SELECT    DISTINCT
                     Tch.timecard_header_id AS Timecard_header_id,
                     0 AS Is_negative_adjustment,
-                    @P_Is_Adj_Billing AS Is_adjust_billing,
-                    @P_Adj_Eor AS Is_adjust_eor,
+                    1 AS Is_adjust_billing,
+                    1 AS Is_adjust_eor,
                     0 AS Is_void_check,
                     @P_Net_Returned AS Is_net_returned,
                     @P_Use_Orig_Res_Geocode AS Is_adjust_orig_geocode,
@@ -2001,8 +2001,8 @@ AS
           SELECT     DISTINCT
                      Tch.timecard_header_id AS Timecard_header_id,
                      @P_Is_Neg_Only AS Is_negative_adjustment,
-                     @P_Is_Adj_Billing AS Is_adjust_billing,
-                     @P_Adj_Eor AS Is_adjust_eor,
+                     1 AS Is_adjust_billing,
+                     1 AS Is_adjust_eor,
                      iif(@P_Void_Type = 'Void', 1, 0) AS Is_void_check,
                      @P_Net_Returned AS Is_net_returned,
                      @P_Use_Orig_Res_Geocode AS Is_adjust_orig_geocode,
