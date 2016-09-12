@@ -2691,7 +2691,47 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('batchEntryAuditBtn').hide();
 		}
 	},
-
+	
+	checkIsUserAuthorized : function() {
+		var me = this;
+		var batchStatus = Helper.getCurrentBatchData().batchStatus;
+		if (!Permission.isUserAuthorized("PcWorkBatch",null)) {
+			me.lookupReference('newTimecardBtn').hide();
+			me.lookupReference('newHourcardBtn').hide();
+			me.lookupReference('editTimecardBtn').hide();
+			me.lookupReference('deleteTimecardBtn').hide();
+			me.lookupReference('notesBtn').hide();
+			me.lookupReference('moveCardsBtn').hide();
+			me.lookupReference('changeLocationBtn').hide();
+			
+			me.lookupReference('tbSaveBtn').hide();
+			me.lookupReference('tbEmployeeBtn').hide();
+			me.lookupReference('tbEorEmployeeBtn').hide();
+			me.lookupReference('tbMatchBtn').hide();
+			me.lookupReference('tbComputeBatchBtn').hide();
+			me.lookupReference('tbComputeAllBtn').hide();
+			me.lookupReference('tbRejectBatchBtn').hide();
+			me.lookupReference('tbTCReportBtn').hide();
+			me.lookupReference('tbAuditReportBtn').hide();
+			me.lookupReference('tbPreInvoiceBtn').hide();
+			me.lookupReference('tbDisplayReportBtn').hide();
+			me.lookupReference('tbApproveBatchBtn').hide();
+			me.lookupReference('tbReOpenBatchBtn').hide();
+			me.lookupReference('tbBatchCompleteBtn').hide();
+			me.lookupReference('tbReceivedByCapsBtn').hide();
+			me.lookupReference('reviewBatchBtn').hide();
+			me.lookupReference('batchEntryAuditBtn').hide();
+		}
+		if (Permission.isUserAuthorized("PcWorkBatch",null) && Permission.isUserAuthorized("PcWorkBatchCalc",null) && Helper.isOpen(batchStatus)) {
+			me.lookupReference('tbComputeBatchBtn').show();
+		}
+		
+		if (batchStatus == "Approved" && Permission.isUserAuthorized("PcWorkBatch",null) && Permission.isUserAuthorized("PcWorkBatchPreInv",null)) {
+			me.lookupReference('tbPreInvoiceBtn').show();
+		} else {
+			me.lookupReference('tbPreInvoiceBtn').hide();
+		}
+	},
 	setButtonsForBatchType : function() {
 		var me = this;
 		/*var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();*/
@@ -2793,6 +2833,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				// me.lookupReference('tbComputeBatchBtnSep').hide();
 			}
 			me.setButtonsForExternalUser();
+			me.checkIsUserAuthorized();
 		}
 
 	}
