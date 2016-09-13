@@ -86,6 +86,9 @@ AS
                                     WHERE  benefit_group = @Swgv_Benefit_Group
                                            AND is_deleted = 0)
 
+	 SET @P_Job_Num = '''' + REPLACE(@P_Job_Num, ',', ''',''')
+                        + ''''
+
       CREATE TABLE #tmp_client_id
         (
            client_id INT
@@ -240,9 +243,9 @@ AS
                  AND (@P_Check_Date_From IS NULL
                        OR sheet.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
                  AND (@P_Union_Local_Id IS NULL
-                       OR unLocal.Union_Local_Id IN (@P_Union_Local_Id))
+                       OR unLocal.Union_Local_Id IN (SELECT * FROM #tmp_union_id))
                  AND (@P_Contract_Id IS NULL
-                       OR cont.contract_id IN (@P_Contract_Id))
+                       OR cont.contract_id IN (SELECT * FROM #tmp_contract_id))
                  AND (cont.contract_name LIKE '%SAG%'
                        OR benrfit_group.benefit_group = @Swgv_Benefit_Group
                        OR unLocal.description LIKE '%SAG%'
@@ -255,8 +258,6 @@ AS
         COALESCE(billing.schedule_occupation_id, tcDay.schedule_occupation_id),
         billing.fringe_rate
 
-      --ORDER BY NULL
-      -- SQLWAYS NOTE: YOU MAY NOT USE ORDER BY NULL IN MS SQL SERVER.
       --  ---------------------------------
       --  initial resultset
       --  ---------------------------------
@@ -283,11 +284,11 @@ AS
       INNER JOIN Capspay.Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
       WHERE      office.office_id = ISNULL(@P_Office_Id, office.office_id)
                  AND (@P_Client_Id IS NULL
-                       OR (cli.client_id IN (@P_Client_Id)))
+                       OR (cli.client_id IN (SELECT * FROM #tmp_client_id)))
                  AND (@P_Project_Id IS NULL
-                       OR (proj.project_id IN (@P_Project_Id)))
+                       OR (proj.project_id IN (SELECT * FROM #tmp_project_id)))
                  AND (@P_Job_Num IS NULL
-                       OR (proj.job_number IN (@P_Job_Num)))
+                       OR (proj.job_number IN (SELECT * FROM #tmp_job_num)))
       GROUP      BY
         ISNULL((cbg.benefit_grp_id), ''),
         cli.am_customer_num,
