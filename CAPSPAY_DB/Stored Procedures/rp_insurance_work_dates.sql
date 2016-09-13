@@ -25,7 +25,7 @@ AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-    DECLARE @Swgv_Paramstr VARCHAR(8000);
+    DECLARE @Swgv_Paramstr VARCHAR(MAX);
     DECLARE @V_User_Name VARCHAR(100);
     DECLARE @V_Eor_Name VARCHAR(45);
     DECLARE @Swgv_Reporttitle VARCHAR(21);
@@ -140,7 +140,7 @@ AS
          am_creportuser VARCHAR(50),
          am_ccompany    VARCHAR(100),
          am_ctitle      VARCHAR(50),
-         paramstr       VARCHAR(255)
+         paramstr       VARCHAR(MAX)
       );
 
     CREATE TABLE #tmp_generic_dates
@@ -187,12 +187,25 @@ AS
 
     IF @P_Client_Ids IS NOT NULL
       BEGIN
-          SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Clients: ', @P_Client_Ids, ';   ');
+          SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Clients: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                         CONCAT(';', icl.am_customer_num)
+                                                                                  FROM   Capspay.Cl_Client icl
+                                                                                  JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
+                                                                                  ORDER  BY
+                                                                                   CONCAT(';', icl.am_customer_num)
+                                                                                  FOR XML PATH ('')), 1, 1, '') AS Client_name), ';   ');
       END;
 
     IF @P_Project_Ids IS NOT NULL
       BEGIN
-          SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Projects: ', @P_Project_Ids, ';    ');
+          SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Projects: ', (SELECT DISTINCT
+                                                                            STUFF((SELECT DISTINCT
+                                                                                          CONCAT(';', icl.proj_name)
+                                                                                   FROM   Capspay.Cl_Project icl
+                                                                                   JOIN   #tmp_project_id tp ON tp.project_id = icl.project_id
+                                                                                   ORDER  BY
+                                                                                    CONCAT(';', icl.proj_name)
+                                                                                   FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ');
       END;
 
     IF @P_Invoice_Group_Id_From IS NOT NULL
@@ -350,9 +363,11 @@ AS
                AND (@P_Invoice_Id_From IS NULL
                      OR (inv.invoice_num BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
                AND (@P_Client_Ids IS NULL
-                     OR (cli.client_id IN (@P_Client_Ids)))
+                     OR (cli.client_id IN (SELECT *
+                                           FROM   #tmp_client_id)))
                AND (@P_Project_Ids IS NULL
-                     OR (proj.project_id IN (@P_Project_Ids)))
+                     OR (proj.project_id IN (SELECT *
+                                             FROM   #tmp_project_id)))
                AND (@P_Batch_Id_From IS NULL
                      OR (batch.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
     GROUP      BY
@@ -382,7 +397,6 @@ AS
       timecard_day_id,
       ssn;
 
-    --,Eor_Employee_Id,Pay_Sheet_Id,is_date_range
     CREATE INDEX Ix_generic_keys_idtc
       ON #tmp_generic_keys(timecard_header_id, timecard_day_id);
 
