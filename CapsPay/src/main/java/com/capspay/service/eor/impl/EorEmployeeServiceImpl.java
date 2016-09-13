@@ -365,7 +365,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if ((otherSsn != null) && (!otherSsn.isEmpty())) {
 //						eorEmployeeDataDto.setpUpdateCount(-1);
 						String corpMessage = eorEmployeeDataDto.getMessage();
-						if (corpMessage.equals(ApplicationConstants.NULL)) {
+						if (corpMessage == ApplicationConstants.NULL) {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
 						} else {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this." +corpMessage);
