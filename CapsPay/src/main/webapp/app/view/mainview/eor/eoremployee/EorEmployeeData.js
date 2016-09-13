@@ -653,6 +653,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 								valueField : 'iso',
 								displayField : 'name',
 								value : 'US',
+								allowBlank : false,
 								queryMode : 'local',
 								reference : 'pCountry',
 								name : 'pCountry',

@@ -1876,6 +1876,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('pZip').focus();
 			return false;
 		}
+		if (countryValue == null) {
+			Helper.showMessage('Permanent Address Data Error', 'Country must not be blank.', null, Ext.MessageBox.ERROR);
+			me.lookupReference('pCountry').focus();
+			return false;
+		}
 		if ((countryValue == 'US') && (zipValue.toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error', 'Zip code should be at least of 5 digits', null, Ext.MessageBox.ERROR);
 			me.lookupReference('pZip').focus();
