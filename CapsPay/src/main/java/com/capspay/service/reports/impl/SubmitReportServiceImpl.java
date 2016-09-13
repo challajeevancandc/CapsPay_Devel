@@ -408,7 +408,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				String parameterValue = parameters.get(parameter.getName());
 				if ((paramName1 == null || paramValue1 == null) && (parameter.getName().endsWith("_from") || parameter.getName().endsWith("_to")) && parameterValue != null && !parameter.getValueClass().equals(Date.class) 
-						&& !parameter.getName().contains("Client") && !parameter.getName().contains("Project")) {
+						&& !parameter.getName().contains("Client") && !parameter.getName().contains("Project") && !parameter.getName().contains("CPJob")) {
 					paramName1 = parameter.getName();
 					paramValue1 = parameterValue;
 				} 
@@ -559,6 +559,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
+			e.printStackTrace();
 			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			if (auditRow != null && auditRow.getReportAuditId() != null) {
