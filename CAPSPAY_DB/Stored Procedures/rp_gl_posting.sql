@@ -83,7 +83,13 @@ AS
 
       IF @P_Client_Ids IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Clients: ', @P_Client_Ids, ';    ');
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Clients: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                            CONCAT(';', icl.am_customer_num)
+                                                                                     FROM   Capspay.Cl_Client icl
+                                                                                     JOIN   #tmp_client_id tc ON tc.client_id = icl.Client_Id
+                                                                                     ORDER  BY
+                                                                                      CONCAT(';', icl.Am_Customer_Num)
+                                                                                     FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ');
         END;
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
@@ -110,11 +116,11 @@ AS
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice Date: ', FORMAT(@P_Invoice_Date_From, 'MM/dd/yyyy'));
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice Date: ', FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'));
 
             IF @P_Invoice_Date_To IS NOT NULL
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', FORMAT(@P_Invoice_Date_To, 'MM/dd/yyyy'), ';    ');
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', FORMAT(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ');
             ELSE
               SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
         END;
@@ -298,17 +304,14 @@ AS
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON COALESCE(proj.tracking_key_set_id, cli.tracking_key_set_id) = tks.tracking_key_set_id
       WHERE      (inv_grp.eor_id = @P_Eor_Id
                   AND (@P_Invoice_Group_Id_From IS NULL
-                        OR (inv_grp.invoice_group_id >= @P_Invoice_Group_Id_From
-                            AND inv_grp.invoice_group_id <= @P_Invoice_Group_Id_To))
+                        OR (inv_grp.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
                   AND (@P_Invoice_Id_From IS NULL
-                        OR (inv.invoice_num >= @P_Invoice_Id_From
-                            AND inv.invoice_num <= @P_Invoice_Id_To))
+                        OR (inv.invoice_num BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
                   AND (@P_Client_Ids IS NULL
                         OR (cli.client_id IN (SELECT client_id
                                               FROM   #tmp_client_id)))
                   AND (@P_Invoice_Date_From IS NULL
-                        OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                            AND inv_grp.pay_date <= @P_Invoice_Date_To))
+                        OR (inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
                   AND (inv_grp.is_sent_to_accounting = 1
                         OR ((@P_Invoice_Group_Id_From IS NOT NULL
                              AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
@@ -418,8 +421,14 @@ AS
       ELSE
         INSERT #tmp_hdr
         SELECT     'Merge' AS caggregate,
-                   ISNULL(CONCAT(@P_Client_Ids, ' - '), '') AS cFilterCust,
-                   CONCAT(ISNULL(CONCAT(FORMAT(@P_Invoice_Date_From, 'MM/dd/yyyy'), ' - '), ''), ISNULL(FORMAT(@P_Invoice_Date_To, 'MM/dd/yyyy'), '')) AS cFilterInvDt,
+                   ISNULL((SELECT STUFF((SELECT DISTINCT
+                                                                                            CONCAT('-', icl.am_customer_num)
+                                                                                     FROM   Capspay.Cl_Client icl
+                                                                                     JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
+                                                                                     ORDER  BY
+                                                                                      CONCAT('-', icl.am_customer_num)
+                                                                                     FOR XML PATH ('')), 1, 1, '')), '') AS cFilterCust,
+                   CONCAT(ISNULL(CONCAT(FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'), ' - '), ''), ISNULL(FORMAT(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), '')) AS cFilterInvDt,
                    '' AS cjobno,
                    '' AS cinvtrans,
                    NULL AS dinvoice,
@@ -566,7 +575,6 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tmp_key.idtimecard_header = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Tc_Other_Pay tco ON tch.timecard_header_id = tco.timecard_header_id
-                                             -- AND tmp_key.idclient_prod_job_num = ISNULL(tco.Client_Prod_Job_Num_Id,  0)
                                              AND tco.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type pay_type ON tco.pay_type_id = pay_type.pay_type_id
       GROUP      BY
@@ -579,10 +587,8 @@ AS
         tmp_key.chomedeptname,
         pay_type.pay_type,
         pay_type.description;
-
-      -- ORDER BY NULL
-      -- SQLWAYS NOTE: YOU MAY NOT USE ORDER BY NULL IN MS SQL SERVER.
-      --
+      
+	 --
       --	billing (taxes)
       --
       INSERT #tmp_tx
@@ -641,7 +647,7 @@ AS
         tmp_key.chomedeptname,
         REPLACE((Capspay.fn_regex_replace_gl_posting('[0-9\-]', '', taxType.tax_type)), 'ER_', ''),
         taxType.description;
-
+	 --
       --	billing (WC)
       --
       INSERT #tmp_tx
@@ -755,7 +761,7 @@ AS
         tmp_key.chomedeptname,
         feeType.fee_type,
         feeType.description;
-
+      --
       --	fringes
       --
       INSERT #tmp_tx
