@@ -597,6 +597,7 @@
 		FROM       Capspay.Eo_Eor_Loan_Out_Corp t1
 		INNER JOIN Capspay.Eo_Eor_Employee t2 ON t1.eor_loan_out_corp_id = t2.eor_loan_out_corp_id
 		WHERE      t1.fed_id = #{fedId}
+				   AND (#{eorEmployeeId} IS NULL OR t1.corp_name ! = #{corpName})
 		           AND (#{eorEmployeeId} IS NULL OR #{eorEmployeeId} = t2.eor_employee_id) 
 		           AND t1.eor_id = #{eorId}
 		           AND t2.status = 'A'

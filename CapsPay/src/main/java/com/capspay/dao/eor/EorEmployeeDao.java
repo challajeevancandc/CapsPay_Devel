@@ -110,7 +110,7 @@ public interface EorEmployeeDao {
 	
 	EorEmployeeCorporationState saveOrUpdateEorEmployeeCorporationState(EorEmployeeCorporationState eorEmployeeCorporationState);
 	
-	Integer selectCorporationFed(String fedId, Integer eorId, Integer eorEmployeeId);
+	Integer selectCorporationFed(String fedId, Integer eorId, Integer eorEmployeeId, String corpName);
 	
 	List<EorEmployeeCorporationDto> getEorEmployeeCorpByTIN(String fedId);
 	
