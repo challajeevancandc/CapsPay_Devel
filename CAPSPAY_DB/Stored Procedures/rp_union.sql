@@ -68,6 +68,100 @@ AS
                                    @P_Print_Params = '1',
                                    @P_Eor_Id = 1,
                                    @P_User_Id = 707
+
+  EXEC CapsPay.rp_union  @P_Office              = NULL,
+                                   @P_Client_Id = NULL,
+                                   @P_Project_Id = NULL,
+                                   @P_Invoice_Group_From = NULL,
+                                   @P_Invoice_Group_To = NULL,
+                                   @P_Invoice_From = NULL,
+                                   @P_Invoice_To = NULL,
+                                   @P_Batch_From = NULL,
+                                   @P_Batch_To = NULL,
+                                   @P_Union_Local_Id_From = NULL,
+                                   @P_Union_Local_Id_To = NULL,
+                                   @P_Contract_Id_From = NULL,
+                                   @P_Contract_Id_To = NULL,
+                                   @P_Work_State_From = NULL,
+                                   @P_Work_State_To= NULL,
+                                   @P_Rate_Group_From = '32',
+                                   @P_Rate_Group_To = '32',
+                                   @P_Invoice_Date_From = '2016-07-24',
+                                   @P_Invoice_Date_To= '2016-07-30',
+                                   @P_Check_Date_From = NULL,
+                                   @P_Check_Date_To = NULL,
+                                   @P_Work_Date_From = NULL,
+                                   @P_Work_Date_To = NULL,
+                                   @P_Sort_By = 'SSN',
+                                   @P_Aggregate_By = 'Invoice',
+                                   @P_Show_Adjustment = 1,
+                                   @P_Print_Params = '1',
+                                   @P_Eor_Id = 1,
+                                   @P_User_Id = 707
+
+  EXEC CapsPay.rp_union  @P_Office              = NULL,
+                                   @P_Client_Id = NULL,
+                                   @P_Project_Id = NULL,
+                                   @P_Invoice_Group_From = NULL,
+                                   @P_Invoice_Group_To = NULL,
+                                   @P_Invoice_From = NULL,
+                                   @P_Invoice_To = NULL,
+                                   @P_Batch_From = NULL,
+                                   @P_Batch_To = NULL,
+                                   @P_Union_Local_Id_From = NULL,
+                                   @P_Union_Local_Id_To = NULL,
+                                   @P_Contract_Id_From = NULL,
+                                   @P_Contract_Id_To = NULL,
+                                   @P_Work_State_From = NULL,
+                                   @P_Work_State_To= NULL,
+                                   @P_Rate_Group_From = '32',
+                                   @P_Rate_Group_To = '32',
+                                   @P_Invoice_Date_From = '2016-07-31',
+                                   @P_Invoice_Date_To= '2016-08-06',
+                                   @P_Check_Date_From = NULL,
+                                   @P_Check_Date_To = NULL,
+                                   @P_Work_Date_From = NULL,
+                                   @P_Work_Date_To = NULL,
+                                   @P_Sort_By = 'SSN',
+                                   @P_Aggregate_By = 'Invoice',
+                                   @P_Show_Adjustment = 1,
+                                   @P_Print_Params = '1',
+                                   @P_Eor_Id = 1,
+                                   @P_User_Id = 707
+
+  EXEC CapsPay.rp_union  @P_Office              = NULL,
+                                   @P_Client_Id = NULL,
+                                   @P_Project_Id = NULL,
+                                   @P_Invoice_Group_From = NULL,
+                                   @P_Invoice_Group_To = NULL,
+                                   @P_Invoice_From = NULL,
+                                   @P_Invoice_To = NULL,
+                                   @P_Batch_From = 422099,
+                                   @P_Batch_To = 422099,
+                                   @P_Union_Local_Id_From = NULL,
+                                   @P_Union_Local_Id_To = NULL,
+                                   @P_Contract_Id_From = NULL,
+                                   @P_Contract_Id_To = NULL,
+                                   @P_Work_State_From = NULL,
+                                   @P_Work_State_To= NULL,
+                                   @P_Rate_Group_From = NULL,
+                                   @P_Rate_Group_To = NULL,
+                                   @P_Invoice_Date_From = NULL,
+                                   @P_Invoice_Date_To= NULL,
+                                   @P_Check_Date_From = NULL,
+                                   @P_Check_Date_To = NULL,
+                                   @P_Work_Date_From = NULL,
+                                   @P_Work_Date_To = NULL,
+                                   @P_Sort_By = 'SSN',
+                                   @P_Aggregate_By = 'Invoice',
+                                   @P_Show_Adjustment = 1,
+                                   @P_Print_Params = '1',
+                                   @P_Eor_Id = 1,
+                                   @P_User_Id = 707
+
+
+
+
 select * from capspay.ax_union_local order by union_id;
 	exec capspay.rp_union NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'419506',N'419506',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'Invoice',1,1,N'1',N'707'
 	exec capspay.rp_union null,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,null, null,NULL,NULL,NULL,NULL,NULL,NULL,N'2016-08-16',N'2016-08-16',NULL,NULL,NULL,NULL,NULL,N'Invoice',1,N'1',1,707
@@ -88,7 +182,7 @@ select * from capspay.ax_union_local order by union_id;
                                    @P_Contract_Id_To = NULL,
                                    @P_Work_State_From = NULL,
                                    @P_Work_State_To= NULL,
-                                   @P_Rate_Group_From = NULL,
+                                   @P_Rate_Group_From = '32',
                                    @P_Rate_Group_To = NULL,
                                    @P_Invoice_Date_From = NULL,
                                    @P_Invoice_Date_To= NULL,
@@ -1240,6 +1334,10 @@ select * from capspay.ax_union_local order by union_id;
         tmpWork.display_rate_type,
 		tmpWork.rate_group;
 
+
+	  IF LEN(LTRIM(RTRIM(ISNULL(@P_Rate_Group_From, '')))) > 0
+		DELETE FROM #tResult WHERE rate_group != @P_Rate_Group_From;
+
       --	----------------------------
       --	final, sorted resultset
       --	----------------------------
@@ -1332,6 +1430,8 @@ select * from capspay.ax_union_local order by union_id;
       -- Drop Temp tables
       --	tables created in called SP
 	  -- select * from #generic_union_keys;
+-- SELECT * FROM #generic_union_keys order by ssn;
+-- SELECT * FROM #generic_union_data order by ssn;
 
       IF OBJECT_ID('tempdb..#generic_union_keys') IS NOT NULL
 --        DROP TABLE #generic_union_keys
