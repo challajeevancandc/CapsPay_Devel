@@ -137,17 +137,35 @@ AS
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Client: ', @P_Client_Id, ';    ');
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Client: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                          CONCAT(';', icl.am_customer_num)
+                                                                                   FROM   Capspay.Cl_Client icl
+                                                                                   JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
+                                                                                   ORDER  BY
+                                                                                    CONCAT(';', icl.am_customer_num)
+                                                                                   FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ');
         END;
 
       IF @P_Union_Local_Id IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Union: ', @P_Union_Local_Id, ';    ');
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Union: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                          CONCAT(';', ulc.Union_Id)
+                                                                                   FROM   Capspay.Ax_Union_Local ulc
+                                                                                   JOIN   #tmp_union_id tu ON tu.union_local_id = ulc.Union_Local_Id
+                                                                                   ORDER  BY
+                                                                                    CONCAT(';', ulc.Union_Id)
+                                                                                   FOR XML PATH ('')), 1, 1, '') AS union_id), ';    ');
         END;
 
       IF @P_Contract_Id IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Contract: ', @P_Contract_Id, ';    ');
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Contract: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                          CONCAT(';', hcont.Contract_Name)
+                                                                                   FROM   Capspay.Hg_Contract hcont
+                                                                                   JOIN   #tmp_contract_id tc ON tc.contract_id = hcont.Contract_Id
+                                                                                   ORDER  BY
+                                                                                    CONCAT(';', hcont.Contract_Name)
+                                                                                   FOR XML PATH ('')), 1, 1, '') AS union_id), ';    ');
         END;
 
       IF @P_Invoice_Num_From IS NOT NULL
@@ -281,7 +299,7 @@ AS
            am_creportuser VARCHAR(50),
            am_ccompany    VARCHAR(50),
            am_ctitle      VARCHAR(50),
-           paramstr       VARCHAR(255)
+           paramstr       VARCHAR(MAX)
         );
 
       IF @P_Eor_Id IS NULL
