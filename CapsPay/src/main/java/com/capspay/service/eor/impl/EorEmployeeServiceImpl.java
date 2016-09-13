@@ -55,6 +55,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * This service class performs CRUD operation for the (eor employee) table
@@ -169,9 +170,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				existingFedId = this.eorEmployeeDao.selectCorporationFed(
 						eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId(), eorEmployeeDataDto.getEorId(),
 						eorEmployeeDataDto.getEorEmployeeId());
-				if (existingFedId > 0) {
+				if (existingFedId > 1) {
 					String corpName = eorEmployeeDataDto.getEorEmployeeCorporationDto().getCorpName();
 					eorEmployeeDataDto.setMessage(corpName + " corporation for Employee " + eorEmployeeDataDto.getSsn() + " is already in use.");
+					existingFedId = 0;
 //					eorEmployeeDataDto.setpUpdateCount(-1);
 
 				}
@@ -359,8 +361,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.getEorEmployeeId());
 					if ((otherSsn != null) && (!otherSsn.isEmpty())) {
 //						eorEmployeeDataDto.setpUpdateCount(-1);
-						eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
-						return eorEmployeeDataDto;
+						String corpMessage = eorEmployeeDataDto.getMessage();
+						if (corpMessage.equals(ApplicationConstants.NULL)) {
+							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
+						} else {
+							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this." +corpMessage);
+						}
+						
+//						return eorEmployeeDataDto;
 					}
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeePermanentAddress);
 					// This is a new record with no ideorEmployee id.
@@ -567,6 +575,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						if (existingCorp.size() != 0) {
 							id = existingCorp.get(0).getEorEmployeeCorporationId();
 							eorEmployeeCorporation.setEorEmployeeCorporationId(id);
+							eorEmployeeCorporation.setUpdateCount(0);
+							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+							eorEmployeeCorporation.setUpdateDatetime(new Date());
 							eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 						} else {
 							eorEmployeeCorporation.setEorEmployeeCorporationId(null);

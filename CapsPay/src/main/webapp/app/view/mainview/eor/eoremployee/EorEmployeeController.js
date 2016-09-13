@@ -1263,7 +1263,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					} catch (ex) {
 						// Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						if (ex.Message) {
+							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
 					}
 				},
 				failure : function(response) {
@@ -1500,7 +1502,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 				}
 			},
 			failure : function(response) {
@@ -1662,7 +1666,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			this.showProgressWindow('Updating, please wait...', 'Updating...');
 			Ext.Ajax.request({
 				url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
-				timeout : 360000,
+				timeout : 600000,
 				method : 'POST',
 				jsonData : currentForm,
 				success : function(response) {
@@ -1672,9 +1676,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						me.deleteCorpState = [];
 						if (record.newEorEmployee) {
 							me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
+							var eorMsg = 'A new EOR employee has been created.';
+							if (record.message != null) {
+								eorMsg = 'A new EOR employee has been created, but '+record.message;
+							}
 							Ext.Msg.show({
 								title : 'Info',
-								msg : 'A new EOR employee has been created.',
+								msg : eorMsg,
 								buttons : Ext.Msg.OK,
 								icon : Ext.Msg.INFO,
 								fn : function(btn) {
@@ -1719,7 +1727,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					} catch (ex) {
 						// Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						if (ex.Message) {
+							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
 					}
 				},
 				failure : function(response) {
