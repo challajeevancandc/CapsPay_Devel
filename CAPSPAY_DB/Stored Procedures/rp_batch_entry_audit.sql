@@ -483,8 +483,6 @@ AS
 
             IF @P_Aggregate_By IS NOT NULL
               SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
-			              IF @P_Aggregate_By IS NOT NULL
-              SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
             INSERT INTO #beakeys
             SELECT          DISTINCT
