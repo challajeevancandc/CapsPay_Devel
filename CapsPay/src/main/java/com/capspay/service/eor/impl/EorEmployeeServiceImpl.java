@@ -177,6 +177,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 //					eorEmployeeDataDto.setpUpdateCount(-1);
 
 				}
+				if (existingFedId == 1) {
+					existingFedId = 0;
+				}
 			}
 			if (existingFedId == 0) {
 
