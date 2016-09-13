@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_cost_code_detail] @P_Office_Id             VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[rp_cost_code_detail] @P_Office_Id             VARCHAR(Max),
                                                  @P_Client_Id             VARCHAR(Max),
                                                  @P_Project_Id            VARCHAR(Max),
                                                  @P_Invoice_Group_Id_From BIGINT,
@@ -75,8 +75,8 @@ AS
       IF OBJECT_ID('tempdb..#tmpCRKeys0') IS NOT NULL
         DROP TABLE #tmpcrkeys0
 
-      IF OBJECT_ID('tempdb..#tmpcrkeys') IS NOT NULL
-        DROP TABLE #tmpcrkeys
+      IF OBJECT_ID('tempdb..#tmpCRKeys2') IS NOT NULL
+        DROP TABLE #tmpcrkeys2
 
       IF OBJECT_ID('tempdb..#tmpCRTx') IS NOT NULL
         DROP TABLE #tmpcrtx
@@ -836,7 +836,7 @@ AS
                  NULL AS tx_work_start,
                  NULL AS tx_work_end,
                  tcb.description AS tx_description,
-                 SUM(isnull(tcb.amount_billed_on, 0)) AS tx_units,
+                 SUM(isnull(tcb.billed_on, 0)) AS tx_units,
                  wcState.rate AS tx_rate,
                  MAX(tcb.calc_by) AS tx_rate_type,
                  NULL AS tx_scale,
@@ -1108,7 +1108,7 @@ AS
                  --            cc.tk1_val AS cost_code,
                  MAX(cgd.description) AS cost_code_occupation
       INTO       #tmpcc
-      FROM       #tmpcrkeys cl
+      FROM       #tmpcrkeys2 cl
       INNER JOIN Capspay.Cc_Cost_Group cg ON cl.eor_id = cg.eor_id
                                              AND cl.cost_group_id = cg.cost_group_id
                                              AND cg.is_deleted = 0
@@ -1618,74 +1618,78 @@ AS
       --  Client/Project/Employee data
       PRINT 'C'
 
-      SELECT    DISTINCT  office.process_center_name AS Process_Center_Name,
-                 isnull(office.addr_line_1, '') AS Addr_Line_1,
-                 isnull(office.addr_line_2, '') AS Addr_Line_2,
-                 isnull(office.addr_city, '') AS Addr_City,
-                 isnull(office.addr_state, '') AS Addr_State,
-                 isnull(office.addr_zip, '') AS Addr_Zip,
-                 isnull(office.addr_country, '') AS Addr_Country,
-                 isnull(office.phone, '') AS phone,
-                 isnull(office.fax, '') AS fax,
+      SELECT     MAX(office.process_center_name) AS Process_Center_Name,
+                 isnull(CONVERT(VARCHAR, MAX(office.addr_line_1)), '') AS Addr_Line_1,
+                 isnull(CONVERT(VARCHAR, MAX(office.addr_line_2)), '') AS Addr_Line_2,
+                 isnull(CONVERT(VARCHAR, MAX(office.addr_city)), '') AS Addr_City,
+                 isnull(CONVERT(VARCHAR, MAX(office.addr_state)), '') AS Addr_State,
+                 isnull(CONVERT(VARCHAR, MAX(office.addr_zip)), '') AS Addr_Zip,
+                 isnull(CONVERT(VARCHAR, MAX(office.addr_country)), '') AS Addr_Country,
+                 isnull(CONVERT(VARCHAR, MAX(office.phone)), '') AS phone,
+                 isnull(CONVERT(VARCHAR, MAX(office.fax)), '') AS fax,
                  '' AS email,
                  #tmpcrkeys.invoice_id,
                  #tmpcrkeys.pay_sheet_id,
-                 cl.am_customer_num AS am_customer_num,
-                 cl.client_id AS client_id,
+                 MAX(cl.am_customer_num) AS am_customer_num,
+                 MAX(cl.client_id) AS client_id,
                  REPLACE((STUFF((SELECT DISTINCT
                                         concat(',', cli1.client_name)
-                                 FROM   CapsPay.Cl_Client cli1
-                                 WHERE  proj.client_id = cli1.client_id
+                                 FROM   Cl_Client cli1
+                                 WHERE  MAX(proj.client_id) = cli1.client_id
                                  ORDER  BY
                                   concat(',', cli1.client_name)
                                  FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Client_Name,
+                 --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT cl.Client_Name ORDER BY cl.Client_Name)*/ AS Client_Name,
                  STUFF((SELECT DISTINCT
-                               concat(',', cont_type.contract_type)
-                        FROM   CapsPay.Cl_Project proj3
-				    INNER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = proj3.Contract_Type_Id AND cont_type.Is_Deleted=0
-                        WHERE  pb.project_id = proj3.project_id
+                               concat(',', proj3.contract_type)
+                        FROM   Cl_Project proj3
+                        WHERE  MAX(pb.project_id) = proj3.project_id
                                AND proj3.is_deleted = 0
                         ORDER  BY
-                         concat(',', cont_type.contract_type)
+                         concat(',', proj3.contract_type)
                         FOR Xml Path ('')), 1, 1, '') AS client_type,
+                 --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT proj.contract_type ORDER BY proj.contract_type)*/ AS client_type,
                  STUFF((SELECT DISTINCT
                                concat(',', proj4.proj_name)
-                        FROM   CapsPay.Cl_Project proj4
-                        WHERE  pb.project_id = proj4.project_id
+                        FROM   Cl_Project proj4
+                        WHERE  MAX(pb.project_id) = proj4.project_id
                                AND proj4.is_deleted = 0
                         ORDER  BY
                          concat(',', proj4.proj_name)
                         FOR Xml Path ('')), 1, 1, '') AS Proj_Name,
+                 --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT proj.Proj_Name ORDER BY proj.Proj_Name)*/ AS Proj_Name,
                  STUFF((SELECT DISTINCT
                                concat(',', proj2.job_number)
-                        FROM   CapsPay.Cl_Project proj2
-                        WHERE  pb.project_id = proj2.project_id
+                        FROM   Cl_Project proj2
+                        WHERE  MAX(pb.project_id) = proj2.project_id
                                AND proj2.is_deleted = 0
                         ORDER  BY
                          concat(',', proj2.job_number)
                         FOR Xml Path ('')), 1, 1, '') AS job_number,
-                 inv.invoice_num AS invoice_num,
+                 -- NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT proj.job_number ORDER BY proj.job_number)*/ AS job_number,
+                 MAX(inv.invoice_num) AS invoice_num,
                  STUFF((SELECT DISTINCT
                                concat(',', batch1.batch_id)
-                        FROM   CapsPay.Pa_Batch batch1
-                        WHERE  inv.invoice_id = batch1.invoice_id
+                        FROM   Pa_Batch batch1
+                        WHERE  MAX(inv.invoice_id) = batch1.invoice_id
                                AND batch1.is_deleted = 0
                         ORDER  BY
                          concat(',', batch1.batch_id)
                         FOR Xml Path ('')), 1, 1, '') AS batches,
-                 ps.project_employee_id AS project_employee_id,
-                 ps.eor_employee_id AS eor_employee_id,
+                 --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT pb.batch_id ORDER BY pb.batch_id)*/ AS batches,
+                 MAX(ps.project_id_employee) AS project_id_employee,
+                 MAX(ps.eor_employee_id) AS eor_employee_id,
                  CASE
-                   WHEN LEN(isnull(ps.ssn, '')) > 8 THEN
-                     STUFF((STUFF(ps.ssn, 4, 0, '-')), 7, 0, '-')
+                   WHEN LEN(isnull(CONVERT(VARCHAR, MAX(ps.ssn)), '')) > 8 THEN
+                     STUFF((STUFF(MAX(ps.ssn), 4, 0, '-')), 7, 0, '-')
                    ELSE
-                     ps.ssn
+                     MAX(ps.ssn)
                  END AS SSN,
-                 (isnull(ps.last_name + ', ', '')) + isnull(ps.first_name, '') + (isnull(' ' + ps.middle_initial, '')) AS payee,
-                 loan_out.corp_name AS corp_name,
-                 loan_out.fed_id AS fed_id,
-                 ig.invoice_group_id AS invoice_group_id,
-                 ig.pay_date AS pay_date
+                 (isnull(CONVERT(VARCHAR, MAX(ps.last_name) + ', '), '')) + isnull(CONVERT(VARCHAR, MAX(ps.first_name)), '') + (isnull(CONVERT(VARCHAR, ' ' + MAX(ps.middle_initial)), '')) AS payee,
+                 MAX(loan_out.corp_name) AS corp_name,
+                 MAX(loan_out.fed_id) AS fed_id,
+                 MAX(ig.invoice_group_id) AS invoice_group_id,
+                 MAX(ig.pay_date) AS pay_date
       INTO       #tmpcrregister
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Pr_Invoice inv ON #tmpcrkeys.invoice_id = inv.invoice_id
@@ -1700,9 +1704,16 @@ AS
       LEFT JOIN  Capspay.Ps_Pay_Sheet ps ON #tmpcrkeys.pay_sheet_id = ps.pay_sheet_id
                                             AND ps.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON ps.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
+      GROUP      BY
+        #tmpcrkeys.invoice_id,
+        #tmpcrkeys.pay_sheet_id
+      ORDER      BY
+        #tmpcrkeys.invoice_id,
+        #tmpcrkeys.pay_sheet_id
 
-
+      --  --------------------------
       --  final RS
+      --  --------------------------
       SELECT     REPLACE(#tmpcrregister.process_center_name, '&amp;', '&') AS Process_Center_Name,
                  #tmpcrregister.addr_line_1,
                  #tmpcrregister.addr_line_2,
@@ -1726,7 +1737,7 @@ AS
                  #tmpcrregister.job_number,
                  #tmpcrregister.invoice_num,
                  #tmpcrregister.batches,
-                 #tmpcrregister.project_employee_id,
+                 #tmpcrregister.project_id_employee,
                  #tmpcrregister.eor_employee_id,
                  #tmpcrregister.ssn,
                  #tmpcrregister.payee,
@@ -1808,8 +1819,8 @@ AS
       IF OBJECT_ID('tempdb..#tmpCRKeys0') IS NOT NULL
         DROP TABLE #tmpcrkeys0
 
-      IF OBJECT_ID('tempdb..#tmpcrkeys') IS NOT NULL
-        DROP TABLE #tmpcrkeys
+      IF OBJECT_ID('tempdb..#tmpCRKeys2') IS NOT NULL
+        DROP TABLE #tmpcrkeys2
 
       IF OBJECT_ID('tempdb..#tmpCRTx') IS NOT NULL
         DROP TABLE #tmpcrtx
