@@ -103,6 +103,12 @@ AS
       IF OBJECT_ID('tempdb..#tmp_nswt') IS NOT NULL
         DROP TABLE #tmp_nswt
 
+      IF OBJECT_ID('tempdb..#tmp_work_state') IS NOT NULL
+        DROP TABLE #tmp_work_state
+
+      IF OBJECT_ID('tempdb..#tmp_res_state') IS NOT NULL
+        DROP TABLE #tmp_res_state
+
       CREATE TABLE #tmp_office_id
         (
            office_id TINYINT
