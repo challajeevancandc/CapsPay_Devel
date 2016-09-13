@@ -592,9 +592,11 @@ AS
 
       --	update is_DD if DD payment exists
       UPDATE #beakeys
-      SET    is_dd = 1
+      SET    is_dd = 1,
+	 is_paper_less=ps.Is_Paper_Less
       FROM   #beakeys b_key
-             INNER JOIN Capspay.Ps_Payment pp ON B_key.pay_sheet_id = Pp.pay_sheet_id
+	 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = b_key.pay_sheet_id
+             INNER JOIN Capspay.Ps_Payment pp ON B_key.pay_sheet_id = pp.pay_sheet_id
                                                  AND Pp.payment_type = 'D'
                                                  AND Pp.is_deleted = 0;
 
