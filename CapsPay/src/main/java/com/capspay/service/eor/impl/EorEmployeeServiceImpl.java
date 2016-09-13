@@ -169,19 +169,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
 				existingFedId = this.eorEmployeeDao.selectCorporationFed(
 						eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId(), eorEmployeeDataDto.getEorId(),
-						eorEmployeeDataDto.getEorEmployeeId());
-				if (existingFedId > 1) {
+						eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getEorEmployeeCorporationDto().getCorpName());
+				if (existingFedId >= 1) {
 					String corpName = eorEmployeeDataDto.getEorEmployeeCorporationDto().getCorpName();
+					
 					eorEmployeeDataDto.setMessage(corpName + " corporation for Employee " + eorEmployeeDataDto.getSsn() + " is already in use.");
 					existingFedId = 0;
 //					eorEmployeeDataDto.setpUpdateCount(-1);
 
 				}
-				if (existingFedId == 1) {
-					existingFedId = 0;
-				}
 			}
-			if (existingFedId == 0) {
+			if (existingFedId == 0 || existingFedId == 1) {
 
 				Boolean ssnExists = null;
 				// duplicate SSN can exist if only one is active
@@ -365,7 +363,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if ((otherSsn != null) && (!otherSsn.isEmpty())) {
 //						eorEmployeeDataDto.setpUpdateCount(-1);
 						String corpMessage = eorEmployeeDataDto.getMessage();
-						if (corpMessage == null) {
+						if (corpMessage == null || corpMessage == ApplicationConstants.EMPTY_STRING) {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
 						} else {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this." +corpMessage);

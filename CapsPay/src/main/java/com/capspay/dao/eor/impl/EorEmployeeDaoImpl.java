@@ -350,13 +350,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
-    public Integer selectCorporationFed(String fedId, Integer eorId, Integer eorEmployeeId) {
+    public Integer selectCorporationFed(String fedId, Integer eorId, Integer eorEmployeeId, String corpName) {
 		logger.info("EorEmployeeDaoImpl -> selectCorporationFed");
 		int existingFedId = 0;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("fedId", fedId);
 		params.put("eorId", eorId);
 		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("corpName", corpName);
 		existingFedId = sessionTemplate.selectOne("eorEmployeeSqlMap.selectCorporationFed", params);
 		return existingFedId;
     }
