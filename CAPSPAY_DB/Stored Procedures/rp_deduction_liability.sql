@@ -4,36 +4,36 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_deduction_liability] @P_Corp_Id                   SMALLINT,
-                                                    @P_Radio_Button              VARCHAR(50),-- All, Regular, Garnishment, Trust
-                                                    @P_Deduction_Code_Range_From VARCHAR(MAX),
-                                                    @P_Deduction_Code_Range_To   VARCHAR(50),-- Dummy
-                                                    @P_Vendor_From               VARCHAR(MAX),
-                                                    @P_Vendor_To                 VARCHAR(50),-- Dummy
-                                                    @P_Client_From               VARCHAR(MAX),
-                                                    @P_Client_To                 VARCHAR(50),-- Dummy
-                                                    @P_Project_From              VARCHAR(MAX),
-                                                    @P_Project_To                VARCHAR(50),-- Dummy
-                                                    @P_Ssn_From                  VARCHAR(50),
-                                                    @P_Ssn_To                    VARCHAR(50),
-                                                    @P_Check_Date_From           DATE,
-                                                    @P_Check_Date_To             DATE,
-                                                    @P_Quarter                   CHAR(1),
-                                                    @P_Year                      CHAR(4),
-                                                    @P_Aggregate_By              VARCHAR(50),-- Deduction, Vendor
-                                                    @P_Is_Show_Adjustment        SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
-                                                    @P_Is_Print_Params           SMALLINT,
-                                                    @P_Eor_Id                    SMALLINT,
-                                                    @P_User_Id                   INTEGER
+                                                   @P_Radio_Button              VARCHAR(50),-- All, Regular, Garnishment, Trust
+                                                   @P_Deduction_Code_Range_From VARCHAR(MAX),
+                                                   @P_Deduction_Code_Range_To   VARCHAR(50),-- Dummy
+                                                   @P_Vendor_From               VARCHAR(MAX),
+                                                   @P_Vendor_To                 VARCHAR(50),-- Dummy
+                                                   @P_Client_From               VARCHAR(MAX),
+                                                   @P_Client_To                 VARCHAR(50),-- Dummy
+                                                   @P_Project_From              VARCHAR(MAX),
+                                                   @P_Project_To                VARCHAR(50),-- Dummy
+                                                   @P_Ssn_From                  VARCHAR(50),
+                                                   @P_Ssn_To                    VARCHAR(50),
+                                                   @P_Check_Date_From           DATE,
+                                                   @P_Check_Date_To             DATE,
+                                                   @P_Quarter                   CHAR(1),
+                                                   @P_Year                      CHAR(4),
+                                                   @P_Aggregate_By              VARCHAR(50),-- Deduction, Vendor
+                                                   @P_Is_Show_Adjustment        SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
+                                                   @P_Is_Print_Params           SMALLINT,
+                                                   @P_Eor_Id                    SMALLINT,
+                                                   @P_User_Id                   INTEGER
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @Swgv_Pay_Period_Q VARCHAR(8000)
-      DECLARE @Swgv_Pyear VARCHAR(8000)
-      DECLARE @Swgv_Pquarter VARCHAR(8000)
+      DECLARE @Swgv_P_Year VARCHAR(8000)
+      DECLARE @Swgv_P_Quarter VARCHAR(8000)
       DECLARE @Swgv_P_Ded_Type VARCHAR(8000)
-      DECLARE @Swgv_Paramstr VARCHAR(8000)
+      DECLARE @Swgv_Paramstr VARCHAR(MAX)
       DECLARE @Sql NVARCHAR(MAX);
 
       IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
@@ -97,7 +97,7 @@ AS
       --==================================
       CREATE TABLE #tmp_vendor
         (
-           deduction_code_id INT
+           vendor_id INT
         );
 
       SET @Sql = 'INSERT INTO #tmp_vendor Select '
@@ -141,8 +141,8 @@ AS
       SET @Swgv_Pay_Period_Q = NULL
 
       IF ISNULL(@P_Quarter, '') != ''
-        SET @Swgv_Pay_Period_Q = @Swgv_Pyear
-                                 + RIGHT(REPLICATE('0', 2) + LEFT(CAST(@Swgv_Pquarter AS CHAR(2)), 2), 2)
+        SET @Swgv_Pay_Period_Q = @Swgv_P_Year
+                                 + RIGHT(REPLICATE('0', 2) + LEFT(CAST(@Swgv_P_Quarter AS CHAR(2)), 2), 2)
 
       IF @P_Aggregate_By IS NULL
         SET @P_Aggregate_By = 'Deduction'
@@ -170,22 +170,49 @@ AS
 
       IF @P_Deduction_Code_Range_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Deduction Code: ', @P_Deduction_Code_Range_From, ';    ')
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Deduction Code: ', (SELECT DISTINCT
+                                                                                    STUFF((SELECT DISTINCT
+                                                                                                  CONCAT(';', pdr.deduction_type)
+                                                                                           FROM   Capspay.Pr_Deduction_Type pdr
+                                                                                           JOIN   #tmp_deduction_code tdc ON tdc.deduction_code_id = pdr.deduction_type_id
+                                                                                           ORDER  BY
+                                                                                            CONCAT(';', pdr.deduction_type)
+                                                                                           FOR XML PATH ('')), 1, 1, '') AS deduction_code), ';    ')
         END
 
       IF @P_Vendor_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Vendor: ', @P_Vendor_From, ';    ')
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Vendor: ', (SELECT DISTINCT
+                                                                            STUFF((SELECT DISTINCT
+                                                                                          CONCAT(';', pvr.am_vendor_no)
+                                                                                   FROM   Capspay.Pr_Vendor pvr
+                                                                                   JOIN   #tmp_vendor tv ON tv.vendor_id = pvr.pr_vendor_id
+                                                                                   ORDER  BY
+                                                                                    CONCAT(';', pvr.am_vendor_no)
+                                                                                   FOR XML PATH ('')), 1, 1, '') AS vendor), ';    ')
         END
 
       IF @P_Client_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Client: ', @P_Client_From, ';    ')
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Client: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                          CONCAT(';', icl.am_customer_num)
+                                                                                   FROM   Capspay.Cl_Client icl
+                                                                                   JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
+                                                                                   ORDER  BY
+                                                                                    CONCAT(';', icl.am_customer_num)
+                                                                                   FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
       IF @P_Project_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Project: ', @P_Project_From, ';    ')
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Project: ', (SELECT DISTINCT
+                                                                             STUFF((SELECT DISTINCT
+                                                                                           CONCAT(';', icl.proj_name)
+                                                                                    FROM   Capspay.Cl_Project icl
+                                                                                    JOIN   #tmp_project_id tp ON tp.project_id = icl.project_id
+                                                                                    ORDER  BY
+                                                                                     CONCAT(';', icl.proj_name)
+                                                                                    FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @P_Ssn_From IS NOT NULL
@@ -307,9 +334,11 @@ AS
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON sheet.eor_employee_id = eor_emp.eor_employee_id
       WHERE      inv_grp.eor_id = ISNULL(@P_Corp_Id, inv_grp.eor_id)
                  AND (@P_Client_From IS NULL
-                       OR (cli.client_id IN (@P_Client_From)))
+                       OR (cli.client_id IN (SELECT *
+                                             FROM   #tmp_client_id)))
                  AND (@P_Project_From IS NULL
-                       OR (proj.project_id IN (@P_Project_From)))
+                       OR (proj.project_id IN (SELECT *
+                                               FROM   #tmp_project_id)))
                  AND (@P_Ssn_From IS NULL
                        OR (sheet.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
                  AND (@P_Check_Date_From IS NULL
@@ -417,9 +446,11 @@ AS
                    OR (@Swgv_P_Ded_Type = 'Trust'
                        AND ded_type.deduction_type IN ('OSETMTF2', 'OSETMTF')))
                  AND (@P_Deduction_Code_Range_From IS NULL
-                       OR (ded_type.deduction_type_id IN (@P_Deduction_Code_Range_From)))
+                       OR (ded_type.deduction_type_id IN (SELECT *
+                                                          FROM   #tmp_deduction_code)))
                  AND (@P_Vendor_From IS NULL
-                       OR (vendor.pr_vendor_id IN (@P_Vendor_From)))
+                       OR (vendor.pr_vendor_id IN (SELECT *
+                                                   FROM   #tmp_vendor)))
       GROUP      BY
         tk.idpay_sheet,
         ded_type.deduction_type,
@@ -460,9 +491,11 @@ AS
       WHERE      (@Swgv_P_Ded_Type = 'Garnishment'
                    OR @Swgv_P_Ded_Type = 'All')
                  AND (@P_Deduction_Code_Range_From IS NULL
-                       OR (emp_garn.garnishment_type_id IN (@P_Deduction_Code_Range_From)))
+                       OR (emp_garn.garnishment_type_id IN (SELECT *
+                                                            FROM   #tmp_deduction_code)))
                  AND (@P_Vendor_From IS NULL
-                       OR (vendor.pr_vendor_id IN (@P_Vendor_From)))
+                       OR (vendor.pr_vendor_id IN (SELECT *
+                                                   FROM   #tmp_vendor)))
       GROUP      BY
         tk.idpay_sheet,
         garn_type.garnishment_type,
@@ -503,10 +536,17 @@ AS
       WHERE      (@Swgv_P_Ded_Type = 'Trust'
                    OR @Swgv_P_Ded_Type = 'All')
                  AND (@P_Deduction_Code_Range_From IS NULL
-                       OR ('Minor Trust' IN (@P_Deduction_Code_Range_From)
+                       OR ('Minor Trust' IN (STUFF((SELECT DISTINCT
+                                                           CONCAT(';', pdr.deduction_type)
+                                                    FROM   Capspay.Pr_Deduction_Type pdr
+                                                    JOIN   #tmp_deduction_code tdc ON tdc.deduction_code_id = pdr.deduction_type_id
+                                                    ORDER  BY
+                                                     CONCAT(';', pdr.deduction_type)
+                                                    FOR XML PATH ('')), 1, 1, ''))
                            AND trust.eor_employee_minor_trust_fund_id IS NOT NULL))
                  AND (@P_Vendor_From IS NULL
-                       OR (vendor.pr_vendor_id IN (@P_Vendor_From)))
+                       OR (vendor.pr_vendor_id IN (SELECT *
+                                                   FROM   #tmp_vendor)))
       GROUP      BY
         tk.idpay_sheet,
         eo_trust.pr_vendor_id,
@@ -557,7 +597,7 @@ AS
            am_creportuser         VARCHAR(50),
            am_ccompany            VARCHAR(100),
            am_ctitle              VARCHAR(50),
-           paramstr               VARCHAR(255)
+           paramstr               VARCHAR(MAX)
         )
 
       IF OBJECT_ID('tempdb..#tmpKeys2') IS NOT NULL
@@ -806,6 +846,9 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_state') IS NOT NULL
         DROP TABLE #tmp_state
+
+      IF OBJECT_ID('tempdb..#tmp_concatenated_state') IS NOT NULL
+        DROP TABLE #tmp_concatenated_state;
   END
 
 GO 
