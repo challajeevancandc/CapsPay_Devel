@@ -75,8 +75,8 @@ AS
       IF OBJECT_ID('tempdb..#tmpCRKeys0') IS NOT NULL
         DROP TABLE #tmpcrkeys0
 
-      IF OBJECT_ID('tempdb..#tmpCRKeys2') IS NOT NULL
-        DROP TABLE #tmpcrkeys2
+      IF OBJECT_ID('tempdb..#tmpcrkeys') IS NOT NULL
+        DROP TABLE #tmpcrkeys
 
       IF OBJECT_ID('tempdb..#tmpCRTx') IS NOT NULL
         DROP TABLE #tmpcrtx
@@ -333,7 +333,7 @@ AS
                  un.description AS union_name,
                  COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id) AS tracking_key_set_id,
                  CASE
-                   WHEN cl_type.Client_Type='FEATURE' THEN
+                   WHEN cl_type.client_type = 'FEATURE' THEN
                      1
                    ELSE
                      0
@@ -351,13 +351,14 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
       INNER JOIN Capspay.Ax_Office office ON pb.office_id = office.office_id
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON ps.eor_employee_id = eor_emp.eor_employee_id
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.Timecard_header_id
+      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                   AND tcg.is_deleted = 0
       INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                               AND un.is_deleted = 0
-      LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
-	 LEFT JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted=0
-	 WHERE      ig.eor_id = @P_Eor_Id
+      LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
+      LEFT JOIN  Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
+                                                   AND cl_type.is_deleted = 0
+      WHERE      ig.eor_id = @P_Eor_Id
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
                            AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
@@ -411,13 +412,14 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
       INNER JOIN Capspay.Ax_Office office ON pb.office_id = office.office_id
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON ps.eor_employee_id = eor_emp.eor_employee_id
-      INNER JOIN Capspay.Tc_Expense tcg ON tcg.timecard_header_id = tch.Timecard_header_id
+      INNER JOIN Capspay.Tc_Expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                            AND tcg.is_deleted = 0
       INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                               AND un.is_deleted = 0
-      LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
-	 LEFT JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted=0
-	 WHERE      ig.eor_id = @P_Eor_Id
+      LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
+      LEFT JOIN  Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
+                                                   AND cl_type.is_deleted = 0
+      WHERE      ig.eor_id = @P_Eor_Id
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
                            AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
@@ -471,13 +473,14 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
       INNER JOIN Capspay.Ax_Office office ON pb.office_id = office.office_id
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON ps.eor_employee_id = eor_emp.eor_employee_id
-      INNER JOIN Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.Timecard_header_id
+      INNER JOIN Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                              AND tcg.is_deleted = 0
       INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                               AND un.is_deleted = 0
-      LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
-      LEFT JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted=0
-	 WHERE      ig.eor_id = @P_Eor_Id
+      LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
+      LEFT JOIN  Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
+                                                   AND cl_type.is_deleted = 0
+      WHERE      ig.eor_id = @P_Eor_Id
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
                            AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
@@ -580,10 +583,9 @@ AS
                  VARCHAR,
                  tcg.tk3_val), '') > '' THEN ' | '+tcg.tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcg.tk4_val), '') > '' THEN ' | '+tcg.tk4_val ELSE '' END + CASE WHEN isnull( CONVERT(
                  VARCHAR,
-                 tcg.tk5_val), '') >
-                 '' THEN ' | '+tcg.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcg.tk6_val), '') > '' THEN ' | '+tcg.tk6_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcg.tk7_val),
-                 '')
-                 >
+                 tcg.tk5_val), '')
+                 > '' THEN ' | '+tcg.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcg.tk6_val), '') > '' THEN ' | '+tcg.tk6_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcg.tk7_val),
+                 '') >
                  '' THEN
                  ' | '+tcg.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcg.tk8_val), '') > '' THEN ' | '+tcg.tk8_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcg.tk9_val), '') > ''
                  THEN
@@ -599,8 +601,8 @@ AS
                  MAX(pt.sort_order) AS tx_sort
       FROM       #tmpcrkeys
       INNER JOIN @V_Gross_Lines tcg ON #tmpcrkeys.pay_sheet_id = tcg.pay_sheet_id
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.pay_sheet_id = tch.Pay_sheet_id
-                                                       AND tch.Is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.pay_sheet_id = tch.pay_sheet_id
+                                                   AND tch.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
       LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
       LEFT JOIN  Capspay.Hg_Schedule sched ON sched_occ.schedule_id = sched.schedule_id
@@ -654,101 +656,102 @@ AS
                  'b' AS tx_type,
                  COALESCE(sched_occ.description, #tmpcrkeys.occ_description, '') AS tx_occupation,
                  COALESCE(CASE
-                            WHEN tcb.Work_state = '' THEN
+                            WHEN tcb.work_state = '' THEN
                               NULL
                             ELSE
-                              tcb.Work_state
+                              tcb.work_state
                           END, #tmpcrkeys.work_state) AS tx_work_state,
                  COALESCE(un.description, #tmpcrkeys.union_name) AS tx_union_name,
-                 COALESCE(tcb.Tk1_val_fringe, CASE WHEN tcb.Tk1_val = '' THEN '000' ELSE tcb.Tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk2_val), '') > '' THEN ' | '+tcb.Tk2_val ELSE '' END +
+                 COALESCE(tcb.tk1_val_fringe, CASE WHEN tcb.tk1_val = '' THEN '000' ELSE tcb.tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk2_val), '') > '' THEN ' | '+tcb.tk2_val ELSE '' END +
                                               CASE
                                               WHEN isnull
                                               (CONVERT( VARCHAR,
-                                              tcb.Tk3_val), '') > '' THEN ' | '+tcb.Tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk4_val), '') > '' THEN ' | '+tcb.Tk4_val ELSE '' END +
+                                              tcb.tk3_val), '') > '' THEN ' | '+tcb.tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk4_val), '') > '' THEN ' | '+tcb.tk4_val ELSE '' END +
                                               CASE
                                               WHEN isnull(
-                                              CONVERT(
-                                              VARCHAR, tcb.Tk5_val), '') > '' THEN ' | '+tcb.Tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk6_val), '') > '' THEN ' | '+tcb.Tk6_val ELSE
+                                              CONVERT
+                                              ( VARCHAR, tcb.tk5_val), '') > '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val
+                                              ELSE
                                               ''
-                                              END
-                                              + CASE
-                                              WHEN isnull(CONVERT(VARCHAR, tcb.Tk7_val), '') > '' THEN ' | '+ tcb.Tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk8_val), '') > '' THEN
+                                              END + CASE
+                                              WHEN isnull(CONVERT(VARCHAR, tcb.tk7_val), '') > '' THEN ' | '+ tcb.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk8_val), '') > '' THEN
                                               ' | '+
-                                              tcb.Tk8_val
-                                              ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk9_val), '') > '' THEN ' | '+ tcb.Tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR,
-                                              tcb.Tk10_val), ''
-                                              ) > '' THEN
-                                              ' | '+tcb.Tk10_val ELSE '' END) AS tx_cost_code,
+                                              tcb.tk8_val
+                                              ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk9_val), '') > '' THEN ' | '+ tcb.tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR,
+                                              tcb.tk10_val), ''
+                                              ) > ''
+                                              THEN ' | '+tcb.tk10_val ELSE '' END) AS tx_cost_code,
                  NULL AS tx_work_start,
                  NULL AS tx_work_end,
-                 tcb.Description AS tx_description,
-                 SUM(isnull(tcb.Amount_billed_on, 0)) AS tx_units,
+                 tcb.description AS tx_description,
+                 SUM(isnull(tcb.amount_billed_on, 0)) AS tx_units,
                  COALESCE(CASE
-                            WHEN client_fee.Rate != 0 THEN
-                              client_fee.Rate
+                            WHEN client_fee.rate != 0 THEN
+                              client_fee.rate
                             ELSE
                               NULL
                           END, CASE
                                  WHEN isnull(CONVERT(VARCHAR, feeType.fee_type), '') = '' THEN
-                                   tcb.Tax_rate
+                                   tcb.tax_rate
                                  ELSE
                                    feeType.rate
                                END) AS tx_rate,
-                 COALESCE(MAX(feeType.Rate_Type), MAX(tcb.Calc_by), '') AS tx_rate_type,
+                 COALESCE(MAX(feeType.rate_type), MAX(tcb.calc_by), '') AS tx_rate_type,
                  NULL AS tx_scale,
-                 SUM(tcb.Amount) AS tx_amount,
+                 SUM(tcb.amount) AS tx_amount,
                  'a' AS tx_sort
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.Timecard_header_id
-                                                    AND tcb.Is_deleted = 0
-      LEFT JOIN  Capspay.Cf_Fee_Type feeType ON tcb.Fee_type_id = feeType.fee_type_id
+      INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.timecard_header_id
+                                                    AND tcb.is_deleted = 0
+      LEFT JOIN  Capspay.Cf_Fee_Type feeType ON tcb.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Client_Fee client_fee ON #tmpcrkeys.client_id = client_fee.Client_id
-                                                    AND tcb.Fee_type_id = client_fee.Fee_type_id
-                                                    AND client_fee.Is_deleted = 0
-      LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcb.Schedule_occupation_id = sched_occ.schedule_occupation_id
+      LEFT JOIN  Capspay.Cl_Client_Fee client_fee ON #tmpcrkeys.client_id = client_fee.client_id
+                                                     AND tcb.fee_type_id = client_fee.fee_type_id
+                                                     AND client_fee.is_deleted = 0
+      LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcb.schedule_occupation_id = sched_occ.schedule_occupation_id
       LEFT JOIN  Capspay.Hg_Schedule sched ON sched_occ.schedule_id = sched.schedule_id
       LEFT JOIN  Capspay.Hg_Union_Contract un_cont ON sched.union_contract_id = un_cont.union_contract_id
       LEFT JOIN  Capspay.Ax_Union_Local un ON un_cont.union_local_id = un.union_local_id
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON #tmpcrkeys.tracking_key_set_id = tks.tracking_key_set_id
-      WHERE      isnull(tcb.Line_type, '') != 'W'
+      WHERE      isnull(tcb.line_type, '') != 'W'
       GROUP      BY
         #tmpcrkeys.invoice_id,
         #tmpcrkeys.pay_sheet_id,
-        COALESCE(tcb.Tk1_val_fringe, CASE WHEN tcb.Tk1_val = '' THEN '000' ELSE tcb.Tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk2_val), '') > '' THEN ' | '+tcb.Tk2_val ELSE '' END + CASE
+        COALESCE(tcb.tk1_val_fringe, CASE WHEN tcb.tk1_val = '' THEN '000' ELSE tcb.tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk2_val), '') > '' THEN ' | '+tcb.tk2_val ELSE '' END + CASE
                                      WHEN
                                      isnull
                                      (CONVERT( VARCHAR,
-                                     tcb.Tk3_val), '') > '' THEN ' | '+tcb.Tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk4_val), '') > '' THEN ' | '+tcb.Tk4_val ELSE '' END + CASE WHEN
+                                     tcb.tk3_val), '') > '' THEN ' | '+tcb.tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk4_val), '') > '' THEN ' | '+tcb.tk4_val ELSE '' END + CASE WHEN
                                      isnull(
-                                     CONVERT(
-                                     VARCHAR, tcb.Tk5_val), '') > '' THEN ' | '+tcb.Tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk6_val), '') > '' THEN ' | '+tcb.Tk6_val ELSE '' END +
+                                     CONVERT
+                                     ( VARCHAR, tcb.tk5_val), '') > '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val ELSE '' END
+                                     +
                                      CASE
-                                     WHEN isnull(CONVERT(VARCHAR, tcb.Tk7_val), '') > '' THEN ' | '+ tcb.Tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk8_val), '') > '' THEN
-                                     ' | '+tcb.Tk8_val
-                                     ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk9_val), '') > '' THEN ' | '+ tcb.Tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk10_val), '') >
+                                     WHEN isnull(CONVERT(VARCHAR, tcb.tk7_val), '') > '' THEN ' | '+ tcb.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk8_val), '') > '' THEN
+                                     ' | '+tcb.tk8_val
+                                     ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk9_val), '') > '' THEN ' | '+ tcb.tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk10_val), '') >
                                      ''
                                      THEN
-                                     ' | '+tcb.Tk10_val ELSE '' END),
+                                     ' | '+tcb.tk10_val ELSE '' END),
         COALESCE(sched_occ.description, #tmpcrkeys.occ_description, ''),
         COALESCE(CASE
-                   WHEN tcb.Work_state = '' THEN
+                   WHEN tcb.work_state = '' THEN
                      NULL
                    ELSE
-                     tcb.Work_state
+                     tcb.work_state
                  END, #tmpcrkeys.work_state),
         COALESCE(un.description, #tmpcrkeys.union_name),
-        tcb.Description,
+        tcb.description,
         COALESCE(CASE
-                   WHEN client_fee.Rate != 0 THEN
-                     client_fee.Rate
+                   WHEN client_fee.rate != 0 THEN
+                     client_fee.rate
                    ELSE
                      NULL
                  END, CASE
                         WHEN isnull(CONVERT(VARCHAR, feeType.fee_type), '') = '' THEN
-                          tcb.Tax_rate
+                          tcb.tax_rate
                         ELSE
                           feeType.rate
                       END)
@@ -756,7 +759,7 @@ AS
         #tmpcrkeys.invoice_id,
         #tmpcrkeys.pay_sheet_id,
         tx_cost_code,
-        MAX(tcb.Line_type) DESC,
+        MAX(tcb.line_type) DESC,
         tx_description
 
       --  Fringes (WC)
@@ -821,22 +824,22 @@ AS
                                               tcb.tk3_val), '') > '' THEN ' | '+tcb.tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk4_val), '') > '' THEN ' | '+tcb.tk4_val ELSE '' END +
                                               CASE
                                               WHEN isnull(
-                                              CONVERT(
-                                              VARCHAR, tcb.tk5_val), '') > '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val ELSE
+                                              CONVERT
+                                              ( VARCHAR, tcb.tk5_val), '') > '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val
+                                              ELSE
                                               ''
-                                              END
-                                              + CASE
+                                              END + CASE
                                               WHEN isnull(CONVERT(VARCHAR, tcb.tk7_val), '') > '' THEN ' | '+ tcb.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk8_val), '') > '' THEN
                                               ' | '+
                                               tcb.tk8_val
                                               ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk9_val), '') > '' THEN ' | '+ tcb.tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR,
                                               tcb.tk10_val), ''
-                                              ) > '' THEN
-                                              ' | '+tcb.tk10_val ELSE '' END) AS tx_cost_code,
+                                              ) > ''
+                                              THEN ' | '+tcb.tk10_val ELSE '' END) AS tx_cost_code,
                  NULL AS tx_work_start,
                  NULL AS tx_work_end,
                  tcb.description AS tx_description,
-                 SUM(isnull(tcb.billed_on, 0)) AS tx_units,
+                 SUM(isnull(tcb.amount_billed_on, 0)) AS tx_units,
                  wcState.rate AS tx_rate,
                  MAX(tcb.calc_by) AS tx_rate_type,
                  NULL AS tx_scale,
@@ -877,8 +880,9 @@ AS
                                      (CONVERT( VARCHAR,
                                      tcb.tk3_val), '') > '' THEN ' | '+tcb.tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk4_val), '') > '' THEN ' | '+tcb.tk4_val ELSE '' END + CASE WHEN
                                      isnull(
-                                     CONVERT(
-                                     VARCHAR, tcb.tk5_val), '') > '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val ELSE '' END +
+                                     CONVERT
+                                     ( VARCHAR, tcb.tk5_val), '') > '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val ELSE '' END
+                                     +
                                      CASE
                                      WHEN isnull(CONVERT(VARCHAR, tcb.tk7_val), '') > '' THEN ' | '+ tcb.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk8_val), '') > '' THEN
                                      ' | '+tcb.tk8_val
@@ -926,48 +930,48 @@ AS
                  COALESCE(sched_occ.description, #tmpcrkeys.occ_description, '') AS tx_occupation,
                  #tmpcrkeys.work_state AS tx_state,
                  COALESCE(un.description, #tmpcrkeys.union_name) AS tx_union_name,
-                 COALESCE(tcb.Tk1_val_fringe, CASE WHEN tcb.Tk1_val = '' THEN '000' ELSE tcb.Tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk2_val), '') > '' THEN ' | '+tcb.Tk2_val ELSE '' END +
+                 COALESCE(tcb.tk1_val_fringe, CASE WHEN tcb.tk1_val = '' THEN '000' ELSE tcb.tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk2_val), '') > '' THEN ' | '+tcb.tk2_val ELSE '' END +
                                               CASE
                                               WHEN isnull
                                               (CONVERT( VARCHAR,
-                                              tcb.Tk3_val), '') > '' THEN ' | '+tcb.Tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk4_val), '') > '' THEN ' | '+tcb.Tk4_val ELSE '' END +
+                                              tcb.tk3_val), '') > '' THEN ' | '+tcb.tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk4_val), '') > '' THEN ' | '+tcb.tk4_val ELSE '' END +
                                               CASE
                                               WHEN isnull(
-                                              CONVERT(
-                                              VARCHAR, tcb.Tk5_val), '') > '' THEN ' | '+tcb.Tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk6_val), '') > '' THEN ' | '+tcb.Tk6_val ELSE
+                                              CONVERT
+                                              ( VARCHAR, tcb.tk5_val), '') > '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val
+                                              ELSE
                                               ''
-                                              END
-                                              + CASE
-                                              WHEN isnull(CONVERT(VARCHAR, tcb.Tk7_val), '') > '' THEN ' | '+ tcb.Tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk8_val), '') > '' THEN
+                                              END + CASE
+                                              WHEN isnull(CONVERT(VARCHAR, tcb.tk7_val), '') > '' THEN ' | '+ tcb.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk8_val), '') > '' THEN
                                               ' | '+
-                                              tcb.Tk8_val
-                                              ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk9_val), '') > '' THEN ' | '+ tcb.Tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR,
-                                              tcb.Tk10_val), ''
-                                              ) > '' THEN
-                                              ' | '+tcb.Tk10_val ELSE '' END) AS tx_cost_code,
+                                              tcb.tk8_val
+                                              ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk9_val), '') > '' THEN ' | '+ tcb.tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR,
+                                              tcb.tk10_val), ''
+                                              ) > ''
+                                              THEN ' | '+tcb.tk10_val ELSE '' END) AS tx_cost_code,
                  NULL AS tx_work_start,
                  NULL AS tx_work_end,
                  COALESCE(isnull(CONVERT(VARCHAR, frType.fringe_sub_type), ''), isnull(CONVERT(VARCHAR, ' - ' + frType.description), '')) AS tx_description,
-                 SUM(isnull(tcb.Fringe_quantity, 0)) AS tx_units,
+                 SUM(isnull(tcb.fringe_quantity, 0)) AS tx_units,
                  CASE
-                   WHEN MAX(tcb.Calc_by) = '%' THEN
-                     (MAX(tcb.Fringe_rate) * 100)
+                   WHEN MAX(tcb.calc_by) = '%' THEN
+                     (MAX(tcb.fringe_rate) * 100)
                    ELSE
-                     MAX(tcb.Fringe_rate)
+                     MAX(tcb.fringe_rate)
                  END AS tx_rate,
-                 MAX(tcb.Calc_by) AS tx_rate_type,
+                 MAX(tcb.calc_by) AS tx_rate_type,
                  NULL AS tx_scale,
-                 SUM(isnull(tcb.Fringe_amount, 0)) AS tx_amount,
+                 SUM(isnull(tcb.fringe_amount, 0)) AS tx_amount,
                  'c' AS tx_sort
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Fringe tcb ON tch.timecard_header_id = tcb.Timecard_header_id
-                                              AND tcb.Is_deleted = 0
+      INNER JOIN Capspay.Tc_Fringe tcb ON tch.timecard_header_id = tcb.timecard_header_id
+                                          AND tcb.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON tcb.fr_fringe_line_id = frLine.fr_fringe_line_id
                                                   AND frLine.is_bill_to_client = 1
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
-      LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcb.Schedule_occupation_id = sched_occ.schedule_occupation_id
+      LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcb.schedule_occupation_id = sched_occ.schedule_occupation_id
       LEFT JOIN  Capspay.Hg_Schedule sched ON sched_occ.schedule_id = sched.schedule_id
       LEFT JOIN  Capspay.Hg_Union_Contract un_cont ON sched.union_contract_id = un_cont.union_contract_id
       LEFT JOIN  Capspay.Ax_Union_Local un ON un_cont.union_local_id = un.union_local_id
@@ -978,29 +982,30 @@ AS
         #tmpcrkeys.invoice_id,
         #tmpcrkeys.pay_sheet_id,
         COALESCE(sched_occ.description, #tmpcrkeys.occ_description, ''),
-        COALESCE(tcb.Tk1_val_fringe, CASE WHEN tcb.Tk1_val = '' THEN '000' ELSE tcb.Tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk2_val), '') > '' THEN ' | '+tcb.Tk2_val ELSE '' END + CASE
+        COALESCE(tcb.tk1_val_fringe, CASE WHEN tcb.tk1_val = '' THEN '000' ELSE tcb.tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk2_val), '') > '' THEN ' | '+tcb.tk2_val ELSE '' END + CASE
                                      WHEN
                                      isnull
                                      (CONVERT( VARCHAR,
-                                     tcb.Tk3_val), '') > '' THEN ' | '+tcb.Tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk4_val), '') > '' THEN ' | '+tcb.Tk4_val ELSE '' END + CASE WHEN
+                                     tcb.tk3_val), '') > '' THEN ' | '+tcb.tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk4_val), '') > '' THEN ' | '+tcb.tk4_val ELSE '' END + CASE WHEN
                                      isnull(
-                                     CONVERT(
-                                     VARCHAR, tcb.Tk5_val), '') > '' THEN ' | '+tcb.Tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk6_val), '') > '' THEN ' | '+tcb.Tk6_val ELSE '' END +
+                                     CONVERT
+                                     ( VARCHAR, tcb.tk5_val), '') > '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val ELSE '' END
+                                     +
                                      CASE
-                                     WHEN isnull(CONVERT(VARCHAR, tcb.Tk7_val), '') > '' THEN ' | '+ tcb.Tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk8_val), '') > '' THEN
-                                     ' | '+tcb.Tk8_val
-                                     ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk9_val), '') > '' THEN ' | '+ tcb.Tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk10_val), '') >
+                                     WHEN isnull(CONVERT(VARCHAR, tcb.tk7_val), '') > '' THEN ' | '+ tcb.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk8_val), '') > '' THEN
+                                     ' | '+tcb.tk8_val
+                                     ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk9_val), '') > '' THEN ' | '+ tcb.tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk10_val), '') >
                                      ''
                                      THEN
-                                     ' | '+tcb.Tk10_val ELSE '' END),
+                                     ' | '+tcb.tk10_val ELSE '' END),
         #tmpcrkeys.work_state,
         COALESCE(un.description, #tmpcrkeys.union_name),
         COALESCE(isnull(CONVERT(VARCHAR, frType.fringe_sub_type), ''), isnull(CONVERT(VARCHAR, ' - ' + frType.description), '')),
         CASE
-          WHEN tcb.Calc_by = '%' THEN
-            (tcb.Fringe_rate * 100)
+          WHEN tcb.calc_by = '%' THEN
+            (tcb.fringe_rate * 100)
           ELSE
-            tcb.Fringe_rate
+            tcb.fringe_rate
         END
       ORDER      BY
         #tmpcrkeys.invoice_id,
@@ -1032,54 +1037,53 @@ AS
                  #tmpcrkeys.occ_description AS tx_occupation,
                  #tmpcrkeys.work_state AS tx_state,
                  #tmpcrkeys.union_name AS tx_union_name,
-                 CASE WHEN tcb.Tk1_val = '' THEN '000' ELSE tcb.Tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk2_val), '') > '' THEN ' | '+tcb.Tk2_val ELSE '' END + CASE WHEN isnull ( CONVERT(
+                 CASE WHEN tcb.tk1_val = '' THEN '000' ELSE tcb.tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk2_val), '') > '' THEN ' | '+tcb.tk2_val ELSE '' END + CASE WHEN isnull ( CONVERT(
                  VARCHAR,
-                 tcb.Tk3_val), '') > '' THEN ' | '+tcb.Tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk4_val), '') > '' THEN ' | '+tcb.Tk4_val ELSE '' END + CASE WHEN isnull( CONVERT(
+                 tcb.tk3_val), '') > '' THEN ' | '+tcb.tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk4_val), '') > '' THEN ' | '+tcb.tk4_val ELSE '' END + CASE WHEN isnull( CONVERT(
                  VARCHAR,
-                 tcb.Tk5_val), '') >
-                 '' THEN ' | '+tcb.Tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk6_val), '') > '' THEN ' | '+tcb.Tk6_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk7_val),
-                 '')
-                 >
+                 tcb.tk5_val), '')
+                 > '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk7_val),
+                 '') >
                  '' THEN
-                 ' | '+tcb.Tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk8_val), '') > '' THEN ' | '+tcb.Tk8_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk9_val), '') > ''
+                 ' | '+tcb.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk8_val), '') > '' THEN ' | '+tcb.tk8_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk9_val), '') > ''
                  THEN
-                 ' | '+tcb.Tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk10_val), '') > '' THEN ' | '+tcb.Tk10_val ELSE '' END AS tx_cost_code,
+                 ' | '+tcb.tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk10_val), '') > '' THEN ' | '+tcb.tk10_val ELSE '' END AS tx_cost_code,
                  NULL AS tx_work_start,
                  NULL AS tx_work_end,
-                 COALESCE(tcb.Description, isnull(CONVERT(VARCHAR, feeType.description), '')) AS tx_description,
+                 COALESCE(tcb.description, isnull(CONVERT(VARCHAR, feeType.description), '')) AS tx_description,
                  0 AS tx_units,
-                 COALESCE(client_fee.Rate, feeType.rate) AS tx_rate,
-                 COALESCE(MAX(feeType.rate_type), MAX(tcb.Calc_by)) AS tx_rate_type,
+                 COALESCE(client_fee.rate, feeType.rate) AS tx_rate,
+                 COALESCE(MAX(feeType.rate_type), MAX(tcb.calc_by)) AS tx_rate_type,
                  NULL AS tx_scale,
-                 SUM(isnull(tcb.Amount, 0)) AS tx_amount,
+                 SUM(isnull(tcb.amount, 0)) AS tx_amount,
                  'd' AS tx_sort
       FROM       #tmpcrkeys
-      INNER JOIN Capspay.Pa_Batch pb ON #tmpcrkeys.invoice_id = pb.Invoice_id
-                                           AND pb.Is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch_Billing tcb ON pb.Batch_id = tcb.Batch_id
-                                                     AND tcb.Is_deleted = 0
-      LEFT JOIN  Capspay.Cf_Fee_Type feeType ON tcb.Fee_type_id = feeType.fee_type_id
-      INNER JOIN Capspay.Cl_Project proj ON pb.Project_id = proj.project_id
+      INNER JOIN Capspay.Pa_Batch pb ON #tmpcrkeys.invoice_id = pb.invoice_id
+                                        AND pb.is_deleted = 0
+      INNER JOIN Capspay.Pa_Batch_Billing tcb ON pb.batch_id = tcb.batch_id
+                                                 AND tcb.is_deleted = 0
+      LEFT JOIN  Capspay.Cf_Fee_Type feeType ON tcb.fee_type_id = feeType.fee_type_id
+      INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                             AND proj.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Client_Fee client_fee ON proj.client_id = client_fee.Client_id
-                                                    AND tcb.Fee_type_id = client_fee.Fee_type_id
-                                                    AND client_fee.Is_deleted = 0
+      LEFT JOIN  Capspay.Cl_Client_Fee client_fee ON proj.client_id = client_fee.client_id
+                                                     AND tcb.fee_type_id = client_fee.fee_type_id
+                                                     AND client_fee.is_deleted = 0
       WHERE      #tmpcrkeys.pay_sheet_id = -1
       GROUP      BY
         #tmpcrkeys.invoice_id,
         #tmpcrkeys.pay_sheet_id,
         #tmpcrkeys.occ_description,
-        CASE WHEN tcb.Tk1_val = '' THEN '000' ELSE tcb.Tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk2_val), '') > '' THEN ' | '+tcb.Tk2_val ELSE '' END + CASE WHEN isnull( CONVERT( VARCHAR,
-        tcb.Tk3_val), '') > '' THEN ' | '+tcb.Tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk4_val), '') > '' THEN ' | '+tcb.Tk4_val ELSE '' END + CASE WHEN isnull( CONVERT(VARCHAR,
-        tcb.Tk5_val), '') >
-        '' THEN ' | '+tcb.Tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk6_val), '') > '' THEN ' | '+tcb.Tk6_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk7_val), '') > ''
+        CASE WHEN tcb.tk1_val = '' THEN '000' ELSE tcb.tk1_val END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk2_val), '') > '' THEN ' | '+tcb.tk2_val ELSE '' END + CASE WHEN isnull( CONVERT( VARCHAR,
+        tcb.tk3_val), '') > '' THEN ' | '+tcb.tk3_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk4_val), '') > '' THEN ' | '+tcb.tk4_val ELSE '' END + CASE WHEN isnull( CONVERT(VARCHAR,
+        tcb.tk5_val), '') >
+        '' THEN ' | '+tcb.tk5_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk6_val), '') > '' THEN ' | '+tcb.tk6_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk7_val), '') > ''
       THEN
-        ' | '+tcb.Tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk8_val), '') > '' THEN ' | '+tcb.Tk8_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk9_val), '') > '' THEN
-        ' | '+tcb.Tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.Tk10_val), '') > '' THEN ' | '+tcb.Tk10_val ELSE '' END,
+        ' | '+tcb.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk8_val), '') > '' THEN ' | '+tcb.tk8_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk9_val), '') > '' THEN
+        ' | '+tcb.tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcb.tk10_val), '') > '' THEN ' | '+tcb.tk10_val ELSE '' END,
         #tmpcrkeys.work_state,
         #tmpcrkeys.union_name,
-        COALESCE(tcb.Description, isnull(CONVERT(VARCHAR, feeType.description), '')),
-        COALESCE(client_fee.Rate, feeType.rate)
+        COALESCE(tcb.description, isnull(CONVERT(VARCHAR, feeType.description), '')),
+        COALESCE(client_fee.rate, feeType.rate)
       ORDER      BY
         #tmpcrkeys.invoice_id,
         #tmpcrkeys.pay_sheet_id,
@@ -1108,7 +1112,7 @@ AS
                  --            cc.tk1_val AS cost_code,
                  MAX(cgd.description) AS cost_code_occupation
       INTO       #tmpcc
-      FROM       #tmpcrkeys2 cl
+      FROM       #tmpcrkeys cl
       INNER JOIN Capspay.Cc_Cost_Group cg ON cl.eor_id = cg.eor_id
                                              AND cl.cost_group_id = cg.cost_group_id
                                              AND cg.is_deleted = 0
@@ -1618,78 +1622,76 @@ AS
       --  Client/Project/Employee data
       PRINT 'C'
 
-      SELECT     MAX(office.process_center_name) AS Process_Center_Name,
-                 isnull(CONVERT(VARCHAR, MAX(office.addr_line_1)), '') AS Addr_Line_1,
-                 isnull(CONVERT(VARCHAR, MAX(office.addr_line_2)), '') AS Addr_Line_2,
-                 isnull(CONVERT(VARCHAR, MAX(office.addr_city)), '') AS Addr_City,
-                 isnull(CONVERT(VARCHAR, MAX(office.addr_state)), '') AS Addr_State,
-                 isnull(CONVERT(VARCHAR, MAX(office.addr_zip)), '') AS Addr_Zip,
-                 isnull(CONVERT(VARCHAR, MAX(office.addr_country)), '') AS Addr_Country,
-                 isnull(CONVERT(VARCHAR, MAX(office.phone)), '') AS phone,
-                 isnull(CONVERT(VARCHAR, MAX(office.fax)), '') AS fax,
+      SELECT     DISTINCT
+                 office.process_center_name AS Process_Center_Name,
+                 isnull(office.addr_line_1, '') AS Addr_Line_1,
+                 isnull(office.addr_line_2, '') AS Addr_Line_2,
+                 isnull(office.addr_city, '') AS Addr_City,
+                 isnull(office.addr_state, '') AS Addr_State,
+                 isnull(office.addr_zip, '') AS Addr_Zip,
+                 isnull(office.addr_country, '') AS Addr_Country,
+                 isnull(office.phone, '') AS phone,
+                 isnull(office.fax, '') AS fax,
                  '' AS email,
                  #tmpcrkeys.invoice_id,
                  #tmpcrkeys.pay_sheet_id,
-                 MAX(cl.am_customer_num) AS am_customer_num,
-                 MAX(cl.client_id) AS client_id,
+                 cl.am_customer_num AS am_customer_num,
+                 cl.client_id AS client_id,
                  REPLACE((STUFF((SELECT DISTINCT
                                         concat(',', cli1.client_name)
-                                 FROM   Cl_Client cli1
-                                 WHERE  MAX(proj.client_id) = cli1.client_id
+                                 FROM   Capspay.Cl_Client cli1
+                                 WHERE  proj.client_id = cli1.client_id
                                  ORDER  BY
                                   concat(',', cli1.client_name)
                                  FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Client_Name,
-                 --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT cl.Client_Name ORDER BY cl.Client_Name)*/ AS Client_Name,
-                 STUFF((SELECT DISTINCT
-                               concat(',', proj3.contract_type)
-                        FROM   Cl_Project proj3
-                        WHERE  MAX(pb.project_id) = proj3.project_id
-                               AND proj3.is_deleted = 0
-                        ORDER  BY
-                         concat(',', proj3.contract_type)
+                 STUFF((SELECT     DISTINCT
+                                   concat(',', cont_type.contract_type)
+                        FROM       Capspay.Cl_Project proj3
+                        INNER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj3.contract_type_id
+                                                                         AND cont_type.is_deleted = 0
+                        WHERE      pb.project_id = proj3.project_id
+                                   AND proj3.is_deleted = 0
+                        ORDER      BY
+                         concat(',', cont_type.contract_type)
                         FOR Xml Path ('')), 1, 1, '') AS client_type,
-                 --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT proj.contract_type ORDER BY proj.contract_type)*/ AS client_type,
                  STUFF((SELECT DISTINCT
                                concat(',', proj4.proj_name)
-                        FROM   Cl_Project proj4
-                        WHERE  MAX(pb.project_id) = proj4.project_id
+                        FROM   Capspay.Cl_Project proj4
+                        WHERE  pb.project_id = proj4.project_id
                                AND proj4.is_deleted = 0
                         ORDER  BY
                          concat(',', proj4.proj_name)
                         FOR Xml Path ('')), 1, 1, '') AS Proj_Name,
-                 --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT proj.Proj_Name ORDER BY proj.Proj_Name)*/ AS Proj_Name,
                  STUFF((SELECT DISTINCT
                                concat(',', proj2.job_number)
-                        FROM   Cl_Project proj2
-                        WHERE  MAX(pb.project_id) = proj2.project_id
+                        FROM   Capspay.Cl_Project proj2
+                        WHERE  pb.project_id = proj2.project_id
                                AND proj2.is_deleted = 0
                         ORDER  BY
                          concat(',', proj2.job_number)
                         FOR Xml Path ('')), 1, 1, '') AS job_number,
-                 -- NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT proj.job_number ORDER BY proj.job_number)*/ AS job_number,
-                 MAX(inv.invoice_num) AS invoice_num,
+                 inv.invoice_num AS invoice_num,
                  STUFF((SELECT DISTINCT
                                concat(',', batch1.batch_id)
-                        FROM   Pa_Batch batch1
-                        WHERE  MAX(inv.invoice_id) = batch1.invoice_id
+                        FROM   Capspay.Pa_Batch batch1
+                        WHERE  inv.invoice_id = batch1.invoice_id
                                AND batch1.is_deleted = 0
                         ORDER  BY
                          concat(',', batch1.batch_id)
                         FOR Xml Path ('')), 1, 1, '') AS batches,
-                 --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT pb.batch_id ORDER BY pb.batch_id)*/ AS batches,
-                 MAX(ps.project_id_employee) AS project_id_employee,
-                 MAX(ps.eor_employee_id) AS eor_employee_id,
+                 ps.project_employee_id AS project_employee_id,
+                 ps.eor_employee_id AS eor_employee_id,
                  CASE
-                   WHEN LEN(isnull(CONVERT(VARCHAR, MAX(ps.ssn)), '')) > 8 THEN
-                     STUFF((STUFF(MAX(ps.ssn), 4, 0, '-')), 7, 0, '-')
+                   WHEN LEN(isnull(ps.ssn, '')) > 8 THEN
+                     STUFF((STUFF(ps.ssn, 4, 0, '-')), 7, 0, '-')
                    ELSE
-                     MAX(ps.ssn)
+                     ps.ssn
                  END AS SSN,
-                 (isnull(CONVERT(VARCHAR, MAX(ps.last_name) + ', '), '')) + isnull(CONVERT(VARCHAR, MAX(ps.first_name)), '') + (isnull(CONVERT(VARCHAR, ' ' + MAX(ps.middle_initial)), '')) AS payee,
-                 MAX(loan_out.corp_name) AS corp_name,
-                 MAX(loan_out.fed_id) AS fed_id,
-                 MAX(ig.invoice_group_id) AS invoice_group_id,
-                 MAX(ig.pay_date) AS pay_date
+                 (isnull(ps.last_name + ', ', '')) + isnull(ps.first_name, '') + (isnull(' ' + ps.middle_initial, '')) AS payee,
+                 loan_out.corp_name AS corp_name,
+                 loan_out.fed_id AS fed_id,
+                 ig.invoice_group_id AS invoice_group_id,
+                 ig.pay_date AS pay_date
       INTO       #tmpcrregister
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Pr_Invoice inv ON #tmpcrkeys.invoice_id = inv.invoice_id
@@ -1700,20 +1702,12 @@ AS
                                         AND pb.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
       INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
-      INNER JOIN Capspay.Ax_Office office ON COALESCE(ig.Invoice_Office_Id, pb.Invoice_Office_Id) = office.office_id
+      INNER JOIN Capspay.Ax_Office office ON COALESCE(ig.invoice_office_id, pb.invoice_office_id) = office.office_id
       LEFT JOIN  Capspay.Ps_Pay_Sheet ps ON #tmpcrkeys.pay_sheet_id = ps.pay_sheet_id
                                             AND ps.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON ps.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
-      GROUP      BY
-        #tmpcrkeys.invoice_id,
-        #tmpcrkeys.pay_sheet_id
-      ORDER      BY
-        #tmpcrkeys.invoice_id,
-        #tmpcrkeys.pay_sheet_id
 
-      --  --------------------------
       --  final RS
-      --  --------------------------
       SELECT     REPLACE(#tmpcrregister.process_center_name, '&amp;', '&') AS Process_Center_Name,
                  #tmpcrregister.addr_line_1,
                  #tmpcrregister.addr_line_2,
@@ -1737,7 +1731,7 @@ AS
                  #tmpcrregister.job_number,
                  #tmpcrregister.invoice_num,
                  #tmpcrregister.batches,
-                 #tmpcrregister.project_id_employee,
+                 #tmpcrregister.project_employee_id,
                  #tmpcrregister.eor_employee_id,
                  #tmpcrregister.ssn,
                  #tmpcrregister.payee,
@@ -1819,8 +1813,8 @@ AS
       IF OBJECT_ID('tempdb..#tmpCRKeys0') IS NOT NULL
         DROP TABLE #tmpcrkeys0
 
-      IF OBJECT_ID('tempdb..#tmpCRKeys2') IS NOT NULL
-        DROP TABLE #tmpcrkeys2
+      IF OBJECT_ID('tempdb..#tmpcrkeys') IS NOT NULL
+        DROP TABLE #tmpcrkeys
 
       IF OBJECT_ID('tempdb..#tmpCRTx') IS NOT NULL
         DROP TABLE #tmpcrtx
@@ -1848,4 +1842,4 @@ AS
 
       IF OBJECT_ID('tempdb..#tmpCC') IS NOT NULL
         DROP TABLE #tmpcc
-  END
+  END 
