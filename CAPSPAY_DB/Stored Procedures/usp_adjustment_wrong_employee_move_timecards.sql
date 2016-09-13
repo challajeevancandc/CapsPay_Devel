@@ -74,14 +74,28 @@ AS
                     WHERE  Em_Employee.is_deleted = 0
                            AND Em_Employee.client_id = @V_Client_Id
                            AND Em_Employee.eor_employee_id = @P_Eor_Employee_Id_To)
-             AND NOT EXISTS(SELECT     1
-                            FROM       Capspay.Em_Project_Employee proj_emp
-                            INNER JOIN Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Proj_emp.employee_id
-                                                                     AND Cl_emp.is_deleted = 0
-                            WHERE      Proj_emp.is_deleted = 0
-                                       AND Cl_emp.client_id = @V_Client_Id
-                                       AND Proj_emp.project_id = @V_Project_Id
-                                       AND Cl_emp.eor_employee_id = @P_Eor_Employee_Id_To)
+             AND EXISTS(SELECT     1
+                        FROM       Capspay.Em_Project_Employee proj_emp
+                        INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = proj_emp.project_employee_id
+                                                                    AND tcg.is_deleted = 0
+                        INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = tcg.timecard_header_id
+                                                                     AND Tch.is_deleted = 0
+                        INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
+                        INNER JOIN Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
+                                                                 AND cl_emp.is_deleted = 0
+                        LEFT JOIN  Capspay.Em_Employee cl_emp_old ON cl_emp_old.client_id = cl_emp.client_id
+                                                                     AND cl_emp_old.is_deleted = 0
+                                                                     AND cl_emp_old.eor_employee_id = @P_Eor_Employee_Id_To
+                                                                     AND cl_emp_old.client_id = @V_Client_Id
+                        LEFT JOIN  Capspay.Em_Project_Employee proj_emp_old ON proj_emp_old.employee_id = cl_emp_old.employee_id
+                                                                               AND proj_emp_old.is_deleted = 0
+                                                                               AND isnull(proj_emp_old.project_id, '') = @V_Project_Id
+                                                                               AND isnull(proj_emp_old.project_id, '') = isnull(proj_emp.project_id, '')
+                                                                               AND isnull(proj_emp_old.contract_id, '') = isnull(proj_emp.contract_id, '')
+                                                                               AND isnull(proj_emp_old.union_contract_id, '') = isnull(proj_emp.union_contract_id, '')
+                                                                               AND isnull(proj_emp_old.schedule_id, '') = isnull(proj_emp.schedule_id, '')
+                        WHERE      Proj_emp.is_deleted = 0
+                                   AND proj_emp_old.project_employee_id IS NULL)
             BEGIN
                 SET @V_Client_Employee_Id =(SELECT Em_Employee.employee_id
                                             FROM   Capspay.Em_Employee
@@ -132,10 +146,26 @@ AS
                            @P_User_Id AS Updated_by,
                            proj_emp.department_id
                 FROM       Capspay.Em_Project_Employee proj_emp
-                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.project_employee_id = Proj_emp.project_employee_id
+                INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = proj_emp.project_employee_id
+                                                            AND tcg.is_deleted = 0
+                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = tcg.timecard_header_id
                                                              AND Tch.is_deleted = 0
                 INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
+                INNER JOIN Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
+                                                         AND cl_emp.is_deleted = 0
+                LEFT JOIN  Capspay.Em_Employee cl_emp_old ON cl_emp_old.client_id = cl_emp.client_id
+                                                             AND cl_emp_old.is_deleted = 0
+                                                             AND cl_emp_old.eor_employee_id = @P_Eor_Employee_Id_To
+                                                             AND cl_emp_old.client_id = @V_Client_Id
+                LEFT JOIN  Capspay.Em_Project_Employee proj_emp_old ON proj_emp_old.employee_id = cl_emp_old.employee_id
+                                                                       AND proj_emp_old.is_deleted = 0
+                                                                       AND isnull(proj_emp_old.project_id, '') = @V_Project_Id
+                                                                       AND isnull(proj_emp_old.project_id, '') = isnull(proj_emp.project_id, '')
+                                                                       AND isnull(proj_emp_old.contract_id, '') = isnull(proj_emp.contract_id, '')
+                                                                       AND isnull(proj_emp_old.union_contract_id, '') = isnull(proj_emp.union_contract_id, '')
+                                                                       AND isnull(proj_emp_old.schedule_id, '') = isnull(proj_emp.schedule_id, '')
                 WHERE      Proj_emp.is_deleted = 0
+                           AND proj_emp_old.project_employee_id IS NULL
 
                 INSERT INTO @V_Project_Employee_Id
                 SELECT proj_emp.project_employee_id,
@@ -247,7 +277,9 @@ AS
                 FROM       Capspay.Em_Occupation occ
                 INNER JOIN Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = occ.project_employee_id
                                                                    AND proj_emp.is_deleted = 0
-                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.project_employee_id = Proj_emp.project_employee_id
+                INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = proj_emp.project_employee_id
+                                                            AND tcg.is_deleted = 0
+                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = tcg.timecard_header_id
                                                              AND Tch.is_deleted = 0
                 INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
                 INNER JOIN @V_Project_Employee_Id vproj_emp ON vproj_emp.project_id = proj_emp.project_id
@@ -261,14 +293,6 @@ AS
                         WHERE  Em_Employee.is_deleted = 0
                                AND Em_Employee.client_id = @V_Client_Id
                                AND Em_Employee.eor_employee_id = @P_Eor_Employee_Id_To)
-             AND NOT EXISTS(SELECT     1
-                            FROM       Capspay.Em_Project_Employee proj_emp
-                            INNER JOIN Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Proj_emp.employee_id
-                                                                     AND Cl_emp.is_deleted = 0
-                            WHERE      Proj_emp.is_deleted = 0
-                                       AND Cl_emp.client_id = @V_Client_Id
-                                       AND Proj_emp.project_id = @V_Project_Id
-                                       AND Cl_emp.eor_employee_id = @P_Eor_Employee_Id_To)
             BEGIN
                 INSERT INTO Capspay.Em_Employee
                             (client_id,
@@ -360,7 +384,9 @@ AS
                            @P_User_Id AS Updated_by,
                            proj_emp.department_id
                 FROM       Capspay.Em_Project_Employee proj_emp
-                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.project_employee_id = Proj_emp.project_employee_id
+                INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = proj_emp.project_employee_id
+                                                            AND tcg.is_deleted = 0
+                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = tcg.timecard_header_id
                                                              AND Tch.is_deleted = 0
                 INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
                 WHERE      Proj_emp.is_deleted = 0
@@ -475,7 +501,9 @@ AS
                 FROM       Capspay.Em_Occupation occ
                 INNER JOIN Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = occ.project_employee_id
                                                                    AND proj_emp.is_deleted = 0
-                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.project_employee_id = Proj_emp.project_employee_id
+                INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = proj_emp.project_employee_id
+                                                            AND tcg.is_deleted = 0
+                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = tcg.timecard_header_id
                                                              AND Tch.is_deleted = 0
                 INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
                 INNER JOIN @V_Project_Employee_Id vproj_emp ON vproj_emp.project_id = proj_emp.project_id
