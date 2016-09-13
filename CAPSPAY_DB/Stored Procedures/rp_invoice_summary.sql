@@ -1,11 +1,3 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
-
 CREATE PROCEDURE [CapsPay].[rp_invoice_summary] @P_Office                TINYINT,
                                                 @P_Client_Id             VARCHAR(Max),
                                                 @P_Project_Id            VARCHAR(Max),
@@ -178,21 +170,27 @@ AS
                           REPLACE((STUFF((SELECT DISTINCT
                                                  concat(',', proj3.proj_name)
                                           FROM   Capspay.Cl_Project proj3
-                                          WHERE  pb.project_id = proj3.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj3.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                           ORDER  BY
                                            concat(',', proj3.proj_name)
                                           FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Proj_Name,
                           STUFF((SELECT DISTINCT
                                         concat(',', proj2.job_number)
                                  FROM   Capspay.Cl_Project proj2
-                                 WHERE  pb.project_id = proj2.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj2.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                  ORDER  BY
                                   concat(',', proj2.job_number)
                                  FOR Xml Path ('')), 1, 1, '')AS job_number,
                           STUFF((SELECT DISTINCT
                                         concat(',', batch1.batch_id)
                                  FROM   Capspay.Pa_Batch batch1
-                                 WHERE  inv.invoice_id = batch1.invoice_id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = batch1.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
+                                        AND batch1.is_deleted = 0
                                         AND pb.is_deleted = 0
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
@@ -232,7 +230,7 @@ AS
                LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
                LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                                 AND cont_type.is_deleted = 0
-               WHERE      ig.eor_id = @P_Eor_Id
+			   WHERE      ig.eor_id = @P_Eor_Id
                           AND (@P_Invoice_Group_Id_From IS NULL
                                 OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
                                     AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
@@ -280,22 +278,27 @@ AS
                           REPLACE((STUFF((SELECT DISTINCT
                                                  concat(',', proj3.proj_name)
                                           FROM   Capspay.Cl_Project proj3
-                                          WHERE  pb.project_id = proj3.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj3.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                           ORDER  BY
                                            concat(',', proj3.proj_name)
                                           FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Proj_Name,
                           STUFF((SELECT DISTINCT
                                         concat(',', proj2.job_number)
                                  FROM   Capspay.Cl_Project proj2
-                                 WHERE  pb.project_id = proj2.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj2.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                  ORDER  BY
                                   concat(',', proj2.job_number)
                                  FOR Xml Path ('')), 1, 1, '')AS job_number,
                           STUFF((SELECT DISTINCT
                                         concat(',', batch1.batch_id)
                                  FROM   Capspay.Pa_Batch batch1
-                                 WHERE  inv.invoice_id = batch1.invoice_id
-                                        AND pb.is_deleted = 0
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = batch1.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
+                                        AND batch1.is_deleted = 0
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
@@ -334,7 +337,7 @@ AS
                LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
                LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                                 AND cont_type.is_deleted = 0
-               WHERE      ig.eor_id = @P_Eor_Id
+			   WHERE      ig.eor_id = @P_Eor_Id
                           AND (@P_Invoice_Group_Id_From IS NULL
                                 OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
                                     AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
@@ -382,22 +385,27 @@ AS
                           REPLACE((STUFF((SELECT DISTINCT
                                                  concat(',', proj3.proj_name)
                                           FROM   Capspay.Cl_Project proj3
-                                          WHERE  pb.project_id = proj3.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj3.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                           ORDER  BY
                                            concat(',', proj3.proj_name)
                                           FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Proj_Name,
                           STUFF((SELECT DISTINCT
                                         concat(',', proj2.job_number)
                                  FROM   Capspay.Cl_Project proj2
-                                 WHERE  pb.project_id = proj2.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj2.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                  ORDER  BY
                                   concat(',', proj2.job_number)
                                  FOR Xml Path ('')), 1, 1, '')AS job_number,
                           STUFF((SELECT DISTINCT
                                         concat(',', batch1.batch_id)
                                  FROM   Capspay.Pa_Batch batch1
-                                 WHERE  inv.invoice_id = batch1.invoice_id
-                                        AND pb.is_deleted = 0
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = batch1.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
+                                        AND batch1.is_deleted = 0
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
@@ -436,7 +444,7 @@ AS
                LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
                LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                                 AND cont_type.is_deleted = 0
-               WHERE      ig.eor_id = @P_Eor_Id
+			   WHERE      ig.eor_id = @P_Eor_Id
                           AND (@P_Invoice_Group_Id_From IS NULL
                                 OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
                                     AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
@@ -484,22 +492,27 @@ AS
                           REPLACE((STUFF((SELECT DISTINCT
                                                  concat(',', proj3.proj_name)
                                           FROM   Capspay.Cl_Project proj3
-                                          WHERE  pb.project_id = proj3.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj3.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                           ORDER  BY
                                            concat(',', proj3.proj_name)
                                           FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Proj_Name,
                           STUFF((SELECT DISTINCT
                                         concat(',', proj2.job_number)
                                  FROM   Capspay.Cl_Project proj2
-                                 WHERE  pb.project_id = proj2.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj2.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                  ORDER  BY
                                   concat(',', proj2.job_number)
                                  FOR Xml Path ('')), 1, 1, '')AS job_number,
                           STUFF((SELECT DISTINCT
                                         concat(',', batch1.batch_id)
                                  FROM   Capspay.Pa_Batch batch1
-                                 WHERE  inv.invoice_id = batch1.invoice_id
-                                        AND pb.is_deleted = 0
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = batch1.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
+                                        AND batch1.is_deleted = 0
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
@@ -538,7 +551,7 @@ AS
                LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
                LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                                 AND cont_type.is_deleted = 0
-               WHERE      ig.eor_id = @P_Eor_Id
+			   WHERE      ig.eor_id = @P_Eor_Id
                           AND (@P_Invoice_Group_Id_From IS NULL
                                 OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
                                     AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
@@ -570,22 +583,27 @@ AS
                           REPLACE((STUFF((SELECT DISTINCT
                                                  concat(',', proj3.proj_name)
                                           FROM   Capspay.Cl_Project proj3
-                                          WHERE  pb.project_id = proj3.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj3.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                           ORDER  BY
                                            concat(',', proj3.proj_name)
                                           FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Proj_Name,
                           STUFF((SELECT DISTINCT
                                         concat(',', proj2.job_number)
                                  FROM   Capspay.Cl_Project proj2
-                                 WHERE  pb.project_id = proj2.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj2.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                  ORDER  BY
                                   concat(',', proj2.job_number)
                                  FOR Xml Path ('')), 1, 1, '')AS job_number,
                           STUFF((SELECT DISTINCT
                                         concat(',', batch1.batch_id)
                                  FROM   Capspay.Pa_Batch batch1
-                                 WHERE  inv.invoice_id = batch1.invoice_id
-                                        AND pb.is_deleted = 0
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = batch1.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
+                                        AND batch1.is_deleted = 0
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
@@ -623,7 +641,7 @@ AS
                                                 AND eor.is_deleted = 0
                LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
                LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
-                                                                AND cont_type.is_deleted = 0
+                                                                AND cont_type.is_deleted = 0 
                WHERE      ig.eor_id = @P_Eor_Id
                           AND (@P_Invoice_Group_Id_From IS NULL
                                 OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
@@ -656,22 +674,27 @@ AS
                           REPLACE((STUFF((SELECT DISTINCT
                                                  concat(',', proj3.proj_name)
                                           FROM   Capspay.Cl_Project proj3
-                                          WHERE  pb.project_id = proj3.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj3.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                           ORDER  BY
                                            concat(',', proj3.proj_name)
                                           FOR Xml Path ('')), 1, 1, '')), '&amp;', '&') AS Proj_Name,
                           STUFF((SELECT DISTINCT
                                         concat(',', proj2.job_number)
                                  FROM   Capspay.Cl_Project proj2
-                                 WHERE  pb.project_id = proj2.project_id
+										  INNER JOIN CapsPay.Pa_Batch ipb ON ipb.Project_Id = proj2.Project_Id
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = ipb.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
                                  ORDER  BY
                                   concat(',', proj2.job_number)
                                  FOR Xml Path ('')), 1, 1, '')AS job_number,
                           STUFF((SELECT DISTINCT
                                         concat(',', batch1.batch_id)
                                  FROM   Capspay.Pa_Batch batch1
-                                 WHERE  inv.invoice_id = batch1.invoice_id
-                                        AND pb.is_deleted = 0
+										  INNER JOIN CapsPay.Pr_Invoice iinv ON iinv.Invoice_Id = batch1.Invoice_Id AND iinv.Is_Deleted=0										  
+                                          WHERE  iinv.Invoice_Group_Id=ig.invoice_group_id
+                                        AND batch1.is_deleted = 0
                                  ORDER  BY
                                   concat(',', batch1.batch_id)
                                  FOR Xml Path ('')), 1, 1, '') AS batches,
@@ -710,7 +733,7 @@ AS
                LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
                LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                                 AND cont_type.is_deleted = 0
-               WHERE      ig.eor_id = @P_Eor_Id
+			   WHERE      ig.eor_id = @P_Eor_Id
                           AND (@P_Invoice_Group_Id_From IS NULL
                                 OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
                                     AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
@@ -807,4 +830,3 @@ AS
         invoice_num
   END
 
-Go 
