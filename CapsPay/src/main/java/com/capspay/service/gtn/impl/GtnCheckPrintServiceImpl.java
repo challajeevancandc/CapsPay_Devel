@@ -44,12 +44,12 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
+import com.capspay.service.printer.PrinterService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
 import com.capspay.utils.reports.InvalidPrinterException;
-import com.capspay.utils.reports.PrintJobber;
 import com.capspay.utils.reports.ReportUtil;
 
 import net.sf.jasperreports.engine.JRParameter;
@@ -81,6 +81,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	
 	@Autowired
 	GtnService gtnService;
+	
+	@Autowired PrinterService printerService;
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
@@ -350,8 +352,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch())) {
 					checkPrintParams.put("pPrintCheck", "true");
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath);
-					PrintJobber printJobber = PrintJobber.getInstance();
-					printJobber.printJob(job, reportFile);
+					printerService.printJob(job, reportFile);
 					if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 						isErrored = false;
 						gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
