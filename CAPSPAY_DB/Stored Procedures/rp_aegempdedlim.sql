@@ -3,21 +3,23 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_aegempdedlim]		@P_Client_Id		VARCHAR(MAX),           -- Customer or Client Number
-													@P_Invoice_From		VARCHAR(50),        -- Invoice number
-													@P_Invoice_To		VARCHAR(50),          -- Invoice number
-													@P_Project_Id		VARCHAR(MAX),            -- Job number
-													@P_Batch_From		VARCHAR(50),            -- Transaction or Batch number
-													@P_Batch_To			VARCHAR(50),              -- Transaction or Batch number
-													@P_SSN_From			VARCHAR(50),              -- Employee number
-													@P_SSN_To			VARCHAR(50),                -- Employee number
-													@P_Invoice_Date_From  VARCHAR(50),    -- invoice date
-													@P_Invoice_Date_To	VARCHAR(50),      -- invoice date
+CREATE PROCEDURE [CapsPay].[rp_aegempdedlim]		@pClient_from		VARCHAR(MAX),           -- Customer or Client Number
+													@pClient_to VARCHAR(50), 
+													@pInvoice_from		VARCHAR(50),        -- Invoice number
+													@pInvoice_to		VARCHAR(50),          -- Invoice number
+													@pJob_from		VARCHAR(MAX),            -- Job number
+													@pJob_to VARCHAR(50),
+													@pBatch_from		VARCHAR(50),            -- Transaction or Batch number
+													@pBatch_to			VARCHAR(50),              -- Transaction or Batch number
+													@pSSN_from			VARCHAR(50),              -- Employee number
+													@pSSN_to			VARCHAR(50),                -- Employee number
+													@pInvoiceDate_from  VARCHAR(50),    -- invoice date
+													@pInvoiceDate_to	VARCHAR(50),      -- invoice date
 											-- Regular parameters
-													@P_Sort_By			VARCHAR(50),                -- Sort by
-													@P_Eor				BIGINT,                 -- peor
-													@P_User_Id			BIGINT,                 -- User running report
-													@P_Print_Params		SMALLINT                -- Report parameters
+													@pSortBy			VARCHAR(50),                -- Sort by
+													@peor				BIGINT,                 -- peor
+													@pUserId			BIGINT,                 -- User running report
+													@pPrintParams		SMALLINT                -- Report parameters
  
 AS
 BEGIN
@@ -78,7 +80,7 @@ BEGIN
             )
 
           SET @Sql='INSERT INTO #tmp_client_id Select '
-                   + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+                   + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
 
           EXEC sp_executesql
             @Sql
@@ -89,49 +91,49 @@ BEGIN
             )
 
           SET @Sql='INSERT INTO #tmp_project_id Select '
-                   + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+                   + REPLACE(@pJob_from, ',', ' UNION ALL Select ')
 
           EXEC sp_executesql
             @Sql
 
 
    SET @ParamStr = '' 
-   IF @P_Eor IS NOT NULL 
-      SET @ParamStr = CONCAT(@ParamStr, 'Corp: ',(SELECT  corp_name  FROM  CapsPay.Aa_Eor  WHERE  Eor_Id  =  @P_Eor), ';    ')   
-   IF @P_Invoice_From IS NOT NULL 
+   IF @peor IS NOT NULL 
+      SET @ParamStr = CONCAT(@ParamStr, 'Corp: ',(SELECT  corp_name  FROM  CapsPay.Aa_Eor  WHERE  Eor_Id  =  @peor), ';    ')   
+   IF @pInvoice_from IS NOT NULL 
    BEGIN
-      SET @ParamStr = CONCAT(@ParamStr, 'Invoice #: ',@P_Invoice_From ) 
-      IF @P_Invoice_To IS NOT NULL AND @P_Invoice_To != @P_Invoice_From 
-         SET @ParamStr = CONCAT(@ParamStr, ' to ',@P_Invoice_To, ';    ' ) 
+      SET @ParamStr = CONCAT(@ParamStr, 'Invoice #: ',@pInvoice_from ) 
+      IF @pInvoice_to IS NOT NULL AND @pInvoice_to != @pInvoice_from 
+         SET @ParamStr = CONCAT(@ParamStr, ' to ',@pInvoice_to, ';    ' ) 
    ELSE 
       SET @ParamStr = CONCAT(@ParamStr, ';    ')  
    END 
-   IF @P_Batch_From IS NOT NULL 
+   IF @pBatch_from IS NOT NULL 
    BEGIN
-      SET @ParamStr = CONCAT(@ParamStr, 'Batch #: ',@P_Batch_From ) 
-      IF @P_Project_Id IS NOT NULL AND @P_Batch_To != @P_Batch_From 
-         SET @ParamStr = CONCAT(@ParamStr, ' to ',@P_Batch_To, ';    ' ) 
+      SET @ParamStr = CONCAT(@ParamStr, 'Batch #: ',@pBatch_from ) 
+      IF @pJob_from IS NOT NULL AND @pBatch_to != @pBatch_from 
+         SET @ParamStr = CONCAT(@ParamStr, ' to ',@pBatch_to, ';    ' ) 
    ELSE 
       SET @ParamStr = CONCAT(@ParamStr, ';    ' ) 
    END 
-   IF @P_SSN_From IS NOT NULL 
+   IF @pSSN_from IS NOT NULL 
    BEGIN
-      SET @ParamStr = CONCAT(@ParamStr, 'Employee #: ',@P_SSN_From ) 
-      IF @P_SSN_To IS NOT NULL AND @P_SSN_To != @P_SSN_From 
-         SET @ParamStr = CONCAT(@ParamStr, ' to ',@P_SSN_To, ';    ' ) 
+      SET @ParamStr = CONCAT(@ParamStr, 'Employee #: ',@pSSN_from ) 
+      IF @pSSN_to IS NOT NULL AND @pSSN_to != @pSSN_from 
+         SET @ParamStr = CONCAT(@ParamStr, ' to ',@pSSN_to, ';    ' ) 
    ELSE 
       SET @ParamStr = CONCAT(@ParamStr, ';    '  )
    END 
-   IF @P_Invoice_Date_From IS NOT NULL 
+   IF @pInvoiceDate_from IS NOT NULL 
    BEGIN
-      SET @ParamStr = CONCAT(@ParamStr, 'Invoice Date: ',@P_Invoice_Date_From) --CONVERT(VARCHAR, CONVERT(DATETIME,@P_Invoice_Date_From),100) ) 
-      IF @P_Invoice_Date_To IS NOT NULL AND @P_Invoice_Date_To != @P_Invoice_Date_From 
-         SET @ParamStr = CONCAT(@ParamStr, ' to ',@P_Invoice_Date_To) --CONVERT(VARCHAR, CONVERT(DATETIME,@P_Invoice_Date_To),100), ';    ')  
+      SET @ParamStr = CONCAT(@ParamStr, 'Invoice Date: ',@pInvoiceDate_from) --CONVERT(VARCHAR, CONVERT(DATETIME,@pInvoiceDate_from),100) ) 
+      IF @pInvoiceDate_to IS NOT NULL AND @pInvoiceDate_to != @pInvoiceDate_from 
+         SET @ParamStr = CONCAT(@ParamStr, ' to ',@pInvoiceDate_to) --CONVERT(VARCHAR, CONVERT(DATETIME,@pInvoiceDate_to),100), ';    ')  
    ELSE 
       SET @ParamStr = CONCAT(@ParamStr, ';    ' ) 
    END 
-   IF @P_Sort_By IS NOT NULL 
-      SET @ParamStr = CONCAT(@ParamStr, 'Sort By: ',@P_Sort_By)   
+   IF @pSortBy IS NOT NULL 
+      SET @ParamStr = CONCAT(@ParamStr, 'Sort By: ',@pSortBy)   
 ELSE 
    SET @ParamStr = CONCAT(@ParamStr, ';    ')  
 
@@ -180,17 +182,17 @@ ELSE
 		INNER JOIN	CapsPay.Eo_Eor_Employee_Master mast		on eor.Eor_Employee_Master_Id = mast.Eor_Employee_Master_Id
 		INNER JOIN	CapsPay.Cl_Client clc					on inv_grp.Client_Id = clc.Client_Id
 		INNER JOIN  CapsPay.Cl_Project clp					on inv_grp.Project_Id = clp.Project_Id
-		WHERE inv_grp.Eor_Id = @P_Eor
-			AND mast.SSN BETWEEN ISNULL(@P_SSN_From,mast.SSN) AND ISNULL(@P_SSN_To,mast.SSN)
-			AND (@P_Client_Id IS NULL
+		WHERE inv_grp.Eor_Id = @peor
+			AND mast.SSN BETWEEN ISNULL(@pSSN_from,mast.SSN) AND ISNULL(@pSSN_to,mast.SSN)
+			AND (@pClient_from IS NULL
                                    OR (clc.client_id IN (SELECT *
                                                        FROM   #tmp_client_id)))
-                             AND (@P_Project_Id IS NULL
+                             AND (@pJob_from IS NULL
                                   OR (clp.project_id IN (SELECT *
                                                           FROM   #tmp_project_id)))
-			AND inv.invoice_num BETWEEN ISNULL(@P_Invoice_From,inv.invoice_num) AND ISNULL(@P_Invoice_To,inv.invoice_num)
-			AND batch.Batch_Id BETWEEN ISNULL(@P_Batch_From,batch.Batch_Id) AND ISNULL(@P_Batch_To,batch.Batch_Id)
-			AND inv_grp.pay_date BETWEEN ISNULL(@P_Invoice_Date_From,inv_grp.pay_date) AND ISNULL(@P_Invoice_Date_To,inv_grp.pay_date)																	
+			AND inv.invoice_num BETWEEN ISNULL(@pInvoice_from,inv.invoice_num) AND ISNULL(@pInvoice_to,inv.invoice_num)
+			AND batch.Batch_Id BETWEEN ISNULL(@pBatch_from,batch.Batch_Id) AND ISNULL(@pBatch_to,batch.Batch_Id)
+			AND inv_grp.pay_date BETWEEN ISNULL(@pInvoiceDate_from,inv_grp.pay_date) AND ISNULL(@pInvoiceDate_to,inv_grp.pay_date)																	
 		
    INSERT INTO #tAmountsEmp(idPay_sheet,
     idEor_employee,
@@ -380,7 +382,7 @@ ELSE
 						'Employee Deduction Limit (AEG)' AS AM_cTitle,
 						CASE 
 							WHEN 
-								@P_Print_Params = 1 
+								@pPrintParams = 1 
 							THEN 
 								@ParamStr 
 							ELSE 
@@ -413,19 +415,19 @@ ELSE
 														AND eor.Is_Deleted = 0
    LEFT JOIN			CapsPay.Ax_Office axo			ON pab.Office_Id = axo.Office_Id
 														AND axo.Is_Deleted = 0
-   LEFT JOIN			CapsPay.Sys_Security_User ss_user		ON ss_user.Security_User_Id = @P_User_Id
+   LEFT JOIN			CapsPay.Sys_Security_User ss_user		ON ss_user.Security_User_Id = @pUserId
 																AND ss_user.Is_Deleted = 0
-   WHERE	prig.Eor_Id = @P_Eor
-			AND mast.SSN BETWEEN ISNULL(@P_SSN_From,mast.SSN) AND ISNULL(@P_SSN_To,mast.SSN)
-			AND (@P_Client_Id IS NULL
+   WHERE	prig.Eor_Id = @peor
+			AND mast.SSN BETWEEN ISNULL(@pSSN_from,mast.SSN) AND ISNULL(@pSSN_to,mast.SSN)
+			AND (@pClient_from IS NULL
                                    OR (clc.client_id IN (SELECT *
                                                        FROM   #tmp_client_id)))
-                             AND (@P_Project_Id IS NULL
+                             AND (@pJob_from IS NULL
                                   OR (clp.project_id IN (SELECT *
                                                           FROM   #tmp_project_id)))
-			AND pri.invoice_num BETWEEN ISNULL(@P_Invoice_From,pri.invoice_num) AND ISNULL(@P_Invoice_To,pri.invoice_num)
-			AND pab.Batch_Id BETWEEN ISNULL(@P_Batch_From,pab.Batch_Id) AND ISNULL(@P_Batch_To,pab.Batch_Id)
-			AND prig.pay_date BETWEEN ISNULL(@P_Invoice_Date_From,prig.pay_date) AND ISNULL(@P_Invoice_Date_To,prig.pay_date)
+			AND pri.invoice_num BETWEEN ISNULL(@pInvoice_from,pri.invoice_num) AND ISNULL(@pInvoice_to,pri.invoice_num)
+			AND pab.Batch_Id BETWEEN ISNULL(@pBatch_from,pab.Batch_Id) AND ISNULL(@pBatch_to,pab.Batch_Id)
+			AND prig.pay_date BETWEEN ISNULL(@pInvoiceDate_from,prig.pay_date) AND ISNULL(@pInvoiceDate_to,prig.pay_date)
 
 -- Create final report table
    CREATE TABLE #tFinal
