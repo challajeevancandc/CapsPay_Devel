@@ -7,25 +7,25 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
-                                                                          @P_Original_Pay_Sheet_Id      VARCHAR(Max),
-                                                                          @P_User_Id                    INT,
-                                                                          @P_Is_Neg_Only                BIT,
-                                                                          @P_Neg_Type                   VARCHAR(10),
-                                                                          @P_Adj_Type                   VARCHAR(15),
-                                                                          @P_Is_Adj_Billing             BIT,
-                                                                          @P_Adj_Eor                    BIT,
-                                                                          @P_Use_Orig_Res_Geocode       BIT,
-                                                                          @P_Use_Orig_Fed_State_W4      BIT,
-                                                                          @P_Refund_Orig_Fees           BIT,
-                                                                          @P_Force_Mtf_Refund           BIT,
-                                                                          @P_Force_Garnishments_Refund  BIT,
-                                                                          @P_Reduce_Fwt_To_Avoid_Recoup BIT,
-                                                                          @P_Reduce_Swt_To_Avoid_Recoup BIT,
-                                                                          @P_Net_Returned               BIT,
-                                                                          @P_Void_Type                  VARCHAR(20),
-                                                                          @P_Batch_Notes                VARCHAR(255),
-                                                                          @P_Customer_Notes             VARCHAR(255),
-                                                                          @P_Eor_Employee_Id_To         INT)
+                                                                           @P_Original_Pay_Sheet_Id      VARCHAR(Max),
+                                                                           @P_User_Id                    INT,
+                                                                           @P_Is_Neg_Only                BIT,
+                                                                           @P_Neg_Type                   VARCHAR(10),
+                                                                           @P_Adj_Type                   VARCHAR(15),
+                                                                           @P_Is_Adj_Billing             BIT,
+                                                                           @P_Adj_Eor                    BIT,
+                                                                           @P_Use_Orig_Res_Geocode       BIT,
+                                                                           @P_Use_Orig_Fed_State_W4      BIT,
+                                                                           @P_Refund_Orig_Fees           BIT,
+                                                                           @P_Force_Mtf_Refund           BIT,
+                                                                           @P_Force_Garnishments_Refund  BIT,
+                                                                           @P_Reduce_Fwt_To_Avoid_Recoup BIT,
+                                                                           @P_Reduce_Swt_To_Avoid_Recoup BIT,
+                                                                           @P_Net_Returned               BIT,
+                                                                           @P_Void_Type                  VARCHAR(20),
+                                                                           @P_Batch_Notes                VARCHAR(255),
+                                                                           @P_Customer_Notes             VARCHAR(255),
+                                                                           @P_Eor_Employee_Id_To         INT)
 AS
     SET Nocount ON;
 
@@ -937,34 +937,36 @@ AS
                        created_on,
                        updated_by,
                        updated_on)
-          SELECT    DISTINCT
-                    Tch.timecard_header_id AS Timecard_header_id,
-                    0 AS Is_negative_adjustment,
-                    1 AS Is_adjust_billing,
-                    1 AS Is_adjust_eor,
-                    0 AS Is_void_check,
-                    @P_Net_Returned AS Is_net_returned,
-                    @P_Use_Orig_Res_Geocode AS Is_adjust_orig_geocode,
-                    @P_Use_Orig_Fed_State_W4 AS Is_adjust_orig_fed_state_w4,
-                    @P_Adj_Eor AS Is_adjust_pending_eor_tax,
-                    0 AS Is_check_reissue,
-                    @P_Force_Mtf_Refund AS Is_force_mtf_refund,
-                    @P_Force_Garnishments_Refund AS Is_force_garnishments_refund,
-                    'WRONG_EMPLOYEE' AS Adjustment_type,
-                    @P_Void_Type AS Void_type,
-                    0 AS Is_deleted,
-                    0 AS Update_count,
-                    @P_User_Id AS Created_by,
-                    GETDATE() AS Created_on,
-                    @P_User_Id AS Updated_by,
-                    GETDATE() AS Updated_on
-          FROM      Capspay.Tc_Timecard_Header tch
-          --INNER JOIN CapsPay.#tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
-          LEFT JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
-                                                                  AND Tcha.is_deleted = 0
-          WHERE     tch.batch_id = @P_Cred_Debt_Batch_Id
-                    AND isnull(Tcha.is_negative_adjustment, 0) = 0
-                    AND Tch.is_deleted = 0
+          SELECT     DISTINCT
+                     Tch.timecard_header_id AS Timecard_header_id,
+                     0 AS Is_negative_adjustment,
+                     1 AS Is_adjust_billing,
+                     1 AS Is_adjust_eor,
+                     0 AS Is_void_check,
+                     @P_Net_Returned AS Is_net_returned,
+                     @P_Use_Orig_Res_Geocode AS Is_adjust_orig_geocode,
+                     @P_Use_Orig_Fed_State_W4 AS Is_adjust_orig_fed_state_w4,
+                     @P_Adj_Eor AS Is_adjust_pending_eor_tax,
+                     0 AS Is_check_reissue,
+                     @P_Force_Mtf_Refund AS Is_force_mtf_refund,
+                     @P_Force_Garnishments_Refund AS Is_force_garnishments_refund,
+                     'WRONG_EMPLOYEE' AS Adjustment_type,
+                     @P_Void_Type AS Void_type,
+                     0 AS Is_deleted,
+                     0 AS Update_count,
+                     @P_User_Id AS Created_by,
+                     GETDATE() AS Created_on,
+                     @P_User_Id AS Updated_by,
+                     GETDATE() AS Updated_on
+          FROM       Capspay.Tc_Timecard_Header tch
+          LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
+                                                                   AND Tcha.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Header tch_old ON tch_old.timecard_header_id = tch.timecard_header_adjusted_from_id
+                                                           AND tch_old.is_deleted = 0
+          INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch_old.pay_sheet_id
+          WHERE      tch.batch_id = @P_Cred_Debt_Batch_Id
+                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND Tch.is_deleted = 0
 
           INSERT INTO Capspay.Tc_Timecard_Day
                       (timecard_header_id,

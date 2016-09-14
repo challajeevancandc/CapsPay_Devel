@@ -305,7 +305,9 @@ AS
       FROM       Capspay.Tc_Timecard_Header tch
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
-      WHERE      batch_id = @P_Cred_Debt_Batch_Id
+    INNER JOIN CapsPay.Tc_Timecard_Header tch_old ON tch_old.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id AND tch_old.Is_Deleted=0
+    INNER JOIN CapsPay.#tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch_old.pay_sheet_id
+	 WHERE      batch_id = @P_Cred_Debt_Batch_Id
                  AND isnull(tcha.is_negative_adjustment, 0) = 0
                  AND tch.is_deleted = 0
 
