@@ -1,163 +1,138 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
-
-CREATE PROCEDURE capspay.rp_newhire
-
-									@P_StateCodeRange_from VARCHAR(2),
-                                    @P_StateCodeRange_to   VARCHAR(2),
-                                    @P_EmployeeType_from   VARCHAR(5),
-                                    @P_EmployeeType_to     VARCHAR(5),
-                                    @P_HireDate_from       VARCHAR(50),
-                                    @P_HireDate_to         VARCHAR(50),
-                                    @P_Status              VARCHAR(2),
-                                    @P_SortBy              VARCHAR(50),
-                                    @P_RadioButton         VARCHAR(3),
-                                    @P_PrintParams         SMALLINT,
-                                    @P_UserId              BIGINT,
-                                    @P_eor                 BIGINT
-AS BEGIN -- this starts the stored procedure
-SET NOCOUNT ON; -- does not display informative messages
-SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; -- read data thats not committed to database
-
-IF isnull(CONVERT(VARCHAR, @p_eor), '') = ''
+CREATE PROCEDURE Capspay.rp_newhire @Pstatecoderange_From VARCHAR(2),
+                                    @Pstatecoderange_To   VARCHAR(2),
+                                    @Pemployeetype_From   VARCHAR(5),
+                                    @Pemployeetype_To     VARCHAR(5),
+                                    @Phiredate_From       VARCHAR(50),
+                                    @Phiredate_To         VARCHAR(50),
+                                    @Pstatus              VARCHAR(2),
+                                    @Psortby              VARCHAR(50),
+                                    @Pradiobutton         VARCHAR(3),
+                                    @Pprintparams         SMALLINT,
+                                    @Puserid              BIGINT,
+                                    @Peor                 BIGINT
+AS
+  BEGIN -- this starts the stored procedure
+      SET Nocount ON; -- does not display informative messages
+      SET TRANSACTION Isolation Level READ Uncommitted; -- read data thats not committed to database
+      IF isnull(CONVERT(VARCHAR, @Peor), '') = ''
         BEGIN
-            SET @P_eor = '57'
-            SET @P_StateCodeRange_from = 'CA'
-            SET @P_StateCodeRange_to = 'CA'
-            SET @P_HireDate_from = '2013-2-01'
-            SET @P_HireDate_to = '2013-2-08'
-            SET @P_Status = 'A'
-            SET @P_RadioButton = 'No'
-            SET @P_SortBy = 'Hire Date + Last Name'
-            SET @P_UserId = 8
-            SET @P_PrintParams = 0
+            SET @Peor = '57'
+            SET @Pstatecoderange_From = 'CA'
+            SET @Pstatecoderange_To = 'CA'
+            SET @Phiredate_From = '2013-2-01'
+            SET @Phiredate_To = '2013-2-08'
+            SET @Pstatus = 'A'
+            SET @Pradiobutton = 'No'
+            SET @Psortby = 'Hire Date + Last Name'
+            SET @Puserid = 8
+            SET @Pprintparams = 0
         END
-DECLARE	@ParamStr VARCHAR(MAX)	
-      SET @ParamStr = ''
 
-      IF @P_eor IS NOT NULL
-        SET @ParamStr =concat(@ParamStr, 'Corp: ', (SELECT corp_name
-                                                              FROM   capspay.aa_eor
-                                                              WHERE  Eor_Id = @P_eor), ';    ')
+      DECLARE @Paramstr VARCHAR(Max)
 
-      IF @P_StateCodeRange_from IS NOT NULL
+      SET @Paramstr = ''
+
+      IF @Peor IS NOT NULL
+        SET @Paramstr =concat(@Paramstr, 'Corp: ', (SELECT corp_name
+                                                    FROM   Capspay.Aa_Eor
+                                                    WHERE  eor_id = @Peor), ';    ')
+
+      IF @Pstatecoderange_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'State Code: ', @P_StateCodeRange_from)
+            SET @Paramstr = concat(@Paramstr, 'State Code: ', @Pstatecoderange_From)
 
-            IF @P_StateCodeRange_to IS NOT NULL
-               AND @P_StateCodeRange_to != @P_StateCodeRange_from
-              SET @ParamStr =concat(@ParamStr, ' to ', @P_StateCodeRange_to, ';   ')
+            IF @Pstatecoderange_To IS NOT NULL
+               AND @Pstatecoderange_To != @Pstatecoderange_From
+              SET @Paramstr =concat(@Paramstr, ' to ', @Pstatecoderange_To, ';   ')
             ELSE
-              SET @ParamStr =concat(@ParamStr, ';    ')
+              SET @Paramstr =concat(@Paramstr, ';    ')
         END
 
-      IF @P_EmployeeType_from IS NOT NULL
+      IF @Pemployeetype_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Employee Type: ', @P_EmployeeType_from)
+            SET @Paramstr = concat(@Paramstr, 'Employee Type: ', @Pemployeetype_From)
 
-            IF @P_EmployeeType_to IS NOT NULL
-               AND @P_EmployeeType_to != @P_EmployeeType_from
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_EmployeeType_to, ';   ')
+            IF @Pemployeetype_To IS NOT NULL
+               AND @Pemployeetype_To != @Pemployeetype_From
+              SET @Paramstr = concat(@Paramstr, ' to ', @Pemployeetype_To, ';   ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @Paramstr = concat(@Paramstr, ';    ')
         END
 
-      IF @P_HireDate_from IS NOT NULL
+      IF @Phiredate_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Hire Date: ', format(CAST(@P_HireDate_from AS DATE), 'MM/dd/yyyy'))
+            SET @Paramstr = concat(@Paramstr, 'Hire Date: ', format(CAST(@Phiredate_From AS DATE), 'MM/dd/yyyy'))
 
-            IF @P_HireDate_to IS NOT NULL
-               AND @P_HireDate_to != @P_HireDate_from
-              SET @ParamStr =concat(@ParamStr, ' to ', format(CAST(@P_HireDate_to AS DATE), 'MM/dd/yyyy'), ';    ')
+            IF @Phiredate_To IS NOT NULL
+               AND @Phiredate_To != @Phiredate_From
+              SET @Paramstr =concat(@Paramstr, ' to ', format(CAST(@Phiredate_To AS DATE), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @ParamStr =concat(@ParamStr, ';    ')
+              SET @Paramstr =concat(@Paramstr, ';    ')
         END
 
-      IF @P_RadioButton IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Supress Zero Earnings: ', @P_RadioButton)
+      IF @Pradiobutton IS NOT NULL
+        SET @Paramstr = concat(@Paramstr, 'Supress Zero Earnings: ', @Pradiobutton)
       ELSE
-        SET @ParamStr = concat(@ParamStr, ';    ')
+        SET @Paramstr = concat(@Paramstr, ';    ')
 
-      IF @P_Status IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Satus: ', @P_Status)
+      IF @Pstatus IS NOT NULL
+        SET @Paramstr = concat(@Paramstr, 'Satus: ', @Pstatus)
       ELSE
-        SET @ParamStr = concat(@ParamStr, ';    ')
+        SET @Paramstr = concat(@Paramstr, ';    ')
 
-      IF @P_SortBy IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Sort By: ', @P_SortBy)
+      IF @Psortby IS NOT NULL
+        SET @Paramstr = concat(@Paramstr, 'Sort By: ', @Psortby)
       ELSE
-        SET @ParamStr = concat(@ParamStr, ';    ')
+        SET @Paramstr = concat(@Paramstr, ';    ')
 
       -- Temp tables
       IF OBJECT_ID('tempdb..#nHire') IS NOT NULL
-        DROP TABLE #nHire
+        DROP TABLE #nhire
 
       IF OBJECT_ID('tempdb..#nHireGrossEmployees') IS NOT NULL
-        DROP TABLE #nHireGrossEmployees
+        DROP TABLE #nhiregrossemployees
 
       IF OBJECT_ID('tempdb..#treport') IS NOT NULL
         DROP TABLE #treport
 
+      SELECT     DISTINCT
+                 eor.eor_employee_id,
+                 eoa.eor_employee_address_id
+      INTO       #nhire
+      FROM       Capspay.Eo_Eor_Employee eor
+      INNER JOIN Capspay.Eo_Eor_Employee_Address eoa ON eor.eor_employee_id = eoa.eor_employee_id
+                                                        AND eor.is_deleted = 0
+      INNER JOIN Capspay.Aa_Eor aoe ON eor.eor_id = aoe.eor_id
+                                       AND aoe.is_deleted = 0
+      INNER JOIN Capspay.Aa_Employee_Type etype ON eor.employee_type_id = etype.employee_type_id
+                                                   AND etype.is_deleted = 0
+      WHERE      eoa.is_latest = '1'
+                 AND eoa.addr_type = 'P'
+                 AND eoa.is_deleted = 0
+                 AND eoa.effective_date <= GETDATE ()
+                 AND aoe.eor_id = @Peor
+                 AND (isnull(@Phiredate_From, '') = ''
+                       OR @Phiredate_From = eor.eor_hire_date)
+                 AND (isnull(@Phiredate_To, '') = ''
+                       OR @Phiredate_To = eor.eor_hire_date)
+                 AND (isnull(@Pstatus, 'X') = 'X'
+                       OR @Pstatus = eor.status)
+                 AND (isnull(@Pemployeetype_From, '') = ''
+                       OR @Pemployeetype_From = etype.employee_type)
+                 AND (isnull(@Pstatecoderange_From, '') = ''
+                       OR @Pstatecoderange_From = eoa.state)
 
-SELECT DISTINCT 
-	eor.Eor_Employee_Id
-	,eoa.Eor_Employee_Address_Id
-INTO #nhire
-FROM
-	capspay.eo_eor_employee eor
-INNER JOIN
-	capspay.eo_eor_employee_address eoa ON eor.Eor_Employee_Id = eoa.Eor_Employee_Id
-			AND eor.Is_Deleted = 0 
-INNER JOIN
-	capspay.Aa_Eor aoe ON eor.Eor_Id = aoe.Eor_Id
-			AND aoe.Is_Deleted = 0
-INNER JOIN
-	capspay.Aa_Employee_Type etype ON eor.Employee_Type_Id = etype.Employee_Type_Id
-			AND etype.Is_Deleted = 0 
-WHERE
-	eoa.Is_Latest = '1'
-AND 
-	eoa.Addr_Type = 'P'
-AND
-	eoa.Is_Deleted = 0
-AND
-	eoa.Effective_Date <= GETDATE ()
-AND
-	               aoe.eor_id = @P_eor
-                 AND (isnull(@P_HireDate_from, '') = ''
-                       OR @P_HireDate_from <= eor.eor_hire_date)
-                 AND (isnull(@P_HireDate_to, '') = ''
-                       OR @P_HireDate_to >= eor.eor_hire_date)
-                 AND (isnull(@P_Status, 'X') = 'X'
-                       OR @P_Status = eor.status)
-                 AND (isnull(@P_EmployeeType_from, '') = ''
-                       OR @P_EmployeeType_from <= etype.employee_type)
-                 AND (isnull(@P_EmployeeType_to, '') = ''
-                       OR @P_EmployeeType_to >= etype.employee_type)
-                 AND (isnull(@P_StateCodeRange_from, '') = ''
-                       OR @P_StateCodeRange_from <= eoa.state)
-                 AND (isnull(@P_StateCodeRange_to, '') = ''
-                       OR @P_StateCodeRange_to >= eoa.state);
+      IF OBJECT_ID('tempdb..#nHireGrossEmployees') IS NOT NULL
+        DROP TABLE #nhiregrossemployees;
 
-  IF OBJECT_ID('tempdb..#nHireGrossEmployees') IS NOT NULL
-        DROP TABLE #nHireGrossEmployees;
-
-SELECT DISTINCT 
-	psheet.Eor_Employee_Id
-INTO #nhiregrossemployees
-FROM
-	capspay.ps_pay_sheet psheet
-INNER JOIN
-	#nhire ON #nhire.Eor_Employee_Id = psheet.Pay_Sheet_Id
-			AND psheet.Is_Deleted = 0
-ORDER BY
-	psheet.Eor_Employee_Id;
-
+      SELECT     DISTINCT
+                 psheet.eor_employee_id
+      INTO       #nhiregrossemployees
+      FROM       Capspay.Ps_Pay_Sheet psheet
+      INNER JOIN #nhire ON #nhire.eor_employee_id = psheet.pay_sheet_id
+                           AND psheet.is_deleted = 0
+      ORDER      BY
+        psheet.eor_employee_id;
 
       CREATE TABLE #treport
         (
@@ -174,12 +149,12 @@ ORDER BY
            ccity          VARCHAR(40),
            cstate         VARCHAR(2),
            czip           VARCHAR(10),
-           STATUS         VARCHAR(2),
+           status         VARCHAR(2),
            -- additional columns for AM variables
-           AM_cReportUser VARCHAR(50),
-           AM_cCompany    VARCHAR(50),
-           AM_cTitle      VARCHAR(50),
-           paramStr       VARCHAR(255)
+           am_creportuser VARCHAR(50),
+           am_ccompany    VARCHAR(50),
+           am_ctitle      VARCHAR(50),
+           paramstr       VARCHAR(255)
         )
 
       INSERT #treport
@@ -196,84 +171,76 @@ ORDER BY
               ccity,
               cstate,
               czip,
-              STATUS,
+              status,
               -- additional columns for AM variables    
-              AM_cReportUser,
-              AM_cCompany,
-              AM_cTitle,
-              paramStr)
-SELECT DISTINCT
-	@P_SortBy
-	,eormast.ssn AS cempno 
-	,eormast.Last_Name
-	,eormast.Middle_Initial
-	,eormast.First_Name
-	,NULL AS cdeptno
-    ,(CASE
-                    WHEN LEN(eormast.SSN) = 9 THEN
-                      concat(LEFT(eormast.SSN, 3), '-', SUBSTRING(eormast.SSN, 4, 2), '-', RIGHT(eormast.SSN, 4))
+              am_creportuser,
+              am_ccompany,
+              am_ctitle,
+              paramstr)
+      SELECT     DISTINCT
+                 @Psortby,
+                 eormast.ssn AS cempno,
+                 eormast.last_name,
+                 eormast.middle_initial,
+                 eormast.first_name,
+                 NULL AS cdeptno,
+                 (CASE
+                    WHEN LEN(eormast.ssn) = 9 THEN
+                      concat(LEFT(eormast.ssn, 3), '-', SUBSTRING(eormast.ssn, 4, 2), '-', RIGHT(eormast.ssn, 4))
                     ELSE
-                      eormast.SSN
-                  END) AS cssn
-	,eoree.Eor_Hire_Date
-	,eoradd.Addr_Line_1
-	,eoradd.Addr_Line_2
-	,eoradd.City
-	,eoradd.State
-	,eoradd.Zip
-	,eoree.status
-    ,CONCAT(ssuser.first_Name, ' ', ssuser.last_name) AS AM_cReportUser
-    ,aaeor.Corp_Code AS AM_cCompany
-    ,'New Hire Report' AS AM_cTitle
-	,CASE @P_PrintParams
+                      eormast.ssn
+                  END) AS cssn,
+                 eoree.eor_hire_date,
+                 eoradd.addr_line_1,
+                 eoradd.addr_line_2,
+                 eoradd.city,
+                 eoradd.state,
+                 eoradd.zip,
+                 eoree.status,
+                 concat(ssuser.first_name, ' ', ssuser.last_name) AS AM_cReportUser,
+                 aaeor.corp_code AS AM_cCompany,
+                 'New Hire Report' AS AM_cTitle,
+                 CASE @Pprintparams
                    WHEN 1 THEN
-                     @paramStr
+                     @Paramstr
                    ELSE
                      ''
                  END
-FROM
-	#nhire t1 
-INNER JOIN
-	capspay.eo_eor_employee eoree ON t1.Eor_Employee_Id = eoree.Eor_Employee_Id
-					AND eoree.Is_Deleted = 0	
-INNER JOIN
-	capspay.eo_eor_employee_address eoradd ON t1.Eor_Employee_Address_Id = eoradd.Eor_Employee_Address_Id
-					AND eoradd.Is_Deleted = 0
-INNER JOIN
-	capspay.eo_eor_employee_master eormast ON eormast.Eor_Employee_Master_Id = eoree.Eor_Employee_Master_Id
-					AND eormast.Is_Deleted =0
-INNER JOIN
-	capspay.Aa_Eor aaeor	ON eoree.Eor_Id = aaeor.Eor_Id
-LEFT JOIN
-	#nhiregrossemployees newee ON newee.Eor_Employee_Id = t1.Eor_Employee_Id
-LEFT JOIN
-	capspay.Sys_Security_User ssuser ON ssuser.Security_User_Id = @P_userid
-WHERE
-	(isnull(@P_RadioButton, 'No') = 'No'
-                   OR newee.Eor_Employee_Id IS NOT NULL)
+      FROM       #nhire t1
+      INNER JOIN Capspay.Eo_Eor_Employee eoree ON t1.eor_employee_id = eoree.eor_employee_id
+                                                  AND eoree.is_deleted = 0
+      INNER JOIN Capspay.Eo_Eor_Employee_Address eoradd ON t1.eor_employee_address_id = eoradd.eor_employee_address_id
+                                                           AND eoradd.is_deleted = 0
+      INNER JOIN Capspay.Eo_Eor_Employee_Master eormast ON eormast.eor_employee_master_id = eoree.eor_employee_master_id
+                                                           AND eormast.is_deleted = 0
+      INNER JOIN Capspay.Aa_Eor aaeor ON eoree.eor_id = aaeor.eor_id
+      LEFT JOIN  #nhiregrossemployees newee ON newee.eor_employee_id = t1.eor_employee_id
+      LEFT JOIN  Capspay.Sys_Security_User ssuser ON ssuser.security_user_id = @Puserid
+      WHERE      (isnull(@Pradiobutton, 'No') = 'No'
+                   OR newee.eor_employee_id IS NOT NULL)
 
- SELECT xsortby,
+      SELECT xsortby,
              cempno,
-             upper(clname) as clname,
-             upper(cinitial) as cinitial,
-             upper(cfname) as cfname,
+             UPPER(clname) AS clname,
+             UPPER(cinitial) AS cinitial,
+             UPPER(cfname) AS cfname,
              cdeptno,
              cssn,
              format(dhire, 'M/d/y') AS dhire,
-             upper(caddr1) as caddr1,
-             upper(caddr2) as caddr2,
-             upper(ccity) as ccity,
-             upper(cstate) as cstate,
+             UPPER(caddr1) AS caddr1,
+             UPPER(caddr2) AS caddr2,
+             UPPER(ccity) AS ccity,
+             UPPER(cstate) AS cstate,
              czip,
-             STATUS,
+             status,
              -- additional columns for AM variables
-             AM_cReportUser,
-             AM_cCompany,
-             AM_cTitle,
-             paramStr
+             am_creportuser,
+             am_ccompany,
+             am_ctitle,
+             paramstr
       FROM   #treport
       ORDER  BY
-        CASE @P_SortBy
+        CASE @Psortby
           WHEN 'Last Name' THEN
             clname
           WHEN 'Employee #' THEN
@@ -285,7 +252,7 @@ WHERE
           ELSE
             CAST(dhire AS VARCHAR)
         END ASC,
-        CASE @P_SortBy
+        CASE @Psortby
           WHEN 'Last Name' THEN
             cfname
           WHEN 'Hire Date + Employee #' THEN
@@ -299,13 +266,12 @@ WHERE
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
       IF OBJECT_ID('tempdb..#nHire') IS NOT NULL
-        DROP TABLE #nHire
+        DROP TABLE #nhire
 
       IF OBJECT_ID('tempdb..#nHireGrossEmployees') IS NOT NULL
-        DROP TABLE #nHireGrossEmployees
+        DROP TABLE #nhiregrossemployees
 
       IF OBJECT_ID('tempdb..#treport') IS NOT NULL
         DROP TABLE #treport
   ----------------------------------------------------------------------------------------------------
   END 
-
