@@ -900,6 +900,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 			me.lookupReference('unlockSSN').hide();
 		}
+		
+		if (!Permission.isUserAuthorized('SSNVerfiedOverride', null)) {
+			me.lookupReference('unlockSSN').hide();
+		}
 	},
 
 	clearUnlockSSN : function() {
