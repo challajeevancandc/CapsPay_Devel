@@ -1,10 +1,6 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice] @P_Office              TINYINT,
                                         @P_Client_Id           VARCHAR(Max),
@@ -120,7 +116,7 @@ AS
       INSERT #tmpkeys
       SELECT invoice_group_id,
              invoice_id,
-             client_id AS Client_Id
+             MAX(client_id) AS Client_Id
       FROM   (SELECT     inv_grp.invoice_group_id AS Invoice_Group_Id,
                          inv.invoice_id AS Invoice_Id,
                          cli.client_id AS Client_Id
@@ -258,6 +254,7 @@ AS
                                OR (isnull(@P_Invoice_State, 3) = 3)-- don't care
                              )
                          AND inv_grp.is_deleted = 0) k
+      GROUP BY k.Invoice_Group_Id, k.Invoice_Id
 
       --  --------------------------
       --  invoice totals
@@ -723,4 +720,6 @@ AS
   ----------------------------------------------------------------------------------------------------	  
   END
 
-Go 
+
+
+GO
