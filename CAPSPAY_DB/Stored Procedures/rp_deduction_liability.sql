@@ -3,27 +3,27 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_deduction_liability] @P_Corp_Id                   SMALLINT,
-                                                   @P_Radio_Button              VARCHAR(50),-- All, Regular, Garnishment, Trust
-                                                   @P_Deduction_Code_Range_From VARCHAR(MAX),
-                                                   @P_Deduction_Code_Range_To   VARCHAR(50),-- Dummy
-                                                   @P_Vendor_From               VARCHAR(MAX),
-                                                   @P_Vendor_To                 VARCHAR(50),-- Dummy
-                                                   @P_Client_From               VARCHAR(MAX),
-                                                   @P_Client_To                 VARCHAR(50),-- Dummy
-                                                   @P_Project_From              VARCHAR(MAX),
-                                                   @P_Project_To                VARCHAR(50),-- Dummy
-                                                   @P_Ssn_From                  VARCHAR(50),
-                                                   @P_Ssn_To                    VARCHAR(50),
-                                                   @P_Check_Date_From           DATE,
-                                                   @P_Check_Date_To             DATE,
-                                                   @P_Quarter                   CHAR(1),
-                                                   @P_Year                      CHAR(4),
-                                                   @P_Aggregate_By              VARCHAR(50),-- Deduction, Vendor
-                                                   @P_Is_Show_Adjustment        SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
-                                                   @P_Is_Print_Params           SMALLINT,
-                                                   @P_Eor_Id                    SMALLINT,
-                                                   @P_User_Id                   INTEGER
+ALTER PROCEDURE [CapsPay].[rp_deduction_liability] @Pcorp                    VARCHAR(50),
+                                                    @Pradiobutton             VARCHAR(50),-- All, Regular, Garnishment, Trust
+                                                    @Pdeductioncoderange_From VARCHAR(50),
+                                                    @Pdeductioncoderange_To   VARCHAR(50),-- Dummy
+                                                    @Pvendor_From             VARCHAR(50),
+                                                    @Pvendor_To               VARCHAR(50),-- Dummy
+                                                    @Pclient_From             VARCHAR(50),
+                                                    @Pclient_To               VARCHAR(50),-- Dummy
+                                                    @Pproject_From            VARCHAR(50),
+                                                    @Pproject_To              VARCHAR(50),-- Dummy
+                                                    @Pssn_From                VARCHAR(50),
+                                                    @Pssn_To                  VARCHAR(50),
+                                                    @Pcheckdate_From          VARCHAR(50),
+                                                    @Pcheckdate_To            VARCHAR(50),
+                                                    @Pquarter                 CHAR(1),
+                                                    @Pyear                    CHAR(4),
+                                                    @Paggregateby             VARCHAR(50),-- Deduction, Vendor
+                                                    @Pshowadjustment          SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
+                                                    @Pprintparams             SMALLINT,
+                                                    @Peor                     BIGINT,
+                                                    @Puserid                  BIGINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -36,25 +36,25 @@ AS
       DECLARE @Swgv_Paramstr VARCHAR(MAX)
       DECLARE @Sql NVARCHAR(MAX);
 
-      IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
+      IF ISNULL(CONVERT(VARCHAR, @Peor), '') = '' -- running from CR, not Application
         BEGIN
-            SET @P_Corp_Id = '57' -- set to 57 when finished Dev - used for faster 'Database Verify'    
-            SET @P_Radio_Button = NULL
-            SET @P_Deduction_Code_Range_From = NULL
-            SET @P_Vendor_From = NULL
-            SET @P_Client_From = NULL
-            SET @P_Project_From = NULL
-            SET @P_Ssn_From = NULL
-            SET @P_Ssn_To = NULL
-            SET @P_Check_Date_From = '2013-07-01'
-            SET @P_Check_Date_To = '2013-07-18'
-            SET @P_Quarter = NULL
-            SET @P_Year = NULL
-            SET @P_Aggregate_By = 'Deduction'
-            SET @P_Is_Show_Adjustment = 1 -- 0 - exclude, 1 - include (default), 2 - adjustments only
-            SET @P_Is_Print_Params = 1
-            SET @P_Eor_Id = '1'
-            SET @P_User_Id = 8
+            SET @Pcorp = '57' -- set to 57 when finished Dev - used for faster 'Database Verify'    
+            SET @Pradiobutton = NULL
+            SET @Pdeductioncoderange_From = NULL
+            SET @Pvendor_From = NULL
+            SET @Pclient_From = NULL
+            SET @Pproject_From = NULL
+            SET @Pssn_From = NULL
+            SET @Pssn_To = NULL
+            SET @Pcheckdate_From = '2013-07-01'
+            SET @Pcheckdate_To = '2013-07-18'
+            SET @Pquarter = NULL
+            SET @Pyear = NULL
+            SET @Paggregateby = 'Deduction'
+            SET @Pshowadjustment = 1 -- 0 - exclude, 1 - include (default), 2 - adjustments only
+            SET @Pprintparams = 1
+            SET @Peor = '1'
+            SET @Puserid = 8
         END
 
   /* EXEC CapsPay.rp_deduction_liability
@@ -89,7 +89,7 @@ AS
         );
 
       SET @Sql = 'INSERT INTO #tmp_deduction_code Select '
-                 + REPLACE(@P_Deduction_Code_Range_From, ',', ' UNION ALL Select ');
+                 + REPLACE(@Pdeductioncoderange_From, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
         @Sql;
@@ -101,7 +101,7 @@ AS
         );
 
       SET @Sql = 'INSERT INTO #tmp_vendor Select '
-                 + REPLACE(@P_Vendor_From, ',', ' UNION ALL Select ');
+                 + REPLACE(@Pvendor_From, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
         @Sql;
@@ -113,7 +113,7 @@ AS
         );
 
       SET @Sql = 'INSERT INTO #tmp_client_id Select '
-                 + REPLACE(@P_Client_From, ',', ' UNION ALL Select ');
+                 + REPLACE(@Pclient_From, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
         @Sql;
@@ -125,34 +125,33 @@ AS
         );
 
       SET @Sql = 'INSERT INTO #tmp_project_id Select '
-                 + REPLACE(@P_Project_From, ',', ' UNION ALL Select ');
+                 + REPLACE(@Pproject_From, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
         @Sql;
 
-      IF @P_Quarter IS NOT NULL
-         AND @P_Year IS NULL
-        SET @P_Year = YEAR(GETDATE())
+      IF @Pquarter IS NOT NULL
+         AND @Pyear IS NULL
+        SET @Pyear = YEAR(GETDATE())
 
       --  check quarter and year, and pay_period_q
-      IF @P_Quarter = '5'
-        SET @P_Quarter = NULL
+      IF @Pquarter = '5'
+        SET @Pquarter = NULL
 
       SET @Swgv_Pay_Period_Q = NULL
 
-      IF ISNULL(@P_Quarter, '') != ''
+      IF ISNULL(@Pquarter, '') != ''
         SET @Swgv_Pay_Period_Q = @Swgv_P_Year
                                  + RIGHT(REPLICATE('0', 2) + LEFT(CAST(@Swgv_P_Quarter AS CHAR(2)), 2), 2)
 
-      IF @P_Aggregate_By IS NULL
-        SET @P_Aggregate_By = 'Deduction'
+      IF @Paggregateby IS NULL
+        SET @Paggregateby = 'Deduction'
 
-      IF @P_Is_Show_Adjustment IS NULL
-        SET @P_Is_Show_Adjustment = 1 -- include
+      IF @Pshowadjustment IS NULL
+        SET @Pshowadjustment = 1 -- include
+      SET @Swgv_P_Ded_Type = @Pradiobutton
 
-      SET @Swgv_P_Ded_Type = @P_Radio_Button
-
-      IF @P_Radio_Button IS NULL
+      IF @Pradiobutton IS NULL
         SET @Swgv_P_Ded_Type = 'All'
 
       --  -----------------------------------
@@ -160,15 +159,15 @@ AS
       --  -----------------------------------
       SET @Swgv_Paramstr = ''
 
-      IF @P_Corp_Id IS NOT NULL
+      IF @Pcorp IS NOT NULL
         SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Corp: ', (SELECT corp_name
                                                                FROM   Capspay.Aa_Eor
-                                                               WHERE  eor_id = @P_Corp_Id), ';    ')
+                                                               WHERE  eor_id = @Pcorp), ';    ')
 
-      IF @P_Radio_Button IS NOT NULL
-        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Deduction Type(s): ', @P_Radio_Button, ';    ')
+      IF @Pradiobutton IS NOT NULL
+        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Deduction Type(s): ', @Pradiobutton, ';    ')
 
-      IF @P_Deduction_Code_Range_From IS NOT NULL
+      IF @Pdeductioncoderange_From IS NOT NULL
         BEGIN
             SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Deduction Code: ', (SELECT DISTINCT
                                                                                     STUFF((SELECT DISTINCT
@@ -180,7 +179,7 @@ AS
                                                                                            FOR XML PATH ('')), 1, 1, '') AS deduction_code), ';    ')
         END
 
-      IF @P_Vendor_From IS NOT NULL
+      IF @Pvendor_From IS NOT NULL
         BEGIN
             SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Vendor: ', (SELECT DISTINCT
                                                                             STUFF((SELECT DISTINCT
@@ -192,7 +191,7 @@ AS
                                                                                    FOR XML PATH ('')), 1, 1, '') AS vendor), ';    ')
         END
 
-      IF @P_Client_From IS NOT NULL
+      IF @Pclient_From IS NOT NULL
         BEGIN
             SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Client: ', (SELECT STUFF((SELECT DISTINCT
                                                                                           CONCAT(';', icl.am_customer_num)
@@ -203,7 +202,7 @@ AS
                                                                                    FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
-      IF @P_Project_From IS NOT NULL
+      IF @Pproject_From IS NOT NULL
         BEGIN
             SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Project: ', (SELECT DISTINCT
                                                                              STUFF((SELECT DISTINCT
@@ -215,45 +214,45 @@ AS
                                                                                     FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
-      IF @P_Ssn_From IS NOT NULL
+      IF @Pssn_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'SSN: ', @P_Ssn_From)
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'SSN: ', @Pssn_From)
 
-            IF @P_Ssn_To IS NOT NULL
-               AND @P_Ssn_To != @P_Ssn_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', @P_Ssn_To, ';    ')
+            IF @Pssn_To IS NOT NULL
+               AND @Pssn_To != @Pssn_From
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', @Pssn_To, ';    ')
             ELSE
               SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
-      IF @P_Check_Date_From IS NOT NULL
+      IF @Pcheckdate_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Check Date: ', FORMAT(@P_Check_Date_From, 'MM/dd/yyyy'))
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Check Date: ', FORMAT(CONVERT(DATE, @Pcheckdate_From), 'MM/dd/yyyy'))
 
-            IF @P_Check_Date_To IS NOT NULL
-               AND @P_Check_Date_To != @P_Check_Date_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', FORMAT(@P_Check_Date_To, 'MM/dd/yyyy'), ';    ')
+            IF @Pcheckdate_To IS NOT NULL
+               AND @Pcheckdate_To != @Pcheckdate_From
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', FORMAT(CONVERT(DATE, @Pcheckdate_To), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
-      IF @P_Quarter IS NOT NULL
+      IF @Pquarter IS NOT NULL
         SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Quarter: ', CASE
-                                                                   WHEN @P_Year IS NOT NULL
-                                                                        AND @P_Quarter IS NULL THEN
+                                                                   WHEN @Pyear IS NOT NULL
+                                                                        AND @Pquarter IS NULL THEN
                                                                      'Full Year'
                                                                    ELSE
-                                                                     @P_Quarter
+                                                                     @Pquarter
                                                                  END, ';    ')
 
-      IF @P_Year IS NOT NULL
-        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Year: ', @P_Year, ';    ')
+      IF @Pyear IS NOT NULL
+        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Year: ', @Pyear, ';    ')
 
-      IF @P_Aggregate_By IS NOT NULL
-        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+      IF @Paggregateby IS NOT NULL
+        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Aggregate By: ', @Paggregateby, ';    ')
 
-      IF @P_Is_Show_Adjustment IS NOT NULL
-        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Adjustments: ', (CASE @P_Is_Show_Adjustment
+      IF @Pshowadjustment IS NOT NULL
+        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Adjustments: ', (CASE @Pshowadjustment
                                                                         WHEN 0 THEN
                                                                           'Exclude'
                                                                         WHEN 1 THEN
@@ -332,25 +331,25 @@ AS
       INNER JOIN Capspay.Cl_Project proj ON inv_grp.project_id = proj.project_id
                                             AND proj.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON sheet.eor_employee_id = eor_emp.eor_employee_id
-      WHERE      inv_grp.eor_id = ISNULL(@P_Corp_Id, inv_grp.eor_id)
-                 AND (@P_Client_From IS NULL
+      WHERE      inv_grp.eor_id = ISNULL(@Pcorp, inv_grp.eor_id)
+                 AND (@Pclient_From IS NULL
                        OR (cli.client_id IN (SELECT *
                                              FROM   #tmp_client_id)))
-                 AND (@P_Project_From IS NULL
+                 AND (@Pproject_From IS NULL
                        OR (proj.project_id IN (SELECT *
                                                FROM   #tmp_project_id)))
-                 AND (@P_Ssn_From IS NULL
-                       OR (sheet.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
-                 AND (@P_Check_Date_From IS NULL
-                       OR (sheet.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To))
+                 AND (@Pssn_From IS NULL
+                       OR (sheet.ssn BETWEEN @Pssn_From AND @Pssn_To))
+                 AND (@Pcheckdate_From IS NULL
+                       OR (sheet.pay_date BETWEEN @Pcheckdate_From AND @Pcheckdate_To))
                  AND sheet.pay_period_q = ISNULL(@Swgv_Pay_Period_Q, sheet.pay_period_q)
-                 AND sheet.pay_year = ISNULL(@P_Year, sheet.pay_year)
+                 AND sheet.pay_year = ISNULL(@Pyear, sheet.pay_year)
                  AND inv_grp.is_sent_to_accounting = 1
-                 AND ((@P_Is_Show_Adjustment = 0
+                 AND ((@Pshowadjustment = 0
                        AND batch.batch_type != 'Adjustment') -- exclude adjustments 
-                       OR (@P_Is_Show_Adjustment = 2
+                       OR (@Pshowadjustment = 2
                            AND batch.batch_type = 'Adjustment') -- adjustments only
-                       OR (@P_Is_Show_Adjustment = 1)-- include (default)
+                       OR (@Pshowadjustment = 1)-- include (default)
                      )
                  AND inv_grp.is_deleted = 0
       GROUP      BY
@@ -445,10 +444,10 @@ AS
                    OR @Swgv_P_Ded_Type = 'All'
                    OR (@Swgv_P_Ded_Type = 'Trust'
                        AND ded_type.deduction_type IN ('OSETMTF2', 'OSETMTF')))
-                 AND (@P_Deduction_Code_Range_From IS NULL
+                 AND (@Pdeductioncoderange_From IS NULL
                        OR (ded_type.deduction_type_id IN (SELECT *
                                                           FROM   #tmp_deduction_code)))
-                 AND (@P_Vendor_From IS NULL
+                 AND (@Pvendor_From IS NULL
                        OR (vendor.pr_vendor_id IN (SELECT *
                                                    FROM   #tmp_vendor)))
       GROUP      BY
@@ -490,10 +489,10 @@ AS
                                              AND vendor.is_deleted = 0
       WHERE      (@Swgv_P_Ded_Type = 'Garnishment'
                    OR @Swgv_P_Ded_Type = 'All')
-                 AND (@P_Deduction_Code_Range_From IS NULL
+                 AND (@Pdeductioncoderange_From IS NULL
                        OR (emp_garn.garnishment_type_id IN (SELECT *
                                                             FROM   #tmp_deduction_code)))
-                 AND (@P_Vendor_From IS NULL
+                 AND (@Pvendor_From IS NULL
                        OR (vendor.pr_vendor_id IN (SELECT *
                                                    FROM   #tmp_vendor)))
       GROUP      BY
@@ -535,7 +534,7 @@ AS
                                              AND vendor.is_deleted = 0
       WHERE      (@Swgv_P_Ded_Type = 'Trust'
                    OR @Swgv_P_Ded_Type = 'All')
-                 AND (@P_Deduction_Code_Range_From IS NULL
+                 AND (@Pdeductioncoderange_From IS NULL
                        OR ('Minor Trust' IN (STUFF((SELECT DISTINCT
                                                            CONCAT(';', pdr.deduction_type)
                                                     FROM   Capspay.Pr_Deduction_Type pdr
@@ -544,7 +543,7 @@ AS
                                                      CONCAT(';', pdr.deduction_type)
                                                     FOR XML PATH ('')), 1, 1, ''))
                            AND trust.eor_employee_minor_trust_fund_id IS NOT NULL))
-                 AND (@P_Vendor_From IS NULL
+                 AND (@Pvendor_From IS NULL
                        OR (vendor.pr_vendor_id IN (SELECT *
                                                    FROM   #tmp_vendor)))
       GROUP      BY
@@ -648,7 +647,7 @@ AS
                  tk.is_void_check,
                  tk.is_negative_adjustment,
                  CASE
-                   WHEN @P_Aggregate_By = 'Deduction' THEN
+                   WHEN @Paggregateby = 'Deduction' THEN
                      MIN(tx.ded_code)
                    ELSE
                      CONCAT(ISNULL(MIN(tx.ded_code), ''), ISNULL(MIN(vendor.vendor_name), ''))
@@ -708,7 +707,7 @@ AS
                  eor.corp_name AS AM_cCompany,
                  'P/R Deduction A/P Liability' AS AM_cTitle,
                  CASE
-                   WHEN @P_Is_Print_Params = 1 THEN
+                   WHEN @Pprintparams = 1 THEN
                      @Swgv_Paramstr
                    ELSE
                      ''
@@ -767,7 +766,7 @@ AS
                                              AND vendor.is_deleted = 0
       LEFT JOIN  Capspay.Pr_Vendor subVendor ON tx.idpr_vendor2 = subVendor.pr_vendor_id
                                                 AND subVendor.is_deleted = 0
-      LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = @P_User_Id
+      LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = @Puserid
       GROUP      BY
         eor.corp_name,
         tk.idpay_sheet,
@@ -775,7 +774,7 @@ AS
         tk.is_negative_adjustment,
         tx.ded_code,
         CASE
-          WHEN @P_Aggregate_By != 'Deduction' THEN
+          WHEN @Paggregateby != 'Deduction' THEN
             vendor.vendor_name
         END
 
