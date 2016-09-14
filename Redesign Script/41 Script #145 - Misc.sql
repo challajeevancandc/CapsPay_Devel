@@ -1411,7 +1411,7 @@ PRIMARY KEY CLUSTERED
 	[occ_code_in] ASC
 )
 ) 
-
+END
 
 /*
 INSERT INTO
@@ -1424,9 +1424,10 @@ SELECT idcontract,
 	occ_code_out
 	from dbo.vi_interface_occ_code_map;
 */
-END
 
 
+
+UPDATE capspay.pr_garnishment_type SET Gl_Acct = '2530-00-00' WHERE Garnishment_type = 'SUPPORT' AND Gl_Acct IS NULL;
 	
 	
 	
