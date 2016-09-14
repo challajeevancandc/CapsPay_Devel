@@ -1065,7 +1065,7 @@ AS
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frline.fr_fringe_type_id = frType.fr_fringe_type_id
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON #tmpkeys.idtimecard_header = tcHed.timecard_header_id
                                                      AND tcHed.is_deleted = 0
-      INNER JOIN Capspay.Su_Location loc ON tcHed.location_id = loc.location_id
+      INNER JOIN Capspay.Su_Location loc ON ISNULL(tcDay.Location_Id,tcHed.location_id) = loc.location_id
                                             AND loc.is_deleted = 0
       WHERE      (@P_Work_State IS NULL
                    OR (loc.loc_state = @P_Work_State))
@@ -1089,14 +1089,14 @@ AS
                  @P_Aggregateby AS aggregate_by,
                  CASE
                    WHEN @P_Aggregateby = 'Invoice' THEN
-                     inv.invoice_num
+                     CONVERT(VARCHAR,inv.invoice_num)
                    WHEN @P_Aggregateby = 'cliProd' THEN
                      isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
                                              + cliProd.description), '')
                    WHEN @P_Aggregateby = 'Project' THEN
                      proj.proj_name
                    ELSE
-                     inv.invoice_num
+                     CONVERT(VARCHAR,inv.invoice_num)
                  END AS aggregate_by_value,
                  isnull(cliProd.client_prod_job_num_id, 0) AS idclient_prod_job_num,
                  feeType.fee_type AS fee_type,
@@ -1180,14 +1180,14 @@ AS
         batch.invoice_id,
         CASE
           WHEN @P_Aggregateby = 'Invoice' THEN
-            inv.invoice_num
+            CONVERT(VARCHAR,inv.invoice_num)
           WHEN @P_Aggregateby = 'cliProd' THEN
             isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
                                     + cliProd.description), '')
           WHEN @P_Aggregateby = 'Project' THEN
             proj.proj_name
           ELSE
-            inv.invoice_num
+            CONVERT(VARCHAR,inv.invoice_num)
         END,
         isnull(cliProd.client_prod_job_num_id, 0),
         feeType.fee_type,
