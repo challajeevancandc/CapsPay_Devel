@@ -258,9 +258,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('tbCopyTimeCardsBtn').hide();
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 		}
-		/*if (!Permission.isUserAuthorized('PaBatchCopyToDiffProj', null)) {
+		if (!Permission.isUserAuthorized('PaBatchCopyToDiffProj', null)) {
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
-		}*/
+		}
 		
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
