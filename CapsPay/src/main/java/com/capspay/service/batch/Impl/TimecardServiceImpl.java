@@ -428,6 +428,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				if (newProjectEmployeeId == null || newProjectEmployeeId == 0) {
 					// create only Project Employee and all occupations
 					newProjectEmployeeId = createProjectAndOccupations(newClientEmployeeId, oldProjectEmployeeDto, projectEmployeeOccupationList, updateUser);
+				} else {
+					// TODO: check occupation already exists for this project employee
 				}
 			}
 			
