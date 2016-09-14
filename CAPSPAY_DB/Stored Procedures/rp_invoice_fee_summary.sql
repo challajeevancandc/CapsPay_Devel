@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_fee_summary] @P_Office             TINYINT,
                                                     @P_Client_Id          VARCHAR(Max),
@@ -110,7 +107,7 @@ AS
       SELECT DISTINCT
              idinvoice_group,
              idinvoice,
-             idclient
+             MAX(idclient) AS idclient
       FROM   (SELECT     inv_grp.invoice_group_id AS idInvoice_Group,
                          inv.invoice_id AS idInvoice,
                          cli.client_id AS idClient
@@ -336,6 +333,7 @@ AS
                                    AND inv_grp.pay_date <= @P_Invoice_Date_To))
                          AND inv_grp.is_finalized = 1
                          AND inv_grp.is_deleted = 0) k
+	 GROUP BY K.idInvoice_Group, K.idInvoice
 
       --  --------------------------
       --  final resultset
@@ -690,4 +688,5 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+
+
