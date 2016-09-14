@@ -6,17 +6,18 @@ SET ANSI_NULLS ON;
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_gl_posting] @P_Client_Ids            VARCHAR(MAX),
-                                           @P_Invoice_Group_Id_From BIGINT,
-                                           @P_Invoice_Group_Id_To   BIGINT,
-                                           @P_Invoice_Id_From       BIGINT,
-                                           @P_Invoice_Id_To         BIGINT,
-                                           @P_Invoice_Date_From     DATE,
-                                           @P_Invoice_Date_To       DATE,
-                                           @P_Aggregate_By          VARCHAR(50),
-                                           @P_Print_Params          SMALLINT,
-                                           @P_Eor_Id                SMALLINT,
-                                           @P_User_Id               INT
+CREATE PROCEDURE [CapsPay].[rp_gl_posting] @Pclient_From       VARCHAR(50),
+                                          @Pclient_To         VARCHAR(50),
+                                          @Pinvoicegroup_From VARCHAR(50),
+                                          @Pinvoicegroup_To   VARCHAR(50),
+                                          @Pinvoice_From      VARCHAR(50),
+                                          @Pinvoice_To        VARCHAR(50),
+                                          @Pinvoicedate_From  VARCHAR(50),
+                                          @Pinvoicedate_To    VARCHAR(50),
+                                          @Paggregateby       VARCHAR(50),
+                                          @Pprintparams       SMALLINT,
+                                          @Peor               BIGINT,
+                                          @Puserid            BIGINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -28,37 +29,37 @@ AS
       DECLARE @Swgv_Logo_Path VARCHAR(8000);
       DECLARE @Sql NVARCHAR(MAX);
 
-      IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from dev IDE, not Application
+      IF ISNULL(CONVERT(VARCHAR, @Peor), '') = '' -- running from dev IDE, not Application
         BEGIN
-            SET @P_Eor_Id = '57';
-            SET @P_Client_Ids = NULL;
-            SET @P_Invoice_Group_Id_From = 9851;
-            SET @P_Invoice_Group_Id_To = 9851;
-            SET @P_Invoice_Id_From = NULL;
-            SET @P_Invoice_Id_To = NULL;
-            SET @P_Invoice_Date_From = NULL;
-            SET @P_Invoice_Date_To = NULL;
-            SET @P_Aggregate_By = '(Invoice)';
-            SET @P_User_Id = 1799;
+            SET @Peor = '57';
+            SET @Pclient_From = NULL;
+            SET @Pinvoicegroup_From = 9851;
+            SET @Pinvoicegroup_To = 9851;
+            SET @Pinvoice_From = NULL;
+            SET @Pinvoice_To = NULL;
+            SET @Pinvoicedate_From = NULL;
+            SET @Pinvoicedate_To = NULL;
+            SET @Paggregateby = '(Invoice)';
+            SET @Puserid = 1799;
         END;
 
   /*EXECUTE CapsPay.rp_gl_posting
-      @P_Client_Ids = NULL,
-      @P_Invoice_Group_Id_From = NULL,
-      @P_Invoice_Group_Id_To = NULL,
-      @P_Invoice_Id_From = 1000509166,
-      @P_Invoice_Id_To = 1000509166,
-      @P_Invoice_Date_From = NULL,
-      @P_Invoice_Date_To = NULL,
-      @P_Aggregate_By  = 'Invoice',
-      @P_Print_Params   = 1,
-      @P_Eor_Id = 1,
-      @P_User_Id = 6737;*/
+      @pClient_from = NULL,
+      @pInvoiceGroup_from = NULL,
+      @pInvoiceGroup_to = NULL,
+      @pInvoice_from = 1000509166,
+      @pInvoice_to = 1000509166,
+      @pInvoiceDate_from = NULL,
+      @pInvoiceDate_to = NULL,
+      @pAggregateBy  = 'Invoice',
+      @pPrintParams   = 1,
+      @peor = 1,
+      @pUserId = 6737;*/
       --  ---------------------------
       --  check parameters
       --  ---------------------------
-      IF @P_Aggregate_By IS NULL
-        SET @P_Aggregate_By = '(Invoice)';
+      IF @Paggregateby IS NULL
+        SET @Paggregateby = '(Invoice)';
 
       --  -----------------------------------
       --  Parameter/criteria string
@@ -71,75 +72,75 @@ AS
         );
 
       SET @Sql = 'INSERT INTO #tmp_client_id Select '
-                 + REPLACE(@P_Client_Ids, ',', ' UNION ALL Select ');
+                 + REPLACE(@Pclient_From, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
         @Sql;
 
-      IF @P_Eor_Id IS NOT NULL
+      IF @Peor IS NOT NULL
         SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Corp: ', (SELECT corp_name
                                                                FROM   Capspay.Aa_Eor
-                                                               WHERE  eor_id = @P_Eor_Id), ';    ');
+                                                               WHERE  eor_id = @Peor), ';    ');
 
-      IF @P_Client_Ids IS NOT NULL
+      IF @Pclient_From IS NOT NULL
         BEGIN
             SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Clients: ', (SELECT STUFF((SELECT DISTINCT
-                                                                                            CONCAT(';', icl.am_customer_num)
-                                                                                     FROM   Capspay.Cl_Client icl
-                                                                                     JOIN   #tmp_client_id tc ON tc.client_id = icl.Client_Id
-                                                                                     ORDER  BY
-                                                                                      CONCAT(';', icl.Am_Customer_Num)
-                                                                                     FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ');
+                                                                                           CONCAT(';', icl.am_customer_num)
+                                                                                    FROM   Capspay.Cl_Client icl
+                                                                                    JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
+                                                                                    ORDER  BY
+                                                                                     CONCAT(';', icl.am_customer_num)
+                                                                                    FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ');
         END;
 
-      IF @P_Invoice_Group_Id_From IS NOT NULL
+      IF @Pinvoicegroup_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice Group: ', @P_Invoice_Group_Id_From);
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice Group: ', @Pinvoicegroup_From);
 
-            IF @P_Invoice_Group_Id_To IS NOT NULL
-               AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', @P_Invoice_Group_Id_To, ';    ');
+            IF @Pinvoicegroup_To IS NOT NULL
+               AND @Pinvoicegroup_To != @Pinvoicegroup_From
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', @Pinvoicegroup_To, ';    ');
             ELSE
               SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
         END;
 
-      IF @P_Invoice_Id_From IS NOT NULL
+      IF @Pinvoice_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice #: ', @P_Invoice_Id_From);
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice #: ', @Pinvoice_From);
 
-            IF @P_Invoice_Id_To IS NOT NULL
-               AND @P_Invoice_Id_To != @P_Invoice_Id_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', @P_Invoice_Id_To, ';    ');
+            IF @Pinvoice_To IS NOT NULL
+               AND @Pinvoice_To != @Pinvoice_From
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', @Pinvoice_To, ';    ');
             ELSE
               SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
         END;
 
-      IF @P_Invoice_Date_From IS NOT NULL
+      IF @Pinvoicedate_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice Date: ', FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'));
+            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice Date: ', FORMAT(CONVERT(DATE, @Pinvoicedate_From), 'MM/dd/yyyy'));
 
-            IF @P_Invoice_Date_To IS NOT NULL
-               AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', FORMAT(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ');
+            IF @Pinvoicedate_To IS NOT NULL
+               AND @Pinvoicedate_To != @Pinvoicedate_From
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', FORMAT(CONVERT(DATE, @Pinvoicedate_To), 'MM/dd/yyyy'), ';    ');
             ELSE
               SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
         END;
 
-      IF @P_Aggregate_By IS NOT NULL
-        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Aggregate By: ', @P_Aggregate_By, ';    ');
+      IF @Paggregateby IS NOT NULL
+        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Aggregate By: ', @Paggregateby, ';    ');
       ELSE
         SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
 
       SET @V_User_Name = (SELECT CONCAT(ISNULL((usr.first_name), ''), ' ', ISNULL((usr.last_name), ''))
                           FROM   Capspay.Sys_Security_User usr
-                          WHERE  usr.security_user_id = @P_User_Id);
+                          WHERE  usr.security_user_id = @Puserid);
       SET @V_Eor_Name = (SELECT corp_name
                          FROM   Capspay.Aa_Eor
-                         WHERE  eor_id = @P_Eor_Id
+                         WHERE  eor_id = @Peor
                                 AND is_deleted = 0);
       SET @Swgv_Logo_Path = (SELECT ISNULL(logo_path, '')
                              FROM   Capspay.Aa_Eor
-                             WHERE  eor_id = @P_Eor_Id
+                             WHERE  eor_id = @Peor
                                     AND is_deleted = 0);
 
       ----------------------------------------------------------------------------------------------------
@@ -302,21 +303,21 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num prod_job ON COALESCE(tcg.client_prod_job_num_id, batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0) = prod_job.client_prod_job_num_id
                                                             AND prod_job.is_deleted = 0
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON COALESCE(proj.tracking_key_set_id, cli.tracking_key_set_id) = tks.tracking_key_set_id
-      WHERE      (inv_grp.eor_id = @P_Eor_Id
-                  AND (@P_Invoice_Group_Id_From IS NULL
-                        OR (inv_grp.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
-                  AND (@P_Invoice_Id_From IS NULL
-                        OR (inv.invoice_num BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
-                  AND (@P_Client_Ids IS NULL
+      WHERE      (inv_grp.eor_id = @Peor
+                  AND (@Pinvoicegroup_From IS NULL
+                        OR (inv_grp.invoice_group_id BETWEEN @Pinvoicegroup_From AND @Pinvoicegroup_To))
+                  AND (@Pinvoice_From IS NULL
+                        OR (inv.invoice_num BETWEEN @Pinvoice_From AND @Pinvoice_To))
+                  AND (@Pclient_From IS NULL
                         OR (cli.client_id IN (SELECT client_id
                                               FROM   #tmp_client_id)))
-                  AND (@P_Invoice_Date_From IS NULL
-                        OR (inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
+                  AND (@Pinvoicedate_From IS NULL
+                        OR (inv_grp.pay_date BETWEEN @Pinvoicedate_From AND @Pinvoicedate_To))
                   AND (inv_grp.is_sent_to_accounting = 1
-                        OR ((@P_Invoice_Group_Id_From IS NOT NULL
-                             AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
-                             OR (@P_Invoice_Id_From IS NOT NULL
-                                 AND @P_Invoice_Id_From = @P_Invoice_Id_To)))
+                        OR ((@Pinvoicegroup_From IS NOT NULL
+                             AND @Pinvoicegroup_From = @Pinvoicegroup_To)
+                             OR (@Pinvoice_From IS NOT NULL
+                                 AND @Pinvoice_From = @Pinvoice_To)))
                   AND inv_grp.is_deleted = 0)
       GROUP      BY
         tcg.timecard_header_id,
@@ -341,7 +342,7 @@ AS
       --  ----------------------------
       --  header
       --  ----------------------------
-      IF ISNULL(@P_Aggregate_By, '(Invoice)') = '(Invoice)'
+      IF ISNULL(@Paggregateby, '(Invoice)') = '(Invoice)'
         INSERT #tmp_hdr
         SELECT     inv.invoice_num AS caggregate,
                    '' AS cFilterCust,
@@ -422,13 +423,13 @@ AS
         INSERT #tmp_hdr
         SELECT     'Merge' AS caggregate,
                    ISNULL((SELECT STUFF((SELECT DISTINCT
-                                                                                            CONCAT('-', icl.am_customer_num)
-                                                                                     FROM   Capspay.Cl_Client icl
-                                                                                     JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
-                                                                                     ORDER  BY
-                                                                                      CONCAT('-', icl.am_customer_num)
-                                                                                     FOR XML PATH ('')), 1, 1, '')), '') AS cFilterCust,
-                   CONCAT(ISNULL(CONCAT(FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'), ' - '), ''), ISNULL(FORMAT(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), '')) AS cFilterInvDt,
+                                                CONCAT('-', icl.am_customer_num)
+                                         FROM   Capspay.Cl_Client icl
+                                         JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
+                                         ORDER  BY
+                                          CONCAT('-', icl.am_customer_num)
+                                         FOR XML PATH ('')), 1, 1, '')), '') AS cFilterCust,
+                   CONCAT(ISNULL(CONCAT(FORMAT(CONVERT(DATE, @Pinvoicedate_From), 'MM/dd/yyyy'), ' - '), ''), ISNULL(FORMAT(CONVERT(DATE, @Pinvoicedate_To), 'MM/dd/yyyy'), '')) AS cFilterInvDt,
                    '' AS cjobno,
                    '' AS cinvtrans,
                    NULL AS dinvoice,
@@ -587,8 +588,8 @@ AS
         tmp_key.chomedeptname,
         pay_type.pay_type,
         pay_type.description;
-      
-	 --
+
+      --
       --	billing (taxes)
       --
       INSERT #tmp_tx
@@ -647,7 +648,8 @@ AS
         tmp_key.chomedeptname,
         REPLACE((Capspay.fn_regex_replace_gl_posting('[0-9\-]', '', taxType.tax_type)), 'ER_', ''),
         taxType.description;
-	 --
+
+      --
       --	billing (WC)
       --
       INSERT #tmp_tx
@@ -761,6 +763,7 @@ AS
         tmp_key.chomedeptname,
         feeType.fee_type,
         feeType.description;
+
       --
       --	fringes
       --
@@ -1060,7 +1063,41 @@ AS
       LEFT JOIN #tmp_hdr ON #tmp_Tx.caggregate = #tmp_Hdr.caggregate
                             AND #tmp_Tx.idclient_prod_job_num = #tmp_Hdr.idclient_prod_job_num;
 
-      SELECT *
+      SELECT caggregate,
+             cfiltercust,
+             cfilterinvdt,
+             cjobno,
+             cinvtrans,
+             FORMAT(dinvoice, 'M/d/yy') AS dinvoice,
+             FORMAT(dinvworkstart, 'M/d/yy') AS dinvworkstart,
+             FORMAT(dinvworkend, 'M/d/yy') AS dinvworkend,
+             dinvworkstart,
+             dinvworkend,
+             ccompany,
+             cjobname,
+             cpono,
+             cjobprod,
+             ccustprdno,
+             cprddesc,
+             noffset,
+             crectype,
+             ndisporder,
+             cprojectgl,
+             cjobgl,
+             cworkdiv,
+             chomedivname,
+             cworkdept,
+             chomedeptname,
+             cengageid,
+             cpaydesc,
+             cpaytype,
+             nunits,
+             ndebit,
+             ncredit,
+             am_creportuser,
+             am_ccompany,
+             am_ctitle,
+             paramstr
       FROM   #tmpresult
       ORDER  BY
         caggregate,
