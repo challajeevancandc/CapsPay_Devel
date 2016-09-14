@@ -2,20 +2,22 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE CapsPay.[rp_aegempytdsum] @P_Client_Id       VARCHAR(MAX),
-                                        @P_Project_Id      VARCHAR(MAX),
-                                        @P_Invoice_Group_From VARCHAR(50),
-                                        @P_Invoice_Group_To   VARCHAR(50),
-                                        @P_Invoice_From      VARCHAR(50),
-                                        @P_Invoice_To        VARCHAR(50),
-                                        @P_SSN_From          VARCHAR(50),
-                                        @P_SSN_To            VARCHAR(50),
-                                        @P_Invoice_Date_From  VARCHAR(50),
-                                        @P_Invoice_Date_To    VARCHAR(50),
-                                        @P_Aggregate_By       VARCHAR(50),
-                                        @P_Print_Params       SMALLINT,
-                                        @P_Eor               BIGINT,
-                                        @P_User_Id            BIGINT
+CREATE PROCEDURE CapsPay.[rp_aegempytdsum] @pClient_from       VARCHAR(MAX),
+										@pClient_to         VARCHAR(50),
+                                        @pProject_from      VARCHAR(MAX),
+										@pProject_to        VARCHAR(50),
+                                        @pInvoiceGroup_from VARCHAR(50),
+                                        @pInvoiceGroup_to   VARCHAR(50),
+                                        @pInvoice_from      VARCHAR(50),
+                                        @pInvoice_to        VARCHAR(50),
+                                        @pSSN_from          VARCHAR(50),
+                                        @pSSN_to            VARCHAR(50),
+                                        @pInvoiceDate_from  VARCHAR(50),
+                                        @pInvoiceDate_to    VARCHAR(50),
+                                        @pAggregateBy       VARCHAR(50),
+                                        @pPrintParams       SMALLINT,
+                                        @peor               BIGINT,
+                                        @pUserId            BIGINT
 AS
    
 
@@ -35,22 +37,22 @@ AS
       DECLARE @idPay_Sheet VARCHAR(1) --VARBINARY(8000)
 	  DECLARE @Sql NVARCHAR(MAX)
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from CR, not Application
+      IF isnull(CONVERT(VARCHAR, @peor), '') = '' -- running from CR, not Application
         BEGIN
-            SET @P_Client_Id = NULL
-            SET @P_Project_Id = NULL
-            SET @P_Invoice_Group_From = 610
-            SET @P_Invoice_Group_To = 610
-            SET @P_Invoice_From = NULL
-            SET @P_Invoice_To = NULL
-            SET @P_Invoice_Date_From = NULL
-            SET @P_Invoice_Date_To = NULL
-            SET @P_SSN_From = NULL
-            SET @P_SSN_To = NULL
-            SET @P_Aggregate_By = 'Invoice'
-            SET @P_Eor = 1
-            SET @P_User_Id = 8
-            SET @P_Print_Params = 1
+            SET @pClient_from = NULL
+            SET @pProject_from = NULL
+            SET @pInvoiceGroup_from = 610
+            SET @pInvoiceGroup_to = 610
+            SET @pInvoice_from = NULL
+            SET @pInvoice_to = NULL
+            SET @pInvoiceDate_from = NULL
+            SET @pInvoiceDate_to = NULL
+            SET @pSSN_from = NULL
+            SET @pSSN_to = NULL
+            SET @pAggregateBy = 'Invoice'
+            SET @peor = 1
+            SET @pUserId = 8
+            SET @pPrintParams = 1
         END
 	  --  ---------------------------
 	  --  Parameter Temp Tables
@@ -65,12 +67,12 @@ AS
 	    (
 	       project_id INT
 	    )
-	  IF @P_Project_Id IS NOT NULL
+	  IF @pProject_from IS NOT NULL
       
 	  BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_project_id Select '
-	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+	           + REPLACE(@pProject_from, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
 	    @Sql
@@ -80,12 +82,12 @@ AS
 	    (
 	       client_id INT
 	    )
-	  IF @P_Client_Id IS NOT NULL
+	  IF @pClient_from IS NOT NULL
       
 	  BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_client_id Select '
-	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+	           + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
 	    @Sql
@@ -94,99 +96,99 @@ AS
       --  check parameters
       --  ---------------------------
       --  default to 'Invoice' ** hard-coded to Invoice in AM
-      IF @P_Aggregate_By IS NULL
-        SET @P_Aggregate_By = 'Invoice'
+      IF @pAggregateBy IS NULL
+        SET @pAggregateBy = 'Invoice'
 
       --
       --  Parameter/criteria string
       --
       SET @ParamStr = ''
 
-	  IF @P_Client_Id IS NOT NULL
+	  IF @pClient_from IS NOT NULL
 		SET @ParamStr = concat(@ParamStr, 'Client #: ', (SELECT     CONVERT(VARCHAR(Max), clc.am_customer_num) + ', '
                                      FROM      CapsPay.cl_client clc
 									 INNER JOIN #tmp_Client_id	on clc.Client_Id = #tmp_Client_id.Client_Id
                                      FOR Xml Path('')))
 
-      IF @P_Project_Id IS NOT NULL
+      IF @pProject_from IS NOT NULL
             SET @ParamStr = concat(@ParamStr, 'Job #: ', (select (SELECT     CONVERT(VARCHAR(Max), clp.proj_name) + ', '
                                      FROM      CapsPay.cl_Project clp
 									 INNER JOIN #tmp_project_id	on clp.Project_Id = #tmp_project_id.project_id
                                      FOR Xml Path('')) as project_name))
 
-      IF @P_Invoice_Group_From IS NOT NULL
+      IF @pInvoiceGroup_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Group: ', @P_Invoice_Group_From)
+            SET @ParamStr = concat(@ParamStr, 'Invoice Group: ', @pInvoiceGroup_from)
 
-            IF @P_Invoice_Group_To IS NOT NULL
-               AND @P_Invoice_Group_To != @P_Invoice_Group_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Invoice_To, ';    ')
+            IF @pInvoiceGroup_to IS NOT NULL
+               AND @pInvoiceGroup_to != @pInvoiceGroup_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pInvoice_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Invoice_From IS NOT NULL
+      IF @pInvoice_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice: ', @P_Invoice_From)
+            SET @ParamStr = concat(@ParamStr, 'Invoice: ', @pInvoice_from)
 
-            IF @P_Invoice_To IS NOT NULL
-               AND @P_Invoice_To != @P_Invoice_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Invoice_To, ';    ')
+            IF @pInvoice_to IS NOT NULL
+               AND @pInvoice_to != @pInvoice_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pInvoice_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_SSN_From IS NOT NULL
+      IF @pSSN_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Employee Number: ', @P_SSN_From)
+            SET @ParamStr = concat(@ParamStr, 'Employee Number: ', @pSSN_from)
 
-            IF @P_SSN_To IS NOT NULL
-               AND @P_SSN_To != @P_SSN_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_SSN_To, ';    ')
+            IF @pSSN_to IS NOT NULL
+               AND @pSSN_to != @pSSN_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pSSN_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Invoice_Date_From IS NOT NULL
+      IF @pInvoiceDate_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', format(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
 
-            IF @P_Invoice_Date_To IS NOT NULL
-               AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+            IF @pInvoiceDate_to IS NOT NULL
+               AND @pInvoiceDate_to != @pInvoiceDate_from
+              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Aggregate_By IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+      IF @pAggregateBy IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Aggregate By: ', @pAggregateBy, ';    ')
 
       --
       --  Variables/Temp tables 
       --
       SET @UserName = (SELECT concat(isnull((usr.first_Name), ''), ' ', isnull((usr.last_name), ''))
                             FROM   CapsPay.Sys_Security_User usr
-                            WHERE  usr.Security_User_Id = @P_User_Id)
+                            WHERE  usr.Security_User_Id = @pUserId)
       SET @EOR = (SELECT corp_name
                        FROM   CapsPay.Aa_Eor
-                       WHERE  Eor_Id = @P_Eor
+                       WHERE  Eor_Id = @peor
                               )
       SET @Logo_Path = (SELECT isnull(logo_path, 'CAPSUniversalLogo.jpg')
                              FROM   CapsPay.Aa_Eor
-                             WHERE  Eor_Id = @P_Eor
+                             WHERE  Eor_Id = @peor
                                     )
       SET @Report_Title = 'EMPLOYEE YTD SUMMARY'
 	  
 
       --  need to set the year
       --  default to current year (if no dates)
-      IF isnull(@P_Invoice_Date_From, '') = ''
+      IF isnull(@pInvoiceDate_from, '') = ''
         SET @P_Year = (SELECT DATEPART(yy,GETDATE())) --YEAR(CAST(CONVERT(VARCHAR, GETDATE(), 10) AS DATE)))
       ELSE
-	   SET @P_Year = (SELECT DATEPART(yy,@P_Invoice_Date_From))
+	   SET @P_Year = (SELECT DATEPART(yy,@pInvoiceDate_from))
 
       --  over-ride if invoice or batch entered
-      IF isnull(@P_Invoice_From, '') != ''
+      IF isnull(@pInvoice_from, '') != ''
         SET @P_Year = (SELECT DISTINCT
                                   YEAR(prig.pay_date)
                            FROM   CapsPay.Pr_Invoice_Group prig
@@ -195,7 +197,7 @@ AS
                                                                AND prig.Is_Deleted = 0
                                   INNER JOIN CapsPay.Pa_Batch pab ON pri.Invoice_Id = pab.Invoice_Id
                                                              AND pab.Is_Deleted = 0
-                           WHERE  pri.invoice_num = @P_Invoice_From)
+                           WHERE  pri.invoice_num = @pInvoice_from)
 
       IF OBJECT_ID('tempdb..#tmpKey') IS NOT NULL
         DROP TABLE #tmpKey
@@ -319,25 +321,25 @@ AS
              INNER JOIN CapsPay.Eo_Eor_Employee eor_emp		ON sheet.Eor_Employee_Id = eor_emp.Eor_Employee_Id
 			 INNER JOIN CapsPay.Eo_Eor_Employee_Master mast	ON eor_emp.Eor_Employee_Master_Id = mast.Eor_Employee_Master_Id
              LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd ON proj.Client_Prod_Job_Num_Id = cliProd.Client_Prod_Job_Num_Id
-      WHERE  inv_grp.Eor_Id = @P_Eor
-             AND (@P_Invoice_Group_From IS NULL
-                   OR (inv_grp.Invoice_Group_Id >= @P_Invoice_Group_From
-                       AND inv_grp.Invoice_Group_Id <= @P_Invoice_Group_To))
-             AND (@P_Invoice_From IS NULL
-                   OR (inv.invoice_num >= @P_Invoice_From
-                       AND inv.invoice_num <= @P_Invoice_To))
-             AND (@P_SSN_From IS NULL
-                   OR (mast.SSN >= @P_SSN_From
-                       AND mast.SSN <= @P_SSN_To))
-             AND ( @P_Client_Id IS NULL
+      WHERE  inv_grp.Eor_Id = @peor
+             AND (@pInvoiceGroup_from IS NULL
+                   OR (inv_grp.Invoice_Group_Id >= @pInvoiceGroup_from
+                       AND inv_grp.Invoice_Group_Id <= @pInvoiceGroup_to))
+             AND (@pInvoice_from IS NULL
+                   OR (inv.invoice_num >= @pInvoice_from
+                       AND inv.invoice_num <= @pInvoice_to))
+             AND (@pSSN_from IS NULL
+                   OR (mast.SSN >= @pSSN_from
+                       AND mast.SSN <= @pSSN_to))
+             AND ( @pClient_from IS NULL
                               OR (cli.Client_Id IN (SELECT *
                                                        FROM   #tmp_client_id)) )
-             AND ( @P_Project_Id IS NULL
+             AND ( @pProject_from IS NULL
                               OR (proj.Project_Id IN (SELECT *
                                                        FROM   #tmp_project_id)) )
-             AND (@P_Invoice_Date_From IS NULL
-                   OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                       AND inv_grp.pay_date <= @P_Invoice_Date_To))
+             AND (@pInvoiceDate_from IS NULL
+                   OR (inv_grp.pay_date >= @pInvoiceDate_from
+                       AND inv_grp.pay_date <= @pInvoiceDate_to))
              AND inv_grp.is_finalized = 1
              AND inv_grp.Is_Deleted = 0
 
@@ -1161,7 +1163,7 @@ AS
              @EOR AS AM_cCompany,
              @Report_Title AS AM_cTitle,
              CASE
-               WHEN @P_Print_Params = 1 THEN
+               WHEN @pPrintParams = 1 THEN
                  @ParamStr
                ELSE
                  ''
