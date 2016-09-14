@@ -377,7 +377,7 @@ AS
       FROM   (
              --Gross
              SELECT     Tch.pay_sheet_id,
-                        Un.union_id,
+                        NULL AS union_id,
                         isnull(Tcg.work_start_date, Tcd.g_date) AS Work_start_date,
                         isnull(Tcg.work_end_date, Tcd.g_date) AS Work_end_date,
                         Tcg.g_gross AS Pay_amount,
@@ -399,7 +399,7 @@ AS
              UNION ALL
              --Hour card expenses with no timecard day
              SELECT     Tch.pay_sheet_id,
-                        Un.union_id,
+                        NULL AS union_id,
                         Tcg.work_start_date AS Work_start_date,
                         Tcg.work_end_date AS Work_end_date,
                         Tcg.g_gross AS Pay_amount,
@@ -419,7 +419,7 @@ AS
              --Expenses
              UNION ALL
              SELECT     Tch.pay_sheet_id,
-                        Un.union_id,
+                        NULL AS union_id,
                         Tce.expense_date AS Work_start_date,
                         Tce.expense_date AS Work_end_date,
                         ROUND(Tce.expense_amount,2) AS Pay_amount,
@@ -439,7 +439,7 @@ AS
               --Other Pay
               UNION ALL
               SELECT     Tch.pay_sheet_id,
-                         Un.union_id,
+                         NULL AS union_id,
                          Tco.other_pay_date AS Work_start_date,
                          Tco.other_pay_date AS Work_end_date,
                          Tco.other_pay_total_gross AS Pay_amount,
@@ -460,7 +460,7 @@ AS
       --  Gross Pay by pay_sheet
       SELECT     Tcg.pay_sheet_id,
                  isnull(iif(Tcg.is_void_check > Tcg.is_negative_adjustment, Tcg.is_void_check, Tcg.is_negative_adjustment), 0) AS Is_negative,
-                 Tcg.union_id AS Union_id,
+                 null AS Union_id,
                  MIN(CASE
                        WHEN Tcg.is_negative_adjustment = 1 THEN
                          NULL
@@ -504,7 +504,6 @@ AS
                                                       AND Emp_type.is_deleted = 0
       GROUP      BY
         Tcg.pay_sheet_id,
-        Tcg.union_id,
         isnull(iif(Tcg.is_void_check > Tcg.is_negative_adjustment, Tcg.is_void_check, Tcg.is_negative_adjustment), 0)
 
       --	pay sheet default work dates
@@ -775,7 +774,7 @@ AS
                  Chk.check_number,
                  #tmp_Min_Max_Work_Dates.min_work_date AS Min_work_date,
                  #tmp_Min_Max_Work_Dates.max_work_date AS Max_work_date,
-                 #tmp_Scr_Gross.union_id AS Union_id,
+                 NULL AS Union_id,
                  #tmp_Scr_Gross.taxable_gross AS Taxable_gross,
                  #tmp_Scr_Gross.nontaxable_gross AS Nontaxable_gross,
                  #tmp_Scr_Gross.corp_gross AS Corp_gross,
