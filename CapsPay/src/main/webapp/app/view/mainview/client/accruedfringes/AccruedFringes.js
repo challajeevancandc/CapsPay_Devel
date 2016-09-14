@@ -102,19 +102,6 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes', {
 				text : 'Refresh List',
 				iconCls : '',
 				handler : 'onRefreshBtnClick'
-			}, {
-				xtype : 'button',
-				text : 'Clear Filter',
-				cls : 'tbLblCls',
-				margin : '0 0 0 10',
-				iconCls : 'clearFilter-icon',
-				iconAlign : 'left',
-				scale : 'small',
-				disabled : true,
-				listeners : {
-					click : 'onClearFilterBtnClick'
-				}
-
 			}]
 		},
 		columns : [{

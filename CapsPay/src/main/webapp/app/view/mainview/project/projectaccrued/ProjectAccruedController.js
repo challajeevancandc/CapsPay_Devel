@@ -9,12 +9,15 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.project-projectaccrued-viewctrl',
+	
 	populateDefaultValuesAfterViewRender : function() {
 		// Write code here to populate default values in view
 		// after view render
 		var me = this;
 		me.getProjectAccruedList();
-
+		if (!Permission.isUserAuthorized('TcFringeAccrualProject', null)) {
+			me.lookupReference('tbPayoutBtn').hide();
+		}
 	},
 	onPayoutBtnClick : function(btn) {
 		// write code for Copy TimeCards
