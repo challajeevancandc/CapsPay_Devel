@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
                                                                            @P_Original_Pay_Sheet_Id      VARCHAR(Max),
                                                                            @P_User_Id                    INT,
                                                                            @P_Is_Neg_Only                BIT,
@@ -37,24 +37,7 @@ AS
                                AND Pa_Batch.batch_type = 'Adjustment')
             RETURN;
 
-          DECLARE @V_Client_Id INT=(SELECT TOP 1 ig.client_id
-            FROM   Capspay.Pr_Invoice_Group ig
-            JOIN   Capspay.Ps_Pay_Sheet ps ON Ps.invoice_group_id = Ig.invoice_group_id
-                                              AND Ps.is_deleted = 0
-            WHERE  Ps.pay_sheet_id = @P_Original_Pay_Sheet_Id)
-          DECLARE @V_Project_Id INT = (SELECT Pa_Batch.project_id
-             FROM   Capspay.Pa_Batch
-             WHERE  Pa_Batch.batch_id = @P_Cred_Debt_Batch_Id
-                    AND Pa_Batch.is_deleted = 0)
-          DECLARE @V_Client_Employee_Id INT
-          DECLARE @V_Project_Employee_Id TABLE
-            (
-               project_employee_id INT,
-               project_id          INT,
-               contract_id         INT,
-               union_contract_id   INT,
-               schedule_id         INT
-            )
+
           --Loading pay_sheet parameters into table to query further
           DECLARE @Sql NVARCHAR(Max);
 
@@ -68,6 +51,25 @@ AS
 
           EXEC sp_executesql
             @Sql
+
+          DECLARE @V_Client_Id INT=(SELECT TOP 1 ig.client_id
+            FROM   Capspay.Pr_Invoice_Group ig
+            JOIN   Capspay.Ps_Pay_Sheet ps ON Ps.invoice_group_id = Ig.invoice_group_id
+                                              AND Ps.is_deleted = 0
+            INNER JOIN #tmp_pay_sheet_id ON #tmp_pay_sheet_id.pay_sheet_id = ps.Pay_Sheet_Id)
+          DECLARE @V_Project_Id INT = (SELECT Pa_Batch.project_id
+             FROM   Capspay.Pa_Batch
+             WHERE  Pa_Batch.batch_id = @P_Cred_Debt_Batch_Id
+                    AND Pa_Batch.is_deleted = 0)
+          DECLARE @V_Client_Employee_Id INT
+          DECLARE @V_Project_Employee_Id TABLE
+            (
+               project_employee_id INT,
+               project_id          INT,
+               contract_id         INT,
+               union_contract_id   INT,
+               schedule_id         INT
+            )
 
           IF EXISTS(SELECT 1
                     FROM   Capspay.Em_Employee
