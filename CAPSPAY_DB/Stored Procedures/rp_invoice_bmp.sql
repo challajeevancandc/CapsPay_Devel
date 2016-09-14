@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_bmp] @P_Office                TINYINT,
@@ -135,7 +135,7 @@ AS
       INSERT #tmpkeys
       SELECT invoice_group_id,
              invoice_id,
-             client_id AS Client_Id
+             MAX(client_id) AS Client_Id
       FROM   (SELECT     inv_grp.invoice_group_id AS Invoice_Group_Id,
                          inv.invoice_id AS Invoice_Id,
                          cli.client_id AS Client_Id
@@ -273,6 +273,7 @@ AS
                                OR (isnull(@P_Invoice_State, 3) = 3)-- don't care
                              )
                          AND inv_grp.is_deleted = 0) k
+    GROUP BY k.Invoice_Group_Id, k.Invoice_Id
 
       SELECT *
       INTO   #tmp_gross_lines
@@ -833,4 +834,5 @@ AS
   ----------------------------------------------------------------------------------------------------        
   END
 
-GO
+
+
