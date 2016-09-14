@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 	// requires : [ 'CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin' ],
 
 	initViewModel : function(viewModel) {
+		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var bankAccountComboStore = this.getStore('bankAccountList');
@@ -23,6 +24,14 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			'projectId' : 0,
 			'isClientUser' : 0
 		});
+		
+		if (!Permission.isUserAuthorized("VoidAdjustments",null)) {
+			me.lookupReference('performVoidAdjustmentBtn').hide();
+		}
+		
+		if (!Permission.isUserAuthorized("VoidAdjustmentsWageMove",null)) {
+			me.getStore('adjustmentTypeComboList').remove(me.getStore('adjustmentTypeComboList').getAt(4));
+		}
 	},
 
 	getAdjustmentBatchList : function() {
@@ -181,9 +190,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					}
 					if (targetssn == '') {
 						Ext.Msg.alert("Error", "Please search for the wage-move SSN, or blank out the SSN field.");
-					} else if (recordsSelected == undefined || recordsSelected.length > 1) {
+					} /*else if (recordsSelected == undefined || recordsSelected.length > 1) {
 						Ext.Msg.alert("Error", "You must select one row in order to perform a wrong employee - all pay for that employee will be moved!");
-					} else if (selectedRecord.eorEmployeeId == targetEorEmployeeId) {
+					}*/ else if (selectedRecord.eorEmployeeId == targetEorEmployeeId) {
 						Ext.Msg.alert("Error", "For a wrong eor employee, the SSNs must be different!");
 					} else if (me.lookupReference('adjustmentCmb').getValue() == "") {
 						Helper.showMessage('Error', "Please select an adjustment type.", null, Ext.MessageBox.INFO);
