@@ -1,7 +1,8 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_employee_generic] @P_Client_Id             VARCHAR(Max),
                                                 @P_Project_Id            VARCHAR(Max),
                                                 @P_Invoice_Group_Id_From BIGINT,
@@ -252,7 +253,7 @@ AS
                          MAX(ps.pay_date) AS max_pay_date,
                          COUNT(DISTINCT tcg.work_start_date) AS workdays,
                          --CapsPay.fn_days_worked(ps.eor_employee_id, MAX(ps.project_employee_id), MIN(tcg.work_start_date), MAX(tcg.work_end_date)) AS workdates,
-                         tcg.Work_Start_Date AS workdates,
+                         MAX(tcg.Work_Start_Date) AS workdates,
                          concat((isnull(concat(MAX(ps.last_name), ', '), '')), isnull(MAX(ps.first_name), ''), isnull(concat(' ', MAX(ps.middle_initial)), '')) AS employee_name,
                          CASE
                            WHEN LEN(isnull(MAX(ps.ssn), '')) > 8 THEN
@@ -534,4 +535,5 @@ AS
       IF OBJECT_ID('tempdb..#treport') IS NOT NULL
         DROP TABLE #treport;
   END 
-GO
+
+
