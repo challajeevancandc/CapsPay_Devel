@@ -26,6 +26,8 @@ import javax.print.attribute.standard.PrinterName;
 import javax.print.attribute.standard.SheetCollate;
 
 import org.apache.commons.io.FileUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,9 +41,14 @@ import com.capspay.utils.reports.InvalidPrinterException;
 @Transactional (readOnly = true)
 public class PrinterServiceImpl implements PrinterService {
 
+	private static final Logger logger = LoggerFactory.getLogger(PrinterServiceImpl.class);
+
+	
 	@Override
 	public void printJob(PrintJobDto printJob, File file) throws InvalidPrinterException, FileNotFoundException {
 		try {
+
+			
 			Map<String, PrintService> printServices = new HashMap<String, PrintService>();
 			PrintService[] cupsPrinters = PrintServiceLookup.lookupPrintServices(null, null);
 			for (PrintService ps : cupsPrinters) {
@@ -49,6 +56,7 @@ public class PrinterServiceImpl implements PrinterService {
 			}
 			
 			String printerName = printJob.getPrinter().getPrinterName();
+			logger.debug("printerName " + printerName);
 			int copies = Math.max(1, printJob.getCopies());
 			PrintService printService = null;
 
@@ -106,6 +114,8 @@ public class PrinterServiceImpl implements PrinterService {
 				printJob.setPrintStatus(PrintStatus.ERRORED);
 				e.printStackTrace();
 			}
+			
+			logger.debug("printerName " + printerName);
 		} catch (Exception e) {
 			printJob.setErrorMessage(e.toString());
 			printJob.setPrintStatus(PrintStatus.ERRORED);
