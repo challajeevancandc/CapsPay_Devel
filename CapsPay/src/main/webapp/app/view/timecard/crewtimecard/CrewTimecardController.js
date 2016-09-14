@@ -1273,7 +1273,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		var isDateSet = true;
 		try {
-			if (dateField.isValid()) {
+			if (dateField.isValid() && dateField.getRawValue().length == 10) {
 				if (me.lookupReference('startofWeekField').getRawValue() != '' && me.lookupReference('startofWeekField').getRawValue().length > 0) {
 					/*
 					 * var startOfWeek = Ext.util.Format.date(me.lookupReference('startofWeekField').getRawValue(),'m/d/Y'); if (startOfWeek == Ext.util.Format.date(me.crewTimecardData.startOfWeek,'m/d/Y') && startOfWeek ==
@@ -1984,6 +1984,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('recalculateFringeButton').disable();
 
 			}
+			if (!Permission.isUserAuthorized("PcWorkBatch",null)) {
+				me.isEditable = false;
+				me.lookupReference('refreshButton').disable();
+				me.lookupReference('duplicateEmployeeToFollowingWeekButton').disable();
+				me.lookupReference('inputNextTimecardButton').disable();
+				me.lookupReference('duplicateEmployeeAndTimesToFollowingWeek').disable();
+				me.lookupReference('retainTimesForNextTimecardButton').disable();
+				me.lookupReference('saveOnlyButton').disable();
+				me.lookupReference('computeAndSaveButton').disable();
+				me.lookupReference('overrideButton').disable();
+				me.lookupReference('recalculateFringeButton').disable();
+			}
 			if (timecardHeaderRecord.get('ssn') != null && (timecardHeaderRecord.get('ssn').length >= 9 || timecardHeaderRecord.get('timecardHeaderId') > 0)) {
 				// set project info
 				var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -2265,7 +2277,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
 					}
 				}
+			} else {
+				me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+				me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
 			}
+			
 			if (timecardHeaderRecord.get('isScaleOT') == 1) {
 				if (timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
 					me.lookupReference('scaleOTRateField').show();
@@ -4682,7 +4698,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.lookupReference('hireLocationCombo').show();
 						}
 					} else {
-						me.checkNoOfDayValidation(responseObj);
+						if (!Helper.isCommercialClient()) {
+							me.checkNoOfDayValidation(responseObj);
+						}
 					}
 
 					if (responseObj.isSucces == 1) {
