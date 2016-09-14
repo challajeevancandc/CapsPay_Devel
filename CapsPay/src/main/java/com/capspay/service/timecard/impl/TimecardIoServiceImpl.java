@@ -151,7 +151,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		BigDecimal hourlyRate =  BigDecimal.ZERO;
 		
 		if (crewTimecardDto.getGuaranteeDays() != 0) {
-			hourlyRate =  crewTimecardDto.getGuaranteeHours().divide(new BigDecimal(crewTimecardDto.getGuaranteeDays()));
+			hourlyRate =  crewTimecardDto.getGuaranteeHours().divide(new BigDecimal(crewTimecardDto.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
 		}
 		
 		if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
