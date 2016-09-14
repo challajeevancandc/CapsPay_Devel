@@ -2,27 +2,29 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE Procedure [CapsPay].[rp_employee_deductions] @P_Client_Id		   VARCHAR(MAX),
-													@P_Project_Id	   VARCHAR(MAX),
-													@P_Job_From          VARCHAR(50),
-													@P_Job_To            VARCHAR(50),
-													@P_SSN_From          VARCHAR(50),
-													@P_SSN_To            VARCHAR(50),
-													@P_Deduction_Code     VARCHAR(50),
-													@P_Batch_From        VARCHAR(50),
-													@P_Batch_To          VARCHAR(50),
-													@P_Invoice_From      VARCHAR(50),
-													@P_Invoice_To        VARCHAR(50),
-													@P_Invoice_Group_From VARCHAR(50),
-													@P_Invoice_Group_To   VARCHAR(50),
-													@P_Invoice_Date_From  VARCHAR(50),
-													@P_Invoice_Date_To    VARCHAR(50),
-													@P_Year              VARCHAR(50),
-													@P_Radio_Button       VARCHAR(50),-- suppress 0 earnings
-													@P_Aggregate_By       VARCHAR(50),
-													@P_PrintParams       SMALLINT,
-													@P_Eor               BIGINT,
-													@P_UserID            BIGINT
+CREATE Procedure [CapsPay].[rp_employee_deductions] @pClient_from		   VARCHAR(MAX),
+													@pClient_to         VARCHAR(50),
+													@pProject_from	   VARCHAR(MAX),
+													@pProject_to		VARCHAR(50),
+													@pJob_from          VARCHAR(50),
+													@pJob_to            VARCHAR(50),
+													@pSSN_from          VARCHAR(50),
+													@pSSN_to            VARCHAR(50),
+													@pDeductionCode     VARCHAR(50),
+													@pBatch_from        VARCHAR(50),
+													@pBatch_to          VARCHAR(50),
+													@pInvoice_from      VARCHAR(50),
+													@pInvoice_to        VARCHAR(50),
+													@pInvoiceGroup_from VARCHAR(50),
+													@pInvoiceGroup_to   VARCHAR(50),
+													@pInvoiceDate_from  VARCHAR(50),
+													@pInvoiceDate_to    VARCHAR(50),
+													@pYear              VARCHAR(50),
+													@pRadioButton       VARCHAR(50),-- suppress 0 earnings
+													@pAggregateBy       VARCHAR(50),
+													@pPrintParams       SMALLINT,
+													@peor               BIGINT,
+													@pUserId            BIGINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -68,38 +70,38 @@ EXEC CapsPay.rp_employee_deductions
       DECLARE @ParamStr VARCHAR(MAX)
 	  DECLARE @Sql			 NVARCHAR(MAX)
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from CR, not Application
+      IF isnull(CONVERT(VARCHAR, @peor), '') = '' -- running from CR, not Application
         BEGIN
-            SET @P_Client_Id = NULL
-            SET @P_Project_Id = NULL
-            SET @P_Job_From = NULL
-            SET @P_Job_To = NULL
-            SET @P_SSN_From = NULL
-            SET @P_SSN_To = NULL
-            SET @P_Deduction_Code = NULL
-            SET @P_Batch_From = NULL
-            SET @P_Batch_To = NULL
-            SET @P_Invoice_From = NULL
-            SET @P_Invoice_To = NULL
-            SET @P_Invoice_Date_From = NULL
-            SET @P_Invoice_Date_To = NULL
-            SET @P_Year = NULL
-            SET @P_Radio_Button = NULL
-            SET @P_Aggregate_By = 'Employee Number'
-            SET @P_Eor = 1
-            SET @P_UserID = 8
+            SET @pClient_from = NULL
+            SET @pProject_from = NULL
+            SET @pJob_from = NULL
+            SET @pJob_to = NULL
+            SET @pSSN_from = NULL
+            SET @pSSN_to = NULL
+            SET @pDeductionCode = NULL
+            SET @pBatch_from = NULL
+            SET @pBatch_to = NULL
+            SET @pInvoice_from = NULL
+            SET @pInvoice_to = NULL
+            SET @pInvoiceDate_from = NULL
+            SET @pInvoiceDate_to = NULL
+            SET @pYear = NULL
+            SET @pRadioButton = NULL
+            SET @pAggregateBy = 'Employee Number'
+            SET @peor = 1
+            SET @pUserId = 8
         END
 
       --  -----------------------------------
       --  check for valid parameters
       --  -----------------------------------
       --  if year is null, set to current year
-      IF @P_Year IS NULL
-        SET @P_Year = YEAR(GETDATE())
+      IF @pYear IS NULL
+        SET @pYear = YEAR(GETDATE())
 
       --  if suppress 0 earnings is null, set it to 'No'
-      IF @P_Radio_Button IS NULL
-        SET @P_Radio_Button = 'No'
+      IF @pRadioButton IS NULL
+        SET @pRadioButton = 'No'
 
       --  --------------------------
       --  Parameter/criteria string
@@ -107,86 +109,86 @@ EXEC CapsPay.rp_employee_deductions
       SET @ParamStr = ''
 
 
-      IF @P_Job_From IS NOT NULL
+      IF @pJob_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Job: ', @P_Job_From)
+            SET @ParamStr = concat(@ParamStr, 'Job: ', @pJob_from)
 
-            IF @P_Job_To IS NOT NULL
-               AND @P_Job_To != @P_Job_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Job_To, ';    ')
+            IF @pJob_to IS NOT NULL
+               AND @pJob_to != @pJob_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pJob_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_SSN_From IS NOT NULL
+      IF @pSSN_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'SSN: ', @P_SSN_From)
+            SET @ParamStr = concat(@ParamStr, 'SSN: ', @pSSN_from)
 
-            IF @P_SSN_To IS NOT NULL
-               AND @P_SSN_To != @P_SSN_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_SSN_To, ';    ')
+            IF @pSSN_to IS NOT NULL
+               AND @pSSN_to != @pSSN_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pSSN_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Deduction_Code IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Deduction: ', @P_Deduction_Code, ';    ')
+      IF @pDeductionCode IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Deduction: ', @pDeductionCode, ';    ')
 
-      IF @P_Batch_From IS NOT NULL
+      IF @pBatch_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Batch: ', @P_Batch_From)
+            SET @ParamStr = concat(@ParamStr, 'Batch: ', @pBatch_from)
 
-            IF @P_Batch_To IS NOT NULL
-               AND @P_Batch_To != @P_Batch_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Batch_To, ';    ')
+            IF @pBatch_to IS NOT NULL
+               AND @pBatch_to != @pBatch_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pBatch_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Invoice_Group_From IS NOT NULL
+      IF @pInvoiceGroup_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Group: ', @P_Invoice_Group_From)
+            SET @ParamStr = concat(@ParamStr, 'Invoice Group: ', @pInvoiceGroup_from)
 
-            IF @P_Invoice_Group_To IS NOT NULL
-               AND @P_Invoice_Group_To != @P_Invoice_Group_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Invoice_Group_To, ';    ')
+            IF @pInvoiceGroup_to IS NOT NULL
+               AND @pInvoiceGroup_to != @pInvoiceGroup_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pInvoiceGroup_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Invoice_From IS NOT NULL
+      IF @pInvoice_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice: ', @P_Invoice_From)
+            SET @ParamStr = concat(@ParamStr, 'Invoice: ', @pInvoice_from)
 
-            IF @P_Invoice_To IS NOT NULL
-               AND @P_Invoice_To != @P_Invoice_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Invoice_To, ';    ')
+            IF @pInvoice_to IS NOT NULL
+               AND @pInvoice_to != @pInvoice_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pInvoice_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Invoice_Date_From IS NOT NULL
+      IF @pInvoiceDate_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', FORMAT(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
 
-            IF @P_Invoice_Date_To IS NOT NULL
-               AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @ParamStr = concat(@ParamStr, ' to ', FORMAT(CONVERT(DATE, @P_Invoice_Date_To),  'MM/dd/yyyy'), ';    ')
+            IF @pInvoiceDate_to IS NOT NULL
+               AND @pInvoiceDate_to != @pInvoiceDate_from
+              SET @ParamStr = concat(@ParamStr, ' to ', FORMAT(CONVERT(DATE, @pInvoiceDate_to),  'MM/dd/yyyy'), ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Year IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Year: ', @P_Year, ';    ')
+      IF @pYear IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Year: ', @pYear, ';    ')
 
-      IF @P_Year IS NULL
+      IF @pYear IS NULL
         SET @ParamStr = concat(@ParamStr, 'Year: ', CAST(YEAR(GETDATE()) AS CHAR), ';    ')
 
-      IF @P_Radio_Button IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Suppress 0 earnings: ', @P_Radio_Button, ';    ')
+      IF @pRadioButton IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Suppress 0 earnings: ', @pRadioButton, ';    ')
 
-      IF @P_Aggregate_By IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+      IF @pAggregateBy IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Aggregate By: ', @pAggregateBy, ';    ')
 
       --  --------------------------
       --  Temp tables 
@@ -212,11 +214,11 @@ EXEC CapsPay.rp_employee_deductions
 	       client_id INT
 	    )
 
-	  IF @P_Client_Id IS NOT NULL
+	  IF @pClient_from IS NOT NULL
         BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_client_id Select '
-	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+	           + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
 	    @Sql
@@ -226,11 +228,11 @@ EXEC CapsPay.rp_employee_deductions
 	       client_id INT
 	    )
 
-	  IF @P_Project_Id IS NOT NULL
+	  IF @pProject_from IS NOT NULL
         BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_client_id Select '
-	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+	           + REPLACE(@pProject_from, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
 	    @Sql
@@ -322,27 +324,27 @@ EXEC CapsPay.rp_employee_deductions
 																AND inv.Is_Deleted = 0
              LEFT JOIN CapsPay.Pr_Invoice_Group inv_grp			ON inv.Invoice_Group_Id = inv_grp.Invoice_Group_Id
 																AND inv_grp.Is_Deleted = 0
-      WHERE  eor_emp.Eor_Id = @P_Eor
-             AND dedClass.description = isnull(@P_Deduction_Code, dedClass.description)
-             AND YEAR(emp_ded.effective_date) >= isnull(@P_Year, YEAR(emp_ded.effective_date))
-             AND ( @P_Client_Id IS NULL
+      WHERE  eor_emp.Eor_Id = @peor
+             AND dedClass.description = isnull(@pDeductionCode, dedClass.description)
+             AND YEAR(emp_ded.effective_date) >= isnull(@pYear, YEAR(emp_ded.effective_date))
+             AND ( @pClient_from IS NULL
                               OR (cli.Client_Id IN (SELECT *
                                                        FROM   #tmp_client_id)) )
-			 AND ( @P_Project_Id IS NULL
+			 AND ( @pProject_from IS NULL
                               OR (proj.Project_Id IN (SELECT *
                                                        FROM   #tmp_client_id)) )
-             AND proj.job_number >= isnull(@P_Job_From, proj.job_number)
-             AND proj.job_number <= isnull(@P_Job_To, proj.job_number)
-             AND mast.ssn >= isnull(@P_SSN_From, mast.ssn)
-             AND mast.ssn <= isnull(@P_SSN_To, mast.ssn)
-             AND batch.Batch_Id >= isnull(@P_Batch_From, batch.Batch_Id)
-             AND batch.Batch_Id <= isnull(@P_Batch_To, batch.Batch_Id)
-             AND inv.Invoice_Group_Id >= isnull(@P_Invoice_Group_From, inv.Invoice_Group_Id)
-             AND inv.Invoice_Group_Id <= isnull(@P_Invoice_Group_To, inv.Invoice_Group_Id)
-             AND inv_grp.pay_date >= isnull(@P_Invoice_Date_From, inv_grp.pay_date)
-             AND inv_grp.pay_date <= isnull(@P_Invoice_Date_To, inv_grp.pay_date)
-             AND inv.invoice_num >= isnull(@P_Invoice_From, inv.invoice_num)
-             AND inv.invoice_num <= isnull(@P_Invoice_To, inv.invoice_num)
+             AND proj.job_number >= isnull(@pJob_from, proj.job_number)
+             AND proj.job_number <= isnull(@pJob_to, proj.job_number)
+             AND mast.ssn >= isnull(@pSSN_from, mast.ssn)
+             AND mast.ssn <= isnull(@pSSN_to, mast.ssn)
+             AND batch.Batch_Id >= isnull(@pBatch_from, batch.Batch_Id)
+             AND batch.Batch_Id <= isnull(@pBatch_to, batch.Batch_Id)
+             AND inv.Invoice_Group_Id >= isnull(@pInvoiceGroup_from, inv.Invoice_Group_Id)
+             AND inv.Invoice_Group_Id <= isnull(@pInvoiceGroup_to, inv.Invoice_Group_Id)
+             AND inv_grp.pay_date >= isnull(@pInvoiceDate_from, inv_grp.pay_date)
+             AND inv_grp.pay_date <= isnull(@pInvoiceDate_to, inv_grp.pay_date)
+             AND inv.invoice_num >= isnull(@pInvoice_from, inv.invoice_num)
+             AND inv.invoice_num <= isnull(@pInvoice_to, inv.invoice_num)
              AND emp_ded.Is_Deleted = 0
       GROUP  BY
         emp_ded.Eor_Employee_Id,
@@ -391,27 +393,27 @@ EXEC CapsPay.rp_employee_deductions
 																AND inv.Is_Deleted = 0
              LEFT JOIN CapsPay.Pr_Invoice_Group inv_grp			ON inv.Invoice_Group_Id = inv_grp.Invoice_Group_Id
 																AND inv_grp.Is_Deleted = 0
-      WHERE  eor_emp.Eor_Id = @P_Eor
-             AND garnType.garnishment_type = isnull(@P_Deduction_Code, garnType.garnishment_type)
-             AND YEAR(empGarn.effective_date) <= isnull(@P_Year, YEAR(empGarn.effective_date))
-             AND ( @P_Client_Id IS NULL
+      WHERE  eor_emp.Eor_Id = @peor
+             AND garnType.garnishment_type = isnull(@pDeductionCode, garnType.garnishment_type)
+             AND YEAR(empGarn.effective_date) <= isnull(@pYear, YEAR(empGarn.effective_date))
+             AND ( @pClient_from IS NULL
                               OR (cli.Client_Id IN (SELECT *
                                                        FROM   #tmp_client_id)) )
-			 AND ( @P_Project_Id IS NULL
+			 AND ( @pProject_from IS NULL
                               OR (proj.Project_Id IN (SELECT *
                                                        FROM   #tmp_client_id)) )
-             AND proj.job_number >= isnull(@P_Job_From, proj.job_number)
-             AND proj.job_number <= isnull(@P_Job_To, proj.job_number)
-             AND mast.ssn >= isnull(@P_SSN_From, mast.ssn)
-             AND mast.ssn <= isnull(@P_SSN_To, mast.ssn)
-             AND batch.Batch_Id >= isnull(@P_Batch_From, batch.Batch_Id)
-             AND batch.Batch_Id <= isnull(@P_Batch_To, batch.Batch_Id)
-             AND inv.Invoice_Group_Id >= isnull(@P_Invoice_Group_From, inv.Invoice_Group_Id)
-             AND inv.Invoice_Group_Id <= isnull(@P_Invoice_Group_To, inv.Invoice_Group_Id)
-             AND inv_grp.pay_date >= isnull(@P_Invoice_Date_From, inv_grp.pay_date)
-             AND inv_grp.pay_date <= isnull(@P_Invoice_Date_To, inv_grp.pay_date)
-             AND inv.invoice_num >= isnull(@P_Invoice_From, inv.invoice_num)
-             AND inv.invoice_num <= isnull(@P_Invoice_To, inv.invoice_num)
+             AND proj.job_number >= isnull(@pJob_from, proj.job_number)
+             AND proj.job_number <= isnull(@pJob_to, proj.job_number)
+             AND mast.ssn >= isnull(@pSSN_from, mast.ssn)
+             AND mast.ssn <= isnull(@pSSN_to, mast.ssn)
+             AND batch.Batch_Id >= isnull(@pBatch_from, batch.Batch_Id)
+             AND batch.Batch_Id <= isnull(@pBatch_to, batch.Batch_Id)
+             AND inv.Invoice_Group_Id >= isnull(@pInvoiceGroup_from, inv.Invoice_Group_Id)
+             AND inv.Invoice_Group_Id <= isnull(@pInvoiceGroup_to, inv.Invoice_Group_Id)
+             AND inv_grp.pay_date >= isnull(@pInvoiceDate_from, inv_grp.pay_date)
+             AND inv_grp.pay_date <= isnull(@pInvoiceDate_to, inv_grp.pay_date)
+             AND inv.invoice_num >= isnull(@pInvoice_from, inv.invoice_num)
+             AND inv.invoice_num <= isnull(@pInvoice_to, inv.invoice_num)
              AND empGarn.Is_Deleted = 0
       GROUP  BY
         empGarn.Eor_Employee_Id,
@@ -458,28 +460,28 @@ EXEC CapsPay.rp_employee_deductions
 																	AND inv.Is_Deleted = 0
              LEFT JOIN CapsPay.Pr_Invoice_Group inv_grp				ON inv.Invoice_Group_Id = inv_grp.Invoice_Group_Id
 																	AND inv_grp.Is_Deleted = 0
-      WHERE  eor_emp.Eor_Id = @P_Eor
-             AND (@P_Deduction_Code = 'Minor Trust'
-                   OR @P_Deduction_Code IS NULL)
-             AND YEAR(empTrust.effective_date) <= isnull(@P_Year, YEAR(empTrust.effective_date))
-             AND ( @P_Client_Id IS NULL
+      WHERE  eor_emp.Eor_Id = @peor
+             AND (@pDeductionCode = 'Minor Trust'
+                   OR @pDeductionCode IS NULL)
+             AND YEAR(empTrust.effective_date) <= isnull(@pYear, YEAR(empTrust.effective_date))
+             AND ( @pClient_from IS NULL
                               OR (cli.Client_Id IN (SELECT *
                                                        FROM   #tmp_client_id)) )
-			 AND ( @P_Project_Id IS NULL
+			 AND ( @pProject_from IS NULL
                               OR (proj.Project_Id IN (SELECT *
                                                        FROM   #tmp_client_id)) )
-             AND proj.job_number >= isnull(@P_Job_From, proj.job_number)
-             AND proj.job_number <= isnull(@P_Job_To, proj.job_number)
-             AND mast.ssn >= isnull(@P_SSN_From, mast.ssn)
-             AND mast.ssn <= isnull(@P_SSN_To, mast.ssn)
-             AND batch.Batch_Id >= isnull(@P_Batch_From, batch.Batch_Id)
-             AND batch.Batch_Id <= isnull(@P_Batch_To, batch.Batch_Id)
-             AND inv.Invoice_Group_Id >= isnull(@P_Invoice_Group_From, inv.Invoice_Group_Id)
-             AND inv.Invoice_Group_Id <= isnull(@P_Invoice_Group_To, inv.Invoice_Group_Id)
-             AND inv_grp.pay_date >= isnull(@P_Invoice_Date_From, inv_grp.pay_date)
-             AND inv_grp.pay_date <= isnull(@P_Invoice_Date_To, inv_grp.pay_date)
-             AND inv.invoice_num >= isnull(@P_Invoice_From, inv.invoice_num)
-             AND inv.invoice_num <= isnull(@P_Invoice_To, inv.invoice_num)
+             AND proj.job_number >= isnull(@pJob_from, proj.job_number)
+             AND proj.job_number <= isnull(@pJob_to, proj.job_number)
+             AND mast.ssn >= isnull(@pSSN_from, mast.ssn)
+             AND mast.ssn <= isnull(@pSSN_to, mast.ssn)
+             AND batch.Batch_Id >= isnull(@pBatch_from, batch.Batch_Id)
+             AND batch.Batch_Id <= isnull(@pBatch_to, batch.Batch_Id)
+             AND inv.Invoice_Group_Id >= isnull(@pInvoiceGroup_from, inv.Invoice_Group_Id)
+             AND inv.Invoice_Group_Id <= isnull(@pInvoiceGroup_to, inv.Invoice_Group_Id)
+             AND inv_grp.pay_date >= isnull(@pInvoiceDate_from, inv_grp.pay_date)
+             AND inv_grp.pay_date <= isnull(@pInvoiceDate_to, inv_grp.pay_date)
+             AND inv.invoice_num >= isnull(@pInvoice_from, inv.invoice_num)
+             AND inv.invoice_num <= isnull(@pInvoice_to, inv.invoice_num)
       GROUP  BY
         empTrust.Eor_Employee_Id,
         empTrust.Eor_Employee_Minor_Trust_Fund_Id,
@@ -513,7 +515,7 @@ EXEC CapsPay.rp_employee_deductions
              LEFT JOIN CapsPay.Pr_Invoice_Group inv_grp				ON inv.Invoice_Group_Id = inv_grp.Invoice_Group_Id
 																	AND inv_grp.Is_Deleted = 0
       WHERE  #tmpKeys.ded_category = 'D'
-             AND YEAR(inv_grp.pay_date) = @P_Year
+             AND YEAR(inv_grp.pay_date) = @pYear
 	  Group BY #tmpKeys.ideor_employee,
              #tmpKeys.ded_category,
 			 #tmpKeys.ded_class;
@@ -538,7 +540,7 @@ EXEC CapsPay.rp_employee_deductions
              INNER JOIN CapsPay.Pr_Invoice_Group inv_grp			ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
 																	AND inv_grp.Is_Deleted = 0
       WHERE  #tmpKeys.ded_category = 'G'
-             AND YEAR(inv_grp.pay_date) = @P_Year
+             AND YEAR(inv_grp.pay_date) = @pYear
 	  Group BY #tmpKeys.ideor_employee,
              #tmpKeys.ded_category,
 			 #tmpKeys.ded_class
@@ -564,7 +566,7 @@ EXEC CapsPay.rp_employee_deductions
              INNER JOIN CapsPay.Pr_Invoice_Group inv_grp			ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
 																	AND inv_grp.Is_Deleted = 0
       WHERE  #tmpKeys.ded_category = 'T'
-             AND YEAR(inv_grp.pay_date) = @P_Year
+             AND YEAR(inv_grp.pay_date) = @pYear
 	  Group BY #tmpKeys.ideor_employee,
              #tmpKeys.ded_category,
 			 #tmpKeys.ded_class
@@ -653,7 +655,7 @@ EXEC CapsPay.rp_employee_deductions
              eor.corp_name AS AM_cCompany,
              'Employee Deductions Listing' AS AM_cTitle,
              CASE
-               WHEN @P_PrintParams = 1 THEN
+               WHEN @pPrintParams = 1 THEN
                  @ParamStr
                ELSE
                  ''
@@ -665,15 +667,15 @@ EXEC CapsPay.rp_employee_deductions
              LEFT JOIN #ded												ON #tmpKeys.ideor_employee = #ded.ideor_employee
 																		AND #tmpKeys.ded_category = #ded.ded_category
 																		AND #tmpKeys.ded_class = #ded.ded_class
-             LEFT JOIN CapsPay.Sys_Security_User usr					ON usr.Security_User_Id = @P_UserID
-      WHERE  @P_Radio_Button = 'No'
-              OR (@P_Radio_Button = 'Yes'
+             LEFT JOIN CapsPay.Sys_Security_User usr					ON usr.Security_User_Id = @pUserId
+      WHERE  @pRadioButton = 'No'
+              OR (@pRadioButton = 'Yes'
                   AND #ded.ytd_amount != 0)
 
       --
       --  final	summaraized and sorted resultset
       --
-      SELECT CASE @P_Aggregate_By
+      SELECT CASE @pAggregateBy
                WHEN 'Employee Number' THEN
                  cempno
                WHEN 'Employee Name' THEN
@@ -702,7 +704,7 @@ EXEC CapsPay.rp_employee_deductions
              ndedlimit,
              nytdded,
              cshortdesc,
-             CASE @P_Aggregate_By
+             CASE @pAggregateBy
                WHEN 'Employee Number' THEN
                  1
                WHEN 'Employee Name' THEN
@@ -722,7 +724,7 @@ EXEC CapsPay.rp_employee_deductions
              paramStr
       FROM   #treport
       ORDER  BY
-        CASE @P_Aggregate_By
+        CASE @pAggregateBy
           WHEN 'Employee Number' THEN
             cempno
           WHEN 'Employee Name' THEN
@@ -754,6 +756,8 @@ EXEC CapsPay.rp_employee_deductions
 	  IF OBJECT_ID('tempdb..#tmp_project_Id') IS NOT NULL
         DROP TABLE #tmp_project_Id
   END 
+
+
 
 
 
