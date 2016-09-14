@@ -95,7 +95,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		List<PrintJobDto> processedJobs = new ArrayList<PrintJobDto>();
 		List<ReportGroupAutomationDetailDto> checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
 		boolean isReprintChecks = false;
-		BankCheckNumberDto checkNumberDto = null;
+		BankCheckNumberDto checkNumberDto = new BankCheckNumberDto();
 		BigDecimal totalNetAmount = BigDecimal.ZERO;
 		totalNetAmount.setScale(2, RoundingMode.HALF_UP);
 		
