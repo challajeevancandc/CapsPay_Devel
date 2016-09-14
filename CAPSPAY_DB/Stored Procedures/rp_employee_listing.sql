@@ -2,27 +2,29 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE CapsPay.[rp_employee_listing]@P_Work_State        VARCHAR(MAX),
-                                            @P_Res_State         VARCHAR(MAX),
-                                            @P_Office_Id           VARCHAR(MAX),
-                                            @P_Client_Id      VARCHAR(MAX),
-                                            @P_Project_Id     VARCHAR(MAX),
-                                            @P_CPJob_From       VARCHAR(50),
-                                            @P_CPJob_To         VARCHAR(50),
-                                            @P_Invoice_Date_From VARCHAR(50),
-                                            @P_Invoice_Date_To   VARCHAR(50),
-                                            @P_Check_Date_From   VARCHAR(50),
-                                            @P_Check_Date_To     VARCHAR(50),
-                                            @P_Work_Date_From    VARCHAR(50),
-                                            @P_Work_Date_To      VARCHAR(50),
-                                            @P_L_Print_Days       SMALLINT,
-                                            @P_L_Print_Hours      SMALLINT,
-                                            @P_L_Print_YTD        SMALLINT,
-                                            @P_Aggregate_By      VARCHAR(50),
-                                            @P_Order_By          VARCHAR(50),
-                                            @P_Print_Params      SMALLINT,
-                                            @P_Eor              BIGINT,
-                                            @P_User_Id           BIGINT
+CREATE PROCEDURE CapsPay.[rp_employee_listing]@pWorkState        VARCHAR(MAX),
+                                            @pResState         VARCHAR(MAX),
+                                            @pOffice           VARCHAR(MAX),
+                                            @pClient_from      VARCHAR(MAX),
+											@pClient_to        VARCHAR(50),
+                                            @pProject_from     VARCHAR(MAX),
+											@pProject_to       VARCHAR(50),
+                                            @pCPJob_from       VARCHAR(50),
+                                            @pCPJob_to         VARCHAR(50),
+                                            @pInvoiceDate_from VARCHAR(50),
+                                            @pInvoiceDate_to   VARCHAR(50),
+                                            @pCheckDate_from   VARCHAR(50),
+                                            @pCheckDate_to     VARCHAR(50),
+                                            @pWorkDate_from    VARCHAR(50),
+                                            @pWorkDate_to      VARCHAR(50),
+                                            @plprintDays       SMALLINT,
+                                            @plprintHours      SMALLINT,
+                                            @plprintYTD        SMALLINT,
+                                            @pAggregateBy      VARCHAR(50),
+                                            @pOrderBy          VARCHAR(50),
+                                            @pPrintParams      SMALLINT,
+                                            @peor              BIGINT,
+                                            @pUserId           BIGINT
 AS
     SPROC:
 
@@ -33,29 +35,29 @@ AS
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     
-	   IF isnull(@P_Eor, '57') = '57' -- running from CR, not Application
+	   IF isnull(@peor, '57') = '57' -- running from CR, not Application
         BEGIN
-            SET @P_Work_State = NULL
-            SET @P_Res_State = NULL
-            SET @P_Office_Id = NULL
-            SET @P_Client_Id = 'AEG LIVE - LOS ANGELES'
-            SET @P_Project_Id = NULL
-            SET @P_CPJob_From = '1'
-            SET @P_CPJob_To = '1'
-            SET @P_Invoice_Date_From = '2014-02-02'
-            SET @P_Invoice_Date_To = '2014-02-08'
-            SET @P_Check_Date_From = NULL
-            SET @P_Check_Date_To = NULL
-            SET @P_Work_Date_From = NULL
-            SET @P_Work_Date_To = NULL
-            SET @P_L_Print_Days = NULL
-            SET @P_L_Print_Hours = NULL
-            SET @P_L_Print_YTD = NULL
-            SET @P_Aggregate_By = 'Project'
-            SET @P_Order_By = 'SSN'
-            SET @P_Print_Params = 1
-            SET @P_Eor = 1
-            SET @P_User_Id = 1779
+            SET @pWorkState = NULL
+            SET @pResState = NULL
+            SET @pOffice = NULL
+            SET @pClient_from = 'AEG LIVE - LOS ANGELES'
+            SET @pProject_from = NULL
+            SET @pCPJob_from = '1'
+            SET @pCPJob_to = '1'
+            SET @pInvoiceDate_from = '2014-02-02'
+            SET @pInvoiceDate_to = '2014-02-08'
+            SET @pCheckDate_from = NULL
+            SET @pCheckDate_to = NULL
+            SET @pWorkDate_from = NULL
+            SET @pWorkDate_to = NULL
+            SET @plprintDays = NULL
+            SET @plprintHours = NULL
+            SET @plprintYTD = NULL
+            SET @pAggregateBy = 'Project'
+            SET @pOrderBy = 'SSN'
+            SET @pPrintParams = 1
+            SET @peor = 1
+            SET @pUserId = 1779
         END
 
       -- Development
@@ -89,7 +91,7 @@ AS
 	    (
 	       state_code VARCHAR(2)
 	    )	  
-	  IF @P_Work_State IS NOT NULL     
+	  IF @pWorkState IS NOT NULL     
 	  
 	  BEGIN
 	  
@@ -97,7 +99,7 @@ AS
 		SELECT LTRIM(RTRIM(m.n.value('.[1]','varchar(8000)')))  AS state_code
 				FROM
 					(
-						SELECT CAST('<XMLRoot><RowData>' + REPLACE(@P_Work_State,',','</RowData><RowData>') + '</RowData></XMLRoot>' AS XML) AS x
+						SELECT CAST('<XMLRoot><RowData>' + REPLACE(@pWorkState,',','</RowData><RowData>') + '</RowData></XMLRoot>' AS XML) AS x
 					)t
 			CROSS APPLY x.nodes('/XMLRoot/RowData')m(n)
 	  
@@ -107,7 +109,7 @@ AS
 	    (
 	       res_code VARCHAR(2)
 	    )	  
-	  IF @P_Res_State IS NOT NULL     
+	  IF @pResState IS NOT NULL     
 	  
 	  BEGIN
 	  
@@ -115,7 +117,7 @@ AS
 		SELECT LTRIM(RTRIM(m.n.value('.[1]','varchar(8000)')))  AS state_code
 				FROM
 					(
-						SELECT CAST('<XMLRoot><RowData>' + REPLACE(@P_Res_State,',','</RowData><RowData>') + '</RowData></XMLRoot>' AS XML) AS x
+						SELECT CAST('<XMLRoot><RowData>' + REPLACE(@pResState,',','</RowData><RowData>') + '</RowData></XMLRoot>' AS XML) AS x
 					)t
 			CROSS APPLY x.nodes('/XMLRoot/RowData')m(n)
 	  
@@ -125,12 +127,12 @@ AS
 	    (
 	       client_id INT
 	    )
-	  IF @P_Client_Id IS NOT NULL
+	  IF @pClient_from IS NOT NULL
       
 	  BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_client_Id Select '
-	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+	           + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
 	    @Sql
@@ -140,12 +142,12 @@ AS
 	    (
 	       office_id INT
 	    )
-	  IF @P_office_Id IS NOT NULL
+	  IF @pOffice IS NOT NULL
       
 	  BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_office_id Select '
-	           + REPLACE(@P_Office_Id, ',', ' UNION ALL Select ')
+	           + REPLACE(@pOffice, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
 	    @Sql
@@ -155,12 +157,12 @@ AS
 	    (
 	       project_id INT
 	    )
-	  IF @P_Project_Id IS NOT NULL
+	  IF @pProject_from IS NOT NULL
       
 	  BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_project_id Select '
-	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+	           + REPLACE(@pProject_from, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
 	    @Sql
@@ -171,20 +173,20 @@ AS
       --  -----------------------------------
       SET @ParamStr = ''
 
-      IF @P_Work_State IS NOT NULL
+      IF @pWorkState IS NOT NULL
         BEGIN
             SET @ParamStr = @ParamStr
-                                 + 'Work State: '+@P_Work_State
+                                 + 'Work State: '+@pWorkState
         END
 
-      IF @P_Res_State IS NOT NULL
+      IF @pResState IS NOT NULL
         BEGIN
             SET @ParamStr = @ParamStr
-                                 + 'Residence State: '+@P_Res_State
+                                 + 'Residence State: '+@pResState
 
         END
 
-	  IF @P_Office_Id IS NOT NULL
+	  IF @pOffice IS NOT NULL
 		SET @ParamStr = concat(@ParamStr, 'Office: ', (SELECT     CONVERT(VARCHAR(Max), office.Process_Center_Name) + ', '
                                      FROM      CapsPay.Ax_Office office
 									 INNER JOIN #tmp_office_id	on office.Office_Id = #tmp_office_id.office_id
@@ -193,93 +195,93 @@ AS
         SET @ParamStr = @ParamStr
                              + ';    '
 
-	  IF @P_Client_Id IS NOT NULL
+	  IF @pClient_from IS NOT NULL
 		SET @ParamStr = concat(@ParamStr, 'Client #: ', (SELECT     CONVERT(VARCHAR(Max), clc.am_customer_num) + ', '
                                      FROM      CapsPay.cl_client clc
 									 INNER JOIN #tmp_Client_id	on clc.Client_Id = #tmp_Client_id.Client_Id
                                      FOR Xml Path('')))
 
-	  IF @P_Project_Id IS NOT NULL
+	  IF @pProject_from IS NOT NULL
 		SET @ParamStr = concat(@ParamStr, 'Project: ', (SELECT     CONVERT(VARCHAR(Max), proj.Proj_Name) + ', '
                                      FROM      CapsPay.Cl_Project proj
 									 INNER JOIN #tmp_project_id	on proj.Project_Id = #tmp_project_id.Project_Id
                                      FOR Xml Path('')))
 
-      IF @P_CPJob_From IS NOT NULL
+      IF @pCPJob_from IS NOT NULL
         BEGIN
             SET @ParamStr =CONCAT(@ParamStr
-                                 ,'Client Production Job: ',@P_CPJob_From)
+                                 ,'Client Production Job: ',@pCPJob_from)
 
-            IF @P_CPJob_To IS NOT NULL
-               AND @P_CPJob_To != @P_CPJob_From
+            IF @pCPJob_to IS NOT NULL
+               AND @pCPJob_to != @pCPJob_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   ,' to ',@P_CPJob_To,';    ')
+                                   ,' to ',@pCPJob_to,';    ')
             ELSE
               SET @ParamStr =CONCAT(@ParamStr
                                    ,';    ')
         END
 
-      IF @P_Invoice_Date_From IS NOT NULL
+      IF @pInvoiceDate_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Invoice Date: ',FORMAT(CAST(@P_Invoice_Date_From AS DATE), 'MM/dd/yyyy') )
+                                 , 'Invoice Date: ',FORMAT(CAST(@pInvoiceDate_from AS DATE), 'MM/dd/yyyy') )
 
-            IF @P_Invoice_Date_To IS NOT NULL
-               AND @P_Invoice_Date_To != @P_Invoice_Date_From
+            IF @pInvoiceDate_to IS NOT NULL
+               AND @pInvoiceDate_to != @pInvoiceDate_from
               SET @ParamStr = CONCAT(@ParamStr,
-                                   ' to ',FORMAT(CAST(@P_Invoice_Date_To AS DATE), 'MM/dd/yyyy'),';    ')
+                                   ' to ',FORMAT(CAST(@pInvoiceDate_to AS DATE), 'MM/dd/yyyy'),';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr,
                                     ';    ')
         END
 
-      IF @P_Check_Date_From IS NOT NULL
+      IF @pCheckDate_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr,
-                                 'Check Date: ',FORMAT(CAST(@P_Check_Date_From AS DATE), 'MM/dd/yyyy') )
+                                 'Check Date: ',FORMAT(CAST(@pCheckDate_from AS DATE), 'MM/dd/yyyy') )
 
-            IF @P_Check_Date_To IS NOT NULL
-               AND @P_Check_Date_To != @P_Check_Date_From
+            IF @pCheckDate_to IS NOT NULL
+               AND @pCheckDate_to != @pCheckDate_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   ,' to ',FORMAT(CAST(@P_Check_Date_To AS DATE), 'MM/dd/yyyy'), ';    ')
+                                   ,' to ',FORMAT(CAST(@pCheckDate_to AS DATE), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr
                                    ,';    ')
         END
 
-      IF @P_Work_Date_From IS NOT NULL
+      IF @pWorkDate_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 ,'Work Date: ',FORMAT(CAST(@P_Work_Date_From AS DATE), 'MM/dd/yyyy') )
+                                 ,'Work Date: ',FORMAT(CAST(@pWorkDate_from AS DATE), 'MM/dd/yyyy') )
 
-            IF @P_Work_Date_To IS NOT NULL
-               AND @P_Work_Date_To != @P_Work_Date_From
+            IF @pWorkDate_to IS NOT NULL
+               AND @pWorkDate_to != @pWorkDate_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   , ' to ',FORMAT(CAST(@P_Work_Date_To AS DATE), 'MM/dd/yyyy'), ';    ')
+                                   , ' to ',FORMAT(CAST(@pWorkDate_to AS DATE), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @ParamStr =CONCAT( @ParamStr
                                    ,';    ')
         END
 
-      IF @P_L_Print_Days IS NOT NULL
+      IF @plprintDays IS NOT NULL
         SET @ParamStr = CONCAT(@ParamStr
-                             ,'Include Days: ',(CASE @P_L_Print_Days WHEN 1 THEN 'Yes' ELSE 'No' END), ';    ')
+                             ,'Include Days: ',(CASE @plprintDays WHEN 1 THEN 'Yes' ELSE 'No' END), ';    ')
 
-      IF @P_L_Print_Hours IS NOT NULL
+      IF @plprintHours IS NOT NULL
         SET @ParamStr = CONCAT(@ParamStr
-                             ,'Include Hours: ',(CASE @P_L_Print_Hours WHEN 1 THEN 'Yes' ELSE 'No' END), ';    ')
+                             ,'Include Hours: ',(CASE @plprintHours WHEN 1 THEN 'Yes' ELSE 'No' END), ';    ')
 
-      IF @P_L_Print_YTD IS NOT NULL
+      IF @plprintYTD IS NOT NULL
         SET @ParamStr = CONCAT(@ParamStr
-                             , 'Include YTD Amount: ',(CASE @P_L_Print_YTD WHEN 1 THEN 'Yes' ELSE 'No' END), ';    ' )
+                             , 'Include YTD Amount: ',(CASE @plprintYTD WHEN 1 THEN 'Yes' ELSE 'No' END), ';    ' )
 
-      IF @P_Aggregate_By IS NOT NULL
+      IF @pAggregateBy IS NOT NULL
         SET @ParamStr = CONCAT(@ParamStr
-                             , 'Aggregate By: ',@P_Aggregate_By, ';    ')
+                             , 'Aggregate By: ',@pAggregateBy, ';    ')
 
-      IF @P_Order_By IS NOT NULL
+      IF @pOrderBy IS NOT NULL
         SET @ParamStr = CONCAT(@ParamStr
-                             ,'Order By: ',@P_Order_By, ';    ')
+                             ,'Order By: ',@pOrderBy, ';    ')
 
       --  -----------------------------------
       --  Variables/Temp tables 
@@ -287,20 +289,20 @@ AS
       --
       --  variables 
       --
-      IF(isnull((@P_Aggregate_By), '') = '')
-        SET @P_Aggregate_By = 'Project'
+      IF(isnull((@pAggregateBy), '') = '')
+        SET @pAggregateBy = 'Project'
 
-      IF(isnull((@P_Aggregate_By), '') = '')
-        SET @P_Aggregate_By = 'SSN'
+      IF(isnull((@pAggregateBy), '') = '')
+        SET @pAggregateBy = 'SSN'
 
       SET @UserName = (SELECT CONCAT(isnull(usr.first_Name, '')
                                         , ' '
                                         , isnull(usr.last_name, ''))
                                  FROM   CapsPay.Sys_Security_User usr
-                                 WHERE  usr.Security_User_Id = @P_User_Id) 
+                                 WHERE  usr.Security_User_Id = @pUserId) 
       SET @Eor = (SELECT corp_name
                             FROM   aa_eor
-                            WHERE  Eor_Id = @P_Eor
+                            WHERE  Eor_Id = @peor
                                    AND Is_Deleted = 0) 
       SET @ReportTitle = 'Customer Employee Listing' 
 
@@ -372,7 +374,7 @@ AS
            paramStr       VARCHAR(255)
         )
 
-      IF @P_Eor IS NULL -- Crystal Verify
+      IF @peor IS NULL -- Crystal Verify
         BEGIN
             SELECT *
             FROM   #tResult
@@ -447,26 +449,26 @@ AS
 			 INNER JOIN CapsPay.Tc_Timecard_Type tType		ON tcHed.Timecard_Type_Id = tType.Timecard_Type_Id
              LEFT JOIN CapsPay.Eo_Eor_Employee_Address eor_emp_addr ON sheet.Eor_Employee_Address_Res_Id = eor_emp_addr.Eor_Employee_Address_Id
              LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(tcGross.Client_Prod_Job_Num_Id, batch.Client_Prod_Job_Num_Id, proj.Client_Prod_Job_Num_Id, 0) = cliProd.Client_Prod_Job_Num_Id
-      WHERE  inv_grp.Eor_Id = @P_Eor
-             AND (@P_Client_Id IS NULL 
+      WHERE  inv_grp.Eor_Id = @peor
+             AND (@pClient_from IS NULL 
 						  OR (clc.Client_Id IN (SELECT * FROM #tmp_client_Id)) )
-             AND (@P_Invoice_Date_From IS NULL
-                   OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                       AND inv_grp.pay_date <= @P_Invoice_Date_To))
-             AND (@P_Check_Date_From IS NULL
-                   OR (sheet.pay_date >= @P_Check_Date_From
-                       AND sheet.pay_date <= @P_Check_Date_To))
-             AND (@P_Project_Id IS NULL 
+             AND (@pInvoiceDate_from IS NULL
+                   OR (inv_grp.pay_date >= @pInvoiceDate_from
+                       AND inv_grp.pay_date <= @pInvoiceDate_to))
+             AND (@pCheckDate_from IS NULL
+                   OR (sheet.pay_date >= @pCheckDate_from
+                       AND sheet.pay_date <= @pCheckDate_to))
+             AND (@pProject_from IS NULL 
 						  OR (proj.Project_Id IN (SELECT * FROM #tmp_project_id)) )
-             AND (@P_Work_Date_From IS NULL
-                   OR (tcGross.work_start_date >= @P_Work_Date_From
-                       AND tcGross.work_end_date <= @P_Work_Date_To))
-             AND (@P_CPJob_From IS NULL
-                   OR (cliProd.prod_job_num >= @P_CPJob_From
-                       AND cliProd.prod_job_num <= @P_CPJob_To))
-             AND (@P_Work_State IS NULL 
+             AND (@pWorkDate_from IS NULL
+                   OR (tcGross.work_start_date >= @pWorkDate_from
+                       AND tcGross.work_end_date <= @pWorkDate_to))
+             AND (@pCPJob_from IS NULL
+                   OR (cliProd.prod_job_num >= @pCPJob_from
+                       AND cliProd.prod_job_num <= @pCPJob_to))
+             AND (@pWorkState IS NULL 
 						  OR (tcGross.Work_State IN (SELECT * FROM #tmp_state_code)) )
-             AND	(@P_Res_State IS NULL 
+             AND	(@pResState IS NULL 
 						  OR (eor_emp_addr.State IN (SELECT * FROM	#tmp_res_code)) )
              AND inv_grp.is_sent_to_accounting = 1
              AND inv_grp.Is_Deleted = 0
@@ -499,26 +501,26 @@ AS
 			 INNER JOIN CapsPay.Tc_Timecard_Type tType		ON tcHed.Timecard_Type_Id = tType.Timecard_Type_Id
              LEFT JOIN CapsPay.Eo_Eor_Employee_Address eor_emp_addr ON sheet.Eor_Employee_Address_Res_Id = eor_emp_addr.Eor_Employee_Address_Id
              LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd		ON COALESCE(expense.Client_Prod_Job_Num_Id, batch.Client_Prod_Job_Num_Id, proj.Client_Prod_Job_Num_Id, 0) = cliProd.Client_Prod_Job_Num_Id
-      WHERE  inv_grp.Eor_Id = @P_Eor
-             AND (@P_Client_Id IS NULL 
+      WHERE  inv_grp.Eor_Id = @peor
+             AND (@pClient_from IS NULL 
 						  OR (clc.Client_Id IN (SELECT * FROM #tmp_client_Id)) )
-             AND (@P_Invoice_Date_From IS NULL
-                   OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                       AND inv_grp.pay_date <= @P_Invoice_Date_To))
-             AND (@P_Check_Date_From IS NULL
-                   OR (sheet.pay_date >= @P_Check_Date_From
-                       AND sheet.pay_date <= @P_Check_Date_To))
-             AND (@P_Project_Id IS NULL 
+             AND (@pInvoiceDate_from IS NULL
+                   OR (inv_grp.pay_date >= @pInvoiceDate_from
+                       AND inv_grp.pay_date <= @pInvoiceDate_to))
+             AND (@pCheckDate_from IS NULL
+                   OR (sheet.pay_date >= @pCheckDate_from
+                       AND sheet.pay_date <= @pCheckDate_to))
+             AND (@pProject_from IS NULL 
 						  OR (proj.Project_Id IN (SELECT * FROM #tmp_project_id)) )
-             AND (@P_Work_Date_From IS NULL
-                   OR (expense.Expense_Date >= @P_Work_Date_From
-                       AND expense.Expense_Date <= @P_Work_Date_To))
-             AND (@P_CPJob_From IS NULL
-                   OR (cliProd.prod_job_num >= @P_CPJob_From
-                       AND cliProd.prod_job_num <= @P_CPJob_To))
-             AND (@P_Work_State IS NULL 
+             AND (@pWorkDate_from IS NULL
+                   OR (expense.Expense_Date >= @pWorkDate_from
+                       AND expense.Expense_Date <= @pWorkDate_to))
+             AND (@pCPJob_from IS NULL
+                   OR (cliProd.prod_job_num >= @pCPJob_from
+                       AND cliProd.prod_job_num <= @pCPJob_to))
+             AND (@pWorkState IS NULL 
 						  OR (expense.Work_State IN (SELECT * FROM #tmp_state_code)) )
-             AND	(@P_Res_State IS NULL 
+             AND	(@pResState IS NULL 
 						  OR (eor_emp_addr.State IN (SELECT * FROM	#tmp_res_code)) )
              AND inv_grp.is_sent_to_accounting = 1
              AND inv_grp.Is_Deleted = 0
@@ -551,26 +553,26 @@ AS
 			 INNER JOIN CapsPay.Tc_Timecard_Type tType		ON tcHed.Timecard_Type_Id = tType.Timecard_Type_Id
              LEFT JOIN CapsPay.Eo_Eor_Employee_Address eor_emp_addr ON sheet.Eor_Employee_Address_Res_Id = eor_emp_addr.Eor_Employee_Address_Id
              LEFT JOIN CapsPay.cl_client_prod_job_num cliProd		ON COALESCE(batch.Client_Prod_Job_Num_Id, proj.Client_Prod_Job_Num_Id, 0) = cliProd.Client_Prod_Job_Num_Id
-      WHERE  inv_grp.Eor_Id = @P_Eor
-             AND (@P_Client_Id IS NULL 
+      WHERE  inv_grp.Eor_Id = @peor
+             AND (@pClient_from IS NULL 
 						  OR (clc.Client_Id IN (SELECT * FROM #tmp_client_Id)) )
-             AND (@P_Invoice_Date_From IS NULL
-                   OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                       AND inv_grp.pay_date <= @P_Invoice_Date_To))
-             AND (@P_Check_Date_From IS NULL
-                   OR (sheet.pay_date >= @P_Check_Date_From
-                       AND sheet.pay_date <= @P_Check_Date_To))
-             AND (@P_Project_Id IS NULL 
+             AND (@pInvoiceDate_from IS NULL
+                   OR (inv_grp.pay_date >= @pInvoiceDate_from
+                       AND inv_grp.pay_date <= @pInvoiceDate_to))
+             AND (@pCheckDate_from IS NULL
+                   OR (sheet.pay_date >= @pCheckDate_from
+                       AND sheet.pay_date <= @pCheckDate_to))
+             AND (@pProject_from IS NULL 
 						  OR (proj.Project_Id IN (SELECT * FROM #tmp_project_id)) )
-             AND (@P_Work_Date_From IS NULL
-                   OR (other.Other_Pay_Date >= @P_Work_Date_From
-                       AND other.Other_Pay_Date <= @P_Work_Date_To))
-             AND (@P_CPJob_From IS NULL
-                   OR (cliProd.prod_job_num >= @P_CPJob_From
-                       AND cliProd.prod_job_num <= @P_CPJob_To))
-             AND (@P_Work_State IS NULL 
+             AND (@pWorkDate_from IS NULL
+                   OR (other.Other_Pay_Date >= @pWorkDate_from
+                       AND other.Other_Pay_Date <= @pWorkDate_to))
+             AND (@pCPJob_from IS NULL
+                   OR (cliProd.prod_job_num >= @pCPJob_from
+                       AND cliProd.prod_job_num <= @pCPJob_to))
+             AND (@pWorkState IS NULL 
 						  OR (other.Work_State IN (SELECT * FROM #tmp_state_code)) )
-             AND	(@P_Res_State IS NULL 
+             AND	(@pResState IS NULL 
 						  OR (eor_emp_addr.State IN (SELECT * FROM	#tmp_res_code)) )
              AND inv_grp.is_sent_to_accounting = 1
              AND inv_grp.Is_Deleted = 0)zz
@@ -580,20 +582,20 @@ AS
       --
       INSERT #tmpKeys
       SELECT CASE
-               WHEN @P_Aggregate_By = 'Employee' THEN
+               WHEN @pAggregateBy = 'Employee' THEN
                  ''
                ELSE
                  cli.am_customer_num
              END											AS am_customer_num,
              CASE
-               WHEN @P_Aggregate_By = 'Employee' THEN
+               WHEN @pAggregateBy = 'Employee' THEN
                  ''
                ELSE
                  cli.client_name
              END											AS Client_Name,
              CASE
-               WHEN @P_Aggregate_By = 'Employee'
-                     OR @P_Aggregate_By = 'Client' THEN
+               WHEN @pAggregateBy = 'Employee'
+                     OR @pAggregateBy = 'Client' THEN
                  ''
                ELSE
                  proj.proj_name
@@ -626,20 +628,20 @@ AS
              LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd ON #tmpKeysTC.idclient_prod_job_num = cliProd.Client_Prod_Job_Num_Id
       GROUP  BY
         CASE
-          WHEN @P_Aggregate_By = 'Employee' THEN
+          WHEN @pAggregateBy = 'Employee' THEN
             ''
           ELSE
             cli.am_customer_num
         END,
         CASE
-          WHEN @P_Aggregate_By = 'Employee' THEN
+          WHEN @pAggregateBy = 'Employee' THEN
             ''
           ELSE
             cli.client_name
         END,
         CASE
-          WHEN @P_Aggregate_By = 'Employee'
-                OR @P_Aggregate_By = 'Client' THEN
+          WHEN @pAggregateBy = 'Employee'
+                OR @pAggregateBy = 'Client' THEN
             ''
           ELSE
             proj.proj_name
@@ -681,15 +683,15 @@ AS
       SELECT MAX(#tmpKeys.ideor_employee) AS ideor_employee,
              MAX(#tmpKeys.am_customer_num) AS am_customer_num,
              CASE
-               WHEN @P_Aggregate_By = 'CPJN'
-                     OR @P_CPJob_From IS NOT NULL THEN
+               WHEN @pAggregateBy = 'CPJN'
+                     OR @pCPJob_from IS NOT NULL THEN
                  MAX(cliProd.prod_job_num)
                ELSE
                  ''
              END AS prod_job_num,
              CASE
-               WHEN @P_Aggregate_By = 'CPJN'
-                     OR @P_CPJob_From IS NOT NULL THEN
+               WHEN @pAggregateBy = 'CPJN'
+                     OR @pCPJob_from IS NOT NULL THEN
                  MAX(cliProd.description)
                ELSE
                  ''
@@ -709,7 +711,7 @@ AS
              MAX(loan_out.corp_name) AS corp_name,
              #tmpKeys.Client_Name,
              CASE
-               WHEN @P_Aggregate_By = 'CPJN' THEN
+               WHEN @pAggregateBy = 'CPJN' THEN
                  ''
                ELSE
                  #tmpKeys.Proj_Name
@@ -726,7 +728,7 @@ AS
              @Eor AS AM_cCompany,
              @ReportTitle AS AM_cTitle,
              CASE
-               WHEN @P_Print_Params = 1 THEN
+               WHEN @pPrintParams = 1 THEN
                  @ParamStr
                ELSE
                  ''
@@ -742,7 +744,7 @@ AS
       GROUP  BY
         #tmpKeys.Client_Name,
         CASE
-          WHEN @P_Aggregate_By = 'CPJN' THEN
+          WHEN @pAggregateBy = 'CPJN' THEN
             ''
           ELSE
             #tmpKeys.Proj_Name
@@ -762,7 +764,7 @@ AS
         ccustprdno,
         cprddesc,
         CASE
-          WHEN @P_Order_By = 'SSN' THEN
+          WHEN @pOrderBy = 'SSN' THEN
             cssn
           ELSE
             cempname
