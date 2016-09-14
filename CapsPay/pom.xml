@@ -353,49 +353,42 @@
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>JDBInterface</artifactId>
 			<version>1.0</version>
-			<scope>provided</scope>
 		</dependency>
 		
 		<dependency>
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>DatabaseConnectors</artifactId>
 			<version>1.0</version>
-			<scope>provided</scope>
 		</dependency>
 		
 		<dependency>
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>cvom</artifactId>
 			<version>1.0</version>
-			<scope>provided</scope>
 		</dependency>
 		
 		<dependency>
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>CrystalReportsRuntime</artifactId>
 			<version>1.0</version>
-			<scope>provided</scope>
 		</dependency>
 		
 		<dependency>
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>CrystalCommon2</artifactId>
 			<version>1.0</version>
-			<scope>provided</scope>
 		</dependency>
 		
 		<dependency>
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>keycodeDecoder</artifactId>
 			<version>1.0</version>
-			<scope>provided</scope>
 		</dependency>
 		
 		<dependency>
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>QueryBuilder</artifactId>
 			<version>1.0</version>
-			<scope>provided</scope>
 		</dependency>
 		
 				
@@ -403,14 +396,12 @@
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>logging</artifactId>
 			<version>1.0</version>
-			<scope>provided</scope>
 		</dependency>
 		
 		<dependency>
 			<groupId>com.capspay.crystal</groupId>
 			<artifactId>com.azalea.ufl.barcode</artifactId>
 			<version>1.0</version>
-			<scope>provided</scope>
 		</dependency>
 		<!-- End of crystal -->
     </dependencies>
