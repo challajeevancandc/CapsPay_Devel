@@ -1168,6 +1168,8 @@ Updated_On = GETDATE()
 WHERE  report_id = 1017 
 GO 
 
+UPDATE CapsPay.Rp_Param SET Filter='su_location.loc_state', Source_Report_Value='loc_state' WHERE Param_Id=61
+GO
 
 SELECT     -- emaster.Eor_Employee_Master_Id, eo.Eor_Employee_Id, eo.Eor_Id, eo.Employee_Type_Id, em.Employee_Id, em.*
 em.employee_id
