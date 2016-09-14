@@ -2,23 +2,25 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_alpha_ded_reg_aeg]	@P_Invoice_Group_From VARCHAR(50),
-													@P_Invoice_Group_To   VARCHAR(50),
-													@P_Client_Id       VARCHAR(MAX),-- Customer or Client Number
-													@P_Invoice_From      VARCHAR(50),-- Invoice number
-													@P_Invoice_To        VARCHAR(50),-- Invoice number
-													@P_Job_Id          VARCHAR(50),-- Job number
-													@P_Batch_From        VARCHAR(50),-- Transaction or Batch number
-													@P_Batch_To          VARCHAR(50),-- Transaction or Batch number
-													@P_Invoice_Date_From  VARCHAR(50),-- invoice date
-													@P_Invoice_Date_To    VARCHAR(50),-- invoice date
-													@P_SSN_From          VARCHAR(50),-- Employee Number from
-													@P_SSN_To            VARCHAR(50),-- Employee Number to    
-													@P_Aggregate_By       VARCHAR(25),-- Group by options, only used to display the header b in this report
-													@P_Sort_By            VARCHAR(50),-- Sort by
-													@P_Eor               BIGINT,-- peor
-													@P_User_Id            BIGINT,-- User running report
-													@P_PrintParams       SMALLINT -- Report parameters
+CREATE PROCEDURE [CapsPay].[rp_alpha_ded_reg_aeg]	@pInvoiceGroup_from VARCHAR(50),
+													@pInvoiceGroup_to   VARCHAR(50),
+													@pClient_from       VARCHAR(MAX),-- Customer or Client Number
+													@pClient_to         VARCHAR(50),-- Customer or Client Number
+													@pInvoice_from      VARCHAR(50),-- Invoice number
+													@pInvoice_to        VARCHAR(50),-- Invoice number
+													@pJob_from          VARCHAR(50),-- Job number
+													@pJob_to            VARCHAR(50),-- Job number
+													@pBatch_from        VARCHAR(50),-- Transaction or Batch number
+													@pBatch_to          VARCHAR(50),-- Transaction or Batch number
+													@pInvoiceDate_from  VARCHAR(50),-- invoice date
+													@pInvoiceDate_to    VARCHAR(50),-- invoice date
+													@pSSN_from          VARCHAR(50),-- Employee Number from
+													@pSSN_to            VARCHAR(50),-- Employee Number to    
+													@pAggregateBy       VARCHAR(25),-- Group by options, only used to display the header b in this report
+													@pSortBy            VARCHAR(50),-- Sort by
+													@peor               BIGINT,-- peor
+													@pUserId            BIGINT,-- User running report
+													@pPrintParams       SMALLINT -- Report parameters
 AS
     SPROC:
 
@@ -60,12 +62,12 @@ AS
 	    (
 	       client_id INT
 	    )
-	  IF @P_Client_Id IS NOT NULL
+	  IF @pClient_from IS NOT NULL
       
 	  BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_employee_id Select '
-	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+	           + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
 	    @Sql
@@ -75,12 +77,12 @@ AS
 	    (
 	       project_id INT
 	    )
-	  IF @P_Job_Id IS NOT NULL
+	  IF @pJob_from IS NOT NULL
       
 	  BEGIN
 
 	  SET @Sql='INSERT INTO #tmp_job_id Select '
-	           + REPLACE(@P_Job_Id, ',', ' UNION ALL Select ')
+	           + REPLACE(@pJob_from, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
 	    @Sql
@@ -94,75 +96,75 @@ AS
 
       SET @ParamStr = ''
 
-      IF @P_Eor IS NOT NULL
+      IF @peor IS NOT NULL
         SET @ParamStr = concat(@ParamStr, 'Corp: ', (SELECT corp_name
                                                                FROM   CapsPay.Aa_Eor
-                                                               WHERE  Eor_Id = @P_Eor), ';    ')
+                                                               WHERE  Eor_Id = @peor), ';    ')
 
-	  IF @P_Client_Id IS NOT NULL
+	  IF @pClient_from IS NOT NULL
 		SET @ParamStr = concat(@ParamStr, 'Client #: ', (SELECT     CONVERT(VARCHAR(Max), clc.am_customer_num) + ', '
                                      FROM      CapsPay.cl_client clc
 									 INNER JOIN #tmp_Client_id	on clc.Client_Id = #tmp_Client_id.Client_Id
                                      FOR Xml Path('')))
 
-      IF @P_Invoice_From IS NOT NULL
+      IF @pInvoice_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice #: ', @P_Invoice_From)
+            SET @ParamStr = concat(@ParamStr, 'Invoice #: ', @pInvoice_from)
 
-            IF @P_Invoice_To IS NOT NULL
-               AND @P_Invoice_To != @P_Invoice_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Invoice_To, ';    ')
+            IF @pInvoice_to IS NOT NULL
+               AND @pInvoice_to != @pInvoice_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pInvoice_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Job_Id IS NOT NULL
+      IF @pJob_from IS NOT NULL
         
             SET @ParamStr = concat(@ParamStr, 'Job #: ', (select (SELECT     CONVERT(VARCHAR(Max), clp.Job_Number) + ', '
                                      FROM      CapsPay.cl_Project clp
 									 INNER JOIN #tmp_job_id	on clp.Project_Id = #tmp_job_id.project_id
                                      FOR Xml Path('')) as job_name))
         
-      IF @P_Batch_From IS NOT NULL
+      IF @pBatch_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Batch #: ', @P_Batch_From)
+            SET @ParamStr = concat(@ParamStr, 'Batch #: ', @pBatch_from)
 
-            IF @P_Batch_To IS NOT NULL
-               AND @P_Batch_To != @P_Batch_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Batch_To, ';    ')
+            IF @pBatch_to IS NOT NULL
+               AND @pBatch_to != @pBatch_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pBatch_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Invoice_Date_From IS NOT NULL
+      IF @pInvoiceDate_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', format(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
 
-            IF @P_Invoice_Date_To IS NOT NULL
-               AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+            IF @pInvoiceDate_to IS NOT NULL
+               AND @pInvoiceDate_to != @pInvoiceDate_from
+              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_SSN_From IS NOT NULL
+      IF @pSSN_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'SSN #: ', @P_SSN_From)
+            SET @ParamStr = concat(@ParamStr, 'SSN #: ', @pSSN_from)
 
-            IF @P_SSN_To IS NOT NULL
-               AND @P_SSN_To != @P_SSN_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_SSN_To, ';    ')
+            IF @pSSN_to IS NOT NULL
+               AND @pSSN_to != @pSSN_from
+              SET @ParamStr = concat(@ParamStr, ' to ', @pSSN_to, ';    ')
             ELSE
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Aggregate_By IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Aggregate By: ', @P_Aggregate_By)
+      IF @pAggregateBy IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Aggregate By: ', @pAggregateBy)
       ELSE
         SET @ParamStr = concat(@ParamStr, ';    ')
 
-      IF @P_Sort_By IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Sort By: ', @P_Sort_By)
+      IF @pSortBy IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Sort By: ', @pSortBy)
       ELSE
         SET @ParamStr =concat(@ParamStr, ';    ')
 
@@ -201,7 +203,7 @@ AS
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
-      IF @P_Eor IS NULL
+      IF @peor IS NULL
         BEGIN
             SELECT *
             FROM   #tFinal
@@ -237,34 +239,34 @@ AS
                     ON inv_grp.Client_Id = cli.Client_Id
              LEFT JOIN CapsPay.Cl_Project proj
                     ON inv_grp.Project_Id = proj.Project_Id
-      WHERE  ( isnull(CONVERT(VARCHAR, @P_Eor), '') = ''
-                OR @P_Eor = inv_grp.Eor_Id )
-             AND ( isnull(@P_Invoice_Group_From, '') = ''
-                    OR @P_Invoice_Group_From <= inv_grp.Invoice_Group_Id )
-             AND ( isnull(@P_Invoice_Group_To, '') = ''
-                    OR @P_Invoice_Group_To >= inv_grp.Invoice_Group_Id )
-             AND ( @P_Client_Id IS NULL
+      WHERE  ( isnull(CONVERT(VARCHAR, @peor), '') = ''
+                OR @peor = inv_grp.Eor_Id )
+             AND ( isnull(@pInvoiceGroup_from, '') = ''
+                    OR @pInvoiceGroup_from <= inv_grp.Invoice_Group_Id )
+             AND ( isnull(@pInvoiceGroup_to, '') = ''
+                    OR @pInvoiceGroup_to >= inv_grp.Invoice_Group_Id )
+             AND ( @pClient_from IS NULL
                               OR (cli.Client_Id IN (SELECT *
                                                        FROM   #tmp_client_id)) )
-             AND ( isnull(@P_Invoice_From, '') = ''
-                    OR @P_Invoice_From <= inv.invoice_num )
-             AND ( isnull(@P_Invoice_To, '') = ''
-                    OR @P_Invoice_To >= inv.invoice_num )
-             AND ( isnull(@P_Batch_From, '') = ''
-                    OR @P_Batch_From <= batch.Batch_Id )
-             AND ( isnull(@P_Batch_To, '') = ''
-                    OR @P_Batch_To >= batch.Batch_Id )
-             AND ( isnull(@P_Invoice_Date_From, '') = ''
-                    OR @P_Invoice_Date_From <= inv_grp.pay_date )
-             AND ( isnull(@P_Invoice_Date_To, '') = ''
-                    OR @P_Invoice_Date_To >= inv_grp.pay_date )
-             AND ( @P_Job_Id IS NULL
+             AND ( isnull(@pInvoice_from, '') = ''
+                    OR @pInvoice_from <= inv.invoice_num )
+             AND ( isnull(@pInvoice_to, '') = ''
+                    OR @pInvoice_to >= inv.invoice_num )
+             AND ( isnull(@pBatch_from, '') = ''
+                    OR @pBatch_from <= batch.Batch_Id )
+             AND ( isnull(@pBatch_to, '') = ''
+                    OR @pBatch_to >= batch.Batch_Id )
+             AND ( isnull(@pInvoiceDate_from, '') = ''
+                    OR @pInvoiceDate_from <= inv_grp.pay_date )
+             AND ( isnull(@pInvoiceDate_to, '') = ''
+                    OR @pInvoiceDate_to >= inv_grp.pay_date )
+             AND ( @pJob_from IS NULL
                               OR (proj.Project_Id IN (SELECT *
                                                        FROM   #tmp_job_id)) )
-             AND ( isnull(@P_SSN_From, '') = ''
-                    OR @P_SSN_From <= mast.SSN )
-             AND ( isnull(@P_SSN_To, '') = ''
-                    OR @P_SSN_To >= mast.SSN )
+             AND ( isnull(@pSSN_from, '') = ''
+                    OR @pSSN_from <= mast.SSN )
+             AND ( isnull(@pSSN_to, '') = ''
+                    OR @pSSN_to >= mast.SSN )
 
       CREATE TABLE #tDeductions
         (
@@ -681,7 +683,7 @@ AS
                END )                                                                                                  AS cssn,
              #tDeductions.amount                                                                                      AS ndedamt,
              #tDeductions.ytd_amount                                                                                  AS nytdded,
-             ( CASE RTRIM(LTRIM(@P_Aggregate_By))
+             ( CASE RTRIM(LTRIM(@pAggregateBy))
                  WHEN 'Invoice' THEN 'Invoice'
                  ELSE NULL
                END )                                                                                                  AS cAggregateBy,
@@ -689,7 +691,7 @@ AS
              aeor.corp_name																							  AS AM_cCompany,
              'Alpha Deduction Register Report'                                                                        AS AM_cTitle,
              CASE
-               WHEN @P_PrintParams = 1 THEN @ParamStr
+               WHEN @pPrintParams = 1 THEN @ParamStr
                ELSE ''
              END                                                                                                      AS paramStr
       FROM   #tDeductions
@@ -707,7 +709,7 @@ AS
              LEFT JOIN CapsPay.Aa_Eor aeor
                     ON aeor.Eor_Id = #tDeductions.ideor                       
              LEFT JOIN CapsPay.Sys_Security_User ss_user
-                    ON ss_user.Security_User_Id = @P_User_Id
+                    ON ss_user.Security_User_Id = @pUserId
                        AND ss_user.Is_Deleted = 0
              LEFT JOIN CapsPay.Cl_Project proj
                     ON proj.Project_Id = inv_grp.Project_Id
