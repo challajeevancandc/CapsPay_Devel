@@ -164,6 +164,21 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					} else if (selectedRecord.paymentStatus != 'C') {
 						Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
 					}*/
+					var eorEmployeeIdArr = [];
+					for (var i = 0; i < recordsSelected.length; i++ ) {
+						if (recordsSelected[i].get('eorEmployeeId')) {
+							eorEmployeeIdArr.push(recordsSelected[i].get('eorEmployeeId'));
+						}
+
+					}
+					var sortArr = eorEmployeeIdArr.slice().sort();
+					for (var i = 0; i < eorEmployeeIdArr.length - 1; i++ ) {
+
+						if (sortArr[i + 1] != sortArr[i]) {
+							Helper.showMessage('Error', "We cant do wrong eor employee adjustment with different SSN", null, Ext.MessageBox.INFO);
+							return;
+						}
+					}
 					if (targetssn == '') {
 						Ext.Msg.alert("Error", "Please search for the wage-move SSN, or blank out the SSN field.");
 					} else if (recordsSelected == undefined || recordsSelected.length > 1) {
@@ -297,7 +312,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		} else if (adjustmentType == 'WRONG_EMPLOYEE') {
 			var paramsObject = {
 					batchId : newBatchId,
-					paySheetId : selectedRecords[0].getData().paySheetId,
+					paySheetId : paySheetIds,
 					userId : Helper.getLoginUserId(),
 					isNegativeOnly : 0,
 					negativeType : voidCheckRd == 1 ? voidCheckRd : rdCheckCashedCorrect,
