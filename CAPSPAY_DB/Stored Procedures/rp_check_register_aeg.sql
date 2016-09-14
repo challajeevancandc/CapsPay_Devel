@@ -6,30 +6,34 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_check_register_aeg] @P_Office             VARCHAR(50),
-                                                   @P_Client_Id          VARCHAR(Max),
-                                                   @P_Project_Id         VARCHAR(Max),
-                                                   @P_Cpjob              VARCHAR(Max),
-                                                   @P_Job_Number         VARCHAR(Max),
-                                                   @P_Invoice_Group_From VARCHAR(50),
-                                                   @P_Invoice_Group_To   VARCHAR(50),
-                                                   @P_Invoice_From       VARCHAR(50),
-                                                   @P_Invoice_To         VARCHAR(50),
-                                                   @P_Batch_From         VARCHAR(50),
-                                                   @P_Batch_To           VARCHAR(50),
-                                                   @P_Ssn_From           VARCHAR(50),
-                                                   @P_Ssn_To             VARCHAR(50),
-                                                   @P_Invoice_Date_From  VARCHAR(50),
-                                                   @P_Invoice_Date_To    VARCHAR(50),
-                                                   @P_Work_Date_From     VARCHAR(50),
-                                                   @P_Work_Date_To       VARCHAR(50),
-                                                   @P_Check_Date_From    VARCHAR(50),
-                                                   @P_Check_Date_To      VARCHAR(50),
-                                                   @P_Aggregate_By       VARCHAR(50),
-                                                   @P_Order_By           VARCHAR(50),
-                                                   @P_Print_Params       SMALLINT,
-                                                   @P_Eor                BIGINT,
-                                                   @P_User_Id            BIGINT
+CREATE PROCEDURE [CapsPay].[rp_check_register_aeg] @pOffice             VARCHAR(50),
+                                                   @pClient_from          VARCHAR(Max),
+												   @pClient_to         VARCHAR(50),
+                                                   @pProject_from         VARCHAR(Max),
+												   @pProject_to        VARCHAR(50),
+                                                   @pCPJob_from              VARCHAR(Max),
+												   @pCPJob_to          VARCHAR(50),
+                                                   @pJob_from         VARCHAR(Max),
+												   @pJob_to            VARCHAR(50),
+                                                   @pInvoiceGroup_from VARCHAR(50),
+                                                   @pInvoiceGroup_to   VARCHAR(50),
+                                                   @pInvoice_from       VARCHAR(50),
+                                                   @pInvoice_to         VARCHAR(50),
+                                                   @pBatch_from         VARCHAR(50),
+                                                   @pBatch_to           VARCHAR(50),
+                                                   @pSSN_from           VARCHAR(50),
+                                                   @pSSN_to             VARCHAR(50),
+                                                   @pInvoiceDate_from  VARCHAR(50),
+                                                   @pInvoiceDate_to    VARCHAR(50),
+                                                   @pWorkDate_from     VARCHAR(50),
+                                                   @pWorkDate_to       VARCHAR(50),
+                                                   @pCheckDate_from    VARCHAR(50),
+                                                   @pCheckDate_to      VARCHAR(50),
+                                                   @pAggregateBy       VARCHAR(50),
+                                                   @pOrderBy           VARCHAR(50),
+                                                   @pPrintParams       SMALLINT,
+                                                   @peor                BIGINT,
+                                                   @pUserId            BIGINT
 AS
   BEGIN
       SET Nocount ON;
@@ -85,37 +89,37 @@ AS
       DECLARE @Idpay_Sheet VARCHAR(10);
       DECLARE @Sql NVARCHAR(Max);
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from CR, not Application
+      IF isnull(CONVERT(VARCHAR, @peor), '') = '' -- running from CR, not Application
         BEGIN
-            SET @P_Office = NULL;
-            SET @P_Client_Id = NULL;
-            SET @P_Project_Id = NULL;
-            SET @P_Cpjob = NULL;
-            SET @P_Job_Number = NULL;
-            SET @P_Invoice_Group_From = NULL;
-            SET @P_Invoice_Group_To = NULL;
-            SET @P_Invoice_From = '1000498489';
-            SET @P_Invoice_To = '1000498489';
-            SET @P_Batch_From = NULL;
-            SET @P_Batch_To = NULL;
-            SET @P_Invoice_Date_From = NULL;
-            SET @P_Invoice_Date_To = NULL;
-            SET @P_Work_Date_From = NULL;
-            SET @P_Work_Date_To = NULL;
-            SET @P_Ssn_From = NULL;
-            SET @P_Ssn_To = NULL;
-            SET @P_Aggregate_By = 'Invoice';
-            SET @P_Eor = 1;
-            SET @P_User_Id = 8;
-            SET @P_Print_Params = 1;
+            SET @pOffice = NULL;
+            SET @pClient_from = NULL;
+            SET @pProject_from = NULL;
+            SET @pCPJob_from = NULL;
+            SET @pJob_from = NULL;
+            SET @pInvoiceGroup_from = NULL;
+            SET @pInvoiceGroup_to = NULL;
+            SET @pInvoice_from = '1000498489';
+            SET @pInvoice_to = '1000498489';
+            SET @pBatch_from = NULL;
+            SET @pBatch_to = NULL;
+            SET @pInvoiceDate_from = NULL;
+            SET @pInvoiceDate_to = NULL;
+            SET @pWorkDate_from = NULL;
+            SET @pWorkDate_to = NULL;
+            SET @pSSN_from = NULL;
+            SET @pSSN_to = NULL;
+            SET @pAggregateBy = 'Invoice';
+            SET @peor = 1;
+            SET @pUserId = 8;
+            SET @pPrintParams = 1;
         END;
 
       --  ---------------------------
       --  check parameters
       --  ---------------------------
       --  default to 'Invoice' ** hard-coded to Invoice in AM
-      IF @P_Aggregate_By IS NULL
-        SET @P_Aggregate_By = 'Invoice';
+      IF @pAggregateBy IS NULL
+        SET @pAggregateBy = 'Invoice';
 
       --
       --  Parameter/criteria string
@@ -126,18 +130,18 @@ AS
       --
       SET @Idoffice = (SELECT office_id
                        FROM   Capspay.Ax_Office
-                       WHERE  process_center_name = @P_Office
+                       WHERE  process_center_name = @pOffice
                               AND is_deleted = 0);
       SET @Swgv_Username = (SELECT concat(usr.first_name, ' ', usr.last_name)
                             FROM   Capspay.Sys_Security_User usr
-                            WHERE  usr.security_user_id = @P_User_Id);
+                            WHERE  usr.security_user_id = @pUserId);
       SET @Eor = (SELECT corp_name
                   FROM   Capspay.Aa_Eor
-                  WHERE  eor_id = @P_Eor
+                  WHERE  eor_id = @peor
                          AND is_deleted = 0);
       SET @Logo_Path = (SELECT isnull(logo_path, 'CAPSUniversalLogo.jpg')
                         FROM   Capspay.Aa_Eor
-                        WHERE  eor_id = @P_Eor
+                        WHERE  eor_id = @peor
                                AND is_deleted = 0);
       SET @Reporttitle = 'EMPLOYEE CHECK REGISTER';
       --  -----------------------------------
@@ -191,7 +195,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -202,7 +206,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@pProject_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -213,7 +217,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_client_prod_job_num_id Select '
-               + REPLACE(@P_Cpjob, ',', ' UNION ALL Select ')
+               + REPLACE(@pCPJob_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -224,7 +228,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_project_job_num Select '
-               + REPLACE(@P_Job_Number, ',', ' UNION ALL Select ')
+               + REPLACE(@pJob_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -309,42 +313,42 @@ AS
       INNER JOIN Capspay.Eo_Eor_Employee_Master mast ON eor_emp.eor_employee_master_id = mast.eor_employee_master_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON proj.client_prod_job_num_id = cliProd.client_prod_job_num_id
                                                            AND cliProd.is_deleted = 0
-      WHERE      inv_grp.eor_id = @P_Eor
-                 AND (@P_Invoice_Group_From IS NULL
-                       OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
-                           AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
-                 AND (@P_Office IS NULL
+      WHERE      inv_grp.eor_id = @peor
+                 AND (@pInvoiceGroup_from IS NULL
+                       OR (inv_grp.invoice_group_id >= @pInvoiceGroup_from
+                           AND inv_grp.invoice_group_id <= @pInvoiceGroup_to))
+                 AND (@pOffice IS NULL
                        OR (batch.office_id = @Idoffice))
-                 AND (@P_Invoice_From IS NULL
-                       OR (inv.invoice_num >= @P_Invoice_From
-                           AND inv.invoice_num <= @P_Invoice_To))
-                 AND (@P_Batch_From IS NULL
-                       OR (batch.batch_id >= @P_Batch_From
-                           AND batch.batch_id <= @P_Batch_To))
-                 AND (@P_Ssn_From IS NULL
-                       OR (mast.ssn >= @P_Ssn_From
-                           AND mast.ssn <= @P_Ssn_To))
-                 AND (@P_Client_Id IS NULL
+                 AND (@pInvoice_from IS NULL
+                       OR (inv.invoice_num >= @pInvoice_from
+                           AND inv.invoice_num <= @pInvoice_to))
+                 AND (@pBatch_from IS NULL
+                       OR (batch.batch_id >= @pBatch_from
+                           AND batch.batch_id <= @pBatch_to))
+                 AND (@pSSN_from IS NULL
+                       OR (mast.ssn >= @pSSN_from
+                           AND mast.ssn <= @pSSN_to))
+                 AND (@pClient_from IS NULL
                        OR (cli.client_id IN (SELECT *
                                              FROM   #tmp_client_id)))
-                 AND (@P_Project_Id IS NULL
+                 AND (@pProject_from IS NULL
                        OR (Proj.project_id IN (SELECT *
                                                FROM   #tmp_project_id)))
-                 AND (@P_Cpjob IS NULL
+                 AND (@pCPJob_from IS NULL
                        OR (cliProd.prod_job_num IN (SELECT client_prod_job_num_id
                                                     FROM   #tmp_client_prod_job_num_id)))
-                 AND (@P_Job_Number IS NULL
+                 AND (@pJob_from IS NULL
                        OR (proj.job_number IN (SELECT project_job_num
                                                FROM   #tmp_project_job_num)))
-                 AND (@P_Invoice_Date_From IS NULL
-                       OR (inv_grp.pay_date >= @P_Invoice_Date_From
-                           AND inv_grp.pay_date <= @P_Invoice_Date_To))
-                 AND (@P_Work_Date_From IS NULL
-                       OR (tcHeader.start_of_week >= @P_Work_Date_From
-                           AND tcHeader.start_of_week <= @P_Work_Date_To))
-                 AND (@P_Check_Date_From IS NULL
-                       OR (sheet.pay_date >= @P_Check_Date_From
-                           AND sheet.pay_date <= @P_Check_Date_To))
+                 AND (@pInvoiceDate_from IS NULL
+                       OR (inv_grp.pay_date >= @pInvoiceDate_from
+                           AND inv_grp.pay_date <= @pInvoiceDate_to))
+                 AND (@pWorkDate_from IS NULL
+                       OR (tcHeader.start_of_week >= @pWorkDate_from
+                           AND tcHeader.start_of_week <= @pWorkDate_to))
+                 AND (@pCheckDate_from IS NULL
+                       OR (sheet.pay_date >= @pCheckDate_from
+                           AND sheet.pay_date <= @pCheckDate_to))
                  AND inv_grp.is_deleted = 0
       GROUP      BY
         inv_grp.invoice_group_id,
@@ -901,11 +905,11 @@ AS
 
       SELECT     sheet.pay_sheet_id,
                  CASE
-                   WHEN isnull(@P_Aggregate_By, 'Invoice') = 'Invoice' THEN
+                   WHEN isnull(@pAggregateBy, 'Invoice') = 'Invoice' THEN
                      CAST(MAX(inv_grp.invoice_group_id) AS CHAR)
-                   WHEN @P_Aggregate_By = 'Job' THEN
+                   WHEN @pAggregateBy = 'Job' THEN
                      MAX(proj.job_number)
-                   WHEN @P_Aggregate_By = 'Employee' THEN
+                   WHEN @pAggregateBy = 'Employee' THEN
                      MAX(mast.ssn)
                    ELSE
                      CAST(MAX(inv_grp.invoice_group_id) AS CHAR)
@@ -939,15 +943,15 @@ AS
                  END AS ccompany,
                  MAX(proj.proj_name) AS cjobname,
                  CASE
-                   WHEN(@P_Aggregate_By = 'Invoice'
-                         OR @P_Aggregate_By = 'Job') THEN
+                   WHEN(@pAggregateBy = 'Invoice'
+                         OR @pAggregateBy = 'Job') THEN
                      MAX(cliProd.prod_job_num)
                    ELSE
                      ''
                  END AS cpono,
                  CASE
-                   WHEN(@P_Aggregate_By = 'Invoice'
-                         OR @P_Aggregate_By = 'Job') THEN
+                   WHEN(@pAggregateBy = 'Invoice'
+                         OR @pAggregateBy = 'Job') THEN
                      MAX(cliProd.description)
                    ELSE
                      ''
@@ -972,15 +976,15 @@ AS
                  MIN(pcGross.work_start_date) AS dworkstart,
                  MAX(pcGross.work_end_date) AS dworkend,
                  CASE
-                   WHEN(@P_Aggregate_By = 'Invoice'
-                         OR @P_Aggregate_By = 'Job') THEN
+                   WHEN(@pAggregateBy = 'Invoice'
+                         OR @pAggregateBy = 'Job') THEN
                      MAX(cliProd.prod_job_num)
                    ELSE
                      ''
                  END AS ccustprdno,
                  CASE
-                   WHEN(@P_Aggregate_By = 'Invoice'
-                         OR @P_Aggregate_By = 'Job') THEN
+                   WHEN(@pAggregateBy = 'Invoice'
+                         OR @pAggregateBy = 'Job') THEN
                      MAX(cliProd.description)
                    ELSE
                      ''
@@ -1068,7 +1072,7 @@ AS
                  @Eor AS AM_cCompany,
                  @Reporttitle AS AM_cTitle,
                  CASE
-                   WHEN @P_Print_Params = 1 THEN
+                   WHEN @pPrintParams = 1 THEN
                      @Paramstr
                    ELSE
                      ''
@@ -1538,9 +1542,9 @@ AS
       ORDER  BY
         caggregate,
         CASE
-          WHEN isnull(@P_Order_By, 'Check') = 'Check' THEN
+          WHEN isnull(@pOrderBy, 'Check') = 'Check' THEN
             cchkno
-          WHEN @P_Order_By = 'Employee Number' THEN
+          WHEN @pOrderBy = 'Employee Number' THEN
             cssn
           ELSE
             cempname
