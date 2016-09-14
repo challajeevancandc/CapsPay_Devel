@@ -404,7 +404,7 @@ AS
              SELECT     Tch.pay_sheet_id,
                         tch.timecard_header_id,
                         un.union_local_id,
-                        Un.union_id,
+                        NULL AS union_id,
                         isnull(Tcg.work_start_date, Tcd.g_date) AS Work_start_date,
                         isnull(Tcg.work_end_date, Tcd.g_date) AS Work_end_date,
                         Tcg.g_gross AS Pay_amount,
@@ -428,7 +428,7 @@ AS
              SELECT     Tch.pay_sheet_id,
                         tch.timecard_header_id,
                         un.union_local_id,
-                        Un.union_id,
+                        NULL AS union_id,
                         Tcg.work_start_date AS Work_start_date,
                         Tcg.work_end_date AS Work_end_date,
                         Tcg.g_gross AS Pay_amount,
@@ -450,7 +450,7 @@ AS
              SELECT     Tch.pay_sheet_id,
                         tch.timecard_header_id,
                         un.union_local_id,
-                        Un.union_id,
+                        NULL AS union_id,
                         Tce.expense_date AS Work_start_date,
                         Tce.expense_date AS Work_end_date,
                         ROUND(Tce.expense_amount,2) AS Pay_amount,
@@ -472,7 +472,7 @@ AS
               SELECT     Tch.pay_sheet_id,
                          tch.timecard_header_id,
                          un.union_local_id,
-                         Un.union_id,
+                         NULL AS union_id,
                          Tco.other_pay_date AS Work_start_date,
                          Tco.other_pay_date AS Work_end_date,
                          Tco.other_pay_total_gross AS Pay_amount,
@@ -495,7 +495,7 @@ AS
       --  ---------------------
       SELECT     #tmpscrkeysps.pay_sheet_id,
                  isnull(iif(Tcg.is_void_check > Tcg.is_negative_adjustment, Tcg.is_void_check, Tcg.is_negative_adjustment), 0) AS Is_negative,
-                 Un.union_id,
+                 NULL AS union_id,
                  MIN(CASE
                        WHEN tcg.is_negative_adjustment = 1 THEN
                          NULL
@@ -542,8 +542,7 @@ AS
                                               AND Un.is_deleted = 0
       GROUP      BY
         #tmpscrkeysps.pay_sheet_id,
-        isnull(iif(Tcg.is_void_check > Tcg.is_negative_adjustment, Tcg.is_void_check, Tcg.is_negative_adjustment), 0),
-        Un.union_id
+        isnull(iif(Tcg.is_void_check > Tcg.is_negative_adjustment, Tcg.is_void_check, Tcg.is_negative_adjustment), 0)
 
       CREATE INDEX Ix_tmpscrgross_pay_sheet_id_is_negative
         ON #tmpscrgross(pay_sheet_id, is_negative)
@@ -860,7 +859,7 @@ AS
                  Chk.check_number,
                  #tmp_Min_Max_Work_Dates.min_work_date AS min_work_date,
                  #tmp_Min_Max_Work_Dates.max_work_date AS max_work_date,
-                 #tmpscrgross.union_id AS Union_id,
+                 NULL AS Union_id,
                  #tmpscrgross.taxable_gross AS Taxable_gross,
                  #tmpscrgross.nontaxable_gross AS Nontaxable_gross,
                  #tmpscrgross.corp_gross AS Corp_gross,
