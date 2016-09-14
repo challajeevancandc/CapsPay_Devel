@@ -2,24 +2,24 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_employee_earnings_tax_withholding] @P_State_Code_Range_From VARCHAR(50),
-                                                             @P_State_Code_Range_To   VARCHAR(50),
-                                                             @P_WCType_From         VARCHAR(50),
-                                                             @P_WCType_To           VARCHAR(50),
-                                                             @P_SSN_From            VARCHAR(50),
-                                                             @P_SSN_To              VARCHAR(50),
-                                                             @P_Last_Name_From       VARCHAR(50),
-                                                             @P_Last_Name_To         VARCHAR(50),
-                                                             @P_Pay_Type_From        VARCHAR(50),
-                                                             @P_Pay_Type_To          VARCHAR(50),
-                                                             @P_Year                VARCHAR(4),
-                                                             @P_Pay_Period_From      VARCHAR(50),
-                                                             @P_Pay_Period_To        VARCHAR(50),
-                                                             @P_Combo               VARCHAR(50),
-                                                             @P_Sort_By              VARCHAR(50),
-                                                             @P_Print_Params         VARCHAR(1),
-                                                             @P_Eor                 VARCHAR(50),
-                                                             @P_User_Id              VARCHAR(50)
+CREATE PROCEDURE [CapsPay].[rp_employee_earnings_tax_withholding] @pStateCodeRange_from VARCHAR(50),
+                                                             @pStateCodeRange_to   VARCHAR(50),
+                                                             @pWCType_from         VARCHAR(50),
+                                                             @pWCType_to           VARCHAR(50),
+                                                             @pSSN_from            VARCHAR(50),
+                                                             @pSSN_to              VARCHAR(50),
+                                                             @pLastName_from       VARCHAR(50),
+                                                             @pLastName_to         VARCHAR(50),
+                                                             @pPayType_from        VARCHAR(50),
+                                                             @pPayType_to          VARCHAR(50),
+                                                             @pYear                VARCHAR(4),
+                                                             @pPayPeriod_from      VARCHAR(50),
+                                                             @pPayPeriod_to        VARCHAR(50),
+                                                             @pCombo               VARCHAR(50),
+                                                             @pSortBy              VARCHAR(50),
+                                                             @pPrintParams         VARCHAR(1),
+                                                             @peor                 VARCHAR(50),
+                                                             @pUserId              VARCHAR(50)
 AS
     SPROC:
 
@@ -56,101 +56,101 @@ AS
 
       SET @ParamStr = ''
 
-      IF @P_State_Code_Range_From IS NOT NULL
+      IF @pStateCodeRange_from IS NOT NULL
         BEGIN
             SET @ParamStr = @ParamStr
-                                 + 'State Code: '+@P_State_Code_Range_From 
+                                 + 'State Code: '+@pStateCodeRange_from 
 
-            IF @P_State_Code_Range_To IS NOT NULL
-               AND @P_State_Code_Range_To != @P_State_Code_Range_From
+            IF @pStateCodeRange_to IS NOT NULL
+               AND @pStateCodeRange_to != @pStateCodeRange_from
               SET @ParamStr = @ParamStr
-                                   + @P_State_Code_Range_To+';   '
+                                   + @pStateCodeRange_to+';   '
             ELSE
               SET @ParamStr = @ParamStr
                                    + ';    '
         END
 
-      IF @P_WCType_From IS NOT NULL
+      IF @pWCType_from IS NOT NULL
         BEGIN
             SET @ParamStr = @ParamStr
-                                 + 'Workers Comp Type: '+@P_WCType_From
+                                 + 'Workers Comp Type: '+@pWCType_from
 
-            IF @P_WCType_To IS NOT NULL
-               AND @P_WCType_To != @P_WCType_From
+            IF @pWCType_to IS NOT NULL
+               AND @pWCType_to != @pWCType_from
               SET @ParamStr = @ParamStr
-                                   + @P_WCType_To+';   '
+                                   + @pWCType_to+';   '
             ELSE
               SET @ParamStr = @ParamStr
                                    + ';    '
         END
 
-      IF @P_SSN_From IS NOT NULL
+      IF @pSSN_from IS NOT NULL
         BEGIN
             SET @ParamStr = @ParamStr
-                                 + 'SSN: '+@P_SSN_From
+                                 + 'SSN: '+@pSSN_from
 
-            IF @P_SSN_To IS NOT NULL
-               AND @P_SSN_To != @P_SSN_From
+            IF @pSSN_to IS NOT NULL
+               AND @pSSN_to != @pSSN_from
               SET @ParamStr = @ParamStr
-                                   + @P_SSN_To+';   '
+                                   + @pSSN_to+';   '
             ELSE
               SET @ParamStr = @ParamStr
                                    + ';    '
         END
 
-      IF @P_Last_Name_From IS NOT NULL
+      IF @pLastName_from IS NOT NULL
         BEGIN
             SET @ParamStr = @ParamStr
-                                 + 'Last Name: '+@P_Last_Name_From
+                                 + 'Last Name: '+@pLastName_from
 
-            IF @P_Last_Name_To IS NOT NULL
-               AND @P_Last_Name_To != @P_Last_Name_From
+            IF @pLastName_to IS NOT NULL
+               AND @pLastName_to != @pLastName_from
               SET @ParamStr = @ParamStr
-                                   + @P_Last_Name_To+';   '
+                                   + @pLastName_to+';   '
             ELSE
               SET @ParamStr = @ParamStr
                                    + ';    '
         END
 
-      IF @P_Pay_Type_From IS NOT NULL
+      IF @pPayType_from IS NOT NULL
         BEGIN
             SET @ParamStr = @ParamStr
-                                 + 'Pay Type: '+@P_Pay_Type_From
+                                 + 'Pay Type: '+@pPayType_from
 
-            IF @P_Pay_Type_To IS NOT NULL
-               AND @P_Pay_Type_To != @P_Pay_Type_From
+            IF @pPayType_to IS NOT NULL
+               AND @pPayType_to != @pPayType_from
               SET @ParamStr = @ParamStr
-                                   + @P_Pay_Type_To+';   '
+                                   + @pPayType_to+';   '
             ELSE
               SET @ParamStr = @ParamStr
                                    + ';    '
         END
 
-      IF @P_Year IS NOT NULL
+      IF @pYear IS NOT NULL
         SET @ParamStr = @ParamStr
-                             + 'Tax Year: '+@P_Year+ ';    '
+                             + 'Tax Year: '+@pYear+ ';    '
 
-      IF @P_Pay_Period_From IS NOT NULL
+      IF @pPayPeriod_from IS NOT NULL
         BEGIN
             SET @ParamStr = @ParamStr
-                                 + 'Pay Period: '+@P_Pay_Period_From
+                                 + 'Pay Period: '+@pPayPeriod_from
 
-            IF @P_Pay_Period_To IS NOT NULL
-               AND @P_Pay_Period_To != @P_Pay_Period_From
+            IF @pPayPeriod_to IS NOT NULL
+               AND @pPayPeriod_to != @pPayPeriod_from
               SET @ParamStr = @ParamStr
-                                   + @P_Pay_Period_To+';   '
+                                   + @pPayPeriod_to+';   '
             ELSE
               SET @ParamStr = @ParamStr
                                    + ';    '
         END
 
-      IF @P_Combo IS NOT NULL
+      IF @pCombo IS NOT NULL
         SET @ParamStr = @ParamStr
-                             + 'Employee Status: '+@P_Combo+ ';    '
+                             + 'Employee Status: '+@pCombo+ ';    '
 
-      IF @P_Sort_By IS NOT NULL
+      IF @pSortBy IS NOT NULL
         SET @ParamStr = @ParamStr
-                             + 'Sort By: '+@P_Sort_By+ ';    '
+                             + 'Sort By: '+@pSortBy+ ';    '
 
       CREATE TABLE #tWorking
         (
@@ -427,7 +427,7 @@ AS
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
-      IF @P_Eor IS NULL
+      IF @peor IS NULL
         BEGIN
             SELECT *
             FROM   #tResult
@@ -466,15 +466,15 @@ AS
 			 INNER JOIN CapsPay.Eo_Eor_Employee eor			ON paysht.Eor_Employee_Id = eor.Eor_Employee_Id
 			 INNER JOIN CapsPay.Eo_Eor_Employee_Master mast	ON eor.Eor_Employee_Master_Id = mast.Eor_Employee_Master_Id
 	  WHERE
-       	(ISNULL(@P_Eor,'') = '' OR @P_Eor = aa_eor.Eor_Id)
-         AND (ISNULL(@P_WCType_From,'') = '' OR @P_WCType_From <= hg.wcomp_type_code)
-         AND (ISNULL(@P_WCType_To,'') = '' OR @P_WCType_To >= hg.wcomp_type_code)
-         AND (ISNULL(@P_SSN_From,'') = '' OR @P_SSN_From <= mast.SSN)
-         AND (ISNULL(@P_SSN_To,'') = '' OR @P_SSN_To >= mast.SSN)
-         AND (ISNULL(@P_Last_Name_From,'') = '' OR @P_Last_Name_From <= mast.last_name)
-         AND (ISNULL(@P_Last_Name_To,'') = '' OR @P_Last_Name_To >= mast.last_name)
-         AND (ISNULL(@P_Year,'') = '' OR @P_Year = paysht.pay_year)
-         AND (ISNULL(@P_Combo,'') = '' OR @P_Combo = eor.status)
+       	(ISNULL(@peor,'') = '' OR @peor = aa_eor.Eor_Id)
+         AND (ISNULL(@pWCType_from,'') = '' OR @pWCType_from <= hg.wcomp_type_code)
+         AND (ISNULL(@pWCType_to,'') = '' OR @pWCType_to >= hg.wcomp_type_code)
+         AND (ISNULL(@pSSN_from,'') = '' OR @pSSN_from <= mast.SSN)
+         AND (ISNULL(@pSSN_to,'') = '' OR @pSSN_to >= mast.SSN)
+         AND (ISNULL(@pLastName_from,'') = '' OR @pLastName_from <= mast.last_name)
+         AND (ISNULL(@pLastName_to,'') = '' OR @pLastName_to >= mast.last_name)
+         AND (ISNULL(@pYear,'') = '' OR @pYear = paysht.pay_year)
+         AND (ISNULL(@pCombo,'') = '' OR @pCombo = eor.status)
 	  GROUP BY
 			inv_grp.Invoice_Group_Id
 
@@ -613,15 +613,15 @@ AS
       	user_name,
       	eor_corp_name)
       -- pSortBy values /*DE=Dept--+Employee--, DL=Dept-- + Last Name, E=Employee--, L=Last Name*/
-         SELECT(CASE WHEN @P_Sort_By = 'DE' THEN 'Dept'
-         WHEN @P_Sort_By = 'DL' THEN 'Dept + Last Name'
-         WHEN @P_Sort_By = 'E' THEN mast.ssn
-         WHEN @P_Sort_By = 'L' THEN mast.last_name
+         SELECT(CASE WHEN @pSortBy = 'DE' THEN 'Dept'
+         WHEN @pSortBy = 'DL' THEN 'Dept + Last Name'
+         WHEN @pSortBy = 'E' THEN mast.ssn
+         WHEN @pSortBy = 'L' THEN mast.last_name
          ELSE NULL END) AS xsortby,
-      	(CASE WHEN @P_Sort_By = 'DE' THEN mast.ssn
-         WHEN @P_Sort_By = 'DL' THEN mast.last_name
-         WHEN @P_Sort_By = 'E' THEN NULL
-         WHEN @P_Sort_By = 'L' THEN NULL
+      	(CASE WHEN @pSortBy = 'DE' THEN mast.ssn
+         WHEN @pSortBy = 'DL' THEN mast.last_name
+         WHEN @pSortBy = 'E' THEN NULL
+         WHEN @pSortBy = 'L' THEN NULL
          ELSE NULL END) AS sort2,
         (CASE WHEN taxType.is_fed = 1 THEN '01-fed'
          WHEN taxType.is_state = 1 THEN '02-state'
@@ -772,19 +772,19 @@ AS
 				INNER JOIN	CapsPay.Eo_Eor_Employee_Master mast		ON eor.Eor_Employee_Master_Id = mast.Eor_Employee_Master_Id
 				LEFT JOIN	#tDepartment							ON #tDepartment.idInvoice_group = inv_grp.Invoice_Group_Id
 																	AND #tDepartment.idproject_employee = sheet.Project_Employee_Id
-				INNER JOIN	CapsPay.Sys_Security_User sec			ON sec.Security_User_Id = @P_User_Id
+				INNER JOIN	CapsPay.Sys_Security_User sec			ON sec.Security_User_Id = @pUserId
          WHERE
-       	(ISNULL(@P_Eor,'') = '' OR @P_Eor = aa_eor.Eor_Id)
-         AND (ISNULL(@P_State_Code_Range_From,'') = '' OR @P_State_Code_Range_From <= taxType.state)
-         AND (ISNULL(@P_State_Code_Range_To,'') = '' OR @P_State_Code_Range_To >= taxType.state)
-         AND (ISNULL(@P_WCType_From,'') = '' OR @P_WCType_From <= #tDepartment.wcomp_type_code)
-         AND (ISNULL(@P_WCType_To,'') = '' OR @P_WCType_To >= #tDepartment.wcomp_type_code)
-         AND (ISNULL(@P_SSN_From,'') = '' OR @P_SSN_From <= mast.SSN)
-         AND (ISNULL(@P_SSN_To,'') = '' OR @P_SSN_To >= mast.SSN)
-         AND (ISNULL(@P_Last_Name_From,'') = '' OR @P_Last_Name_From <= mast.last_name)
-         AND (ISNULL(@P_Last_Name_To,'') = '' OR @P_Last_Name_To >= mast.last_name)
-         AND (ISNULL(@P_Year,'') = '' OR @P_Year = sheet.pay_year)
-         AND (ISNULL(@P_Combo,'') = '' OR @P_Combo = eor.status)
+       	(ISNULL(@peor,'') = '' OR @peor = aa_eor.Eor_Id)
+         AND (ISNULL(@pStateCodeRange_from,'') = '' OR @pStateCodeRange_from <= taxType.state)
+         AND (ISNULL(@pStateCodeRange_to,'') = '' OR @pStateCodeRange_to >= taxType.state)
+         AND (ISNULL(@pWCType_from,'') = '' OR @pWCType_from <= #tDepartment.wcomp_type_code)
+         AND (ISNULL(@pWCType_to,'') = '' OR @pWCType_to >= #tDepartment.wcomp_type_code)
+         AND (ISNULL(@pSSN_from,'') = '' OR @pSSN_from <= mast.SSN)
+         AND (ISNULL(@pSSN_to,'') = '' OR @pSSN_to >= mast.SSN)
+         AND (ISNULL(@pLastName_from,'') = '' OR @pLastName_from <= mast.last_name)
+         AND (ISNULL(@pLastName_to,'') = '' OR @pLastName_to >= mast.last_name)
+         AND (ISNULL(@pYear,'') = '' OR @pYear = sheet.pay_year)
+         AND (ISNULL(@pCombo,'') = '' OR @pCombo = eor.status)
 
 
       INSERT INTO #tResult
