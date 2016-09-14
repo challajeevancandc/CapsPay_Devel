@@ -343,16 +343,22 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				fileServerReportPath = "/var/reports_pay/";
 			}
 			
+			logger.info("fileServerReportPath  " + fileServerReportPath);
+			
 			String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
 			if (StringUtils.isBlank(fileServerOutPath)) {
 				fileServerOutPath = "/var/tmp/";
 			}
 			
+			logger.info("fileServerOutPath  " + fileServerOutPath);
 			try {
 				if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch())) {
+					logger.info("build check report started");
 					checkPrintParams.put("pPrintCheck", "true");
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath);
+					logger.info("build check report completed");
 					printerService.printJob(job, reportFile);
+					logger.info("printing job");
 					if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 						isErrored = false;
 						gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
@@ -373,6 +379,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				job.setErrorMessage(msg);
 			} catch (Exception e) {
 				logger.error(e.toString());
+				e.printStackTrace();
 				job.setErrorMessage(e.toString());
 				throw new RuntimeException(e);
 			} finally {
