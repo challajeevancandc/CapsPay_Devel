@@ -121,6 +121,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 				xtype : 'button',
 				text : 'Payout',
 				iconCls : '',
+				reference : 'tbPayoutBtn',
 				handler : 'onPayoutBtnClick'
 			}, {
 				xtype : 'tbseparator'
