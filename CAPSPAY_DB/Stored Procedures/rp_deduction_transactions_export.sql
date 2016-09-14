@@ -2,28 +2,28 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_deduction_transactions_export] @P_Office                  VARCHAR(50),
-                                                         @P_Project_From            VARCHAR(50),
-                                                         @P_Project_To              VARCHAR(50),
-                                                         @P_Invoice_Group_From       VARCHAR(50),
-                                                         @P_Invoice_Group_To         VARCHAR(50),
-                                                         @P_Invoice_From            VARCHAR(50),
-                                                         @P_Invoice_To              VARCHAR(50),
-                                                         @P_Batch_From              VARCHAR(50),
-                                                         @P_Batch_To                VARCHAR(50),
-                                                         @P_Deduction_Code_Range_From VARCHAR(50),
-                                                         @P_Deduction_Code_Range_To   VARCHAR(50),
-                                                         @P_SSN_From                VARCHAR(50),
-                                                         @P_SSN_To                  VARCHAR(50),
-                                                         @P_Invoice_Date_From        VARCHAR(50),
-                                                         @P_Invoice_Date_To          VARCHAR(50),
-                                                         @P_Check_Date_From          VARCHAR(50),
-                                                         @P_Check_Date_To            VARCHAR(50),
-                                                         @P_Sort_By                  VARCHAR(50),
-                                                         @P_Print_Params             VARCHAR(1),
-                                                         @P_Eor                     VARCHAR(50),
-                                                         @P_User_Id                  VARCHAR(50),
-                                                         @P_Radio_Button             VARCHAR(50)
+CREATE PROCEDURE [CapsPay].[rp_deduction_transactions_export] @pOffice                  VARCHAR(50),
+                                                         @pProject_from            VARCHAR(50),
+                                                         @pProject_to              VARCHAR(50),
+                                                         @pInvoiceGroup_from       VARCHAR(50),
+                                                         @pInvoiceGroup_to         VARCHAR(50),
+                                                         @pInvoice_from            VARCHAR(50),
+                                                         @pInvoice_to              VARCHAR(50),
+                                                         @pBatch_from              VARCHAR(50),
+                                                         @pBatch_to                VARCHAR(50),
+                                                         @pDeductionCodeRange_from VARCHAR(50),
+                                                         @pDeductionCodeRange_to   VARCHAR(50),
+                                                         @pSSN_from                VARCHAR(50),
+                                                         @pSSN_to                  VARCHAR(50),
+                                                         @pInvoiceDate_from        VARCHAR(50),
+                                                         @pInvoiceDate_to          VARCHAR(50),
+                                                         @pCheckDate_from          VARCHAR(50),
+                                                         @pCheckDate_to            VARCHAR(50),
+                                                         @pSortBy                  VARCHAR(50),
+                                                         @pPrintParams             VARCHAR(1),
+                                                         @peor                     VARCHAR(50),
+                                                         @pUserId                  VARCHAR(50),
+                                                         @pRadioButton             VARCHAR(50)
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -35,7 +35,7 @@ AS
       -- Description: Returns payroll deduction transactions
 
       /*		rp_labor_distribution
-		null, -- @P_Office VARCHAR(50),
+		null, -- @pOffice VARCHAR(50),
 		'SMUG01', -- pClient_from VARCHAR(50),
 		'SMUG01', -- pClient_to VARCHAR(50),
 		'7 UP #6310', -- pProject_from VARCHAR(50),
@@ -72,142 +72,142 @@ AS
 
       SET @ParamStr = ''
 
-      IF @P_Office IS NOT NULL
+      IF @pOffice IS NOT NULL
         SET @ParamStr = CONCAT(@ParamStr
-                             , 'Office: ',@P_Office, ';    ')
+                             , 'Office: ',@pOffice, ';    ')
 
-      IF @P_Project_From IS NOT NULL
+      IF @pProject_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Project: ',@P_Project_From)
+                                 , 'Project: ',@pProject_from)
 
-            IF @P_Project_To IS NOT NULL
-               AND @P_Project_To != @P_Project_From
+            IF @pProject_to IS NOT NULL
+               AND @pProject_to != @pProject_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   , @P_Project_To,';    ')
+                                   , @pProject_to,';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr
                                    , ';    ')
         END
 
-      IF @P_Invoice_Group_From IS NOT NULL
+      IF @pInvoiceGroup_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Invoice Group: ',@P_Invoice_Group_From)
+                                 , 'Invoice Group: ',@pInvoiceGroup_from)
 
-            IF @P_Invoice_Group_To IS NOT NULL
-               AND @P_Invoice_Group_To != @P_Invoice_Group_From
+            IF @pInvoiceGroup_to IS NOT NULL
+               AND @pInvoiceGroup_to != @pInvoiceGroup_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   , ' to ',@P_Invoice_Group_To, ';    ')
+                                   , ' to ',@pInvoiceGroup_to, ';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr
                                    , ';    ')
         END
 
-      IF @P_Invoice_From IS NOT NULL
+      IF @pInvoice_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Invoice Number: ',@P_Invoice_From)
+                                 , 'Invoice Number: ',@pInvoice_from)
 
-            IF @P_Invoice_To IS NOT NULL
-               AND @P_Invoice_To != @P_Invoice_From
+            IF @pInvoice_to IS NOT NULL
+               AND @pInvoice_to != @pInvoice_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   , ' to ',@P_Invoice_To, ';    ')
+                                   , ' to ',@pInvoice_to, ';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr
                                    , ';    ')
         END
 
-      IF @P_Batch_From IS NOT NULL
+      IF @pBatch_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Batch: ',@P_Batch_From)
+                                 , 'Batch: ',@pBatch_from)
 
-            IF @P_Batch_To IS NOT NULL
-               AND @P_Batch_To != @P_Batch_From
+            IF @pBatch_to IS NOT NULL
+               AND @pBatch_to != @pBatch_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   , ' to ',@P_Batch_To, ';    ')
+                                   , ' to ',@pBatch_to, ';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr
                                    , ';    ')
         END
 
-      IF @P_Deduction_Code_Range_From IS NOT NULL
+      IF @pDeductionCodeRange_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Deduction Code: ',@P_Deduction_Code_Range_From)
+                                 , 'Deduction Code: ',@pDeductionCodeRange_from)
 
-            IF @P_Deduction_Code_Range_To IS NOT NULL
-               AND @P_Deduction_Code_Range_To != @P_Deduction_Code_Range_From
+            IF @pDeductionCodeRange_to IS NOT NULL
+               AND @pDeductionCodeRange_to != @pDeductionCodeRange_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   , ' to ',@P_Deduction_Code_Range_To, ';    ')
+                                   , ' to ',@pDeductionCodeRange_to, ';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr
                                    , ';    ')
         END
 
-      IF @P_SSN_From IS NOT NULL
+      IF @pSSN_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'SSN: ',@P_SSN_From)
+                                 , 'SSN: ',@pSSN_from)
 
-            IF @P_SSN_To IS NOT NULL
-               AND @P_SSN_To != @P_SSN_From
+            IF @pSSN_to IS NOT NULL
+               AND @pSSN_to != @pSSN_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   , ' to ',@P_SSN_To, ';    ')
+                                   , ' to ',@pSSN_to, ';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr
                                    , ';    ')
         END
 
-      IF @P_Invoice_Date_From IS NOT NULL
+      IF @pInvoiceDate_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Invoice Date: ',FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+                                 , 'Invoice Date: ',FORMAT(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
 
-            IF @P_Invoice_Date_To IS NOT NULL
-               AND @P_Invoice_Date_To != @P_Invoice_Date_From
+            IF @pInvoiceDate_to IS NOT NULL
+               AND @pInvoiceDate_to != @pInvoiceDate_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   , ' to ',FORMAT(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+                                   , ' to ',FORMAT(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr
                                    , ';    ')
         END
 
-      IF @P_Check_Date_From IS NOT NULL
+      IF @pCheckDate_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Check Date: ',FORMAT(CONVERT(DATE, @P_Check_Date_From), 'MM/dd/yyyy'))
+                                 , 'Check Date: ',FORMAT(CONVERT(DATE, @pCheckDate_from), 'MM/dd/yyyy'))
 
-            IF @P_Check_Date_To IS NOT NULL
-               AND @P_Check_Date_To != @P_Check_Date_From
+            IF @pCheckDate_to IS NOT NULL
+               AND @pCheckDate_to != @pCheckDate_from
               SET @ParamStr = CONCAT(@ParamStr
-                                   , ' to ',FORMAT(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ')
+                                   , ' to ',FORMAT(CONVERT(DATE, @pCheckDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @ParamStr = CONCAT(@ParamStr
                                    , ';    ')
         END
 
-      IF @P_Sort_By IS NOT NULL
+      IF @pSortBy IS NOT NULL
         SET @ParamStr = CONCAT(@ParamStr
-                             , 'Sort By: ',@P_Sort_By, ';    ')
+                             , 'Sort By: ',@pSortBy, ';    ')
 
-      IF @P_Radio_Button IS NOT NULL
+      IF @pRadioButton IS NOT NULL
         SET @ParamStr = CONCAT(@ParamStr
-                             , 'Type: ',@P_Radio_Button, ';    ')
+                             , 'Type: ',@pRadioButton, ';    ')
 
 
       SET @Username = (SELECT CONCAT(isnull((first_Name), '')
                                         , ' ' , isnull((last_name), ''))
                                  FROM   CapsPay.Sys_Security_User
                                  WHERE  Is_Deleted = 0
-                                        AND Security_User_Id = @P_User_Id)
+                                        AND Security_User_Id = @pUserId)
 
       SET @User_Name = (SELECT CONCAT(isnull((first_Name), '')
                                          , ' ' , isnull((last_name), ''))
                                   FROM   CapsPay.Sys_Security_User
                                   WHERE  Is_Deleted = 0
-                                         AND Security_User_Id = @P_User_Id)
+                                         AND Security_User_Id = @pUserId)
 
       CREATE TABLE #tWorking
         (
@@ -339,45 +339,45 @@ AS
         )
 
       EXECUTE CapsPay.rp_stt_deductions_v2
-        @P_Eor,
-        @P_Invoice_Group_From,
-        @P_Invoice_Group_To,
+        @peor,
+        @pInvoiceGroup_from,
+        @pInvoiceGroup_to,
         NULL,
         NULL,
-        @P_Invoice_From,
-        @P_Invoice_To,
-        @P_Batch_From,
-        @P_Batch_To,
+        @pInvoice_from,
+        @pInvoice_to,
+        @pBatch_from,
+        @pBatch_to,
         NULL,
         NULL,
-        @P_Office,
-        @P_Office,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        @P_Project_From,
-        @P_Project_To,
+        @pOffice,
+        @pOffice,
         NULL,
         NULL,
         NULL,
         NULL,
         NULL,
         NULL,
+        @pProject_from,
+        @pProject_to,
         NULL,
         NULL,
-        @P_Invoice_Date_From,
-        @P_Invoice_Date_To,
-        @P_Check_Date_From,
-        @P_Check_Date_To
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        @pInvoiceDate_from,
+        @pInvoiceDate_to,
+        @pCheckDate_from,
+        @pCheckDate_to
 
       EXECUTE CapsPay.rp_stt_garnishments
-        @P_Eor,
-        @P_Invoice_Group_From,
-        @P_Invoice_Group_To,
-        @P_Office,
+        @peor,
+        @pInvoiceGroup_from,
+        @pInvoiceGroup_to,
+        @pOffice,
 		NULL,
         NULL
 
@@ -422,42 +422,42 @@ AS
                                   AND aa_bank.Is_Deleted = 0
              LEFT JOIN CapsPay.Aa_Eor ON aa_eor.Eor_Id = #stt_deductions.ideor
                                  AND aa_eor.Is_Deleted = 0
-      WHERE  (isnull((@P_Office), '') = ''
-               OR @P_Office = #stt_deductions.process_center_name)
-             AND (isnull((@P_Project_From), '') = ''
-                   OR @P_Project_From <= #stt_deductions.Proj_Name)
-             AND (isnull((@P_Project_To), '') = ''
-                   OR @P_Project_To >= #stt_deductions.Proj_Name)
-             AND (isnull((@P_Invoice_Group_From), '') = ''
-                   OR @P_Invoice_Group_From <= #stt_deductions.idinvoice_group)
-             AND (isnull((@P_Invoice_Group_To), '') = ''
-                   OR @P_Invoice_Group_To >= #stt_deductions.idinvoice_group)
-             AND (isnull((@P_Invoice_From), '') = ''
-                   OR @P_Invoice_From <= #stt_deductions.invoice_num)
-             AND (isnull((@P_Invoice_To), '') = ''
-                   OR @P_Invoice_To >= #stt_deductions.invoice_num)
-             AND (isnull((@P_Batch_From), '') = ''
-                   OR @P_Batch_From <= #stt_deductions.idBatch)
-             AND (isnull((@P_Batch_To), '') = ''
-                   OR @P_Batch_To >= #stt_deductions.idBatch)
-             AND (isnull((@P_Deduction_Code_Range_From), '') = ''
-                   OR @P_Deduction_Code_Range_From <= #stt_deductions.deduction_type)
-             AND (isnull((@P_Deduction_Code_Range_To), '') = ''
-                   OR @P_Deduction_Code_Range_To >= #stt_deductions.deduction_type)
-             AND (isnull((@P_SSN_From), '') = ''
-                   OR @P_SSN_From <= #stt_deductions.eor_employee_ssn)
-             AND (isnull((@P_SSN_To), '') = ''
-                   OR @P_SSN_To >= #stt_deductions.eor_employee_ssn)
-             AND (isnull((@P_Invoice_Date_From), '') = ''
-                   OR @P_Invoice_Date_From <= prgroup.pay_date)
-             AND (isnull((@P_Invoice_Date_To), '') = ''
-                   OR @P_Invoice_Date_To >= prgroup.pay_date)
-             AND (isnull((@P_Check_Date_From), '') = ''
-                   OR @P_Check_Date_From <= #stt_deductions.pay_sheet_pay_date)
-             AND (isnull((@P_Check_Date_To), '') = ''
-                   OR @P_Check_Date_To >= #stt_deductions.pay_sheet_pay_date)
-             AND (isnull((@P_Eor), '') = ''
-                   OR @P_Eor = #stt_deductions.ideor)
+      WHERE  (isnull((@pOffice), '') = ''
+               OR @pOffice = #stt_deductions.process_center_name)
+             AND (isnull((@pProject_from), '') = ''
+                   OR @pProject_from <= #stt_deductions.Proj_Name)
+             AND (isnull((@pProject_to), '') = ''
+                   OR @pProject_to >= #stt_deductions.Proj_Name)
+             AND (isnull((@pInvoiceGroup_from), '') = ''
+                   OR @pInvoiceGroup_from <= #stt_deductions.idinvoice_group)
+             AND (isnull((@pInvoiceGroup_to), '') = ''
+                   OR @pInvoiceGroup_to >= #stt_deductions.idinvoice_group)
+             AND (isnull((@pInvoice_from), '') = ''
+                   OR @pInvoice_from <= #stt_deductions.invoice_num)
+             AND (isnull((@pInvoice_to), '') = ''
+                   OR @pInvoice_to >= #stt_deductions.invoice_num)
+             AND (isnull((@pBatch_from), '') = ''
+                   OR @pBatch_from <= #stt_deductions.idBatch)
+             AND (isnull((@pBatch_to), '') = ''
+                   OR @pBatch_to >= #stt_deductions.idBatch)
+             AND (isnull((@pDeductionCodeRange_from), '') = ''
+                   OR @pDeductionCodeRange_from <= #stt_deductions.deduction_type)
+             AND (isnull((@pDeductionCodeRange_to), '') = ''
+                   OR @pDeductionCodeRange_to >= #stt_deductions.deduction_type)
+             AND (isnull((@pSSN_from), '') = ''
+                   OR @pSSN_from <= #stt_deductions.eor_employee_ssn)
+             AND (isnull((@pSSN_to), '') = ''
+                   OR @pSSN_to >= #stt_deductions.eor_employee_ssn)
+             AND (isnull((@pInvoiceDate_from), '') = ''
+                   OR @pInvoiceDate_from <= prgroup.pay_date)
+             AND (isnull((@pInvoiceDate_to), '') = ''
+                   OR @pInvoiceDate_to >= prgroup.pay_date)
+             AND (isnull((@pCheckDate_from), '') = ''
+                   OR @pCheckDate_from <= #stt_deductions.pay_sheet_pay_date)
+             AND (isnull((@pCheckDate_to), '') = ''
+                   OR @pCheckDate_to >= #stt_deductions.pay_sheet_pay_date)
+             AND (isnull((@peor), '') = ''
+                   OR @peor = #stt_deductions.ideor)
              AND prgroup.is_sent_to_accounting = 1
              AND #stt_deductions.is_checks_printed = 1
       GROUP  BY
@@ -532,34 +532,34 @@ AS
                                   AND aa_bank.Is_Deleted = 0
              LEFT JOIN CapsPay.Aa_Eor ON aa_eor.Eor_Id = #stt_garnishments.ideor
                                  AND aa_eor.Is_deleted = 0
-      WHERE  (isnull((@P_Office), '') = ''
-               OR @P_Office = #stt_garnishments.process_center_name)
-             AND (isnull((@P_Project_From), '') = ''
-                   OR @P_Project_From <= #stt_garnishments.Proj_Name)
-             AND (isnull((@P_Project_To), '') = ''
-                   OR @P_Project_To >= #stt_garnishments.Proj_Name)
-             AND (isnull((@P_Invoice_Group_From), '') = ''
-                   OR @P_Invoice_Group_From <= #stt_garnishments.idinvoice_group)
-             AND (isnull((@P_Invoice_Group_To), '') = ''
-                   OR @P_Invoice_Group_To >= #stt_garnishments.idinvoice_group)
-             AND (isnull((@P_Deduction_Code_Range_From), '') = ''
-                   OR @P_Deduction_Code_Range_From <= #stt_garnishments.garnishment_type)
-             AND (isnull((@P_Deduction_Code_Range_To), '') = ''
-                   OR @P_Deduction_Code_Range_To >= #stt_garnishments.garnishment_type)
-             AND (isnull((@P_SSN_From), '') = ''
-                   OR @P_SSN_From <= #stt_garnishments.eor_employee_ssn)
-             AND (isnull((@P_SSN_To), '') = ''
-                   OR @P_SSN_To >= #stt_garnishments.eor_employee_ssn)
-             AND (isnull((@P_Invoice_Date_From), '') = ''
-                   OR @P_Invoice_Date_From <= prgroup.pay_date)
-             AND (isnull((@P_Invoice_Date_To), '') = ''
-                   OR @P_Invoice_Date_To >= prgroup.pay_date)
-             AND (isnull((@P_Check_Date_From), '') = ''
-                   OR @P_Check_Date_From <= #stt_garnishments.pay_sheet_pay_date)
-             AND (isnull((@P_Check_Date_To), '') = ''
-                   OR @P_Check_Date_To >= #stt_garnishments.pay_sheet_pay_date)
-             AND (isnull((@P_Eor), '') = ''
-                   OR @P_Eor = #stt_garnishments.ideor)
+      WHERE  (isnull((@pOffice), '') = ''
+               OR @pOffice = #stt_garnishments.process_center_name)
+             AND (isnull((@pProject_from), '') = ''
+                   OR @pProject_from <= #stt_garnishments.Proj_Name)
+             AND (isnull((@pProject_to), '') = ''
+                   OR @pProject_to >= #stt_garnishments.Proj_Name)
+             AND (isnull((@pInvoiceGroup_from), '') = ''
+                   OR @pInvoiceGroup_from <= #stt_garnishments.idinvoice_group)
+             AND (isnull((@pInvoiceGroup_to), '') = ''
+                   OR @pInvoiceGroup_to >= #stt_garnishments.idinvoice_group)
+             AND (isnull((@pDeductionCodeRange_from), '') = ''
+                   OR @pDeductionCodeRange_from <= #stt_garnishments.garnishment_type)
+             AND (isnull((@pDeductionCodeRange_to), '') = ''
+                   OR @pDeductionCodeRange_to >= #stt_garnishments.garnishment_type)
+             AND (isnull((@pSSN_from), '') = ''
+                   OR @pSSN_from <= #stt_garnishments.eor_employee_ssn)
+             AND (isnull((@pSSN_to), '') = ''
+                   OR @pSSN_to >= #stt_garnishments.eor_employee_ssn)
+             AND (isnull((@pInvoiceDate_from), '') = ''
+                   OR @pInvoiceDate_from <= prgroup.pay_date)
+             AND (isnull((@pInvoiceDate_to), '') = ''
+                   OR @pInvoiceDate_to >= prgroup.pay_date)
+             AND (isnull((@pCheckDate_from), '') = ''
+                   OR @pCheckDate_from <= #stt_garnishments.pay_sheet_pay_date)
+             AND (isnull((@pCheckDate_to), '') = ''
+                   OR @pCheckDate_to >= #stt_garnishments.pay_sheet_pay_date)
+             AND (isnull((@peor), '') = ''
+                   OR @peor = #stt_garnishments.ideor)
              AND prgroup.is_sent_to_accounting = 1
              AND #stt_garnishments.is_checks_printed = 1
              AND EXISTS(SELECT 1
@@ -570,14 +570,14 @@ AS
                                INNER JOIN CapsPay.Pa_Batch batch ON batch.Invoice_Id = pri.Invoice_Id
                                                       AND batch.Is_Deleted = 0
                         WHERE  inv_grp.Invoice_Group_Id = #stt_garnishments.idinvoice_group
-                               AND (isnull((@P_Invoice_From), '') = ''
-                                     OR @P_Invoice_From <= pri.invoice_num)
-                               AND (isnull((@P_Invoice_To), '') = ''
-                                     OR @P_Invoice_To >= pri.invoice_num)
-                               AND (isnull((@P_Batch_From), '') = ''
-                                     OR @P_Batch_From <= batch.Batch_Id)
-                               AND (isnull((@P_Batch_To), '') = ''
-                                     OR @P_Batch_To >= batch.Batch_Id))
+                               AND (isnull((@pInvoice_from), '') = ''
+                                     OR @pInvoice_from <= pri.invoice_num)
+                               AND (isnull((@pInvoice_to), '') = ''
+                                     OR @pInvoice_to >= pri.invoice_num)
+                               AND (isnull((@pBatch_from), '') = ''
+                                     OR @pBatch_from <= batch.Batch_Id)
+                               AND (isnull((@pBatch_to), '') = ''
+                                     OR @pBatch_to >= batch.Batch_Id))
       GROUP  BY
         #stt_garnishments.idpay_sheet,
         #stt_garnishments.garnishment_type,
@@ -618,13 +618,13 @@ AS
              eor_corp_name,
              @ParamStr AS parameters
       FROM   #tWorking
-      WHERE  ((isnull((@P_Radio_Button), '') = '')
-               OR (isnull((@P_Radio_Button), '') = 'All')
-               OR (isnull((@P_Radio_Button), '') = 'Deductions'
+      WHERE  ((isnull((@pRadioButton), '') = '')
+               OR (isnull((@pRadioButton), '') = 'All')
+               OR (isnull((@pRadioButton), '') = 'Deductions'
                    AND #tWorking.record_type = 'DEDUCTION')
-               OR (isnull((@P_Radio_Button), '') = 'Garnishments'
+               OR (isnull((@pRadioButton), '') = 'Garnishments'
                    AND #tWorking.record_type = 'GARNISHMENT')
-               OR (isnull((@P_Radio_Button), '') = 'Trusts'
+               OR (isnull((@pRadioButton), '') = 'Trusts'
                    AND #tWorking.record_type = 'TRUST'))
 
       SELECT record_type,
@@ -643,21 +643,21 @@ AS
       FROM   #tFinal
       ORDER  BY
         (CASE
-           WHEN @P_Sort_By = 'Employee Name' THEN
+           WHEN @pSortBy = 'Employee Name' THEN
              employee_name
-           WHEN @P_Sort_By = 'Deduction Code' THEN
+           WHEN @pSortBy = 'Deduction Code' THEN
              deduction_code
-           WHEN @P_Sort_By = 'SS#' THEN
+           WHEN @pSortBy = 'SS#' THEN
              SSN
            ELSE
              deduction_code
          END),
         (CASE
-           WHEN @P_Sort_By = 'Employee Name' THEN
+           WHEN @pSortBy = 'Employee Name' THEN
              deduction_code
-           WHEN @P_Sort_By = 'Deduction Code' THEN
+           WHEN @pSortBy = 'Deduction Code' THEN
              SSN
-           WHEN @P_Sort_By = 'SS#' THEN
+           WHEN @pSortBy = 'SS#' THEN
              deduction_code
            ELSE
              SSN
