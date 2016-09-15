@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.42000000000001"/>
 	<property name="ireport.x" value="130"/>
-	<property name="ireport.y" value="560"/>
+	<property name="ireport.y" value="565"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -364,6 +364,10 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<variable name="agg_subtotal_hours" class="java.math.BigDecimal" resetType="Group" resetGroup="aggregate_by" calculation="Sum">
 		<variableExpression><![CDATA[$F{tx_type}.equals(1) && !$F{is_hide_rate} ? $F{hour_units} : new java.math.BigDecimal(0)]]></variableExpression>
 		<initialValueExpression><![CDATA[$F{tx_type}.equals(1) && !$F{is_hide_rate} ? $F{pay_units} : new java.math.BigDecimal(0)]]></initialValueExpression>
+	</variable>
+	<variable name="Params" class="java.lang.String">
+		<variableExpression><![CDATA[$F{Params} +($P{pRadioButton} == null ? "Display: Contract Type" :
+        ($P{pRadioButton}.compareTo(new String("Contract Type")) == 0 ? "Display: Contract Type" : "Display: Client Production/Job Number;   "))]]></variableExpression>
 	</variable>
 	<group name="aggregate_by" isStartNewPage="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
@@ -2378,7 +2382,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textElement markup="html">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{Params}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{Params}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement uuid="048babf9-e7c6-47fe-9cd6-f486db6e0a55" positionType="FixRelativeToBottom" stretchType="RelativeToBandHeight" x="2" y="33" width="152" height="17"/>
