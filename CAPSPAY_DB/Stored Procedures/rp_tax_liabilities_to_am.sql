@@ -59,7 +59,7 @@ CALL rp_tax_liabilities_to_am (
 );
 
 EXEC rp_tax_liabilities_to_am 104656;
-
+EXEC CAPSPAY.rp_tax_liabilities_to_am 274221;
                        
 */           
 --  -----------------------------------
@@ -89,10 +89,10 @@ EXEC rp_tax_liabilities_to_am 104656;
    ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
    AND inv_grp.Is_Deleted = 0
    INNER JOIN CapsPay.cl_project proj
-   ON inv_grp.Project_Id = proj.Project_Id
+   ON batch.Project_Id = proj.Project_Id
    AND proj.Is_Deleted = 0
    INNER JOIN CapsPay.cl_client cli
-   ON inv_grp.Client_Id = cli.Client_Id
+   ON proj.Client_Id = cli.Client_Id
    AND cli.Is_Deleted = 0
    INNER JOIN CapsPay.ax_office office
    ON batch.Office_Id = office.Office_Id
@@ -102,10 +102,10 @@ EXEC rp_tax_liabilities_to_am 104656;
 --   AND pcGross.Is_Deleted = 0
    INNER JOIN CapsPay.tc_timecard_header tch on tch.Pay_Sheet_id = sheet.Pay_Sheet_id
 	and tch.Is_Deleted = 0
-   INNER JOIN CapsPay.em_project_employee proj_emp
+   left JOIN CapsPay.em_project_employee proj_emp
    ON sheet.Project_Employee_Id = proj_emp.Project_Employee_Id
    AND proj_emp.Is_Deleted = 0
-   INNER JOIN CapsPay.em_employee emp
+   left JOIN CapsPay.em_employee emp
    ON proj_emp.Employee_Id = emp.Employee_Id
    AND emp.Is_Deleted = 0
    INNER JOIN CapsPay.eo_eor_employee eor_emp
