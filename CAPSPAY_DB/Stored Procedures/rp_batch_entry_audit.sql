@@ -459,6 +459,18 @@ AS
                     SET @V_Print_Params = concat(@V_Print_Params, ';    ')
               END
 
+			  
+            IF @P_Batch_Id_From IS NOT NULL
+              BEGIN
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Batch : ', CONVERT(VARCHAR, @P_Batch_Id_From))
+
+                  IF @P_Batch_Id_To IS NOT NULL
+                     AND @P_Batch_Id_To != @P_Batch_Id_From
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Batch_Id_To))
+                  ELSE
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              END
+
             IF @P_Ssn_From IS NOT NULL
               BEGIN
                   SET @V_Print_Params = concat(@V_Print_Params, 'SSN : ', @P_Ssn_From)
