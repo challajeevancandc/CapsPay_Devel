@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -250,7 +249,7 @@ AS
                                                AND sheet.is_deleted = 0
       INNER JOIN Capspay.Tc_Fringe fringe ON tcHed.timecard_header_id = fringe.timecard_header_id
                                              AND fringe.is_deleted = 0
-      INNER JOIN Capspay.Fr_Fringe_Line frLine ON fringe.fr_fringe_line_id = frLine.fr_fringe_line_id
+      INNER JOIN Capspay.Fr_Fringe_Line frLine ON fringe.fr_fringe_line_id = frLine.fr_fringe_line_id AND frLine.Is_Bill_To_Client = 1
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
       INNER JOIN Capspay.Tc_Timecard_Day tcDay ON fringe.timecard_day_id = tcDay.timecard_day_id
                                                   AND tcDay.is_deleted = 0
@@ -976,5 +975,4 @@ AS
         DROP TABLE #sub1;
   ----------------------------------------------------------------------------------------------------
   END;
-
 GO
