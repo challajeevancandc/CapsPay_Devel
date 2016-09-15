@@ -25,6 +25,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			'isClientUser' : 0
 		});
 		
+	},
+	
+	voidAdjustAfterRender : function() {
+		var me = this;
 		if (!Permission.isUserAuthorized("VoidAdjustments",null)) {
 			me.lookupReference('performVoidAdjustmentBtn').hide();
 		}
