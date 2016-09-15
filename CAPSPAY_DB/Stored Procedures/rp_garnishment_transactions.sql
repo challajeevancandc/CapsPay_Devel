@@ -7,24 +7,24 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[rp_garnishment_transactions] @P_Office_Id                 TINYINT,
-                                                         @P_Project_Id                VARCHAR(Max),
-                                                         @P_Invoice_Group_Id_From     BIGINT,
-                                                         @P_Invoice_Group_Id_To       BIGINT,
-                                                         @P_Invoice_Id_From           BIGINT,
-                                                         @P_Invoice_Id_To             BIGINT,
-                                                         @P_Batch_Id_From             BIGINT,
-                                                         @P_Batch_Id_To               BIGINT,
-                                                         @P_Deduction_Code_Range_From VARCHAR(50),
-                                                         @P_Ssn_From                  VARCHAR(10),
-                                                         @P_Ssn_To                    VARCHAR(10),
-                                                         @P_Invoice_Date_From         DATE,
-                                                         @P_Invoice_Date_To           DATE,
-                                                         @P_Check_Date_From           DATE,
-                                                         @P_Check_Date_To             DATE,
-                                                         @P_Order_By                  VARCHAR(100),
-                                                         @P_Print_Params              TINYINT,
-                                                         @P_Eor_Id                    TINYINT,
-                                                         @P_User_Id                   INT
+                                                        @P_Project_Id                VARCHAR(Max),
+                                                        @P_Invoice_Group_Id_From     BIGINT,
+                                                        @P_Invoice_Group_Id_To       BIGINT,
+                                                        @P_Invoice_Id_From           BIGINT,
+                                                        @P_Invoice_Id_To             BIGINT,
+                                                        @P_Batch_Id_From             BIGINT,
+                                                        @P_Batch_Id_To               BIGINT,
+                                                        @P_Deduction_Code_Range_From VARCHAR(Max),
+                                                        @P_Ssn_From                  VARCHAR(10),
+                                                        @P_Ssn_To                    VARCHAR(10),
+                                                        @P_Invoice_Date_From         DATE,
+                                                        @P_Invoice_Date_To           DATE,
+                                                        @P_Check_Date_From           DATE,
+                                                        @P_Check_Date_To             DATE,
+                                                        @P_Order_By                  VARCHAR(100),
+                                                        @P_Print_Params              TINYINT,
+                                                        @P_Eor_Id                    TINYINT,
+                                                        @P_User_Id                   INT
 AS
   BEGIN
       SET Nocount ON;
@@ -62,10 +62,16 @@ AS
       EXEC sp_executesql
         @Sql;
 
-	   CREATE TABLE #tmp_deduction_code
+      CREATE TABLE #tmp_deduction_code
         (
            deduction_code VARCHAR(20)
         );
+
+      SET @P_Deduction_Code_Range_From=''''
+                                       + REPLACE(@P_Deduction_Code_Range_From, ',', ''',''')
+                                       + ''''
+
+      PRINT @P_Deduction_Code_Range_From
 
       SET @Sql = 'INSERT INTO #tmp_deduction_code Select '
                  + REPLACE(@P_Deduction_Code_Range_From, ',', ' UNION ALL Select ');
@@ -112,12 +118,11 @@ AS
       IF @P_Deduction_Code_Range_From IS NOT NULL
         BEGIN
             SET @Sql = concat(@Sql, 'Deduction Code: ', @P_Deduction_Code_Range_From);
-
-            IF @P_Deduction_Code_Range_To IS NOT NULL
-               AND @P_Deduction_Code_Range_To != @P_Deduction_Code_Range_From
-              SET @Sql = concat(@Sql, ' to ', @P_Deduction_Code_Range_To, ';    ');
-            ELSE
-              SET @Sql = concat(@Sql, ';    ');
+        --IF @P_Deduction_Code_Range_To IS NOT NULL
+        --   AND @P_Deduction_Code_Range_To != @P_Deduction_Code_Range_From
+        --  SET @Sql = concat(@Sql, ' to ', @P_Deduction_Code_Range_To, ';    ');
+        --ELSE
+        --  SET @Sql = concat(@Sql, ';    ');
         END;
 
       IF @P_Ssn_From IS NOT NULL
@@ -332,8 +337,8 @@ AS
                        OR (@P_Invoice_Group_Id_From <= garn.idinvoice_group
                            AND @P_Invoice_Group_Id_To >= garn.idinvoice_group))
                  AND (@P_Deduction_Code_Range_From IS NULL
-                       OR (@P_Deduction_Code_Range_From <= garn.garnishment_type
-                           AND @P_Deduction_Code_Range_To >= garn.garnishment_type))
+                       OR (garn.garnishment_type IN (SELECT deduction_code
+                                                     FROM   #tmp_deduction_code)))
                  AND (@P_Ssn_From IS NULL
                        OR (@P_Ssn_From <= garn.eor_employee_ssn
                            AND @P_Ssn_To >= garn.eor_employee_ssn))
