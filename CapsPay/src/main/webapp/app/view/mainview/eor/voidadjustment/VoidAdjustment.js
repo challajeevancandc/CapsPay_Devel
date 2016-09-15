@@ -694,6 +694,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 				}, {
 					xtype : 'button',
 					text : 'Perform Void/Adjustment',
+					reference : 'performVoidAdjustmentBtn',
 					listeners : {
 						click : 'onPerformVoidAdjustmentBtnClick'
 					}
@@ -715,6 +716,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 				}]
 			}]
 		}]
-	}]
+	}],
+	listeners : {
+		afterrender : 'voidAdjustAfterRender'
+	}
 
 });
