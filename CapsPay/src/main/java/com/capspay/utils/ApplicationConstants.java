@@ -45,7 +45,7 @@ public class ApplicationConstants {
 	public static final String PWD_EXPIRED = "Your Passowrd is expired. Please change the password.";
 	public static final String PWD_HISTORY_ERROR = "The new password must be unique over the last 10 passwords.";
 	public static final String INVALID_CREDENTIALS = "Invalid username or password";
-	public static final String INVALID_SERVER_LOGIN = "Invlaid server environment. Please contact CapsPay";
+	public static final String INVALID_SERVER_LOGIN = "Invalid server environment. Please contact CapsPay";
 	
 	public static final String ADMIN = "Admin";
 	
