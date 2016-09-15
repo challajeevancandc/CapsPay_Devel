@@ -1,144 +1,31 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
-
 CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
                                                             @P_Work_State         VARCHAR(50),
-                                                            @P_Office             VARCHAR(50),
-                                                            @P_Client_Ids         VARCHAR(50),
-                                                            @P_Project_Ids        VARCHAR(50),
-                                                            @P_Job_Numbers        VARCHAR(50),
-                                                            @P_Invoice_Group_From VARCHAR(50),
-                                                            @P_Invoice_Group_To   VARCHAR(50),
-                                                            @P_Invoice_From       VARCHAR(50),
-                                                            @P_Invoice_To         VARCHAR(50),
-                                                            @P_Batch_From         VARCHAR(20),
-                                                            @P_Batch_To           VARCHAR(20),
-                                                            @P_Invoice_Date_From  VARCHAR(50),
-                                                            @P_Invoice_Date_To    VARCHAR(50),
-                                                            @P_Check_Date_From    VARCHAR(50),
-                                                            @P_Check_Date_To      VARCHAR(50),
-                                                            @P_Work_Date_From     VARCHAR(50),
-                                                            @P_Work_Date_To       VARCHAR(50),
+                                                            @P_Office             TINYINT,
+                                                            @P_Client_Ids         VARCHAR(MAX),
+                                                            @P_Project_Ids        VARCHAR(MAX),
+                                                            @P_Job_Numbers        VARCHAR(MAX),
+                                                            @P_Invoice_Group_From BIGINT,
+                                                            @P_Invoice_Group_To   BIGINT,
+                                                            @P_Invoice_From       BIGINT,
+                                                            @P_Invoice_To         BIGINT,
+                                                            @P_Batch_From         BIGINT,
+                                                            @P_Batch_To           BIGINT,
+                                                            @P_Invoice_Date_From  DATE,
+                                                            @P_Invoice_Date_To    DATE,
+                                                            @P_Check_Date_From    DATE,
+                                                            @P_Check_Date_To      DATE,
+                                                            @P_Work_Date_From     DATE,
+                                                            @P_Work_Date_To       DATE,
 
                                                             --    pPrintParams TINYINT,
-                                                            @P_Eor                BIGINT,
-                                                            @P_User_Id            BIGINT
+                                                            @P_Eor                TINYINT,
+                                                            @P_User_Id            INT
 AS
     SPROC:
 
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAY_PAYROLL
-      --
-      -- Description: Returns employer fringe data for a range of parameters
-      --
-      -- Params:      see above
-      --
-      -- Test:       
-  /*
-  [CapsPay].[rp_production_tax_credit_state] 
-  NULL, -- @P_Res_State         
-  NULL, -- @P_Work_State        
-  NULL, -- @P_Office           
-  '11283', -- @P_Client_Ids      
-  '45076', -- @P_Project_Ids     
-  NULL, -- @P_Job_Numbers     
-  NULL, -- @P_Invoice_Group_From
-  NULL, -- @P_Invoice_Group_To  
-  NULL, -- @P_Invoice_From     
-  NULL, -- @P_Invoice_To       
-  NULL, -- @P_Batch_From       
-  NULL, -- @P_Batch_To         
-  '2016-06-01', -- @P_Invoice_Date_From 
-  '2016-06-30', -- @P_Invoice_Date_To   
-  NULL, -- @P_Check_Date_From   
-  NULL, -- @P_Check_Date_To     
-  NULL, -- @P_Work_Date_From    
-  NULL, -- @P_Work_Date_To      
-  1, -- @P_Eor              
-  7003 -- @P_User_Id      
-  
-  */
-      -- History:     11/29/2011 - Manus Dennison
-      --                  Created SP
-      --              12/09/2011 - Manus
-      --                  Changed all Invoice references to Invoice Group
-      --                  Add in billing
-      --              2/07/2012 - Manus
-      --                  Changed all billing ref to TC billing; added loan-out details
-      --              04/19/2012 - Manus
-      --                  Employee Number/SSN change
-      --                  Client/User fix
-      --                  Remove Due Date
-      --                  Optimizations
-      --              5/21/2012 - Manus
-      --                  change vac/hol to fringe fee_vac (remove from gross)
-      --              5/29/2012 - Manus
-      --                  effective dating on W4 data; filter loan-out based on emp type
-      --              6/5/2012 - Manus    
-      --                  Total Gross should exclude fringes
-      --              7/5/2012 - Manus    
-      --                  Overhaul for consolidated batches and recent schema de-norm
-      --              10/5/2012 - Manus 
-      --                  add CPJ; optimizations; remove Job No
-      --              3/20/2013 - Manus
-      --                  taxable/non-taxable/Corp wages s/b same as Invoice;
-      --                  Invoice state filtering
-      --                  cross-project consolidation
-      --                  sync params with definition
-      --				9/18/2013 - Manus
-      --					add billable deductions/advances as a separate col
-      --				10/15/2013 - Manus
-      --					--2023 - Processing vs Invoicing office
-      --				11/10/2013 - Manus
-      --					 - CPJN processing
-      --				11/26/2013 - Manus
-      --					--2175: break on Union
-      --				12/17/2013 - Manus
-      --					fixed a bad join causing a cartesian when multiple SchedOccs on a TC
-      --				12/19/2013 - Manus
-      --					fix: COALESCE sched-occ for billable advances
-      --				1/3/2014 - Manus
-      --					add aggregation table
-      --				1/9/2014 - Manus
-      --					fix for billable deductions when billing idScheduleOccupation is NULL
-      --					create a TC default table
-      --				1/16/2014 - Manus
-      --					fix duplication of batch fees for consolidated batches
-      --				1/24/2014 - Manus
-      --					fix aggregation
-      --				1/29/2014 - Manus
-      --					updates for aggregation by Employee	
-      --				2/21/2014 - Manus
-      --					--2503 - WA II tax s/b treated as WC, not 'Other'				
-      --				2/24/2014 - Manus
-      --					do not include work dates on negative pay cards
-      --				2/26/2013 - Manus
-      --					accommodate fee-only batches
-      --				2/27/2014 - Manus
-      --					--2518 - implement use of Overhead Type for Taxes and Fees
-      --				3/21/2014 - Manus
-      --					for fee-only batches, update fields showing as NULL in report
-      --				3/26/2014 - Manus
-      --					updates for excel/CR output: change params to varchars; create output table
-      --				3/28/2014 - Manus
-      --					when run by WorkState look at 'tk_work_state' in TC billing
-      --				3/31/2014 - Manus
-      --					fix Casting Comm doubling
-      --				5/22/2014 - Manus
-      --					--2806: work dates showing the same for all emps in inv
-      --				6/3/2014 - Manus
-      --					--2829: 	workaround for missing idSchedOcc on billing rows
-      --							ignore fee-only batches when filtering by SSN, Work or Res State
-      -- --------------------------------------------------------------------------------
       -- Development
       DECLARE @Swgv_Idoffice VARCHAR(8000)
       DECLARE @V_Timecard_Header_Id AS Capspay.UTP_TBL_ID
@@ -169,7 +56,7 @@ AS
 
       CREATE TABLE #tmp_job_numbers
         (
-           job_number INT
+           job_number VARCHAR(15)
         )
 
       SET @V_Sql='INSERT INTO #tmp_job_numbers Select '
@@ -206,7 +93,7 @@ AS
       --
       SET @Swgv_Idoffice = (SELECT office_id
                             FROM   Capspay.Ax_Office
-                            WHERE  process_center_name = @P_Office
+                            WHERE  Office_Id = @P_Office
                                    AND is_deleted = 0)
 
       ----------------------------------------------------------------------------------------------------
@@ -431,8 +318,8 @@ AS
                         OR (Inv_grp.pay_date >= @P_Check_Date_From
                             AND Inv_grp.pay_date <= @P_Check_Date_To))
                   AND (@P_Work_Date_From IS NULL
-                        OR (Gross.work_start_date >= @P_Work_Date_From
-                            AND Gross.work_start_date <= @P_Work_Date_To))
+                        OR (Gross.work_start_date = @P_Work_Date_From
+                            AND Gross.work_start_date = @P_Work_Date_To))
                   AND (@P_Work_State IS NULL
                         OR (Gross.work_state = @P_Work_State))
                   AND (@P_Res_State IS NULL
