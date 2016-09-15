@@ -30,7 +30,7 @@ public class BankCheckNumberDto implements Serializable {
 
 	private boolean ok = true;
 
-	private boolean noNewChecksInBatch;
+	private boolean noNewChecksInBatch = false;
 
 	private long firstCheckNumber;
 
