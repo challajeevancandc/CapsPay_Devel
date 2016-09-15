@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_apply_check_numbers_to_ps] (@P_Invoice_Group_Id BIGINT,
@@ -73,9 +73,13 @@ AS
 
       UPDATE Capspay.Ps_Pay_Sheet
       SET    check_number = #tmp_Gen.check_number,
-             expense_check_number = #tmp_Gen.check_number
+             expense_check_number = #tmp_Gen.check_number,
+		     Pay_Date = ig.Pay_Date
       FROM   Capspay.Ps_Pay_Sheet
-             JOIN #tmp_gen ON Ps_Pay_Sheet.pay_sheet_id = #tmp_Gen.pay_sheet_id;
+		     INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = Ps_Pay_Sheet.Invoice_Group_Id AND ig.Is_Deleted = 0
+             INNER JOIN #tmp_gen ON Ps_Pay_Sheet.pay_sheet_id = #tmp_Gen.pay_sheet_id;
   END
 
-GO
+
+
+
