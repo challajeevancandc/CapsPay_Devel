@@ -6,20 +6,22 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_commission_audit] @P_Office_Id             TINYINT,
-                                                 @P_Client_Id             VARCHAR(Max),
-                                                 @P_Project_Id            VARCHAR(Max),
-                                                 @P_Invoice_Group_Id_From BIGINT,
-                                                 @P_Invoice_Group_Id_To   BIGINT,
-                                                 @P_Invoice_Num_From      BIGINT,
-                                                 @P_Invoice_Num_To        BIGINT,
-                                                 @P_Batch_Id_From         BIGINT,
-                                                 @P_Batch_Id_To           BIGINT,
-                                                 @P_Invoice_Date_From     DATE,
-                                                 @P_Invoice_Date_To       DATE,
-                                                 @P_Print_Params          BIT,
-                                                 @P_Eor_Id                TINYINT,
-                                                 @P_User_Id               INT
+CREATE PROCEDURE [CapsPay].[rp_commission_audit] @pOffice            VARCHAR(50),
+                                            @pClient_from       VARCHAR(50),
+                                            @pClient_to         VARCHAR(50),
+                                            @pProject_from      VARCHAR(50),
+                                            @pProject_to        VARCHAR(50),
+                                            @pInvoiceGroup_from VARCHAR(50),
+                                            @pInvoiceGroup_to   VARCHAR(50),
+                                            @pInvoice_from      VARCHAR(50),
+                                            @pInvoice_to        VARCHAR(50),
+                                            @pBatch_from        VARCHAR(50),
+                                            @pBatch_to          VARCHAR(50),
+                                            @pInvoiceDate_from  VARCHAR(50),
+                                            @pInvoiceDate_to    VARCHAR(50),
+                                            @pPrintParams       SMALLINT,
+                                            @peor               BIGINT,
+                                            @pUserId            BIGINT
 AS
   BEGIN
       SET Nocount ON;
@@ -38,7 +40,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -49,7 +51,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@pProject_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -94,7 +96,7 @@ AS
            paramstr         VARCHAR(255)
         )
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
+      IF isnull(CONVERT(VARCHAR, @peor), '') = ''
         BEGIN
             SELECT *
             FROM   #treport
@@ -110,59 +112,59 @@ AS
       --  -----------------------------------
       SET @V_Param_String =''
 
-      IF @P_Office_Id IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Office: ', @P_Office_Id, ';    ')
+      IF @pOffice IS NOT NULL
+        SET @V_Param_String = concat(@V_Param_String, 'Office: ', @pOffice, ';    ')
 
-      IF @P_Client_Id IS NOT NULL
+      IF @pClient_from IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Client: ', @P_Client_Id)
+            SET @V_Param_String = concat(@V_Param_String, 'Client: ', @pClient_from)
         END
 
-      IF @P_Project_Id IS NOT NULL
+      IF @pProject_from IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Project: ', @P_Project_Id)
+            SET @V_Param_String = concat(@V_Param_String, 'Project: ', @pProject_from)
         END
 
-      IF @P_Invoice_Group_Id_From IS NOT NULL
+      IF @pInvoiceGroup_from IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Invoice Group: ', @P_Invoice_Group_Id_From)
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice Group: ', @pInvoiceGroup_from)
 
-            IF @P_Invoice_Group_Id_To IS NOT NULL
-               AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_Group_Id_To, ';    ')
+            IF @pInvoiceGroup_to IS NOT NULL
+               AND @pInvoiceGroup_to != @pInvoiceGroup_from
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @pInvoiceGroup_to, ';    ')
             ELSE
               SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
-      IF @P_Invoice_Num_From IS NOT NULL
+      IF @pInvoice_from IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Invoice: ', @P_Invoice_Num_From)
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice: ', @pInvoice_from)
 
-            IF @P_Invoice_Num_To IS NOT NULL
-               AND @P_Invoice_Num_To != @P_Invoice_Num_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_Num_To, ';    ')
+            IF @pInvoice_to IS NOT NULL
+               AND @pInvoice_to != @pInvoice_from
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @pInvoice_to, ';    ')
             ELSE
               SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
-      IF @P_Batch_Id_From IS NOT NULL
+      IF @pBatch_from IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Batch: ', @P_Batch_Id_From)
+            SET @V_Param_String = concat(@V_Param_String, 'Batch: ', @pBatch_from)
 
-            IF @P_Batch_Id_To IS NOT NULL
-               AND @P_Batch_Id_To != @P_Batch_Id_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Batch_Id_To, ';    ')
+            IF @pBatch_to IS NOT NULL
+               AND @pBatch_to != @pBatch_from
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @pBatch_to, ';    ')
             ELSE
               SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
-      IF @P_Invoice_Date_From IS NOT NULL
+      IF @pInvoiceDate_from IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice Date: ', format(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
 
-            IF @P_Invoice_Date_To IS NOT NULL
-               AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+            IF @pInvoiceDate_to IS NOT NULL
+               AND @pInvoiceDate_to != @pInvoiceDate_from
+              SET @V_Param_String = concat(@V_Param_String, ' to ', format(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
@@ -175,10 +177,10 @@ AS
       --
       SET @V_User_Name = (SELECT concat(isnull((usr.first_name), ''), ' ', isnull((usr.last_name), ''))
                           FROM   Capspay.Sys_Security_User usr
-                          WHERE  usr.security_user_id = @P_User_Id)
+                          WHERE  usr.security_user_id = @pUserId)
       SET @V_Eor_Name = (SELECT corp_name
                          FROM   Capspay.Aa_Eor
-                         WHERE  eor_id = @P_Eor_Id
+                         WHERE  eor_id = @peor
                                 AND is_deleted = 0)
       SET @V_Report_Title = 'COMMISSION AUDIT REPORT'
 
@@ -262,34 +264,34 @@ AS
                                                      AND office.is_deleted = 0
               INNER JOIN Capspay.Hg_Schedule_Occupation occ ON occ.schedule_occupation_id = tcg.schedule_occupation_id
               WHERE      tch.is_deleted = 0
-                         AND (ig.eor_id = @P_Eor_Id
-                              AND (@P_Office_Id IS NULL
-                                    OR (pb.office_id = @P_Office_Id))
-                              AND (@P_Invoice_Group_Id_From IS NULL
-                                    OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
-                                        AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
-                              AND (@P_Invoice_Num_From IS NULL
-                                    OR (inv.invoice_num >= @P_Invoice_Num_From
-                                        AND inv.invoice_num <= @P_Invoice_Num_To))
-                              AND (@P_Client_Id IS NULL
+                         AND (ig.eor_id = @peor
+                              AND (@pOffice IS NULL
+                                    OR (pb.office_id = @pOffice))
+                              AND (@pInvoiceGroup_from IS NULL
+                                    OR (ig.invoice_group_id >= @pInvoiceGroup_from
+                                        AND ig.invoice_group_id <= @pInvoiceGroup_to))
+                              AND (@pInvoice_from IS NULL
+                                    OR (inv.invoice_num >= @pInvoice_from
+                                        AND inv.invoice_num <= @pInvoice_to))
+                              AND (@pClient_from IS NULL
                                     OR (cl.client_id IN (SELECT client_id
                                                          FROM   #tmp_client_id)))
-                              AND (@P_Project_Id IS NULL
+                              AND (@pProject_from IS NULL
                                     OR proj.project_id IN (SELECT project_id
                                                            FROM   #tmp_project_id))
-                              AND (@P_Batch_Id_From IS NULL
-                                    OR (pb.batch_id >= @P_Batch_Id_From
-                                        AND pb.batch_id <= @P_Batch_Id_To))
-                              AND (@P_Invoice_Date_From IS NULL
-                                    OR (ig.pay_date >= @P_Invoice_Date_From
-                                        AND ig.pay_date <= @P_Invoice_Date_To))
+                              AND (@pBatch_from IS NULL
+                                    OR (pb.batch_id >= @pBatch_from
+                                        AND pb.batch_id <= @pBatch_to))
+                              AND (@pInvoiceDate_from IS NULL
+                                    OR (ig.pay_date >= @pInvoiceDate_from
+                                        AND ig.pay_date <= @pInvoiceDate_to))
                               AND (ig.is_sent_to_accounting = 1
-                                    OR ((@P_Invoice_Group_Id_From IS NOT NULL
-                                         AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
-                                         OR (@P_Invoice_Num_From IS NOT NULL
-                                             AND @P_Invoice_Num_From = @P_Invoice_Num_To)
-                                         OR (@P_Batch_Id_From IS NOT NULL
-                                             AND @P_Batch_Id_From = @P_Batch_Id_To)))
+                                    OR ((@pInvoiceGroup_from IS NOT NULL
+                                         AND @pInvoiceGroup_from = @pInvoiceGroup_to)
+                                         OR (@pInvoice_from IS NOT NULL
+                                             AND @pInvoice_from = @pInvoice_to)
+                                         OR (@pBatch_from IS NOT NULL
+                                             AND @pBatch_from = @pBatch_to)))
                               AND ig.is_deleted = 0)
               UNION ALL
               SELECT     ps.pay_sheet_id,
@@ -322,34 +324,34 @@ AS
                                                      AND office.is_deleted = 0
               INNER JOIN Capspay.Hg_Schedule_Occupation occ ON occ.schedule_occupation_id = tcg.schedule_occupation_id
               WHERE      tch.is_deleted = 0
-                         AND (ig.eor_id = @P_Eor_Id
-                              AND (@P_Office_Id IS NULL
-                                    OR (pb.office_id = @P_Office_Id))
-                              AND (@P_Invoice_Group_Id_From IS NULL
-                                    OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
-                                        AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
-                              AND (@P_Invoice_Num_From IS NULL
-                                    OR (inv.invoice_num >= @P_Invoice_Num_From
-                                        AND inv.invoice_num <= @P_Invoice_Num_To))
-                              AND (@P_Client_Id IS NULL
+                         AND (ig.eor_id = @peor
+                              AND (@pOffice IS NULL
+                                    OR (pb.office_id = @pOffice))
+                              AND (@pInvoiceGroup_from IS NULL
+                                    OR (ig.invoice_group_id >= @pInvoiceGroup_from
+                                        AND ig.invoice_group_id <= @pInvoiceGroup_to))
+                              AND (@pInvoice_from IS NULL
+                                    OR (inv.invoice_num >= @pInvoice_from
+                                        AND inv.invoice_num <= @pInvoice_to))
+                              AND (@pClient_from IS NULL
                                     OR (cl.client_id IN (SELECT client_id
                                                          FROM   #tmp_client_id)))
-                              AND (@P_Project_Id IS NULL
+                              AND (@pProject_from IS NULL
                                     OR proj.project_id IN (SELECT project_id
                                                            FROM   #tmp_project_id))
-                              AND (@P_Batch_Id_From IS NULL
-                                    OR (pb.batch_id >= @P_Batch_Id_From
-                                        AND pb.batch_id <= @P_Batch_Id_To))
-                              AND (@P_Invoice_Date_From IS NULL
-                                    OR (ig.pay_date >= @P_Invoice_Date_From
-                                        AND ig.pay_date <= @P_Invoice_Date_To))
+                              AND (@pBatch_from IS NULL
+                                    OR (pb.batch_id >= @pBatch_from
+                                        AND pb.batch_id <= @pBatch_to))
+                              AND (@pInvoiceDate_from IS NULL
+                                    OR (ig.pay_date >= @pInvoiceDate_from
+                                        AND ig.pay_date <= @pInvoiceDate_to))
                               AND (ig.is_sent_to_accounting = 1
-                                    OR ((@P_Invoice_Group_Id_From IS NOT NULL
-                                         AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
-                                         OR (@P_Invoice_Num_From IS NOT NULL
-                                             AND @P_Invoice_Num_From = @P_Invoice_Num_To)
-                                         OR (@P_Batch_Id_From IS NOT NULL
-                                             AND @P_Batch_Id_From = @P_Batch_Id_To)))
+                                    OR ((@pInvoiceGroup_from IS NOT NULL
+                                         AND @pInvoiceGroup_from = @pInvoiceGroup_to)
+                                         OR (@pInvoice_from IS NOT NULL
+                                             AND @pInvoice_from = @pInvoice_to)
+                                         OR (@pBatch_from IS NOT NULL
+                                             AND @pBatch_from = @pBatch_to)))
                               AND ig.is_deleted = 0)
               UNION ALL
               SELECT     ps.pay_sheet_id,
@@ -382,34 +384,34 @@ AS
                                                      AND office.is_deleted = 0
               INNER JOIN Capspay.Hg_Schedule_Occupation occ ON occ.schedule_occupation_id = tcg.schedule_occupation_id
               WHERE      tch.is_deleted = 0
-                         AND (ig.eor_id = @P_Eor_Id
-                              AND (@P_Office_Id IS NULL
-                                    OR (pb.office_id = @P_Office_Id))
-                              AND (@P_Invoice_Group_Id_From IS NULL
-                                    OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
-                                        AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
-                              AND (@P_Invoice_Num_From IS NULL
-                                    OR (inv.invoice_num >= @P_Invoice_Num_From
-                                        AND inv.invoice_num <= @P_Invoice_Num_To))
-                              AND (@P_Client_Id IS NULL
+                         AND (ig.eor_id = @peor
+                              AND (@pOffice IS NULL
+                                    OR (pb.office_id = @pOffice))
+                              AND (@pInvoiceGroup_from IS NULL
+                                    OR (ig.invoice_group_id >= @pInvoiceGroup_from
+                                        AND ig.invoice_group_id <= @pInvoiceGroup_to))
+                              AND (@pInvoice_from IS NULL
+                                    OR (inv.invoice_num >= @pInvoice_from
+                                        AND inv.invoice_num <= @pInvoice_to))
+                              AND (@pClient_from IS NULL
                                     OR (cl.client_id IN (SELECT client_id
                                                          FROM   #tmp_client_id)))
-                              AND (@P_Project_Id IS NULL
+                              AND (@pProject_from IS NULL
                                     OR proj.project_id IN (SELECT project_id
                                                            FROM   #tmp_project_id))
-                              AND (@P_Batch_Id_From IS NULL
-                                    OR (pb.batch_id >= @P_Batch_Id_From
-                                        AND pb.batch_id <= @P_Batch_Id_To))
-                              AND (@P_Invoice_Date_From IS NULL
-                                    OR (ig.pay_date >= @P_Invoice_Date_From
-                                        AND ig.pay_date <= @P_Invoice_Date_To))
+                              AND (@pBatch_from IS NULL
+                                    OR (pb.batch_id >= @pBatch_from
+                                        AND pb.batch_id <= @pBatch_to))
+                              AND (@pInvoiceDate_from IS NULL
+                                    OR (ig.pay_date >= @pInvoiceDate_from
+                                        AND ig.pay_date <= @pInvoiceDate_to))
                               AND (ig.is_sent_to_accounting = 1
-                                    OR ((@P_Invoice_Group_Id_From IS NOT NULL
-                                         AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
-                                         OR (@P_Invoice_Num_From IS NOT NULL
-                                             AND @P_Invoice_Num_From = @P_Invoice_Num_To)
-                                         OR (@P_Batch_Id_From IS NOT NULL
-                                             AND @P_Batch_Id_From = @P_Batch_Id_To)))
+                                    OR ((@pInvoiceGroup_from IS NOT NULL
+                                         AND @pInvoiceGroup_from = @pInvoiceGroup_to)
+                                         OR (@pInvoice_from IS NOT NULL
+                                             AND @pInvoice_from = @pInvoice_to)
+                                         OR (@pBatch_from IS NOT NULL
+                                             AND @pBatch_from = @pBatch_to)))
                               AND ig.is_deleted = 0)) AS a
 
       SELECT DISTINCT
@@ -522,7 +524,7 @@ AS
                  @V_Eor_Name AS AM_cCompany,
                  @V_Report_Title AS AM_cTitle,
                  CASE
-                   WHEN @P_Print_Params = 1 THEN
+                   WHEN @pPrintParams = 1 THEN
                      @V_Param_String
                    ELSE
                      ''
