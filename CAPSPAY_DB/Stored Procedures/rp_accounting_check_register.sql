@@ -6,22 +6,26 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_accounting_check_register] @P_Office_Id           VARCHAR(Max),
-                                                          @P_Product_Line_Id     VARCHAR(Max),
-                                                          @P_Client_Id           VARCHAR(Max),
-                                                          @P_Last_Name_From      VARCHAR(50),
-                                                          @P_Last_Name_To        VARCHAR(50),
-                                                          @P_Bank_Id             VARCHAR(Max),
-                                                          @P_Invoice_Date_From   DATE,
-                                                          @P_Invoice_Date_To     DATE,
-                                                          @P_Check_Date_From     DATE,
-                                                          @P_Check_Date_To       DATE,
-                                                          @P_Finalized_Date_From DATE,
-                                                          @P_Finalized_Date_To   DATE,
-                                                          @P_Aggregate_By        VARCHAR(50),
-                                                          @P_Invoice_State       TINYINT,-- 0 - sent to A/C; 1 - finalized only, but not sent to A/C; 2 - unfinalized
-                                                          @P_Eor_Id              TINYINT,
-                                                          @P_User_Id             INT
+CREATE PROCEDURE [CapsPay].[rp_accounting_check_register] @pOffice           VARCHAR(50),
+                                                         @pProductLine_from   VARCHAR(50),
+                                                     @pProductLine_to     VARCHAR(50),
+                                                     @pClient_from        VARCHAR(50),
+                                                     @pClient_to          VARCHAR(50),
+                                                     @pTaxState           VARCHAR(50),
+                                                     @pLastName_from      VARCHAR(50),
+                                                     @pLastName_to        VARCHAR(50),
+                                                     @pBank_from          VARCHAR(50),
+                                                     @pBank_to            VARCHAR(50),
+                                                     @pInvoiceDate_from   VARCHAR(50),
+                                                     @pInvoiceDate_to     VARCHAR(50),
+                                                     @pCheckDate_from     VARCHAR(50),
+                                                     @pCheckDate_to       VARCHAR(50),
+                                                     @pFinalizedDate_from VARCHAR(50),
+                                                     @pFinalizedDate_to   VARCHAR(50),
+                                                     @pAggregateBy        VARCHAR(50),
+                                                     @pInvoiceState       SMALLINT,-- 0 - sent to A/C; 1 - finalized only, but not sent to A/C; 2 - unfinalized
+                                                     @peor                BIGINT,
+                                                     @pUserId             BIGINT
 AS
   BEGIN
       SET Nocount ON;
@@ -34,24 +38,24 @@ AS
       DECLARE @V_Logo_Path VARCHAR(200)
       DECLARE @Sql NVARCHAR(Max)
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from dev IDE, not Application
+      IF isnull(CONVERT(VARCHAR, @peor), '') = '' -- running from dev IDE, not Application
         BEGIN
-            SET @P_Office_Id = NULL
-            SET @P_Product_Line_Id = NULL
-            SET @P_Client_Id = NULL
-            SET @P_Last_Name_From = NULL
-            SET @P_Last_Name_To = NULL
-            SET @P_Bank_Id = NULL
-            SET @P_Invoice_Date_From = '2013-10-08'
-            SET @P_Invoice_Date_To = '2013-10-08'
-            SET @P_Check_Date_From = NULL
-            SET @P_Check_Date_To = NULL
-            SET @P_Finalized_Date_From = NULL
-            SET @P_Finalized_Date_To = NULL
-            SET @P_Aggregate_By = 'Bank with Check'
-            SET @P_Invoice_State = 1
-            SET @P_Eor_Id = '57'
-            SET @P_User_Id = 1799
+            SET @pOffice = NULL
+            SET @pProductLine_from = NULL
+            SET @pClient_from = NULL
+            SET @pLastName_from = NULL
+            SET @pLastName_to = NULL
+            SET @pBank_from = NULL
+            SET @pInvoiceDate_from = '2013-10-08'
+            SET @pInvoiceDate_to = '2013-10-08'
+            SET @pCheckDate_from = NULL
+            SET @pCheckDate_to = NULL
+            SET @pFinalizedDate_from = NULL
+            SET @pFinalizedDate_to = NULL
+            SET @pAggregateBy = 'Bank with Check'
+            SET @pInvoiceState = 1
+            SET @peor = '57'
+            SET @pUserId = 1799
         END
 
       --  Variables/Temp tables
@@ -148,22 +152,22 @@ AS
            PRIMARY KEY(idtable)
         )
 
-      IF @P_Aggregate_By IS NULL
-        SET @P_Aggregate_By = 'Bank with Check'
+      IF @pAggregateBy IS NULL
+        SET @pAggregateBy = 'Bank with Check'
 
-      IF @P_Invoice_State IS NULL
-        SET @P_Invoice_State = 0 -- sent to AM
+      IF @pInvoiceState IS NULL
+        SET @pInvoiceState = 0 -- sent to AM
 
       SET @V_User_Name = (SELECT concat(isnull(Usr.first_name, ''), ' ', isnull(Usr.last_name, ''))
                           FROM   Capspay.Sys_Security_User usr
-                          WHERE  Usr.security_user_id = @P_User_Id);
+                          WHERE  Usr.security_user_id = @pUserId);
       SET @V_Eor_Name = (SELECT corp_name
                          FROM   Capspay.Aa_Eor
-                         WHERE  eor_id = @P_Eor_Id
+                         WHERE  eor_id = @peor
                                 AND is_deleted = 0);
       SET @V_Logo_Path = (SELECT isnull(RTRIM(LTRIM(logo_path)), '')
                           FROM   Capspay.Aa_Eor
-                          WHERE  eor_id = @P_Eor_Id
+                          WHERE  eor_id = @peor
                                  AND is_deleted = 0);
 
       CREATE TABLE #tmp_office_id
@@ -172,7 +176,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_office_id Select '
-               + REPLACE(@P_Office_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@pOffice, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -183,7 +187,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -194,7 +198,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_product_line_id Select '
-               + REPLACE(@P_Product_Line_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@pProductLine_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -205,7 +209,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_bank_id Select '
-               + REPLACE(@P_Bank_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@pBank_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -215,7 +219,7 @@ AS
       --  -----------------------------------
       SET @V_Param_Str = ''
 
-      IF @P_Office_Id IS NOT NULL
+      IF @pOffice IS NOT NULL
         BEGIN
             SET @V_Param_Str = concat(@V_Param_Str, 'Office: ', (SELECT STUFF((SELECT DISTINCT
                                                                                       concat(',', iofc.process_center_name)
@@ -225,7 +229,7 @@ AS
                                                                  FROM   #tmp_office_id ofc))
         END
 
-      IF @P_Product_Line_Id IS NOT NULL
+      IF @pProductLine_from IS NOT NULL
         BEGIN
             SET @V_Param_Str = concat(@V_Param_Str, 'Product Line: ', (SELECT STUFF((SELECT DISTINCT
                                                                                             concat(',', iofc.product_line)
@@ -235,7 +239,7 @@ AS
                                                                        FROM   #tmp_product_line_id ofc))
         END
 
-      IF @P_Client_Id IS NOT NULL
+      IF @pClient_from IS NOT NULL
         BEGIN
             SET @V_Param_Str = concat(@V_Param_Str, 'Client: ', (SELECT STUFF((SELECT DISTINCT
                                                                                       concat(',', iofc.client_name)
@@ -245,18 +249,18 @@ AS
                                                                  FROM   #tmp_client_id ofc))
         END
 
-      IF @P_Last_Name_From IS NOT NULL
+      IF @pLastName_from IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Last Name: ', @P_Last_Name_From)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Last Name: ', @pLastName_from)
 
-            IF @P_Last_Name_To IS NOT NULL
-               AND @P_Last_Name_To != @P_Last_Name_From
-              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Last_Name_To, ';    ')
+            IF @pLastName_to IS NOT NULL
+               AND @pLastName_to != @pLastName_from
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @pLastName_to, ';    ')
             ELSE
               SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
-      IF @P_Bank_Id IS NOT NULL
+      IF @pBank_from IS NOT NULL
         BEGIN
             SET @V_Param_Str = concat(@V_Param_Str, 'Bank: ', (SELECT STUFF((SELECT DISTINCT
                                                                                     concat(',', iofc.bank_no)
@@ -266,44 +270,44 @@ AS
                                                                FROM   #tmp_bank_id ofc))
         END
 
-      IF @P_Invoice_Date_From IS NOT NULL
+      IF @pInvoiceDate_from IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            SET @V_Param_Str = concat(@V_Param_Str, 'Invoice Date: ', format(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
 
-            IF @P_Invoice_Date_To IS NOT NULL
-               AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+            IF @pInvoiceDate_to IS NOT NULL
+               AND @pInvoiceDate_to != @pInvoiceDate_from
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
-      IF @P_Check_Date_From IS NOT NULL
+      IF @pCheckDate_from IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Check Date: ', format(CONVERT(DATE, @P_Check_Date_From), 'MM/dd/yyyy'))
+            SET @V_Param_Str = concat(@V_Param_Str, 'Check Date: ', format(CONVERT(DATE, @pCheckDate_from), 'MM/dd/yyyy'))
 
-            IF @P_Check_Date_To IS NOT NULL
-               AND @P_Check_Date_To != @P_Check_Date_From
-              SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ')
+            IF @pCheckDate_to IS NOT NULL
+               AND @pCheckDate_to != @pCheckDate_from
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @pCheckDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
-      IF @P_Finalized_Date_From IS NOT NULL
+      IF @pFinalizedDate_from IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Finalized Date: ', format(CONVERT(DATE, @P_Finalized_Date_From), 'MM/dd/yyyy'))
+            SET @V_Param_Str = concat(@V_Param_Str, 'Finalized Date: ', format(CONVERT(DATE, @pFinalizedDate_from), 'MM/dd/yyyy'))
 
-            IF @P_Finalized_Date_To IS NOT NULL
-               AND @P_Finalized_Date_To != @P_Finalized_Date_From
-              SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @P_Finalized_Date_To), 'MM/dd/yyyy'), ';    ')
+            IF @pFinalizedDate_to IS NOT NULL
+               AND @pFinalizedDate_to != @pFinalizedDate_from
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @pFinalizedDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
-      IF @P_Aggregate_By IS NOT NULL
-        SET @V_Param_Str = concat(@V_Param_Str, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+      IF @pAggregateBy IS NOT NULL
+        SET @V_Param_Str = concat(@V_Param_Str, 'Aggregate By: ', @pAggregateBy, ';    ')
 
-      IF @P_Invoice_State IS NOT NULL
-        SET @V_Param_Str = concat(@V_Param_Str, 'Invoice State: ', (CASE @P_Invoice_State
+      IF @pInvoiceState IS NOT NULL
+        SET @V_Param_Str = concat(@V_Param_Str, 'Invoice State: ', (CASE @pInvoiceState
                                                                       WHEN 0 THEN
                                                                         'Sent To Accounting'
                                                                       WHEN 1 THEN
@@ -347,37 +351,37 @@ AS
       INNER JOIN Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
       LEFT JOIN  Capspay.Aa_Bank bank ON ig.bank_id = bank.bank_id
                                          AND bank.is_deleted = 0
-      WHERE      ig.eor_id = @P_Eor_Id
-                 AND (@P_Product_Line_Id IS NULL
+      WHERE      ig.eor_id = @peor
+                 AND (@pProductLine_from IS NULL
                        OR pl.product_line_id IN (SELECT product_line_id
                                                  FROM   #tmp_product_line_id))
-                 AND (@P_Client_Id IS NULL
+                 AND (@pClient_from IS NULL
                        OR cl.client_id IN (SELECT client_id
                                            FROM   #tmp_client_id))
-                 AND (@P_Last_Name_From IS NULL
-                       OR (ps.last_name = @P_Last_Name_From
-                           AND ps.last_name <= @P_Last_Name_To))
-                 AND (@P_Office_Id IS NULL
+                 AND (@pLastName_from IS NULL
+                       OR (ps.last_name = @pLastName_from
+                           AND ps.last_name <= @pLastName_to))
+                 AND (@pOffice IS NULL
                        OR ig.office_id IN (SELECT office_id
                                            FROM   #tmp_office_id))
-                 AND (@P_Bank_Id IS NULL
+                 AND (@pBank_from IS NULL
                        OR bank.bank_id IN (SELECT bank_id
                                            FROM   #tmp_bank_id))
-                 AND (@P_Invoice_Date_From IS NULL
-                       OR (ig.pay_date >= @P_Invoice_Date_From
-                           AND ig.pay_date <= @P_Invoice_Date_To))
-                 AND (@P_Finalized_Date_From IS NULL
-                       OR (ig.finalized_date >= @P_Finalized_Date_From
-                           AND ig.finalized_date <= @P_Finalized_Date_To))
-                 AND (@P_Check_Date_From IS NULL
-                       OR (ps.pay_date >= @P_Check_Date_From
-                           AND ps.pay_date <= @P_Check_Date_To))
-                 AND ((@P_Invoice_State = 0
+                 AND (@pInvoiceDate_from IS NULL
+                       OR (ig.pay_date >= @pInvoiceDate_from
+                           AND ig.pay_date <= @pInvoiceDate_to))
+                 AND (@pFinalizedDate_from IS NULL
+                       OR (ig.finalized_date >= @pFinalizedDate_from
+                           AND ig.finalized_date <= @pFinalizedDate_to))
+                 AND (@pCheckDate_from IS NULL
+                       OR (ps.pay_date >= @pCheckDate_from
+                           AND ps.pay_date <= @pCheckDate_to))
+                 AND ((@pInvoiceState = 0
                        AND ig.is_sent_to_accounting = 1) -- sent to A/C
-                       OR (@P_Invoice_State = 1
+                       OR (@pInvoiceState = 1
                            AND (ig.is_finalized = 1
                                 AND ig.is_sent_to_accounting = 0)) -- finalized only
-                       OR (@P_Invoice_State = 2
+                       OR (@pInvoiceState = 2
                            AND ig.is_finalized = 0)-- unfinalized
                      )
       GROUP      BY
@@ -628,7 +632,7 @@ AS
 
       SELECT     ps.pay_sheet_id,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Check%' THEN
+                   WHEN @pAggregateBy LIKE '%Check%' THEN
                      REPLACE((STUFF((SELECT DISTINCT
                                             concat(',', icl.client_name)
                                      FROM   Capspay.Cl_Client icl
@@ -639,7 +643,7 @@ AS
                      ''
                  END AS Client_Name,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Check%' THEN
+                   WHEN @pAggregateBy LIKE '%Check%' THEN
                      REPLACE((STUFF((SELECT DISTINCT
                                             concat(',', icl.am_customer_num)
                                      FROM   Capspay.Cl_Client icl
@@ -650,7 +654,7 @@ AS
                      ''
                  END AS am_customer_num,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Check%' THEN
+                   WHEN @pAggregateBy LIKE '%Check%' THEN
                      REPLACE((STUFF((SELECT DISTINCT
                                             concat(',', iproj.proj_name)
                                      FROM   Capspay.Cl_Project iproj
@@ -661,7 +665,7 @@ AS
                      ''
                  END AS Proj_Name,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Check%' THEN
+                   WHEN @pAggregateBy LIKE '%Check%' THEN
                      STUFF((SELECT DISTINCT
                                    concat(',', iproj.job_number)
                             FROM   Capspay.Cl_Project iproj
@@ -671,7 +675,7 @@ AS
                      ''
                  END AS job_number,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Check%' THEN
+                   WHEN @pAggregateBy LIKE '%Check%' THEN
                      STUFF((SELECT DISTINCT
                                    concat(',', batch_id)
                             FROM   Capspay.Pa_Batch pb
@@ -682,7 +686,7 @@ AS
                      ''
                  END AS batches,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Check%' THEN
+                   WHEN @pAggregateBy LIKE '%Check%' THEN
                      STUFF((SELECT DISTINCT
                                    concat(',', iinv.invoice_num)
                             FROM   Capspay.Pr_Invoice iinv
@@ -757,37 +761,37 @@ AS
                  (isnull(#tmpscrgross.total_gross, 0)
                   + isnull(prCost.amount, 0)) AS pr_cost,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Invoice%' THEN
+                   WHEN @pAggregateBy LIKE '%Invoice%' THEN
                      CONVERT(VARCHAR, ig.invoice_group_id)
-                   WHEN @P_Aggregate_By LIKE '%Bank%' THEN
+                   WHEN @pAggregateBy LIKE '%Bank%' THEN
                      isnull(bank.bank_no, '')
-                   WHEN @P_Aggregate_By LIKE '%GL%' THEN
+                   WHEN @pAggregateBy LIKE '%GL%' THEN
                      isnull(bank.gl_acct, '')
                  END AS aggregate_by,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Invoice%' THEN
+                   WHEN @pAggregateBy LIKE '%Invoice%' THEN
                      'Invoice Group: '
-                   WHEN @P_Aggregate_By LIKE '%Bank%' THEN
+                   WHEN @pAggregateBy LIKE '%Bank%' THEN
                      'Bank: '
-                   WHEN @P_Aggregate_By LIKE '%GL%' THEN
+                   WHEN @pAggregateBy LIKE '%GL%' THEN
                      'GL Account ID: '
                  END AS aggregate_by_header,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Invoice%' THEN
+                   WHEN @pAggregateBy LIKE '%Invoice%' THEN
                      CONVERT(VARCHAR, ig.invoice_group_id)
-                   WHEN @P_Aggregate_By LIKE '%Bank%' THEN
+                   WHEN @pAggregateBy LIKE '%Bank%' THEN
                      isnull(bank.bank_no, '')
-                   WHEN @P_Aggregate_By LIKE '%GL%' THEN
+                   WHEN @pAggregateBy LIKE '%GL%' THEN
                      isnull(bank.gl_acct, '')
                    ELSE
                      CONVERT(VARCHAR, chk.check_number)
                  END AS order_by_1,
                  CASE
-                   WHEN @P_Aggregate_By LIKE '%Check%' THEN
+                   WHEN @pAggregateBy LIKE '%Check%' THEN
                      chk.check_number
-                   WHEN @P_Aggregate_By LIKE '%SSN%' THEN
+                   WHEN @pAggregateBy LIKE '%SSN%' THEN
                      ps.ssn
-                   WHEN @P_Aggregate_By LIKE '%Employee%' THEN
+                   WHEN @pAggregateBy LIKE '%Employee%' THEN
                      concat((isnull(concat(ps.last_name, ', '), '')), isnull(ps.first_name, ''), (isnull(concat(' ', ps.middle_initial), '')))
                    ELSE
                      chk.check_number
