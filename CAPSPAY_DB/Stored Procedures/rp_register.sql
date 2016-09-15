@@ -888,6 +888,8 @@ AS
                           END) AS Pay_nontaxable_units
       FROM            #tmp_iwr_keys
       INNER JOIN      #tmp_gross_lines tcg ON #tmp_Iwr_Keys.pay_sheet_id = Tcg.pay_sheet_id
+	 AND ISNULL(#tmp_iwr_keys.client_prod_job_num_id,0)=ISNULL(tcg.client_prod_job_num_id,0)
+	 AND ISNULL(#tmp_iwr_keys.eor_employee_id,0)=ISNULL(tcg.eor_employee_id,0)
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
                                                                     AND Tcha.is_deleted = 0
       LEFT JOIN       Capspay.Pr_Pay_Type pt ON Tcg.pay_type_id = Pt.pay_type_id
