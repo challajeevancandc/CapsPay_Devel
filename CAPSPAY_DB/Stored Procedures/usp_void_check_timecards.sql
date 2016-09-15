@@ -1,26 +1,30 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_void_check_timecards] (@P_Void_Batch_Id              BIGINT,
-                                                  @P_Original_Pay_Sheet_Id      VARCHAR(Max),
-                                                  @P_User_Id                    INT,
-                                                  @P_Is_Neg_Only                BIT,
-                                                  @P_Neg_Type                   VARCHAR(10),
-                                                  @P_Adj_Type                   VARCHAR(15),
-                                                  @P_Is_Adj_Billing             BIT,
-                                                  @P_Adj_Eor                    BIT,
-                                                  @P_Use_Orig_Res_Geocode       BIT,
-                                                  @P_Use_Orig_Fed_State_W4      BIT,
-                                                  @P_Refund_Orig_Fees           BIT,
-                                                  @P_Force_Mtf_Refund           BIT,
-										@P_Force_Garnishments_Refund  BIT,
-                                                  @P_Reduce_Fwt_To_Avoid_Recoup BIT,
-                                                  @P_Reduce_Swt_To_Avoid_Recoup BIT,
-                                                  @P_Net_Returned               BIT,
-                                                  @P_Void_Type                  VARCHAR(20),
-                                                  @P_Batch_Notes                VARCHAR(255),
-                                                  @P_Customer_Notes             VARCHAR(255))
+                                                       @P_Original_Pay_Sheet_Id      VARCHAR(Max),
+                                                       @P_User_Id                    INT,
+                                                       @P_Is_Neg_Only                BIT,
+                                                       @P_Neg_Type                   VARCHAR(10),
+                                                       @P_Adj_Type                   VARCHAR(15),
+                                                       @P_Is_Adj_Billing             BIT,
+                                                       @P_Adj_Eor                    BIT,
+                                                       @P_Use_Orig_Res_Geocode       BIT,
+                                                       @P_Use_Orig_Fed_State_W4      BIT,
+                                                       @P_Refund_Orig_Fees           BIT,
+                                                       @P_Force_Mtf_Refund           BIT,
+                                                       @P_Force_Garnishments_Refund  BIT,
+                                                       @P_Reduce_Fwt_To_Avoid_Recoup BIT,
+                                                       @P_Reduce_Swt_To_Avoid_Recoup BIT,
+                                                       @P_Net_Returned               BIT,
+                                                       @P_Void_Type                  VARCHAR(20),
+                                                       @P_Batch_Notes                VARCHAR(255),
+                                                       @P_Customer_Notes             VARCHAR(255))
 AS
     SET Nocount ON;
 
@@ -149,7 +153,8 @@ AS
                    timecard_type_id,
                    prev_timecard_type_id,
                    is_calc_error)
-      SELECT     location_id,
+      SELECT     DISTINCT
+                 location_id,
                  project_location_id,
                  client_prod_job_num_id,
                  tch.created_by,
@@ -235,7 +240,8 @@ AS
                    update_count,
                    updated_on,
                    updated_by)
-      SELECT     tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tk1_val,
                  tk2_val,
                  tk3_val,
@@ -273,7 +279,7 @@ AS
                    is_adjust_pending_eor_tax,
                    is_check_reissue,
                    is_force_mtf_refund,
-			    Is_Force_Garnishments_Refund,
+                   is_force_garnishments_refund,
                    adjustment_type,
                    void_type,
                    is_deleted,
@@ -282,7 +288,8 @@ AS
                    created_on,
                    updated_by,
                    updated_on)
-      SELECT     tch.timecard_header_id AS Timecard_Header_Id,
+      SELECT     DISTINCT
+                 tch.timecard_header_id AS Timecard_Header_Id,
                  @P_Is_Neg_Only AS Is_Negative_Adjustment,
                  @P_Is_Adj_Billing AS Is_Adjust_Billing,
                  @P_Adj_Eor AS Is_Adjust_EOR,
@@ -293,7 +300,7 @@ AS
                  0 AS Is_Adjust_Pending_EOR_Tax,
                  0 AS Is_Check_Reissue,
                  @P_Force_Mtf_Refund AS Is_Force_Mtf_Refund,
-			  @P_Force_Garnishments_Refund AS Is_Force_Garnishments_Refund,
+                 @P_Force_Garnishments_Refund AS Is_Force_Garnishments_Refund,
                  'CUSTOMER_VOID' AS Adjustment_Type,
                  @P_Void_Type AS Void_Type,
                  0 AS Is_Deleted,
@@ -444,7 +451,8 @@ AS
                    hg_change_of_day_rule_id,
                    hg_rest_violation_rule_id,
                    night_premium_id)
-      SELECT     tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tcd.g_grid_index,
                  tcd.tk1_val,
                  tcd.tk2_val,
@@ -675,7 +683,8 @@ AS
                    expense_location,
                    occupation_id,
                    location_id)
-      SELECT     tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcg.tk1_val,
                  tcg.tk2_val,
@@ -804,7 +813,8 @@ AS
                    updated_on,
                    updated_by,
                    temp_id)
-      SELECT     tcf.fr_fringe_line_id,
+      SELECT     DISTINCT
+                 tcf.fr_fringe_line_id,
                  tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcf.schedule_occupation_id,
@@ -894,7 +904,8 @@ AS
                    exp_mask_corp,
                    is_supplemental_pay,
                    pay_type_id)
-      SELECT     expense_definition_id,
+      SELECT     DISTINCT
+                 expense_definition_id,
                  tch_new.timecard_header_id,
                  tce.client_prod_job_num_id,
                  tce.tk1_val,
@@ -994,7 +1005,8 @@ AS
                    exp_mask_corp,
                    is_supplemental_pay,
                    pay_type_id)
-      SELECT     other_pay_definition_id,
+      SELECT     DISTINCT
+                 other_pay_definition_id,
                  tch_new.timecard_header_id,
                  timecard_day_id,
                  other_pay_date,
@@ -1082,7 +1094,8 @@ AS
                    updated_on,
                    updated_by,
                    is_split)
-      SELECT     tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tc_ded.deduction_type_id,
                  tc_ded.eor_employee_deduction_id,
                  tc_ded.union_contract_deduction_id,
@@ -1166,5 +1179,6 @@ AS
              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                           AND tch.is_deleted = 0
       WHERE  tch.batch_id = @P_Void_Batch_Id
-  END 
-GO
+  END
+
+Go 
