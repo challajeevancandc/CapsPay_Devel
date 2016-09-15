@@ -1430,6 +1430,17 @@ SELECT idcontract,
 
 
 UPDATE capspay.pr_garnishment_type SET Gl_Acct = '2530-00-00' WHERE Garnishment_type = 'SUPPORT' AND Gl_Acct IS NULL;
+
+-- Ticket #251
+UPDATE Capspay.Rp_Report_Param
+SET    source_sql = 'SELECT ''BANKRUPTCY'' as sourceDisplayValue, ''BANKRUPTCY'' as sourceReportValue
+			UNION SELECT ''SUPPORT'', ''SUPPORT''
+			UNION SELECT ''IRS_LEVY'', ''IRS_LEVY''
+			UNION SELECT ''OTHERS'', ''OTHERS''
+			UNION SELECT ''STATE'', ''STATE'''
+WHERE  report_param_id = 8592
+        OR report_param_id = 8707
+           AND is_deleted = 0 
 	
 	
 	
