@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office                 VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office                 VARCHAR(50),
                                              @P_Client_Id              VARCHAR(Max),
                                              @P_Project_Id             VARCHAR(Max),
                                              @P_Client_Prod_Job_Num_Id VARCHAR(Max),
@@ -645,8 +645,8 @@ AS
                                                              AND tched.is_deleted = 0
               LEFT JOIN Capspay.Tc_Timecard_Gross tcgross ON #tmpkeys.idtimecard_header = tcgross.timecard_header_id
                                                               AND tcgross.is_deleted = 0
-												  AND #tmpkeys.idclient_prod_job_num=tcgross.Client_Prod_Job_Num_Id
-												  AND #tmpkeys.idScheduleOccupation=tcgross.Schedule_Occupation_Id
+												  AND ISNULL(#tmpkeys.idclient_prod_job_num,0)=ISNULL(tcgross.Client_Prod_Job_Num_Id,0)
+												  AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tcgross.Schedule_Occupation_Id,0)
 												  AND tcgross.Is_Deleted=0
 		    INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
@@ -681,8 +681,8 @@ AS
               INNER JOIN Capspay.Tc_Timecard_Header tched ON #tmpkeys.idtimecard_header = tched.timecard_header_id
                                                              AND tched.is_deleted = 0
               INNER JOIN Capspay.Tc_Expense tce ON #tmpkeys.idtimecard_header = tce.timecard_header_id
-		    										  AND #tmpkeys.idclient_prod_job_num=tce.Client_Prod_Job_Num_Id
-												  AND #tmpkeys.idScheduleOccupation=tce.Schedule_Occupation_Id
+		    										  AND ISNULL(#tmpkeys.idclient_prod_job_num,0)=ISNULL(tce.Client_Prod_Job_Num_Id,0)
+												  AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tce.Schedule_Occupation_Id,0)
                                                    AND tce.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
@@ -715,8 +715,8 @@ AS
               INNER JOIN Capspay.Tc_Timecard_Header tched ON #tmpkeys.idtimecard_header = tched.timecard_header_id
                                                              AND tched.is_deleted = 0
               INNER JOIN Capspay.Tc_Other_Pay tco ON #tmpkeys.idtimecard_header = tco.timecard_header_id
-		    										  AND #tmpkeys.idclient_prod_job_num=tched.Client_Prod_Job_Num_Id
-												  AND #tmpkeys.idScheduleOccupation=tco.Schedule_Occupation_Id
+		    										  AND ISNULL(#tmpkeys.idclient_prod_job_num,0)=ISNULL(tched.Client_Prod_Job_Num_Id,0)
+												  AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tco.Schedule_Occupation_Id,0)
                                                      AND tco.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
@@ -1541,8 +1541,8 @@ AS
                    billing.idtimecard_header,
                    billing.idclient_prod_job_num,
                    billing.idunionlocal) billing ON #tmpkeys.idtimecard_header = billing.idtimecard_header
-                                                    AND #tmpkeys.idclient_prod_job_num = billing.idclient_prod_job_num
-                                                    AND #tmpkeys.idunionlocal = billing.idunionlocal
+                                                    AND ISNULL(#tmpkeys.idclient_prod_job_num,0) = ISNULL(billing.idclient_prod_job_num,0)
+                                                    AND ISNULL(#tmpkeys.idunionlocal,0) = ISNULL(billing.idunionlocal,0)
       LEFT JOIN  (SELECT pcGross.idtimecard_header,
                          pcGross.idclient_prod_job_num,
                          pcGross.idunionlocal,
@@ -1560,9 +1560,9 @@ AS
                    pcGross.idclient_prod_job_num,
                    pcGross.idunionlocal,
 			    pcGross.idScheduleOccupation) pcGross ON #tmpkeys.idtimecard_header = pcGross.idtimecard_header
-                                                    AND #tmpkeys.idclient_prod_job_num = pcGross.idclient_prod_job_num
-                                                    AND #tmpkeys.idunionlocal = pcGross.idunionlocal
-										  AND pcGross.idScheduleOccupation = #tmpkeys.idScheduleOccupation
+                                                    AND ISNULL(#tmpkeys.idclient_prod_job_num,0) = ISNULL(pcGross.idclient_prod_job_num,0)
+                                                    AND ISNULL(#tmpkeys.idunionlocal,0) = ISNULL(pcGross.idunionlocal,0)
+										  AND ISNULL(#tmpkeys.idScheduleOccupation,0) = ISNULL(pcGross.idScheduleOccupation,0)
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON #tmpkeys.ideor_loan_out_corp = loan_out.eor_loan_out_corp_id
       INNER JOIN #tmpinvoice ON inv.invoice_id = #tmpinvoice.idinvoice
       LEFT JOIN  #fragg ON inv_grp.client_id = #fragg.idclient
