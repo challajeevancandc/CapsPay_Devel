@@ -1,20 +1,20 @@
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_garnishment_transactions] @P_Office_Id                 TINYINT,
-                                                        @P_Project_Id                VARCHAR(Max),
+                                                        @P_Project_Id                VARCHAR(MAX),
                                                         @P_Invoice_Group_Id_From     BIGINT,
                                                         @P_Invoice_Group_Id_To       BIGINT,
                                                         @P_Invoice_Id_From           BIGINT,
                                                         @P_Invoice_Id_To             BIGINT,
                                                         @P_Batch_Id_From             BIGINT,
                                                         @P_Batch_Id_To               BIGINT,
-                                                        @P_Deduction_Code_Range_From VARCHAR(Max),
+                                                        @P_Deduction_Code_Range_From VARCHAR(MAX),
                                                         @P_Ssn_From                  VARCHAR(10),
                                                         @P_Ssn_To                    VARCHAR(10),
                                                         @P_Invoice_Date_From         DATE,
@@ -27,12 +27,13 @@ CREATE PROCEDURE [CapsPay].[rp_garnishment_transactions] @P_Office_Id           
                                                         @P_User_Id                   INT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @V_Username VARCHAR(255);
-      DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(MAX);
       DECLARE @V_Officename VARCHAR(100);
+      DECLARE @V_Print_Params VARCHAR(MAX)
 
       IF OBJECT_ID('tempdb..#tmp_working') IS NOT NULL
         DROP TABLE #tmp_working;
@@ -43,13 +44,16 @@ AS
       IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL
         DROP TABLE #stt_garnishments;
 
-      SET @V_Username = (SELECT concat(isnull(Usr.first_name, ''), ' ', isnull(Usr.last_name, ''))
+      SET @V_Username = (SELECT CONCAT(ISNULL(Usr.first_name, ''), ' ', ISNULL(Usr.last_name, ''))
                          FROM   Capspay.Sys_Security_User usr
                          WHERE  Usr.security_user_id = @P_User_Id);
       SET @V_Officename = (SELECT office_abrev
                            FROM   Capspay.Ax_Office
                            WHERE  office_id = @P_Office_Id
                                   AND is_deleted = 0);
+      SET @P_Deduction_Code_Range_From = ''''
+                                         + REPLACE(@P_Deduction_Code_Range_From, ',', ''',''')
+                                         + ''''
 
       CREATE TABLE #tmp_project_id
         (
@@ -67,12 +71,6 @@ AS
            deduction_code VARCHAR(20)
         );
 
-      SET @P_Deduction_Code_Range_From=''''
-                                       + REPLACE(@P_Deduction_Code_Range_From, ',', ''',''')
-                                       + ''''
-
-      PRINT @P_Deduction_Code_Range_From
-
       SET @Sql = 'INSERT INTO #tmp_deduction_code Select '
                  + REPLACE(@P_Deduction_Code_Range_From, ',', ' UNION ALL Select ');
 
@@ -80,86 +78,81 @@ AS
         @Sql;
 
       IF @P_Office_Id IS NOT NULL
-        SET @Sql = concat(@Sql, 'Office: ', @V_Officename, ';    ');
+        SET @V_Print_Params = CONCAT(@V_Print_Params, 'Office: ', @V_Officename, ';    ');
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @Sql = concat(@Sql, 'Invoice Group: ', @P_Invoice_Group_Id_From);
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice Group: ', @P_Invoice_Group_Id_From);
 
             IF @P_Invoice_Group_Id_To IS NOT NULL
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @Sql = concat(@Sql, ' to ', @P_Invoice_Group_Id_To, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Invoice_Group_Id_To, ';    ');
             ELSE
-              SET @Sql = concat(@Sql, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ');
         END;
 
       IF @P_Invoice_Id_From IS NOT NULL
         BEGIN
-            SET @Sql = concat(@Sql, 'Invoice Number: ', @P_Invoice_Id_From);
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice Number: ', @P_Invoice_Id_From);
 
             IF @P_Invoice_Id_To IS NOT NULL
                AND @P_Invoice_Id_To != @P_Invoice_Id_From
-              SET @Sql = concat(@Sql, ' to ', @P_Invoice_Id_To, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Invoice_Id_To, ';    ');
             ELSE
-              SET @Sql = concat(@Sql, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ');
         END;
 
       IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @Sql = concat(@Sql, 'Batch: ', @P_Batch_Id_From);
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Batch: ', @P_Batch_Id_From);
 
             IF @P_Batch_Id_To IS NOT NULL
                AND @P_Batch_Id_To != @P_Batch_Id_From
-              SET @Sql = concat(@Sql, ' to ', @P_Batch_Id_To, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Batch_Id_To, ';    ');
             ELSE
-              SET @Sql = concat(@Sql, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ');
         END;
 
       IF @P_Deduction_Code_Range_From IS NOT NULL
         BEGIN
-            SET @Sql = concat(@Sql, 'Deduction Code: ', @P_Deduction_Code_Range_From);
-        --IF @P_Deduction_Code_Range_To IS NOT NULL
-        --   AND @P_Deduction_Code_Range_To != @P_Deduction_Code_Range_From
-        --  SET @Sql = concat(@Sql, ' to ', @P_Deduction_Code_Range_To, ';    ');
-        --ELSE
-        --  SET @Sql = concat(@Sql, ';    ');
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Deduction Code: ', @P_Deduction_Code_Range_From, ';    ');
         END;
 
       IF @P_Ssn_From IS NOT NULL
         BEGIN
-            SET @Sql = concat(@Sql, 'SSN: ', @P_Ssn_From);
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'SSN: ', @P_Ssn_From);
 
             IF @P_Ssn_To IS NOT NULL
                AND @P_Ssn_To != @P_Ssn_From
-              SET @Sql = concat(@Sql, ' to ', @P_Ssn_To, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Ssn_To, ';    ');
             ELSE
-              SET @Sql = concat(@Sql, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ');
         END;
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @Sql = concat(@Sql, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'));
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice Date: ', FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'));
 
             IF @P_Invoice_Date_To IS NOT NULL
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @Sql = concat(@Sql, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', FORMAT(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @Sql = concat(@Sql, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ');
         END;
 
       IF @P_Check_Date_From IS NOT NULL
         BEGIN
-            SET @Sql = concat(@Sql, 'Check Date: ', format(CONVERT(DATE, @P_Check_Date_From), 'MM/dd/yyyy'));
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Check Date: ', FORMAT(CONVERT(DATE, @P_Check_Date_From), 'MM/dd/yyyy'));
 
             IF @P_Check_Date_To IS NOT NULL
                AND CAST(@P_Check_Date_To AS VARCHAR(50)) != CAST(@P_Check_Date_From AS VARCHAR(50))
-              SET @Sql = concat(@Sql, ' to ', format(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', FORMAT(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @Sql = concat(@Sql, ';    ');
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ');
         END;
 
       IF @P_Order_By IS NOT NULL
-        SET @Sql = concat(@Sql, 'Sort By: ', @P_Order_By, ';    ');
+        SET @V_Print_Params = CONCAT(@V_Print_Params, 'Sort By: ', @P_Order_By, ';    ');
 
       CREATE TABLE #tmp_working
         (
@@ -288,7 +281,7 @@ AS
                  garn.eor_employee_first_name AS first_name,
                  (CASE
                     WHEN LEN(garn.eor_employee_ssn) = 9 THEN
-                      concat(LEFT(garn.eor_employee_ssn, 3), '-', SUBSTRING(garn.eor_employee_ssn, 4, 2), '-', RIGHT(garn.eor_employee_ssn, 4))
+                      CONCAT(LEFT(garn.eor_employee_ssn, 3), '-', SUBSTRING(garn.eor_employee_ssn, 4, 2), '-', RIGHT(garn.eor_employee_ssn, 4))
                     ELSE
                       garn.eor_employee_ssn
                   END) AS ssn,
@@ -299,11 +292,11 @@ AS
                     WHEN garn.ideor_employee_garnishment IS NOT NULL THEN
                       garnish_vendor.am_vendor_no
                     WHEN garn.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                      concat(isnull(CONVERT(VARCHAR, vendor.am_vendor_no), ''), (CASE
-                                                                                   WHEN isnull(CONVERT(VARCHAR, vendor2.am_vendor_no), '') = '' THEN
+                      CONCAT(ISNULL(CONVERT(VARCHAR, vendor.am_vendor_no), ''), (CASE
+                                                                                   WHEN ISNULL(CONVERT(VARCHAR, vendor2.am_vendor_no), '') = '' THEN
                                                                                      ''
                                                                                    ELSE
-                                                                                     concat(' / ', vendor2.am_vendor_no)
+                                                                                     CONCAT(' / ', vendor2.am_vendor_no)
                                                                                  END))
                     ELSE
                       NULL
@@ -391,7 +384,7 @@ AS
              check_number,
              @V_Username,
              eor_corp_name,
-             @Sql
+             @V_Print_Params
       FROM   #tmp_working
       GROUP  BY
         last_name,
@@ -463,4 +456,4 @@ AS
         DROP TABLE #tmp_project_id;
   END;
 
-Go 
+GO 
