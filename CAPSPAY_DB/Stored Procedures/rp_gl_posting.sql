@@ -7,17 +7,17 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_gl_posting] @Pclient_From       VARCHAR(50),
-                                          @Pclient_To         VARCHAR(50),
-                                          @Pinvoicegroup_From VARCHAR(50),
-                                          @Pinvoicegroup_To   VARCHAR(50),
-                                          @Pinvoice_From      VARCHAR(50),
-                                          @Pinvoice_To        VARCHAR(50),
-                                          @Pinvoicedate_From  VARCHAR(50),
-                                          @Pinvoicedate_To    VARCHAR(50),
-                                          @Paggregateby       VARCHAR(50),
-                                          @Pprintparams       SMALLINT,
-                                          @Peor               BIGINT,
-                                          @Puserid            BIGINT
+                                           @Pclient_To         VARCHAR(50),
+                                           @Pinvoicegroup_From VARCHAR(50),
+                                           @Pinvoicegroup_To   VARCHAR(50),
+                                           @Pinvoice_From      VARCHAR(50),
+                                           @Pinvoice_To        VARCHAR(50),
+                                           @Pinvoicedate_From  VARCHAR(50),
+                                           @Pinvoicedate_To    VARCHAR(50),
+                                           @Paggregateby       VARCHAR(50),
+                                           @Pprintparams       SMALLINT,
+                                           @Peor               BIGINT,
+                                           @Puserid            BIGINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -145,13 +145,13 @@ AS
 
       ----------------------------------------------------------------------------------------------------
       --  Temp tables
-      IF OBJECT_ID('tempdb..#tmp_Keys') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
         DROP TABLE #tmp_keys;
 
-      IF OBJECT_ID('tempdb..#tmp_Keys_Inv') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_keys_inv') IS NOT NULL
         DROP TABLE #tmp_keys_inv;
 
-      IF OBJECT_ID('tempdb..#tmp_Tx') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_tx') IS NOT NULL
         DROP TABLE #tmp_tx;
 
       IF OBJECT_ID('tempdb..#tmp_Tx2') IS NOT NULL
@@ -205,7 +205,7 @@ AS
            cfiltercust           VARCHAR(150),
            cfilterinvdt          VARCHAR(150),
            cjobno                VARCHAR(150) NULL,
-           cinvtrans             VARCHAR(100),
+           cinvtrans             VARCHAR(1000),
            dinvoice              DATE,
            dinvworkstart         DATE,
            dinvworkend           DATE,
@@ -323,7 +323,7 @@ AS
         tcg.timecard_header_id,
         ISNULL(prod_job.client_prod_job_num_id, 0);
 
-      --SELECT * FROM #tmp_Keys
+      --SELECT * FROM #tmp_keys
       -- ORDER BY NULL
       -- SQLWAYS NOTE: YOU MAY NOT USE ORDER BY NULL IN MS SQL SERVER.
       --	invoice keys
@@ -337,7 +337,7 @@ AS
         idinvoice,
         idclient_prod_job_num;
 
-      --SELECT * FROM #tmp_Keys_Inv
+      --SELECT * FROM #tmp_keys_inv
       --END 
       --  ----------------------------
       --  header
@@ -831,10 +831,10 @@ AS
       -- Credit OFFSET TO Account:8888 (E, T)
       --
       SELECT TOP 0 *
-      INTO   #tmptx2
+      INTO   #tmp_tx2
       FROM   #tmp_tx;
 
-      INSERT #tmptx2
+      INSERT #tmp_tx2
       SELECT *
       FROM   #tmp_tx;
 
@@ -873,7 +873,7 @@ AS
              SUM(nunits) AS nunits,
              0 AS ndebit,
              SUM(ndebit) AS ncredit
-      FROM   #tmptx2
+      FROM   #tmp_tx2
       GROUP  BY
         crectype,
         ndisporder,
@@ -987,13 +987,13 @@ AS
       --  ----------------------------
       --  final resulset
       --  ----------------------------
-      CREATE TABLE #tmpresult
+      CREATE TABLE #tmp_result
         (
            caggregate     VARCHAR(150),
            cfiltercust    VARCHAR(150),
            cfilterinvdt   VARCHAR(150),
            cjobno         VARCHAR(150) NULL,
-           cinvtrans      VARCHAR(100),
+           cinvtrans      VARCHAR(1000),
            dinvoice       DATE,
            dinvworkstart  DATE,
            dinvworkend    DATE,
@@ -1024,7 +1024,7 @@ AS
            paramstr       VARCHAR(1000)
         );
 
-      INSERT #tmpresult
+      INSERT #tmp_result
       SELECT    #tmp_Tx.caggregate,
                 #tmp_Hdr.cfiltercust,
                 #tmp_Hdr.cfilterinvdt,
@@ -1098,7 +1098,7 @@ AS
              am_ccompany,
              am_ctitle,
              paramstr
-      FROM   #tmpresult
+      FROM   #tmp_result
       ORDER  BY
         caggregate,
         noffset,
@@ -1115,22 +1115,22 @@ AS
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id;
 
-      IF OBJECT_ID('tempdb..#tmp_Keys') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
         DROP TABLE #tmp_keys;
 
-      IF OBJECT_ID('tempdb..#tmp_Keys_Inv') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_keys_inv') IS NOT NULL
         DROP TABLE #tmp_keys_inv;
 
-      IF OBJECT_ID('tempdb..#tmp_Tx') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_tx') IS NOT NULL
         DROP TABLE #tmp_tx;
 
-      IF OBJECT_ID('tempdb..#tmpTx2') IS NOT NULL
-        DROP TABLE #tmptx2;
+      IF OBJECT_ID('tempdb..#tmp_tx2') IS NOT NULL
+        DROP TABLE #tmp_tx2;
 
       IF OBJECT_ID('tempdb..#tmp_Hdr') IS NOT NULL
         DROP TABLE #tmp_hdr;
 
-      IF OBJECT_ID('tempdb..#tmpResult') IS NOT NULL
-        DROP TABLE #tmpresult;
+      IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL
+        DROP TABLE #tmp_result;
   ----------------------------------------------------------------------------------------------------
   END; 
