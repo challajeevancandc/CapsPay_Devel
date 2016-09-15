@@ -208,9 +208,9 @@ AS
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
               INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                    AND pt.is_deleted = 0
-              WHERE      @Pclient_From IS NULL
+              WHERE      (@Pclient_From IS NULL
                           OR cl.client_id IN (SELECT *
-                                              FROM   #tmp_client_id)
+                                              FROM   #tmp_client_id))
                              AND (@Pjob_From IS NULL
                                    OR proj.job_number IN (SELECT *
                                                           FROM   #tmp_job_num))
@@ -247,9 +247,9 @@ AS
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tce.schedule_occupation_id
               INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tce.pay_type_id
                                                    AND pt.is_deleted = 0
-              WHERE      @Pclient_From IS NULL
+              WHERE      (@Pclient_From IS NULL
                           OR cl.client_id IN (SELECT *
-                                              FROM   #tmp_client_id)
+                                              FROM   #tmp_client_id))
                              AND (@Pjob_From IS NULL
                                    OR proj.job_number IN (SELECT *
                                                           FROM   #tmp_job_num))
@@ -286,9 +286,9 @@ AS
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tco.schedule_occupation_id
               INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tco.pay_type_id
                                                    AND pt.is_deleted = 0
-              WHERE      @Pclient_From IS NULL
+              WHERE      (@Pclient_From IS NULL
                           OR cl.client_id IN (SELECT *
-                                              FROM   #tmp_client_id)
+                                              FROM   #tmp_client_id))
                              AND (@Pjob_From IS NULL
                                    OR proj.job_number IN (SELECT *
                                                           FROM   #tmp_job_num))
@@ -549,8 +549,8 @@ AS
                                                AND eor.is_deleted = 0
               LEFT JOIN  Capspay.Sys_Security_User sys_user ON sys_user.security_user_id = @Puserid -- user id     
                                                                AND sys_user.is_deleted = 0
-              WHERE      @Pworkdate_From IS NULL
-                          OR amts.work_start_date BETWEEN @Pworkdate_From AND @Pworkdate_To
+              WHERE      (@Pworkdate_From IS NULL
+                          OR amts.work_start_date BETWEEN @Pworkdate_From AND @Pworkdate_To)
                              AND (@Pbatch_From IS NULL
                                    OR amts.idbatch BETWEEN @Pbatch_From AND @Pbatch_To)
                              AND (@Pcheckdate_From IS NULL
