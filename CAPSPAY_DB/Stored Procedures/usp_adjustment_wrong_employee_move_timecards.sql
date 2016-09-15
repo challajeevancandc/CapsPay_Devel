@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
                                                                            @P_Original_Pay_Sheet_Id      VARCHAR(Max),
                                                                            @P_User_Id                    INT,
                                                                            @P_Is_Neg_Only                BIT,
