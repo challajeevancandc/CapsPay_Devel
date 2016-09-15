@@ -7,9 +7,9 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_pennsylvania_act_32_export] @P_Year_Month VARCHAR(10),
-                                                           @P_Rpt_Fmt    VARCHAR(50),
-                                                           @P_User_Id    INTEGER,
-                                                           @P_Eor_Id     SMALLINT
+                                                          @P_Rpt_Fmt    VARCHAR(50),
+                                                          @P_User_Id    INTEGER,
+                                                          @P_Eor_Id     SMALLINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -140,7 +140,7 @@ AS
              SUBSTRING(@P_Year_Month, 5, 2) AS tax_month,
              REPLACE(fed_id, '-', '') AS employer_fed_id,
              corp_name AS employer_name,
-             addr_line_1 + ' ' + addr_line_2 AS employer_address,
+             CONCAT(addr_line_1, ' ', addr_line_2) AS employer_address,
              city AS employer_city,
              state AS employer_state,
              LEFT(zip, 5) AS employer_zip,
@@ -194,35 +194,39 @@ AS
       INSERT INTO #tmp_earnings
                   (idpay_sheet,
                    employee_wages)
-      SELECT     tch.pay_sheet_id,
-                 SUM(tcg.g_gross) AS employee_wages
-      FROM       Capspay.Tc_Timecard_Gross tcg
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                   AND tch.is_deleted = 0
-                                                   AND tcg.is_deleted = 0
-      INNER JOIN #tmp_pay_sheet ON #tmp_Pay_Sheet.idpay_sheet = tch.pay_sheet_id
-      GROUP      BY
-        tch.pay_sheet_id
-      UNION ALL
-      SELECT     tch.pay_sheet_id,
-                 SUM(tce.expense_amount) AS employee_wages
-      FROM       Capspay.Tc_Expense tce
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
-                                                   AND tch.is_deleted = 0
-                                                   AND tce.is_deleted = 0
-      INNER JOIN #tmp_pay_sheet ON #tmp_Pay_Sheet.idpay_sheet = tch.pay_sheet_id
-      GROUP      BY
-        tch.pay_sheet_id
-      UNION ALL
-      SELECT     tch.pay_sheet_id,
-                 SUM(tco.other_pay_total_gross) AS employee_wages
-      FROM       Capspay.Tc_Other_Pay tco
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
-                                                   AND tch.is_deleted = 0
-                                                   AND tco.is_deleted = 0
-      INNER JOIN #tmp_pay_sheet ON #tmp_Pay_Sheet.idpay_sheet = tch.pay_sheet_id
-      GROUP      BY
-        tch.pay_sheet_id;
+      SELECT gross.pay_sheet_id,
+             SUM(gross.employee_wages)
+      FROM   (SELECT     tch.pay_sheet_id,
+                         SUM(tcg.g_gross) AS employee_wages
+              FROM       Capspay.Tc_Timecard_Gross tcg
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tch.is_deleted = 0
+                                                           AND tcg.is_deleted = 0
+              INNER JOIN #tmp_pay_sheet ON #tmp_Pay_Sheet.idpay_sheet = tch.pay_sheet_id
+              GROUP      BY
+                tch.pay_sheet_id
+              UNION ALL
+              SELECT     tch.pay_sheet_id,
+                         SUM(tce.expense_amount) AS employee_wages
+              FROM       Capspay.Tc_Expense tce
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
+                                                           AND tch.is_deleted = 0
+                                                           AND tce.is_deleted = 0
+              INNER JOIN #tmp_pay_sheet ON #tmp_Pay_Sheet.idpay_sheet = tch.pay_sheet_id
+              GROUP      BY
+                tch.pay_sheet_id
+              UNION ALL
+              SELECT     tch.pay_sheet_id,
+                         SUM(tco.other_pay_total_gross) AS employee_wages
+              FROM       Capspay.Tc_Other_Pay tco
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
+                                                           AND tch.is_deleted = 0
+                                                           AND tco.is_deleted = 0
+              INNER JOIN #tmp_pay_sheet ON #tmp_Pay_Sheet.idpay_sheet = tch.pay_sheet_id
+              GROUP      BY
+                tch.pay_sheet_id) AS gross
+      GROUP  BY
+        gross.pay_sheet_id;
 
       INSERT INTO #tmp_employee
                   (idpay_sheet,
@@ -239,11 +243,8 @@ AS
                    employee_psd_code)
       SELECT     tmp_ps.idpay_sheet,
                  emp_master.ssn AS employee_ssn,
-                 emp_master.first_name + ' '
-                 + emp_master.middle_initial + ' '
-                 + emp_master.last_name AS employee_name,
-                 emp_addr.addr_line_1 + ' '
-                 + emp_addr.addr_line_2 AS employee_address,
+                 CONCAT(emp_master.first_name, ' ', emp_master.middle_initial, ' ', emp_master.last_name) AS employee_name,
+                 CONCAT(emp_addr.addr_line_1, ' ', emp_addr.addr_line_2) AS employee_address,
                  emp_addr.city AS employee_city,
                  emp_addr.state AS employee_state,
                  emp_addr.zip AS employee_zip,
