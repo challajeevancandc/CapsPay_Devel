@@ -2137,6 +2137,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		// var calcBillingBtn = Ext.ComponentQuery.query('button[text="Calc Billing"]')[0];
 		var displayReportBtn = Ext.ComponentQuery.query('button[text="Display Reports"]')[0];
 		var preInvoiceBtn = Ext.ComponentQuery.query('button[text="Pre-Invoice"]')[0];
+		
 		var auditRptBtn = Ext.ComponentQuery.query('button[text="Audit Rpt"]')[0];
 		var rejectBatchBtn = Ext.ComponentQuery.query('button[text="Reject Batch"]')[0];
 		var reviewBatchBtn = Ext.ComponentQuery.query('button[text="Review Batch"]')[0];
@@ -2162,7 +2163,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		rejectBatchBtn.hide();
 		// calcBillingBtn.hide();
 		// displayReportBtn.hide();
-		preInvoiceBtn.hide();
+		if (preInvoiceBtn) {
+			preInvoiceBtn.hide();
+		}
 		if (me.isAllowedAuditReport()) {
 			auditRptBtn.show();
 		} else {
@@ -2337,7 +2340,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					batchCompleteBtn.hide();
 				}
 				
-				if (batchStatus == "Approved" && !Helper.isClientUser()) {
+				if (batchStatus == "Approved" && !Helper.isClientUser() && preInvoiceBtn) {
 					preInvoiceBtn.show();
 					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase()) {
 						preInvoiceBtn.setText('Invoice');
