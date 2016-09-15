@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.4200000000000097"/>
-	<property name="ireport.x" value="90"/>
-	<property name="ireport.y" value="565"/>
+	<property name="ireport.x" value="88"/>
+	<property name="ireport.y" value="564"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -357,7 +357,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	</variable>
 	<variable name="Params" class="java.lang.String">
 		<variableExpression><![CDATA[$F{Params} +($P{pRadioButton} == null ? "Display: Contract Type" :
-        ($P{pRadioButton}.compareTo(new String("Contract")) == 0 ? "Display: Contract Type" : "Display: Client Production/Job Number;   "))]]></variableExpression>
+        ($P{pRadioButton}.compareTo(new String("Contract Type")) == 0 ? "Display: Contract Type" : "Display: Client Production/Job Number;   "))]]></variableExpression>
 	</variable>
 	<group name="aggregate_by" isStartNewPage="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
