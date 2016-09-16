@@ -112,13 +112,13 @@ AS
                  AND eoa.effective_date <= GETDATE ()
                  AND aoe.eor_id = @Peor
                  AND (isnull(@Phiredate_From, '') = ''
-                       OR @Phiredate_From = eor.eor_hire_date)
+                       OR @Phiredate_From <= eor.eor_hire_date)
                  AND (isnull(@Phiredate_To, '') = ''
-                       OR @Phiredate_To = eor.eor_hire_date)
+                       OR @Phiredate_To >= eor.eor_hire_date)
                  AND (isnull(@Pstatus, 'X') = 'X'
                        OR @Pstatus = eor.status)
                  AND (isnull(@Pemployeetype_From, '') = ''
-                       OR @Pemployeetype_From = etype.employee_type)
+                       OR @Pemployeetype_From = etype.Employee_Type_Id)
                  AND (isnull(@Pstatecoderange_From, '') = ''
                        OR @Pstatecoderange_From = eoa.state)
 
