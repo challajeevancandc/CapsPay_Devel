@@ -976,7 +976,7 @@ SELECT     Ps.Pay_sheet_id
                       0 AS Nontaxable_gross,
                       0 AS Taxable_units,
                       0 AS Nontaxable_units
-      FROM            #tmp_iwr_keys
+      FROM            (SELECT distinct pay_sheet_id FROM #tmp_iwr_keys) AS #tmp_iwr_keys
       INNER JOIN      Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
                                                  AND Ps.is_deleted = 0
       INNER JOIN      Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
@@ -1040,7 +1040,7 @@ SELECT     Ps.Pay_sheet_id
                       0 AS Nontaxable_gross,
                       0 AS Taxable_units,
                       0 AS Nontaxable_units
-      FROM            #tmp_iwr_keys
+      FROM            (SELECT distinct pay_sheet_id FROM #tmp_iwr_keys) AS #tmp_iwr_keys
       INNER JOIN      Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
                                                  AND Ps.is_deleted = 0
       INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
@@ -1106,7 +1106,7 @@ SELECT     Ps.Pay_sheet_id
                  0 AS Nontaxable_gross,
                  0 AS Taxable_units,
                  0 AS Nontaxable_units
-      FROM       #tmp_iwr_keys
+      FROM       (SELECT distinct pay_sheet_id FROM #tmp_iwr_keys) AS #tmp_iwr_keys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
                                             AND Ps.is_deleted = 0
       INNER JOIN Capspay.Ps_Deduction garn ON Ps.pay_sheet_id = Garn.pay_sheet_id
@@ -1167,7 +1167,7 @@ SELECT     Ps.Pay_sheet_id
                  0 AS Nontaxable_gross,
                  0 AS Taxable_units,
                  0 AS Nontaxable_units
-      FROM       #tmp_iwr_keys
+      FROM       (SELECT distinct pay_sheet_id FROM #tmp_iwr_keys) AS #tmp_iwr_keys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
                                             AND Ps.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Garnishment_Credit garn_credit ON garn_credit.pay_sheet_id = ps.pay_sheet_id
@@ -1212,7 +1212,7 @@ SELECT     Ps.Pay_sheet_id
                  0 AS Nontaxable_gross,
                  0 AS Taxable_units,
                  0 AS Nontaxable_units
-      FROM       #tmp_iwr_keys
+      FROM       (SELECT distinct pay_sheet_id FROM #tmp_iwr_keys) AS #tmp_iwr_keys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
                                             AND Ps.is_deleted = 0
       INNER JOIN Capspay.Ps_Deduction trust ON Ps.pay_sheet_id = Trust.pay_sheet_id
@@ -1639,7 +1639,7 @@ SELECT     Ps.Pay_sheet_id
                  SUM(iif(pp.payment_type = 'C', isnull(pp.amount, 0), 0)) AS Check_amount,
                  SUM(iif(pp.payment_type = 'D', isnull(pp.amount, 0), 0)) AS Dd_amount
       INTO       #tmp_check_dd_amount
-      FROM       #tmp_iwr_keys iwr_keys
+      FROM       (SELECT distinct pay_sheet_id FROM #tmp_iwr_keys) AS iwr_keys
       INNER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = iwr_keys.pay_sheet_id
                                           AND pp.is_deleted = 0
       WHERE      isnull(PP.payment_status, '') != 'V'
