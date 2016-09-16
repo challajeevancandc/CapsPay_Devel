@@ -248,8 +248,8 @@ sp_rename 'dbo.Eo_Eor_Employee_Deduction.zz_check_max','Drop_zz_check_max','Colu
 GO
 sp_rename 'dbo.Eo_Eor_Employee_Deduction.zz_is_apply','Drop_zz_is_apply','Column'
 GO
-sp_rename 'dbo.Eo_Eor_Employee_Garnishment.Garnishment_Type','Drop_Garnishment_Type','Column'
-GO
+--sp_rename 'dbo.Eo_Eor_Employee_Garnishment.Garnishment_Type','Drop_Garnishment_Type','Column'
+--GO
 sp_rename 'dbo.Eo_Eor_Employee_Payment.zz_cempno','Drop_zz_cempno','Column'
 GO
 sp_rename 'dbo.Fr_Fringe_Line_Detail.tk1_val','Drop_Tk1_Val','Column'
