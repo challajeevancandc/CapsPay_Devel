@@ -171,6 +171,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			defaults : {
 				xtype : 'button'
 			},
+			reference : 'tbEorEmployeeTab',
 			items : [{
 				text : 'Save',
 				iconCls : 'save-icon',
