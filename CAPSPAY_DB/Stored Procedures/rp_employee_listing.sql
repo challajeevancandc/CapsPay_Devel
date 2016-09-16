@@ -2,13 +2,13 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE CapsPay.[rp_employee_listing]@pWorkState        VARCHAR(MAX),
-                                            @pResState         VARCHAR(MAX),
-                                            @pOffice           VARCHAR(MAX),
-                                            @pClient_from      VARCHAR(MAX),
-											@pClient_to        VARCHAR(50),
-                                            @pProject_from     VARCHAR(MAX),
-											@pProject_to       VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_employee_listing]@pWorkState        VARCHAR(50),
+                                            @pResState         VARCHAR(50),
+                                            @pOffice           VARCHAR(50),
+                                            @pClient_from      VARCHAR(50),
+								    @pClient_to        VARCHAR(50),
+                                            @pProject_from     VARCHAR(50),
+								    @pProject_to       VARCHAR(50),
                                             @pCPJob_from       VARCHAR(50),
                                             @pCPJob_to         VARCHAR(50),
                                             @pInvoiceDate_from VARCHAR(50),
@@ -35,7 +35,7 @@ AS
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     
-	   IF isnull(@peor, '57') = '57' -- running from CR, not Application
+	   IF ISNULL(@peor, '57') = '57' -- running from CR, not Application
         BEGIN
             SET @pWorkState = NULL
             SET @pResState = NULL
@@ -95,7 +95,7 @@ AS
 	  
 	  BEGIN
 	  
-	  INSERT into #tmp_state_code
+	  INSERT INTO #tmp_state_code
 		SELECT LTRIM(RTRIM(m.n.value('.[1]','varchar(8000)')))  AS state_code
 				FROM
 					(
@@ -113,7 +113,7 @@ AS
 	  
 	  BEGIN
 	  
-	  INSERT into #tmp_res_code
+	  INSERT INTO #tmp_res_code
 		SELECT LTRIM(RTRIM(m.n.value('.[1]','varchar(8000)')))  AS state_code
 				FROM
 					(
@@ -187,25 +187,25 @@ AS
         END
 
 	  IF @pOffice IS NOT NULL
-		SET @ParamStr = concat(@ParamStr, 'Office: ', (SELECT     CONVERT(VARCHAR(Max), office.Process_Center_Name) + ', '
+		SET @ParamStr = CONCAT(@ParamStr, 'Office: ', (SELECT     CONVERT(VARCHAR(MAX), office.Process_Center_Name) + ', '
                                      FROM      CapsPay.Ax_Office office
-									 INNER JOIN #tmp_office_id	on office.Office_Id = #tmp_office_id.office_id
-                                     FOR Xml Path('')))
+									 INNER JOIN #tmp_office_id	ON office.Office_Id = #tmp_office_id.office_id
+                                     FOR XML PATH('')))
       ELSE
         SET @ParamStr = @ParamStr
                              + ';    '
 
 	  IF @pClient_from IS NOT NULL
-		SET @ParamStr = concat(@ParamStr, 'Client #: ', (SELECT     CONVERT(VARCHAR(Max), clc.am_customer_num) + ', '
+		SET @ParamStr = CONCAT(@ParamStr, 'Client #: ', (SELECT     CONVERT(VARCHAR(MAX), clc.am_customer_num) + ', '
                                      FROM      CapsPay.cl_client clc
-									 INNER JOIN #tmp_Client_id	on clc.Client_Id = #tmp_Client_id.Client_Id
-                                     FOR Xml Path('')))
+									 INNER JOIN #tmp_Client_id	ON clc.Client_Id = #tmp_Client_id.Client_Id
+                                     FOR XML PATH('')))
 
 	  IF @pProject_from IS NOT NULL
-		SET @ParamStr = concat(@ParamStr, 'Project: ', (SELECT     CONVERT(VARCHAR(Max), proj.Proj_Name) + ', '
+		SET @ParamStr = CONCAT(@ParamStr, 'Project: ', (SELECT     CONVERT(VARCHAR(MAX), proj.Proj_Name) + ', '
                                      FROM      CapsPay.Cl_Project proj
-									 INNER JOIN #tmp_project_id	on proj.Project_Id = #tmp_project_id.Project_Id
-                                     FOR Xml Path('')))
+									 INNER JOIN #tmp_project_id	ON proj.Project_Id = #tmp_project_id.Project_Id
+                                     FOR XML PATH('')))
 
       IF @pCPJob_from IS NOT NULL
         BEGIN
@@ -289,19 +289,19 @@ AS
       --
       --  variables 
       --
-      IF(isnull((@pAggregateBy), '') = '')
+      IF(ISNULL((@pAggregateBy), '') = '')
         SET @pAggregateBy = 'Project'
 
-      IF(isnull((@pAggregateBy), '') = '')
+      IF(ISNULL((@pAggregateBy), '') = '')
         SET @pAggregateBy = 'SSN'
 
-      SET @UserName = (SELECT CONCAT(isnull(usr.first_Name, '')
+      SET @UserName = (SELECT CONCAT(ISNULL(usr.first_Name, '')
                                         , ' '
-                                        , isnull(usr.last_name, ''))
+                                        , ISNULL(usr.last_name, ''))
                                  FROM   CapsPay.Sys_Security_User usr
                                  WHERE  usr.Security_User_Id = @pUserId) 
       SET @Eor = (SELECT corp_name
-                            FROM   aa_eor
+                            FROM   CapsPay.Aa_Eor
                             WHERE  Eor_Id = @peor
                                    AND Is_Deleted = 0) 
       SET @ReportTitle = 'Customer Employee Listing' 
@@ -385,7 +385,7 @@ AS
       INSERT #tmpKeysTC
             SELECT MAX(Pay_Sheet_Id)									AS idPay_sheet,
              Timecard_Header_Id									AS idTimecard_header,
-             isnull(MAX(Client_Prod_Job_Num_Id), 0)		AS idclient_prod_job_num,
+             ISNULL(MAX(Client_Prod_Job_Num_Id), 0)		AS idclient_prod_job_num,
              CASE
                WHEN MAX(timecard_type) = 'HRC'
                     AND MAX(work_end_date) != MAX(work_start_date) THEN
@@ -395,30 +395,30 @@ AS
                  COUNT(DISTINCT CASE
 									WHEN ISNULL(Is_actual_work,0) != 0
 										OR (rate_units = 'H'
-                                            AND isnull(pay_units, 0) != 0) THEN
+                                            AND ISNULL(pay_units, 0) != 0) THEN
 											work_start_date
                                   ELSE
                                     NULL
                                 END)
 				END												AS work_days,
              SUM(CASE
-                   WHEN isnull(is_actual_work, 0) != 0 THEN
+                   WHEN ISNULL(is_actual_work, 0) != 0 THEN
                      pay_units
                    ELSE
                      CASE
                        WHEN rate_units = 'H' THEN
-                         isnull(pay_units, 0)
+                         ISNULL(pay_units, 0)
                        ELSE
                          0
                      END
                  END)											AS actual_work_hours,
              SUM(CASE
                    WHEN rate_units = 'H' THEN
-                     isnull(pay_units, 0)
+                     ISNULL(pay_units, 0)
                    ELSE
                      0
                  END)											AS pay_units,
-             SUM(isnull(pay_amount, 0))							AS gross
+             SUM(ISNULL(pay_amount, 0))							AS gross
 	  FROM
 	  (
 	  SELECT
@@ -600,7 +600,7 @@ AS
                ELSE
                  proj.proj_name
              END											AS Proj_Name,
-             isnull(cliProd.Client_Prod_Job_Num_Id, 0)		AS idclient_prod_job_num,
+             ISNULL(cliProd.Client_Prod_Job_Num_Id, 0)		AS idclient_prod_job_num,
              sheet.Eor_Employee_Id							AS ideor_employee,
              sheet.Eor_Loan_Out_Corp_Id						AS ideor_loan_out_corp,
              MAX(sheet.Pay_Sheet_Id)						AS idPay_sheet_max,-- most recent pay_sheet
@@ -646,7 +646,7 @@ AS
           ELSE
             proj.proj_name
         END,
-        isnull(cliProd.Client_Prod_Job_Num_Id, 0),
+        ISNULL(cliProd.Client_Prod_Job_Num_Id, 0),
         sheet.Eor_Employee_Id,
         sheet.Eor_Loan_Out_Corp_Id
 
@@ -697,16 +697,16 @@ AS
                  ''
              END AS description,
              sheet.SSN,
-            CONCAT( (isnull(CONCAT(MAX(sheet.last_name) , ', '), '')), isnull(MAX(sheet.first_name), '') , (isnull(CONCAT(' ' , MAX(sheet.middle_initial)), ''))) AS
+            CONCAT( (ISNULL(CONCAT(MAX(sheet.last_name) , ', '), '')), ISNULL(MAX(sheet.first_name), '') , (ISNULL(CONCAT(' ' , MAX(sheet.middle_initial)), ''))) AS
              employee_name,
              MAX(mast.Gender),
              MAX(mast.Email),
              MAX(mast.Phone1),
-             isnull(MAX(eor_emp_addr.Addr_Line_1), NULL),
-             isnull(CONVERT(VARCHAR, MAX(eor_emp_addr.Addr_Line_2)), ''),
-             isnull((MAX(eor_emp_addr.city)), ''),
-             isnull((MAX(eor_emp_addr.state)), ''),
-             isnull(CONVERT(VARCHAR, MAX(eor_emp_addr.zip)), ''),
+             ISNULL(MAX(eor_emp_addr.Addr_Line_1), NULL),
+             ISNULL(CONVERT(VARCHAR, MAX(eor_emp_addr.Addr_Line_2)), ''),
+             ISNULL((MAX(eor_emp_addr.city)), ''),
+             ISNULL((MAX(eor_emp_addr.state)), ''),
+             ISNULL(CONVERT(VARCHAR, MAX(eor_emp_addr.zip)), ''),
              loan_out.fed_id,
              MAX(loan_out.corp_name) AS corp_name,
              #tmpKeys.Client_Name,
