@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_alpha_ded_reg_aeg]	@pInvoiceGroup_from VARCHAR(50),
 													@pInvoiceGroup_to   VARCHAR(50),
-													@pClient_from       VARCHAR(MAX),-- Customer or Client Number
+													@pClient_from       VARCHAR(50),-- Customer or Client Number
 													@pClient_to         VARCHAR(50),-- Customer or Client Number
 													@pInvoice_from      VARCHAR(50),-- Invoice number
 													@pInvoice_to        VARCHAR(50),-- Invoice number
@@ -66,7 +66,7 @@ AS
       
 	  BEGIN
 
-	  SET @Sql='INSERT INTO #tmp_employee_id Select '
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
 	           + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
 
 	  EXEC sp_executesql
