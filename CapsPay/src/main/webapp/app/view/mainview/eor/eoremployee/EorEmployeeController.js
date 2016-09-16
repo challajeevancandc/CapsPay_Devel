@@ -102,6 +102,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var eorEmployeeDataList = me.lookupReference('eorEmployeeDataDetails').getValues();
 		eorEmployeeDataList.eorEmployeeMasterId = parseInt(eorEmployeeDataList.eorEmployeeMasterId);
 		eorEmployeeDataList.eorEmployeeId = parseInt(eorEmployeeDataList.eorEmployeeId);
+		eorEmployeeDataList.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
+		eorEmployeeDataList.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
+		eorEmployeeDataList.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 		eorEmployeeDataList.agentNum = me.lookupReference('nfAgentNumber').getValue();
 		eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
 		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getValue();
@@ -322,6 +325,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			w4FedList.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
 			w4FedList.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
 			w4FedList.w4FederalIsFwtExempt = me.lookupReference('cbFwtExempt').getValue() == true ? 1 : 0;
+			w4FedList.w4FederalIsSuiResState = me.lookupReference('cbSuiResState').getValue() == true ? 1 : 0;
+			w4FedList.w4FederalIsSpecifySuiState = me.lookupReference('cbSpecifySuiState').getValue() == true ? 1 : 0;
+			w4FedList.w4FederalSuiState = me.lookupReference('cmbSuiState').getValue();
+			w4FedList.w4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 			if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 				w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
 				w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
@@ -391,6 +398,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployee', null) && me.lookupReference('tbEorEmployeeTab')) {
 			me.lookupReference('tbEorEmployeeTab').hide();
 		}
+		if (!Permission.isUserAuthorized('EorEmployeeW4SUI_Access', null)) {
+			me.lookupReference('cbSuiResState').disable();
+			me.lookupReference('cbSpecifySuiState').disable();
+			me.lookupReference('cmbSuiState').disable();
+		}
+		if (!Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && !Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
+			me.lookupReference('rfLookIRSStatus').disable();
+		}
+		if (Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
+			me.lookupReference('rfLookIRSStatus').disable();
+		}
 		
 		if (!Permission.isUserAuthorized('EorEmployeeDeduction_RW', null) && !Permission.isUserAuthorized('EorEmployeeDeduction_RO', null)) {
 			me.lookupReference('deductionsTab').tab.hide();
@@ -422,6 +440,35 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}*/
 	},
 
+	checkIsUserAuthorizedEorEmployeeData : function() {
+		var me = this;
+		if (!Permission.isUserAuthorized('EorEmployeeStatus_RW', null)) {
+			me.lookupReference('cmbEmployeeStatus').disable();
+		}
+		if (!Permission.isUserAuthorized('EorEmployeeType_RW', null)) {
+			me.lookupReference('cmbEorDataEmployeeType').disable();
+		}
+		if (!Permission.isUserAuthorized('EorEmployeeHireDate_RW', null)) {
+			me.lookupReference('dtEorHireDate').disable();
+		}
+		
+		if (!Permission.getIsMasterAdmin()) {
+			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null)) {
+				if (me.lookupReference('rfLookIRSStatus').getValue() == false && me.lookupReference('eorEmployeeId').getValue() != '') {
+					me.lookupReference('rfLookIRSStatus').enable();
+				}
+			}
+			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
+				if (me.lookupReference('rfLookIRSStatus').getValue() && me.lookupReference('eorEmployeeId').getValue() != '') {
+					me.lookupReference('rfLookIRSStatus').enable();
+				}
+			}
+			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
+				me.lookupReference('rfLookIRSStatus').enable();
+			}
+		}
+	},
+	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -706,6 +753,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeDeductionForm').reset();
 		me.lookupReference('eorEmployeeDirectDepositForm').reset();
 		me.getStore('eorEmployeeClientListTab').removeAll();
+		me.lookupReference('cmbEmployeeStatus').enable();
+		me.lookupReference('cmbEorDataEmployeeType').enable();
+		me.lookupReference('dtEorHireDate').enable();
 
 		if (me.lookupReference('eorEmployeeCorporation') != undefined) {
 			me.lookupReference('eorEmployeeCorporationForm').reset();
@@ -786,6 +836,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 					me.lookupReference('tbDeleteBtn').setDisabled(false);
+					me.checkIsUserAuthorizedEorEmployeeData();
 //					Ext.MessageBox.hide();
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -1165,6 +1216,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		// check whether w4 federal is modified or not
 		var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getValues();
+		w4FedList.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
+		w4FedList.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
+		w4FedList.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
+		w4FedList.w4FederalIsFwtExempt = me.lookupReference('cbFwtExempt').getValue() == true ? 1 : 0;
+		w4FedList.w4FederalIsSuiResState = me.lookupReference('cbSuiResState').getValue() == true ? 1 : 0;
+		w4FedList.w4FederalIsSpecifySuiState = me.lookupReference('cbSpecifySuiState').getValue() == true ? 1 : 0;
+		w4FedList.w4FederalSuiState = me.lookupReference('cmbSuiState').getValue();
+		w4FedList.w4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 		if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 			w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
 			w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
@@ -1245,10 +1304,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			}
 			currentForm.eorId = eorId;
+			currentForm.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
+			currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
+			currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 			currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
 			currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
 			currentForm.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
 			currentForm.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
+			currentForm.w4FederalIsFwtExempt = me.lookupReference('cbFwtExempt').getValue() == true ? 1 : 0;
+			currentForm.w4FederalIsSuiResState = me.lookupReference('cbSuiResState').getValue() == true ? 1 : 0;
+			currentForm.w4FederalIsSpecifySuiState = me.lookupReference('cbSpecifySuiState').getValue() == true ? 1 : 0;
+			currentForm.w4FederalSuiState = me.lookupReference('cmbSuiState').getValue();
+			currentForm.w4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 			currentForm.deleted = 0;
 			currentForm.employeeDeleted = 0;
 			if (currentForm.isSsnVerified == "") {
@@ -1592,6 +1659,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		// check whether w4 federal is modified or not
 		var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getValues();
+		w4FedList.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
+		w4FedList.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
+		w4FedList.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
+		w4FedList.w4FederalIsFwtExempt = me.lookupReference('cbFwtExempt').getValue() == true ? 1 : 0;
+		w4FedList.w4FederalIsSuiResState = me.lookupReference('cbSuiResState').getValue() == true ? 1 : 0;
+		w4FedList.w4FederalIsSpecifySuiState = me.lookupReference('cbSpecifySuiState').getValue() == true ? 1 : 0;
+		w4FedList.w4FederalSuiState = me.lookupReference('cmbSuiState').getValue();
+		w4FedList.w4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 		if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 			w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
 			w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
@@ -1670,10 +1745,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			}
 			currentForm.eorId = eorId;
+			currentForm.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
+			currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
+			currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 			currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
 			currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
 			currentForm.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
 			currentForm.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
+			currentForm.w4FederalIsFwtExempt = me.lookupReference('cbFwtExempt').getValue() == true ? 1 : 0;
+			currentForm.w4FederalIsSuiResState = me.lookupReference('cbSuiResState').getValue() == true ? 1 : 0;
+			currentForm.w4FederalIsSpecifySuiState = me.lookupReference('cbSpecifySuiState').getValue() == true ? 1 : 0;
+			currentForm.w4FederalSuiState = me.lookupReference('cmbSuiState').getValue();
+			currentForm.w4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 			currentForm.deleted = 0;
 			currentForm.employeeDeleted = 0;
 			if (currentForm.isSsnVerified == "") {
@@ -2333,6 +2416,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('eorEmployeeDeductionForm').reset();
 					me.lookupReference('eorEmployeeDirectDepositForm').reset();
 					me.getStore('eorEmployeeClientListTab').removeAll();
+					me.lookupReference('cmbEmployeeStatus').enable();
+					me.lookupReference('cmbEorDataEmployeeType').enable();
+					me.lookupReference('dtEorHireDate').enable();
 
 					if (me.lookupReference('eorEmployeeCorporation') != undefined) {
 						me.lookupReference('eorEmployeeCorporationForm').reset();
@@ -2701,6 +2787,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		} else {
 			me.lookupReference('cmbFilingStatus').setDisabled(false);
 			me.lookupReference('nfNumAllowances').setDisabled(false);
+		}
+		if (!Permission.getIsMasterAdmin()) {
+			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null)) {
+				me.lookupReference('rfLookIRSStatus').disable();
+			}
+			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
+				me.lookupReference('rfLookIRSStatus').disable();
+			}
+			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
+				me.lookupReference('rfLookIRSStatus').enable();
+			}
 		}
 	},
 
