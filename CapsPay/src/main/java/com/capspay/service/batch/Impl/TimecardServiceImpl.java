@@ -725,4 +725,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 		}
 	}
+
+	@Override
+	public Integer getTimecardsWithNullEorEmployee(Long batchId) throws Exception {
+		logger.info("TimecardServiceImpl -> getTimecardsWithNullEorEmployee");
+		try {
+			return timecardDao.getTimecardsWithNullEorEmployee(batchId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 }

@@ -397,6 +397,16 @@ public class TimecardController extends ErrorHandlingController {
 		return timecardService.getMessagesOrWarnings(invoiceGroupId);
 	}
 	
+	
+	@RequestMapping(value = "/timecardController/checkTimecardsHasNullEmployeeId", method = RequestMethod.GET)
+	@ResponseBody
+	public Integer checkTimecardsHasNullEmployeeId(Long batchId) throws Exception {
+		logger.info("TimecardController -> checkTimecardsHasNullEmployeeId");
+		Integer hasNullEmployeeId = 0;
+		hasNullEmployeeId = timecardService.getTimecardsWithNullEorEmployee(batchId);
+		return hasNullEmployeeId;
+	}
+	
 	@RequestMapping(value = "/timecardController/getErrorsListForBatch", method = RequestMethod.GET)
 	public @ResponseBody
 	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception {

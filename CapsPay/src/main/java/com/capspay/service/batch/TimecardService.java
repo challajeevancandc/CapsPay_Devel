@@ -56,4 +56,6 @@ public interface TimecardService {
 	void insertHtgMessages(List<TimeCardMessageDto> timecardMessageList) throws Exception;
 
 	byte[] generateTcReportForEtc(Map<String, String> parameters) throws Exception;
+	
+	Integer getTimecardsWithNullEorEmployee(Long batchId) throws Exception;
 }
