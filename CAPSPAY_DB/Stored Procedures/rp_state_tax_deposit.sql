@@ -1,39 +1,36 @@
-SET Quoted_identifier ON
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
-Go
-
-SET Ansi_nulls ON
-
-Go
-
-CREATE PROCEDURE [CapsPay].[rp_state_tax_deposit] @pCorp            VARCHAR(50),
-                                               @pTaxState          VARCHAR(50),
-                                               @pClient_from          VARCHAR(50),
-											   @pClient_to          VARCHAR(50),
-                                               @pProject_from         VARCHAR(50),
-											   @pProject_to         VARCHAR(50),
-                                               @pSsn_From           VARCHAR(50),
-                                               @pSsn_To             VARCHAR(50),
-                                               @pCheck_Date_From    VARCHAR(50),
-                                               @pCheck_Date_To      VARCHAR(50),
-                                               @pQuarter            CHAR(1),
-                                               @pYear               CHAR(4),
-                                               @pEmployeeTypeRB   VARCHAR(50),
-                                               @pAggregateBy       VARCHAR(50),-- Check, Employee, Employee with Check, 'Employee Type', 'Corp'
-                                               @pShowAdjustment    SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
-                                               @pRadioButton       SMALLINT,-- show payment comments (0 = default)
-                                               @pPrintParams       SMALLINT,
-                                               @pShowTaxLiability SMALLINT,
-                                               @pUserId            BIGINT,
-											   @pEorId             BIGINT
+CREATE PROCEDURE [CapsPay].[rp_state_tax_deposit] 
+    @pCorp VARCHAR(50),
+    @pTaxState VARCHAR(50),
+    @pClient_from VARCHAR(50),
+    @pClient_to VARCHAR(50),
+    @pProject_from VARCHAR(50),
+    @pProject_to VARCHAR(50),
+    @pSSN_from VARCHAR(50),
+    @pSSN_to VARCHAR(50),
+    @pCheckDate_from VARCHAR(50),
+    @pCheckDate_to VARCHAR(50),
+    @pQuarter CHAR(1),
+    @pYear CHAR(4),
+	@pEmployeeTypeRB VARCHAR(50),
+	@pAggregateBy VARCHAR(50),   -- Check, Employee, Employee with Check, 'Employee Type', 'Corp'
+    @pShowAdjustment SMALLINT,    -- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
+    @pRadioButton SMALLINT, -- show payment comments (0 = default)
+    @pPrintParams SMALLINT,
+    @pShowTaxLiability SMALLINT,
+    @peor BIGINT,
+    @pUserId BIGINT 
 AS
     SPROC:
 
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
-      -- This procedure was converted on Tue May 12 09:04:04 2015 using Ispirer SQLWays 6.0 Build 2631 64bit Licensed to CAPS Payroll - David Lee - US (Professional License, Ispirer SQLWays 6.0 MySQL to MSSQLServer Database Migration Tool, 200 GB, 3000 Tables, 175000 LOC, 12 Months, 20150815).
+   
       -- --------------------------------------------------------------------------------
       -- Target DB:   CAPS_PAY_PAYROLL
       --
@@ -42,192 +39,7 @@ AS
       -- Params:      see above. ** At a minimum, Year is required (either by Check Date or Year param)**
       --
       -- Test:       
-  /*
-  	
-  	
-  EXEC CapsPay.rp_state_tax_deposit @pCorp = '3', -- VARCHAR(50),
-      @pTaxState = NULL, -- VARCHAR(50),
-      @pClient_from  = NULL, -- VARCHAR(50),
-      @pClient_to  = NULL, -- VARCHAR(50),
-      @pProject_from  = NULL, -- VARCHAR(50),
-      @pProject_to  = NULL, -- VARCHAR(50),
-      @pSSN_From  = NULL, -- VARCHAR(50),
-      @pSSN_To  = NULL, -- VARCHAR(50),
-      @pCheck_Date_From  = '2016-06-02', -- VARCHAR(50),
-      @pCheck_Date_to  = '2016-06-02', -- VARCHAR(50),
-      @pQuarter  = NULL, -- CHAR(1),
-      @pYear  = NULL, -- CHAR(4),
-  	  @pEmployeeTypeRB  = 'ALL', -- VARCHAR(50),
-  	  @pAggregateBy  = 'EOR', -- VARCHAR(50),   -- Check, Employee, Employee with Check
-      @pShowAdjustment  = 1, -- SMALLINT,    -- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
-      @pRadioButton  = 1, -- SMALLINT, -- show payment comments (0 = default)
-      @pPrintParams  = 1, -- SMALLINT,
-      @pShowTaxLiability  = 0, -- SMALLINT,
-      @pEorId  = 3, -- BIGINT,
-      @pUserId  = 707 -- BIGINT 	
   
-  
-  EXEC capspay.rp_state_tax_deposit @pCorp = '3', -- VARCHAR(50),
-      @pTaxState = NULL, -- VARCHAR(50),
-      @pClient_from  = NULL, -- VARCHAR(50),
-	  @pClient_to  = NULL, -- VARCHAR(50),
-      @pProject_from  = NULL, -- VARCHAR(50),
-	  @pProject_to  = NULL, -- VARCHAR(50),
-      @pSSN_From  = NULL, -- VARCHAR(50),
-      @pSSN_To  = NULL, -- VARCHAR(50),
-      @pCheck_Date_From  = '2015-01-16', -- VARCHAR(50),
-      @pCheck_Date_to  = '2015-01-16', -- VARCHAR(50),
-      @pQuarter  = NULL, -- CHAR(1),
-      @pYear  = NULL, -- CHAR(4),
-  	  @pEmployeeTypeRB  = 'W2', -- VARCHAR(50),
-  	  @pAggregateBy  = 'Employee', -- VARCHAR(50),   -- Check, Employee, Employee with Check
-      @pShowAdjustment  = 1, -- SMALLINT,    -- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
-      @pRadioButton  = 0, -- SMALLINT, -- show payment comments (0 = default)
-      @pPrintParams  = 1, -- SMALLINT,
-      @pShowTaxLiability  = 1, -- SMALLINT,
-      @pEorId  = 3, -- BIGINT,
-      @pUserId  = 707 -- BIGINT 	
-  
-  EXEC capspay.rp_state_tax_deposit @pCorp = '3', -- VARCHAR(50),
-      @pTaxState = NULL, -- VARCHAR(50),
-      @pClient_from  = NULL, -- VARCHAR(50),
-      @pProject_from  = NULL, -- VARCHAR(50),
-      @pSSN_From  = NULL, -- VARCHAR(50),
-      @pSSN_To  = NULL, -- VARCHAR(50),
-      @pCheck_Date_From  = '2015-01-16', -- VARCHAR(50),
-      @pCheck_Date_to  = '2015-01-16', -- VARCHAR(50),
-      @pQuarter  = NULL, -- CHAR(1),
-      @pYear  = NULL, -- CHAR(4),
-  	  @pEmployeeTypeRB  = 'W2', -- VARCHAR(50),
-      @pAggregateBy  = 'eor', -- VARCHAR(50),   -- Check, Employee, Employee with Check
-      @pShowAdjustment  = 1, -- SMALLINT,    -- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
-      @pRadioButton  = 0, -- SMALLINT, -- show payment comments (0 = default)
-      @pPrintParams  = 1, -- SMALLINT,
-      @pShowTaxLiability  = 1, -- SMALLINT,
-      @pRpt_Fmt  = 'CSV',
-      @pUserId  = 707, -- BIGINT 	
-      @pEorId  = 3 -- BIGINT,
-      
-  	
-  
-  
-  EXEC capspay.rp_state_tax_deposit @pCorp = '3', -- VARCHAR(50),
-      @pTaxState = 'AZ', -- VARCHAR(50),
-      @pClient_from  = NULL, -- VARCHAR(50),
-      @pProject_from  = NULL, -- VARCHAR(50),
-      @pSSN_From  = NULL, -- VARCHAR(50),
-      @pSSN_To  = NULL, -- VARCHAR(50),
-      @pCheck_Date_From  = '2015-01-01', -- VARCHAR(50),
-      @pCheck_Date_to  = '2015-03-31', -- VARCHAR(50),
-      @pQuarter  = NULL, -- CHAR(1),
-      @pYear  = NULL, -- CHAR(4),
-  	  @pEmployeeTypeRB  = 'W2', -- VARCHAR(50),
-  	  @pAggregateBy  = 'Employee', -- VARCHAR(50),   -- Check, Employee, Employee with Check
-      @pShowAdjustment  = 1, -- SMALLINT,    -- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
-      @pRadioButton  = 0, -- SMALLINT, -- show payment comments (0 = default)
-      @pPrintParams  = 1, -- SMALLINT,
-      @pShowTaxLiability  = 0, -- SMALLINT,
-      @pRpt_Fmt  = 'CSV',
-      @pUserId  = 707, -- BIGINT 	
-      @pEorId  = 3 -- BIGINT,
-  
-  2015-07-02
-  
-  EXEC capspay.rp_state_tax_deposit @pCorp = '1', -- VARCHAR(50),
-      @pTaxState = 'CA', -- VARCHAR(50),
-      @pClient_from  = NULL, -- VARCHAR(50),
-      @pProject_from  = NULL, -- VARCHAR(50),
-      @pSSN_From  = NULL, -- VARCHAR(50),
-      @pSSN_To  = NULL, -- VARCHAR(50),
-      @pCheck_Date_From  = '2015-01-01', -- VARCHAR(50),
-      @pCheck_Date_to  = '2015-01-31', -- VARCHAR(50),
-      @pQuarter  = '1', -- CHAR(1),
-      @pYear  = NULL, -- CHAR(4),
-  	  @pEmployeeTypeRB  = 'ALL', -- VARCHAR(50),
-  	  @pAggregateBy  = 'Check', -- VARCHAR(50),   -- Check, Employee, Employee with Check
-      @pShowAdjustment  = 1, -- SMALLINT,    -- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
-      @pRadioButton  = 1, -- SMALLINT, -- show payment comments (0 = default)
-      @pPrintParams  = 1, -- SMALLINT,
-      @pShowTaxLiability  = 0, -- SMALLINT,
-      @pRpt_Fmt  = 'CSV',
-      @pUserId  = 707, -- BIGINT 	
-      @pEorId  = 1 -- BIGINT,
-      
-  
-  
-  2015-07-04
-  EXEC capspay.rp_state_tax_deposit @pCorp = '3', -- VARCHAR(50),
-      @pTaxState = 'CA', -- VARCHAR(50),
-      @pClient_from  = NULL, -- VARCHAR(50),
-      @pProject_from  = NULL, -- VARCHAR(50),
-      @pSSN_From  = NULL, -- VARCHAR(50),
-      @pSSN_To  = NULL, -- VARCHAR(50),
-      @pCheck_Date_From  = '2015-01-12', -- VARCHAR(50),
-      @pCheck_Date_to  = '2015-01-12', -- VARCHAR(50),
-      @pQuarter  = '1', -- CHAR(1),
-      @pYear  = NULL, -- CHAR(4),
-  	  @pEmployeeTypeRB  = 'ALL', -- VARCHAR(50),
-  	  @pAggregateBy  = 'Employee Type', -- VARCHAR(50),   -- Check, Employee, Employee with Check
-      @pShowAdjustment  = 1, -- SMALLINT,    -- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
-      @pRadioButton  = 1, -- SMALLINT, -- show payment comments (0 = default)
-      @pPrintParams  = 1, -- SMALLINT,
-      @pShowTaxLiability  = 1, -- SMALLINT,
-      @pRpt_Fmt  = 'CSV',
-      @pUserId  = 707, -- BIGINT 	
-      @pEorId  = 3 -- BIGINT,
-  
-  
-  
-  */
-      --
-      -- History:     02/20/2012 - Manus Dennison
-      --                  Created SP
-      --              08/22/2012 - Manus
-      --                  Revision to latest schema
-      --              11/16/2012 - Manus
-      --                  new params and aggregation
-      --              11/19/2012 - Manus
-      --                  dynamic columns for State Taxes
-      --              11/26/2012 - Manus
-      --                  full 10 dynamic columns to accommodate all State Taxes
-      --              11/30/2012 - Manus
-      --                  correct aggregation
-      --              2/27/2013 - Manus
-      --                  change gross to 'total' gross; use pay_year_month on ps_eor_tax
-      --              4/16/2011 - Manus
-      --                  eliminate 02-chktot rectype - causing duplication
-      --				6/3/2013 - Manus
-      --					--1619 - seperate-out Corp SWT: diff page, diff col
-      --				8/7/2013 - Manus
-      --					updates for adjustments (incl --1715)
-      --				8/19/2013 - Manus
-      --					--1718: for states with no SWT and tax_gross = 0, use alternate_gross (taxable col)
-      --				10/21/2013 - Manus
-      --					--1890 - add NYC and Yonkers from Local report
-      --					--1822 - add same options from Fed report (new params; payments)
-      --				11/26/2013 - Manus
-      --					split emp type between Corp and W2 (all != 'Corp')
-      --				12/9/2013 - Manus
-      --					--2043 - for SUI and SDI, use taxable as gross
-      --				12/12/2013 - Manus
-      --					--2236 - WA II ER/EE tweak
-      --				1/6/2014 - Manus
-      --					--2297 - fix col header
-      --				3/19/2014 - Manus
-      --					--2448 - corp tax needs to be a separate column from the State withholding
-      --				4/4/2014 - Manus
-      --					when filtering by SSN, use SSN on eor_employee; tweaks to performance
-      --				4/30/2014 - Manus
-      --					--3448 - hard-code 'CORP SWT' for certain states
-      --				6/18/2014 - Manus
-      --					Re-worked SP to improve performance and reduce resource usage.
-      --				7/31/2014 - Manus
-      --					Break up main SELECT based on the filtering requested
-      --				04/21/2015 - Dwayne 
-      --					Ticket --4582, add (option) to include tax liabilities on the report
-      -- --------------------------------------------------------------------------------
-      -- SET @pCorp = 1;
-      -- SET @pAggregateBy = 'Check';
       -- Development
       DECLARE @Swgv_Errorstr VARCHAR(8000)
       DECLARE @Swgv_Pay_Period_Q VARCHAR(8000)
@@ -264,7 +76,7 @@ AS
 
 
 
-      IF isnull(CONVERT(VARCHAR, @pEorId), '') = '57' -- running from CR, not Application
+      IF isnull(CONVERT(VARCHAR, @peor), '') = '57' -- running from CR, not Application
         BEGIN
             SET @pCorp = '3' -- set to 57 when finished Dev - used for faster 'Database Verify'    
             SET @pTaxState = 'AL'
@@ -274,8 +86,8 @@ AS
             SET @pProject_from = NULL
             SET @pSsn_From = NULL
             SET @pSsn_To = NULL
-            SET @pCheck_Date_From = NULL
-            SET @pCheck_Date_To = NULL
+            SET @pCheckDate_from = NULL
+            SET @pCheckDate_to = NULL
             SET @pQuarter = '1'
             SET @pYear = '2014'
             SET @pAggregateBy = 'Employee'
@@ -293,11 +105,11 @@ AS
         SET @pYear = YEAR(GETDATE())
 
       --  if dates entered, set year and don't allow cross year
-      IF @pCheck_Date_From IS NOT NULL
-        IF YEAR(@pCheck_Date_From) <> YEAR(@pCheck_Date_To)
+      IF @pCheckDate_from IS NOT NULL
+        IF YEAR(@pCheckDate_from) <> YEAR(@pCheckDate_to)
           SET @Swgv_Errorstr = 'Dates must not span years'
         ELSE
-          SET @pYear = YEAR(@pCheck_Date_From)
+          SET @pYear = YEAR(@pCheckDate_from)
 
       --  check quarter and year
       IF @pQuarter = '5'
@@ -373,15 +185,15 @@ AS
         SET @Swgv_Paramstr = @Swgv_Paramstr + 'State: ' + @pTaxState
                              + ';    '
 
-      IF @pCheck_Date_From IS NOT NULL
+      IF @pCheckDate_from IS NOT NULL
         BEGIN
             SET @Swgv_Paramstr = @Swgv_Paramstr + 'Check Date: '
-                                 + format(CONVERT(DATETIME, LEFT(@pCheck_Date_From, 10)), 'MM/dd/yyyy')
+                                 + format(CONVERT(DATETIME, LEFT(@pCheckDate_from, 10)), 'MM/dd/yyyy')
 
-            IF @pCheck_Date_To IS NOT NULL
-               AND @pCheck_Date_To != @pCheck_Date_From
+            IF @pCheckDate_to IS NOT NULL
+               AND @pCheckDate_to != @pCheckDate_from
               SET @Swgv_Paramstr = @Swgv_Paramstr + ' to '
-                                   + format(CONVERT(DATETIME, LEFT(@pCheck_Date_To, 10)), 'MM/dd/yyyy')
+                                   + format(CONVERT(DATETIME, LEFT(@pCheckDate_to, 10)), 'MM/dd/yyyy')
                                    + ';    '
             ELSE
               SET @Swgv_Paramstr = @Swgv_Paramstr + ';    '
@@ -538,7 +350,7 @@ AS
            paramstr         VARCHAR(255)
         )
 
-      IF @pEorId IS NULL
+      IF @peor IS NULL
         BEGIN
             SELECT *
             FROM   #treport
@@ -546,77 +358,7 @@ AS
             RETURN
         END
 
-      /*
       
-         SELECT inv_grp.ideor,
-      	eor.corp_name AS eor_name,
-      	CASE WHEN @pAggregateBy = 'Corp'
-         THEN ''
-         ELSE CASE WHEN LEN(ISNULL(CONVERT(VARCHAR,eor_emp.SSN),'')) > 8
-            THEN STUFF((STUFF(eor_emp.SSN,4,0,'-')),7,0,'-')
-            ELSE eor_emp.SSN
-            END  END AS SSN,
-      	CASE WHEN @pAggregateBy = 'Corp'
-         THEN ''
-         ELSE 'xxx-xx-'+ SUBSTRING(eor_emp.SSN, 6, 4)  END AS SSN_masked,
-      	CASE WHEN @pAggregateBy = 'Corp'
-         THEN ''
-         ELSE(
-      		ISNULL(CONVERT(VARCHAR,eor_emp.last_name+ ', '), '')
-      		)+
-      		ISNULL(CONVERT(VARCHAR,eor_emp.first_name), '')+(
-      		ISNULL(CONVERT(VARCHAR,' '+ eor_emp.middle_initial), '')
-      		)  END AS employee_name,
-      	eor_emp.birth_date AS birth_date,
-      	eor_emp.phone1 AS phone1,
-      	loan_out.fed_id,
-      	loan_out.corp_name,
-      	sheet.pay_date AS check_date,
-      	inv_grp.Invoice_Group_Id,
-      	sheet.idEor_Employee,
-      	sheet.Pay_Sheet_Id,
-      	#tmpKeysPS.employee_type,
-      	ISNULL([CapsPay].GREATEST(payCard.is_void_check,payCard.is_negative_adjustment),
-         0) AS is_negative,
-      	SUM(ISNULL(pcGross.pay_amount,0)) AS total_gross,
-      	CAST(0 AS UNSIGNED) AS is_void,
-      	#tmpKeysPS.is_adjustment
-         INTO #tmpKeys FROM #tmpKeysPS
-      
-      
-         CREATE TABLE #tmpKeys (
-         ideor BIGINT,
-      	eor_name,
-      	SSN,
-      	SSN_masked,
-      	employee_name,
-      	birth_date,
-      	phone1,
-      	fed_id,
-      	corp_name,
-      	check_date,
-      	Invoice_Group_Id,
-      	idEor_Employee,
-      	Pay_Sheet_Id,
-      	employee_type,
-      	is_negative,
-      	total_gross,
-      	is_void,
-      	is_adjustment);
-      
-      
-         CREATE TABLE #tmpKeys (
-      	eor_name VARCHAR(45),
-      	SSN VARCHAR(10),
-      	SSN_masked VARCHAR(15),
-      	employee_name VARCHAR(100),
-      	birth_date DATETIME,
-      	phone1 VARCHAR(20),
-      	fed_id VARCHAR (12),
-      	corp_name VARCHAR(50),
-      	check_date DATETIME
-      	);
-      */
       CREATE TABLE #tmpkeys
         (
            idtable              BIGINT IDENTITY,
@@ -956,9 +698,9 @@ AS
                                                     AND emp_type.is_deleted = 0
             WHERE      (@pTaxState IS NULL
                          OR (eor_tax.state = @pTaxState))
-                       AND (@pCheck_Date_From IS NULL
-                             OR (inv_grp.pay_date >= @pCheck_Date_From
-                                 AND inv_grp.pay_date <= @pCheck_Date_To))
+                       AND (@pCheckDate_from IS NULL
+                             OR (inv_grp.pay_date >= @pCheckDate_from
+                                 AND inv_grp.pay_date <= @pCheckDate_to))
                        AND (@Swgv_Pay_Period_Q IS NULL
                              OR (CAST(LEFT(eor_tax.pay_year_month, 4) AS CHAR(4))
                                  + RIGHT(REPLICATE('0', 2) + LEFT(CAST(FLOOR((CONVERT(DECIMAL, (RIGHT(eor_tax.pay_year_month, 2) -1))/3)+1) AS CHAR(2)), 2), 2) = @Swgv_Pay_Period_Q))
@@ -1065,9 +807,9 @@ AS
                                                               AND emp_type.is_deleted = 0
             WHERE      (@pTaxState IS NULL
                          OR (eor_tax.state = @pTaxState))
-                       AND (@pCheck_Date_From IS NULL
-                             OR (inv_grp.pay_date >= @pCheck_Date_From
-                                 AND inv_grp.pay_date <= @pCheck_Date_To))
+                       AND (@pCheckDate_from IS NULL
+                             OR (inv_grp.pay_date >= @pCheckDate_from
+                                 AND inv_grp.pay_date <= @pCheckDate_to))
                        AND (@Swgv_Pay_Period_Q IS NULL
                              OR (CAST(LEFT(eor_tax.pay_year_month, 4) AS CHAR(4))
                                  + RIGHT(REPLICATE('0', 2) + LEFT(CAST(FLOOR((CONVERT(DECIMAL, (RIGHT(eor_tax.pay_year_month, 2) -1))/3)+1) AS CHAR(2)), 2), 2) = @Swgv_Pay_Period_Q))
@@ -1183,9 +925,9 @@ AS
                        AND (@Swgv_Pay_Period_Q IS NULL
                              OR (CAST(LEFT(eor_tax.pay_year_month, 4) AS CHAR(4))
                                  + RIGHT(REPLICATE('0', 2) + LEFT(CAST(FLOOR((CONVERT(DECIMAL, (RIGHT(eor_tax.pay_year_month, 2) -1))/3)+1) AS CHAR(2)), 2), 2) = @Swgv_Pay_Period_Q))
-                       AND (@pCheck_Date_From IS NULL
-                             OR (inv_grp.pay_date >= @pCheck_Date_From
-                                 AND inv_grp.pay_date <= @pCheck_Date_To))
+                       AND (@pCheckDate_from IS NULL
+                             OR (inv_grp.pay_date >= @pCheckDate_from
+                                 AND inv_grp.pay_date <= @pCheckDate_to))
                        AND (isnull(@pEmployeeTypeRB, 'All') = 'All'
                              OR ((@pEmployeeTypeRB = 'Corp'
                                   AND emp_type.employee_type = 'CORP')
@@ -1261,9 +1003,9 @@ AS
                        AND (@Swgv_Pay_Period_Q IS NULL
                              OR (CAST(LEFT(eor_tax.pay_year_month, 4) AS CHAR(4))
                                  + RIGHT(REPLICATE('0', 2) + LEFT(CAST(FLOOR((CONVERT(DECIMAL, (RIGHT(eor_tax.pay_year_month, 2) -1))/3)+1) AS CHAR(2)), 2), 2) = @Swgv_Pay_Period_Q))
-                       AND (@pCheck_Date_From IS NULL
-                             OR (inv_grp.pay_date >= @pCheck_Date_From
-                                 AND inv_grp.pay_date <= @pCheck_Date_To))
+                       AND (@pCheckDate_from IS NULL
+                             OR (inv_grp.pay_date >= @pCheckDate_from
+                                 AND inv_grp.pay_date <= @pCheckDate_to))
                        AND (isnull(@pEmployeeTypeRB, 'All') = 'All'
                              OR ((@pEmployeeTypeRB = 'Corp'
                                   AND emp_type.employee_type = 'CORP')
@@ -3553,8 +3295,3 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go
-
-GRANT EXECUTE ON [CapsPay].[rp_state_tax_deposit] TO [db_executor]
-
-Go 
