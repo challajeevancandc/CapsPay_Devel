@@ -75,7 +75,6 @@ import com.capspay.utils.ReportCollatedNameType;
 import com.capspay.utils.reports.AuditReportUtil;
 import com.capspay.utils.reports.ReportEvent;
 import com.capspay.utils.reports.ReportUtil;
-import com.crystaldecisions.sdk.occa.report.application.DBOptions;
 import com.crystaldecisions.sdk.occa.report.application.DatabaseController;
 import com.crystaldecisions.sdk.occa.report.application.ISubreportClientDocument;
 import com.crystaldecisions.sdk.occa.report.application.OpenReportOptions;
@@ -83,14 +82,16 @@ import com.crystaldecisions.sdk.occa.report.application.ParameterFieldController
 import com.crystaldecisions.sdk.occa.report.application.ReportClientDocument;
 import com.crystaldecisions.sdk.occa.report.application.SubreportController;
 import com.crystaldecisions.sdk.occa.report.data.ConnectionInfoKind;
-import com.crystaldecisions.sdk.occa.report.data.ConnectionInfos;
 import com.crystaldecisions.sdk.occa.report.data.IConnectionInfo;
 import com.crystaldecisions.sdk.occa.report.data.IParameterField;
 import com.crystaldecisions.sdk.occa.report.data.IProcedure;
 import com.crystaldecisions.sdk.occa.report.data.ITable;
 import com.crystaldecisions.sdk.occa.report.data.Tables;
+import com.crystaldecisions.sdk.occa.report.definition.AreaSectionKind;
 import com.crystaldecisions.sdk.occa.report.exportoptions.CharacterSeparatedValuesExportFormatOptions;
+import com.crystaldecisions.sdk.occa.report.exportoptions.ExcelExportFormatOptions;
 import com.crystaldecisions.sdk.occa.report.exportoptions.ExportOptions;
+import com.crystaldecisions.sdk.occa.report.exportoptions.ExportPageAreaPairKind;
 import com.crystaldecisions.sdk.occa.report.exportoptions.ICharacterSeparatedValuesExportFormatOptions.ExportSectionsOption;
 import com.crystaldecisions.sdk.occa.report.exportoptions.ReportExportFormat;
 import com.crystaldecisions.sdk.occa.report.lib.IStrings;
@@ -725,8 +726,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				originalTable.setAlias(originalTable.getAlias());
 				
-				com.crystaldecisions.sdk.occa.report.data.IConnection conn = originalTable.getConnection();
-
 				PropertyBag nuBag = new PropertyBag();
 				nuBag.put("JNDI Datasource Name", "capspaySubmitReport");
 				nuBag.put("JNDI Initial Context", "java:/comp/env/jdbc");
@@ -746,9 +745,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 
 				String qName = originalTable.getQualifiedName();
-				qName = schema.substring(schema.lastIndexOf("=") + 1, schema.length())
-						+ qName.substring(qName.indexOf("."), qName.length());
-				qName = qName.replace(".dbo.", ".CapsPay.");
+				qName = schema.substring(schema.lastIndexOf("=") + 1, schema.length()) + qName.substring(qName.indexOf("."), qName.length());
+				
+				// replace dbp schema to .CapsPay. schema
+				if (qName.contains(".dbo.")) {
+					qName = qName.replace(".dbo.", ".CapsPay.");
+				} else {
+					qName = qName.substring(0, qName.indexOf(".")) + ".CapsPay" + qName.substring(qName.indexOf("."));
+				}
 
 				originalTable.setQualifiedName(qName);
 				
@@ -790,7 +794,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					String qName = originalTable.getQualifiedName();
 					qName = schema.substring(schema.lastIndexOf("=") + 1, schema.length())
 							+ qName.substring(qName.indexOf("."), qName.length());
-					qName = qName.replace(".dbo.", ".CapsPay.");
+					if (qName.contains(".dbo.")) {
+						qName = qName.replace(".dbo.", ".CapsPay.");
+					} else {
+						qName = qName.substring(0, qName.indexOf(".")) + ".CapsPay" + qName.substring(qName.indexOf("."));
+					}
 					originalTable.setQualifiedName(qName);
 
 					subdatabaseController.setTableLocation(subtables.getTable(i), originalTable);
@@ -845,10 +853,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			ExportOptions options = new ExportOptions();
 
+			ExcelExportFormatOptions excelOptions = null;
 			if (reportFormatParameter.equalsIgnoreCase("XLS")) {
+				excelOptions = new ExcelExportFormatOptions();
+				excelOptions.setBaseAreaType(AreaSectionKind.detail);
+				excelOptions.setExportPageBreaks(true);
+				excelOptions.setExportPageAreaPairType(ExportPageAreaPairKind.forEachPage);
 				reportExportFormat = ReportExportFormat.MSExcel;
 				printFile = uniqueFilename + ".xls";
 				parameters.put("fileExt", "xls");
+				auditRow.setFileExt("xls");
 			} else if (reportFormatParameter.equalsIgnoreCase("CSV")) {
 				reportExportFormat = ReportExportFormat.characterSeparatedValues;
 				CharacterSeparatedValuesExportFormatOptions csvOptions = new CharacterSeparatedValuesExportFormatOptions();
@@ -860,6 +874,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				options.setFormatOptions(csvOptions);
 				printFile = uniqueFilename + ".csv";
 				parameters.put("fileExt", "csv");
+				auditRow.setFileExt("csv");
 			}
 
 			options.setExportFormatType(reportExportFormat);
