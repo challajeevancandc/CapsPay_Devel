@@ -407,7 +407,49 @@
 		
 		<dependency>
 			<groupId>com.capspay.crystal</groupId>
+			<artifactId>webreporting</artifactId>
+			<version>1.0</version>
+		</dependency>
+		
+		<dependency>
+		    <groupId>xpp3</groupId>
+		    <artifactId>xpp3</artifactId>
+		    <version>1.1.4c</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.capspay.crystal</groupId>
 			<artifactId>com.azalea.ufl.barcode</artifactId>
+			<version>1.0</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.capspay.crystal</groupId>
+			<artifactId>logging</artifactId>
+			<version>1.0</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.capspay.crystal</groupId>
+			<artifactId>jai_imageio</artifactId>
+			<version>1.0</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.capspay.crystal</groupId>
+			<artifactId>pfjgraphics</artifactId>
+			<version>1.0</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.capspay.crystal</groupId>
+			<artifactId>jrcerom</artifactId>
+			<version>1.0</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.capspay.crystal</groupId>
+			<artifactId>XMLConnector</artifactId>
 			<version>1.0</version>
 		</dependency>
 		<!-- End of crystal -->
