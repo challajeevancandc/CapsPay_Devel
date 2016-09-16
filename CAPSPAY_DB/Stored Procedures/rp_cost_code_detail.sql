@@ -322,15 +322,14 @@ AS
       --  Grab the keys
       --  -----------------------------------
       INSERT #tmpcrkeys
-      SELECT     DISTINCT
-                 ig.eor_id AS eor_id,
+      SELECT     ig.eor_id AS eor_id,
                  cl.client_id AS client_id,
                  cl.cost_group_id AS cost_group_id,
                  pb.invoice_id AS invoice_id,
                  ps.pay_sheet_id,
-                 sched_occ.description AS occ_description,
-                 tcg.work_state AS work_state,
-                 un.description AS union_name,
+                 MAX(sched_occ.description) AS occ_description,
+                 MAX(tcg.work_state) AS work_state,
+                 MAX(un.description) AS union_name,
                  COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id) AS tracking_key_set_id,
                  CASE
                    WHEN cl_type.client_type = 'FEATURE' THEN
@@ -382,6 +381,18 @@ AS
                         OR @P_Batch_Id_From IS NOT NULL)
                        OR ig.is_finalized = 1)
                  AND ig.is_deleted = 0
+      GROUP BY ig.eor_id,
+                 cl.client_id,
+                 cl.cost_group_id,
+                 pb.invoice_id,
+                 ps.pay_sheet_id,
+                 COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id),
+                 CASE
+                   WHEN cl_type.client_type = 'FEATURE' THEN
+                     1
+                   ELSE
+                     0
+                 END
       UNION
       SELECT     DISTINCT
                  ig.eor_id AS eor_id,
@@ -389,9 +400,9 @@ AS
                  cl.cost_group_id AS cost_group_id,
                  pb.invoice_id AS invoice_id,
                  ps.pay_sheet_id,
-                 sched_occ.description AS occ_description,
-                 tcg.work_state AS work_state,
-                 un.description AS union_name,
+                 MAX(sched_occ.description) AS occ_description,
+                 MAX(tcg.work_state) AS work_state,
+                 MAX(un.description) AS union_name,
                  COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id) AS tracking_key_set_id,
                  CASE
                    WHEN cl_type.client_type = 'FEATURE' THEN
@@ -443,6 +454,18 @@ AS
                         OR @P_Batch_Id_From IS NOT NULL)
                        OR ig.is_finalized = 1)
                  AND ig.is_deleted = 0
+      GROUP BY ig.eor_id,
+                 cl.client_id,
+                 cl.cost_group_id,
+                 pb.invoice_id,
+                 ps.pay_sheet_id,
+                 COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id),
+                 CASE
+                   WHEN cl_type.client_type = 'FEATURE' THEN
+                     1
+                   ELSE
+                     0
+                 END
       UNION
       SELECT     DISTINCT
                  ig.eor_id AS eor_id,
@@ -450,9 +473,9 @@ AS
                  cl.cost_group_id AS cost_group_id,
                  pb.invoice_id AS invoice_id,
                  ps.pay_sheet_id,
-                 sched_occ.description AS occ_description,
-                 tcg.work_state AS work_state,
-                 un.description AS union_name,
+                 MAX(sched_occ.description) AS occ_description,
+                 MAX(tcg.work_state) AS work_state,
+                 MAX(un.description) AS union_name,
                  COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id) AS tracking_key_set_id,
                  CASE
                    WHEN cl_type.client_type = 'FEATURE' THEN
@@ -504,6 +527,18 @@ AS
                         OR @P_Batch_Id_From IS NOT NULL)
                        OR ig.is_finalized = 1)
                  AND ig.is_deleted = 0
+      GROUP BY ig.eor_id,
+                 cl.client_id,
+                 cl.cost_group_id,
+                 pb.invoice_id,
+                 ps.pay_sheet_id,
+                 COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id),
+                 CASE
+                   WHEN cl_type.client_type = 'FEATURE' THEN
+                     1
+                   ELSE
+                     0
+                 END
 
       --  create dummy pay_sheet (id = -1)row for each invoice (used for batch fees)
       INSERT #tmpcrkeys
@@ -599,10 +634,12 @@ AS
                  (CONVERT(DECIMAL, tcg.multiplier) / 100) AS tx_scale,
                  SUM(tcg.pay_amount) AS tx_amount,
                  MAX(pt.sort_order) AS tx_sort
-      FROM       #tmpcrkeys
+      FROM       (SELECT DISTINCT
+                         pay_sheet_id,
+                         tracking_key_set_id,
+                         invoice_id
+                  FROM   #tmpcrkeys) AS #tmpcrkeys
       INNER JOIN @V_Gross_Lines tcg ON #tmpcrkeys.pay_sheet_id = tcg.pay_sheet_id
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.pay_sheet_id = tch.pay_sheet_id
-                                                   AND tch.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
       LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
       LEFT JOIN  Capspay.Hg_Schedule sched ON sched_occ.schedule_id = sched.schedule_id
@@ -711,9 +748,11 @@ AS
                                                      AND tcb.fee_type_id = client_fee.fee_type_id
                                                      AND client_fee.is_deleted = 0
       LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcb.schedule_occupation_id = sched_occ.schedule_occupation_id
+                                                             AND isnull(sched_occ.description, '') = isnull(#tmpcrkeys.occ_description, '')
       LEFT JOIN  Capspay.Hg_Schedule sched ON sched_occ.schedule_id = sched.schedule_id
       LEFT JOIN  Capspay.Hg_Union_Contract un_cont ON sched.union_contract_id = un_cont.union_contract_id
       LEFT JOIN  Capspay.Ax_Union_Local un ON un_cont.union_local_id = un.union_local_id
+                                              AND isnull(un.description, '') = isnull(#tmpcrkeys.union_name, '')
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON #tmpcrkeys.tracking_key_set_id = tks.tracking_key_set_id
       WHERE      isnull(tcb.line_type, '') != 'W'
       GROUP      BY
@@ -866,9 +905,11 @@ AS
                                                 AND wcState.is_deleted = 0
                                                 AND wcState.is_employee_workers_comp = 0
       LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcb.schedule_occupation_id = sched_occ.schedule_occupation_id
+                                                             AND isnull(sched_occ.description, '') = isnull(#tmpcrkeys.occ_description, '')
       LEFT JOIN  Capspay.Hg_Schedule sched ON sched_occ.schedule_id = sched.schedule_id
       LEFT JOIN  Capspay.Hg_Union_Contract un_cont ON sched.union_contract_id = un_cont.union_contract_id
       LEFT JOIN  Capspay.Ax_Union_Local un ON un_cont.union_local_id = un.union_local_id
+                                              AND isnull(un.description, '') = isnull(#tmpcrkeys.union_name, '')
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON #tmpcrkeys.tracking_key_set_id = tks.tracking_key_set_id
       WHERE      tcb.line_type = 'W'
       GROUP      BY
@@ -972,9 +1013,11 @@ AS
                                                   AND frLine.is_bill_to_client = 1
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
       LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON tcb.schedule_occupation_id = sched_occ.schedule_occupation_id
+                                                             AND isnull(sched_occ.description, '') = isnull(#tmpcrkeys.occ_description, '')
       LEFT JOIN  Capspay.Hg_Schedule sched ON sched_occ.schedule_id = sched.schedule_id
       LEFT JOIN  Capspay.Hg_Union_Contract un_cont ON sched.union_contract_id = un_cont.union_contract_id
       LEFT JOIN  Capspay.Ax_Union_Local un ON un_cont.union_local_id = un.union_local_id
+                                              AND isnull(un.description, '') = isnull(#tmpcrkeys.union_name, '')
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON #tmpcrkeys.tracking_key_set_id = tks.tracking_key_set_id
       WHERE      frType.is_holiday = 0
                  AND frType.is_vacation = 0
@@ -1182,8 +1225,12 @@ AS
                  #tmpcrtx.tx_scale,
                  #tmpcrtx.tx_sort
       FROM       #tmpcrtx
-      INNER JOIN #tmpcrkeys ON #tmpcrtx.invoice_id = #tmpcrkeys.invoice_id
-                               AND #tmpcrtx.pay_sheet_id = #tmpcrkeys.pay_sheet_id
+      INNER JOIN (SELECT DISTINCT
+                         invoice_id,
+                         pay_sheet_id,
+                         client_id
+                  FROM   #tmpcrkeys) AS #tmpcrkeys ON #tmpcrtx.invoice_id = #tmpcrkeys.invoice_id
+                                                      AND #tmpcrtx.pay_sheet_id = #tmpcrkeys.pay_sheet_id
       LEFT JOIN  #tmpcc cc ON #tmpcrkeys.client_id = cc.client_id
                               AND #tmpcrtx.tx_cost_code = cc.cost_code
       ORDER      BY
@@ -1693,7 +1740,10 @@ AS
                  ig.invoice_group_id AS invoice_group_id,
                  ig.pay_date AS pay_date
       INTO       #tmpcrregister
-      FROM       #tmpcrkeys
+      FROM       (SELECT DISTINCT
+                         invoice_id,
+                         pay_sheet_id
+                  FROM   #tmpcrkeys) AS #tmpcrkeys
       INNER JOIN Capspay.Pr_Invoice inv ON #tmpcrkeys.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice_Group ig ON inv.invoice_group_id = ig.invoice_group_id
