@@ -7,7 +7,7 @@ GO
 
 
 
-CREATE Procedure [dbo].[rp_monthly_union_720] @pOffice            VARCHAR(50),
+CREATE Procedure [CapsPay].[rp_monthly_union_720] @pOffice            VARCHAR(50),
                                              @pClient_from       VARCHAR(50),
                                              @pClient_to         VARCHAR(50),
                                              @pProject_from      VARCHAR(50),
@@ -42,6 +42,42 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN      
+  /*
+
+  EXEC [CapsPay].[rp_monthly_union_720] @pOffice            = NULL,
+                                             @pClient_from       = NULL,
+                                             @pClient_to         = NULL,
+                                             @pProject_from      = NULL,
+                                             @pProject_to        = NULL,
+                                             @pInvoiceGroup_from = NULL,
+                                             @pInvoiceGroup_to   = NULL,
+                                             @pInvoice_from      = '1000610865',
+                                             @pInvoice_to        = '1000610865',
+                                             @pBatch_from        = NULL,
+                                             @pBatch_to          = NULL,
+                                             @pUnion_from        = NULL,
+                                             @pUnion_to          = NULL,
+                                             @pContract_from     = NULL,
+                                             @pContract_to       = NULL,
+                                             @pWorkState_from    = NULL,
+                                             @pWorkState_to      = NULL,
+                                             @pInvoiceDate_from  = NULL,
+                                             @pInvoiceDate_to    = NULL,
+                                             @pCheckDate_from    = NULL,
+                                             @pCheckDate_to      = NULL,
+                                             @pWorkDate_from     = NULL,
+                                             @pWorkDate_to       = NULL,
+                                             @pSortBy            = null,
+                                             @pAggregateBy       = NULL,
+                                             @pPrintParams       = 1,
+                                             @peor               = 1,
+                                             @pUserId            = 707
+
+
+
+
+
+  */
       -- --------------------------------------------------------------------------------
       -- Target DB:   CAPS_PAYROLL
       --
@@ -69,8 +105,8 @@ AS
 
       SET @SWGV_username = (SELECT isnull(first_Name, '') + ' '
                                    + isnull(last_name, '')
-                            FROM   sys_security_user
-                            WHERE  idSecurity_user = @pUserId)
+                            FROM   [CapsPay].sys_security_user
+                            WHERE  Security_User_Id = @pUserId)
 
 	----------------------------------------------------------------------------------------------------
 	-- Temp tables
@@ -592,9 +628,9 @@ AS
       INSERT INTO #tFilter_pr_pay_type
                   (idpay_type)
       SELECT DISTINCT
-             idpay_type
-      FROM   pr_pay_type_fee_class
-             INNER JOIN cf_fee_class ON cf_fee_class.idfee_class = pr_pay_type_fee_class.idfee_class
+             pay_type_id
+      FROM   [CapsPay].pr_pay_type_fee_class
+             INNER JOIN [CapsPay].cf_fee_class ON cf_fee_class.fee_class_id = pr_pay_type_fee_class.fee_class_id
                                         AND cf_fee_class.is_pension = 1
 
       --INSERT INTO #tMax_ps_payment(idps_payment)
@@ -891,7 +927,7 @@ AS
       --Create INDEX ix_stt_earnings_idPay_card ON #stt_earnings(idPay_card);
       --Create INDEX ix_stt_earnings_idpay_sheet  ON #stt_earnings(idpay_sheet);
       --Create INDEX ix_stt_earnings_idx1  ON #stt_earnings(ideor, idcost_group);
-      EXECUTE rp_stt_earnings_v2
+      EXECUTE CapsPay.rp_stt_earnings_v2
         @peor,
         @pInvoiceGroup_from,
         @pInvoiceGroup_to,
@@ -905,14 +941,8 @@ AS
         NULL,
         @pOffice,
         @pOffice,
-        NULL,
-        NULL,
         @pClient_from,
-        @pClient_to,
-        NULL,
-        NULL,
         @pProject_from,
-        @pProject_to,
         NULL,
         NULL,
         @pUnion_from,
@@ -1055,8 +1085,8 @@ AS
             e.eor_corp_name AS eor_corp_name
       FROM   #stt_earnings e
              INNER JOIN #tFilter_pr_pay_type ON #tFilter_pr_pay_type.idpay_type = e.idpay_type
-             LEFT JOIN ps_pay_sheet ON ps_pay_sheet.idpay_sheet = e.idpay_sheet
-                                       AND ps_pay_sheet.deleted = 0
+             LEFT JOIN [CapsPay].ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = e.idpay_sheet
+                                       AND ps_pay_sheet.is_deleted = 0
       WHERE  (isnull(e.pay_type_is_vacation, 0) = 0
               AND isnull(e.pay_type_is_holiday, 0) = 0)
              AND (isnull(@pWorkState_from, '') = ''
@@ -1080,7 +1110,7 @@ AS
      TRUNCATE TABLE #stt_earnings;
 
       -- To Pickup all GROSS
-      EXECUTE rp_stt_earnings_v2
+      EXECUTE [CapsPay].rp_stt_earnings_v2
         @peor,
         @pInvoiceGroup_from,
         @pInvoiceGroup_to,
@@ -1094,29 +1124,23 @@ AS
         NULL,
         @pOffice,
         @pOffice,
-        NULL,
-        NULL,
         @pClient_from,
-        @pClient_to,
-        NULL,
-        NULL,
         @pProject_from,
-        @pProject_to,
+        NULL, -- union local
         NULL,
+        NULL, -- union id
         NULL,
+        NULL, -- contract id
         NULL,
+        NULL, -- contract name
         NULL,
+        NULL, -- invoice_date
         NULL,
+        NULL, -- check date
         NULL,
+        NULL, -- work start date
         NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+        NULL, -- work state
         NULL
 
       --select idpay_card_gross,
@@ -1246,8 +1270,8 @@ AS
             e.occ_description,
             e.pay_amount AS pay_amount
       FROM   #stt_earnings e
-             LEFT JOIN ps_pay_sheet ON ps_pay_sheet.idpay_sheet = e.idpay_sheet
-                                       AND ps_pay_sheet.deleted = 0
+             LEFT JOIN [CapsPay].ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = e.idpay_sheet
+                                       AND ps_pay_sheet.is_deleted = 0
       WHERE
         -- (ISNULL(e.pay_type_is_vacation,0) = 0 AND ISNULL(e.pay_type_is_holiday,0) = 0)
         (isnull(@pWorkState_from, '') = ''
@@ -1397,7 +1421,7 @@ AS
            is_sent_to_accounting       SMALLINT
         )
 
-      EXECUTE rp_stt_deductions_v2
+      EXECUTE [CapsPay].rp_stt_deductions_v2
         @peor,
         @pInvoiceGroup_from,
         @pInvoiceGroup_to,
@@ -1411,14 +1435,8 @@ AS
         NULL,
         @pOffice,
         @pOffice,
-        NULL,
-        NULL,
         @pClient_from,
-        @pClient_to,
-        NULL,
-        NULL,
         @pProject_from,
-        @pProject_to,
         NULL,
         NULL,
         @pUnion_from,
@@ -2093,7 +2111,7 @@ AS
            idcat_type2                 BIGINT
         )
 
-      EXECUTE rp_stt_fringes_v2
+      EXECUTE [CapsPay].rp_stt_fringes_v2
         @peor,
         @pInvoiceGroup_from,
         @pInvoiceGroup_to,
@@ -2107,14 +2125,8 @@ AS
         NULL,
         @pOffice,
         @pOffice,
-        NULL,
-        NULL,
         @pClient_from,
-        @pClient_to,
-        NULL,
-        NULL,
         @pProject_from,
-        @pProject_to,
         NULL,
         NULL,
         @pUnion_from,
@@ -2470,18 +2482,6 @@ AS
   END 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 GO
-GRANT EXECUTE ON  [dbo].[rp_monthly_union_720] TO [db_executor]
+GRANT EXECUTE ON  [CapsPay].[rp_monthly_union_720] TO [db_executor]
 GO
