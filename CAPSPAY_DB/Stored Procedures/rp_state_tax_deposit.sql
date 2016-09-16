@@ -45,7 +45,7 @@ AS
   /*
   	
   	
-  EXEC capspay.rp_state_tax_deposit @pCorp = '3', -- VARCHAR(50),
+  EXEC CapsPay.rp_state_tax_deposit @pCorp = '3', -- VARCHAR(50),
       @pTaxState = NULL, -- VARCHAR(50),
       @pClient_from  = NULL, -- VARCHAR(50),
       @pClient_to  = NULL, -- VARCHAR(50),
@@ -417,7 +417,7 @@ AS
       SET @Swgv_Username = (SELECT isnull(CONVERT(VARCHAR, usr.first_name), '')
                                    + ' '
                                    + isnull(CONVERT(VARCHAR, usr.last_name), '')
-                            FROM   Sys_Security_User usr
+                            FROM   CapsPay.Sys_Security_User usr
                             WHERE  usr.security_user_id = @pUserId)
       SET @Swgv_Reporttitle = 'State Tax Deposit Report'
 
@@ -1624,7 +1624,7 @@ AS
              'CORP SWT' AS tax_code,
              2 AS tax_code_sort
       FROM   #tmpsum,
-             Pr_Tax_Type taxType
+             [CapsPay].Pr_Tax_Type taxType
       WHERE  isnull(CONVERT(VARCHAR, taxType.tax_type), '') LIKE '%SIT-CORP%'
              AND taxType.state IN('CA', 'CT', 'GA', 'MA',
                                   'MI', 'NC', 'SC')
@@ -1704,13 +1704,13 @@ AS
                  END AS tax_code_sort,
                  SUM(isnull(taxPaid.amount, 0)) AS tax_amount
       FROM       #tmpsum
-      INNER JOIN Aa_Eor eor ON #tmpsum.ideor = eor.eor_id
+      INNER JOIN [CapsPay].Aa_Eor eor ON #tmpsum.ideor = eor.eor_id
                                AND eor.is_deleted = 0
-      INNER JOIN Pr_Tax_Payment taxPaid ON #tmpsum.ideor = taxPaid.eor_id
+      INNER JOIN [CapsPay].Pr_Tax_Payment taxPaid ON #tmpsum.ideor = taxPaid.eor_id
                                            AND #tmpsum.idTax_Type = taxPaid.tax_type_id
                                            AND #tmpsum.pmt_year_month = taxPaid.pmt_year_month
                                            AND taxPaid.is_deleted = 0
-      INNER JOIN Pr_Tax_Type taxType ON taxPaid.tax_type_id = taxType.tax_type_id
+      INNER JOIN [CapsPay].Pr_Tax_Type taxType ON taxPaid.tax_type_id = taxType.tax_type_id
       GROUP      BY
         #tmpsum.ideor,
         #tmpsum.country,
