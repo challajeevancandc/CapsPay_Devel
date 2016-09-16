@@ -1480,5 +1480,12 @@ VALUES      ( 'EorEmployeeHireDate_RW',-- Securable_Name - varchar(45)
               6737 -- Updated_By - int
 ); 	
 	
-	
-	
+GO	
+UPDATE CapsPay.Cl_Project
+SET Job_Number=NULL
+WHERE (Job_Number=' ' OR Job_Number='')
+GO
+UPDATE CapsPay.Cl_Project
+SET Contact_Email=NULL
+WHERE (Contact_Email=' ' OR Contact_Email='')
+GO
