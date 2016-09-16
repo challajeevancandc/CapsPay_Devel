@@ -119,4 +119,19 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		return printJobs;
 	}
+	
+	@RequestMapping(value = "/gtnController/exportToDirectory", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String exportToDirectory(Long invoiceGroupId, Integer userId) {
+		return "success";
+	}
+	
+	
+	@RequestMapping(value = "/gtnController/exportToEmail", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String exportToEmail(Long invoiceGroupId, Integer userId) {
+		return "success";
+	}
+	
+	
 }
