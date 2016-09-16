@@ -896,8 +896,8 @@ CREATE INDEX Ix_pa_batch_batch_id
 --ADD CONSTRAINT FK_Cl_Client_Client_Type_Id FOREIGN KEY (Client_Type_Id)
 --    REFERENCES [CapsPay].Cl_Client_Type(Client_Type_Id) ON DELETE NO ACTION;
 
-ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment ADD Employee_Ganishment_Description VARCHAR(255)
-GO
+--ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment ADD Employee_Ganishment_Description VARCHAR(255)
+--GO
 
 UPDATE CapsPay.Rp_Report SET Is_Crystal = 0, File_Name = 'payroll_summary_aeg.jasper', Updated_On = GETDATE(), Update_Count = Update_Count + 1 WHERE Report_Code = 'TJ_PAYSUMAEG';
 

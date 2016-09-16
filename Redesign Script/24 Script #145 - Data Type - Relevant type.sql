@@ -7518,3 +7518,6 @@ GO
 --GO
 --UPDATE dbo.ps_deduction
 --SET is_void=ISNULL(is_void,0)
+
+Alter table Eo_Eor_Employee_Garnishment Alter Column Employee_Ganishment_Description VARCHAR(255)
+GO

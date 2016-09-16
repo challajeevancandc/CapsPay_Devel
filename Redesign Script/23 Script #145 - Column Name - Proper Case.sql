@@ -7914,3 +7914,6 @@ sp_rename 'dbo.Pr_Tax_Non_Symmetry.ideor','Eor_Id','Column'
 GO
 --sp_rename 'dbo.Ps_Deduction.idPay_Card_Void','Is_Void','Column'
 --GO
+
+sp_rename 'dbo.Eo_Eor_Employee_Garnishment.Garnishment_Type','Employee_Ganishment_Description','Column'
+GO

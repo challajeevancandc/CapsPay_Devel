@@ -386,8 +386,8 @@ Alter table CapsPay.Tc_Timecard_Gross DROP Column drop_backup_before_split
 GO
 Alter table CapsPay.Tc_Timecard_Gross DROP Column drop_oldidtracking_key
 GO
-Alter table CapsPay.Eo_Eor_Employee_Garnishment DROP Column Drop_Garnishment_Type
-GO
+--Alter table CapsPay.Eo_Eor_Employee_Garnishment DROP Column Drop_Garnishment_Type
+--GO
 Alter table CapsPay.Hg_Ot_Rule_Assignment DROP Column Drop_Budget
 GO
 Alter table CapsPay.Hg_Ot_Rule_Assignment DROP Column Drop_Contract_Type
