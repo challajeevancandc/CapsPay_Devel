@@ -566,9 +566,9 @@ AS
       LEFT JOIN Capspay.Cl_Client client ON client.client_id = #stt_Deductions.idclient
       WHERE     (@P_Office_Id IS NULL
                   OR @P_Office_Id = #stt_Deductions.idoffice)
-                AND (@P_Client_Id) IS NULL
+                AND (@P_Client_Id IS NULL
                  OR (client.client_id IN (SELECT *
-                                          FROM   #tmp_client_id))
+                                          FROM   #tmp_client_id)))
                     AND (@P_Project_Id IS NULL
                           OR (#stt_Deductions.idproject IN (SELECT *
                                                             FROM   #tmp_project_id)))
@@ -579,9 +579,9 @@ AS
                     AND (@P_Batch_From IS NULL
                           OR #stt_Deductions.idbatch BETWEEN @P_Batch_From AND @P_Batch_To)
                     AND (@P_Deduction_Code_Range_From IS NULL
-                          OR @P_Deduction_Code_Range_From <= #stt_Deductions.deduction_type)
+                          OR @P_Deduction_Code_Range_From <= #stt_Deductions.iddeduction_type)
                     AND (@P_Deduction_Code_Range_To IS NULL
-                          OR @P_Deduction_Code_Range_To >= #stt_Deductions.deduction_type)
+                          OR @P_Deduction_Code_Range_To >= #stt_Deductions.iddeduction_type)
                     AND (@P_Ssn_From IS NULL
                           OR @P_Ssn_From <= #stt_Deductions.eor_employee_ssn)
                     AND (@P_Ssn_To IS NULL
