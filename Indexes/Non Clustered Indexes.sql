@@ -42,7 +42,7 @@ CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Invoice_Group_Id_Eor_Employee_Id ON Ca
 GO
 CREATE NONCLUSTERED INDEX Ix_ps_pay_sheet_invoice_group_id_is_deleted ON CapsPay.Ps_Pay_Sheet (  Invoice_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Employee_Type_Id , Eor_Employee_Address_Res_Id , Eor_Employee_Id , Eor_Employee_W4_Fed_Id , Is_Pay_To_Agent , Net_Amount , Pay_Date , Pay_Period_Bw , Pay_Period_D , Pay_Period_M , Pay_Period_Q , Pay_Period_Sa , Pay_Period_Sm , Pay_Period_W , Pay_Year , Pay_Year_Month , Payee , Ssn , State_W4_Effective_Date )   
 GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Is_Deleted ASC  )   INCLUDE ( Agent_Id , Check_Number , Employee_Type_Id , Eor_Employee_Address_Mail_Id , Eor_Employee_Address_Res_Id , Eor_Employee_Id , Eor_Employee_W4_Fed_Id , Eor_Loan_Out_Corp_Id , First_Name , Invoice_Group_Id , Is_Pay_To_Agent , Last_Name , Middle_Initial , Pay_Date , Pay_Frequency , Pay_Period_Bw , Pay_Period_D , Pay_Period_Q , Pay_Period_Sa , Pay_Period_Sm , Pay_Period_W , Pay_Sheet_Id , Pay_Year , Pay_Year_Month , Payee , Project_Employee_Id , Ssn )   
+CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Is_Deleted ASC  )   INCLUDE ( Agent_Id , Check_Number , Employee_Type_Id , Eor_Employee_Address_Mail_Id , Eor_Employee_Address_Res_Id , Eor_Employee_Id , Eor_Employee_W4_Fed_Id , Eor_Loan_Out_Corp_Id , First_Name , Invoice_Group_Id , Is_Pay_To_Agent , Last_Name , Middle_Initial , Pay_Date , Pay_Frequency , Pay_Period_Bw , Pay_Period_D , Pay_Period_Q , Pay_Period_Sa , Pay_Period_Sm , Pay_Period_W , Pay_Sheet_Id , Pay_Year , Pay_Year_Month , Payee , Project_Employee_Id , Ssn,Pay_Sheet_Reprint_Id )
 GO
 CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted_Net_Amount ON CapsPay.Ps_Pay_Sheet (  Is_Deleted ASC  , Net_Amount ASC  )   INCLUDE ( Eor_Employee_Id , Invoice_Group_Id , Pay_Sheet_Id,Check_Number )   
 GO
@@ -78,7 +78,7 @@ CREATE NONCLUSTERED INDEX IX_Su_Text_Parent_Table_Is_Deleted ON CapsPay.Su_Text 
 GO
 CREATE NONCLUSTERED INDEX IX_Su_Text_Parent_Table_Parent_Key_Is_Deleted ON CapsPay.Su_Text (  Parent_Table ASC  , Parent_Key ASC  , Is_Deleted ASC  )   INCLUDE ( Comment )   
 GO
-CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Batch_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header (  Batch_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num_Id , Contract_Id , Eor_Employee_Id , Hire_Location_Id , Hourly_Ot_Rate , Hourly_Pay_Rate , Location_Id , Occupation_Id , Pay_Rate , Pay_Sheet_Id , Project_Employee_Id , Project_Location_Id , Rate_Units , Start_Of_Week , Timecard_Header_Adjusted_From_Id , Timecard_Header_Id , Timecard_Type_Id , Union_Local_Id , Voucher_Number , Work_Period_A , Work_Period_Bw , Work_Period_D , Work_Period_M , Work_Period_Q , Work_Period_Sa , Work_Period_Sm , Work_Period_W,Total_Gross, Total_Expenses, Total_Otherpay, Estimated_Gross, Update_Count, Updated_By, Check_Memo, Prev_Timecard_Type_Id )
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Batch_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header (  Batch_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num_Id , Contract_Id , Eor_Employee_Id , Hire_Location_Id , Hourly_Ot_Rate , Hourly_Pay_Rate , Location_Id , Occupation_Id , Pay_Rate , Pay_Sheet_Id , Project_Employee_Id , Project_Location_Id , Rate_Units , Start_Of_Week , Timecard_Header_Adjusted_From_Id , Timecard_Header_Id , Timecard_Type_Id , Union_Local_Id , Voucher_Number , Work_Period_A , Work_Period_Bw , Work_Period_D , Work_Period_M , Work_Period_Q , Work_Period_Sa , Work_Period_Sm , Work_Period_W,Total_Gross, Total_Expenses, Total_Otherpay, Estimated_Gross, Update_Count, Updated_By, Check_Memo, Prev_Timecard_Type_Id,Is_Flagged,Is_Calc_Error )
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Eor_Employee_Id ON CapsPay.Tc_Timecard_Header (  Eor_Employee_Id ASC  )   INCLUDE ( Timecard_Header_Id )   
 GO
@@ -843,4 +843,10 @@ GO
 CREATE NONCLUSTERED INDEX IX_Pr_Tax_Type_State ON CapsPay.Pr_Tax_Type (  State ASC  )   INCLUDE ( Created_On , Description , Exp_Gl_Acct , Is_Deleted , Is_Employer , Is_Exclude_Billing , Is_Exclude_Eor , Is_Fed , Is_Local , Is_Rate_Available , Is_State , Is_Symmetry , Lia_Gl_Acct , Mastertax_Code , Overhead_Type , Overhead_Type_Cc , Overhead_Type_Uf , Rev_Gl_Acct , Sort_Order , Symmetry_Id , Tax_Type , Tax_Type_Id , Update_Count , Updated_By , Updated_On , Wage_Base_Type )   
 GO
 CREATE NONCLUSTERED INDEX IX_Pr_Tax_Type_Tax_Type_Is_Deleted ON CapsPay.Pr_Tax_Type (  Tax_Type ASC  , Is_Deleted ASC  , Is_Fed ASC  )    
+GO
+CREATE INDEX [IX_Pr_Invoice_Group_Is_Finalized_Is_Checks_Printed_Is_Sent_To_Accounting_Is_On_Hold_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Finalized], [Is_Checks_Printed], [Is_Sent_To_Accounting], [Is_On_Hold], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Eor_Id], [Status], [Finalized_Date], [Updated_On])
+GO
+CREATE INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Pay_Date], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Group_Id],Eor_Id,Bank_Id)
+GO
+CREATE INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Pay_Date], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Eor_Id])
 GO
