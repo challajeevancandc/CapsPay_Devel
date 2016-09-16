@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -218,7 +217,7 @@ AS
                      bank_id,
                      pp.ps_payment_id AS ps_payment_void_from_id,
                      NULL AS ps_payment_reissue_from_id,
-                     'C' AS payment_type,
+                     pp.Payment_Type AS payment_type,
                      is_sep_expense,
                      'V' AS payment_status,
                      payment_number,
@@ -271,16 +270,16 @@ AS
                      bank_id,
                      NULL AS ps_payment_void_from_id,
                      pp.ps_payment_id AS ps_payment_reissue_from_id,
-                     'C' AS payment_type,
+                     pp.Payment_Type AS payment_type,
                      is_sep_expense,
                      pp.payment_status AS payment_status,
                      payment_number,
                      amount,
                      0 AS check_number,
-                     NULL AS bank_name,
-                     NULL AS bank_route,
-                     NULL AS acct_type,
-                     NULL AS bank_acct,
+                     pp.Bank_Name AS bank_name,
+                     pp.Bank_Route AS bank_route,
+                     pp.Acct_Type AS acct_type,
+                     pp.Bank_Acct AS bank_acct,
                      limit_amount,
                      memo_line,
                      0 AS is_deleted,
