@@ -64,6 +64,32 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                                                         @P_Eor = 1
 
 
+EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
+                                                        @P_Client_Id  = NULL,
+                                                        @P_Project_Id  = NULL,
+                                                        @P_Invoice_Group_From  = NULL,
+                                                        @P_Invoice_Group_To  = NULL,
+                                                        @P_Invoice_Num_From =   NULL,
+                                                        @P_Invoice_Num_To  =  NULL,
+                                                        @P_Batch_Id_From  = NULL,
+                                                        @P_Batch_Id_To   = NULL,
+                                                        @P_Union_From  = NULL,
+                                                        @P_Union_To  = NULL,
+                                                        @P_Contract_From  = NULL,
+                                                        @P_Contract_To  = NULL,
+                                                        @P_Work_State_From  = NULL,
+                                                        @P_Work_State_To   = NULL,
+                                                        @P_Invoice_Date_From  = NULL,
+                                                        @P_Invoice_Date_To  = NULL,
+                                                        @P_Check_Date_From   = '2016-09-05',
+                                                        @P_Check_Date_To  = '2016-09-11',
+                                                        @P_Work_Date_From   = NULL,
+                                                        @P_Work_Date_To  = NULL,
+                                                        @P_Transmission_Date  = NULL,
+                                                        @P_Rpt_Fmt = 'CSV',
+                                                        @P_User_Id = 707,
+                                                        @P_Eor = 1
+
 
 
 
