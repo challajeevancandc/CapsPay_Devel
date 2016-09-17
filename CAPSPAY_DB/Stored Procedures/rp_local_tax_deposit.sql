@@ -6,15 +6,15 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_local_tax_deposit](@pCorp            VARCHAR(50),
+CREATE PROCEDURE [capspay].[rp_local_tax_deposit](@pCorp            VARCHAR(50),
                                                @pTax_State          VARCHAR(2),-- Tax state    
                                                @pLocal_Tax          VARCHAR(50),-- Local - city or municipality selection
                                                @pClient_from          VARCHAR(Max),
                                                @pProject_from         VARCHAR(Max),
                                                @pSsn_From           VARCHAR(50),
                                                @pSsn_To             VARCHAR(50),
-                                               @pCheck_Date_From    DATE,
-                                               @pCheck_Date_To      DATE,
+                                               @pCheckDate_From    DATE,
+                                               @pCheckDate_To      DATE,
                                                @pQuarter            CHAR(1),
                                                @pYear               CHAR(4),
                                                @pEmployeeTypeRB   VARCHAR(50),
@@ -25,7 +25,7 @@ CREATE PROCEDURE [CapsPay].[rp_local_tax_deposit](@pCorp            VARCHAR(50),
                                                @pShowTaxLiability TINYINT,
 											   @pRptFmt			 VARCHAR(50),
                                                @pUserId            BIGINT,
-											   @pEorId             BIGINT)
+											   @pEor             BIGINT)
 AS
   BEGIN
       SET Nocount ON;
@@ -42,7 +42,7 @@ AS
   /*
   	
   	
-  exec [CapsPay].rp_local_tax_deposit 
+  exec [capspay].rp_local_tax_deposit 
       '3', -- @pCorp VARCHAR(50),
       NULL, -- @pTax_State VARCHAR(2),               -- Tax state    
       NULL, -- @pLocal_Tax  VARCHAR(50),             -- Local - city or municipality selection
@@ -50,8 +50,8 @@ AS
       NULL, -- @pProject_from VARCHAR(50),
       NULL, -- @pSSN_from VARCHAR(50),
       NULL, -- @pSSN_to VARCHAR(50),
-      '2015-07-02', -- @pCheck_Date_From VARCHAR(50),
-      '2015-07-02', -- @pCheck_Date_To VARCHAR(50),
+      '2015-07-02', -- @pCheckDate_from VARCHAR(50),
+      '2015-07-02', -- @pCheckDate_to VARCHAR(50),
       NULL, -- @pQuarter CHAR(1),
       NULL, -- @pYear CHAR(4),
       NULL, -- @pEmployeeTypeRB VARCHAR(50),
@@ -62,7 +62,7 @@ AS
       0, -- @pShowTaxLiability TINYINT,
 	  NULL, -- @pRptFmt
 	  707, -- @pUserId BIGINT,
-      3 -- @pEorId BIGINT
+      3 -- @peor BIGINT
       ;
   
   
@@ -74,8 +74,8 @@ AS
       NULL, -- @pProject_from VARCHAR(50),
       NULL, -- @pSSN_from VARCHAR(50),
       NULL, -- @pSSN_to VARCHAR(50),
-      NULL, -- @pCheck_Date_From VARCHAR(50),
-      NULL, -- @pCheck_Date_To VARCHAR(50),
+      NULL, -- @pCheckDate_from VARCHAR(50),
+      NULL, -- @pCheckDate_to VARCHAR(50),
       '2', -- @pQuarter CHAR(1),
       '2015', -- @pYear CHAR(4),
       'ALL', -- @pEmployeeTypeRB VARCHAR(50),
@@ -86,7 +86,7 @@ AS
       0, -- @pShowTaxLiability TINYINT,
 	  'CSV', -- @pRptFmt
       707, -- @pUserId BIGINT
-      3 -- @pEorId BIGINT,
+      3 -- @peor BIGINT,
       ;
   
   
@@ -143,7 +143,7 @@ AS
 
 
 
-      IF isnull(@pEorId, '') = ''
+      IF isnull(@peor, '') = ''
         BEGIN -- running from CR, not Application
             SET @pCorp = '3'; -- set to 57 when finished Dev - used for faster 'Database Verify'    
             SET @pTax_State = NULL;
@@ -154,8 +154,8 @@ AS
             SET @pProject_from = NULL;
             SET @pSsn_From = NULL;
             SET @pSsn_To = NULL;
-            SET @pCheck_Date_From = NULL;
-            SET @pCheck_Date_To = NULL;
+            SET @pCheckDate_from = NULL;
+            SET @pCheckDate_to = NULL;
             SET @pQuarter = '3';
             SET @pYear = '2013';
             SET @pAggregateBy = 'Check';
@@ -175,15 +175,15 @@ AS
         END
 
       --  if dates entered, set year and don't allow cross year
-      IF @pCheck_Date_From IS NOT NULL
+      IF @pCheckDate_from IS NOT NULL
         BEGIN
-            IF YEAR(@pCheck_Date_From) <> YEAR(@pCheck_Date_To)
+            IF YEAR(@pCheckDate_from) <> YEAR(@pCheckDate_to)
               BEGIN
                   SET @Swgv_Errorstr = 'Dates must not span years';
               END
             ELSE
               BEGIN
-                  SET @pYear = YEAR(@pCheck_Date_From);
+                  SET @pYear = YEAR(@pCheckDate_from);
               END
         END
 
@@ -279,14 +279,14 @@ AS
               END
         END
 
-      IF @pCheck_Date_From IS NOT NULL
+      IF @pCheckDate_from IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Check Date: ', CONVERT(VARCHAR, CONVERT(DATE, @pCheck_Date_From), 101))
+            SET @Paramstr = concat(@Paramstr, 'Check Date: ', CONVERT(VARCHAR, CONVERT(DATE, @pCheckDate_from), 101))
 
-            IF @pCheck_Date_To IS NOT NULL
-               AND @pCheck_Date_To != @pCheck_Date_From
+            IF @pCheckDate_to IS NOT NULL
+               AND @pCheckDate_to != @pCheckDate_from
               BEGIN
-                  SET @Paramstr = concat(@Paramstr, ' to ', CONVERT(VARCHAR, CONVERT(DATE, @pCheck_Date_To), 101), ';    ');
+                  SET @Paramstr = concat(@Paramstr, ' to ', CONVERT(VARCHAR, CONVERT(DATE, @pCheckDate_to), 101), ';    ');
               END
             ELSE
               BEGIN
@@ -525,9 +525,9 @@ AS
                  AND (@pSsn_From IS NULL
                        OR (sheet.ssn >= @pSsn_From
                            AND sheet.ssn <= @pSsn_To))
-                 AND (@pCheck_Date_From IS NULL
-                       OR (inv_grp.pay_date >= @pCheck_Date_From
-                           AND inv_grp.pay_date <= @pCheck_Date_To))
+                 AND (@pCheckDate_from IS NULL
+                       OR (inv_grp.pay_date >= @pCheckDate_from
+                           AND inv_grp.pay_date <= @pCheckDate_to))
                  AND (@Swgv_Pay_Period_Q IS NULL
                        OR (
                           --(CONCAT(CAST(LEFT(eor_tax.pay_year_month,4) AS CHAR(4)),LPAD(CAST(FLOOR(((RIGHT(eor_tax.pay_year_month,2)-1)/3)+1) AS CHAR(2)),2,'0')) = @SWGV_pay_period_q)))
