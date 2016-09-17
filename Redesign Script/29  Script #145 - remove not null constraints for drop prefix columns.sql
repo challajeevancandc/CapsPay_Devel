@@ -153,8 +153,8 @@ Alter table CapsPay.Pr_Invoice_Sheet Alter Column Drop_status varchar(20) NULL
 GO
 Alter table CapsPay.Hg_Change_Of_Day_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table CapsPay.Eo_Eor_Employee_Garnishment Alter Column Drop_Garnishment_Type varchar(30) NULL
-GO
+--Alter table CapsPay.Eo_Eor_Employee_Garnishment Alter Column Drop_Garnishment_Type varchar(30) NULL
+--GO
 Alter table CapsPay.Hg_Ot_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
 Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping Alter Column Drop_effective_date date NULL
