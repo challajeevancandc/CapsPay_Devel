@@ -67,6 +67,61 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
       DECLARE @SWGV_rownum VARCHAR(8000)
 	  DECLARE @Sql NVARCHAR(Max);
 
+      ----------------------------------------------------------------------------------------------------
+      -- Temp tables
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
+      IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
+        DROP TABLE #tExport
+
+      IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
+        DROP TABLE #tEarnings
+
+      IF OBJECT_ID('tempdb..#tDeductions') IS NOT NULL
+        DROP TABLE #tDeductions
+
+      IF OBJECT_ID('tempdb..#tFringe') IS NOT NULL
+        DROP TABLE #tFringe
+
+      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+        DROP TABLE #tWorking
+
+      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
+        DROP TABLE #tResult
+
+      IF OBJECT_ID('tempdb..#tDate') IS NOT NULL
+        DROP TABLE #tDate
+
+      IF OBJECT_ID('tempdb..#tDate2') IS NOT NULL
+        DROP TABLE #tDate2
+
+      IF OBJECT_ID('tempdb..#tDateConcat') IS NOT NULL
+        DROP TABLE #tDateConcat
+
+      IF OBJECT_ID('tempdb..#tFilter_pr_pay_type') IS NOT NULL
+        DROP TABLE #tFilter_pr_pay_type
+
+      IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
+        DROP TABLE #stt_fringes
+
+      IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
+        DROP TABLE #stt_deductions
+
+      IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
+        DROP TABLE #stt_earnings
+
+      IF OBJECT_ID('tempdb..#tEarningsSum') IS NOT NULL
+        DROP TABLE #tEarningsSum
+
+      IF OBJECT_ID('tempdb..#tEarningsPC') IS NOT NULL
+        DROP TABLE #tEarningsPC
+
+      IF OBJECT_ID('tempdb..#tIAP_TCD') IS NOT NULL
+        DROP TABLE #tIAP_TCD
 
 
 	  CREATE TABLE #tmp_client_id
@@ -249,55 +304,6 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
-      ----------------------------------------------------------------------------------------------------
-      -- Temp tables
-      IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
-        DROP TABLE #tExport
-
-      IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
-        DROP TABLE #tEarnings
-
-      IF OBJECT_ID('tempdb..#tDeductions') IS NOT NULL
-        DROP TABLE #tDeductions
-
-      IF OBJECT_ID('tempdb..#tFringe') IS NOT NULL
-        DROP TABLE #tFringe
-
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tWorking
-
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tResult
-
-      IF OBJECT_ID('tempdb..#tDate') IS NOT NULL
-        DROP TABLE #tDate
-
-      IF OBJECT_ID('tempdb..#tDate2') IS NOT NULL
-        DROP TABLE #tDate2
-
-      IF OBJECT_ID('tempdb..#tDateConcat') IS NOT NULL
-        DROP TABLE #tDateConcat
-
-      IF OBJECT_ID('tempdb..#tFilter_pr_pay_type') IS NOT NULL
-        DROP TABLE #tFilter_pr_pay_type
-
-      IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
-        DROP TABLE #stt_fringes
-
-      IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
-        DROP TABLE #stt_deductions
-
-      IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
-        DROP TABLE #stt_earnings
-
-      IF OBJECT_ID('tempdb..#tEarningsSum') IS NOT NULL
-        DROP TABLE #tEarningsSum
-
-      IF OBJECT_ID('tempdb..#tEarningsPC') IS NOT NULL
-        DROP TABLE #tEarningsPC
-
-      IF OBJECT_ID('tempdb..#tIAP_TCD') IS NOT NULL
-        DROP TABLE #tIAP_TCD
 
       ----------------------------------------------------------------------------------------------------
       CREATE TABLE #tExport
