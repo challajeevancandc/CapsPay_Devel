@@ -1056,17 +1056,31 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			int dbConnectorNum = report.getIsDatabaseConnection();
 			Object contextConn = null;
-			if (dbConnectorNum > 0) {
-				try {
-					contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport" + dbConnectorNum);
-				} catch (Exception e) {
-					dbConnectorNum = 0;
+			
+			if (usingOutPath) {
+				if (dbConnectorNum > 0) {
+					try {
+						contextConn = context.lookup("java:/comp/env/jdbc/capspayReport" + dbConnectorNum);
+					} catch (Exception e) {
+						dbConnectorNum = 0;
+					}
+				}
+				if ((dbConnectorNum == 0) || (contextConn == null)) {
+					contextConn = context.lookup("java:/comp/env/jdbc/capspayReport");
+				}
+			} else {
+				if (dbConnectorNum > 0) {
+					try {
+						contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport" + dbConnectorNum);
+					} catch (Exception e) {
+						dbConnectorNum = 0;
+					}
+				}
+				if ((dbConnectorNum == 0) || (contextConn == null)) {
+					contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport");
 				}
 			}
-			if ((dbConnectorNum == 0) || (contextConn == null)) {
-				contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport");
-			}
-
+			
 			DataSource dataSource = (DataSource) contextConn;
 			con = dataSource.getConnection();
 			con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
