@@ -1092,8 +1092,8 @@ AS
       --Batch Fees
       --
       SELECT DISTINCT
-             idbatch,
-             idclient_prod_job_num
+             idbatch
+             --idclient_prod_job_num
       INTO   #tmpkeysbatch
       FROM   #tmpkeys;
 
@@ -1184,7 +1184,7 @@ AS
                                                       AND batchfee.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON batchfee.fee_type_id = feeType.fee_type_id
       INNER JOIN Capspay.Cc_Overhead_Type OHType ON feeType.overhead_type_id = OHType.overhead_type_id
-      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(#tmpkeysbatch.idclient_prod_job_num, batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0) =
+      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0) =
                                                            cliProd.client_prod_job_num_id
                                                            AND cliProd.is_deleted = 0
       WHERE      @P_Aggregateby != 'Employee'
