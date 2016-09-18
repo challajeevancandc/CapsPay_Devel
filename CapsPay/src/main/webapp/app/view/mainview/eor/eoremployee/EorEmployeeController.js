@@ -308,7 +308,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				if (mailingAddressList.mailingCountry == "") {
 					mailingAddressList.mailingCountry = null;
 				}
-				if (!Ext.Object.equals(me.prevMailingAddress, mailingAddressList)) {
+				if (mailingAddressList && mailingAddressList.mailingEorEmployeeAddressId > 0 && !Ext.Object.equals(me.prevMailingAddress, mailingAddressList)) {
 					validateMsg = 'Changes have been made to the Mailing Address Data but not saved.<br/>';
 					msgTitle = 'Mailing Address Data';
 					me.showValidateMessage(validateMsg, msgTitle);
@@ -507,6 +507,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	loadEorEmployeeList : function() {
 		try {
 			var me = this;
+			me.clearFormData(me, false);
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			var employeeSearchCombo = me.lookupReference('empSearchCombo');
 			var searchType = employeeSearchCombo.getValue();
@@ -2397,41 +2398,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
-					me.lookupReference('eorEmployeeHeaderForm').reset();
-					me.lookupReference('eorEmployeeDataForm').reset();
-					me.clearUnlockSSN();
-					me.prevMailingAddress = null;
-					me.prevPermanentAddress = null;
-					me.prevW4Federal = null;
-					me.eorEmployeeDataDetail = null;
-					me.eorEmployeeI9Detail = null;
-					me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
-					me.lookupReference('tbDeleteBtn').setDisabled(true);
-					me.getStore('eorEmployeeDataNoteList').removeAll();
-					me.lookupReference('eorEmployeeI9Form').reset();
-					/* me.lookupReference('eorEmployeeStateW4Form').reset(); */
-					me.lookupReference('stateW4Cmb').reset();
-					me.lookupReference('eorEmployeeGarnishmentsForm').reset();
-					me.onClearEorEmployeeGarnishmentBtnClick();
-					me.lookupReference('eorEmployeeDeductionForm').reset();
-					me.lookupReference('eorEmployeeDirectDepositForm').reset();
-					me.getStore('eorEmployeeClientListTab').removeAll();
-					me.lookupReference('cmbEmployeeStatus').enable();
-					me.lookupReference('cmbEorDataEmployeeType').enable();
-					me.lookupReference('dtEorHireDate').enable();
-
-					if (me.lookupReference('eorEmployeeCorporation') != undefined) {
-						me.lookupReference('eorEmployeeCorporationForm').reset();
-						me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeCorporation'), true);
-					}
-					if (me.lookupReference('eorEmployeeTrustFund') != undefined) {
-						me.lookupReference('eorEmployeeTrustFundForm').reset();
-						me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeTrustFund'), true);
-					}
-					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
-					me.lookupReference('txtSSN').focus();
-					me.getStore('stateComboList').filter('iso', 'US');
-					me.getStore('stateComboMailingList').filter('iso', 'US');
+					me.clearFormData(me, true);
 
 				} else {
 					return;
@@ -2441,6 +2408,53 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		});
 
 	},
+	
+	clearFormData: function(me, isClearHeader) {
+		me.lookupReference('eorEmployeeDataForm').reset();
+		me.clearUnlockSSN();
+		me.prevMailingAddress = null;
+		me.prevPermanentAddress = null;
+		me.prevW4Federal = null;
+		me.eorEmployeeDataDetail = null;
+		me.eorEmployeeI9Detail = null;
+		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
+		me.lookupReference('tbDeleteBtn').setDisabled(true);
+		me.getStore('eorEmployeeDataNoteList').removeAll();
+		me.lookupReference('eorEmployeeI9Form').reset();
+		/* me.lookupReference('eorEmployeeStateW4Form').reset(); */
+		me.lookupReference('stateW4Cmb').reset();
+		me.lookupReference('eorEmployeeGarnishmentsForm').reset();
+		me.onClearEorEmployeeGarnishmentBtnClick();
+		me.lookupReference('eorEmployeeDeductionForm').reset();
+		me.lookupReference('eorEmployeeDirectDepositForm').reset();
+		
+		
+		me.lookupReference('txtddnote').reset();
+		
+		me.getStore('eorEmployeeClientListTab').removeAll();
+		me.lookupReference('cmbEmployeeStatus').enable();
+		me.lookupReference('cmbEorDataEmployeeType').enable();
+		me.lookupReference('dtEorHireDate').enable();
+
+		if (me.lookupReference('eorEmployeeCorporation') != undefined) {
+			me.lookupReference('eorEmployeeCorporationForm').reset();
+			me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeCorporation'), true);
+		}
+		if (me.lookupReference('eorEmployeeTrustFund') != undefined) {
+			me.lookupReference('eorEmployeeTrustFundForm').reset();
+			me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeTrustFund'), true);
+		}
+		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
+		if (isClearHeader){
+			me.lookupReference('eorEmployeeHeaderForm').reset();
+			me.lookupReference('txtSSN').focus();
+		}
+		
+		
+		me.getStore('stateComboList').filter('iso', 'US');
+		me.getStore('stateComboMailingList').filter('iso', 'US');
+	},
+	
 	isHireBrithEqual : function() {
 		var me = this;
 		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();

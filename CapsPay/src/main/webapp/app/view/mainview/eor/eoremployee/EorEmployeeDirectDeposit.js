@@ -356,6 +356,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				xtype : 'customtextarea',
 				fieldLabel : 'Note',
 				labelAlign : 'top',
+				reference: 'txtddnote',
+				itemId: 'txtddnote',
 				// margin : '5 0 0 0',
 				allowBlank : false,
 				width : '70%',
