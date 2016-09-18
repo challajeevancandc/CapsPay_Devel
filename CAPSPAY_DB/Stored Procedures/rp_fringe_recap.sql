@@ -136,7 +136,7 @@ AS
            idclient_prod_job_num BIGINT,
            idtimecard_header     BIGINT,
            idunionlocal          BIGINT,
-		 idScheduleOccupation  INT,
+		 --idScheduleOccupation  INT,
            min_work_date         DATE,
            max_work_date         DATE,
            idproject_employee    BIGINT,
@@ -230,7 +230,7 @@ AS
              idclient_prod_job_num,
              idtimecard_header,
              idunionlocal,
-		   idScheduleOccupation,
+		   --idScheduleOccupation,
              MIN(min_work_date) min_work_date,
              MAX(max_work_date) max_work_date,
              idproject_employee,
@@ -244,7 +244,7 @@ AS
                          isnull(cliProd.client_prod_job_num_id, 0) AS idclient_prod_job_num,
                          tcHed.timecard_header_id AS idtimecard_header,
                          tcHed.union_local_id AS idunionlocal,
-					gross.schedule_occupation_id AS idScheduleOccupation,
+					--gross.schedule_occupation_id AS idScheduleOccupation,
                          MIN(iif(tcAdjust.is_negative_adjustment = 1, NULL, gross.work_start_date)) AS min_work_date,
                          MAX(iif(tcAdjust.is_negative_adjustment = 1, NULL, gross.work_end_date)) AS max_work_date,
                          tcHed.project_employee_id AS idproject_employee,
@@ -319,7 +319,7 @@ AS
                 isnull(cliProd.client_prod_job_num_id, 0),
                 tcHed.timecard_header_id,
                 tcHed.union_local_id,
-			 gross.schedule_occupation_id,
+			 --gross.schedule_occupation_id,
                 tcHed.project_employee_id,
                 sheet.eor_employee_id,
                 sheet.ssn,
@@ -333,7 +333,7 @@ AS
                          isnull(cliProd.client_prod_job_num_id, 0) AS idclient_prod_job_num,                         
 					tcHed.timecard_header_id AS idtimecard_header,
                          tcHed.union_local_id AS idunionlocal,
-					expense.schedule_occupation_id AS idScheduleOccupation,
+					--expense.schedule_occupation_id AS idScheduleOccupation,
                          MIN(iif(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS min_work_date,
                          MAX(iif(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS max_work_date,
                          tcHed.project_employee_id AS idproject_employee,
@@ -408,7 +408,7 @@ AS
                 isnull(cliProd.client_prod_job_num_id, 0),
                 tcHed.timecard_header_id,
                 tcHed.union_local_id,
-			 expense.schedule_occupation_id,
+			 --expense.schedule_occupation_id,
                 tcHed.project_employee_id,
                 sheet.eor_employee_id,
                 sheet.ssn,
@@ -422,7 +422,7 @@ AS
                          '' AS idclient_prod_job_num,
                          tcHed.timecard_header_id AS idtimecard_header,
                          tcHed.union_local_id AS idunionlocal,
-					other.schedule_occupation_id AS idScheduleOccupation,
+					--other.schedule_occupation_id AS idScheduleOccupation,
                          MIN(iif(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS min_work_date,
                          MAX(iif(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS max_work_date,
                          tcHed.project_employee_id AS idproject_employee,
@@ -494,7 +494,7 @@ AS
                 batch.batch_id,
                 tcHed.timecard_header_id,
                 tcHed.union_local_id,
-			 other.schedule_occupation_id,
+			 --other.schedule_occupation_id,
                 tcHed.project_employee_id,
                 sheet.eor_employee_id,
                 sheet.ssn,
@@ -507,7 +507,7 @@ AS
         idclient_prod_job_num,
         idtimecard_header,
         idunionlocal,
-	   idScheduleOccupation,
+	   --idScheduleOccupation,
         idproject_employee,
         ideor_employee,
         ssn,
@@ -521,7 +521,7 @@ AS
                  isnull(cliProd.client_prod_job_num_id, 0) AS idclient_prod_job_num,
                  NULL AS idtimecard_header,
                  NULL AS idunionlocal,
-			  NULL AS idScheduleOccupation,
+			  --NULL AS idScheduleOccupation,
                  NULL AS min_work_date,
                  NULL AS max_work_date,
                  NULL AS idproject_employee,
@@ -582,7 +582,7 @@ AS
              idtimecard_header,
              idclient_prod_job_num,
              idunionlocal,
-		   idScheduleOccupation,
+		   --idScheduleOccupation,
              min_work_date,
              max_work_date,
              SUM(CONVERT(DECIMAL(18, 2), CASE
@@ -630,7 +630,7 @@ AS
                          #tmpkeys.idtimecard_header,
                          COALESCE(tcgross.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                          #tmpkeys.idunionlocal,
-                         tcgross.Schedule_Occupation_Id AS idScheduleOccupation,
+                         --tcgross.Schedule_Occupation_Id AS idScheduleOccupation,
 					#tmpkeys.min_work_date,
                          #tmpkeys.max_work_date,
                          iif(eor.employee_type_id = 2, 1, 0) AS is_corp,
@@ -644,7 +644,7 @@ AS
               LEFT JOIN Capspay.Tc_Timecard_Gross tcgross ON #tmpkeys.idtimecard_header = tcgross.timecard_header_id
                                                               AND tcgross.is_deleted = 0
 												  AND ISNULL(#tmpkeys.idclient_prod_job_num,0)=ISNULL(tcgross.Client_Prod_Job_Num_Id,0)
-												  AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tcgross.Schedule_Occupation_Id,0)
+												  --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tcgross.Schedule_Occupation_Id,0)
 												  AND tcgross.Is_Deleted=0
 		    INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
@@ -656,7 +656,7 @@ AS
                 #tmpkeys.idtimecard_header,
                 COALESCE(tcgross.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0),
                 #tmpkeys.idunionlocal,
-			 tcgross.Schedule_Occupation_Id,
+			 --tcgross.Schedule_Occupation_Id,
                 #tmpkeys.min_work_date,
                 #tmpkeys.max_work_date,
                 iif(eor.employee_type_id = 2, 1, 0),
@@ -668,7 +668,7 @@ AS
                          #tmpkeys.idtimecard_header,
                          COALESCE(#tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                          #tmpkeys.idunionlocal,
-					tce.Schedule_Occupation_Id AS idScheduleOccupation,
+					--tce.Schedule_Occupation_Id AS idScheduleOccupation,
                          #tmpkeys.min_work_date,
                          #tmpkeys.max_work_date,
                          iif(eor.employee_type_id = 2, 1, 0) AS is_corp,
@@ -681,7 +681,7 @@ AS
                                                              AND tched.is_deleted = 0
               INNER JOIN Capspay.Tc_Expense tce ON #tmpkeys.idtimecard_header = tce.timecard_header_id
 		    										  AND ISNULL(#tmpkeys.idclient_prod_job_num,0)=ISNULL(tce.Client_Prod_Job_Num_Id,0)
-												  AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tce.Schedule_Occupation_Id,0)
+												  --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tce.Schedule_Occupation_Id,0)
                                                    AND tce.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
@@ -691,7 +691,7 @@ AS
                 #tmpkeys.idtimecard_header,
                 COALESCE(#tmpkeys.idclient_prod_job_num, 0),
                 #tmpkeys.idunionlocal,
-			 tce.Schedule_Occupation_Id,
+			 --tce.Schedule_Occupation_Id,
                 #tmpkeys.min_work_date,
                 #tmpkeys.max_work_date,
                 iif(eor.employee_type_id = 2, 1, 0),
@@ -703,7 +703,7 @@ AS
                          #tmpkeys.idtimecard_header,
                          COALESCE(#tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                          #tmpkeys.idunionlocal,
-					tco.Schedule_Occupation_Id AS idScheduleOccupation,
+					--tco.Schedule_Occupation_Id AS idScheduleOccupation,
                          #tmpkeys.min_work_date,
                          #tmpkeys.max_work_date,
                          iif(eor.employee_type_id = 2, 1, 0) AS is_corp,
@@ -716,7 +716,7 @@ AS
                                                              AND tched.is_deleted = 0
               INNER JOIN Capspay.Tc_Other_Pay tco ON #tmpkeys.idtimecard_header = tco.timecard_header_id
 		    										  AND ISNULL(#tmpkeys.idclient_prod_job_num,0)=ISNULL(tched.Client_Prod_Job_Num_Id,0)
-												  AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tco.Schedule_Occupation_Id,0)
+												  --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tco.Schedule_Occupation_Id,0)
                                                      AND tco.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
@@ -726,7 +726,7 @@ AS
                 #tmpkeys.idtimecard_header,
                 COALESCE(#tmpkeys.idclient_prod_job_num, 0),
                 #tmpkeys.idunionlocal,
-			 tco.Schedule_Occupation_Id,
+			 --tco.Schedule_Occupation_Id,
                 #tmpkeys.min_work_date,
                 #tmpkeys.max_work_date,
                 iif(eor.employee_type_id = 2, 1, 0),
@@ -738,7 +738,7 @@ AS
         idtimecard_header,
         idclient_prod_job_num,
         idunionlocal,
-	   idScheduleOccupation,
+	   --idScheduleOccupation,
         min_work_date,
         max_work_date
 
@@ -1559,7 +1559,7 @@ AS
       LEFT JOIN  (SELECT pcGross.idtimecard_header,
                          pcGross.idclient_prod_job_num,
                          pcGross.idunionlocal,
-					pcGross.idScheduleOccupation,
+					--pcGross.idScheduleOccupation,
                          MIN(pcGross.min_work_date) AS min_work_date,
                          MAX(pcGross.max_work_date) AS max_work_date,
                          SUM(CONVERT(DECIMAL(18, 2), isnull(pcGross.taxable_gross, 0))) AS taxable_gross,
@@ -1571,11 +1571,12 @@ AS
                   GROUP  BY
                    pcGross.idtimecard_header,
                    pcGross.idclient_prod_job_num,
-                   pcGross.idunionlocal,
-			    pcGross.idScheduleOccupation) pcGross ON #tmpkeys.idtimecard_header = pcGross.idtimecard_header
+                   pcGross.idunionlocal
+			    --pcGross.idScheduleOccupation
+				) pcGross ON #tmpkeys.idtimecard_header = pcGross.idtimecard_header
                                                     AND ISNULL(#tmpkeys.idclient_prod_job_num,0) = ISNULL(pcGross.idclient_prod_job_num,0)
                                                     AND ISNULL(#tmpkeys.idunionlocal,0) = ISNULL(pcGross.idunionlocal,0)
-										  AND ISNULL(#tmpkeys.idScheduleOccupation,0) = ISNULL(pcGross.idScheduleOccupation,0)
+										  --AND ISNULL(#tmpkeys.idScheduleOccupation,0) = ISNULL(pcGross.idScheduleOccupation,0)
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON #tmpkeys.ideor_loan_out_corp = loan_out.eor_loan_out_corp_id
       INNER JOIN #tmpinvoice ON inv.invoice_id = #tmpinvoice.idinvoice
       LEFT JOIN  #fragg ON inv_grp.client_id = #fragg.idclient
@@ -1888,3 +1889,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_Client_Prod_Job_Num_Id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id
   END 
+
