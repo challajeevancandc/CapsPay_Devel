@@ -886,9 +886,19 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
 					
 					detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
+					
+					detailProjectEmployeeOccupationDto.setProjectEmployeeId(projectEmployeeOccupationDto.getProjectEmployeeId());
 					detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
 					detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
 					detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
+					
+					// Update prod fee details
+					if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+						detailProjectEmployeeOccupationDto.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
+						detailProjectEmployeeOccupationDto.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
+						detailProjectEmployeeOccupationDto.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
+					}
+					
 					detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
 					tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
 					tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
