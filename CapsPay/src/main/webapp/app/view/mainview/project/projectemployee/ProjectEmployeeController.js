@@ -1560,6 +1560,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		formValues.contractUnionScheduleId = me.lookupReference('contractUnoinScheduleCmb').getValue();
 		formValues.scheduleCode = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
+		formValues.contractUnionScheduleOccupationId = me.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
 		formValues.projectId = headerProjectCombo.getValue();
 		formValues.clientId = Helper.getCurrentClientData().clientId;
 		formValues.batchId = batchHeaderCmb.getValue();

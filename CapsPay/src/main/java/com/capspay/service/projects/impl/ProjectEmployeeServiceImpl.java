@@ -504,17 +504,22 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					
 					if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
 						
-						ProjectEmployeeOccupationDto occupationDto = projectEmployeeDto.getProjectEmployeeOccupationDtoList().get(0);
-						ContractUnion contractUnion = getEntityById(ContractUnion.class, projectEmployeeDto.getContractUnionId());
-						timecardHeader.setGuaranteeDays(occupationDto.getGuaranteeDays());
-						timecardHeader.setGuaranteeHours(occupationDto.getGuaranteeHours());
-						timecardHeader.setHourlyPayRate(occupationDto.getHourlyPayRate());
-						timecardHeader.setHourlyOTRate(occupationDto.getHourlyOTRate());
-						timecardHeader.setOccupationId(occupationDto.getOccupationId());
-						timecardHeader.setOtPremiumBasedOn(occupationDto.getPayPremiumOTBasedOn());
-						timecardHeader.setUnionLocalId(contractUnion.getUnionLocalId());
-						timecardHeader.setPayRate(occupationDto.getPayRate());
-						timecardHeader.setRateUnit(occupationDto.getRateUnits());
+						for (ProjectEmployeeOccupationDto occupationDto : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
+							
+							if (projectEmployeeDto.getContractUnionScheduleOccupationId() != null && occupationDto.getContractUnionScheduleOccupationId() != null
+									&& occupationDto.getContractUnionScheduleOccupationId().equals(projectEmployeeDto.getContractUnionScheduleOccupationId())) {
+								ContractUnion contractUnion = getEntityById(ContractUnion.class, projectEmployeeDto.getContractUnionId());
+								timecardHeader.setGuaranteeDays(occupationDto.getGuaranteeDays());
+								timecardHeader.setGuaranteeHours(occupationDto.getGuaranteeHours());
+								timecardHeader.setHourlyPayRate(occupationDto.getHourlyPayRate());
+								timecardHeader.setHourlyOTRate(occupationDto.getHourlyOTRate());
+								timecardHeader.setOccupationId(occupationDto.getOccupationId());
+								timecardHeader.setOtPremiumBasedOn(occupationDto.getPayPremiumOTBasedOn());
+								timecardHeader.setUnionLocalId(contractUnion.getUnionLocalId());
+								timecardHeader.setPayRate(occupationDto.getPayRate());
+								timecardHeader.setRateUnit(occupationDto.getRateUnits());
+							}
+						}
 					}
 					
 					timecardHeader.setUpdateDatetime(new Date());
