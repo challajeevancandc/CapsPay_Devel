@@ -211,6 +211,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			reference : 'stateW4Tab',
 			title : 'State W4'
 		}, {
+			xtype : 'eoremployee-trustfund',
+			reference : 'eorEmployeeTrustFundTab',
+			hidden : true,
+			title : 'Trust Fund'
+		}, {
 			xtype : 'eoremployee-garnishments',
 			reference : 'garnishmentsTab',
 			title : 'Garnishments'
