@@ -16,7 +16,12 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 	checkPreviledgeBeforeViewRender : function() {
 		// Write code here to enable /hide any button based upon
 		// priviledge
+		var me = this;
+		if (!Permission.isUserAuthorized("Consolidate",null)) {
+			me.lookupReference('btnGenerateInvoice').hide();
+		}
 	},
+	
 	populateDefaultValuesAfterViewRender : function() {
 		// Write code here to populate default values in view
 		// after view render
