@@ -256,8 +256,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		job.getVenueBatch().setBatchId(batchDto.getBatchId());
 		
 		TrackingKeySetDto trakingKeysDto = venueInterfaceTimecardDao.getTrackingKeySetByProject(job.getProjectRow().getProjectId());
-		
-		List<HourTimecardGrossDto> timecardGrossList = new ArrayList<HourTimecardGrossDto>();
 				
 		Map<String, HourTimecardDto> map = new HashMap<String, HourTimecardDto>();
 		List<HourTimecardGrossDto> hourTimecardGrossDto = null;
@@ -265,7 +263,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		String geoCode = null;
 		
 		
-		List<HourTimecardDto> hourTimecardList = new ArrayList<HourTimecardDto>();
 		for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : job.getVenueTimecardList()) {
 			geoCode = projectLocationDao.getSymmetryGeoCode(venueInterfaceTimecardDto.getWorkZip());
 			timecardGrossDto = new HourTimecardGrossDto();
@@ -360,6 +357,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		timecardGrossDto.setIsOverrideSickTimeHours(0);
 		timecardGrossDto.setSortOrder(0);
 		timecardGrossDto.setPayTypeId(payType.getPayTypeId());
+		timecardGrossDto.setPayTypeCode(payType.getPayType());
 		timecardGrossDto.setPayTypeDescription(payType.getDescription());
 		timecardGrossDto.setIsUsage(payType.getIsUsage());
 		timecardGrossDto.setIsVacation(payType.getIsVacation());
