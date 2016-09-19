@@ -99,6 +99,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'ClProjectBenefitGroup',
 		reference : 'projectBenefitGroupForm'
 	}],
 	listeners : {
