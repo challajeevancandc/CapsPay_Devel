@@ -1595,6 +1595,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				}, {
 					xtype : 'button',
 					text : 'Add / Update',
+					reference : 'addEorEmployeeGarnishmentNote',
 					handler : 'onAddUpdateEorEmployeeGarnishmentNoteBtnClick'// onSaveBtnClick
 				}, {
 					xtype : 'button',

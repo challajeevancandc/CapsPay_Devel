@@ -65,11 +65,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 				xtype : 'button',
 				text : 'Add / Update',
 				margin : '0 0 0 10',
+				reference : 'addEorEmployeeW4State',
 				handler : 'onEorEmployeeW4StateAdd'// onSaveBtnClick
 			}, {
 				xtype : 'button',
 				text : 'Delete / Clear',
 				margin : '0 0 0 10',
+				reference : 'deleteEorEmployeeW4State',
 				handler : 'onEorEmployeeW4StateDelete'
 			}]
 		}, {

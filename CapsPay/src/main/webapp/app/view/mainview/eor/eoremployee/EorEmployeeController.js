@@ -397,6 +397,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		stateStore.filter('iso', 'US');
 		if (!Permission.isUserAuthorized('EorEmployee', null) && me.lookupReference('tbEorEmployeeTab')) {
 			me.lookupReference('tbEorEmployeeTab').hide();
+			me.lookupReference('addEorEmployeeW4State').disable();
+			me.lookupReference('deleteEorEmployeeW4State').disable();
 		}
 		if (Permission.isUserAuthorized('EorEmployee_RO', null) && !Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)) {
 			me.lookupReference('addEorEmployeeDataNote').disable();
@@ -421,6 +423,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployeeDeduction_RW', null) && me.lookupReference('addEorEmployeeDeduction')) {
 			me.lookupReference('addEorEmployeeDeduction').disable();
 			me.lookupReference('deleteEorEmployeeDeduction').disable();
+			me.lookupReference('addEorEmployeeDeductionNote').disable();
+			me.lookupReference('deleteEorEmployeeDeductionNote').disable();
 		}
 		
 		if (!Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) && !Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
@@ -429,6 +433,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) && me.lookupReference('addEorEmployeeGarnishment')) {
 			me.lookupReference('addEorEmployeeGarnishment').disable();
 			me.lookupReference('deleteEorEmployeeGarnishment').disable();
+			me.lookupReference('addEorEmployeeGarnishmentNote').disable();
+			me.lookupReference('deleteEorEmployeeGarnishmentNote').disable();
 		}
 		
 		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RO', null)) {
@@ -437,6 +443,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && me.lookupReference('addEorEmployeeDirectDeposit')) {
 			me.lookupReference('addEorEmployeeDirectDeposit').disable();
 			me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
+			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
+			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
 		}
 
 		/*if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
@@ -2526,6 +2534,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
 							me.lookupReference('addEorEmployeeMinorTrustFund').disable();
 							me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
+							me.lookupReference('addEorEmployeeMinorTrustFundNote').disable();
+							me.lookupReference('deleteEorEmployeeMinorTrustFundNote').disable();
 						}
 					}
 				}
@@ -2554,6 +2564,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
 							me.lookupReference('addEorEmployeeMinorTrustFund').disable();
 							me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
+							me.lookupReference('addEorEmployeeMinorTrustFundNote').disable();
+							me.lookupReference('deleteEorEmployeeMinorTrustFundNote').disable();
 						}
 					}
 				}
@@ -2609,6 +2621,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
 							me.lookupReference('addEorEmployeeMinorTrustFund').disable();
 							me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
+							me.lookupReference('addEorEmployeeMinorTrustFundNote').disable();
+							me.lookupReference('deleteEorEmployeeMinorTrustFundNote').disable();
 						}
 					}
 				}
@@ -3461,7 +3475,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.currentForm = me.lookupReference('eorEmployeeDeductionNoteForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('deleteEorEmployeeDeductionNote').setDisabled(false);
+			if (Permission.isUserAuthorized('EorEmployeeDeduction_RW', null)) {
+				me.lookupReference('deleteEorEmployeeDeductionNote').enable();
+			}
 		}
 	},
 	/* Deduction Tab ends */
@@ -3649,7 +3665,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.currentForm = me.lookupReference('eorEmployeeDirectDepositNoteForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('deleteEorEmployeeDirectDepositNote').setDisabled(false);
+			if (Permission.isUserAuthorized('EorEmployeePayment_RW', null)) {
+				me.lookupReference('deleteEorEmployeeDirectDepositNote').enable();
+			}
 		}
 	},
 	/* Direct Deposit Ends */
@@ -3872,7 +3890,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.currentForm = me.lookupReference('eorEmployeeGarnishmentNoteForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('deleteEorEmployeeGarnishmentNote').setDisabled(false);
+			if (Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null)) {
+				me.lookupReference('deleteEorEmployeeGarnishmentNote').enable();
+			}
 		}
 	},
 
@@ -4083,7 +4103,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		return true;
 	},
 
-	// To get note list in Garnishment tab
+	// To get note list in Trust Fund tab
 	loadEorEmployeeMinorTrustFundNoteTabList : function() {
 		var me = this;
 		var eorEmployeeMinorTrustFundNoteStore = me.getStore('eorEmployeeMinorTrustFundNoteList');
@@ -4131,7 +4151,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundNoteForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('deleteEorEmployeeMinorTrustFundNote').setDisabled(false);
+			if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null)) {
+				me.lookupReference('deleteEorEmployeeMinorTrustFundNote').enable();
+			}
 		}
 	},
 	/* Trust Fund ends */
