@@ -68,14 +68,55 @@ AS
       IF @P_Radio_Button IS NULL
         SET @P_Radio_Button= 'All'
 
+		      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
+
+      SET @V_Sql='INSERT INTO #tmp_client_id Select '
+                 + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @V_Sql
+
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
+
+      SET @V_Sql='INSERT INTO #tmp_project_id Select '
+                 + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @V_Sql
+
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Client: ', @P_Client_Id)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Client: ',(SELECT STUFF((SELECT DISTINCT
+                                                                                                   concat(';', icl.Am_Customer_Num)
+                                                                                            FROM   Capspay.Cl_Client icl
+                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                            ORDER  BY
+                                                                                             concat(';', icl.Am_Customer_Num)
+                                                                                            FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Project: ', @P_Project_Id)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Project: ',  (SELECT DISTINCT
+                                                                                      STUFF((SELECT DISTINCT
+                                                                                                    concat(';', icl.proj_name)
+                                                                                             FROM   Capspay.Cl_Project icl
+                                                                                             JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                             ORDER  BY
+                                                                                              concat(';', icl.proj_name)
+                                                                                             FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
@@ -188,33 +229,7 @@ AS
       IF OBJECT_ID('tempdb..#treport') IS NOT NULL
         DROP TABLE #treport;
 
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
 
-      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id
-
-      CREATE TABLE #tmp_client_id
-        (
-           client_id INT
-        )
-
-      SET @V_Sql='INSERT INTO #tmp_client_id Select '
-                 + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @V_Sql
-
-      CREATE TABLE #tmp_project_id
-        (
-           project_id INT
-        )
-
-      SET @V_Sql='INSERT INTO #tmp_project_id Select '
-                 + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @V_Sql
 
       CREATE TABLE #treport
         (
@@ -402,8 +417,8 @@ AS
                                                                      AND emp_addr.addr_type = 'P'
                                                                      AND emp_addr.is_deleted = 0
               WHERE      @P_Radio_Button != 'Paid'
-                         AND (cl.client_id >= @P_Client_Id
-                               OR proj.project_id >= @P_Project_Id
+                         AND (cl.client_id IN(SELECT * FROM #tmp_client_id)
+                               OR proj.project_id IN (SELECT * FROM #tmp_project_id)
                                OR (emp_master.ssn >= @P_Ssn_From
                                    AND emp_master.ssn <= @P_Ssn_To))
                          AND (@P_Birth_Date_From IS NULL
