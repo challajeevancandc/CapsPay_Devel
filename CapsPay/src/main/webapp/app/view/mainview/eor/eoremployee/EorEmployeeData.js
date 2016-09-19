@@ -1063,11 +1063,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				items : [{
 					xtype : 'button',
 					text : 'Add / Update',
+					reference : 'addEorEmployeeDataNote',
 					handler : 'onAddUpdateEorEmployeeDataNoteBtnClick'// onSaveBtnClick
 				}, {
 					xtype : 'button',
 					text : 'Clear',
 					margin : '0 0 0 10',
+					reference : 'clearEorEmployeeDataNote',
 					handler : 'onClearEorEmployeeDataNoteBtnClick'
 				}, {
 					xtype : 'button',
