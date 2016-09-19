@@ -398,6 +398,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployee', null) && me.lookupReference('tbEorEmployeeTab')) {
 			me.lookupReference('tbEorEmployeeTab').hide();
 		}
+		if (Permission.isUserAuthorized('EorEmployee_RO', null) && !Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)) {
+			me.lookupReference('addEorEmployeeDataNote').disable();
+			me.lookupReference('deleteEorEmployeeDataNote').disable();
+		}
+		
 		if (!Permission.isUserAuthorized('EorEmployeeW4SUI_Access', null)) {
 			me.lookupReference('cbSuiResState').disable();
 			me.lookupReference('cbSpecifySuiState').disable();
@@ -1449,7 +1454,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.currentForm = me.lookupReference('eorEmployeeDataNoteForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('deleteEorEmployeeDataNote').setDisabled(false);
+			if (Permission.isUserAuthorized('EorEmployee_RO', null) && !Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)) {
+				me.lookupReference('addEorEmployeeDataNote').disable();
+				me.lookupReference('deleteEorEmployeeDataNote').disable();
+			} else {
+				me.lookupReference('deleteEorEmployeeDataNote').setDisabled(false);
+			}
+			
 		}
 	},
 
