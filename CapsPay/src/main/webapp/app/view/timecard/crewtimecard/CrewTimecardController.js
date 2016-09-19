@@ -5195,6 +5195,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var eorEmployeeSearchView = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
 		eorEmployeeSearchView.getController().parentViewController = me;
 		eorEmployeeSearchView.getController().lookupReference('empSearchCombo').setValue('SSN');
+		eorEmployeeSearchView.getController().lookupReference('txtSSN').focus();
 		if (Helper.isClientUser()) {
 			eorEmployeeSearchView.getController().lookupReference('empSearchCombo').hide();
 			eorEmployeeSearchView.getController().lookupReference('txtSSN').focus();
