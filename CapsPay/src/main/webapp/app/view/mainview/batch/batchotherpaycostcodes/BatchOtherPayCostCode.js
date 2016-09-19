@@ -225,6 +225,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'PaBatchOtherPayAssignment',
 		reference : 'batchOtherPayCostCodeForm'
 	}
 

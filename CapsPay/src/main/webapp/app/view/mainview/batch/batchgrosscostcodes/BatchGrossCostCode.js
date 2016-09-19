@@ -183,6 +183,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'PaBatchGrossCCAssignment',
 		reference : 'batchGrossCostCodeForm'
 	}
 
