@@ -1,0 +1,51 @@
+/**
+ * Invoice - CheckNumber window view
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow', {
+	extend : 'Ext.window.Window',
+	requires : ['CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowController'],
+	controller : 'eor-invoicing-exportreport-exportreportwindow-viewctrl',
+	modal : true,
+	autoShow : true,
+	width : 300,
+	height : 100,
+	title : 'Export Reports',
+	layout : {
+		type : 'vbox',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [{
+		xtype : 'form',
+		border : false,
+		reference : 'exportReportWindowForm',
+		bodyPadding : 5,
+		defaults : {
+			labelWidth : 120,
+			labelSeparator : '',
+			margin : '10 0 10 0'
+		},
+		items : [{
+			xtype : 'fieldcontainer',
+			layout : {
+				type : 'hbox',
+				pack : 'center'
+			},
+			items : [{
+				xtype : 'button',
+				text : 'Export to Directory',
+				handler : 'onExportToDirectoryBtnClick'
+			},{
+				xtype : 'button',
+				text : 'Export to Email',
+				margin : '0 0 0 15',
+				handler : 'onExportToEmailBtnClick'
+			}]
+		}]
+	}
+
+	]
+});
