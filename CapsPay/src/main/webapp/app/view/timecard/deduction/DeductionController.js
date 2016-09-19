@@ -133,7 +133,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 				me.lookupReference('saveButton').disable();
 				me.lookupReference('deleteButton').disable();
 			} else {
-				if (me.timecardController.isOpen(me.batchStatus)) {
+				if (me.timecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null)) {
 					me.lookupReference('saveButton').enable();
 					me.lookupReference('deleteButton').enable();
 				} else {

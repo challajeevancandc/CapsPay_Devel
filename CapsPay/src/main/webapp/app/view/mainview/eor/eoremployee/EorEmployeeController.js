@@ -673,7 +673,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onReloadEmployeeBtnClick : function() {
 		var me = this;
 		// Reset Granshinment form
-		me.onClearEorEmployeeGarnishmentBtnClick();
+		if (Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) || Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
+			me.onClearEorEmployeeGarnishmentBtnClick();
+		}
 		me.lookupReference('stateW4Cmb').reset();
 		me.loadEorEmployeeData();
 		me.loadEorEmployeeDataNoteTabList();
@@ -762,8 +764,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeI9Form').reset();
 		/* me.lookupReference('eorEmployeeStateW4Form').reset(); */
 		me.lookupReference('stateW4Cmb').reset();
-		me.lookupReference('eorEmployeeGarnishmentsForm').reset();
-		me.onClearEorEmployeeGarnishmentBtnClick();
+		
+		if (Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) || Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
+			me.lookupReference('eorEmployeeGarnishmentsForm').reset();
+			me.onClearEorEmployeeGarnishmentBtnClick();
+		}
 		me.lookupReference('eorEmployeeDeductionForm').reset();
 		me.lookupReference('eorEmployeeDirectDepositForm').reset();
 		me.getStore('eorEmployeeClientListTab').removeAll();
@@ -2443,8 +2448,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeI9Form').reset();
 		/* me.lookupReference('eorEmployeeStateW4Form').reset(); */
 		me.lookupReference('stateW4Cmb').reset();
-		me.lookupReference('eorEmployeeGarnishmentsForm').reset();
-		me.onClearEorEmployeeGarnishmentBtnClick();
+		
+		if (Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) || Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
+			me.lookupReference('eorEmployeeGarnishmentsForm').reset();
+			me.onClearEorEmployeeGarnishmentBtnClick();
+		}
 		me.lookupReference('eorEmployeeDeductionForm').reset();
 		me.lookupReference('eorEmployeeDirectDepositForm').reset();
 		
