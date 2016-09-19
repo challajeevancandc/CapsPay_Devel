@@ -121,6 +121,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					text : 'Delete',
 					margin : '0 0 0 10',
 					reference : 'deleteEorEmployeeDirectDeposit',
+					disabled : true,
 					handler : 'onDeleteEorEmployeeDirectDepositBtnClick'
 				}]
 			}, {
