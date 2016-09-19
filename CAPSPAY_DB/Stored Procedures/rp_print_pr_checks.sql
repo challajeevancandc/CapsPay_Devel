@@ -3222,7 +3222,7 @@ AS
                 WHEN employee_address2 LIKE 'C/O%' THEN
                   employee_address1
                 ELSE
-                  employee_address2
+                  ISNULL(employee_address2,'')
               END) AS employee_address2,
              employee_city,
              employee_state,
@@ -3307,11 +3307,11 @@ AS
              --is_hide_rate,
              is_corp,
              employee_mail_address1,
-             employee_mail_address2,
+             ISNULL(employee_mail_address2,'') AS employee_mail_address2,
              employee_mail_city,
              employee_mail_state,
              employee_mail_zip,
-             is_paperless,
+             ISNULL(is_paperless,0) AS is_paperless,
              billing_client_name,
              work_site_employer_address,
              productioncompany
