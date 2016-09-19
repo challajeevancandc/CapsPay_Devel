@@ -1065,7 +1065,7 @@ AS
                  Un.union_id,
                  Tcg.work_state,
                  iif(@P_Report_Id IN (2, 3)
-                     AND pt.is_show_hours = 1, COALESCE(tcg.expense_location, loc.loc_code), loc.loc_code) AS loc_code,
+                     AND pt.is_show_hours = 1, IIF((tcg.expense_location IS NULL OR tcg.expense_location=''), loc.loc_code,tcg.expense_location), loc.loc_code) AS loc_code,
                  iif(@P_Report_Id IN (2, 3)
                      AND pt.is_show_hours = 1, '', loc.loc_name) AS loc_name,
                  iif(@P_Report_Id IN (2, 3)
@@ -1234,8 +1234,8 @@ AS
         #beakeys.timecard_type,
         Un.union_id,
         Tcg.work_state,
-        iif(@P_Report_Id IN (2, 3)
-            AND pt.is_show_hours = 1, COALESCE(tcg.expense_location, loc.loc_code), loc.loc_code),
+                 iif(@P_Report_Id IN (2, 3)
+                     AND pt.is_show_hours = 1, IIF((tcg.expense_location IS NULL OR tcg.expense_location=''), loc.loc_code,tcg.expense_location), loc.loc_code),
         iif(@P_Report_Id IN (2, 3)
             AND pt.is_show_hours = 1, '', loc.loc_name),
         iif(@P_Report_Id IN (2, 3)
