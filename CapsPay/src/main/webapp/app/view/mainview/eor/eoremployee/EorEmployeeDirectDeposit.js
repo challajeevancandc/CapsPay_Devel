@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			anchor : '40%',
 			maxWidth : 300,
 			margin : '5 0 0 0',
-			checked : true,
+			checked : false,
 			reference : 'isDirectDepositCb',
 			name : 'isDirectDeposit'
 		}, {

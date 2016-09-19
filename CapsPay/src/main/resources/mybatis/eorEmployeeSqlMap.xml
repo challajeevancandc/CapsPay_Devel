@@ -375,8 +375,10 @@
 				ePay.created_on AS createDatetime,
 		        ePay.updated_by AS updateUser,
 		        sysUser.user_id AS userId,
-		        ePay.is_paperless_check_stub AS isPaperlessCheckStub
+		        ePay.is_paperless_check_stub AS isPaperlessCheckStub,
+		        eo.Is_Direct_Deposit AS isDirectDeposit
 		FROM    CapsPay.eo_eor_employee_payment ePay
+				INNER JOIN CapsPay.eo_eor_employee eo ON eo.eor_employee_id = ePay.eor_employee_id AND eo.is_deleted = 0
 		        LEFT JOIN CapsPay.sys_security_user sysUser ON ePay.updated_by = sysUser.security_user_id
 		WHERE   ePay.is_deleted = 0
 		        AND ePay.eor_employee_id = #{eorEmployeeId}

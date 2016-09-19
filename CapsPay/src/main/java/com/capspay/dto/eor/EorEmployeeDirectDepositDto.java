@@ -25,7 +25,7 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private Integer updateUser;
 	private Integer isPaperlessCheckStub;
 	private String userId;
-	private Integer isDirectDeposit;
+	private Integer isDirectDeposit = 0;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;

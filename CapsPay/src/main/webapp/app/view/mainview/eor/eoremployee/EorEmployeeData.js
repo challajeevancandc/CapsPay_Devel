@@ -78,6 +78,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						xtype : 'hiddenfield',
 						name : 'isSsnVerified'
 					},
+					{
+						xtype : 'hiddenfield',
+						name : 'isDirectDeposit'
+					},
 					/*
 					 * { xtype : 'textfield', fieldLabel : 'SSN', maxWidth : 210, allowBlank : false, maskType : 'ssn', maskRe : /[+0-9]/, reference : 'txtEmployeeDataSSN', name : 'ssn', tabIndex: 1 },
 					 */
