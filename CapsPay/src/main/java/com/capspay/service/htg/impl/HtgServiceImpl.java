@@ -488,7 +488,8 @@ public class HtgServiceImpl implements HtgService
 		
 		// Check against guarantee days
 		if ((timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals(PAY_CODE_WORK_1X) && cdRule.getPayCode().startsWith("WG")) 
-				|| (cdRule.getPayCode().startsWith(PAY_CODE_GUAR) && cdRule.getCdRuleId() <= 0)) {
+				|| (timecardDay.getIsHalfDay() == 0 && cdRule.getPayCode().equalsIgnoreCase(PAY_CODE_GUAR) 
+						&& !cdRule.getPayCode().equalsIgnoreCase(PAY_CODE_GUAR_1X)  && !cdRule.getPayCode().equalsIgnoreCase(PAY_CODE_GUAR_1X_P))) {
 			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList);
 		}
 		
