@@ -437,10 +437,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('deleteEorEmployeeGarnishmentNote').disable();
 		}
 		
-		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RO', null)) {
+		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && !Permission.isUserAuthorized('EorEmployeePayment_RO', null)) {
 			me.lookupReference('directDepositTab').tab.hide();
 		}
-		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && me.lookupReference('addEorEmployeeDirectDeposit')) {
+		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && me.lookupReference('addEorEmployeeDirectDeposit')) {
 			me.lookupReference('addEorEmployeeDirectDeposit').disable();
 			me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
@@ -1444,6 +1444,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeDataNoteBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('eorEmployeeDataNoteForm').reset();
+		me.lookupReference('deleteEorEmployeeDataNote').disable();
 	},
 
 	onDeleteEorEmployeeDataNoteBtnClick : function(btn) {
@@ -3220,6 +3221,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.isBillableDeduction = false;
 		me.lookupReference('eorEmployeeDeductionForm').reset();
+		me.lookupReference('deleteEorEmployeeDeduction').disable();
 		me.lookupReference('calculateByCmb').enable();
 		me.refreshClientList();
 		me.hideTKFields();
@@ -3459,6 +3461,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeDeductionNoteBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('eorEmployeeDeductionNoteForm').reset();
+		me.lookupReference('deleteEorEmployeeDeductionNote').disable();
 	},
 	onDeleteEorEmployeeDeductionNoteBtnClick : function(btn) {
 		var me = this;
@@ -3500,7 +3503,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			if (Permission.isUserAuthorized('EorEmployeePayment_RW', null)) {
+			if (Permission.isUserAuthorized('EorEmployeePayment_RW', null) || Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null)) {
 				me.lookupReference('deleteEorEmployeeDirectDeposit').enable();
 			}
 		}
@@ -3527,6 +3530,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeDirectDepositBtnClick : function() {
 		var me = this;
 		me.lookupReference('eorEmployeeDirectDepositForm').reset();
+		me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 	},
 
 	onDeleteEorEmployeeDirectDepositBtnClick : function(btn) {
@@ -3649,6 +3653,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeDirectDepositNoteBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('eorEmployeeDirectDepositNoteForm').reset();
+		me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
 	},
 	onDeleteEorEmployeeDirectDepositNoteBtnClick : function(btn) {
 		var me = this;
@@ -3665,7 +3670,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.currentForm = me.lookupReference('eorEmployeeDirectDepositNoteForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			if (Permission.isUserAuthorized('EorEmployeePayment_RW', null)) {
+			if (Permission.isUserAuthorized('EorEmployeePayment_RW', null) || Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null)) {
 				me.lookupReference('deleteEorEmployeeDirectDepositNote').enable();
 			}
 		}
@@ -3823,6 +3828,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeGarnishmentBtnClick : function() {
 		var me = this;
 		me.lookupReference('garnishmentTypeCombo').reset();
+		me.lookupReference('deleteEorEmployeeGarnishment').disable();
 		me.lookupReference('eorEmployeeGarnishmentsIRSLevyForm').reset();
 		me.lookupReference('eorEmployeeGarnishmentsChildSupportForm').reset();
 		me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm').reset();
@@ -3874,6 +3880,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeGarnishmentNoteBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('eorEmployeeGarnishmentNoteForm').reset();
+		me.lookupReference('deleteEorEmployeeGarnishmentNote').disable();
 	},
 	onDeleteEorEmployeeGarnishmentNoteBtnClick : function(btn) {
 		var me = this;
@@ -4044,6 +4051,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeMinorTrustFundBtnClick : function() {
 		var me = this;
 		me.lookupReference('eorEmployeeMinorTrustFundForm').reset();
+		me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
 	},
 
 	onDeleteEorEmployeeMinorTrustFundBtnClick : function(btn) {
@@ -4135,6 +4143,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeMinorTrustFundNoteBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('eorEmployeeMinorTrustFundNoteForm').reset();
+		me.lookupReference('deleteEorEmployeeMinorTrustFundNote').disable();
 	},
 	onDeleteEorEmployeeMinorTrustFundNoteBtnClick : function(btn) {
 		var me = this;
