@@ -2,10 +2,10 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE CapsPay.[rp_aegempytdsum] @pClient_from       VARCHAR(MAX),
-										@pClient_to         VARCHAR(50),
-                                        @pProject_from      VARCHAR(MAX),
-										@pProject_to        VARCHAR(50),
+CREATE PROCEDURE CapsPay.[rp_aegempytdsum] @pClient_from       VARCHAR(50),
+								@pClient_to         VARCHAR(50),
+                                        @pProject_from      VARCHAR(50),
+								@pProject_to        VARCHAR(50),
                                         @pInvoiceGroup_from VARCHAR(50),
                                         @pInvoiceGroup_to   VARCHAR(50),
                                         @pInvoice_from      VARCHAR(50),
