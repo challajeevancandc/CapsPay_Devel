@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -109,7 +108,8 @@ AS
                       Emp_w4_fed.is_deleted AS w4FederalDeleted,
                       Emp_w4_fed.update_count AS w4FederalUpdateCount,
                       Emp_w4_fed_usr.[user_id] AS w4FederalUserId,
-                      Emp_w4_fed.updated_on AS w4FederalUpdateDatetime
+                      Emp_w4_fed.updated_on AS w4FederalUpdateDatetime,
+				  COALESCE(emp.Is_Direct_Deposit,0) AS isDirectDeposit
       FROM            Capspay.Eo_Eor_Employee_Master Emp_m
       INNER JOIN      Capspay.Eo_Eor_Employee Emp ON Emp.eor_employee_master_id = Emp_m.eor_employee_master_id
                                                      AND Emp.is_deleted = 0
@@ -144,5 +144,4 @@ AS
                       AND emp.eor_employee_id = @P_Eor_Employee_Id
                       AND Emp_m.is_deleted = 0
   END
-
 GO
