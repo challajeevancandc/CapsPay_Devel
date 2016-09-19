@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var me = this;
 		if (selectedRecord != undefined) {
 			me.lookupReference('timecardExpenseForm').loadRecord(selectedRecord);
-			if (me.crewTimecardController.isOpen(me.batchStatus)) {
+			if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null)) {
 				me.lookupReference('deleteButton').enable();
 			}
 		}
@@ -185,7 +185,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		// set default expense date
 		me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
 
-		if (me.crewTimecardController.isOpen(me.batchStatus)) {
+		if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null)) {
 			me.lookupReference('saveButton').enable();
 			me.lookupReference('deleteButton').enable();
 		} else {
