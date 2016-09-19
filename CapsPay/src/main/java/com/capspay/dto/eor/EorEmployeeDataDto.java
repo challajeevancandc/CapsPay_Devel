@@ -119,6 +119,8 @@ public class EorEmployeeDataDto implements Serializable {
 	private EorEmployeeI9Dto eorEmployeeI9Dto;
 	private String message;
 	private boolean isNewEorEmployee = false;
+	
+	private Integer isDirectDeposit = 0;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -953,6 +955,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setMailingAddressIsLatest(Integer mailingAddressIsLatest) {
 		this.mailingAddressIsLatest = mailingAddressIsLatest;
+	}
+
+	public Integer getIsDirectDeposit() {
+		return isDirectDeposit;
+	}
+
+	public void setIsDirectDeposit(Integer isDirectDeposit) {
+		this.isDirectDeposit = isDirectDeposit;
 	}
 
 }

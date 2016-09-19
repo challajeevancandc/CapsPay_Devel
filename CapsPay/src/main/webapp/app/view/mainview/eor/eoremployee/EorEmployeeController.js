@@ -1792,7 +1792,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
 			currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
 			currentForm.updateUser = Helper.getLoginUserId();
+			
+			if (me.lookupReference('isDirectDepositCb')) {
+				currentForm.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
+			}
 			this.showProgressWindow('Updating, please wait...', 'Updating...');
+			
+			
 			Ext.Ajax.request({
 				url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
 				timeout : 600000,
