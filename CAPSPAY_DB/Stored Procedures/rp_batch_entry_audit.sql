@@ -1,3 +1,6 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
                                                   @P_Project_Id             VARCHAR(Max),
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(Max),
@@ -2454,14 +2457,15 @@ AS
                      0
                  END AS is_CPJN_report,
                  CASE
-                   WHEN LEN(tk2_val + tk3_val + tk4_val + tk5_val) > 0
-                         OR #beakeys.is_features = 1 THEN
+                   WHEN LEN(ISNULL(tk2_val, 0) + ISNULL(tk3_val, 0) + ISNULL(tk4_val, 0) + ISNULL(tk5_val, 0)) > 0
+                         OR #beakeys.is_features = 1 
+					THEN
                      1
                    ELSE
                      0
                  END AS is_print_ln1,
                  CASE
-                   WHEN LEN(tk6_val + tk7_val + tk8_val + tk9_val + tk10_val) > 0 THEN
+                   WHEN LEN(ISNULL(tk6_val, 0) + ISNULL(tk7_val, 0) + ISNULL(tk8_val, 0) + ISNULL(tk9_val, 0) + ISNULL(tk10_val, 0)) > 0 THEN
                      1
                    ELSE
                      0
@@ -2796,4 +2800,4 @@ AS
         DROP TABLE #tmp_results;
   END;
 
-Go 
+GO
