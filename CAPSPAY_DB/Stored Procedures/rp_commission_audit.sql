@@ -1,10 +1,4 @@
-SET Quoted_identifier OFF
 
-Go
-
-SET Ansi_nulls ON
-
-Go
 
 CREATE PROCEDURE [CapsPay].[rp_commission_audit] @pOffice            VARCHAR(50),
                                             @pClient_from       VARCHAR(50),
@@ -117,12 +111,25 @@ AS
 
       IF @pClient_from IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Client: ', @pClient_from)
+            SET @V_Param_String = concat(@V_Param_String, 'Client: ',  (SELECT STUFF((SELECT DISTINCT
+                                                                                                   concat(';', icl.Am_Customer_Num)
+                                                                                            FROM   Capspay.Cl_Client icl
+                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                            ORDER  BY
+                                                                                             concat(';', icl.Am_Customer_Num)
+                                                                                            FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
       IF @pProject_from IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Project: ', @pProject_from)
+            SET @V_Param_String = concat(@V_Param_String, 'Project: ',  (SELECT DISTINCT
+                                                                                      STUFF((SELECT DISTINCT
+                                                                                                    concat(';', icl.proj_name)
+                                                                                             FROM   Capspay.Cl_Project icl
+                                                                                             JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                             ORDER  BY
+                                                                                              concat(';', icl.proj_name)
+                                                                                             FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @pInvoiceGroup_from IS NOT NULL
@@ -590,9 +597,9 @@ AS
       --  -----------------------------------
       --  final sorted resultset
       --  -----------------------------------
-      SELECT invoice_group_id,
+      SELECT invoice_group_id AS idInvoice_group,
              format(invoice_date, 'M/d/yy') AS invoice_date,
-             pay_sheet_id,
+             pay_sheet_id AS idPay_sheet,
              client_name,
              project_name,
              payee,
