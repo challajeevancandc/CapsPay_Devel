@@ -328,6 +328,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				items : [{
 					xtype : 'button',
 					text : 'Add / Update',
+					reference : 'addEorEmployeeDirectDepositNote',
 					handler : 'onAddUpdateEorEmployeeDirectDepositNoteBtnClick'// onSaveBtnClick
 				}, {
 					xtype : 'button',
