@@ -985,7 +985,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							valueField : 'state',
 							displayField : 'name',
 							queryMode : 'local',
-							forceSelection : true,
 							maxWidth : 210,
 							bind : {
 								store : '{stateList}'

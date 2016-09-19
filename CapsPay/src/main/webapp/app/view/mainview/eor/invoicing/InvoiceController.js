@@ -5,7 +5,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-invoice-viewctrl',
-	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage', 'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow', 'CapsPay.view.mainview.eor.invoicing.CheckNumberWindow'],
+	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage', 'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow', 'CapsPay.view.mainview.eor.invoicing.CheckNumberWindow',
+			'CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow'],
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
@@ -749,6 +750,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	},
 	onExportReportsBtnClick : function(btn) {
 		// write export report code here
+		var me = this;
+		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow');
+		var exportReportController = exportReportWindow.getController();
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		exportReportController.invoiceGroupId = selectedRecord.invoiceGroupId;
+		
+		exportReportController.parentViewController = me;
 	},
 	onHoldfromGLBtnClick : function(btn) {
 		// write hold from gl code here
@@ -783,7 +791,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout : 6000000, // 120 seconds
+			timeout : 6000000,
 			method : 'POST',
 			params : paramsObject,
 			// jsonData : formValues,
