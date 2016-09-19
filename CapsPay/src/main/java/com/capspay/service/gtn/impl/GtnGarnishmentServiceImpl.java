@@ -254,6 +254,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentAmount = garnishmentDto.getDisposibleIncome()
 											.multiply(garnishmentDto.getCcpaMax()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
 											.setScale(2, RoundingMode.HALF_UP);
+									BigDecimal garnishmentMaxAmount = garnishmentAmount;
 									
 									if (garnishmentAmount.compareTo(garnishmentDto.getPayPeriodAmount()) > 0) {
 										garnishmentAmount = garnishmentDto.getPayPeriodAmount();
@@ -265,12 +266,12 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									 }
 									 
 									 if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
-										 if (totalSupportGarnishment.compareTo(garnishmentAmount) > 0) {
+										 if (totalSupportGarnishment.compareTo(garnishmentMaxAmount) > 0) {
 												// Already maxed out garnishment
 												garnishmentAmount = BigDecimal.ZERO;
-										} else if (totalSupportGarnishment.add(garnishmentAmount).compareTo(garnishmentAmount) > 0) {
+										} else if (totalSupportGarnishment.add(garnishmentAmount).compareTo(garnishmentMaxAmount) > 0) {
 											// partial garnishment
-											garnishmentAmount = garnishmentAmount.subtract(totalSupportGarnishment);
+											garnishmentAmount = garnishmentMaxAmount.subtract(totalSupportGarnishment);
 										}
 										 
 										totalSupportGarnishment = totalSupportGarnishment.add(garnishmentAmount);
