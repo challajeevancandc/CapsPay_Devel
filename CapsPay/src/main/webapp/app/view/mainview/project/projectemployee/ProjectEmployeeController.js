@@ -127,6 +127,20 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 
 		me.setFieldValue();
 		me.setOccupationFieldForm();
+		if (Permission.isUserAuthorized('EorEmployee', null) || Permission.isUserAuthorized('EorEmployee_RO', null)) {
+			var eorEmpBtn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
+
+			if (eorEmpBtn != undefined) {
+				eorEmpBtn.hide();
+			}
+		}
+		if (Permission.isUserAuthorized('EmEmployee', null) || Permission.isUserAuthorized('EmEmployee_RO', null)) {
+			var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
+
+			if (clientEmpBtn != undefined) {
+				clientEmpBtn.hide();
+			}
+		}
 	},
 
 	onContractUnionLocalScheduleOccupationSelect : function(cmb, rec, eOpts) {
@@ -1453,7 +1467,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.reloadGrid(this.lookupReference('projectEmployeeGrid'), this.lookupReference('projectEmployeeForm'));
+		me.reloadGrid(me.lookupReference('projectEmployeeGrid'), me.lookupReference('projectEmployeeForm'));
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var contractType = Helper.getCurrentProjectData().contractType;
 		var contractComboStore = me.getStore('contractComboListForClient');
