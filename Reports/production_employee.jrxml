@@ -238,28 +238,28 @@
 					<text><![CDATA[SSN]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="9e9b4565-6fc7-40a0-982a-fc190371c305" x="167" y="3" width="36" height="10"/>
+					<reportElement uuid="9e9b4565-6fc7-40a0-982a-fc190371c305" x="167" y="3" width="46" height="10"/>
 					<textElement textAlignment="Center">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[DOB]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="606297af-c929-4bd7-918a-c88be5e4669e" x="203" y="3" width="14" height="10"/>
+					<reportElement uuid="606297af-c929-4bd7-918a-c88be5e4669e" x="213" y="3" width="14" height="10"/>
 					<textElement textAlignment="Center">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Sex]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="8f70b698-cab9-4055-ba6d-22e1814851e7" x="217" y="3" width="25" height="10"/>
+					<reportElement uuid="8f70b698-cab9-4055-ba6d-22e1814851e7" x="227" y="3" width="25" height="10"/>
 					<textElement textAlignment="Center">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Days]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="3b0de169-6680-4bd2-b94d-173ea4e97288" x="242" y="3" width="174" height="10"/>
+					<reportElement uuid="3b0de169-6680-4bd2-b94d-173ea4e97288" x="252" y="3" width="163" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -379,7 +379,7 @@
 				</reportElement>
 			</rectangle>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="16bb3a5a-47f9-4ff8-858e-d8a8d1eab14f" x="242" y="0" width="174" height="10"/>
+				<reportElement uuid="16bb3a5a-47f9-4ff8-858e-d8a8d1eab14f" x="252" y="0" width="163" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
@@ -393,7 +393,7 @@
 				<textFieldExpression><![CDATA[$F{last_pay_date}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="66cb040c-7842-4aab-83c6-65f3e208ff9d" x="203" y="0" width="14" height="10"/>
+				<reportElement uuid="66cb040c-7842-4aab-83c6-65f3e208ff9d" x="213" y="0" width="14" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
@@ -407,7 +407,7 @@
 				<textFieldExpression><![CDATA[$F{SSN}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0;-#,##0" isBlankWhenNull="true">
-				<reportElement uuid="3e75031b-0747-47c6-bf49-c12d5877fbef" x="217" y="0" width="25" height="10"/>
+				<reportElement uuid="3e75031b-0747-47c6-bf49-c12d5877fbef" x="227" y="0" width="25" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
@@ -435,7 +435,7 @@
 				<textFieldExpression><![CDATA[$F{res_state}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="M/d/yyyy" isBlankWhenNull="true">
-				<reportElement uuid="6017fd5a-7d88-454f-9550-02b4f64f94da" x="167" y="0" width="36" height="10"/>
+				<reportElement uuid="6017fd5a-7d88-454f-9550-02b4f64f94da" x="167" y="0" width="46" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
