@@ -49,7 +49,8 @@ AS
                    update_count,
                    created_on,
                    updated_on,
-                   updated_by)
+                   updated_by,
+			       Is_Paper_Less)
       SELECT     DISTINCT
                  ig.invoice_group_id AS invoiceGroupId,
                  tch.eor_employee_id AS eorEmployeeId,
@@ -92,7 +93,8 @@ AS
                  0,
                  GETDATE(),
                  GETDATE(),
-                 @P_User_Id
+                 @P_User_Id,
+			     0
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -247,6 +249,10 @@ AS
       WHERE  ig.is_deleted = 0
              AND ig.invoice_group_id = @P_Invoice_Group_Id
   END
+
+
+
+
 
 
 
