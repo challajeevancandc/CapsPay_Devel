@@ -147,7 +147,10 @@ AS
            job_number VARCHAR(20)
         )
 
-      SET @Sql='INSERT INTO #tmp_project_id Select '
+      SET @P_Job_Number='''' + REPLACE(@P_Job_Number, ',', ''',''')
+                        + ''''
+
+      SET @Sql='INSERT INTO #tmp_job_number Select '
                + REPLACE(@P_Job_Number, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
