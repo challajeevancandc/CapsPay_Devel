@@ -2457,7 +2457,7 @@ AS
                      0
                  END AS is_CPJN_report,
                  CASE
-                   WHEN LEN(ISNULL(tk2_val, 0) + ISNULL(tk3_val, 0) + ISNULL(tk4_val, 0) + ISNULL(tk5_val, 0)) > 0
+                   WHEN LEN(ISNULL(tk2_val, '') + ISNULL(tk3_val, '') + ISNULL(tk4_val, '') + ISNULL(tk5_val, '')) > 0
                          OR #beakeys.is_features = 1 
 					THEN
                      1
@@ -2465,7 +2465,7 @@ AS
                      0
                  END AS is_print_ln1,
                  CASE
-                   WHEN LEN(ISNULL(tk6_val, 0) + ISNULL(tk7_val, 0) + ISNULL(tk8_val, 0) + ISNULL(tk9_val, 0) + ISNULL(tk10_val, 0)) > 0 THEN
+                   WHEN LEN(ISNULL(tk6_val, 0) + ISNULL(tk7_val, '') + ISNULL(tk8_val, '') + ISNULL(tk9_val, '') + ISNULL(tk10_val, 0)) > 0 THEN
                      1
                    ELSE
                      0
