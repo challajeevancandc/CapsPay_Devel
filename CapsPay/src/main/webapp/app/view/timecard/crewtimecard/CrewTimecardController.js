@@ -1145,17 +1145,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var unionId = me.crewTimecardData.unionId;
 		var occupationCode = me.crewTimecardData.occupationCode;
 
-		if (me.lookupReference('unionLocalCombo')) {
+		if (me.lookupReference('unionLocalCombo') && me.lookupReference('unionLocalCombo').getStore()) {
 			me.lookupReference('unionLocalCombo').reset();
 			me.lookupReference('unionLocalComboDspField').reset();
 		}
-		if (me.lookupReference('jobTitleCombo')) {
+		if (me.lookupReference('jobTitleCombo') && me.lookupReference('jobTitleCombo').getStore()) {
 			me.lookupReference('jobTitleCombo').reset();
 			me.lookupReference('jobTitleComboDspField').reset();
 		}
-		/*
-		 * if (me.lookupReference('hireLocationCombo')) { me.lookupReference('hireLocationCombo').reset(); }
-		 */
 
 		var unionLocalStore = me.getStore('unionLocalComboList');
 		unionLocalStore.getProxy().setExtraParams({
@@ -1192,7 +1189,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	loadJobTitlesBasedOnUnion : function(locationId, unionId, occupationCode) {
 		var me = this;
 
+	
 		var jobTitleStore = me.getStore('jobTitleComboList');
+		
 		jobTitleStore.getProxy().setExtraParams({
 			'clientId' : Helper.getClientId(),
 			'projectId' : Helper.getProjectId(),
@@ -1201,6 +1200,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			'unionId' : unionId,// get union id based upon
 			'isHRCSchedules' : 0
 		});
+		
 		jobTitleStore.load(function(records, operation, success) {
 			if (success) {
 				if (jobTitleStore.getCount() == 1) {
@@ -1218,12 +1218,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						jobTitleCombo.fireEvent('select', jobTitleCombo, selectedRecord);
 						me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
 					}
-					/*
-					 * if (me.crewTimecardData.clientType == "COMMERCIAL") { var workIndex = jobTitleStore.findExact('occupationCode', occupationCode); if (workIndex >= 0) { var selectedRecord = jobTitleStore.getAt(workIndex); var jobTitleCombo = me.lookupReference('jobTitleCombo');
-					 * jobTitleCombo.select(selectedRecord); jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord); me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue()); } } else { var workIndex =
-					 * jobTitleStore.findExact('jobTitle', me.crewTimecardData.jobTitle); if (workIndex >= 0) { var selectedRecord = jobTitleStore.getAt(workIndex); var jobTitleCombo = me.lookupReference('jobTitleCombo'); jobTitleCombo.select(selectedRecord);
-					 * jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord); me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue()); } }
-					 */
 
 				}
 			}
@@ -1232,11 +1226,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	loadJobTitles : function(locationId, unionId) {
 		var me = this;
-		if (me.lookupReference('jobTitleCombo')) {
-			me.lookupReference('jobTitleCombo').reset();
+		var jobTitleCombo=me.lookupReference('jobTitleCombo');
+		if (jobTitleCombo) {
+			jobTitleCombo.reset();
 			me.lookupReference('jobTitleComboDspField').reset();
 		}
-		var jobTitleStore = me.getStore('jobTitleComboList');
+		var jobTitleStore = jobTitleCombo.getStore();
 		jobTitleStore.getProxy().setExtraParams({
 			'clientId' : Helper.getClientId(),
 			'projectId' : Helper.getProjectId(),
@@ -1245,7 +1240,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			'unionId' : unionId,// get union id based upon
 			'isHRCSchedules' : 0
 		});
-		jobTitleStore.load();
+		jobTitleStore.load({callback:function(){
+			jobTitleCombo.setStore(jobTitleStore);
+		}});
+		
 	},
 
 	loadHirelocations : function(locationId, unionId) {
