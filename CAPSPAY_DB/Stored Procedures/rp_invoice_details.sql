@@ -458,7 +458,7 @@ AS
                  'Workers Compensation' AS category_name,
                  4 AS category,
                  2 AS category_order,
-                 iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation') AS item_description,
+                 CONCAT(IIF(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),' ',ISNULL(wctype.Description,'')) AS item_description,
                  ISNULL(comp.work_state,''),
                  1 AS sort_order,
                  SUM(isnull(comp.amount_billed_on, 0)) AS billed_on,
@@ -487,7 +487,7 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
-        iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),
+        CONCAT(IIF(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),' ',ISNULL(wctype.Description,'')),
         ISNULL(comp.work_state,''),
         comp.calc_by
 
