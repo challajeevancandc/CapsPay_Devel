@@ -371,6 +371,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					// forceSelection : true,
 					labelClsExtra : 'timecardCls',
 					reference : 'jobTitleCombo',
+					triggerAction: 'all',
 					bind : {
 						store : '{jobTitleComboList}'
 					},
