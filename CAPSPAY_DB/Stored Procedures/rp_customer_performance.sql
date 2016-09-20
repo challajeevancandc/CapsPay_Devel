@@ -69,10 +69,10 @@ AS
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Param_Str = CONCAT(@V_Param_Str, 'Client: ', (SELECT TOP 1 client_name
+            SET @V_Param_Str = CONCAT(@V_Param_Str, 'Client: ', (SELECT TOP 1 am_customer_num
                                                                  FROM   Capspay.Cl_Client
                                                                  WHERE  client_id IN (SELECT *
-                                                                                      FROM   #tmp_client_id)))
+                                                                                      FROM   #tmp_client_id)), ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
@@ -108,6 +108,7 @@ AS
       IF @P_Check_Date_From IS NOT NULL
         BEGIN
             SET @V_Param_Str = CONCAT(@V_Param_Str, 'Check Date: ', FORMAT(CONVERT(DATE, @P_Check_Date_From), 'MM/dd/yyyy')) --FORMAT(CONVERT(DATE,@pInvoiceDate_from),'MM/d/yyyy')
+
             IF @P_Check_Date_To IS NOT NULL
                AND @P_Check_Date_To != @P_Check_Date_From
               SET @V_Param_Str = CONCAT(@V_Param_Str, ' to ', FORMAT(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ')
@@ -146,8 +147,8 @@ AS
              cempname,
              cperftype,
              cperfdesc,
-             SUM(njobs) AS njobs,
-             SUM(ndays) AS ndays,
+             COUNT(DISTINCT njobs) AS njobs,
+             COUNT(DISTINCT ndays) AS ndays,
              user_name,
              eor_corp_name,
              parameters
@@ -157,8 +158,8 @@ AS
                          CONCAT(cl_emp.last_name, ', ', cl_emp.first_name) AS cempname,
                          sched_occ.occ_code AS cperftype,
                          sched_occ.description AS cperfdesc,
-                         COUNT(DISTINCT proj.project_id) AS njobs,
-                         COUNT(DISTINCT tcg.work_start_date) AS ndays,
+                         proj.project_id AS njobs,
+                         tcg.work_start_date AS ndays,
                          CONCAT(COALESCE(sys_user.first_name, ''), ' ', COALESCE(sys_user.last_name, '')) AS user_name,
                          eor.corp_name AS eor_corp_name,
                          @V_Param_Str AS parameters
@@ -199,19 +200,21 @@ AS
                                OR emp_master.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To)
                          AND (@P_Work_Date_From IS NULL
                                OR tcg.work_start_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
+                         AND (@P_Check_Date_From IS NULL
+                               OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
                          AND (COALESCE(@P_Radio_Button, '') <> '1'
                                OR (con.am_contract_type NOT LIKE 'MVA2%'
                                    AND con.am_contract_type NOT LIKE 'MVA3%'
                                    AND con.am_contract_type NOT LIKE 'MVA4%'))
-              GROUP      BY
-                cl.client_id,
-                cl.client_name,
-                cl_emp.am_employee_num,
-                CONCAT(cl_emp.last_name, ', ', cl_emp.first_name),
-                sched_occ.occ_code,
-                sched_occ.description,
-                CONCAT(COALESCE(sys_user.first_name, ''), ' ', COALESCE(sys_user.last_name, '')),
-                eor.corp_name
+              --GROUP      BY
+              --  cl.client_id,
+              --  cl.client_name,
+              --  cl_emp.am_employee_num,
+              --  concat(cl_emp.last_name, ', ', cl_emp.first_name),
+              --  sched_occ.occ_code,
+              --  sched_occ.description,
+              --  concat(COALESCE(sys_user.first_name, ''), ' ', COALESCE(sys_user.last_name, '')),
+              --  eor.corp_name
               UNION ALL
               SELECT     cl.client_id AS ccustno,
                          cl.client_name AS ccompany,
@@ -219,8 +222,8 @@ AS
                          CONCAT(cl_emp.last_name, ', ', cl_emp.first_name) AS cempname,
                          sched_occ.occ_code AS cperftype,
                          sched_occ.description AS cperfdesc,
-                         COUNT(DISTINCT proj.project_id) AS njobs,
-                         COUNT(DISTINCT tce.expense_date) AS ndays,
+                         proj.project_id AS njobs,
+                         tce.expense_date AS ndays,
                          CONCAT(COALESCE(sys_user.first_name, ''), ' ', COALESCE(sys_user.last_name, '')) AS user_name,
                          eor.corp_name AS eor_corp_name,
                          @V_Param_Str AS parameters
@@ -261,19 +264,21 @@ AS
                                OR emp_master.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To)
                          AND (@P_Work_Date_From IS NULL
                                OR tce.expense_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
+                         AND (@P_Check_Date_From IS NULL
+                               OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
                          AND (COALESCE(@P_Radio_Button, '') <> '1'
                                OR (con.am_contract_type NOT LIKE 'MVA2%'
                                    AND con.am_contract_type NOT LIKE 'MVA3%'
                                    AND con.am_contract_type NOT LIKE 'MVA4%'))
-              GROUP      BY
-                cl.client_id,
-                cl.client_name,
-                cl_emp.am_employee_num,
-                CONCAT(cl_emp.last_name, ', ', cl_emp.first_name),
-                sched_occ.occ_code,
-                sched_occ.description,
-                CONCAT(COALESCE(sys_user.first_name, ''), ' ', COALESCE(sys_user.last_name, '')),
-                eor.corp_name
+              --GROUP      BY
+              --  cl.client_id,
+              --  cl.client_name,
+              --  cl_emp.am_employee_num,
+              --  concat(cl_emp.last_name, ', ', cl_emp.first_name),
+              --  sched_occ.occ_code,
+              --  sched_occ.description,
+              --  concat(COALESCE(sys_user.first_name, ''), ' ', COALESCE(sys_user.last_name, '')),
+              --  eor.corp_name
               UNION ALL
               SELECT     cl.client_id AS ccustno,
                          cl.client_name AS ccompany,
@@ -281,8 +286,8 @@ AS
                          CONCAT(cl_emp.last_name, ', ', cl_emp.first_name) AS cempname,
                          sched_occ.occ_code AS cperftype,
                          sched_occ.description AS cperfdesc,
-                         COUNT(DISTINCT proj.project_id) AS njobs,
-                         COUNT(DISTINCT tco.other_pay_date) AS ndays,
+                         proj.project_id AS njobs,
+                         tco.other_pay_date AS ndays,
                          CONCAT(COALESCE(sys_user.first_name, ''), ' ', COALESCE(sys_user.last_name, '')) AS user_name,
                          eor.corp_name AS eor_corp_name,
                          @V_Param_Str AS parameters
@@ -323,19 +328,22 @@ AS
                                OR emp_master.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To)
                          AND (@P_Work_Date_From IS NULL
                                OR tco.other_pay_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
+                         AND (@P_Check_Date_From IS NULL
+                               OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
                          AND (COALESCE(@P_Radio_Button, '') <> '1'
                                OR (con.am_contract_type NOT LIKE 'MVA2%'
                                    AND con.am_contract_type NOT LIKE 'MVA3%'
                                    AND con.am_contract_type NOT LIKE 'MVA4%'))
-              GROUP      BY
-                cl.client_id,
-                cl.client_name,
-                cl_emp.am_employee_num,
-                CONCAT(cl_emp.last_name, ', ', cl_emp.first_name),
-                sched_occ.occ_code,
-                sched_occ.description,
-                CONCAT(COALESCE(sys_user.first_name, ''), ' ', COALESCE(sys_user.last_name, '')),
-                eor.corp_name) AS emp
+             --GROUP      BY
+             --  cl.client_id,
+             --  cl.client_name,
+             --  cl_emp.am_employee_num,
+             --  concat(cl_emp.last_name, ', ', cl_emp.first_name),
+             --  sched_occ.occ_code,
+             --  sched_occ.description,
+             --  concat(COALESCE(sys_user.first_name, ''), ' ', COALESCE(sys_user.last_name, '')),
+             --  eor.corp_name
+             ) AS emp
       GROUP  BY
         ccustno,
         ccompany,
