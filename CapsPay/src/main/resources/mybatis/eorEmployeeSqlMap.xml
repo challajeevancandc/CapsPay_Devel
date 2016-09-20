@@ -143,6 +143,7 @@
                 AND emp.ssn LIKE #{ssn}
                 AND emp.first_name LIKE #{firstName}
                 AND emp.last_name LIKE #{lastName}
+                AND t1.status = 'A'
         ORDER BY emp.ssn;
     </select>
     
