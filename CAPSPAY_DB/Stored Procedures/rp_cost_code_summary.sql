@@ -39,6 +39,15 @@ AS
       DECLARE @V_Gross_Lines AS Capspay.UTP_TBL_GROSS_LINES
       DECLARE @V_Sql NVARCHAR(Max);
 
+	 IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+	 DROP TABLE #tmp_client_id
+
+	 IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+	 DROP TABLE #tmp_project_id
+
+	 IF OBJECT_ID('tempdb..#tmp_cpjn_id') IS NOT NULL
+	 DROP TABLE #tmp_cpjn_id
+
       CREATE TABLE #tmp_client_id
         (
            client_id INT
@@ -212,9 +221,6 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_CR_Keys2') IS NOT NULL
         DROP TABLE #tmp_cr_keys2
-
-      IF OBJECT_ID('tempdb..#tmp_CR_Keys0') IS NOT NULL
-        DROP TABLE #tmp_cr_keys0
 
       IF OBJECT_ID('tempdb..#tmp_CR_Tx') IS NOT NULL
         DROP TABLE #tmp_cr_tx
@@ -409,24 +415,24 @@ AS
       INSERT #tmp_cr_keys
       SELECT     tcg.timecard_header_id,
                  inv_grp.eor_id AS ideor,
-                 cli.client_id AS idClient,
-                 COALESCE(proj.cost_group_id, cli.cost_group_id) AS idCost_group,
-                 batch.invoice_id AS idInvoice,
-                 sheet.pay_sheet_id AS idpay_sheet,
-                 isnull(cliProd.client_prod_job_num_id, 0) AS idclient_prod_job_num,
+                 MAX(cli.client_id) AS idClient,
+                 MAX(COALESCE(proj.cost_group_id, cli.cost_group_id)) AS idCost_group,
+                 MAX(batch.invoice_id) AS idInvoice,
+                 MAX(sheet.pay_sheet_id) AS idpay_sheet,
+                 MAX(isnull(cliProd.client_prod_job_num_id, 0)) AS idclient_prod_job_num,
                  MIN(schOcc.occ_code) AS occ_code,
                  MIN(schOcc.description) AS occ_description,
                  MAX(tcg.work_state) AS work_state,
                  MAX(unionlocal.description) AS union_name,
-                 COALESCE(proj.tracking_key_set_id, cli.tracking_key_set_id) AS idTracking_key_set,
+                 MAX(COALESCE(proj.tracking_key_set_id, cli.tracking_key_set_id)) AS idTracking_key_set,
                  MIN(tcg.work_start_date) AS work_start_date,
                  MAX(tcg.work_end_date) AS work_end_date,
-                 CASE
+                 MAX(CASE
                    WHEN clType.client_type = 'FEATURE' THEN
                      1
                    ELSE
                      0
-                 END AS is_feature
+                 END) AS is_feature
       FROM       Capspay.Pr_Invoice_Group inv_grp
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -457,26 +463,9 @@ AS
                             AND tcg.work_start_date <= @P_Work_Date_To)))
       GROUP      BY
         tcg.timecard_header_id,
-        inv_grp.eor_id,
-        cli.client_id,
-        proj.cost_group_id,
-        cli.cost_group_id,
-        batch.invoice_id,
-        sheet.pay_sheet_id,
-        cliProd.client_prod_job_num_id,
-        proj.tracking_key_set_id,
-        cli.tracking_key_set_id,
-        clType.client_type
+        inv_grp.eor_id
 
       --  create dummy pay_sheet (id = -1)row for each invoice (used for batch fees)
-      SELECT TOP 0 *
-      INTO   #tmp_cr_keys0
-      FROM   #tmp_cr_keys
-
-      INSERT #tmp_cr_keys0
-      SELECT *
-      FROM   #tmp_cr_keys
-
       INSERT #tmp_cr_keys
              (ideor,
               idclient,
@@ -490,7 +479,7 @@ AS
               idtracking_key_set,
               is_feature)
       SELECT ideor,
-             idclient,
+             MAX(idclient),
              idcost_group,
              idinvoice,
              -1 AS idPay_sheet,
@@ -500,10 +489,9 @@ AS
              '' AS union_name,
              MAX(idtracking_key_set) AS idTracking_key_set,
              MAX(is_feature) AS is_feature
-      FROM   #tmp_cr_keys0
+      FROM   #tmp_cr_keys
       GROUP  BY
         ideor,
-        idclient,
         idcost_group,
         idinvoice
 
@@ -2194,9 +2182,6 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_CR_Keys2') IS NOT NULL
         DROP TABLE #tmp_cr_keys2
-
-      IF OBJECT_ID('tempdb..#tmp_CR_Keys0') IS NOT NULL
-        DROP TABLE #tmp_cr_keys0
 
       IF OBJECT_ID('tempdb..#tmp_CR_Tx') IS NOT NULL
         DROP TABLE #tmp_cr_tx
