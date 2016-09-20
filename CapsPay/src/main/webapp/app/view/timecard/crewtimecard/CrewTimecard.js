@@ -813,14 +813,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					width : 50,
 					renderer : function(value, metaData) {
-						return Ext.Date.format(new Date(value + ' '), 'D');
+						return Ext.Date.format(new Date(value + ''), 'D');
 					}
 				}, {
 					text : 'Date',
 					dataIndex : 'gridDate',
 					hideable : false,
 					renderer : function(value) {
-						return Ext.Date.format(new Date(value + ' '), 'm/d/y');
+						return Ext.Date.format(new Date(value + ''), 'm/d/y');
 					},
 					width : 75
 				}, {
@@ -851,7 +851,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					/*
 					 * editor : { xtype : 'numberfield', maxValue : 7, minValue : 0, //prevents negative numbers // Remove spinner buttons, and arrow key and mouse wheel listeners hideTrigger : true, keyNavEnabled : false, mouseWheelEnabled : false },
 					 */
-					width : 50
+					width : 60
 				}, {
 					text : 'Con',
 					dataIndex : 'gridConsecutiveDay',
