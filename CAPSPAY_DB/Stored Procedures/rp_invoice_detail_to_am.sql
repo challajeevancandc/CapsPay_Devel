@@ -20,73 +20,16 @@ join capspay.tc_timecard_header tch on ps.pay_sheet_id = tch.pay_sheet_id
 join capspay.tc_timecard_billing_Deduction ded on tch.timecard_header_id = ded.timecard_header_id
 	and ded.is_deleted = 0
 where ig.pay_date >= '2016-01-01'
+212180
+211863
+212348
+212211
+212264
+212278
+213900
 
-
-  select * from capspay.pr_invoice where Invoice_group_id = 192583;
-  select * from capspay.pr_invoice where Invoice_group_id = 204470;
-  select * from capspay.pr_invoice where Invoice_group_id = 217864;
-  select * from capspay.pr_invoice where Invoice_group_id = 217864;
-  select * from capspay.pr_invoice where Invoice_group_id = 253813;
-  select * from capspay.pr_invoice where Invoice_group_id = 192583;
-  select * from capspay.pr_invoice where Invoice_group_id = 210453;
-  select * from capspay.pa_batch where invoice_id = 217062;
-  select * from capspay.pr_invoice where invoice_num = 1000618449;
-  
-  EXEC capspay.rp_invoice_detail_to_am 224475;
-  EXEC capspay.rp_invoice_detail_to_am 253813;
-  EXEC capspay.rp_invoice_detail_to_am 224475;
   EXEC capspay.rp_invoice_detail_to_am 205273;
-  2016-01-06	198697	1000556819	205273	324757
-
-  
-  
-  select Invoice_id from capspay.pr_invoice where invoice_num = '1000408770'
-  
-  
-  SELECT t1.Batch_Id, t1.bb_amount, t2.paid_out
-  FROM
-  (
-  
-  SELECT t1.*, t2.*
-  FROM
-  (
-  SELECT -- ba.Batch_Id, ba.pay_date, bb.*
-  	ig.Invoice_Group_Id,
-  	ba.Batch_Id, SUM(amount) as bb_amount
-  FROM [CapsPay].pr_invoice_group ig
-  	JOIN [CapsPay].pr_invoice inv on ig.Invoice_Group_Id = inv.Invoice_Group_id
-  		AND ig.Is_Deleted = 0
-  		AND ig.is_sent_to_accounting = 1
-  	JOIN [CapsPay].pa_batch ba ON inv.Invoice_Id = ba.Invoice_Id
-  		AND ba.Is_Deleted = 0
-  JOIN [CapsPay].pa_batch_billing bb on ba.Batch_Id = bb.Batch_Id
-  	AND ba.Is_Deleted = 0
-  	AND bb.Is_Deleted = 0
-  GROUP BY ba.Batch_Id, ig.Invoice_Group_Id
-  ) t1
-  JOIN
-  (
-  SELECT 
-  	ig.Invoice_Group_Id,
-  	tch.Batch_Id, SUM(G_Gross) paid_out
-  FROM [CapsPay].pr_invoice_group ig
-  	JOIN [CapsPay].pr_invoice inv on ig.Invoice_Group_Id = inv.Invoice_Group_id
-  		AND ig.Is_Deleted = 0
-  		AND ig.is_sent_to_accounting = 1
-  	JOIN [CapsPay].pa_batch ba ON inv.Invoice_Id = ba.Invoice_Id
-  		AND ba.Is_Deleted = 0
-  	JOIN [CapsPay].tc_timecard_header tch
-  		on tch.Batch_Id = ba.Batch_Id
-  	JOIN [CapsPay].tc_timecard_gross tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-  		AND tch.Is_Deleted = 0
-  		and tcg.Is_Deleted = 0
-  GROUP BY tch.Batch_Id, ig.Invoice_Group_Id
-  ) t2
-  ON t1.Invoice_Group_Id = t2.Invoice_Group_Id
-  	AND t1.Batch_id = t2.Batch_Id
-  ORDER BY bb_amount, paid_out
-  
-  1000408770 -> batch fees of 4320, invoice total of 114939.74
+  EXEC capspay.rp_invoice_detail_to_am 213900;
   
   */
       --  ------------------------------
@@ -205,13 +148,13 @@ where ig.pay_date >= '2016-01-01'
       	tch.Timecard_Header_Id AS Pay_Card_Id, 
           tch.Timecard_Header_Id, 
           'Miscellaneous & Advances' AS item_type,
-          MAX(dedType.deduction_type) AS item_code,
-          MAX(dedType.description) AS item_description,
+          LEFT(MAX(dedType.deduction_type), 50) AS item_code,
+          LEFT(MAX(dedType.description), 50) AS item_description,
           NULL AS union_name,
           NULL AS contract_type ,
           NULL AS contract_name ,
           NULL AS schedule_code ,
-          billing.work_state AS state,
+          LEFT(billing.work_state, 2) AS state,
           -- dedType.sort_order,
           
           '01' AS sort_order,
@@ -233,7 +176,7 @@ where ig.pay_date >= '2016-01-01'
       	  '0000-00-00' AS exp_mask,
       	  '0000-00-00' AS rev_mask_corp,
       	  '0000-00-00' AS exp_mask_corp,
-          dedType.gl_acct AS gl_acct_deduction,
+          LEFT(dedType.gl_acct, 20) AS gl_acct_deduction,
           '0000-00-00' AS lia_gl_acct,
           '0000-00-00' AS rev_gl_acct,
           '0000-00-00' AS exp_gl_acct
