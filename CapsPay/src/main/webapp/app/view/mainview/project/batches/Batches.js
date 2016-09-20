@@ -85,6 +85,16 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			listeners : {
 				change : 'showAllProjectBatchClick'
 			}
+		}, {
+			xtype : 'displayfield',
+			fieldCls : 'displayfield-batch',
+			fieldLabel : '',
+			labelWidth : 190,
+			labelSeparator : '',
+			margin : '0 0 0 40',
+			hidden : true,
+			value : 'Client Has Outstanding Balance, Please Contact Supervisor.',
+			reference : 'showHasOutstandingMsg'
 		}],
 
 		columns : [{

@@ -231,7 +231,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.setFieldValues();
 		me.showInternalFields(!Helper.isClientUser());
 		me.setWorkStartDateLimit();
-
+		
+		if (Helper.getCurrentClientData().isHasOutstandingBalance == 1 && !Helper.isClientUser()) {
+			me.lookupReference('showHasOutstandingMsg').show();
+		}
 		me.enableOrDisableButtons(false, true, true, true, true, true);
 		if (Helper.isClientUser()) {
 			me.lookupReference('txtDueDate').hide();
@@ -959,6 +962,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 								me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 								me.setShootDateField();
 								me.setFieldValues();
+								if (Helper.getCurrentClientData().isHasOutstandingBalance == 1 && !Helper.isClientUser()) {
+									Helper.showMessage('', 'Client Has Outstanding Balance, Please Contact Supervisor.', null, Ext.MessageBox.ALTER);
+								}
 							} else {
 								// Hide the progress bar upon success of operation
 								Ext.MessageBox.hide();

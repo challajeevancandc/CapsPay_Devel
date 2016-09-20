@@ -584,6 +584,12 @@ img.logoImg {
 	padding-top : 5px;
 }
 
+.displayfield-batch {
+	text-transform:uppercase; color:red;
+	font-weight: bold;
+	padding-top : 3px;
+}
+
 .displayfield-headerCombos {
 	text-transform:uppercase; color:#0c3663;
 	font-weight: bold;
