@@ -969,6 +969,12 @@ SET     File_name = 'new_hire_aeg.jasper',
         Updated_On = GETDATE()
 WHERE   Report_Code = 'TJ_AEGNEWHIRE';
 
+UPDATE  CapsPay.Rp_Report
+SET     File_name = 'rose_quarter_check_roster.jasper',
+        Update_Count = Update_Count + 1,
+        Updated_On = GETDATE()
+WHERE   Report_Code = 'TJ_CHKROSAEG';
+
 UPDATE CapsPay.Rp_Report_Param SET Is_Deleted = 1 WHERE Report_Param_Id = 10731
 
 UPDATE CapsPay.Rp_Param SET Param_Type = 'LOOKUPRANGEV', Source_Sql = 'SELECT DISTINCT loc_state  AS sourceDisplayValue, loc_state  AS sourceReportValue FROM CapsPay.su_location WHERE Loc_State<>'' '' ORDER BY loc_state' WHERE Param_Id = 20
