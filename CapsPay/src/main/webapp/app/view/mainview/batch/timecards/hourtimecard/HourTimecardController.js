@@ -2125,8 +2125,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				var batchStatus = Helper.getCurrentBatchData().batchStatus;
 				var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 				Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
-				hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
-				hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
+				hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate'), 'm/d/Y'));
+				hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate'), 'm/d/Y'));
 				hourcardGrossRecord.commit();
 				/*
 				 * if (hourcardGrossRecord.getData().payTypeCode == null) { me.lookupReference('payTypeDescription').setValue(hourcardGrossRecord.getData().payTypeCode); }
