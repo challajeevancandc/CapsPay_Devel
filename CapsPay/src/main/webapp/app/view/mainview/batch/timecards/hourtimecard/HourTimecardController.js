@@ -1012,12 +1012,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var hourTimecardListStore = me.getStore('hourTimecardList');
 			hourTimecardListStore.each(function(record) {
 				if (isUpdateClick) {
-					if (Ext.util.Format.date(new Date(record.get('workStartDate') + ''), Helper.getDefaultDateFormat()) == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat()) && (record.get('payType') == hourcardGross.get('payType'))
+					if (Ext.util.Format.date(new Date(record.get('workStartDate') + ' '), Helper.getDefaultDateFormat()) == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat()) && (record.get('payType') == hourcardGross.get('payType'))
 							&& (record.get('timecardGrossId') != hourcardGross.get('timecardGrossId'))) {
 						duplicate = true;
 					}
 				} else {
-					if (Ext.util.Format.date(new Date(record.get('workStartDate') + ''), Helper.getDefaultDateFormat()) == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat()) && (record.get('payType') == hourcardGross.get('payType'))) {
+					if (Ext.util.Format.date(new Date(record.get('workStartDate') + ' '), Helper.getDefaultDateFormat()) == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat()) && (record.get('payType') == hourcardGross.get('payType'))) {
 						duplicate = true;
 					}
 				}
@@ -1334,8 +1334,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.timecardGrossId = 0;
 				hourcardGross.timecardHeaderId = 0;
 			}
-			hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + '', 'Y-m-d');
-			hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + '', 'Y-m-d');
+			hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
+			hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
 			me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
 			hourcardGrossList.push(hourcardGross);
 		}
@@ -2125,8 +2125,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				var batchStatus = Helper.getCurrentBatchData().batchStatus;
 				var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 				Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
-				hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate'), 'm/d/Y'));
-				hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate'), 'm/d/Y'));
+				hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
+				hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
 				hourcardGrossRecord.commit();
 				/*
 				 * if (hourcardGrossRecord.getData().payTypeCode == null) { me.lookupReference('payTypeDescription').setValue(hourcardGrossRecord.getData().payTypeCode); }
