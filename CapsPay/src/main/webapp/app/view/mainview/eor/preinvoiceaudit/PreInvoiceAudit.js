@@ -258,7 +258,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			},
 			displayInfo : true
 		}],
-
+		selModel : {
+			selType : 'checkboxmodel'
+		},
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40

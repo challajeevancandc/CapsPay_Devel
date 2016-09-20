@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		var currentForm = me.lookupReference('regenerateReportWindowForm').getValues();
 		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var preInvoiceAudit = [];
+		var selectedId = "";
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 			var paramsObject = {
 				reportGroupId : currentForm.reportGroupId,
@@ -26,14 +27,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 				userId : Helper.getLoginUserId()
 			};
 			preInvoiceAudit.push(paramsObject);
-		}
-		
-		for (var i = 0; i < selectedRecord.length; i++ ) {
+			
 			var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord[i]);
 			var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
 			invoiceStore.set('invoiceGroupStatus', 'RUNNING');
 			invoiceStore.commit();
+			
+			if (selectedRecord[i].get('invoiceGroupId')) {
+				if (selectedId.length > 0)
+					selectedId += ',';
+				selectedId += selectedRecord[i].get('invoiceGroupId');
+			}
 		}
+		
 //		var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().selectionStartIdx;
 //		var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
 //		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
@@ -44,14 +50,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		// write Ajay request
 		me.sendAjaxRequest('gtnController/generateReports', preInvoiceAudit);
 
-		var selectedId = "";
-		for (var i = 0; i < selectedRecord.length; i++ ) {
-			if (selectedRecord[i].get('invoiceGroupId')) {
-				if (selectedId.length > 0)
-					selectedId += ',';
-				selectedId += selectedRecord[i].get('invoiceGroupId');
-			}
-		}
 		var msg = "Invoice Groups " + selectedId + " have been submitted for processing.  When the status has updated to 'Processed' the report can be viewed from Display Report.";
 
 		Ext.Msg.show({
