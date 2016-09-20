@@ -753,8 +753,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow');
 		var exportReportController = exportReportWindow.getController();
-		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-		exportReportController.invoiceGroupId = selectedRecord.invoiceGroupId;
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var invoiceGroupIds = "";
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			if (selectedRecord[i].get('invoiceGroupId')) {
+				if (invoiceGroupIds.length > 0)
+					invoiceGroupIds += ',';
+				invoiceGroupIds += selectedRecord[i].get('invoiceGroupId');
+			}
+		}
+		exportReportController.invoiceGroupId = invoiceGroupIds;
 		
 		exportReportController.parentViewController = me;
 	},
