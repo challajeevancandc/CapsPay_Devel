@@ -75,20 +75,26 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			if (sourceSql == null || sourceSql.trim().isEmpty()) {
 				String[] displayCols = sourceDisplayValue.split(",");
-				StringBuffer sourceDisplayValueParam = new StringBuffer(" coalesce(t1.").append(displayCols[0]).append(",'') ");
+				StringBuffer sourceDisplayValueParam = new StringBuffer(" COALESCE(t1.").append(displayCols[0]).append(",'') ");
 				StringBuffer searchValueParam = new StringBuffer("AND ( t1.").append(displayCols[0]).append(" LIKE '%").append(searchValue).append("%' ");
 				StringBuffer orderBy = new StringBuffer(" t1.").append(displayCols[0]);
 
 				if (displayCols.length > 1) {
 					sourceDisplayValueParam.insert(0, "CONCAT(");
 					for (int i = 1; i < displayCols.length; i++) {
-						sourceDisplayValueParam.append(", ' - ', coalesce(t1.").append(displayCols[i]).append(",'') ");
+						sourceDisplayValueParam.append(", ' - ', COALESCE(t1.").append(displayCols[i]).append(",'') ");
 						searchValueParam.append(" OR t1.").append(displayCols[i]).append(" LIKE '%").append(searchValue).append("%' ");
 						orderBy.append(", t1.").append(displayCols[i]);
 					}
 					sourceDisplayValueParam.append(" ) ");
 				}
 				searchValueParam.append(" ) ");
+				
+				// For Office Parameter
+				if (sourceTable != null && sourceTable.equals("ax_office") && sourceDisplayValueParam != null && sourceDisplayValueParam.toString().contains("Process_Center_Name")) {
+					sourceDisplayValueParam = new StringBuffer("CONCAT(COALESCE(t1.Office_abrev, '')," + "' - '," + " COALESCE(t1.Process_Center_Name,''))");
+				}
+				
 				Map<String, Object> params = new HashMap<String, Object>();
 				params.put("sourceReportValue", sourceReportValue);
 				params.put("sourceDisplayValue", sourceDisplayValueParam);
