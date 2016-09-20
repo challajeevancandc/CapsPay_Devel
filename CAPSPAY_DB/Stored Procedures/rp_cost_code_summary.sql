@@ -75,6 +75,9 @@ AS
            cpjn_id VARCHAR(15)
         )
 
+      SET @P_Cpjob_Id='''' + REPLACE(@P_Cpjob_Id, ',', ''',''')
+                        + ''''
+
       SET @V_Sql='INSERT INTO #tmp_cpjn_id Select '
                  + REPLACE(@P_Cpjob_Id, ',', ' UNION ALL Select ')
 
@@ -910,7 +913,8 @@ AS
                  ws.wc_group_id AS idwc_group,
                  ws.wc_code_id AS idwc_code,
                  ws.state,
-                 MAX(ws.effective_date) AS effective_date
+                 MAX(ws.effective_date) AS effective_date,
+			  MAX(ws.sub_wc_code) AS max_sub_wc_code /*to handle same effective date wc_codes*/
       INTO       #wc_state_effective
       FROM       #tmp_cr_keys
       INNER JOIN Capspay.Pr_Invoice inv ON #tmp_Cr_Keys.idinvoice = inv.invoice_id
@@ -1030,6 +1034,7 @@ AS
                                                 AND #wc_State_Effective.idwc_code = wcState.wc_code_id
                                                 AND #wc_State_Effective.state = wcState.state
                                                 AND #wc_State_Effective.effective_date = wcState.effective_date
+									   AND #wc_State_Effective.max_sub_wc_code=wcState.sub_wc_code
                                                 AND wcState.is_deleted = 0
                                                 AND wcState.is_employee_workers_comp = 0
       LEFT JOIN  Capspay.Hg_Schedule_Occupation hgScheduleOcc ON billing.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id
