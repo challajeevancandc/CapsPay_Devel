@@ -378,55 +378,44 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 
 	onRegenerateReportBtnClick : function(btn) {
 		var me = this;
-		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
-		for (var i = 0; i < selectedRecord.length; i++ ) {
-			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING") {
-				Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", null, Ext.Msg.ALERT);
-				return;
-			}
-		}
-		var preInvoiceAudit = [];
-		var selectedId = "";
-		for (var i = 0; i < selectedRecord.length; i++ ) {
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		if (selectedRecord.invoiceGroupStatus == "Running") {
+			Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
+		} else {
 			var paramsObject = {
-				invoiceGroupId : selectedRecord[i].get('invoiceGroupId'),
-				invoiceGroupStatus : selectedRecord[i].get('invoiceGroupStatus'),
-				projectId : selectedRecord[i].get('projectId'),
-				isCheckReissue : selectedRecord[i].get('isCheckReissue'),
+				invoiceGroupId : selectedRecord.invoiceGroupId,
+				invoiceGroupStatus : selectedRecord.invoiceGroupStatus,
+				projectId : selectedRecord.projectId,
+				isCheckReissue : selectedRecord.isCheckReissue,
 				userId : Helper.getLoginUserId()
-				/*
-				 * , isConsolidate : 1
-				 */
+			/*
+			 * , isConsolidate : 1
+			 */
 			};
-			preInvoiceAudit.push(paramsObject);
-			var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getStore().indexOf(selectedRecord[i]);
+			var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
 			var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex);
-			preInvoiceStore.set('invoiceGroupStatus', 'RUNNING');
-			preInvoiceStore.commit();
-			
-			if (selectedRecord[i].get('invoiceGroupId')) {
-				if (selectedId.length > 0)
-					selectedId += ',';
-				selectedId += selectedRecord[i].get('invoiceGroupId');
-			}
+			me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
+			me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
+			var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+			Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has beed submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
+			me.enableDisablebuttons(null);
+			me.sendAjaxRequestForRegenerateReport('gtnController/generateReports', paramsObject, preInvoiceStore);
 		}
-		
-		Helper.showMessage('Info', "Invoice Group " + selectedId + " has beed submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", null, Ext.Msg.ALERT);
-		me.enableDisablebuttons(null);
-		me.sendAjaxRequestForRegenerateReport('gtnController/generateReports', preInvoiceAudit);
+		/*
+		 * if (selectedRecord.length > 0) { if (selectedRecord.invoiceGroupStatus == "Running") { Helper.showMessage('ERROR', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ERROR); } else { Helper.showMessage(' ', "Invoice Group" + selectedRecord.invoiceGroupId + "
+		 * has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.INFO); me.processInvoiceGrp(btn); } }
+		 */
 	},
 
-	sendAjaxRequestForRegenerateReport : function(serviceUrl, preInvoiceAudit) {
+	sendAjaxRequestForRegenerateReport : function(serviceUrl, paramsObject, preInvoiceStore) {
 		var me = this;
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 6000000, // 120 seconds
 			method : 'POST',
-			headers : {
-				"Accept" : "application/json"
-			},
-			jsonData : preInvoiceAudit,
+			jsonData : paramsObject,
+			// jsonData : formValues,
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
@@ -439,6 +428,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					if (ex.Message) {
 						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 					}
+
 				}
 			},
 			failure : function(response) {

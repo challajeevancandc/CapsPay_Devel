@@ -14,42 +14,36 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 	onSubmitBtnClick : function(btn) {
 		var me = this;
 		var currentForm = me.lookupReference('regenerateReportWindowForm').getValues();
-		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
-		var preInvoiceAudit = [];
-		var selectedId = "";
-		for (var i = 0; i < selectedRecord.length; i++ ) {
-			var paramsObject = {
-				reportGroupId : currentForm.reportGroupId,
-				invoiceGroupId : selectedRecord[i].get('invoiceGroupId'),
-				invoiceGroupStatus : selectedRecord[i].get('invoiceGroupStatus'),
-				projectId : selectedRecord[i].get('projectId'),
-				isCheckReissue : selectedRecord[i].get('isCheckReissue'),
-				userId : Helper.getLoginUserId()
-			};
-			preInvoiceAudit.push(paramsObject);
-			
-			var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord[i]);
-			var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
-			invoiceStore.set('invoiceGroupStatus', 'RUNNING');
-			invoiceStore.commit();
-			
-			if (selectedRecord[i].get('invoiceGroupId')) {
-				if (selectedId.length > 0)
-					selectedId += ',';
-				selectedId += selectedRecord[i].get('invoiceGroupId');
-			}
-		}
-		
-//		var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().selectionStartIdx;
-//		var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
-//		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
-//		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).commit();
+		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid');
+
+		currentForm.updateUser = Helper.getLoginUserId();
+		var paramsObject = {
+			reportGroupId : currentForm.reportGroupId,
+			invoiceGroupId : selectedRecord.getSelection()[0].get('invoiceGroupId'),
+			invoiceGroupStatus : selectedRecord.getSelection()[0].get('invoiceGroupStatus'),
+			projectId : selectedRecord.getSelection()[0].get('projectId'),
+			isCheckReissue : selectedRecord.getSelection()[0].get('isCheckReissue'),
+			userId : Helper.getLoginUserId()
+		};
+
+		var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().selectionStartIdx;
+		var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
+		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
+		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).commit();
 
 		me.getView().destroy();
 		me.parentViewController.enableDisablebuttons(null);
 		// write Ajay request
-		me.sendAjaxRequest('gtnController/generateReports', preInvoiceAudit);
+		me.sendAjaxRequest('gtnController/generateReports', paramsObject, invoiceStore);
 
+		var selectedId = "";
+		for (var i = 0; i < selectedRecord.getSelection().length; i++ ) {
+			if (selectedRecord.getSelection()[i].get('invoiceGroupId')) {
+				if (selectedId.length > 0)
+					selectedId += ',';
+				selectedId += selectedRecord.getSelection()[i].get('invoiceGroupId');
+			}
+		}
 		var msg = "Invoice Groups " + selectedId + " have been submitted for processing.  When the status has updated to 'Processed' the report can be viewed from Display Report.";
 
 		Ext.Msg.show({
@@ -60,17 +54,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		});
 
 	},
-	sendAjaxRequest : function(serviceUrl, preInvoiceAudit) {
+	sendAjaxRequest : function(serviceUrl, paramsObject, invoiceStore) {
 		var me = this;
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 6000000, // 120 seconds
 			method : 'POST',
-			headers : {
-				"Accept" : "application/json"
-			},
-			jsonData : preInvoiceAudit,
+			jsonData : paramsObject,
+			// jsonData : formValues,
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);

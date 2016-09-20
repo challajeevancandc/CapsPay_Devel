@@ -753,16 +753,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow');
 		var exportReportController = exportReportWindow.getController();
-		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
-		var invoiceGroupIds = "";
-		for (var i = 0; i < selectedRecord.length; i++ ) {
-			if (selectedRecord[i].get('invoiceGroupId')) {
-				if (invoiceGroupIds.length > 0)
-					invoiceGroupIds += ',';
-				invoiceGroupIds += selectedRecord[i].get('invoiceGroupId');
-			}
-		}
-		exportReportController.invoiceGroupId = invoiceGroupIds;
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		exportReportController.invoiceGroupId = selectedRecord.invoiceGroupId;
 		
 		exportReportController.parentViewController = me;
 	},
@@ -869,18 +861,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	onRegenerateReportBtnClick : function(btn) {
 		var me = this;
-		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
-		for (var i = 0; i < selectedRecord.length; i++ ) {
-			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING") {
-				Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
-				return;
-			}
-		}
-		var regenerateReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow');
-		var regenerateReportController = regenerateReportWindow.getController();
-		regenerateReportController.lookupReference('reportGroupCmb').setValue(selectedRecord.reportGroupId);
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING") {
+			Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
+		} else {
+			var regenerateReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow');
+			var regenerateReportController = regenerateReportWindow.getController();
+			regenerateReportController.lookupReference('reportGroupCmb').setValue(selectedRecord.reportGroupId);
 
-		regenerateReportController.parentViewController = me;
+			regenerateReportController.parentViewController = me;
+		}
 		// write code here to regenerate report
 		// this.processInvoiceGrp(btn);
 
