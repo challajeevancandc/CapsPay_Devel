@@ -2152,7 +2152,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (batchStatus != null && batchStatus != "" && batchStatus.length > 0) {
 			var isHasOutstandingBalance = (Helper.getCurrentClientData().isHasOutstandingBalance == 1 && Helper.getUserType() == "I");
 			me.lookupReference('titleInfo').setText(
-					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
+					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:red;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
 							+ (isHasOutstandingBalance ? "Client Has Outstanding Balance, Please Contact Supervisor." : "") + "</b>");
 		}
 
