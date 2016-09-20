@@ -33,7 +33,7 @@
 	<parameter name="pInvoiceDate_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_TO" class="java.lang.String">
+	<parameter name="pInvoiceDate_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pDueDate_from" class="java.lang.String">
@@ -72,7 +72,7 @@
     $P{pBatch_from},
     $P{pBatch_to},
     $P{pInvoiceDate_from},
-    $P{pInvoiceDate_TO},
+    $P{pInvoiceDate_to},
     $P{pDueDate_from},
     $P{pDueDate_to},
     $P{pCheckDate_from},
