@@ -6,6 +6,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
+import java.util.RandomAccess;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
@@ -36,7 +38,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		String reportName = report.getReportName() + ".jasper";
 		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
 		String reportFileName = reportDir + reportName;
-		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
+		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new Random().nextInt(1000);
 		String printFile = uniqueFilename + ".jprint";
 		String destinationFile = environment.getProperty("FILESERVER_TMPPATH") + printFile;
 		
