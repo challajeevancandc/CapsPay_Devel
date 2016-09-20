@@ -813,14 +813,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					width : 50,
 					renderer : function(value, metaData) {
-						return Ext.Date.format(new Date(value + ''), 'D');
+						return Ext.Date.format(new Date(value), 'D');
 					}
 				}, {
 					text : 'Date',
 					dataIndex : 'gridDate',
 					hideable : false,
 					renderer : function(value) {
-						return Ext.Date.format(new Date(value + ''), 'm/d/y');
+						return Ext.Date.format(new Date(value), 'm/d/y');
 					},
 					width : 75
 				}, {
