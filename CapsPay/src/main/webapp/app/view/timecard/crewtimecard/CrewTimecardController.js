@@ -5125,6 +5125,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.requestType = "NewTimesSameEmployee";
 		// Increment Start Date by 1 Week
 		me.lookupReference('startofWeekField').getRawValue();
+		
+		if (me.crewTimecardData) {
+			me.crewTimecardData.timecardHeaderId = null;
+		}
+		
 		var startDate = Ext.Date.parse(me.lookupReference('startofWeekField').getRawValue(), 'm/d/Y');
 		startDate = Ext.Date.add(startDate, Ext.Date.DAY, 7);
 		me.lookupReference('startofWeekField').setValue(startDate);
@@ -5134,9 +5139,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('employeeGrossField').setValue('0.00');
 		me.lookupReference('computedByInfoLbl').setValue('');
 	},
+	
 	onInputNextTimecardBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('timecardHeaderPanel').reset();
+		if (me.crewTimecardData) {
+			me.crewTimecardData.timecardHeaderId = null;
+		}
 		if (Helper.getClientType() == "COMMERCIAL") {
 			me.lookupReference('jobTitleCombo').getStore().removeAll();
 		}
@@ -5160,10 +5169,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		/** *end of Time Card Grid default column setting Start ** */
 		me.setTrackingKeysColumn();
 	},
+	
 	onDuplicateEmployeeAndTimesToFollowingWeekBtnClick : function(btn) {
 		var me = this;
 		me.timecardHeaderId = null;
 		me.lookupReference('timecardHeaderId').setValue(null);
+		
+		if (me.crewTimecardData) {
+			me.crewTimecardData.timecardHeaderId = null;
+		}
+		
 		me.requestType = "CopyTimesSameEmployee";
 		// Increment Start Date by 1 Week
 		me.lookupReference('startofWeekField').getRawValue();
@@ -5181,9 +5196,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('employeeGrossField').setValue('0.00');
 		me.lookupReference('computedByInfoLbl').setValue('');
 	},
+	
 	onRetainTimesForNextTimecardBtnClick : function(btn) {
 		var me = this;
 		me.timecardHeaderId = null;
+		if (me.crewTimecardData) {
+			me.crewTimecardData.timecardHeaderId = null;
+		}
 		me.showEmployeeSearchWindow();
 		me.requestType = "CopyTimesNewEmployee";
 	},
