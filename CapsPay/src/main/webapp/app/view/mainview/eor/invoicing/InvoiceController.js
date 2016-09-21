@@ -584,8 +584,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			currentForm.eorId = eorId;
 			currentForm.userId = Helper.getLoginUserId();
 			currentForm.officeId = officeId;
-			currentForm.clientId = clientId;
-			currentForm.projectId = projectId;
 			var printer = {
 				printerId : currentForm.printerId,
 				printerName : me.lookupReference('cmbCheckPrinter').getRawValue()
@@ -597,6 +595,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 			var jobs = {};
 			jobs = currentForm;
+			jobs.eorId = Helper.getEorId();
+			jobs.clientId = selectedRecord[i].get('clientId');
+			jobs.projectId = selectedRecord[i].get('projectId');
 			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
 			jobs.batchType = selectedRecord[i].get('batchType');
 			printJobs.push(jobs);
@@ -804,9 +805,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onPrintBtnClick : function() {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
-		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
-		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
 		var printJobs = [];
 		
@@ -815,8 +813,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			currentForm.eorId = eorId;
 			currentForm.userId = Helper.getLoginUserId();
 			currentForm.officeId = officeId;
-			currentForm.clientId = clientId;
-			currentForm.projectId = projectId;
 			var printer = {
 				printerId : currentForm.printerId,
 				printerName : me.lookupReference('cmbCheckPrinter').getRawValue()
@@ -828,6 +824,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 			var jobs = {};
 			jobs = currentForm;
+			jobs.eorId = Helper.getEorId();
+			jobs.clientId = selectedRecord[i].get('clientId');
+			jobs.projectId = selectedRecord[i].get('projectId');
 			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
 			jobs.batchType = selectedRecord[i].get('batchType');
 			printJobs.push(jobs);
