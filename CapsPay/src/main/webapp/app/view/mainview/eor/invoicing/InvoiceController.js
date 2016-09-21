@@ -543,7 +543,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
 		var currentForm = me.lookupReference('invoiceGroupForm').getValues();
-		currentForm.eorId = eorId;
 		currentForm.userId = Helper.getLoginUserId();
 		currentForm.officeId = officeId;
 		delete currentForm.reportPrinterId;
