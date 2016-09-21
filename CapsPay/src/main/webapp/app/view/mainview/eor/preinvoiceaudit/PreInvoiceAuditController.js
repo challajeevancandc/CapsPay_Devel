@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					'processCenterName' : '* - ALL OFFICES'
 				});
 				// set Default value for office combo
-				me.lookupReference('cmbPreInvoiceOffice').setValue(1);
+				me.lookupReference('cmbPreInvoiceOffice').setValue(Helper.getLoginData().officeId);
 				me.fetchPreInvoiceGroupList();
 			}
 		});

@@ -186,7 +186,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					'officeId' : null,
 					'processCenterName' : '* - ALL OFFICES'
 				});
-				me.lookupReference('cmbInvoiceOffice').setValue(1);
+				me.lookupReference('cmbInvoiceOffice').setValue(Helper.getLoginData().officeId);
 				me.fetchInvoiceList();
 			}
 			// disable the buttons
@@ -930,7 +930,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							'officeId' : null,
 							'processCenterName' : '* - ALL OFFICES'
 						});
-						me.lookupReference('cmbInvoiceOffice').setValue(1);
+						me.lookupReference('cmbInvoiceOffice').setValue(Helper.getLoginData().officeId);
 					}
 					if (message != '' && message != null) {
 						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
