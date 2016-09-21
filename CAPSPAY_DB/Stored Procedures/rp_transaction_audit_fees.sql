@@ -456,7 +456,7 @@ AS
                  billing.calc_by AS rate_type,
                  --    feeType.ratetype,
                  SUM(isnull(billing.amount, 0)) AS bill_amount
-      FROM       #bea2keys
+      FROM       (SELECT DISTINCT Batch_id FROM #bea2keys) AS #bea2keys
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id -- PS 4/23/12
