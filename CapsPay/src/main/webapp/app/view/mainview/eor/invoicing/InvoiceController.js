@@ -765,16 +765,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('cmbReportPrinter').focus();
 				return;
 			}
-			/*if (me.lookupReference('cmbCheckPrinter').getValue() == null) {
-				Helper.showMessage('Alert', 'A Check Printer must be selected.', null, Ext.MessageBox.ALERT);
-				me.lookupReference('cmbCheckPrinter').focus();
-				return;
-			}
-			if (me.lookupReference('cmbBankName').getValue() == null) {
-				Helper.showMessage('Alert', 'A Bank Account must be selected.', null, Ext.MessageBox.ALERT);
-				me.lookupReference('cmbBankName').focus();
-				return;
-			}*/
+		
 			if (selectedRecord[i].get('isCheckNumbersAssigned') == '0') {
 				if (selectedRecord[i].get('invoiceGroupId')) {
 					if (selectedId.length > 0)
@@ -791,10 +782,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
-					/*var printReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.printreport.PrintReportWindow');
-					var printReportController = printReportWindow.getController();
-					printReportController.lookupReference('numberOfCopies').setValue(1);
-					printReportController.parentViewController = me;*/
 					me.onPrintBtnClick();
 				} else {
 					return;
@@ -802,8 +789,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 
 		});
-		
 	},
+	
 	onPrintBtnClick : function() {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
@@ -816,7 +803,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			currentForm.officeId = officeId;
 			var printer = {
 				printerId : currentForm.printerId,
-				printerName : me.lookupReference('cmbCheckPrinter').getRawValue()
+				printerName : me.lookupReference('cmbReportPrinter').getRawValue()
 			};
 			delete currentForm.reportPrinterId;
 			delete currentForm.printerId;

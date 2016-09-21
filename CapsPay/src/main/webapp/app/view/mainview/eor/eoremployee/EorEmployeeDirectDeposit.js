@@ -22,7 +22,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 	items : [{
 		xtype : 'form',
 		border : false,
-		// reference : 'eorEmployeeDirectDepositForm',
 		bodyPadding : 5,
 		margin : '5 0 0 0',
 		defaults : {
@@ -41,8 +40,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			uncheckedValue : 0,
 			anchor : '40%',
 			maxWidth : 300,
-			margin : '5 0 0 0',
-			checked : false,
+			margin : '5 0 0 0',			
+			itemId : 'isDirectDeposit',
 			reference : 'isDirectDepositCb',
 			name : 'isDirectDeposit'
 		}, {

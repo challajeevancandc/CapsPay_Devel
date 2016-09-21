@@ -3446,6 +3446,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	/* Direct Deposit Starts */
 	loadEorEmployeeDirectDepositTabList : function() {
 		var me = this;
+		var empDataFormPanel = me.lookupReference('eorEmployeeDataForm');
+		if (empDataFormPanel) {
+			var empDataForm = empDataFormPanel.getForm();
+			if (empDataForm) {
+				var isDirectDepsoite = empDataForm.findField('isDirectDeposit');
+				var ddField = me.lookupReference('isDirectDepositCb');
+				if (isDirectDepsoite && ddField) {
+					ddField.setValue(isDirectDepsoite.getValue())
+				}
+			}
+			
+		}
 		var eorEmployeeDirectDepositStore = me.getStore('eorEmployeeDirectDepositListTab');
 		if (me.lookupReference('eorEmployeeId').getValue()) {
 			eorEmployeeDirectDepositStore.getProxy().setExtraParams({
@@ -3472,7 +3484,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
-		formFieldValues.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
+		me.lookupReference('isDirectDepositCb').setValue(1)
+		formFieldValues.isDirectDeposit = 1;
 		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.currentForm.isValid() && me.isDDValid() && me.isDirectDepositValidContent(formFieldValues)) {
 			// update the record
