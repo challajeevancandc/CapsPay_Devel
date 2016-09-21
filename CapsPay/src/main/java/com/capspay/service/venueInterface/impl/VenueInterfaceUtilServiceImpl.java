@@ -351,7 +351,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		timecardGrossDto.setSsn(venueInterfaceTimecardDto.getSsn());
 		timecardGrossDto.setFirstName(venueInterfaceTimecardDto.getFirstName());
 		timecardGrossDto.setLastName(venueInterfaceTimecardDto.getLastName());
-		timecardGrossDto.setIsHideRate(1);
+		timecardGrossDto.setIsHideRate(0);
 		timecardGrossDto.setIsMultiple(0);
 		timecardGrossDto.setSickTimeHours(BigDecimal.ZERO);
 		timecardGrossDto.setIsOverrideSickTimeHours(0);
