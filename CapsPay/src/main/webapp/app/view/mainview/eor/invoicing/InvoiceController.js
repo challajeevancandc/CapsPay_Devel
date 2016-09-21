@@ -747,14 +747,29 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	onPrintReportsBtnClick : function(btn) {
 		// write print report code here
-		/*var me = this;
+		var me = this;
 		
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var selectedId = '';
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 
-			if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))) {
+			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))) {
 				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print reports.', null, Ext.MessageBox.ALERT);
+				return;
+			}
+			/*if (me.lookupReference('cmbReportPrinter').getValue() == null) {
+				Helper.showMessage('Alert', 'A Report Printer must be selected.', null, Ext.MessageBox.ALERT);
+				me.lookupReference('cmbReportPrinter').focus();
+				return;
+			}*/
+			if (me.lookupReference('cmbCheckPrinter').getValue() == null) {
+				Helper.showMessage('Alert', 'A Check Printer must be selected.', null, Ext.MessageBox.ALERT);
+				me.lookupReference('cmbCheckPrinter').focus();
+				return;
+			}
+			if (me.lookupReference('cmbBankName').getValue() == null) {
+				Helper.showMessage('Alert', 'A Bank Account must be selected.', null, Ext.MessageBox.ALERT);
+				me.lookupReference('cmbBankName').focus();
 				return;
 			}
 			if (selectedRecord[i].get('isCheckNumbersAssigned') == '0') {
@@ -765,25 +780,95 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 		}
-		
+		var msg = "Check Numbers for Invoice Groups " + selectedId + " have not been created. Press 'Yes' to continue printing or 'No' to stop.";
 		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm',
-			msg : (confirmationMsg != "") ? confirmationMsg : 'Are you sure you want to delete this row?',
+			title : 'Warn',
+			msg : msg,
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
-					// Showing the progress bar
-					me.showProgressWindow('Updating, please wait...', 'Updating...');
-					// submiting the record
-					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+					/*var printReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.printreport.PrintReportWindow');
+					var printReportController = printReportWindow.getController();
+					printReportController.lookupReference('numberOfCopies').setValue(1);
+					printReportController.parentViewController = me;*/
+					me.onPrintBtnClick();
 				} else {
 					return;
 				}
 			}
 
-		});*/
+		});
 		
+	},
+	onPrintBtnClick : function() {
+		var me = this;
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
+		var printJobs = [];
+		
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
+			currentForm.eorId = eorId;
+			currentForm.userId = Helper.getLoginUserId();
+			currentForm.officeId = officeId;
+			currentForm.clientId = clientId;
+			currentForm.projectId = projectId;
+			var printer = {
+				printerId : currentForm.printerId,
+				printerName : me.lookupReference('cmbCheckPrinter').getRawValue()
+			};
+			delete currentForm.reportPrinterId;
+			delete currentForm.printerId;
+
+			currentForm.printer = printer;
+
+			var jobs = {};
+			jobs = currentForm;
+			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			jobs.batchType = selectedRecord[i].get('batchType');
+			printJobs.push(jobs);
+		}		
+		me.sendAjaxRequestPrintReports('gtnController/printReports', printJobs);
+	},
+	
+	sendAjaxRequestPrintReports : function(serviceUrl, printJobs) {
+		var me = this;
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 6000000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : printJobs,
+			success : function(response) {
+				try {
+//					var result = Ext.decode(response.responseText);
+					if (response.responseText == 'success') {
+						me.onRefreshBtnClick();
+//						Helper.showMessage('INFO', 'The following reports have been exported to user directory "'+ Helper.getLoginData().userId +'" in CAPS', null, Ext.MessageBox.ALERT);
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	onExportReportsBtnClick : function(btn) {
 		// write export report code here

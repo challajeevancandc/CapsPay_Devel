@@ -55,6 +55,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			bind : {
 				store : '{reportPrinterList}'
 			},
+			reference : 'cmbReportPrinter',
 			name : 'reportPrinterId'
 		}]
 	}, {

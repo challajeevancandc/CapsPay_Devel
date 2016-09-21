@@ -14,12 +14,34 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 	
 	onExportToDirectoryBtnClick : function() {
 		var me = this;
+
 		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
 		var printJobs = [];
+		
 		for (var i = 0; i < selectedRecord.length; i++ ) {
+			var currentForm = me.parentViewController.lookupReference('invoiceGroupForm').getValues();
+			currentForm.eorId = eorId;
+			currentForm.userId = Helper.getLoginUserId();
+			currentForm.officeId = officeId;
+			currentForm.clientId = clientId;
+			currentForm.projectId = projectId;
+			var printer = {
+				printerId : currentForm.printerId,
+				printerName : me.parentViewController.lookupReference('cmbCheckPrinter').getRawValue()
+			};
+			delete currentForm.reportPrinterId;
+			delete currentForm.printerId;
+
+			currentForm.printer = printer;
+
 			var jobs = {};
-			jobs.userName = Helper.getLoginData().userId; 
+			jobs = currentForm;
 			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			jobs.batchType = selectedRecord[i].get('batchType');
 			printJobs.push(jobs);
 		}
 		
