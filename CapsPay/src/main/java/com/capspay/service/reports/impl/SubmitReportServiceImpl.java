@@ -2037,7 +2037,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (reportFile != null && reportFile.canRead()) {
 					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
 					try {
-						Files.copy(reportFile.toPath(),  (new File("/mnt/capswin/" + userName  + "/"+ invoiceList.get(0))).toPath(), StandardCopyOption.REPLACE_EXISTING);
+						System.out.println(userName);
+						File dir = new File("/mnt/capswin/" + userName);
+						
+						if (dir != null && !dir.exists()) {
+							dir.mkdirs();
+						}
+						Files.copy(reportFile.toPath(),  (new File(dir.toPath() + "/" + invoiceList.get(0) + ".pdf")).toPath(), StandardCopyOption.REPLACE_EXISTING);
 					} catch (IOException e) {
 						e.printStackTrace();
 					}
