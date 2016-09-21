@@ -14,36 +14,37 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 	onSubmitBtnClick : function(btn) {
 		var me = this;
 		var currentForm = me.lookupReference('regenerateReportWindowForm').getValues();
-		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid');
-
-		currentForm.updateUser = Helper.getLoginUserId();
-		var paramsObject = {
-			reportGroupId : currentForm.reportGroupId,
-			invoiceGroupId : selectedRecord.getSelection()[0].get('invoiceGroupId'),
-			invoiceGroupStatus : selectedRecord.getSelection()[0].get('invoiceGroupStatus'),
-			projectId : selectedRecord.getSelection()[0].get('projectId'),
-			isCheckReissue : selectedRecord.getSelection()[0].get('isCheckReissue'),
-			userId : Helper.getLoginUserId()
-		};
-
-		var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().selectionStartIdx;
-		var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
-		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
-		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).commit();
-
+		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var preInvoiceAuditList = [];
+		var selectedId = "";
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			var paramsObject = {
+				reportGroupId : currentForm.reportGroupId,
+				invoiceGroupId : selectedRecord[i].get('invoiceGroupId'),
+				invoiceGroupStatus : selectedRecord[i].get('invoiceGroupStatus'),
+				projectId : selectedRecord[i].get('projectId'),
+				isCheckReissue : selectedRecord[i].get('isCheckReissue'),
+				userId : Helper.getLoginUserId()
+			};
+			preInvoiceAuditList.push(paramsObject);
+			
+			var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord[i]);
+			var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
+			invoiceStore.set('invoiceGroupStatus', 'RUNNING');
+			invoiceStore.commit();
+			
+			if (selectedRecord[i].get('invoiceGroupId')) {
+				if (selectedId.length > 0)
+					selectedId += ',';
+				selectedId += selectedRecord[i].get('invoiceGroupId');
+			}
+		}
+		
 		me.getView().destroy();
 		me.parentViewController.enableDisablebuttons(null);
 		// write Ajay request
-		me.sendAjaxRequest('gtnController/generateReports', paramsObject, invoiceStore);
+		me.sendAjaxRequest('gtnController/generateInvoiceReports', preInvoiceAuditList);
 
-		var selectedId = "";
-		for (var i = 0; i < selectedRecord.getSelection().length; i++ ) {
-			if (selectedRecord.getSelection()[i].get('invoiceGroupId')) {
-				if (selectedId.length > 0)
-					selectedId += ',';
-				selectedId += selectedRecord.getSelection()[i].get('invoiceGroupId');
-			}
-		}
 		var msg = "Invoice Groups " + selectedId + " have been submitted for processing.  When the status has updated to 'Processed' the report can be viewed from Display Report.";
 
 		Ext.Msg.show({
@@ -54,19 +55,21 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		});
 
 	},
-	sendAjaxRequest : function(serviceUrl, paramsObject, invoiceStore) {
+	sendAjaxRequest : function(serviceUrl, preInvoiceAuditList) {
 		var me = this;
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 6000000, // 120 seconds
 			method : 'POST',
-			jsonData : paramsObject,
-			// jsonData : formValues,
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : preInvoiceAuditList,
 			success : function(response) {
 				try {
-					var result = Ext.decode(response.responseText);
-					if (result) {
+//					var result = Ext.decode(response.responseText);
+					if (response.responseText == 'success') {
 						me.parentViewController.onRefreshBtnClick();
 					}
 				} catch (ex) {
@@ -75,7 +78,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 					if (ex.Message) {
 						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 					}
-
 				}
 			},
 			failure : function(response) {

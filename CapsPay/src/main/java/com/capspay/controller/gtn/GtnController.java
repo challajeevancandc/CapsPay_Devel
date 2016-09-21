@@ -87,7 +87,8 @@ public class GtnController  extends ErrorHandlingController {
 	public String generateInvoiceReports(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
 		logger.info("SubmitReportController -> generateInvoiceReports");
 		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
-			Runnable report = new Runnable() {
+			submitReportService.generateReports(preInvoiceAuditDto, false);
+			/*Runnable report = new Runnable() {
 				@Override
 				public void run() {
 					try {
@@ -97,7 +98,7 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 			};
-			report.run();
+			report.run();*/
 		}
 		return "success";
 	}
