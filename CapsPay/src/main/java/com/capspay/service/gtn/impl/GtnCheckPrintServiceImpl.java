@@ -46,6 +46,7 @@ import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.printer.PrinterService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
@@ -146,6 +147,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						logger.error(errorMessage);
 						continue;
 					}
+				}
+				
+				if (DateUtil.parseDate(job.getPayDate()).before(DateUtil.getFullDate())) {
+					job.setPayDate(DateUtil.getCurrentDate());
 				}
 				
 				checkPrintingDto.setPayDate(job.getPayDate());
