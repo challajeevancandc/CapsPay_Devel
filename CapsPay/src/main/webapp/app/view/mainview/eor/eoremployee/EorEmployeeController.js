@@ -335,7 +335,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				if (w4FedList.w4FederalFilingStatus == "") {
 					w4FedList.w4FederalFilingStatus = null;
 				}
-				w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh, '0.00');
+				w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(w4FedList.w4FederalAdditionalWh, '0.00');
 				if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
 					validateMsg = 'Changes have been made to the W4 Federal Data but not saved.<br/>';
 					msgTitle = 'W4 Federal Data';
@@ -1241,7 +1241,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if (w4FedList.w4FederalFilingStatus == "") {
 				w4FedList.w4FederalFilingStatus = null;
 			}
-			w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh, '0.00');
+			w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(w4FedList.w4FederalAdditionalWh, '0.00');
 			if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
 				w4FederalIsLatest = true;
 			}
@@ -1691,7 +1691,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if (w4FedList.w4FederalFilingStatus == "") {
 				w4FedList.w4FederalFilingStatus = null;
 			}
-			w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh, '0.00');
+			w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(w4FedList.w4FederalAdditionalWh, '0.00');
 			if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
 				w4FederalIsLatest = true;
 			}
