@@ -21,7 +21,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 		
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 			var currentForm = me.parentViewController.lookupReference('invoiceGroupForm').getValues();
-			currentForm.eorId = eorId;
 			currentForm.userId = Helper.getLoginUserId();
 			currentForm.officeId = officeId;
 			var printer = {

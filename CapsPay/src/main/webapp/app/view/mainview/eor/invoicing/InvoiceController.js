@@ -541,16 +541,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onPrintChecksBtnClick : function(btn) {
 		// write Print checks code here
 		var me = this;
-		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
-		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
 		var currentForm = me.lookupReference('invoiceGroupForm').getValues();
 		currentForm.eorId = eorId;
 		currentForm.userId = Helper.getLoginUserId();
 		currentForm.officeId = officeId;
-		currentForm.clientId = clientId;
-		currentForm.projectId = projectId;
 		delete currentForm.reportPrinterId;
 		delete currentForm.printerId;
 
@@ -581,7 +576,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 
 			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
-			currentForm.eorId = eorId;
 			currentForm.userId = Helper.getLoginUserId();
 			currentForm.officeId = officeId;
 			var printer = {
@@ -758,12 +752,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print reports.', null, Ext.MessageBox.ALERT);
 				return;
 			}
-			/*if (me.lookupReference('cmbReportPrinter').getValue() == null) {
+			if (me.lookupReference('cmbReportPrinter').getValue() == null) {
 				Helper.showMessage('Alert', 'A Report Printer must be selected.', null, Ext.MessageBox.ALERT);
 				me.lookupReference('cmbReportPrinter').focus();
 				return;
-			}*/
-			if (me.lookupReference('cmbCheckPrinter').getValue() == null) {
+			}
+			/*if (me.lookupReference('cmbCheckPrinter').getValue() == null) {
 				Helper.showMessage('Alert', 'A Check Printer must be selected.', null, Ext.MessageBox.ALERT);
 				me.lookupReference('cmbCheckPrinter').focus();
 				return;
@@ -772,7 +766,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				Helper.showMessage('Alert', 'A Bank Account must be selected.', null, Ext.MessageBox.ALERT);
 				me.lookupReference('cmbBankName').focus();
 				return;
-			}
+			}*/
 			if (selectedRecord[i].get('isCheckNumbersAssigned') == '0') {
 				if (selectedRecord[i].get('invoiceGroupId')) {
 					if (selectedId.length > 0)
@@ -810,7 +804,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
-			currentForm.eorId = eorId;
 			currentForm.userId = Helper.getLoginUserId();
 			currentForm.officeId = officeId;
 			var printer = {
