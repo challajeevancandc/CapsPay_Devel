@@ -774,21 +774,26 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 		}
-		var msg = "Check Numbers for Invoice Groups " + selectedId + " have not been created. Press 'Yes' to continue printing or 'No' to stop.";
-		Ext.Msg.show({
-			title : 'Warn',
-			msg : msg,
-			buttons : Ext.Msg.YESNO,
-			icon : Ext.Msg.QUESTION,
-			fn : function(btn) {
-				if (btn === 'yes') {
-					me.onPrintBtnClick();
-				} else {
-					return;
+		
+		if (selectedId.length > 0) {
+			var msg = "Check Numbers for Invoice Groups " + selectedId + " have not been created. Press 'Yes' to continue printing or 'No' to stop.";
+			Ext.Msg.show({
+				title : 'Warn',
+				msg : msg,
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						me.onPrintBtnClick();
+					} else {
+						return;
+					}
 				}
-			}
-
-		});
+	
+			});
+		} else {
+			me.onPrintBtnClick();
+		}
 	},
 	
 	onPrintBtnClick : function() {
@@ -801,9 +806,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
 			currentForm.userId = Helper.getLoginUserId();
 			currentForm.officeId = officeId;
+			var printCmb = me.lookupReference('cmbReportPrinter');
 			var printer = {
-				printerId : currentForm.printerId,
-				printerName : me.lookupReference('cmbReportPrinter').getRawValue()
+				printerId : printCmb.getValue(),
+				printerName : printCmb.getRawValue()
 			};
 			delete currentForm.reportPrinterId;
 			delete currentForm.printerId;
