@@ -788,6 +788,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onExportReportsBtnClick : function(btn) {
 		// write export report code here
 		var me = this;
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))) {
+				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Export reports.', null, Ext.MessageBox.ALERT);
+				return;
+			}
+		}
 		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow');
 		var exportReportController = exportReportWindow.getController();
 			
