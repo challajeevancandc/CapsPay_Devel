@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.4200000000000097"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.x" value="88"/>
+	<property name="ireport.y" value="564"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -358,9 +358,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<variable name="Params" class="java.lang.String">
 		<variableExpression><![CDATA[$F{Params} +($P{pRadioButton} == null ? "Display: Contract Type" :
         ($P{pRadioButton}.compareTo(new String("Contract Type")) == 0 ? "Display: Contract Type" : "Display: Client Production/Job Number;   "))]]></variableExpression>
-	</variable>
-	<variable name="dedlineCount" class="java.lang.Integer" resetType="Column" incrementType="Report" calculation="Count">
-		<variableExpression><![CDATA[$F{pay_amount}.compareTo(new BigDecimal(0)) != 0]]></variableExpression>
 	</variable>
 	<group name="aggregate_by" isStartNewPage="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
@@ -2101,7 +2098,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</line>
 		</band>
 		<band height="11">
-			<printWhenExpression><![CDATA[$F{tx_type}.compareTo(2) == 0 && $V{dedlineIndex} == 1 && $V{dedlineCount} !=0 ? new Boolean(true): new Boolean(false)]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{tx_type}.compareTo(2) == 0 && $V{dedlineIndex} == 1 ? new Boolean(true): new Boolean(false)]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="5fdbfe2c-2cd1-42fb-8f51-36366303f248" x="71" y="0" width="197" height="10"/>
 				<textElement verticalAlignment="Middle">
@@ -2147,7 +2144,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</line>
 		</band>
 		<band height="11">
-			<printWhenExpression><![CDATA[$F{tx_type}.compareTo(2) == 0 && $F{pay_amount}.compareTo(new BigDecimal(0)) != 0 ? new Boolean(true):new Boolean(false)]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{tx_type}.compareTo(2) == 0 ? new Boolean(true):new Boolean(false)]]></printWhenExpression>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="da198cff-b3f6-4d7f-900f-5a2cae303dec" key="textField-9" x="71" y="0" width="197" height="10"/>
 				<box>
