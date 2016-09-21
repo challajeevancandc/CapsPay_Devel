@@ -747,15 +747,50 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	onPrintReportsBtnClick : function(btn) {
 		// write print report code here
+		/*var me = this;
+		
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var selectedId = '';
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+
+			if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))) {
+				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print reports.', null, Ext.MessageBox.ALERT);
+				return;
+			}
+			if (selectedRecord[i].get('isCheckNumbersAssigned') == '0') {
+				if (selectedRecord[i].get('invoiceGroupId')) {
+					if (selectedId.length > 0)
+						selectedId += ',';
+					selectedId += selectedRecord[i].get('invoiceGroupId');
+				}
+			}
+		}
+		
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm',
+			msg : (confirmationMsg != "") ? confirmationMsg : 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					// Showing the progress bar
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					// submiting the record
+					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+				} else {
+					return;
+				}
+			}
+
+		});*/
+		
 	},
 	onExportReportsBtnClick : function(btn) {
 		// write export report code here
 		var me = this;
 		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow');
 		var exportReportController = exportReportWindow.getController();
-		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-		exportReportController.invoiceGroupId = selectedRecord.invoiceGroupId;
-		
+			
 		exportReportController.parentViewController = me;
 	},
 	onHoldfromGLBtnClick : function(btn) {

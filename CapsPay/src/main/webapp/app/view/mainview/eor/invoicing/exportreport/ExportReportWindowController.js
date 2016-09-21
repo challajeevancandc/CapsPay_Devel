@@ -14,27 +14,39 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 	
 	onExportToDirectoryBtnClick : function() {
 		var me = this;
-		var paramsObject = {
-			invoiceGroupId : me.invoiceGroupId,
-			userId : Helper.getLoginUserId()
-		};
+		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var printJobs = [];
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			var jobs = {};
+			jobs.userName = Helper.getLoginData().userId; 
+			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			printJobs.push(jobs);
+		}
+		
 		me.getView().destroy();
-		me.sendAjaxRequestExportToDirectory('gtnController/exportToDirectory', paramsObject);
+		me.sendAjaxRequestExportToDirectory('gtnController/exportToDirectory', printJobs);
 	},
 	
-	sendAjaxRequestExportToDirectory : function(serviceUrl, paramsObject) {
+	sendAjaxRequestExportToDirectory : function(serviceUrl, printJobs) {
 		var me = this;
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 6000000,
 			method : 'POST',
-			params : paramsObject,
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : printJobs,
+			headers : {
+				"Accept" : "application/json"
+			},
 			success : function(response) {
 				try {
 //					var result = Ext.decode(response.responseText);
-					Helper.showMessage('INFO', 'The following reports have been exported to user directory "'+ Helper.getLoginData().userId +'" in CAPS', null, Ext.MessageBox.ALERT);
-					
+					if (response.responseText == 'success') {
+						Helper.showMessage('INFO', 'The following reports have been exported to user directory "'+ Helper.getLoginData().userId +'" in CAPS', null, Ext.MessageBox.ALERT);
+					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
