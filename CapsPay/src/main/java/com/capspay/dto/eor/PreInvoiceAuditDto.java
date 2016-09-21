@@ -53,6 +53,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer reportAuditId;
 	private String projectIds;
 	private String clientIds;
+	private Integer hasOutstandingBalance;
 
 	private String errorMessage;
 	private String exportDirectory;
@@ -387,6 +388,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setClientIds(String clientIds) {
 		this.clientIds = clientIds;
+	}
+
+	public Integer getHasOutstandingBalance() {
+		return hasOutstandingBalance;
+	}
+
+	public void setHasOutstandingBalance(Integer hasOutstandingBalance) {
+		this.hasOutstandingBalance = hasOutstandingBalance;
 	}
 
 	public String getErrorMessage() {

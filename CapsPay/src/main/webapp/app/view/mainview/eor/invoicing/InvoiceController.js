@@ -75,6 +75,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				// me.lookupReference('holdFromGLBtn').disable();
 				me.lookupReference('btnShowErrorWarnings').disable();
 			}
+			
+			if (!Permission.isUserAuthorized("InvoiceAllowOutstandingAmountCheckPrinting",null)) {
+				var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+				for (var i = 0; i < selectedRecord.length; i++ ) {
+					if (selectedRecord[i].get('hasOutstandingBalance') == 1) {
+						me.lookupReference('btnPrintChecks').disable();
+					}
+				}
+			}
 
 		}
 	},
