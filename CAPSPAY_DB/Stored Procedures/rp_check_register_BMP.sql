@@ -1,4 +1,6 @@
-
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_check_register_bmp] @P_Office                TINYINT,
                                                    @P_Client_Id             VARCHAR(Max),
@@ -1514,7 +1516,7 @@ AS
       CREATE TABLE #tmp_ig_employee_states
         (
            eor_employee_id BIGINT,
-           state           VARCHAR(5),
+           state           VARCHAR(15),
            pay_sheet_id    BIGINT,
            info_date       DATETIME
         );
@@ -2170,4 +2172,8 @@ AS
       IF OBJECT_ID('tempdb..#tmp_ps_work_dates') IS NOT NULL
         DROP TABLE #tmp_ps_work_dates
   END; 
+
+
+
+
 GO

@@ -1,9 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+SET QUOTED_IDENTIFIER ON
+GO
 
-CREATE PROCEDURE [CapsPay].[usp_get_project_list_external] (@P_Client_Id    INT,
+CREATE  PROCEDURE [CapsPay].[usp_get_project_list_external] (@P_Client_Id    INT,
                                                            @P_Project_Id   INT,
                                                            @P_Order_By     VARCHAR(100),
                                                            @P_Page_Offset  SMALLINT,
@@ -179,7 +179,7 @@ AS
                       '01-details' AS Detail_type
       INTO            #project_list
       FROM            Capspay.Cl_Project proj
-      INNER JOIN      Capspay.Sys_Security_User proj_usr ON proj_usr.security_user_id = proj.updated_by
+      LEFT JOIN      Capspay.Sys_Security_User proj_usr ON proj_usr.security_user_id = proj.updated_by
                                                             AND proj_usr.is_deleted = 0
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Proj.project_special_rule_id = Psr.project_special_rule_id
                                                              AND Psr.is_deleted = 0
@@ -242,7 +242,7 @@ AS
       LEFT JOIN       Capspay.Cl_Client_Billing_Contact cbc ON Cbc.client_billing_contact_id = Proj.client_billing_contact_id
                                                                AND Cbc.is_deleted = 0
       WHERE           Proj.is_deleted = 0
-                      AND isnull(max_batch_work_date.batch_work_date, proj.updated_on) >= DATEADD(Month, -6, format(GETDATE(), 'yyyy-MM-dd'))
+                      -- AND isnull(max_batch_work_date.batch_work_date, proj.updated_on) >= DATEADD(Month, -6, format(GETDATE(), 'yyyy-MM-dd'))
                       AND Proj.client_id = @P_Client_Id
                       AND (@P_Project_Id IS NULL
                             OR Proj.project_id = @P_Project_Id)
@@ -256,7 +256,7 @@ AS
       FROM   #project_list;
 
       SET @Sql = 'INSERT INTO #tmp_pre_results Select * From #project_list Where 1=1 '
-                 + @P_Filter_Param
+                 -- + @P_Filter_Param
 
       EXEC sp_executesql
         @Sql;
@@ -455,4 +455,3 @@ AS
         DROP TABLE #tmp_results;
   END;
 
-GO

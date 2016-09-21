@@ -1,7 +1,8 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[usp_adjustment_credit_debit_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
                                                                 @P_Original_Pay_Sheet_Id      VARCHAR(Max),
                                                                 @P_User_Id                    INT,
@@ -14,7 +15,7 @@ CREATE PROCEDURE [CapsPay].[usp_adjustment_credit_debit_timecards] (@P_Cred_Debt
                                                                 @P_Use_Orig_Fed_State_W4      BIT,
                                                                 @P_Refund_Orig_Fees           BIT,
                                                                 @P_Force_Mtf_Refund           BIT,
-												    @P_Force_Garnishments_Refund  BIT,
+												                @P_Force_Garnishments_Refund  BIT,
                                                                 @P_Reduce_Fwt_To_Avoid_Recoup BIT,
                                                                 @P_Reduce_Swt_To_Avoid_Recoup BIT,
                                                                 @P_Net_Returned               BIT,												    
@@ -293,7 +294,7 @@ AS
                  @P_Adj_Eor AS Is_Adjust_Pending_EOR_Tax,
                  0 AS Is_Check_Reissue,
                  @P_Force_Mtf_Refund AS Is_Force_Mtf_Refund,
-			  @P_Force_Garnishments_Refund AS Is_Force_Garnishments_Refund,
+			     @P_Force_Garnishments_Refund AS Is_Force_Garnishments_Refund,
                  'CREDIT_DEBIT' AS Adjustment_Type,
                  @P_Void_Type AS Void_Type,
                  0 AS Is_Deleted,
@@ -307,7 +308,7 @@ AS
                                                                AND tcha.is_deleted = 0
     INNER JOIN CapsPay.Tc_Timecard_Header tch_old ON tch_old.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id AND tch_old.Is_Deleted=0
     INNER JOIN CapsPay.#tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch_old.pay_sheet_id
-	 WHERE      batch_id = @P_Cred_Debt_Batch_Id
+	 WHERE      tch.batch_id = @P_Cred_Debt_Batch_Id
                  AND isnull(tcha.is_negative_adjustment, 0) = 0
                  AND tch.is_deleted = 0
 
@@ -2260,4 +2261,4 @@ AS
                                                           AND tch.is_deleted = 0
       WHERE  tch.batch_id = @P_Cred_Debt_Batch_Id
   END 
-GO
+

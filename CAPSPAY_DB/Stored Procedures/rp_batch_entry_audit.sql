@@ -1,6 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
+
 CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
                                                   @P_Project_Id             VARCHAR(Max),
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(Max),
@@ -1902,7 +1903,7 @@ AS
       CREATE TABLE #tmp_ig_employee_states
         (
            eor_employee_id BIGINT,
-           [state]         VARCHAR(5),
+           [state]         VARCHAR(20),
            pay_sheet_id    BIGINT,
            info_date       DATETIME
         );
@@ -1956,7 +1957,7 @@ AS
       CREATE TABLE #tmp_ig_employee_state_w4
         (
            eor_employee_id BIGINT,
-           [state]         VARCHAR(5),
+           [state]         VARCHAR(20),
            info_date       DATETIME,
            w4source        VARCHAR(15),
            w4_parms        VARCHAR(Max)
