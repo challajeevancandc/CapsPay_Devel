@@ -2014,15 +2014,34 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
 		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 	}
-
+	
 	public Integer getCheckStubReportId (Integer clientId) {
 		logger.info("SubmitReportServiceImpl -> getCheckStubReportId");
 		return submitReportDao.getCheckStubReportId(clientId);
 	}
 	
+	
+	public void exportReportToClientDisk(Long invoiceGroupId, Integer userId, HttpServletResponse response) {
+		Integer auditReportId = getReportAuditIdByFuzzyName(invoiceGroupId.intValue());
+		
+		if (auditReportId != null && auditReportId !=0) {
+			File reportFile = displayReport(null, auditReportId, userId, response);
+			
+			if (reportFile != null && reportFile.canRead()) {
+				
+			}
+		}
+	}
 	public Integer getBatchEntryAuditReportId (Integer projectId) {
 		return submitReportDao.getBatchEntryAuditReportId(projectId);
 	}
+	
+	
+	public void exportToClientDisk() {
+		
+	}
+	
+	
 	public GtnCalculationService getGtnCalculationService() {
 		return gtnCalculationService;
 	}

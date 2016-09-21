@@ -82,6 +82,26 @@ public class GtnController  extends ErrorHandlingController {
 		return preInvoiceAudit;
 	}
 	
+	@RequestMapping(value = "/gtnController/generateInvoiceReports", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String generateInvoiceReports(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
+		logger.info("SubmitReportController -> generateInvoiceReports");
+		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
+			Runnable report = new Runnable() {
+				@Override
+				public void run() {
+					try {
+						submitReportService.generateReports(preInvoiceAuditDto, false);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+				}
+			};
+			report.run();
+		}
+		return "success";
+	}
+	
 	@RequestMapping(produces = "application/pdf", value = "/gtnController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displayReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
@@ -122,16 +142,46 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/exportToDirectory", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String exportToDirectory(Long invoiceGroupId, Integer userId) {
+	public String exportToDirectory(@RequestBody List<Long> invoiceGroupList, String userName, HttpServletResponse response) throws Exception {
+		/*logger.info("SubmitReportController -> printChecks");
+		for (Long invoiceGroupId : invoiceGroupList) {
+			// Get report Id
+			Integer auditReportId = submitReportService.getReportAuditIdByFuzzyName(invoiceGroupId.intValue());
+			if (auditReportId != null && auditReportId != 0) {
+				File reportFile = submitReportService.displayReport(null, auditReportId, 4756, response);
+				
+				if (reportFile != null && reportFile.canRead()) {
+					checkPrintService.printInvoiceReprots(job, reportFile);
+				}
+			}
+		}*/
 		return "success";
 	}
 	
 	
 	@RequestMapping(value = "/gtnController/exportToEmail", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String exportToEmail(Long invoiceGroupId, Integer userId) {
+	public String exportToEmail(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) {
 		return "success";
 	}
 	
 	
+	@RequestMapping(value = "/gtnController/printReports", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String printReports(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
+		logger.info("SubmitReportController -> printChecks");
+		logger.info("Re-generating Reports after checks printed");
+		for (PrintJobDto job : printJobs) {
+			// Get report Id
+			Integer auditReportId = submitReportService.getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
+			if (auditReportId != null && auditReportId != 0) {
+				File reportFile = submitReportService.displayReport(null, auditReportId, job.getUserId(), response);
+				
+				if (reportFile != null && reportFile.canRead()) {
+					checkPrintService.printInvoiceReprots(job, reportFile);
+				}
+			}
+		}
+		return "success";
+	}
 }
