@@ -165,6 +165,8 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("Re-generating Reports after checks printed");
 		for (PrintJobDto job : printJobs) {
 			// Get report Id
+			job.setPrintType(PrintType.REPORT);
+
 			Integer auditReportId = submitReportService.getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
 			if (auditReportId != null && auditReportId != 0) {
 				File reportFile = submitReportService.displayReport(null, auditReportId, job.getUserId(), response);
