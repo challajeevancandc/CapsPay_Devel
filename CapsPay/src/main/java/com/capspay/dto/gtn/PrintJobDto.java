@@ -42,6 +42,7 @@ public class PrintJobDto implements Serializable {
 	private int isReprintChecks;
 	private int checkReissue;
 	private String batchType;
+	private String userName = "";
 
 	public long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -265,6 +266,14 @@ public class PrintJobDto implements Serializable {
 
 	public void setBatchType(String batchType) {
 		this.batchType = batchType;
+	}
+
+	public String getUserName() {
+		return userName;
+	}
+
+	public void setUserName(String userName) {
+		this.userName = userName;
 	}
 
 	
