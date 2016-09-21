@@ -436,28 +436,26 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	public void printInvoiceReprots(PrintJobDto job, File reportFile)  throws Exception {
 	
 		logger.info("printCheckReport - Started");
-		for (ReportGroupAutomationDetailDto report : job.getReports()) {
-			try {
-				if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT"))) {
-					printerService.printJob(job, reportFile);
-				} 
-				
-			} catch (FileNotFoundException fnfe) {
-				String msg = "File for report '" + report.getReportName() + "' could not be found on the file system ";
-				logger.error(msg);
-				job.setErrorMessage(msg);
-			} catch (InvalidPrinterException ipe) {
-				String msg = "The printer '" + job.getPrinter().getPrinterName() + "' could not be found in the list of printers for the system.";
-				logger.error(msg);
-				job.setErrorMessage(msg);
-			} catch (Exception e) {
-				logger.error(e.toString());
-				e.printStackTrace();
-				job.setErrorMessage(e.toString());
-				throw new RuntimeException(e);
-			} finally {
-				
-			}
+		try {
+			if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT"))) {
+				printerService.printJob(job, reportFile);
+			} 
+			
+		} catch (FileNotFoundException fnfe) {
+			String msg = "File could not be found on the file system ";
+			logger.error(msg);
+			job.setErrorMessage(msg);
+		} catch (InvalidPrinterException ipe) {
+			String msg = "The printer '" + job.getPrinter().getPrinterName() + "' could not be found in the list of printers for the system.";
+			logger.error(msg);
+			job.setErrorMessage(msg);
+		} catch (Exception e) {
+			logger.error(e.toString());
+			e.printStackTrace();
+			job.setErrorMessage(e.toString());
+			throw new RuntimeException(e);
+		} finally {
+			
 		}
 		logger.info("printCheckReport - Completed");
 	}
