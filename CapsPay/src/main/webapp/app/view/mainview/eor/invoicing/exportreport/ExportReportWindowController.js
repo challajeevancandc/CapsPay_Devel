@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			jobs.projectId = selectedRecord[i].get('projectId');
 			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
 			jobs.batchType = selectedRecord[i].get('batchType');
-			jobs.userName = Helper.getLoginData().userId
+			jobs.userName = Helper.getLoginData().userId;
 			printJobs.push(jobs);
 		}
 		
