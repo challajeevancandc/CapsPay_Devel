@@ -8,6 +8,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 
@@ -36,6 +37,6 @@ public interface SubmitReportService {
 	Integer getCheckStubReportId (Integer clientId);
 	
 	Integer getBatchEntryAuditReportId (Integer projectId);
-	
-//	Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) throws Exception;
+
+	void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response);
 }

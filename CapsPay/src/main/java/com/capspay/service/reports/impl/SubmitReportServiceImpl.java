@@ -12,6 +12,8 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -60,6 +62,7 @@ import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.PointZeroDto;
@@ -2021,16 +2024,27 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	
-	public void exportReportToClientDisk(Long invoiceGroupId, Integer userId, HttpServletResponse response) {
-		Integer auditReportId = getReportAuditIdByFuzzyName(invoiceGroupId.intValue());
+	@Override
+	public void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response) {
 		
-		if (auditReportId != null && auditReportId !=0) {
-			File reportFile = displayReport(null, auditReportId, userId, response);
+		String userName = printJobs.get(0).getUserName();
+		for (PrintJobDto job : printJobs) {
+			Integer auditReportId = getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
 			
-			if (reportFile != null && reportFile.canRead()) {
+			if (auditReportId != null && auditReportId !=0) {
+				File reportFile = displayReport(null, auditReportId, 4756, response);
 				
+				if (reportFile != null && reportFile.canRead()) {
+					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
+					try {
+						Files.copy(reportFile.toPath(),  (new File("/mnt/capswin/" + userName  + "/"+ invoiceList.get(0))).toPath(), StandardCopyOption.REPLACE_EXISTING);
+					} catch (IOException e) {
+						e.printStackTrace();
+					}
+				}
 			}
 		}
+		
 	}
 	public Integer getBatchEntryAuditReportId (Integer projectId) {
 		return submitReportDao.getBatchEntryAuditReportId(projectId);

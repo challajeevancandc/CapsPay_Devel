@@ -85,10 +85,10 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/generateInvoiceReports", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String generateInvoiceReports(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
-		logger.info("SubmitReportController -> generateInvoiceReports");
+		logger.info("gtnController -> generateInvoiceReports");
+
 		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
-			submitReportService.generateReports(preInvoiceAuditDto, false);
-			/*Runnable report = new Runnable() {
+			/*executor.execute(new Runnable() {
 				@Override
 				public void run() {
 					try {
@@ -97,8 +97,9 @@ public class GtnController  extends ErrorHandlingController {
 						e.printStackTrace();
 					}
 				}
-			};
-			report.run();*/
+			});*/
+			submitReportService.generateReports(preInvoiceAuditDto, false);
+		
 		}
 		return "success";
 	}
@@ -143,19 +144,9 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/exportToDirectory", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String exportToDirectory(@RequestBody List<Long> invoiceGroupList, String userName, HttpServletResponse response) throws Exception {
-		/*logger.info("SubmitReportController -> printChecks");
-		for (Long invoiceGroupId : invoiceGroupList) {
-			// Get report Id
-			Integer auditReportId = submitReportService.getReportAuditIdByFuzzyName(invoiceGroupId.intValue());
-			if (auditReportId != null && auditReportId != 0) {
-				File reportFile = submitReportService.displayReport(null, auditReportId, 4756, response);
-				
-				if (reportFile != null && reportFile.canRead()) {
-					checkPrintService.printInvoiceReprots(job, reportFile);
-				}
-			}
-		}*/
+	public String exportToDirectory(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
+		logger.info("gtnController -> exportToDirectory");
+		submitReportService.exportReportToClientDisk(printJobs, response);
 		return "success";
 	}
 	
