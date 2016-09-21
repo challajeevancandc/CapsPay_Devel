@@ -488,7 +488,8 @@ AS
                           Ig.is_executive_pay AS Isexecutivepay,
                           Batch_type.batch_type AS Batchtype,
                           Cl.am_customer_num AS Amcustomernumber,
-                          @V_Total_Ig_Count AS Totalcount
+						  cl.Has_Outstanding_Balance AS hasOutstandingBalance,
+                          @V_Total_Ig_Count AS Totalcount						  
           FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0
