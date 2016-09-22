@@ -26,6 +26,7 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.service.timecard.TimecardIoService;
 
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
@@ -40,6 +41,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@Autowired
 	HtgDeductionService htgDeductionService;
+	
+	@Autowired
+	private TimecardIoService timecardIoService;
 	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
@@ -82,18 +86,23 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			
+			Boolean result = false;
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-					Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
 					if (!result) {
 						isFringeError = true;
 					}
 				} else {
-					Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
 					if (!result) {
 						isFringeError = true;
 					}
+				}
+				
+				if (result) {
+					timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 				}
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();
 				
@@ -144,6 +153,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
 			} else {
 				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals));
+				
+				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
 				
 				if (recalcFringeDto.isFringeSuccess()) {
 					recalcFringeDto.setTotalList(crewTimecardService.getTotalWindowData(tchId));

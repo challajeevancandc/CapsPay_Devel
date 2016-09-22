@@ -39,6 +39,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
+import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -68,6 +69,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	FringeService fringeService;
+	
+	@Autowired
+	private TimecardIoService timecardIoService;
 	
 	@Autowired
 	OneDaySagTimecardService oneDaySagTimecardService;
@@ -356,16 +360,21 @@ public class TimecardController extends ErrorHandlingController {
 					if (crewTimecardDto.getIsSucces() == 1) {
 						if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 							// Calculate fringes
+							Boolean result = false;
 							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-								Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
 								if (!result) {
 									isErrored = true;
 								}
 							} else {
-								Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
 								if (!result) {
 									isErrored = true;
 								}
+							}
+							
+							if (result) {
+								timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 							}
 							
 							// Calculate Deductions  
