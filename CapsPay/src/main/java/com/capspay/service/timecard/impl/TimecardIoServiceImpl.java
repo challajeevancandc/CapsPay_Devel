@@ -887,7 +887,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					
 					detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
 					
-					detailProjectEmployeeOccupationDto.setProjectEmployeeId(projectEmployeeOccupationDto.getProjectEmployeeId());
+					detailProjectEmployeeOccupationDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
 					detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
 					detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
 					detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
@@ -950,6 +950,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			projectEmployeeOccupation.setEffectiveDate(projectEmployeeOccupationDto.getEffectiveDate());
 			projectEmployeeOccupation.setProjectEmployeeId(projectEmployeeOccupationDto.getProjectEmployeeId());
 			projectEmployeeOccupation.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+			projectEmployeeOccupation.setUpdateUser(projectEmployeeOccupationDto.getUpdateUser());
 			projectEmployeeOccupation.setDeleted(0);
 
 			projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
