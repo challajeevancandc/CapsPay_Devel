@@ -20,8 +20,8 @@ AS
 --
       /*
       
-      EXEC [CapsPay].[rp_cost_code_export_cpas_bmp] @P_Invoice_Number_From = '1000565531',
-                                                         @P_Invoice_Number_To = '1000565531'  ,
+      EXEC [CapsPay].[rp_cost_code_export_cpas_bmp] @P_Invoice_Number_From = '1000615399',
+                                                         @P_Invoice_Number_To = '1000615399'  ,
                                                          @P_Rpt_Format       = 'TXT',
                                                          @P_User_Id         =  707,
                                                          @P_Eor_Id          = 1
@@ -777,6 +777,9 @@ AS
       UPDATE #tresult
       SET    is_negative_line = 1 
 
+
+	  UPDATE #tresult SET fringe_code='DEDUCTION' WHERE ISNULL(fringe_code, '') = '';
+
       SELECT record_type,
              invoice_number,
              work_date,
@@ -899,11 +902,7 @@ AS
              + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk8_val)), '')
              + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk9_val)), '')
                                                                     + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk10_val)), '')
-                                                                                                                           + REPLICATE(' ', 15), 15), @Field_Delimiter,
-			format(#tresultfinal.check_date,'MMddyyyy'),@Field_Delimiter,LEFT(isnull(#tresultfinal.check_number, '')
-                             + REPLICATE(' ', 10), 10),@Field_Delimiter,LEFT(isnull(#tresultfinal.work_state, '')
-                             + REPLICATE(' ', 20), 20),@Field_Delimiter,
-
+                                                                                                                         + REPLICATE(' ', 15), 15), @Field_Delimiter,
              '')
       FROM   #tresultfinal
       WHERE  record_type IN ('earnings', 'vacation', 'vacation payout', 'holiday', 'holiday payout')
@@ -959,10 +958,7 @@ AS
   isnull(MAX(LTRIM(RTRIM(#tresult.tk8_val))), '')
   + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk9_val))), '')
   + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk10_val))), '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter,format(#tresult.check_date,'MMddyyyy'),@Field_Delimiter,LEFT(isnull(#tresult.check_number, '')
-                             + REPLICATE(' ', 10), 10),@Field_Delimiter,LEFT(isnull(#tresult.work_state, '')
-                             + REPLICATE(' ', 20), 20),@Field_Delimiter, '')
-  FROM   #tresult
+  + REPLICATE(' ', 15), 15), @Field_Delimiter, '')   FROM   #tresult
   WHERE  #tresult.record_type IN('Billing', 'Fringe', 'BatchBilling')
   GROUP  BY
   #tresult.invoice_number,
