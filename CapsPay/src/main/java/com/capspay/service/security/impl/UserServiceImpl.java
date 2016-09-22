@@ -120,7 +120,10 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() == 0 || securityUserDto.getIsResetPassword() == 1) {
 				otp = RandomStringUtils.random(10, true, true);
 			}
-			BeanUtils.copyProperties(securityUserDto, user);
+			
+			if (securityUserDto.getIsResetPassword() == 0) {
+				BeanUtils.copyProperties(securityUserDto, user);
+			}
 			
 			user.setUpdateDatetime(new Date());
 			user.setIsSupervisorFlag(0);
