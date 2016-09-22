@@ -331,8 +331,7 @@ AS
                               ELSE
                                 0
                             END AS Is_dd,
-                            iif(Emp_payment.is_paperless_check_stub = 1
-                                AND emp.is_direct_deposit = 1, 1, 0) AS Is_paper_less,
+                            0 AS Is_paper_less,
                             CASE
                               WHEN UPPER(RTRIM(LTRIM(Tks.set_name))) = 'FEATURES' THEN
                                 1
@@ -372,8 +371,6 @@ AS
             LEFT JOIN       Capspay.Cl_Client_Prod_Job_Num cpjn ON Tch.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                                    AND Cpjn.is_deleted = 0
             LEFT JOIN       Capspay.Su_Tracking_Key_Set tks ON COALESCE(Proj.tracking_key_set_id, Cl.tracking_key_set_id) = Tks.tracking_key_set_id
-            LEFT JOIN       Capspay.Eo_Eor_Employee_Payment emp_payment ON Emp_payment.eor_employee_id = Cl_emp.eor_employee_id
-                                                                           AND Emp_payment.is_deleted = 0
             LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
                                                                 AND tc_type.is_deleted = 0
             WHERE           (@P_Invoice_Group_Id_From IS NULL
@@ -537,8 +534,7 @@ AS
                               ELSE
                                 0
                             END AS Is_dd,
-                            iif(Emp_payment.is_paperless_check_stub = 1
-                                AND emp.is_direct_deposit = 1, 1, 0) AS Is_paper_less,
+                            0 AS Is_paper_less,
                             CASE
                               WHEN UPPER(RTRIM(LTRIM(Tks.set_name))) = 'FEATURES' THEN
                                 1
@@ -578,8 +574,6 @@ AS
             LEFT JOIN       Capspay.Cl_Client_Prod_Job_Num cpjn ON Tch.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                                    AND Cpjn.is_deleted = 0
             LEFT JOIN       Capspay.Su_Tracking_Key_Set tks ON COALESCE(Proj.tracking_key_set_id, Cl.tracking_key_set_id) = Tks.tracking_key_set_id
-            LEFT JOIN       Capspay.Eo_Eor_Employee_Payment emp_payment ON Emp_payment.eor_employee_id = Cl_emp.eor_employee_id
-                                                                           AND Emp_payment.is_deleted = 0
             LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
                                                                 AND tc_type.is_deleted = 0
             WHERE           (@P_Batch_Id_From IS NULL
