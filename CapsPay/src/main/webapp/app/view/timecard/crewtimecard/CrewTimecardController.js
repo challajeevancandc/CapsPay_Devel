@@ -1304,7 +1304,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(me.lookupReference('startofWeekField').getValue()), Ext.Date.DAY, 7);
 						me.lookupReference('holidayColumn').hide();
 						me.isStartOfWeekChanged = 1;
-//						me.checkBatchDefaults();
+						if (me.requestType == "CopyTimesSameEmployee") {
+							me.checkBatchDefaultsForRetainTC();
+						} else {
+							me.checkBatchDefaults();
+						}
 						/* me.hideHolidayColumn(); */
 					} else {
 						isDateSet = false;
@@ -1332,12 +1336,118 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			storeObject.load(function(records, operation, success) {
 				if (success) {
 					if (operation._response.responseText != "") {
-						var dayList = me.getStore('timecardDayList');
-							for (var i = 0; i < dayList.getCount(); i++ ) {
-								if ((dayList.getAt(i).get('gridDate') == records[i].get('shootDate')) && dayList.getAt(i).get('timecardDayId') == 0) {
-									
+						if (records.length > 0) {
+							var j = 0;
+							var timecardDayListStore = me.lookupReference('crewTimecardGrid').getStore();
+							for (var i = 0; i < timecardDayListStore.getCount(); i++ ) {
+								var timecardDay = timecardDayListStore.getAt(i);
+								if (timecardDay.get('timecardDayId') == 0) {
+									timecardDay.set("isProduction", 0);
+									timecardDay.set("workStatus", "");
+									timecardDay.set("workStatusDescription", "");
+									timecardDay.set("workZone", "");
+									timecardDay.set("isNdb", 0);
+									timecardDay.set("ndbTimeIn", "");
+									timecardDay.set("ndbTimeOut", "");
+									timecardDay.set("isWalkingMeal2", 0);
+									timecardDay.set("isApplyGracePeriod1", 0);
+									timecardDay.set("isApplyGracePeriod2", 0);
+									timecardDay.set("isApplyWrapPeriod", 0);
+
+									timecardDay.set("timeIn", "");
+									timecardDay.set("sickOrVacation", "");
+									timecardDay.set("sickOrVacationHours", "");
+									timecardDay.commit();
+									for (var j = 0; j < records.length; j++ ) {
+										if ((timecardDay.get('gridDate') == records[j].get('shootDate'))) {
+											timecardDay.set("isProduction", 1);
+											timecardDay.set("workStatus", "Work");
+											timecardDay.set("workStatusDescription", "Shoot");
+											timecardDay.set("workZone", records[j].get('workZone'));
+											timecardDay.set("isNdb", records[j].get('isNdbFlag'));
+											timecardDay.set("ndbTimeIn", records[j].get('crewCallTime'));
+											timecardDay.set("ndbTimeOut", records[j].get('crewCallTime'));
+											timecardDay.set("isWalkingMeal2", records[j].get('isWalkingMeal'));
+											timecardDay.set("isApplyGracePeriod1", records[j].get('isGraceMeal1'));
+											timecardDay.set("isApplyGracePeriod2", records[j].get('isGraceMeal2'));
+											timecardDay.set("isApplyWrapPeriod", records[j].get('isGraceWrap'));
+	
+											timecardDay.set("timeIn", "");
+											timecardDay.set("sickOrVacation", "");
+											timecardDay.set("sickOrVacationHours", "");
+											timecardDay.commit();
+										}
+									}
+								} 
+							}
+						}
+					}
+
+				}
+			});
+		} catch (e) {
+			Ext.MessageBox.hide();
+			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
+		}
+	},
+	
+	checkBatchDefaultsForRetainTC : function() {
+		var me = this;
+		try {
+			var extraParams = {
+				'batchId' : Helper.getBatchId()
+			};
+			var storeObject = Helper.getStoreObject("crewTimecardController/getBatchDefaultList", 'CapsPay.model.project.BatchDefault', extraParams, false);
+			storeObject.load(function(records, operation, success) {
+				if (success) {
+					if (operation._response.responseText != "") {
+						if (records.length > 0) {
+							var j = 0;
+							var timecardDayListStore = me.lookupReference('crewTimecardGrid').getStore();
+							for (var i = 0; i < timecardDayListStore.getCount(); i++ ) {
+								var timecardDay = timecardDayListStore.getAt(i);
+								if (timecardDay.get('timecardDayId') == 0 && timecardDay.get('workStatusDescription') == "" && timecardDay.get('tk1Value') == "") {
+									for (var j = 0; j < records.length; j++ ) {
+										if ((timecardDay.get('gridDate') == records[j].get('shootDate'))) {
+											timecardDay.set("isProduction", 1);
+											timecardDay.set("workStatus", "Work");
+											timecardDay.set("workStatusDescription", "Shoot");
+											timecardDay.set("workZone", records[j].get('workZone'));
+											timecardDay.set("isNdb", records[j].get('isNdbFlag'));
+											timecardDay.set("ndbTimeIn", records[j].get('crewCallTime'));
+											timecardDay.set("ndbTimeOut", records[j].get('crewCallTime'));
+											timecardDay.set("isWalkingMeal2", records[j].get('isWalkingMeal'));
+											timecardDay.set("isApplyGracePeriod1", records[j].get('isGraceMeal1'));
+											timecardDay.set("isApplyGracePeriod2", records[j].get('isGraceMeal2'));
+											timecardDay.set("isApplyWrapPeriod", records[j].get('isGraceWrap'));
+	
+											timecardDay.set("timeIn", "");
+											timecardDay.set("sickOrVacation", "");
+											timecardDay.set("sickOrVacationHours", "");
+											timecardDay.commit();
+										}
+									}
+								} else if (timecardDay.get('timecardDayId') == 0 && timecardDay.get('workStatusDescription') == "Shoot" && timecardDay.get('tk1Value') == "") {
+									timecardDay.set("isProduction", 0);
+									timecardDay.set("workStatus", "");
+									timecardDay.set("workStatusDescription", "");
+									timecardDay.set("workZone", "");
+									timecardDay.set("isNdb", 0);
+									timecardDay.set("ndbTimeIn", "");
+									timecardDay.set("ndbTimeOut", "");
+									timecardDay.set("isWalkingMeal2", 0);
+									timecardDay.set("isApplyGracePeriod1", 0);
+									timecardDay.set("isApplyGracePeriod2", 0);
+									timecardDay.set("isApplyWrapPeriod", 0);
+
+									timecardDay.set("timeIn", "");
+									timecardDay.set("sickOrVacation", "");
+									timecardDay.set("sickOrVacationHours", "");
+									timecardDay.commit();
 								}
 							}
+						}
 					}
 
 				}
@@ -1808,7 +1918,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					noOfDaysForCopyTimes = null;
 					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
-
+					me.checkBatchDefaultsForRetainTC();
 				} else {
 					// set default work status as 'HOL' if holidayColumn is checked
 					/*
