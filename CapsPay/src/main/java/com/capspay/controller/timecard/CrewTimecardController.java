@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -214,6 +215,18 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		try {
 			occupationDtos = this.crewTimecardService.getProjectEmployeeOccupationComboListForTimecard(projectEmployeeId);
 			return occupationDtos;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	
+	@RequestMapping(value = "/crewTimecardController/getBatchDefaultList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<BatchDefaultDto> getBatchDefaultList(Long batchId, Integer occupationId) throws Exception {
+		logger.info("CrewTimecardController -> getBatchDefaultList");
+		try {
+			return crewTimecardService.getBatchDefaultList(batchId, occupationId);
 		} catch (Exception e) {
 			throw e;
 		}

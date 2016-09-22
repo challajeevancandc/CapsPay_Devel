@@ -46,6 +46,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -1980,6 +1981,20 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 	
+	@Override
+	public List<BatchDefaultDto> getBatchDefaultList(Long batchId, Integer occupationId) {
+		logger.info("CrewTimecardServiceImpl -> getBatchDefaultList");
+		
+		List<BatchDefaultDto> batchDefaults = new ArrayList<BatchDefaultDto>();
+		if (occupationId == null || occupationId < 1) {
+			batchDefaults = crewTimecardDao.getBatchDefaultList(batchId);
+		} else {
+			// for Venue
+			batchDefaults = crewTimecardDao.getBatchDefaultListForVenueClient(batchId, occupationId);
+		}
+		return batchDefaults;
+	}
+	
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {
 		this.crewTimecardDao = crewTimecardDao;
 	}
@@ -1991,6 +2006,5 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void setTimecardMessageDao(TimecardMessageDao timecardMessageDao) {
 		this.timecardMessageDao = timecardMessageDao;
 	}
-
 
 }

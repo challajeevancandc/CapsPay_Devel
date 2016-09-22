@@ -5,6 +5,7 @@ import java.text.ParseException;
 import java.util.List;
 
 import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -37,4 +38,6 @@ public interface CrewTimecardService {
 	CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch);
 	
 	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws ParseException, IllegalAccessException, InvocationTargetException;
+	
+	List<BatchDefaultDto> getBatchDefaultList(Long batchId, Integer occupationId);
 }
