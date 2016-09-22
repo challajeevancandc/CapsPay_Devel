@@ -185,6 +185,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					result = false;
 				}
 				if (!result && calculationError != 1) {
+					//hourTimecardDao.updatePayCodes(timecardHeaderId ,new Long(batchId));
 					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
 				} 
 			}
@@ -821,8 +822,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    	}
 	    	
 	    	hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
-	    	hourTimecardDao.updatePayCodes(timecardGross.getTimecardHeaderId(),new Long(batchId));
-	    	
 	    }
 	    
 	    if (!result) {    	

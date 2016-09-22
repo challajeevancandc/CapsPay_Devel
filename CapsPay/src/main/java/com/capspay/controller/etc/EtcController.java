@@ -40,6 +40,7 @@ import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.service.timecard.TimecardIoService;
 import com.symmetry.ste.STEException;
 
 @RestController
@@ -78,6 +79,9 @@ public class EtcController extends ErrorHandlingController {
 	@Autowired
 	private SubmitReportService submitReportService;
 	
+	@Autowired
+	private TimecardIoService timecardIoService;
+	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
 		AddressVerificationData avd = new AddressVerificationData();
@@ -92,6 +96,7 @@ public class EtcController extends ErrorHandlingController {
 			if (StringUtils.isNotBlank(geocode)) {
 				avd.setGeoCoded(true);
 				avd.setAddressGeocode(geocode);
+				avd.setLocationCode(geocode);
 				return avd;
 			}
 		}
@@ -115,7 +120,9 @@ public class EtcController extends ErrorHandlingController {
 				+ etcAddress.getState()
 				+ STR_COMMA_SPACE
 				+ etcAddress.getZip());
-		return projectLocationService.getSymmetryAddress(avd);
+		avd = projectLocationService.getSymmetryAddress(avd);
+		avd.setAddressGeocode(avd.getLocationCode());
+		return avd;
 	}
 	
 	@RequestMapping(value = "/etcController/getInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -385,17 +392,23 @@ public class EtcController extends ErrorHandlingController {
 			
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
+				Boolean result = false;
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-					Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
 					if (!result) {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				} else {
-					Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
 					if (!result) {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				}
+				
+				if (result) {
+					timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
+				}
+				
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();
 				
 				List<MessageDto> messages = crewTimecardHeaderDto.getMessageList();

@@ -81,7 +81,7 @@
 	</select>
 	
 	<update id="updateTimecardGrossDefaults" parameterType = "java.lang.Long">
-		EXEC Capspay.usp_htg_update_gross_line_pay_type_flags null, #{batchId}; 
+		EXEC Capspay.usp_htg_update_gross_line_pay_type_flags 0, #{batchId}; 
 	</update>
 	
 	<select id="getCapsInvoiceSequenceNumber" resultType="java.lang.String">

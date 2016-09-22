@@ -37,6 +37,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
 import com.capspay.utils.DateUtil;
@@ -72,6 +73,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	@Autowired
 	ProjectLocationDao projectLocationDao;
+	
+	@Autowired
+	private TimecardIoService timecardIoService;
 	
 	public void processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
 		
@@ -306,16 +310,21 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			venueInterfaceTimecardDao.updateTimecardHeaderTotals(hourTimecardDto.getTimecardHeaderId());
 			
 			// Caclulate fringes
+			Boolean result = false;
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
+				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
 				if (!result) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}
 			} else {
-				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
+				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
 				if (!result) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}
+			}
+			
+			if (result) {
+				timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 			}
 			
 			System.out.println("Processing for " + existingssn); 

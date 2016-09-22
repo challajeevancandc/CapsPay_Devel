@@ -21,6 +21,7 @@ import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.service.timecard.TimecardIoService;
 
 @RestController
 public class HourTimecardController extends ErrorHandlingController {
@@ -35,6 +36,9 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	FringeService fringeService;
+	
+	@Autowired
+	private TimecardIoService timecardIoService;
 
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
@@ -98,6 +102,10 @@ public class HourTimecardController extends ErrorHandlingController {
 						hourTimecardDto.setFringeStatus("fringeError");
 					}
 				}
+				
+				if (result) {
+					timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
+				}
 				// Calculating Deductions
 				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 			}
@@ -119,6 +127,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				// update TCH  calc Error to 0
 				tchId = (long) timecardHeaderId;
 				fringeService.updateTimecardHeaderErrorFlag(tchId, false);
+				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
 			}
 			return result;
 		} catch (Exception e) {
