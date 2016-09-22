@@ -910,7 +910,8 @@ AS
       ORDER  BY
         #tresultfinal.invoice_number,
         #tresultfinal.social_security,
-        #tresultfinal.work_date
+        #tresultfinal.work_date,
+		#tresultfinal.tk1_val;
 
       INSERT #texport
              (record_order,
