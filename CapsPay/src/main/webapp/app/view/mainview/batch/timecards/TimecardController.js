@@ -2215,7 +2215,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 
 		if (batchStatus != null) {
-			if ((batchStatus == 'InReview' && isEtcBatch == 1) || (batchStatus == 'Open' && isEtcBatch == 1 && timecardDetail.isReviewed == 1)) {
+			if ((batchStatus == 'Approved' && isEtcBatch == 1) || (batchStatus == 'InReview' && isEtcBatch == 1) || (batchStatus == 'Open' && isEtcBatch == 1 && timecardDetail.isReviewed == 1)) {
 				rejectBatchBtn.show();
 			}
 			if (batchStatus == 'Submitted' && isEtcBatch == 1) {
