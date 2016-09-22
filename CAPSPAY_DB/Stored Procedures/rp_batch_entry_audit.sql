@@ -1768,6 +1768,7 @@ AS
                                                                                                                                             END)),
         Ded_type.deduction_type + ' - '
         + Ded_type.[description]
+	   HAVING SUM(isnull(ded.amount, 0))!=0
 
       --  Garnishments
       INSERT INTO #beatxgartrust
