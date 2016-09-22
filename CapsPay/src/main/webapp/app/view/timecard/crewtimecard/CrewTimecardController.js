@@ -1304,6 +1304,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(me.lookupReference('startofWeekField').getValue()), Ext.Date.DAY, 7);
 						me.lookupReference('holidayColumn').hide();
 						me.isStartOfWeekChanged = 1;
+//						me.checkBatchDefaults();
 						/* me.hideHolidayColumn(); */
 					} else {
 						isDateSet = false;
@@ -1319,6 +1320,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			throw e;
 		}
 
+	},
+	
+	checkBatchDefaults : function() {
+		var me = this;
+		try {
+			var extraParams = {
+				'batchId' : Helper.getBatchId()
+			};
+			var storeObject = Helper.getStoreObject("crewTimecardController/getBatchDefaultList", 'CapsPay.model.project.BatchDefault', extraParams, false);
+			storeObject.load(function(records, operation, success) {
+				if (success) {
+					if (operation._response.responseText != "") {
+						var dayList = me.getStore('timecardDayList');
+							for (var i = 0; i < dayList.getCount(); i++ ) {
+								if ((dayList.getAt(i).get('gridDate') == records[i].get('shootDate')) && dayList.getAt(i).get('timecardDayId') == 0) {
+									
+								}
+							}
+					}
+
+				}
+			});
+		} catch (e) {
+			Ext.MessageBox.hide();
+			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
+		}
 	},
 	/*
 	 * hideHolidayColumn : function() { var me = this; var crewData = me.crewTimecardData.timecardDayList; for (var i = 0; i < crewData.length; i++) { if (crewData[i].isContractUnionHoliday == 1) { var store = me.lookupReference('crewTimecardGrid').getStore(); var record =
@@ -4440,6 +4468,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						timecardDay.occupationCode = "";
 						timecardDay.occupationId = "";
 						timecardDay.jobTitle = "";
+						timecardDay.contractUnionScheduleOccupationId = "";
 					}
 
 					timecardDay.unionLocalId = crewTimecardData.unionLocalId;
