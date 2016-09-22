@@ -629,7 +629,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 								fieldLabel : 'State',
 								forceSelection : true,
 								maxWidth : 160,
-								allowBlank : false,
 								bind : {
 									store : '{stateComboList}'
 								},

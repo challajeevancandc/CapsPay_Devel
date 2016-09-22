@@ -1861,8 +1861,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 				}
 			});
-		} else {
-			Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed", null, Ext.MessageBox.ALERT);
 		}
 	},
 
@@ -2000,6 +1998,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (countryValue == null) {
 			Helper.showMessage('Permanent Address Data Error', 'Country must not be blank.', null, Ext.MessageBox.ERROR);
 			me.lookupReference('pCountry').focus();
+			return false;
+		}
+		if ((countryValue == 'US' || countryValue == 'CA') && stateValue == null) {
+			Helper.showMessage('Permanent Address Data Error', 'State must not be blank.', null, Ext.MessageBox.ERROR);
+			me.lookupReference('stateCombo').focus();
 			return false;
 		}
 		if ((countryValue == 'US') && (zipValue.toString().trim().length < 5)) {
