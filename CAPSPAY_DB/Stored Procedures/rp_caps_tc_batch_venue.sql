@@ -158,15 +158,25 @@ AS
       LEFT OUTER JOIN Capspay.Cl_Department dept ON dept.department_id = proj_emp.department_id
                                                     AND dept.is_deleted = 0
       LEFT JOIN       (SELECT st.parent_key AS timecard_header_id,
-                              COUNT(*) AS notes,
+                              max_text_id.notes AS notes,
                               st.comment AS comment
-                       FROM   Su_Text st
-                       WHERE  st.is_deleted = 0
-                              AND (parent_table = 'TCH')
-                              AND LEN(RTRIM(LTRIM(st.comment))) > 0
-                       GROUP  BY
-                        st.parent_key,
-                        st.comment) txt ON txt.timecard_header_id = tch.timecard_header_id
+                       FROM   Capspay.Su_Text st
+                       JOIN   (SELECT st.parent_key,
+                                      COUNT(*) AS notes,
+                                      MAX(st.text_id) AS Text_Id
+                               FROM   Capspay.Su_Text st
+                               JOIN   Capspay.Tc_Timecard_Header tch ON st.parent_key = tch.timecard_header_id
+                                                                        AND tch.is_deleted = 0
+                               WHERE  st.is_deleted = 0
+                                      AND (parent_table = 'TCH')
+                                      AND LEN(RTRIM(LTRIM(st.comment))) > 0
+                                      AND (@P_Timecard_Header_Id IS NULL
+                                            OR tch.timecard_header_id = @P_Timecard_Header_Id)
+                                      AND (@P_Batch_Id IS NULL
+                                            OR tch.batch_id = @P_Batch_Id)
+                               GROUP  BY
+                                st.parent_key) AS max_text_id ON max_text_id.text_id = st.text_id
+                                                                 AND max_text_id.parent_key = st.parent_key) txt ON txt.timecard_header_id = tch.timecard_header_id
       LEFT JOIN       (SELECT timecard_header_id AS exp_timecard_header_id,
                               MAX(car_code) AS CAR_Code,
                               SUM(isnull(car_amount, 0)) AS CAR_Amount,

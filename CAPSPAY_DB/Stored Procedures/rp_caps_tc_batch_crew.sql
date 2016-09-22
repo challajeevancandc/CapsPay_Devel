@@ -1,6 +1,7 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
                                                     @P_Timecard_Header_Id BIGINT = NULL,
@@ -8,14 +9,14 @@ CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT
                                                     @P_Only_Having_Notes  BIT = 0)
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       SELECT          tch.timecard_header_id AS idtimecard_header,
                       cl.client_name,
                       cl.am_customer_num,
-                      CONCAT(proj.proj_name, (CASE
-                                                WHEN ISNULL(proj.job_number, '') = '' THEN
+                      concat(proj.proj_name, (CASE
+                                                WHEN isnull(proj.job_number, '') = '' THEN
                                                   ''
                                                 ELSE
                                                   ' / '
@@ -29,8 +30,8 @@ AS
                       pb.pay_date,
                       pb.work_start_date,
                       pb.am_transaction_num,
-                      CONCAT((ISNULL(CONCAT(cl_emp.last_name, ', '), '')), ISNULL(cl_emp.first_name, '')) AS EmployeeName,
-                      CONCAT('xxx-xx-', SUBSTRING(cl_emp.ssn, 6, 4)) AS SSN,
+                      concat((isnull(concat(cl_emp.last_name, ', '), '')), isnull(cl_emp.first_name, '')) AS EmployeeName,
+                      concat('xxx-xx-', SUBSTRING(cl_emp.ssn, 6, 4)) AS SSN,
                       cl_emp.is_corp_ind,
                       proj_emp.wcomp_type_code AS wcomp_type_code,
                       dept.department_name AS am_dept,
@@ -42,7 +43,7 @@ AS
                         WHEN loc_cnt.num_locs > 1 THEN
                           'Multiple'
                         ELSE
-                          CONCAT(loc.loc_name, '-', proj_loc.zip)
+                          concat(loc.loc_name, '-', proj_loc.zip)
                       END AS loc_name,
                       loc.loc_state,
                       COALESCE(tch.pay_rate, occ.pay_rate) AS pay_rate,
@@ -53,7 +54,7 @@ AS
                       COALESCE(tch.guarantee_days, occ.guarantee_days) AS guarantee_days,
                       tch.start_of_week AS startOFWeek,
                       cont.[contract_name],
-				  '' AS fringe_name,
+                      '' AS fringe_name,
                       sched_occ.occ_code,
                       sched_occ.[description] AS occ_description,
                       tch.pay_rate,
@@ -62,19 +63,19 @@ AS
                       tch.hourly_ot_rate,
                       tch.total_gross,
                       car_code,
-                      ISNULL(car_amount, 0) AS CAR_Amount,
+                      isnull(car_amount, 0) AS CAR_Amount,
                       kit1_code,
-                      ISNULL(kit1_amount, 0) AS KIT1_Amount,
+                      isnull(kit1_amount, 0) AS KIT1_Amount,
                       kit2_code,
-                      ISNULL(kit2_amount, 0) AS KIT2_Amount,
+                      isnull(kit2_amount, 0) AS KIT2_Amount,
                       kit3_code,
-                      ISNULL(kit3_amount, 0) AS KIT3_Amount,
+                      isnull(kit3_amount, 0) AS KIT3_Amount,
                       pd_code,
-                      ISNULL(pd_amount, 0) AS PD_Amount,
+                      isnull(pd_amount, 0) AS PD_Amount,
                       mil_code,
-                      ISNULL(mil_amount, 0) AS MIL_Amount,
+                      isnull(mil_amount, 0) AS MIL_Amount,
                       ot_code,
-                      ISNULL(ot_amount, 0) AS OT_Amount,
+                      isnull(ot_amount, 0) AS OT_Amount,
                       COALESCE(txt.comment, '') AS notesText,
                       '' AS fringe_pay_type_code_VAC,
                       '' AS fringe_costcode_VAC,
@@ -89,8 +90,8 @@ AS
                       COALESCE(fringe_costcode_pf, '') AS fringe_costcode_PF,
                       COALESCE(fringe_gross_pf, 0.00) AS fringe_gross_PF,
                       0.00 AS fringe_gross_ER,
-                      CONCAT('Ref: Batch(', RTRIM(LTRIM(CAST(pb.batch_id AS CHAR))), '),TC(', RTRIM(LTRIM(CAST(tch.timecard_header_id AS CHAR))), ')') AS ID_Ref,
-                      ISNULL(eor.logo_path, '') AS logo_path,
+                      concat('Ref: Batch(', RTRIM(LTRIM(CAST(pb.batch_id AS CHAR))), '),TC(', RTRIM(LTRIM(CAST(tch.timecard_header_id AS CHAR))), ')') AS ID_Ref,
+                      isnull(eor.logo_path, '') AS logo_path,
                       eor.corp_name AS eor_name,
                       eor.fed_id,
                       LA.process_center_name AS LA_Process_Center_Name,
@@ -114,7 +115,7 @@ AS
                       NY.addr_state AS NY_Addr_State,
                       NY.addr_zip AS NY_Addr_Zip,
                       NY.phone AS NY_phone,
-				  iif(expense.exp_timecard_header_id IS NOT NULL, 1, 0) AS Has_Expense
+                      iif(expense.exp_timecard_header_id IS NOT NULL, 1, 0) AS Has_Expense
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                              AND 0 = pb.is_deleted
@@ -147,15 +148,25 @@ AS
       LEFT OUTER JOIN Capspay.Cl_Department dept ON dept.department_id = proj_emp.department_id
                                                     AND dept.is_deleted = 0
       LEFT JOIN       (SELECT st.parent_key AS timecard_header_id,
-                              COUNT(*) AS notes,
+                              max_text_id.notes AS notes,
                               st.comment AS comment
-                       FROM   CapsPay.Su_Text st
-                       WHERE  st.is_deleted = 0
-                              AND (parent_table = 'TCH')
-                              AND LEN(RTRIM(LTRIM(st.comment))) > 0
-                       GROUP  BY
-                        st.parent_key,
-                        st.comment) txt ON txt.timecard_header_id = tch.timecard_header_id
+                       FROM   Capspay.Su_Text st
+                       JOIN   (SELECT st.parent_key,
+                                      COUNT(*) AS notes,
+                                      MAX(st.text_id) AS Text_Id
+                               FROM   Capspay.Su_Text st
+                               JOIN   Capspay.Tc_Timecard_Header tch ON st.parent_key = tch.timecard_header_id
+                                                                        AND tch.is_deleted = 0
+                               WHERE  st.is_deleted = 0
+                                      AND (parent_table = 'TCH')
+                                      AND LEN(RTRIM(LTRIM(st.comment))) > 0
+                                      AND (@P_Timecard_Header_Id IS NULL
+                                            OR tch.timecard_header_id = @P_Timecard_Header_Id)
+                                      AND (@P_Batch_Id IS NULL
+                                            OR tch.batch_id = @P_Batch_Id)
+                               GROUP  BY
+                                st.parent_key) AS max_text_id ON max_text_id.text_id = st.text_id
+                                                                 AND max_text_id.parent_key = st.parent_key) txt ON txt.timecard_header_id = tch.timecard_header_id
       LEFT JOIN       (SELECT timecard_header_id AS exp_timecard_header_id,
                               MAX(car_code) AS CAR_Code,
                               SUM(car_amount) AS CAR_Amount,
@@ -170,7 +181,7 @@ AS
                               MAX(mil_code) AS MIL_Code,
                               SUM(mil_amount) AS MIL_Amount,
                               MAX(ot_code) AS OT_Code,
-                              SUM(ISNULL(ot_amount, 0)) AS OT_Amount
+                              SUM(isnull(ot_amount, 0)) AS OT_Amount
                        FROM   (SELECT timecard_header_id,
                                       CASE
                                         WHEN (expense_code = 'CAR') THEN
@@ -178,7 +189,7 @@ AS
                                       END AS CAR_Code,
                                       CASE
                                         WHEN (expense_code = 'CAR') THEN
-                                          SUM(ISNULL(expense_amount, 0))
+                                          SUM(isnull(expense_amount, 0))
                                       END AS CAR_Amount,
                                       CASE
                                         WHEN (expense_code = 'KIT'
@@ -190,7 +201,7 @@ AS
                                         WHEN (expense_code = 'KIT'
                                                OR expense_code = 'KITN')
                                              AND rownumber = 1 THEN
-                                          SUM(ISNULL(expense_amount, 0))
+                                          SUM(isnull(expense_amount, 0))
                                       END AS KIT1_Amount,
                                       CASE
                                         WHEN (expense_code = 'KIT'
@@ -202,7 +213,7 @@ AS
                                         WHEN (expense_code = 'KIT'
                                                OR expense_code = 'KITN')
                                              AND rownumber = 2 THEN
-                                          SUM(ISNULL(expense_amount, 0))
+                                          SUM(isnull(expense_amount, 0))
                                       END AS KIT2_Amount,
                                       CASE
                                         WHEN (expense_code = 'KIT'
@@ -214,7 +225,7 @@ AS
                                         WHEN (expense_code = 'KIT'
                                                OR expense_code = 'KITN')
                                              AND rownumber = 3 THEN
-                                          SUM(ISNULL(expense_amount, 0))
+                                          SUM(isnull(expense_amount, 0))
                                       END AS KIT3_Amount,
                                       CASE
                                         WHEN (expense_code = 'PD'
@@ -224,7 +235,7 @@ AS
                                       CASE
                                         WHEN (expense_code = 'PD'
                                                OR expense_code = 'PDN') THEN
-                                          SUM(ISNULL(expense_amount, 0))
+                                          SUM(isnull(expense_amount, 0))
                                       END AS PD_Amount,
                                       CASE
                                         WHEN (expense_code = 'MIL'
@@ -234,7 +245,7 @@ AS
                                       CASE
                                         WHEN (expense_code = 'MIL'
                                                OR expense_code = 'MILN') THEN
-                                          SUM(ISNULL(expense_amount, 0))
+                                          SUM(isnull(expense_amount, 0))
                                       END AS MIL_Amount,
                                       CASE
                                         WHEN NOT (expense_code IN ('CAR', 'KIT', 'KITN', 'PD',
@@ -244,17 +255,17 @@ AS
                                       CASE
                                         WHEN NOT (expense_code IN ('CAR', 'KIT', 'KITN', 'PD',
                                                                    'PDN', 'MIL', 'MILN')) THEN
-                                          SUM(ISNULL(expense_amount, 0))
+                                          SUM(isnull(expense_amount, 0))
                                       END AS OT_Amount
-                               FROM   (SELECT     IIF(NOT(expense_code = 'KIT'
-                                                           OR expense_code = 'KITN'), 1, ROW_NUMBER()
+                               FROM   (SELECT     iif(NOT(expense_code = 'KIT'
+                                                           OR expense_code = 'KITN'), 1, row_number()
                                                                                            OVER (
-                                                                                             PARTITION BY tch.timecard_header_id
+                                                                                             Partition BY tch.timecard_header_id
                                                                                              ORDER BY expense_code)) AS RowNumber,
                                                   tch.timecard_header_id,
                                                   exp_def.expense_code,
                                                   COALESCE(tce.tk1_val, '') AS AICP_Code,
-                                                  SUM(ISNULL(tce.expense_amount, 0)) AS Expense_Amount,
+                                                  SUM(isnull(tce.expense_amount, 0)) AS Expense_Amount,
                                                   NULL AS prev_value
                                        FROM       Capspay.Tc_Timecard_Header tch
                                        INNER JOIN Capspay.Tc_Expense tce ON tch.timecard_header_id = tce.timecard_header_id
@@ -288,26 +299,26 @@ AS
                         tch.timecard_header_id) loc_cnt ON tch.timecard_header_id = loc_cnt.loc_cnttimecard_header_id
       LEFT JOIN       (SELECT     tch.timecard_header_id AS fringe_PF_timecard_header_id,
                                   tcg.pay_type_code AS fringe_pay_type_code_PF,
-                                  CONCAT(COALESCE(tcg.tk1_val, ''), CASE
+                                  concat(COALESCE(tcg.tk1_val, ''), CASE
                                                                       WHEN (COALESCE(tcg.tk2_val, '') = '') THEN
                                                                         ''
                                                                       ELSE
-                                                                        CONCAT('.', COALESCE(tcg.tk2_val, ''))
+                                                                        concat('.', COALESCE(tcg.tk2_val, ''))
                                                                     END, CASE
                                                                            WHEN (COALESCE(tcg.tk3_val, '') = '') THEN
                                                                              ''
                                                                            ELSE
-                                                                             CONCAT('.', COALESCE(tcg.tk3_val, ''))
+                                                                             concat('.', COALESCE(tcg.tk3_val, ''))
                                                                          END, CASE
                                                                                 WHEN (COALESCE(tcg.tk4_val, '') = '') THEN
                                                                                   ''
                                                                                 ELSE
-                                                                                  CONCAT('.', COALESCE(tcg.tk4_val, ''))
+                                                                                  concat('.', COALESCE(tcg.tk4_val, ''))
                                                                               END, CASE
                                                                                      WHEN (COALESCE(tcg.tk5_val, '') = '') THEN
                                                                                        ''
                                                                                      ELSE
-                                                                                       CONCAT('.', COALESCE(tcg.tk5_val, ''))
+                                                                                       concat('.', COALESCE(tcg.tk5_val, ''))
                                                                                    END) AS fringe_costcode_PF,
                                   SUM(tcg.g_gross) AS fringe_gross_PF
                        FROM       Capspay.Tc_Timecard_Header tch
@@ -322,34 +333,34 @@ AS
                        GROUP      BY
                         tch.timecard_header_id,
                         tcg.pay_type_code,
-                        CONCAT(COALESCE(tcg.tk1_val, ''), CASE
+                        concat(COALESCE(tcg.tk1_val, ''), CASE
                                                             WHEN (COALESCE(tcg.tk2_val, '') = '') THEN
                                                               ''
                                                             ELSE
-                                                              CONCAT('.', COALESCE(tcg.tk2_val, ''))
+                                                              concat('.', COALESCE(tcg.tk2_val, ''))
                                                           END, CASE
                                                                  WHEN (COALESCE(tcg.tk3_val, '') = '') THEN
                                                                    ''
                                                                  ELSE
-                                                                   CONCAT('.', COALESCE(tcg.tk3_val, ''))
+                                                                   concat('.', COALESCE(tcg.tk3_val, ''))
                                                                END, CASE
                                                                       WHEN (COALESCE(tcg.tk4_val, '') = '') THEN
                                                                         ''
                                                                       ELSE
-                                                                        CONCAT('.', COALESCE(tcg.tk4_val, ''))
+                                                                        concat('.', COALESCE(tcg.tk4_val, ''))
                                                                     END, CASE
                                                                            WHEN (COALESCE(tcg.tk5_val, '') = '') THEN
                                                                              ''
                                                                            ELSE
-                                                                             CONCAT('.', COALESCE(tcg.tk5_val, ''))
+                                                                             concat('.', COALESCE(tcg.tk5_val, ''))
                                                                          END)) fringe_PF ON tch.timecard_header_id = fringe_PF.fringe_pf_timecard_header_id
       INNER JOIN      Capspay.Aa_Eor eor ON cl.eor_id = eor.eor_id
                                             AND eor.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office LA ON LA.Office_Id = 1 --office_abrev='LA'
+      LEFT JOIN       Capspay.Ax_Office LA ON LA.office_id = 1 --office_abrev='LA'
                                               AND LA.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office CH ON CH.Office_Id = 6 --office_abrev='CH'
+      LEFT JOIN       Capspay.Ax_Office CH ON CH.office_id = 6 --office_abrev='CH'
                                               AND CH.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office NY ON NY.Office_Id = 3 --office_abrev='NY'
+      LEFT JOIN       Capspay.Ax_Office NY ON NY.office_id = 3 --office_abrev='NY'
                                               AND NY.is_deleted = 0
       WHERE           (@P_Batch_Id IS NULL
                         OR tch.batch_id = @P_Batch_Id)
@@ -357,7 +368,7 @@ AS
                             OR tch.timecard_header_id = @P_Timecard_Header_Id)
                       AND tch.is_deleted = 0
                       AND ((CASE
-                              WHEN ISNULL(@P_Only_Flagged, 0) = 0 THEN
+                              WHEN isnull(@P_Only_Flagged, 0) = 0 THEN
                                 1
                               WHEN tch.is_flagged = @P_Only_Flagged THEN
                                 1
@@ -365,19 +376,18 @@ AS
                                 0
                             END) = 1)
                       AND ((CASE
-                              WHEN ISNULL(@P_Only_Having_Notes, 0) = 0 THEN
+                              WHEN isnull(@P_Only_Having_Notes, 0) = 0 THEN
                                 1
                               WHEN txt.notes = @P_Only_Having_Notes THEN
                                 1
                               ELSE
                                 0
                             END) = 1)
-					   AND ISNULL(tch.timecard_type_id, '') <> 5
+                      AND isnull(tch.timecard_type_id, '') <> 5
       ORDER           BY
         employeename,
         tch.start_of_week,
         tch.timecard_header_id;
   END
 
-
-GO
+Go 
