@@ -654,33 +654,53 @@ exec rp_cost_code_fringe
               is_sent_to_accounting SMALLINT
             );
 
-        EXECUTE CapsPay.rp_stt_earnings_v2 @peor, @pInvoiceGroup_from,
-            @pInvoiceGroup_to, NULL, NULL, @pInvoice_from, @pInvoice_to,
-            @pBatch_from, @pBatch_to, NULL, NULL, @pOffice, @pOffice, NULL,
-            NULL, @pClient_from, @pClient_to, NULL, NULL, @pProject_from,
-            @pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-            NULL, @pInvoiceDate_from, @pInvoiceDate_to, @pWorkDate_from,
-            @pWorkDate_to, @pWorkState, @pWorkState; 
+        EXECUTE CapsPay.rp_stt_earnings_v2 @peor, 
+		    @pInvoiceGroup_from, @pInvoiceGroup_to, 
+			NULL, NULL, 
+			@pInvoice_from, @pInvoice_to,
+            @pBatch_from, @pBatch_to, 
+			NULL, NULL, @pOffice, @pOffice, 
+            @pClient_from, @pProject_from, 
+			NULL, NULL, NULL, NULL, 
+			NULL, NULL, NULL, NULL, 
+            @pInvoiceDate_from, @pInvoiceDate_to, 
+			null, null, 
+			@pWorkDate_from, @pWorkDate_to, 
+			@pWorkState, @pWorkState; 
 
-        EXECUTE CapsPay.rp_stt_billings_v2 @peor, @pInvoiceGroup_from,
-            @pInvoiceGroup_to, NULL, NULL, @pInvoice_from, @pInvoice_to,
-            @pBatch_from, @pBatch_to, NULL, NULL, @pOffice, @pOffice, NULL,
-            NULL, @pClient_from, @pClient_to, NULL, NULL, @pProject_from,
-            @pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-            @pInvoiceDate_from, @pInvoiceDate_to, NULL, NULL;
+        EXECUTE CapsPay.rp_stt_billings_v2 @peor, 
+		    @pInvoiceGroup_from, @pInvoiceGroup_to, 
+			NULL, NULL, 
+			@pInvoice_from, @pInvoice_to,
+            @pBatch_from, @pBatch_to, 
+			NULL, NULL, @pOffice, @pOffice, 
+            @pClient_from, @pProject_from,
+            NULL, NULL, NULL, NULL, 
+			NULL, NULL, NULL, NULL,
+            @pInvoiceDate_from, @pInvoiceDate_to, 
+			NULL, NULL;
 
-        EXECUTE CapsPay.rp_stt_fringes_v2 @peor, @pInvoiceGroup_from,
-            @pInvoiceGroup_to, NULL, NULL, @pInvoice_from, @pInvoice_to,
-            @pBatch_from, @pBatch_to, NULL, NULL, @pOffice, @pOffice, NULL,
-            NULL, @pClient_from, @pClient_to, NULL, NULL, @pProject_from,
-            @pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-            @pInvoiceDate_from, @pInvoiceDate_to, NULL, NULL;
+        EXECUTE CapsPay.rp_stt_fringes_v2 @peor, 
+		    @pInvoiceGroup_from, @pInvoiceGroup_to, 
+			NULL, NULL, 
+			@pInvoice_from, @pInvoice_to,
+            @pBatch_from, @pBatch_to, 
+			NULL, NULL, @pOffice, @pOffice, 
+			@pClient_from, @pProject_from,
+            NULL, NULL, NULL, NULL, 
+			NULL, NULL, NULL, NULL,
+            @pInvoiceDate_from, @pInvoiceDate_to, 
+			NULL, NULL;
 
-        EXECUTE CapsPay..rp_stt_batch_billings @peor, @pInvoiceGroup_from,
-            @pInvoiceGroup_to, NULL, NULL, @pInvoice_from, @pInvoice_to,
-            @pBatch_from, @pBatch_to, NULL, NULL, @pOffice, @pOffice, NULL,
-            NULL, @pClient_from, @pClient_to, NULL, NULL, @pProject_from,
-            @pProject_to;
+        EXECUTE CapsPay.rp_stt_batch_billings @peor, 
+		    @pInvoiceGroup_from, @pInvoiceGroup_to, 
+			NULL, NULL, 
+			@pInvoice_from, @pInvoice_to,
+            @pBatch_from, @pBatch_to, 
+			NULL, NULL, @pOffice, @pOffice, 
+            @pClient_from, 
+   		    @pProject_from,
+			@pInvoiceDate_from, @pInvoiceDate_to;
 
         IF OBJECT_ID('tempdb..#stt_earnings2') IS NOT NULL
             DROP TABLE   #stt_earnings2;
@@ -712,10 +732,10 @@ exec rp_cost_code_fringe
         INSERT  #stt_billings2
                 SELECT DISTINCT
                         b.ideor,
-                        cl.idcost_group,
+                        cl.cost_group_id as idCost_group,
                         COALESCE(tk1_val, '') AS tk1_val
                 FROM    #stt_billings b
-                        INNER JOIN cl_client cl ON b.idclient = cl.idClient;
+                        INNER JOIN CapsPay.cl_client cl ON b.idclient = cl.Client_Id;
 		
         IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
             DROP TABLE   #stt_fringes2;
@@ -730,10 +750,10 @@ exec rp_cost_code_fringe
         INSERT  #stt_fringes2
                 SELECT DISTINCT
                         b.ideor,
-                        cl.idcost_group,
+                        cl.cost_group_id as idcost_group,
                         COALESCE(tk1_val, '') AS tk1_val
                 FROM    #stt_fringes b
-                        INNER JOIN cl_client cl ON b.idclient = cl.idClient;
+                        INNER JOIN CapsPay.cl_client cl ON b.idclient = cl.Client_Id;
 		
         IF OBJECT_ID('tempdb..#stt_batch_billings2') IS NOT NULL
             DROP TABLE   #stt_batch_billings2;
@@ -748,7 +768,7 @@ exec rp_cost_code_fringe
         INSERT  #stt_batch_billings2
                 SELECT DISTINCT
                         b.ideor,
-                        cl.idcost_group,
+                        cl.cost_group_id as idcost_group,
                         COALESCE(tk1_val, '') AS tk1_val
                 FROM    #stt_batch_billings b
                         INNER JOIN CapsPay.Cl_Client cl ON b.idclient = cl.Client_Id;
@@ -1067,16 +1087,16 @@ exec rp_cost_code_fringe
                         e.office_addr_country AS pc_country,
                         e.office_phone AS pc_phone
                 FROM    #stt_earnings e
-                        LEFT JOIN ps_pay_sheet ON ps_pay_sheet.idpay_sheet = e.idpay_sheet
+                        LEFT JOIN [CapsPay].ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = e.idpay_sheet
                                                   AND ps_pay_sheet.is_deleted = 0
-                        LEFT JOIN eo_eor_employee_address ON eo_eor_employee_address.ideor_employee_address = ps_pay_sheet.ideor_employee_address_res
+                        LEFT JOIN [CapsPay].eo_eor_employee_address ON eo_eor_employee_address.eor_employee_address_id = ps_pay_sheet.eor_employee_address_res_id
                                                              AND eo_eor_employee_address.is_deleted = 0
-                        LEFT JOIN cl_client ON cl_client.idClient = e.idclient
+                        LEFT JOIN [CapsPay].cl_client ON cl_client.Client_Id = e.idclient
                                                AND cl_client.is_deleted = 0
-                        LEFT JOIN cl_project ON cl_project.idProject = e.idproject
+                        LEFT JOIN [CapsPay].cl_project ON cl_project.Project_Id = e.idproject
                                                 AND cl_project.is_deleted = 0		
-                        LEFT JOIN ( SELECT  cc_cost_code.ideor,
-                                            cc_cost_code.idcost_code,
+                        LEFT JOIN ( SELECT  cc_cost_code.eor_id as ideor,
+                                            cc_cost_code.cost_code_id as idcost_code,
                                             cc_cost_code.tk1_val,
                                             cc_cost_code.tk2_val,
                                             cc_cost_code.tk3_val,
@@ -1090,40 +1110,40 @@ exec rp_cost_code_fringe
                                             cc_cost_code.acct_type AS cost_code_acct_type,
                                             cc_cost_code.description AS cost_code_description,
                                             cc_cost_group_detail.description AS cost_group_detail_description,
-                                            cc_cost_group.idCost_group,
+                                            cc_cost_group.Cost_group_Id as idCost_group,
                                             cc_cost_group.cost_group,
                                             cc_cost_group.description AS cost_group_description,
-                                            cc_cat_type.idcat_type,
+                                            cc_cat_type.cat_type_id as idCat_type,
                                             cc_cat_type.cat_type,
                                             cc_cat_type.description AS cat_type_description
                                     FROM    #stt_earnings2
-                                            INNER JOIN cc_cost_group ON #stt_earnings2.idcost_group = cc_cost_group.idCost_group
-                                                              AND #stt_earnings2.idEor = cc_cost_group.ideor
-                                            INNER JOIN cc_cost_group_detail ON cc_cost_group_detail.idcost_group = cc_cost_group.idCost_group
+                                            INNER JOIN [CapsPay].cc_cost_group ON #stt_earnings2.idcost_group = cc_cost_group.Cost_group_Id
+                                                              AND #stt_earnings2.idEor = cc_cost_group.eor_id
+                                            INNER JOIN [CapsPay].cc_cost_group_detail ON cc_cost_group_detail.cost_group_id = cc_cost_group.Cost_group_id
                                                               AND cc_cost_group_detail.is_deleted = 0
                                                               AND cc_cost_group.is_deleted = 0
-                                            INNER JOIN cc_cost_code ON cc_cost_code.idcost_code = cc_cost_group_detail.idcost_code
-                                                              AND cc_cost_code.ideor = cc_cost_group.ideor
+                                            INNER JOIN [CapsPay].cc_cost_code ON cc_cost_code.cost_code_id = cc_cost_group_detail.cost_code_id
+                                                              AND cc_cost_code.eor_id = cc_cost_group.eor_id
                                                               AND cc_cost_code.is_deleted = 0
                                                               AND COALESCE(cc_cost_code.tk1_val,
                                                               '') = #stt_earnings2.tk1_val
                                                               AND cc_cost_code.acct_type = cc_cost_group.acct_type
-                                            INNER JOIN cc_cat_type ON cc_cat_type.idcat_type = cc_cost_group_detail.idcat_type
-                                                              AND cc_cat_type.ideor = cc_cost_group.ideor
+                                            INNER JOIN [CapsPay].cc_cat_type ON cc_cat_type.cat_type_id = cc_cost_group_detail.cat_type_id
+                                                              AND cc_cat_type.eor_id = cc_cost_group.eor_id
                                                               AND cc_cat_type.is_deleted = 0
                                     WHERE   ( COALESCE(@peor, '') = ''
-                                              OR @peor = cc_cost_group.ideor
+                                              OR @peor = cc_cost_group.eor_id
                                             )
                                   ) cc ON cc.ideor = e.ideor
-                                          AND cc.idcost_group = COALESCE(cl_client.idcost_group,
-                                                              cl_project.idcost_group)
+                                          AND cc.idcost_group = COALESCE(cl_client.cost_group_id,
+                                                              cl_project.cost_group_id)
                                           AND COALESCE(cc.tk1_val, '') = COALESCE(e.tk1_val,
                                                               '')
-                        LEFT JOIN cl_client_prod_job_num ON cl_client_prod_job_num.idclient_prod_job_num = cl_project.idclient_prod_job_num
-                                                            AND cl_client_prod_job_num.idClient = cl_client.idClient
+                        LEFT JOIN [CapsPay].cl_client_prod_job_num ON cl_client_prod_job_num.client_prod_job_num_id = cl_project.client_prod_job_num_id
+                                                            AND cl_client_prod_job_num.Client_Id = cl_client.Client_Id
                                                             AND cl_client_prod_job_num.is_deleted = 0
-                        LEFT JOIN su_tracking_key_set ON su_tracking_key_set.idTracking_key_set = COALESCE(cl_project.idTracking_key_set,
-                                                              cl_client.idTracking_key_set)
+                        LEFT JOIN [CapsPay].su_tracking_key_set ON su_tracking_key_set.Tracking_key_set_id = COALESCE(cl_project.Tracking_key_set_id,
+                                                              cl_client.Tracking_key_set_id)
                                                          AND su_tracking_key_set.is_deleted = 0
                 WHERE   ( COALESCE(@peor, '') = ''
                           OR @peor = e.ideor
@@ -1378,11 +1398,11 @@ exec rp_cost_code_fringe
                         COALESCE(b.tk10_val, '') AS tk10_val,
                         b.tk1_val_fringe AS tk1_val_fringe,
 --	b.occ_description AS occupation,
-                        hg_schedule_occupation.idScheduleOccupation,
+                        hg_schedule_occupation.Schedule_Occupation_id as idScheduleOccupation,
 --	hg_schedule_occupation.description AS occupation,
                         cc.cost_group_detail_description AS occupation,
 --	b.union_description AS union_name,
-                        ax_union_local.idUnionLocal,
+                        ax_union_local.Union_Local_Id as idUnionLocal,
                         ax_union_local.description AS union_name,
                         b.pay_card_is_corp AS is_corp,
                         b.ideor_employee AS ideor_employee,
@@ -1456,7 +1476,7 @@ exec rp_cost_code_fringe
 -- LEFT JOIN eo_eor_employee_address
 -- 	ON eo_eor_employee_address.ideor_employee_address = tFilter_eo_eor_employee_address.ideor_employee_address
 -- 	AND eo_eor_employee_address.is_deleted = 0
-                        LEFT JOIN tc_timecard_header ON tc_timecard_header.idTimecard_header = b.idtimecard_header
+                        LEFT JOIN [CapsPay].tc_timecard_header ON tc_timecard_header.Timecard_header_id = b.idtimecard_header
                                                         AND tc_timecard_header.is_deleted = 0
                         LEFT JOIN ( SELECT  idtimecard_header,
                                             work_date,
@@ -1467,13 +1487,13 @@ exec rp_cost_code_fringe
                                   ) tWorkingEarnings_filter ON tWorkingEarnings_filter.idtimecard_header = b.idtimecard_header
                                                               AND tWorkingEarnings_filter.work_date = b.work_date
                         LEFT JOIN #tWorkingEarningsClone ON #tWorkingEarningsClone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
-                        LEFT JOIN ps_pay_sheet ON ps_pay_sheet.idpay_sheet = b.idpay_sheet
+                        LEFT JOIN [CapsPay].ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = b.idpay_sheet
                                                   AND ps_pay_sheet.is_deleted = 0
-                        LEFT JOIN eo_eor_employee_address ON eo_eor_employee_address.ideor_employee_address = ps_pay_sheet.ideor_employee_address_res
+                        LEFT JOIN [CapsPay].eo_eor_employee_address ON eo_eor_employee_address.eor_employee_address_id = ps_pay_sheet.eor_employee_address_res_id
                                                              AND eo_eor_employee_address.is_deleted = 0
-                        LEFT JOIN cl_client ON cl_client.idClient = b.idclient
+                        LEFT JOIN [CapsPay].cl_client ON cl_client.Client_id = b.idclient
                                                AND cl_client.is_deleted = 0
-                        LEFT JOIN cl_project ON cl_project.idProject = b.idproject
+                        LEFT JOIN [CapsPay].cl_project ON cl_project.Project_Id = b.idproject
                                                 AND cl_project.is_deleted = 0
 -- LEFT JOIN stt_cost_codes cc
 -- 	ON cc.ideor = b.ideor
@@ -1488,8 +1508,8 @@ exec rp_cost_code_fringe
 -- -- 	AND IFNULL(cc.tk8_val,'') = IFNULL(b.tk8_val,'')
 -- -- 	AND IFNULL(cc.tk9_val,'') = IFNULL(b.tk9_val,'')
 -- -- 	AND IFNULL(cc.tk10_val,'') = IFNULL(b.tk10_val,'')	
-                        LEFT JOIN ( SELECT  cc_cost_code.ideor,
-                                            cc_cost_code.idcost_code,
+                        LEFT JOIN ( SELECT  cc_cost_code.eor_id as ideor,
+                                            cc_cost_code.cost_code_id as idcost_code,
                                             cc_cost_code.tk1_val,
                                             cc_cost_code.tk2_val,
                                             cc_cost_code.tk3_val,
@@ -1503,48 +1523,48 @@ exec rp_cost_code_fringe
                                             cc_cost_code.acct_type AS cost_code_acct_type,
                                             cc_cost_code.description AS cost_code_description,
                                             cc_cost_group_detail.description AS cost_group_detail_description,
-                                            cc_cost_group.idCost_group,
+                                            cc_cost_group.Cost_group_id as idCost_group,
                                             cc_cost_group.cost_group,
                                             cc_cost_group.description AS cost_group_description,
-                                            cc_cat_type.idcat_type,
+                                            cc_cat_type.cat_type_id as idCat_type,
                                             cc_cat_type.cat_type,
                                             cc_cat_type.description AS cat_type_description
                                     FROM    #stt_billings2
-                                            INNER JOIN cc_cost_group ON #stt_billings2.idcost_group = cc_cost_group.idCost_group
-                                                              AND #stt_billings2.idEor = cc_cost_group.ideor
-                                            INNER JOIN cc_cost_group_detail ON cc_cost_group_detail.idcost_group = cc_cost_group.idCost_group
+                                            INNER JOIN cc_cost_group ON #stt_billings2.idcost_group = cc_cost_group.Cost_group_id
+                                                              AND #stt_billings2.idEor = cc_cost_group.eor_id
+                                            INNER JOIN cc_cost_group_detail ON cc_cost_group_detail.cost_group_id = cc_cost_group.Cost_group_id
                                                               AND cc_cost_group_detail.is_deleted = 0
                                                               AND cc_cost_group.is_deleted = 0
-                                            INNER JOIN cc_cost_code ON cc_cost_code.idcost_code = cc_cost_group_detail.idcost_code
-                                                              AND cc_cost_code.ideor = cc_cost_group.ideor
+                                            INNER JOIN cc_cost_code ON cc_cost_code.cost_code_id = cc_cost_group_detail.cost_code_id
+                                                              AND cc_cost_code.eor_id = cc_cost_group.eor_id
                                                               AND cc_cost_code.is_deleted = 0
                                                               AND COALESCE(cc_cost_code.tk1_val,
                                                               '') = #stt_billings2.tk1_val
                                                               AND cc_cost_code.acct_type = cc_cost_group.acct_type
-                                            INNER JOIN cc_cat_type ON cc_cat_type.idcat_type = cc_cost_group_detail.idcat_type
-                                                              AND cc_cat_type.ideor = cc_cost_group.ideor
+                                            INNER JOIN cc_cat_type ON cc_cat_type.cat_type_id = cc_cost_group_detail.cat_type_id
+                                                              AND cc_cat_type.eor_id = cc_cost_group.eor_id
                                                               AND cc_cat_type.is_deleted = 0
                                     WHERE   ( COALESCE(@peor, '') = ''
-                                              OR @peor = cc_cost_group.ideor
+                                              OR @peor = cc_cost_group.eor_id
                                             )
                                   ) cc ON cc.ideor = b.ideor
-                                          AND cc.idcost_group = COALESCE(cl_client.idcost_group,
-                                                              cl_project.idcost_group)
+                                          AND cc.idcost_group = COALESCE(cl_client.cost_group_id,
+                                                              cl_project.cost_group_id)
                                           AND COALESCE(cc.tk1_val, '') = COALESCE(b.tk1_val,
                                                               '')
-                        LEFT JOIN cl_client_prod_job_num ON cl_client_prod_job_num.idclient_prod_job_num = cl_project.idclient_prod_job_num
-                                                            AND cl_client_prod_job_num.idClient = cl_client.idClient
+                        LEFT JOIN cl_client_prod_job_num ON cl_client_prod_job_num.client_prod_job_num_id = cl_project.client_prod_job_num_id
+                                                            AND cl_client_prod_job_num.Client_id = cl_client.Client_Id
                                                             AND cl_client_prod_job_num.is_deleted = 0
-                        LEFT JOIN su_tracking_key_set ON su_tracking_key_set.idTracking_key_set = COALESCE(cl_project.idTracking_key_set,
-                                                              cl_client.idTracking_key_set)
+                        LEFT JOIN su_tracking_key_set ON su_tracking_key_set.Tracking_key_set_id = COALESCE(cl_project.Tracking_key_set_id,
+                                                              cl_client.Tracking_key_set_id)
                                                          AND su_tracking_key_set.is_deleted = 0
-                        LEFT JOIN ax_union_local ON ax_union_local.union_id = tc_timecard_header.union_id
+                        LEFT JOIN ax_union_local ON ax_union_local.union_local_id = tc_timecard_header.union_local_id
                                                     AND ax_union_local.is_deleted = 0
-                        LEFT JOIN hg_schedule_occupation ON hg_schedule_occupation.idScheduleOccupation = #tWorkingEarningsClone.idscheduleoccupation
+                        LEFT JOIN hg_schedule_occupation ON hg_schedule_occupation.Schedule_Occupation_Id = #tWorkingEarningsClone.idscheduleoccupation
                                                             AND hg_schedule_occupation.is_deleted = 0
-                        LEFT JOIN cf_fee_type ON cf_fee_type.idFee_type = b.idfee_type
+                        LEFT JOIN cf_fee_type ON cf_fee_type.Fee_type_id = b.idfee_type
                                                  AND cf_fee_type.is_deleted = 0
-                        LEFT JOIN cc_overhead_type ON cc_overhead_type.idoverhead_type = cf_fee_type.idoverhead_type
+                        LEFT JOIN cc_overhead_type ON cc_overhead_type.overhead_type_id = cf_fee_type.overhead_type_id
                                                       AND cc_overhead_type.is_deleted = 0
                 WHERE   ( COALESCE(@peor, '') = ''
                           OR @peor = b.ideor
@@ -1776,9 +1796,9 @@ exec rp_cost_code_fringe
                         COALESCE(f.tk9_val, '') AS tk9_val,
                         COALESCE(f.tk10_val, '') AS tk10_val,
                         f.tk1_val_fringe AS tk1_val_fringe,
-                        hg_schedule_occupation.idScheduleOccupation,
+                        hg_schedule_occupation.Schedule_Occupation_Id as idScheduleOccupation,
                         cc.cost_group_detail_description AS occupation,
-                        ax_union_local.idUnionLocal,
+                        ax_union_local.union_local_id as idUnionLocal,
                         ax_union_local.description AS union_name,
                         f.pay_card_is_corp AS is_corp,
                         f.ideor_employee AS ideor_employee,
@@ -1831,10 +1851,10 @@ exec rp_cost_code_fringe
                         f.office_addr_country AS pc_country,
                         f.office_phone AS pc_phone
                 FROM    #stt_fringes f
-                        LEFT JOIN tc_timecard_header ON tc_timecard_header.idTimecard_header = f.idtimecard_header
+                        LEFT JOIN tc_timecard_header ON tc_timecard_header.Timecard_header_Id = f.idtimecard_header
                                                         AND tc_timecard_header.is_deleted = 0
-                        LEFT JOIN tc_timecard_day ON tc_timecard_day.idTimecard_header = f.idtimecard_header
-                                                     AND tc_timecard_day.idTimecard_day = f.idtimecard_day
+                        LEFT JOIN tc_timecard_day ON tc_timecard_day.Timecard_header_Id = f.idtimecard_header
+                                                     AND tc_timecard_day.Timecard_day_Id = f.idtimecard_day
                                                      AND tc_timecard_day.is_deleted = 0
                         LEFT JOIN ( SELECT  idtimecard_header,
                                             idtimecard_day,
@@ -1844,20 +1864,20 @@ exec rp_cost_code_fringe
                                     GROUP BY idtimecard_header,
                                             idtimecard_day,
                                             work_date
-                                  ) tWorkingEarnings_filter ON tWorkingEarnings_filter.idtimecard_header = tc_timecard_day.idTimecard_header
-                                                              AND tWorkingEarnings_filter.idtimecard_day = tc_timecard_day.idTimecard_day
+                                  ) tWorkingEarnings_filter ON tWorkingEarnings_filter.idtimecard_header = tc_timecard_day.Timecard_header_Id
+                                                              AND tWorkingEarnings_filter.idtimecard_day = tc_timecard_day.Timecard_day_Id
                                                               AND tWorkingEarnings_filter.work_date = tc_timecard_day.g_date
                         LEFT JOIN #tWorkingEarningsClone ON #tWorkingEarningsClone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
-                        LEFT JOIN ps_pay_sheet ON ps_pay_sheet.idpay_sheet = f.idpay_sheet
+                        LEFT JOIN [CapsPay].ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = f.idpay_sheet
                                                   AND ps_pay_sheet.is_deleted = 0
-                        LEFT JOIN eo_eor_employee_address ON eo_eor_employee_address.ideor_employee_address = ps_pay_sheet.ideor_employee_address_res
+                        LEFT JOIN [CapsPay].eo_eor_employee_address ON eo_eor_employee_address.eor_employee_address_id = ps_pay_sheet.eor_employee_address_res_id
                                                              AND eo_eor_employee_address.is_deleted = 0
-                        LEFT JOIN cl_client ON cl_client.idClient = f.idclient
+                        LEFT JOIN [CapsPay].cl_client ON cl_client.Client_Id = f.idclient
                                                AND cl_client.is_deleted = 0
-                        LEFT JOIN cl_project ON cl_project.idProject = f.idproject
+                        LEFT JOIN [CapsPay].cl_project ON cl_project.Project_Id = f.idproject
                                                 AND cl_project.is_deleted = 0
-                        LEFT JOIN ( SELECT  cc_cost_code.ideor,
-                                            cc_cost_code.idcost_code,
+                        LEFT JOIN ( SELECT  cc_cost_code.eor_id as ideor,
+                                            cc_cost_code.cost_code_id as idcost_code,
                                             cc_cost_code.tk1_val,
                                             cc_cost_code.tk2_val,
                                             cc_cost_code.tk3_val,
@@ -1871,44 +1891,44 @@ exec rp_cost_code_fringe
                                             cc_cost_code.acct_type AS cost_code_acct_type,
                                             cc_cost_code.description AS cost_code_description,
                                             cc_cost_group_detail.description AS cost_group_detail_description,
-                                            cc_cost_group.idCost_group,
+                                            cc_cost_group.Cost_group_id as idCost_group,
                                             cc_cost_group.cost_group,
                                             cc_cost_group.description AS cost_group_description,
-                                            cc_cat_type.idcat_type,
+                                            cc_cat_type.cat_type_id as idCat_type,
                                             cc_cat_type.cat_type,
                                             cc_cat_type.description AS cat_type_description
                                     FROM    #stt_fringes2
-                                            INNER JOIN cc_cost_group ON #stt_fringes2.idcost_group = cc_cost_group.idCost_group
-                                                              AND #stt_fringes2.idEor = cc_cost_group.ideor
-                                            INNER JOIN cc_cost_group_detail ON cc_cost_group_detail.idcost_group = cc_cost_group.idCost_group
+                                            INNER JOIN [CapsPay].cc_cost_group ON #stt_fringes2.idcost_group = cc_cost_group.Cost_group_id
+                                                              AND #stt_fringes2.idEor = cc_cost_group.eor_id
+                                            INNER JOIN [CapsPay].cc_cost_group_detail ON cc_cost_group_detail.cost_group_id = cc_cost_group.Cost_group_id
                                                               AND cc_cost_group_detail.is_deleted = 0
                                                               AND cc_cost_group.is_deleted = 0
-                                            INNER JOIN cc_cost_code ON cc_cost_code.idcost_code = cc_cost_group_detail.idcost_code
-                                                              AND cc_cost_code.ideor = cc_cost_group.ideor
+                                            INNER JOIN [CapsPay].cc_cost_code ON cc_cost_code.cost_code_id = cc_cost_group_detail.cost_code_id
+                                                              AND cc_cost_code.eor_id = cc_cost_group.eor_id
                                                               AND COALESCE(cc_cost_code.tk1_val,
                                                               '') = #stt_fringes2.tk1_val
                                                               AND cc_cost_code.is_deleted = 0
                                                               AND cc_cost_code.acct_type = cc_cost_group.acct_type
-                                            INNER JOIN cc_cat_type ON cc_cat_type.idcat_type = cc_cost_group_detail.idcat_type
-                                                              AND cc_cat_type.ideor = cc_cost_group.ideor
+                                            INNER JOIN [CapsPay].cc_cat_type ON cc_cat_type.cat_type_id = cc_cost_group_detail.cat_type_id
+                                                              AND cc_cat_type.eor_id = cc_cost_group.eor_id
                                                               AND cc_cat_type.is_deleted = 0
                                     WHERE   ( COALESCE(@peor, '') = ''
-                                              OR @peor = cc_cost_group.ideor
+                                              OR @peor = cc_cost_group.eor_id
                                             )
                                   ) cc ON cc.ideor = f.ideor
-                                          AND cc.idcost_group = COALESCE(cl_client.idcost_group,
-                                                              cl_project.idcost_group)
+                                          AND cc.idcost_group = COALESCE(cl_client.cost_group_id,
+                                                              cl_project.cost_group_id)
                                           AND COALESCE(cc.tk1_val, '') = COALESCE(f.tk1_val,
                                                               '')
-                        LEFT JOIN cl_client_prod_job_num ON cl_client_prod_job_num.idclient_prod_job_num = cl_project.idclient_prod_job_num
-                                                            AND cl_client_prod_job_num.idClient = cl_client.idClient
+                        LEFT JOIN [CapsPay].cl_client_prod_job_num ON cl_client_prod_job_num.client_prod_job_num_id = cl_project.client_prod_job_num_id
+                                                            AND cl_client_prod_job_num.Client_Id = cl_client.Client_Id
                                                             AND cl_client_prod_job_num.is_deleted = 0
-                        LEFT JOIN su_tracking_key_set ON su_tracking_key_set.idTracking_key_set = COALESCE(cl_project.idTracking_key_set,
-                                                              cl_client.idTracking_key_set)
+                        LEFT JOIN [CapsPay].su_tracking_key_set ON su_tracking_key_set.Tracking_key_set_id = COALESCE(cl_project.Tracking_key_set_id,
+                                                              cl_client.Tracking_key_set_id)
                                                          AND su_tracking_key_set.is_deleted = 0	
-                        LEFT JOIN ax_union_local ON ax_union_local.union_id = tc_timecard_header.union_id
+                        LEFT JOIN [CapsPay].ax_union_local ON ax_union_local.union_local_id = tc_timecard_header.union_local_id
                                                     AND ax_union_local.is_deleted = 0
-                        LEFT JOIN hg_schedule_occupation ON hg_schedule_occupation.idScheduleOccupation = #tWorkingEarningsClone.idscheduleoccupation
+                        LEFT JOIN [CapsPay].hg_schedule_occupation ON hg_schedule_occupation.Schedule_Occupation_id = #tWorkingEarningsClone.idscheduleoccupation
                                                             AND hg_schedule_occupation.is_deleted = 0
                 WHERE   f.fringe_line_pay_to_employee = 0
                         AND ( COALESCE(@peor, '') = ''
@@ -2193,12 +2213,12 @@ exec rp_cost_code_fringe
                         b.office_addr_country AS pc_country,
                         b.office_phone AS pc_phone
                 FROM    #stt_batch_billings b
-                        LEFT JOIN cl_client ON cl_client.idClient = b.idclient
+                        LEFT JOIN [CapsPay].cl_client ON cl_client.Client_Id = b.idclient
                                                AND cl_client.is_deleted = 0
-                        LEFT JOIN cl_project ON cl_project.idProject = b.idproject
+                        LEFT JOIN [CapsPay].cl_project ON cl_project.Project_Id = b.idproject
                                                 AND cl_project.is_deleted = 0
-                        LEFT JOIN ( SELECT  cc_cost_code.ideor,
-                                            cc_cost_code.idcost_code,
+                        LEFT JOIN ( SELECT  cc_cost_code.eor_id as ideor,
+                                            cc_cost_code.cost_code_id as idcost_code,
                                             cc_cost_code.tk1_val,
                                             cc_cost_code.tk2_val,
                                             cc_cost_code.tk3_val,
@@ -2212,43 +2232,43 @@ exec rp_cost_code_fringe
                                             cc_cost_code.acct_type AS cost_code_acct_type,
                                             cc_cost_code.description AS cost_code_description,
                                             cc_cost_group_detail.description AS cost_group_detail_description,
-                                            cc_cost_group.idCost_group,
+                                            cc_cost_group.Cost_group_id as idCost_group,
                                             cc_cost_group.cost_group,
                                             cc_cost_group.description AS cost_group_description,
-                                            cc_cat_type.idcat_type,
+                                            cc_cat_type.cat_type_id as idCat_type,
                                             cc_cat_type.cat_type,
                                             cc_cat_type.description AS cat_type_description
                                     FROM    #stt_batch_billings2
-                                            INNER JOIN cc_cost_group ON #stt_batch_billings2.idcost_group = cc_cost_group.idCost_group
-                                                              AND #stt_batch_billings2.idEor = cc_cost_group.ideor
-                                            INNER JOIN cc_cost_group_detail ON cc_cost_group_detail.idcost_group = cc_cost_group.idCost_group
+                                            INNER JOIN [CapsPay].cc_cost_group ON #stt_batch_billings2.idcost_group = cc_cost_group.Cost_group_id
+                                                              AND #stt_batch_billings2.idEor = cc_cost_group.eor_id
+                                            INNER JOIN [CapsPay].cc_cost_group_detail ON cc_cost_group_detail.cost_group_id = cc_cost_group.Cost_group_id
                                                               AND cc_cost_group_detail.is_deleted = 0
                                                               AND cc_cost_group.is_deleted = 0
-                                            INNER JOIN cc_cost_code ON cc_cost_code.idcost_code = cc_cost_group_detail.idcost_code
-                                                              AND cc_cost_code.ideor = cc_cost_group.ideor
+                                            INNER JOIN [CapsPay].cc_cost_code ON cc_cost_code.cost_code_id = cc_cost_group_detail.cost_code_id
+                                                              AND cc_cost_code.eor_id = cc_cost_group.eor_id
                                                               AND COALESCE(cc_cost_code.tk1_val,
                                                               '') = #stt_batch_billings2.tk1_val
                                                               AND cc_cost_code.is_deleted = 0
                                                               AND cc_cost_code.acct_type = cc_cost_group.acct_type
-                                            INNER JOIN cc_cat_type ON cc_cat_type.idcat_type = cc_cost_group_detail.idcat_type
-                                                              AND cc_cat_type.ideor = cc_cost_group.ideor
+                                            INNER JOIN [CapsPay].cc_cat_type ON cc_cat_type.cat_type_id = cc_cost_group_detail.cat_type_id
+                                                              AND cc_cat_type.eor_id = cc_cost_group.eor_id
                                                               AND cc_cat_type.is_deleted = 0
                                     WHERE   ( COALESCE(@peor, '') = ''
-                                              OR @peor = cc_cost_group.ideor
+                                              OR @peor = cc_cost_group.eor_id
                                             )
                                   ) cc ON cc.ideor = b.ideor
-                                          AND cc.idcost_group = COALESCE(cl_client.idcost_group,
-                                                              cl_project.idcost_group)
+                                          AND cc.idcost_group = COALESCE(cl_client.cost_group_id,
+                                                              cl_project.cost_group_id)
                                           AND COALESCE(cc.tk1_val, '') = COALESCE(b.tk1_val,
                                                               '')	
-                        LEFT JOIN cl_client_prod_job_num ON cl_client_prod_job_num.idclient_prod_job_num = b.idclient_prod_job_num
+                        LEFT JOIN [CapsPay].cl_client_prod_job_num ON cl_client_prod_job_num.client_prod_job_num_id = b.idclient_prod_job_num
                                                             AND cl_client_prod_job_num.is_deleted = 0
-                        LEFT JOIN su_tracking_key_set ON su_tracking_key_set.idTracking_key_set = COALESCE(cl_project.idTracking_key_set,
-                                                              cl_client.idTracking_key_set)
+                        LEFT JOIN [CapsPay].su_tracking_key_set ON su_tracking_key_set.Tracking_key_set_id = COALESCE(cl_project.Tracking_key_set_id,
+                                                              cl_client.Tracking_key_set_id)
                                                          AND su_tracking_key_set.is_deleted = 0
-                        LEFT JOIN cf_fee_type ON cf_fee_type.idFee_type = b.idfee_type
+                        LEFT JOIN [CapsPay].cf_fee_type ON cf_fee_type.Fee_type_id = b.idfee_type
                                                  AND cf_fee_type.is_deleted = 0
-                        LEFT JOIN cc_overhead_type ON cc_overhead_type.idoverhead_type = cf_fee_type.idoverhead_type
+                        LEFT JOIN [CapsPay].cc_overhead_type ON cc_overhead_type.overhead_type_id = cf_fee_type.overhead_type_id
                                                       AND cc_overhead_type.is_deleted = 0
                 WHERE   ( COALESCE(@peor, '') = ''
                           OR @peor = b.ideor
@@ -2278,7 +2298,7 @@ exec rp_cost_code_fringe
         UPDATE  #tWorking
         SET     client_name = cl_client_billing_contact.production_company
         FROM    #tWorking
-                INNER JOIN cl_client_billing_contact ON cl_client_billing_contact.idClient = #tWorking.idClient
+                INNER JOIN cl_client_billing_contact ON cl_client_billing_contact.Client_id = #tWorking.idClient
                                                         AND cl_client_billing_contact.addr_type = 'P'
                                                         AND cl_client_billing_contact.is_deleted = 0
         WHERE   COALESCE(cl_client_billing_contact.production_company, '') != '';

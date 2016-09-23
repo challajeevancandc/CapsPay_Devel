@@ -41,10 +41,11 @@ AS
 -- Params:     
 --
 /* 
-	rp_cost_code_fringe_excel
+	
+	EXEC CAPSPAY.rp_cost_code_fringe_excel
     NULL, -- pOffice VARCHAR(50),
-	'SMUG01', -- pClient_from VARCHAR(50),
-	'SMUG01', -- pClient_to VARCHAR(50),
+	'6652', -- pClient_from VARCHAR(50),
+	'6652', -- pClient_to VARCHAR(50),
 	NULL, -- pProject_from VARCHAR(50),
 	NULL, -- pProject_to VARCHAR(50),
 	NULL, -- pInvoiceGroup_from VARCHAR(50),
@@ -313,7 +314,7 @@ AS
               pc_phone VARCHAR(50),
               parameters VARCHAR(500)
             );
-        EXECUTE rp_cost_code_fringe_1 @pOffice, @pClient_from, @pClient_to,
+        EXEC capspay.rp_cost_code_fringe_1 @pOffice, @pClient_from, @pClient_to,
             @pProject_from, @pProject_to, @pInvoiceGroup_from,
             @pInvoiceGroup_to, @pInvoice_from, @pInvoice_to, @pBatch_from,
             @pBatch_to, @pWorkState, @pResState, @pInvoiceDate_from,
