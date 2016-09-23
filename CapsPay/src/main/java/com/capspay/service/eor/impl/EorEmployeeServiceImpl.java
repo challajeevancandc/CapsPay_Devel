@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -326,6 +328,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						avd.setOriginalState(eorEmployeeDataDto.getpState());
 						avd.setOriginalZip(eorEmployeeDataDto.getpZip());
 
+						eorEmployeeDataDto.setpAddressLine1(getFormattedAddress(eorEmployeeDataDto.getpAddressLine1()));
+						
 						avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
 								+ STR_COMMA_SPACE + EMPTY_STRING
 								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
@@ -361,7 +365,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getEorId(),
 							eorEmployeeDataDto.getEorEmployeeId());
 					if ((otherSsn != null) && (!otherSsn.isEmpty())) {
-//						eorEmployeeDataDto.setpUpdateCount(-1);
 						String corpMessage = eorEmployeeDataDto.getMessage();
 						if (corpMessage == null || corpMessage == ApplicationConstants.EMPTY_STRING) {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
@@ -369,7 +372,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this." +corpMessage);
 						}
 						
-//						return eorEmployeeDataDto;
 					}
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeePermanentAddress);
 					// This is a new record with no ideorEmployee id.
@@ -400,6 +402,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeePermanentAddress.setpIsMailingActive(0);
 					eorEmployeePermanentAddress.setpUpdateCount(eorEmployeeDataDto.getUpdateCount());
 					
+					eorEmployeePermanentAddress.setpAddressLine1(getFormattedAddress(eorEmployeePermanentAddress.getpAddressLine1()));
+					eorEmployeePermanentAddress.setpAddressLine2(getFormattedAddress(eorEmployeePermanentAddress.getpAddressLine2()));
+					
 					if (eorEmployeePermanentAddress.getpEorEmployeeAddressId() == null || eorEmployeePermanentAddress.getpEorEmployeeAddressId() == 0) {
 						EorEmployeePermanentAddress defaultEorEmployeePermanentAddress = new EorEmployeePermanentAddress();
 						List<EorEmployeePermanentAddress> eorEmployeePermanentAddressList = new ArrayList<EorEmployeePermanentAddress>();
@@ -411,7 +416,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						if (eorEmployeePermanentAddressList.size() > 0) {
 							for (EorEmployeePermanentAddress newEorEmployeePemanentAddress : eorEmployeePermanentAddressList) {
 								newEorEmployeePemanentAddress.setpEorEmployeeAddressId(null);
-								eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(newEorEmployeePemanentAddress);							}
+								eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(newEorEmployeePemanentAddress);							
+								}
 						}
 					} else {
 						eorEmployeePermanentAddress.setpEorEmployeeAddressId(null);
@@ -432,7 +438,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						avd.setOriginalCity(eorEmployeeDataDto.getMailingCity());
 						avd.setOriginalState(eorEmployeeDataDto.getMailingState());
 						avd.setOriginalZip(eorEmployeeDataDto.getMailingZip());
-
+						
+						eorEmployeeDataDto.setMailingAddressLine1(getFormattedAddress(eorEmployeeDataDto.getMailingAddressLine1()));
+						
 						avd.setOriginalAddress(eorEmployeeDataDto.getMailingAddressLine1()
 								+ STR_COMMA_SPACE + EMPTY_STRING
 								+ STR_COMMA_SPACE + eorEmployeeDataDto.getMailingCity()
@@ -485,7 +493,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeMailingAddress.setMailingIsLatest(1);
 					eorEmployeeMailingAddress.setMailingUpdateCount(eorEmployeeDataDto.getUpdateCount());
 					//eorEmployeeMailingAddress.setMailingIsMailingActive(0);
-
+					eorEmployeeMailingAddress.setMailingAddressLine1(getFormattedAddress(eorEmployeeMailingAddress.getMailingAddressLine1()));
+					eorEmployeeMailingAddress.setMailingAddressLine2(getFormattedAddress(eorEmployeeMailingAddress.getMailingAddressLine2()));
 					
 					if (eorEmployeeMailingAddress.getMailingEorEmployeeAddressId() == null || eorEmployeeMailingAddress.getMailingEorEmployeeAddressId() == 0) {
 						EorEmployeeMailingAddress defaultEorEmployeeMailingAddress = new EorEmployeeMailingAddress();
@@ -704,6 +713,23 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			e.printStackTrace();
 			throw e;
 		}
+	}
+
+	private String getFormattedAddress(String addressLine) {
+		
+		if (addressLine != null && addressLine != EMPTY_STRING && (addressLine.contains("PO BOX") || addressLine.contains("P.O. BOX")) && Character.isDigit(addressLine.charAt(0))) {
+			
+			Matcher matcher = Pattern.compile("\\d+").matcher(addressLine);
+			matcher.find();
+			int i = Integer.valueOf(matcher.group());
+			if (addressLine.contains("P.O. BOX")) {
+				addressLine = "P.O. BOX " + i;
+			} else {
+				addressLine = "PO BOX " + i;
+			}
+		}
+		
+		return addressLine;
 	}
 
 	@Override
