@@ -225,7 +225,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 				if (isOneInvoicePerBatch == 1) {
 					// Create Invoice for each batch
-					createInvoice(batchInfo.getEorId(), invoiceGroupId, updateUser);
+					Invoice inv = createInvoice(batchInfo.getEorId(), invoiceGroupId, updateUser);
+					pb.setInvoiceId(inv.getInvoiceId());
 				} else {
 					pb.setInvoiceId(batchInfo.getInvoiceId());
 				}
