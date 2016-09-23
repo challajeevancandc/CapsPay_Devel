@@ -826,8 +826,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('eorEmployeeDataForm').reset();
 					me.lookupReference('eorEmployeeI9Form').reset();
 					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
+					var stateStore = me.getStore('stateComboList');
+					stateStore.filter('iso', eorEmployeeDataRecord.data.pCountry);
+					if (eorEmployeeDataRecord.data.mailingCountry != null || eorEmployeeDataRecord.data.mailingCountry != "") {
+						var stateMailingStore = me.getStore('stateComboMailingList');
+						stateMailingStore.filter('iso', eorEmployeeDataRecord.data.mailingCountry);
+					}
 					me.lookupReference('eorEmployeeDataForm').loadRecord(eorEmployeeDataRecord);
-					if (eorEmployeeDataRecord.data.mailingCountry == null) {
+					if (eorEmployeeDataRecord.data.mailingCountry == null || eorEmployeeDataRecord.data.mailingCountry == "") {
 						me.lookupReference('mailingCountry').setValue('US');
 					}
 					me.setEorEmployeeData(eorEmployeeDataRecord.data);
@@ -1128,6 +1134,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
 					var eorEmployeeCorpRecord = Ext.create('CapsPay.model.eor.EorEmployeeCorporation', {});
 					Ext.apply(eorEmployeeCorpRecord.data, result[0]);
+					var stateCorpStore = me.getStore('stateComboCorpList');
+					stateCorpStore.filter('iso', eorEmployeeCorpRecord.get('country'));
 					me.lookupReference('eorEmployeeCorporationForm').loadRecord(eorEmployeeCorpRecord);
 
 					var corpStateListStore = me.getStore('eorEmployeeCorpStateList');
