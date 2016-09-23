@@ -2932,6 +2932,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onUnionSelect : function() {
 
 	},
+	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		me.onEorEmployeeDeductionGridSelection(view, selectedRecord, item, index, event);
+	},
 	onEorEmployeeDeductionGridSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {

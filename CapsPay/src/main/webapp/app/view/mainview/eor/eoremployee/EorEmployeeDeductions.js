@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters'],
 	xtype : 'eoremployee-deductions',
 	// added property to get the grid object and form dynamically
@@ -35,9 +35,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			pack : 'start'
 		},
 		items : [{
-			xtype : 'grid',
+			xtype : 'customgrid',
 			reference : 'eorEmployeeDeductionGrid',
 			modelName : 'CapsPay.model.eor.EorEmployeeDeduction',
+			enableGridFilter : true,
 			// margin : '5 0 0 0',
 			// width : '85%',
 			height : 150,
@@ -46,49 +47,61 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			columns : [{
 				text : 'Priority',
 				dataIndex : 'priority',
+				filterField : true,
 				// flex : 1,
 				minWidth : 70
 			}, {
 				text : 'Effective Date',
 				dataIndex : 'effectiveDate',
+				filterField : true,
 				// flex : 1,
 				minWidth : 110
 			}, {
 				text : 'Deduction Type',
 				dataIndex : 'deductionType',
+				filterField : true,
 				// flex : 1,
 				minWidth : 120
 			}, {
 				text : 'Description',
 				dataIndex : 'description',
+				filterField : true,
 				// flex : 1,
 				minWidth : 320
 			}, {
 				text : 'Client Name',
 				dataIndex : 'clientName',
+				filterField : true,
 				// flex : 1,
 				minWidth : 220
 			}, {
 				text : 'Amt/Pct',
 				dataIndex : 'calculateRate',
+				filterField : true,
 				// flex : 1,
 				minWidth : 90,
 				renderer : Ext.util.Format.numberRenderer('0.0000')
 			}, {
 				text : 'YTD Limit',
 				dataIndex : 'capYtdAmount',
+				filterField : true,
 				// flex : 1,
 				minWidth : 90,
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				text : 'Monthly Limit',
 				dataIndex : 'capMonthAmount',
+				filterField : true,
 				// flex : 1,
 				minWidth : 100,
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				text : 'Active',
 				dataIndex : 'isActive',
+				filterField : {
+					xtype : 'combobox',
+					store : [['=0', '0'], ['=1', '1']]
+				},
 				// flex : 1,
 				minWidth : 70
 			}],
@@ -96,13 +109,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				store : '{eorEmployeeDeductionListTab}'
 			},
 			listeners : {
-				itemclick : 'onEorEmployeeDeductionGridSelection'
+				itemclick : 'onGridRecordSelect'
 			},
-			flex : 1,
+			flex : 0.5,
 			split : true
 		}, {
 			xtype : 'form',
 			border : false,
+			height : 430,
 			reference : 'eorEmployeeDeductionForm',
 			url : 'eorEmployeeController/saveOrUpdateEorEmployeeDeduction',
 			items : [{
