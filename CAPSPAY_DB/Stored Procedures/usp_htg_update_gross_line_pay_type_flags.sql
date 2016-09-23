@@ -9,8 +9,8 @@ AS
   BEGIN
       SET Nocount ON;
 
-      IF @P_Timecard_Header_Id IS NULL
-         AND @P_Batch_Id IS NULL
+      IF @P_Timecard_Header_Id = 0 
+         AND @P_Batch_Id  = 0
         BEGIN
             RETURN;
         END;
@@ -83,10 +83,8 @@ AS
                                                                                                END DESC,
                                                                                                sort_order DESC OFFSET 0 Rows FETCH Next 1 Rows Only
                                                                                              )
-                  WHERE           (@P_Batch_Id IS NULL
-                                    OR Tch.batch_id = @P_Batch_Id)
-                                  AND (@P_Timecard_Header_Id IS NULL
-                                        OR Tch.timecard_header_id = @P_Timecard_Header_Id)
+                  WHERE           (@P_Batch_Id = 0 OR Tch.batch_id = @P_Batch_Id)
+                                  AND (@P_Timecard_Header_Id = 0  OR Tch.timecard_header_id = @P_Timecard_Header_Id)
                                   AND Tch.is_deleted = 0) Pay
           WHERE  Tc_Timecard_Gross.timecard_gross_id = Pay.timecard_gross_id
                  AND (Tc_Timecard_Gross.pay_type <= ' '
@@ -120,10 +118,8 @@ AS
                  INNER JOIN Capspay.Pr_Pay_Type pt ON Tcg.pay_type = Pt.pay_type
                                                       AND Pt.is_deleted = 0
           WHERE  Tcg.is_deleted = 0
-                 AND (@P_Batch_Id IS NULL
-                       OR Tch.batch_id = @P_Batch_Id)
-                 AND (@P_Timecard_Header_Id IS NULL
-                       OR Tcg.timecard_header_id = @P_Timecard_Header_Id);
+                 AND (@P_Batch_Id = 0  OR Tch.batch_id = @P_Batch_Id)
+                 AND (@P_Timecard_Header_Id = 0 OR Tcg.timecard_header_id = @P_Timecard_Header_Id);
 
 		 UPDATE Capspay.Tc_Expense
 		    SET    is_vacation = Pt.is_vacation,
@@ -151,10 +147,8 @@ AS
 				 INNER JOIN Capspay.Pr_Pay_Type pt ON Expense_def.am_pay_code = Pt.pay_type
 											   AND Pt.is_deleted = 0
 		    WHERE  tch.is_deleted = 0
-				 AND (@P_Batch_Id IS NULL
-                       OR tch.batch_id = @P_Batch_Id)
-				  AND (@P_Timecard_Header_Id IS NULL
-                       OR tch.timecard_header_id = @P_Timecard_Header_Id);
+				 AND (@P_Batch_Id = 0 OR tch.batch_id = @P_Batch_Id)
+				  AND (@P_Timecard_Header_Id = 0 OR tch.timecard_header_id = @P_Timecard_Header_Id);
      
 	   --Updating schedule occupation id and work state for expenses and other pay
 	   UPDATE tce
@@ -162,40 +156,32 @@ AS
 		    FROM CapsPay.Tc_Expense tce
 		    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted=0
 		    INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = tch.Occupation_Id AND occ.Is_Deleted=0
-		    WHERE (@P_Batch_Id IS NULL
-                       OR tch.batch_id = @P_Batch_Id)
-				  AND (@P_Timecard_Header_Id IS NULL
-                       OR tch.timecard_header_id = @P_Timecard_Header_Id);
+		    WHERE (@P_Batch_Id = 0  OR tch.batch_id = @P_Batch_Id)
+				  AND (@P_Timecard_Header_Id = 0 OR tch.timecard_header_id = @P_Timecard_Header_Id);
 
 	   UPDATE tce
 		    SET Work_State=loc.Loc_State
 		    FROM CapsPay.Tc_Expense tce
 		    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted = 0
 		    INNER JOIN CapsPay.Su_Location loc ON loc.Location_Id = tce.Location_Id AND loc.Is_Deleted=0
-		    WHERE (@P_Batch_Id IS NULL
-                       OR tch.batch_id = @P_Batch_Id)
-				  AND (@P_Timecard_Header_Id IS NULL
-                       OR tch.timecard_header_id = @P_Timecard_Header_Id);
+		    WHERE (@P_Batch_Id = 0 OR tch.batch_id = @P_Batch_Id)
+				  AND (@P_Timecard_Header_Id = 0 OR tch.timecard_header_id = @P_Timecard_Header_Id);
 
 	   UPDATE tco
 		    SET Schedule_Occupation_Id=occ.Schedule_Occupation_Id
 		    FROM CapsPay.Tc_Other_Pay tco
 		    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id AND tch.Is_Deleted=0
 		    INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = tch.Occupation_Id AND occ.Is_Deleted=0
-		    WHERE (@P_Batch_Id IS NULL
-                       OR tch.batch_id = @P_Batch_Id)
-				  AND (@P_Timecard_Header_Id IS NULL
-                       OR tch.timecard_header_id = @P_Timecard_Header_Id);
+		    WHERE (@P_Batch_Id = 0  OR tch.batch_id = @P_Batch_Id)
+				  AND (@P_Timecard_Header_Id = 0 OR tch.timecard_header_id = @P_Timecard_Header_Id);
 
 	   UPDATE tco
 		    SET Work_State=loc.Loc_State
 		    FROM CapsPay.Tc_Other_Pay tco
 		    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id AND tch.Is_Deleted=0
 		    INNER JOIN CapsPay.Su_Location loc ON loc.Location_Id = tch.Location_Id AND loc.Is_Deleted=0
-		    WHERE (@P_Batch_Id IS NULL
-                       OR tch.batch_id = @P_Batch_Id)
-				  AND (@P_Timecard_Header_Id IS NULL
-                       OR tch.timecard_header_id = @P_Timecard_Header_Id);
+		    WHERE (@P_Batch_Id = 0  OR tch.batch_id = @P_Batch_Id)
+				  AND (@P_Timecard_Header_Id = 0 OR tch.timecard_header_id = @P_Timecard_Header_Id);
 
 
           EXEC Capspay.usp_htg_update_timecard_header_totals
@@ -209,7 +195,3 @@ AS
           THROW;
       END Catch
   END
-
-
-
-
