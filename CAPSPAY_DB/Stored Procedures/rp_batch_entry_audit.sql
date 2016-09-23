@@ -2461,7 +2461,7 @@ AS
                      0
                  END AS is_print_ln1,
                  CASE
-                   WHEN LEN(ISNULL(tk6_val, 0) + ISNULL(tk7_val, '') + ISNULL(tk8_val, '') + ISNULL(tk9_val, '') + ISNULL(tk10_val, 0)) > 0 THEN
+                   WHEN LEN(ISNULL(tk6_val, '') + ISNULL(tk7_val, '') + ISNULL(tk8_val, '') + ISNULL(tk9_val, '') + ISNULL(tk10_val, '')) > 0 THEN
                      1
                    ELSE
                      0
