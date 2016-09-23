@@ -578,6 +578,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
 					EorEmployeeCorporation eorEmployeeCorporation = new EorEmployeeCorporation();
 					BeanUtils.copyProperties(eorEmployeeDataDto.getEorEmployeeCorporationDto(), eorEmployeeCorporation);
+					eorEmployeeCorporation.setAddress1(getFormattedAddress(eorEmployeeCorporation.getAddress1()));
+					eorEmployeeCorporation.setAddress2(getFormattedAddress(eorEmployeeCorporation.getAddress2()));
 
 					if (eorEmployeeCorporation.getEorEmployeeCorporationId() == null || eorEmployeeCorporation.getEorEmployeeCorporationId() <= 0) {
 						Integer id;
