@@ -111,7 +111,8 @@ AS
               SELECT 'Cannot approve batch - there are cards with errors' AS Error_msg
               FROM   Capspay.Tc_Timecard_Msgs
               WHERE  batch_id = @P_Batch_Id
-                     AND is_deleted = 0) AS a
+                     AND is_deleted = 0
+				 AND Severity='E') AS a
 
       IF @P_Error_Msg IS NOT NULL
         RETURN;
