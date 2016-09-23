@@ -12,14 +12,14 @@ CREATE PROCEDURE [CapsPay].[rp_generic_union] @P_Office              TINYINT,
                                               @P_Invoice_To          BIGINT,
                                               @P_Batch_From          BIGINT,
                                               @P_Batch_To            BIGINT,
-                                              @P_Union_Local_Id_From BIGINT,
-                                              @P_Union_Local_Id_To   BIGINT,
-                                              @P_Contract_Id_From    BIGINT,
-                                              @P_Contract_Id_To      BIGINT,
-                                              @P_Work_State_From     VARCHAR(20),
-                                              @P_Work_State_To       VARCHAR(20),
-                                              @P_Rate_Group_From     VARCHAR(20),
-                                              @P_Rate_Group_To       VARCHAR(20),
+                                              @P_Union_Local_Id_From VARCHAR(MAX),
+                                              @P_Union_Local_Id_To   VARCHAR(MAX),
+                                              @P_Contract_Id_From    VARCHAR(MAX),
+                                              @P_Contract_Id_To      VARCHAR(MAX),
+                                              @P_Work_State_From     VARCHAR(MAX),
+                                              @P_Work_State_To       VARCHAR(MAX),
+                                              @P_Rate_Group_From     VARCHAR(MAX),
+                                              @P_Rate_Group_To       VARCHAR(MAX),
                                               @P_Invoice_Date_From   DATE,
                                               @P_Invoice_Date_To     DATE,
                                               @P_Check_Date_From     DATE,
@@ -499,7 +499,6 @@ AS
       -- 	Keys
       --	---------------------------
       -- CREATE TABLE if not exists 
-	  
 
       INSERT #generic_union_keys
       SELECT     MAX(CASE @P_Aggregate_By
@@ -635,8 +634,8 @@ AS
                        OR (sheet.pay_date >= @P_Check_Date_From
                            AND sheet.pay_date <= @P_Check_Date_To))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (unLocal.Union_Local_Id >= @P_Union_Local_Id_From
-                           AND unLocal.Union_Local_Id <= @P_Union_Local_Id_To))
+                       OR (unLocal.Union_Local_Id IN (SELECT union_local_id
+                                           FROM   #tmp_union_local_id)))
                  AND (@P_Work_State_From IS NULL
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
@@ -644,8 +643,8 @@ AS
                  --      OR (unContBenefit.rate_group >= @P_Rate_Group_From
                  --          AND unContBenefit.rate_group <= @P_Rate_Group_To))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (cont.contract_id >= @P_Contract_Id_from
-                           AND cont.contract_id <= @P_Contract_Id_To))
+                       OR (cont.contract_id IN (SELECT contract_id
+                                           FROM   #tmp_contract_id)))
                  AND ((@P_Show_Adjustment = 0
                        AND batch.Batch_Type != 'Adjustment') -- exclude adjustments 
                        OR (@P_Show_Adjustment = 2
@@ -801,8 +800,8 @@ AS
                        OR (sheet.pay_date >= @P_Check_Date_From
                            AND sheet.pay_date <= @P_Check_Date_To))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (unLocal.union_local_id >= @P_Union_Local_Id_From
-                           AND unLocal.union_local_id <= @P_Union_Local_Id_To))
+                       OR (unLocal.union_local_id  IN (SELECT union_local_id
+                                           FROM   #tmp_union_local_id)))
                  AND (@P_Work_State_From IS NULL
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
@@ -810,8 +809,8 @@ AS
                  --      OR (unContBenefit.rate_group >= @P_Rate_Group_From
                  --          AND unContBenefit.rate_group <= @P_Rate_Group_To))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (cont.contract_id >= @P_Contract_Id_from
-                           AND cont.contract_id <= @P_Contract_Id_To))
+                       OR (cont.contract_id  IN (SELECT contract_id
+                                           FROM   #tmp_contract_id)))
                  AND ((@P_Show_Adjustment = 0
                        AND batch.Batch_Type != 'Adjustment') -- exclude adjustments 
                        OR (@P_Show_Adjustment = 2
@@ -941,17 +940,17 @@ AS
                        OR (sheet.pay_date >= @P_Check_Date_From
                            AND sheet.pay_date <= @P_Check_Date_To))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (unLocal.Union_Local_Id >= @P_Union_Local_Id_From
-                           AND unLocal.Union_Local_Id <= @P_Union_Local_Id_To))
+                       OR (unLocal.Union_Local_Id  IN (SELECT union_local_id
+                                           FROM   #tmp_union_local_id)))
                  AND (@P_Work_State_From IS NULL
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
                  AND (@P_Rate_Group_From IS NULL
-                       OR (unContBenefit.rate_group >= @P_Rate_Group_From
-                           AND unContBenefit.rate_group <= @P_Rate_Group_To))
+                       OR (unContBenefit.rate_group  IN (SELECT rate_group_id
+                                           FROM   #tmp_rate_group_id)))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (cont.contract_id >= @P_Contract_Id_from
-                           AND cont.contract_id <= @P_Contract_Id_To))
+                       OR (cont.contract_id  IN (SELECT contract_id
+                                           FROM   #tmp_contract_id)))
                  AND ((@P_Show_Adjustment = 0
                        AND batch.Batch_Type != 'Adjustment') -- exclude adjustments 
                        OR (@P_Show_Adjustment = 2
@@ -1049,8 +1048,8 @@ AS
                        OR (sheet.pay_date >= @P_Check_Date_From
                            AND sheet.pay_date <= @P_Check_Date_To))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (unLocal.union_local_id >= @P_Union_Local_Id_From
-                           AND unLocal.union_local_id <= @P_Union_Local_Id_To))
+                       OR (unLocal.union_local_id IN (SELECT union_local_id
+                                           FROM   #tmp_union_local_id)))
                  AND (@P_Work_State_From IS NULL
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
@@ -1058,8 +1057,8 @@ AS
                  --      OR (unContBenefit.rate_group >= @P_Rate_Group_From
                  --          AND unContBenefit.rate_group <= @P_Rate_Group_To))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (cont.contract_id >= @P_Contract_Id_from
-                           AND cont.contract_id <= @P_Contract_Id_To))
+                       OR (cont.contract_id IN (SELECT contract_id
+                                           FROM   #tmp_contract_id)))
                  AND ((@P_Show_Adjustment = 0
                        AND batch.Batch_Type != 'Adjustment') -- exclude adjustments 
                        OR (@P_Show_Adjustment = 2
