@@ -95,6 +95,11 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 					sourceDisplayValueParam = new StringBuffer("CONCAT(COALESCE(t1.Office_abrev, '')," + "' - '," + " COALESCE(t1.Process_Center_Name,''))");
 				}
 				
+				//For State Parameter
+				if (sourceTable != null && sourceTable.equals("su_location") && sourceDisplayValueParam != null && sourceDisplayValueParam.toString().contains("loc_state")) {
+					searchValueParam.append("AND loc_state != '' ");
+				}
+				
 				Map<String, Object> params = new HashMap<String, Object>();
 				params.put("sourceReportValue", sourceReportValue);
 				params.put("sourceDisplayValue", sourceDisplayValueParam);
