@@ -561,6 +561,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			} else {
 				var lastName = me.lookupReference('txtEmployee').getValue();
 				var firstName = me.lookupReference('txtEmployee1').getValue();
+				lastName = lastName.replace(/'/g, "''");
+				firstName = firstName.replace(/'/g, "''");
 				params.searchBy = lastName + '#' + firstName;
 				me.getEorEmployeeList(params);
 			}
