@@ -101,8 +101,8 @@ EXEC [capspay].[rp_invoice_to_am2]
     @P_Client_Name_To  = NULL, -- VARCHAR(50),
     @P_Proj_Name_From  = NULL, -- VARCHAR(50),
     @P_Proj_Name_To  = NULL, -- VARCHAR(50),
-    @P_Invoice_Group_Id_From  = 272053, -- VARCHAR(50),
-    @P_Invoice_Group_Id_To  = 272053, -- VARCHAR(50),
+    @P_Invoice_Group_Id_From  = 244274, -- VARCHAR(50),
+    @P_Invoice_Group_Id_To  = 244274, -- VARCHAR(50),
     @P_Invoice_Number_From  = NULL, -- VARCHAR(50),
     @P_Invoice_Number_To  = NULL, -- VARCHAR(50),
     @P_Batch_Id_From  = NULL, -- BIGINT,
@@ -430,10 +430,10 @@ INSERT INTO #rp_invoice_to_am
            )
 SELECT invoice_group_id,
 	invoice_id, 
-	Client_Id,
-	Project_Id,
+	max(Client_Id) as Client_id,
+	max(Project_Id) as project_id,
 	invoice_num,
-	Office_Id,
+	max(Office_Id) as office_id,
 	SUM(taxable_gross) taxable_gross,
 	SUM(taxable_vacation) taxable_vacation,
 	SUM(taxable_holiday) taxable_holiday,
@@ -450,11 +450,13 @@ FROM
 (
 SELECT 
 	ig.eor_id,
-	cli.Client_Id,
-	proj.Project_Id,
+	ig.client_id as client_id,
+	0 AS project_id,
 	inv.invoice_num,
-	ig.office_id,
-	ba.Batch_id, ba.invoice_id, ig.invoice_group_id, 
+	ig.office_id as office_id,
+	0 as batch_id, 
+	inv.invoice_id, 
+	ig.invoice_group_id, 
 	CASE WHEN pt.Is_Holiday = 1 AND emt.Employee_Type = 'CORP' THEN  ISNULL(g_gross, CONVERT(MONEY, 0)) ELSE CONVERT(MONEY, 0) END AS corp_holiday,
 	CASE WHEN pt.Is_Holiday = 1 AND emt.Employee_Type != 'CORP' THEN  ISNULL(g_gross, CONVERT(MONEY, 0)) ELSE CONVERT(MONEY, 0) END AS ee_holiday,
 	CASE WHEN pt.Is_Vacation = 1 AND emt.Employee_Type = 'CORP' THEN  ISNULL(g_gross, CONVERT(MONEY, 0)) ELSE CONVERT(MONEY, 0) END AS corp_vacation,
@@ -490,12 +492,12 @@ FROM [CapsPay].pr_invoice_group ig (NOLOCK)
 JOIN [CapsPay].pr_invoice inv (NOLOCK) ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
 	AND ig.Is_Deleted = 0
 	AND inv.Is_Deleted = 0
-JOIN [CapsPay].pa_batch ba (NOLOCK) ON inv.Invoice_Id = ba.Invoice_Id
-	AND ba.Is_Deleted = 0
-JOIN [CapsPay].cl_project proj (NOLOCK) ON proj.Project_Id = ba.Project_Id
-	AND proj.Is_Deleted = 0
-JOIN [CapsPay].cl_client cli (NOLOCK) ON proj.Client_Id = cli.Client_Id
-	AND cli.Is_Deleted = 0
+--JOIN [CapsPay].pa_batch ba (NOLOCK) ON inv.Invoice_Id = ba.Invoice_Id
+--	AND ba.Is_Deleted = 0
+--JOIN [CapsPay].cl_project proj (NOLOCK) ON proj.Project_Id = ba.Project_Id
+--	AND proj.Is_Deleted = 0
+--JOIN [CapsPay].cl_client cli (NOLOCK) ON proj.Client_Id = cli.Client_Id
+--	AND cli.Is_Deleted = 0
 left JOIN [CapsPay].ps_pay_sheet ps (NOLOCK) on ig.Invoice_Group_Id = ps.Invoice_Group_Id
 	AND ps.Is_Deleted = 0
 left JOIN [CapsPay].tc_timecard_header tch (NOLOCK) on ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
@@ -508,29 +510,28 @@ left JOIN [CapsPay].eo_eor_employee ee (NOLOCK) on ps.Eor_Employee_Id = ee.Eor_E
 	AND ee.Is_Deleted = 0
 left JOIN [CapsPay].eo_eor_employee_master emast (NOLOCK) on ee.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id
 	AND emast.Is_Deleted = 0
-left JOIN [CapsPay].hg_schedule_occupation hgSchOcc (NOLOCK) ON tcg.Schedule_Occupation_Id = hgSchOcc.Schedule_Occupation_Id
-left JOIN [CapsPay].hg_schedule hgSch (NOLOCK) ON hgSchOcc.Schedule_Id = hgSch.Schedule_Id
-            AND hgSch.Is_Deleted = 0
-left JOIN [CapsPay].hg_union_contract hgUnCon (NOLOCK) ON hgSch.Union_Contract_Id = hgUnCon.Union_Contract_Id
-            AND hgUnCon.Is_Deleted = 0
-left JOIN [CapsPay].ax_union_local uloc (NOLOCK) ON hgUnCon.Union_Local_Id = uloc.Union_Local_Id
-           AND uloc.Is_Deleted = 0
-LEFT JOIN [CapsPay].cl_client_type clt (NOLOCK) ON cli.Client_Type_Id = clt.Client_Type_Id
-	AND clt.Is_Deleted = 0
+--left JOIN [CapsPay].hg_schedule_occupation hgSchOcc (NOLOCK) ON tcg.Schedule_Occupation_Id = hgSchOcc.Schedule_Occupation_Id
+--left JOIN [CapsPay].hg_schedule hgSch (NOLOCK) ON hgSchOcc.Schedule_Id = hgSch.Schedule_Id
+--            AND hgSch.Is_Deleted = 0
+--left JOIN [CapsPay].hg_union_contract hgUnCon (NOLOCK) ON hgSch.Union_Contract_Id = hgUnCon.Union_Contract_Id
+--            AND hgUnCon.Is_Deleted = 0
+--left JOIN [CapsPay].ax_union_local uloc (NOLOCK) ON hgUnCon.Union_Local_Id = uloc.Union_Local_Id
+--           AND uloc.Is_Deleted = 0
+--LEFT JOIN [CapsPay].cl_client_type clt (NOLOCK) ON cli.Client_Type_Id = clt.Client_Type_Id
+--	AND clt.Is_Deleted = 0
 LEFT JOIN [CapsPay].aa_employee_type emt (NOLOCK) ON ee.Employee_Type_Id = emt.Employee_Type_Id
 	AND emt.Is_Deleted = 0
 LEFT JOIN [CapsPay].Eo_Eor_Loan_Out_Corp corp (NOLOCK) ON ee.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id
 	AND corp.Is_Deleted = 0
 WHERE ig.is_sent_to_accounting = 1 AND ig.invoice_group_id = @P_Invoice_group_id_from -- 204470 -- 212605 -- 204470
-
 ) agg
 GROUP BY eor_id,
 	invoice_group_id, 
 	invoice_id, 
 	invoice_num,
-	Client_Id,
-	Office_Id,
-	Project_Id;
+--	Client_Id,
+	Office_Id
+--	Project_Id;
 --	Exp_Mask,
 --	Exp_Mask_Corp,
 --	Rev_Mask,
@@ -582,8 +583,8 @@ GROUP BY eor_id,
 			#rp_invoice_to_am.billTo_Addr_Zip = left(con.Zip, 10),
 			#rp_invoice_to_am.billTo_Addr_Country = left(con.Country, 25),
 			#rp_invoice_to_am.billTo_Contact = LEFT(CONCAT(con.Contact_First_Name, SPACE(1) , con.Contact_Last_Name, ', ' , con.Contact_Title), 60),
-			#rp_invoice_to_am.Proj_Name = proj.Proj_Name,
-			#rp_invoice_to_am.Job_Number = proj.Job_Number,
+			#rp_invoice_to_am.Proj_Name = COALESCE('', proj.Proj_Name),
+			#rp_invoice_to_am.Job_Number = COALESCE('', proj.Job_Number),
 			#rp_invoice_to_am.credit_terms = COALESCE(CASE WHEN LEN(RTRIM(LTRIM(proj.Credit_Terms))) = 0 THEN NULL ELSE proj.Credit_Terms END, cli.credit_terms),
 			#rp_invoice_to_am.credit_limit = cli.Credit_Limit,
 			#rp_invoice_to_am.UserName = LEFT(CONCAT(ISNULL(sys_security_user.First_Name, ''), ' ', ISNULL(sys_security_user.Last_Name, '')), 100),
@@ -601,7 +602,7 @@ GROUP BY eor_id,
 		AND cli.Is_Deleted = 0
 	JOIN cl_client_type clt on cli.Client_Type_Id = clt.Client_Type_Id
 		AND clt.Is_Deleted = 0
-   JOIN Cl_Project proj ON inv.idProject = proj.Project_Id
+   left JOIN Cl_Project proj ON inv.idProject = proj.Project_Id
 	AND proj.Is_Deleted = 0
 	join Ax_Product_Line on cli.Product_Line_Id = Ax_Product_Line.Product_Line_Id
    JOIN aa_eor ON inv.ideor = aa_eor.Eor_Id
