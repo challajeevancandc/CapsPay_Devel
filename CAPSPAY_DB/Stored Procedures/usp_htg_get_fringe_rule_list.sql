@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
@@ -552,7 +552,7 @@ AS
                                                           Uc.effective_date DESC)
 
           --Client Fringe Mapping for pay type codes FR-HOL FR-VAC
-          SELECT DISTINCT
+          SELECT DISTINCT fr.Fringe_Code,
                  Frm.tk1_val,
                  Frm.tk2_val,
                  Frm.tk3_val,
@@ -568,6 +568,7 @@ AS
                  Frl.pay_type_code
           INTO   #tmp_client_fringe_mapping
           FROM   Capspay.Fr_Fringe_Line Frl
+		INNER JOIN CapsPay.Fr_Fringe_Rule fr ON fr.Fr_Fringe_Rule_Id = Frl.Fr_Fringe_Rule_Id AND fr.Is_Deleted = 0
           JOIN   Capspay.Fr_Fringe_Mapping Frm ON Frm.fr_fringe_rule_id = Frl.fr_fringe_rule_id
                                                   AND Frm.fr_fringe_type_id = Frl.fr_fringe_type_id
                                                   AND Frm.is_deleted = 0
@@ -576,7 +577,7 @@ AS
           UPDATE #tmp_fringe_results
           SET    tk1value = Frm.tk1_val
           FROM   #tmp_fringe_results t
-                 INNER JOIN #tmp_client_fringe_mapping frm ON Frm.pay_type_code = T.fringepaytypecode
+                 INNER JOIN #tmp_client_fringe_mapping frm ON Frm.pay_type_code = T.fringepaytypecode AND t.fringeCode = frm.Fringe_Code
           WHERE  REPLACE(T.tk1value, '-', '') BETWEEN Frm.tk1_from AND Frm.tk1_to
 
           SELECT *
@@ -587,4 +588,7 @@ AS
           THROW;
       END Catch
   END 
-GO
+
+
+
+
