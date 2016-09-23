@@ -1492,6 +1492,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			stateStore.filter('iso', cmbCountry);
 		}
 	},
+	
+	onCountryComboCorpSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var cmbCountry = cmb.getValue();
+		me.lookupReference('cmbEorCorpState').clearValue();
+		var stateStore = me.getStore('stateComboCorpList');
+		if (cmbCountry) {
+			stateStore.filter('iso', cmbCountry);
+		}
+	},
 
 	isEmployeeTypeCorp : function() {
 		var me = this;
@@ -1531,6 +1541,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if ((me.lookupReference('cmbEorCorpCountry').getValue() == 'US') && (me.lookupReference('cmbEorCorpZip').getValue().toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error', "Zip code should be at least of 5 digits", null, Ext.MessageBox.INFO);
 			me.lookupReference('cmbEorCorpZip').focus();
+			return false;
+		}
+		if ((me.lookupReference('cmbEorCorpCountry').getValue() == 'US' || me.lookupReference('cmbEorCorpCountry').getValue() == 'CA') && me.lookupReference('cmbEorCorpState').getValue() == null) {
+			Helper.showMessage('Corporation Data Error', 'State must not be blank.', null, Ext.MessageBox.ERROR);
+			me.lookupReference('cmbEorCorpState').focus();
 			return false;
 		}
 		return true;
@@ -2725,6 +2740,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				title : 'Corp',
 				reference : 'eorEmployeeCorporation'
 			}));
+			var stateStore = me.getStore('stateComboCorpList');
+			stateStore.filter('iso', 'US');
 			var fieldSet = me.lookupReference('fieldSetCorpState');
 			for (var i = 0; i < 10; i++ ) {
 				var fields = me.loadCorpUi(i);
