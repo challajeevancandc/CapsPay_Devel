@@ -149,15 +149,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					valueField : 'state',
 					displayField : 'name',
 					queryMode : 'local',
+					tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
 					anchor : '20%',
 					maxWidth : 200,
 					margin : '0 0 0 10',
 					bind : {
-						store : '{stateList}'
+						store : '{stateComboCorpList}'
 					},
 					listConfig : {
 						minWidth : 200
 					},
+					reference : 'cmbEorCorpState',
 					name : 'state'
 				}, {
 					xtype : 'combo',
@@ -178,6 +180,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					},
 					listConfig : {
 						minWidth : 200
+					},
+					listeners : {
+						select : 'onCountryComboCorpSelect'
 					},
 					name : 'country'
 				}]
