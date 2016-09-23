@@ -1342,22 +1342,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							for (var i = 0; i < timecardDayListStore.getCount(); i++ ) {
 								var timecardDay = timecardDayListStore.getAt(i);
 								if (timecardDay.get('timecardDayId') == 0) {
-									timecardDay.set("isProduction", 0);
-									timecardDay.set("workStatus", "");
-									timecardDay.set("workStatusDescription", "");
-									timecardDay.set("workZone", "");
-									timecardDay.set("isNdb", 0);
-									timecardDay.set("ndbTimeIn", "");
-									timecardDay.set("ndbTimeOut", "");
-									timecardDay.set("isWalkingMeal2", 0);
-									timecardDay.set("isApplyGracePeriod1", 0);
-									timecardDay.set("isApplyGracePeriod2", 0);
-									timecardDay.set("isApplyWrapPeriod", 0);
-
-									timecardDay.set("timeIn", "");
-									timecardDay.set("sickOrVacation", "");
-									timecardDay.set("sickOrVacationHours", "");
-									timecardDay.commit();
+									if (timecardDay.get('tk1Value') == "" && timecardDay.get('timeIn') == "" && timecardDay.get('meal1TimeOut') == "" && timecardDay.get('meal1TimeIn') == "" && timecardDay.get('timeOut') == "") {
+										me.clearGridDates(timecardDay);
+									}
 									for (var j = 0; j < records.length; j++ ) {
 										if ((timecardDay.get('gridDate') == records[j].get('shootDate'))) {
 											timecardDay.set("isProduction", 1);
@@ -1372,7 +1359,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											timecardDay.set("isApplyGracePeriod2", records[j].get('isGraceMeal2'));
 											timecardDay.set("isApplyWrapPeriod", records[j].get('isGraceWrap'));
 	
-											timecardDay.set("timeIn", "");
+//											timecardDay.set("timeIn", "");
 											timecardDay.set("sickOrVacation", "");
 											timecardDay.set("sickOrVacationHours", "");
 											timecardDay.commit();
@@ -1422,29 +1409,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											timecardDay.set("isApplyGracePeriod2", records[j].get('isGraceMeal2'));
 											timecardDay.set("isApplyWrapPeriod", records[j].get('isGraceWrap'));
 	
-											timecardDay.set("timeIn", "");
+//											timecardDay.set("timeIn", "");
 											timecardDay.set("sickOrVacation", "");
 											timecardDay.set("sickOrVacationHours", "");
 											timecardDay.commit();
 										}
 									}
 								} else if (timecardDay.get('timecardDayId') == 0 && timecardDay.get('workStatusDescription') == "Shoot" && timecardDay.get('tk1Value') == "") {
-									timecardDay.set("isProduction", 0);
-									timecardDay.set("workStatus", "");
-									timecardDay.set("workStatusDescription", "");
-									timecardDay.set("workZone", "");
-									timecardDay.set("isNdb", 0);
-									timecardDay.set("ndbTimeIn", "");
-									timecardDay.set("ndbTimeOut", "");
-									timecardDay.set("isWalkingMeal2", 0);
-									timecardDay.set("isApplyGracePeriod1", 0);
-									timecardDay.set("isApplyGracePeriod2", 0);
-									timecardDay.set("isApplyWrapPeriod", 0);
-
-									timecardDay.set("timeIn", "");
-									timecardDay.set("sickOrVacation", "");
-									timecardDay.set("sickOrVacationHours", "");
-									timecardDay.commit();
+									me.clearGridDates(timecardDay);
 								}
 							}
 						}
@@ -1457,6 +1429,135 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
+	},
+	
+	clearGridDates : function(record) {
+		var me = this;
+		record.set("isHalfDay", 0);
+		record.set("workStatus", "");
+		record.set("workStatusDescription", "");
+		record.set("isProduction", 0);
+		record.set("workZone", "");
+		record.set("travelToLeave", "");
+		record.set("travelToArrive", "");
+		record.set("sagMakeUpWardToIn", "");
+		record.set("sagMakeUpWardToOut", "");
+		record.set("timeIn", "");
+		record.set("isNdb", 0);
+		record.set("ndbTimeOut", "");
+		record.set("ndbTimeIn", "");
+		record.set("isApplyGracePeriod1", 0);
+		record.set("meal1TimeOut", "");
+		record.set("meal1TimeIn", "");
+		record.set("isWalkingMeal1", 0);
+		record.set("isApplyGracePeriod2", 0);
+		record.set("meal2TimeOut", "");
+		record.set("meal2TimeIn", "");
+		record.set("isWalkingMeal2", 0);
+		record.set("isApplyWrapPeriod", 0);
+		record.set("timeOut", "");
+		record.set("venueHighHours", "");
+		record.set("venueHighMaintenance", "");
+		record.set("venueConstructHours", "");
+		record.set("venueConstructMaintenance", "");
+		record.set("venueRiggingHours", "");
+		record.set("venueRiggingMaintenance", "");
+		record.set("venueBaseMaintenance100", "");
+		record.set("venueBaseMaintenance150", "");
+		record.set("venueBaseMaintenance200", "");
+		record.set("venueLoading100", "");
+		record.set("venueLoading150", "");
+		record.set("venueLoading200", "");
+		record.set("isVenueMealPaid", 0);
+		record.set("sagMakeUpWardFromIn", "");
+		record.set("sagMakeUpWardFromOut", "");
+		record.set("travelFromLeave", "");
+		record.set("travelFromArrive", "");
+		record.set("isWet", false);
+		record.set("isSmoke", false);
+		record.set("isDust", false);
+		record.set("isSnow", false);
+		record.set("isWig", false);
+		record.set("isMakeup", false);
+		record.set("bump", "");
+		record.set("allowance", "");
+		record.set("sagStuntAdjustment", "");
+		record.set("otherAdjustment", "");
+		record.set("travelHours", "");
+		record.set("unPaidTravelHoursTo", "");
+		record.set("unPaidTravelHoursFrom", "");
+		record.set("timeSetDismissal", "");
+		record.set("isWaiveMp1", false);
+		record.set("isWaiveMp2", false);
+		// record.set("e_waive_NP", false);
+		// record.set("e_waive_150", false);
+		record.set("rvHours", "");
+		record.set("rvHoursOverride", "");
+		record.set("locationId", "");
+		record.set("locationCode", "");
+		record.set("workState", "");
+		record.set("jobTitle", "");
+		record.set("occupationCode", "");
+		record.set("job100", "");
+		record.set("job150", "");
+		record.set("job200", "");
+		record.set("scaleRate", "");
+		record.set("payRate", "");
+		// record.set("e_PremBasedOnHours", "");
+		record.set("guaranteeHours", "");
+		record.set("tk1Value", "");
+		record.set("tk2Value", "");
+		record.set("tk3Value", "");
+		record.set("tk4Value", "");
+		record.set("tk5Value", "");
+		record.set("tk6Value", "");
+		record.set("tk7Value", "");
+		record.set("tk8Value", "");
+		record.set("tk9Value", "");
+		record.set("tk10Value", "");
+		record.set("clientProductionJobNumberId", "");
+		record.set("sickOrVacation", "");
+		record.set("sickOrVacationHours", "");
+		record.set("contractUnionScheduleOccupationId", "");
+		record.set("occupationId", "");
+		record.set("punchTimeIn", "");
+		record.set("punchTimeMeal1Out", "");
+		record.set("punchTimeMeal1In", "");
+		record.set("punchTimeOut", "");
+		record.set("worked1xHours", "");
+		record.set("workedAllHours", "");
+		record.set("paid1xHours", "");
+		record.set("paidAllHours", "");
+		record.set("pensionHours", "");
+		record.set("priorityDay", 0);
+		record.set("prodFee", 0);
+		record.set("prodFeeCap", 0);
+		record.set("prodFeeUnits", "");
+		record.set("rvCalculatedGross", 0);
+		record.set("rvCalculatedHours", 0);
+
+		// record.set("cdRule", null);
+		record.set("cdRuleId", 0);
+		record.set("cdRuleName", null);
+		record.set("codRuleId", null);
+		record.set("codRuleName", null);
+		record.set("hourlyOtRate", "");
+		record.set("hourlyPayRate", "");
+		record.set("hourlyScaleRate", "");
+		record.set("mpRuleId", 0);
+		record.set("mpRuleName", null);
+		record.set("npRuleId", 0);
+		record.set("npRuleName", null);
+		record.set("otPremiumBasedOn", "");
+		record.set("otRuleId", 0);
+		record.set("otRuleName", null);
+		record.set("rvRuleId", 0);
+		record.set("rvRuleName", null);
+
+		record.set("timecardHeaderId", 0);
+		record.set("timecardDayId", 0);
+
+		record.commit();
 	},
 	/*
 	 * hideHolidayColumn : function() { var me = this; var crewData = me.crewTimecardData.timecardDayList; for (var i = 0; i < crewData.length; i++) { if (crewData[i].isContractUnionHoliday == 1) { var store = me.lookupReference('crewTimecardGrid').getStore(); var record =
