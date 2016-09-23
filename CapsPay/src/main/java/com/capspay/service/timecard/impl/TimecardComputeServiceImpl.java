@@ -2151,7 +2151,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// TODO : Check max prior days
 		// No previous days time cards or previous day is idle and contract
 		// schedule set up has one idle day to break to week
-		if (previousTimecardDetails == null || previousTimecardDetails.isEmpty() || (htgDetails.getIsOneIdleDayBreakWeek() == 1 && previousTimecardDetails.get(0).getDayGap() < -1)) {
+		if (previousTimecardDetails == null || previousTimecardDetails.isEmpty() || (htgDetails.getIsOneIdleDayBreakWeek() == 1 && previousTimecardDetails.get(0).getDayGap() < 0)) {
 			htgDetails.setPrevDistantDays(0);
 			htgDetails.setIsPreviousDayIdle(1);
 			
