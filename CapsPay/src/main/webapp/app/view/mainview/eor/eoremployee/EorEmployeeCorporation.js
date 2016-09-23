@@ -147,7 +147,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					fieldLabel : 'State',
 					labelWidth : 120,
 					valueField : 'state',
-					displayField : 'name',
+					displayField : 'state',
 					queryMode : 'local',
 					tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
 					anchor : '20%',
@@ -176,7 +176,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					maxWidth : 300,
 					margin : '0 0 0 10',
 					bind : {
-						store : '{countryList}'
+						store : '{countryCorpList}'
 					},
 					listConfig : {
 						minWidth : 200

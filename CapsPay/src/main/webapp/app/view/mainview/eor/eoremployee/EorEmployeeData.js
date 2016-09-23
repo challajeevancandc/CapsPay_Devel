@@ -801,7 +801,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 								forceSelection : true,
 								maxWidth : 210,
 								bind : {
-									store : '{countryList}'
+									store : '{countryMailingList}'
 								},
 								valueField : 'iso',
 								displayField : 'name',

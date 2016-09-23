@@ -191,6 +191,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				}
 			}
 		},
+		countryMailingList : {
+			model : 'CapsPay.model.common.Country',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getCountryList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for State combo list
 		stateComboList : {
 			fields : ['state', 'iso', 'name'],
@@ -1057,7 +1069,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				}
 			}
 		},
-		
+		countryCorpList : {
+			model : 'CapsPay.model.common.Country',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getCountryList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		stateComboCorpList : {
 			fields : ['state', 'iso', 'name'],
 			data : [{
