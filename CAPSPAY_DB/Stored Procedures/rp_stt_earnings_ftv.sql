@@ -221,7 +221,7 @@ FROM   (
                        AND (@P_Invoice_Group_Id_From IS NULL
                              OR (ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
                        AND (@P_Invoice_Id_From IS NULL
-                             OR (inv.invoice_id BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
+                             OR (inv.Invoice_Num BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
                        AND (@P_Batch_Id_From IS NULL
                              OR (pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
                        AND (@P_Work_State_From IS NULL
@@ -230,7 +230,7 @@ FROM   (
                        AND (@P_Invoice_Date_From IS NULL
                              OR (ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
                        AND (@P_Work_Start_Date_From IS NULL
-                             OR (isnull(tcg.work_start_date, tcd.g_date) BETWEEN @P_Work_Start_Date_From AND @P_Work_State_To))
+                             OR (isnull(tcg.work_start_date, tcd.g_date) BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
                        AND (@P_Union_Local_Id_From IS NULL
                              OR (un.union_local_id BETWEEN @P_Union_Local_Id_From AND @P_Union_Local_Id_To))
                        AND (@P_Contract_Id_From IS NULL
@@ -386,7 +386,7 @@ FROM   (
                        AND (@P_Invoice_Group_Id_From IS NULL
                              OR (ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
                        AND (@P_Invoice_Id_From IS NULL
-                             OR (inv.Invoice_Id BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
+                             OR (inv.Invoice_Num BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
                        AND (@P_Batch_Id_From IS NULL
                              OR (pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
                        AND (@P_Work_State_From IS NULL
@@ -395,7 +395,7 @@ FROM   (
                        AND (@P_Invoice_Date_From IS NULL
                              OR (ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
                        AND (@P_Work_Start_Date_From IS NULL
-                             OR (tcg.work_start_date BETWEEN @P_Work_Start_Date_From AND @P_Work_State_To))
+                             OR (tcg.work_start_date BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
                        AND (@P_Union_Local_Id_From IS NULL
                              OR (un.union_local_id BETWEEN @P_Union_Local_Id_From AND @P_Union_Local_Id_To))
                        AND (@P_Contract_Id_From IS NULL
@@ -552,7 +552,7 @@ FROM   (
                        AND (@P_Invoice_Group_Id_From IS NULL
                              OR (ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
                        AND (@P_Invoice_Id_From IS NULL
-                             OR (inv.Invoice_Id BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
+                             OR (inv.Invoice_Num BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
                        AND (@P_Batch_Id_From IS NULL
                              OR (pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
                        AND (@P_Work_State_From IS NULL
@@ -560,7 +560,7 @@ FROM   (
                        AND (@P_Invoice_Date_From IS NULL
                              OR (ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
                        AND (@P_Work_Start_Date_From IS NULL
-                             OR (tce.expense_date BETWEEN @P_Work_Start_Date_From AND @P_Work_State_To))
+                             OR (tce.expense_date BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
                        AND (@P_Union_Local_Id_From IS NULL
                              OR (un.union_local_id BETWEEN @P_Union_Local_Id_From AND @P_Union_Local_Id_To))
                        AND (@P_Contract_Id_From IS NULL
@@ -725,7 +725,7 @@ FROM   (
                         AND (@P_Invoice_Date_From IS NULL
                               OR (ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
                         AND (@P_Work_Start_Date_From IS NULL
-                              OR (tco.other_pay_date BETWEEN @P_Work_Start_Date_From AND @P_Work_State_To))
+                              OR (tco.other_pay_date BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
                         AND (@P_Union_Local_Id_From IS NULL
                               OR (un.union_local_id BETWEEN @P_Union_Local_Id_From AND @P_Union_Local_Id_To))
                         AND (@P_Contract_Id_From IS NULL
