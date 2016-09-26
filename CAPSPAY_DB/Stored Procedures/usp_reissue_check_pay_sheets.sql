@@ -18,7 +18,7 @@ AS
                      tch_Orig.pay_sheet_id AS orig_pay_sheet_id,
                      MAX(iif(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
                      MAX(iif(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
-                     tch_Orig.timecard_header_id AS orig_timecard_header_id
+                     MAX(tch_Orig.timecard_header_id) AS orig_timecard_header_id
           INTO       #tmp_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -35,8 +35,7 @@ AS
           WHERE      inv.invoice_group_id = @P_Invoice_Group_Id
                      AND inv.is_deleted = 0
           GROUP      BY
-            tch_Orig.pay_sheet_id,
-            tch_Orig.timecard_header_id
+            tch_Orig.pay_sheet_id
 
           SELECT     DISTINCT
                      pb.batch_id AS reissue_batch_id,
@@ -110,20 +109,24 @@ AS
                     @P_Pay_Date AS pay_date,
                     state_w4_effective_date,
                     YEAR(@P_Pay_Date) AS pay_year,
-                    YEAR(@P_Pay_Date)
-                    + format(MONTH(@P_Pay_Date), '00') AS pay_year_month,
-                    YEAR(@P_Pay_Date)
-                    + DATEPART(Dd, @P_Pay_Date) AS pay_period_d,
-                    YEAR(@P_Pay_Date)
-                    + DATEPART(Wk, @P_Pay_Date) AS pay_period_w,
-                    YEAR(@P_Pay_Date)
-                    + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS pay_period_bw,
-                    YEAR(@P_Pay_Date) + CASE WHEN DATEPART(Dd, @P_Pay_Date) <= 15 THEN ((DATEPART(Mm, @P_Pay_Date) * 2) - 1) ELSE (DATEPART(Mm, @P_Pay_Date) * 2) END AS pay_period_sm,
-                    YEAR(@P_Pay_Date)
-                    + format(MONTH(@P_Pay_Date), '00') AS pay_period_m,
-                    YEAR(@P_Pay_Date)
-                    + DATEPART(Qq, @P_Pay_Date) AS pay_period_q,
-                    YEAR(@P_Pay_Date) + CASE WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN 1 ELSE 2 END AS pay_period_sa,
+                    concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(Month, @P_Pay_Date), '00')) AS pay_year_month,
+                    DATEPART(Yyyy, @P_Pay_Date) * 1000 + DATEPART(Dd, @P_Pay_Date) AS pay_period_d,
+                    DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Wk, @P_Pay_Date) AS pay_period_w,
+                    DATEPART(Yyyy, @P_Pay_Date) * 100 + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS pay_period_bw,
+                    DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
+                                                       WHEN DATEPART(Dd, @P_Pay_Date) <= 15 THEN
+                                                         ((DATEPART(Mm, @P_Pay_Date) * 2) - 1)
+                                                       ELSE
+                                                         (DATEPART(Mm, @P_Pay_Date) * 2)
+                                                     END AS pay_period_sm,
+                    concat(DATEPART(Yyyy, @P_Pay_Date), DATEPART(Month, @P_Pay_Date)) AS pay_period_m,
+                    DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Qq, @P_Pay_Date) AS pay_period_q,
+                    DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
+                                                       WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN
+                                                         1
+                                                       ELSE
+                                                         2
+                                                     END AS pay_period_sa,
                     project_employee_id,
                     ssn,
                     eor_loan_out_corp_id,
@@ -146,7 +149,7 @@ AS
                     GETDATE() AS created_on,
                     GETDATE() AS updated_on,
                     @P_User_Id AS updated_by,
-                    NULL AS is_paper_less
+                    ps.Is_Paper_Less AS is_paper_less
           FROM      Capspay.Ps_Pay_Sheet ps
           JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
           LEFT JOIN Capspay.Eo_Eor_Employee_Address res_address ON res_address.eor_employee_id = ps.eor_employee_id
