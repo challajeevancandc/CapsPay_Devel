@@ -80,6 +80,42 @@ exec capspay.rp_invoice_ledger
       ELSE
         SET @Field_Delimiter = ''
 
+
+			----------------------------------------------------------------------------------------------------
+	-- Temp tables
+	  IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL DROP TABLE #tmpKeys;
+	  IF OBJECT_ID('tempdb..#tmpGross') IS NOT NULL DROP TABLE #tmpGross;
+	  IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL DROP TABLE #tmpTx;
+	  IF OBJECT_ID('tempdb..#tmpTx2') IS NOT NULL DROP TABLE #tmpTx2;
+	  IF OBJECT_ID('tempdb..#tmpExport') IS NOT NULL DROP TABLE #tmpExport;
+	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL DROP TABLE #tmp_client_id;
+	  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL DROP TABLE #tmp_project_id;
+	----------------------------------------------------------------------------------------------------
+
+		  -- --------------------------------------
+	  -- Find Clients and projects
+	  -- --------------------------------------
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+
+	  CREATE TABLE #tmp_project_id
+	    (
+	       project_id INT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_project_id Select '
+	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
@@ -89,6 +125,29 @@ exec capspay.rp_invoice_ledger
         SET @ParamStr = concat(@ParamStr, 'Corp: ', (SELECT corp_name
                                                                FROM   CapsPay.Aa_Eor
                                                                WHERE  Eor_Id = @P_Corp), ',')
+
+            IF @P_Client_Id IS NOT NULL
+              BEGIN
+                  SET @ParamStr = concat(@ParamStr, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+                                                                                                   concat(';', icl.Am_Customer_Num)
+                                                                                            FROM   Capspay.Cl_Client icl
+                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                            ORDER  BY
+                                                                                             concat(';', icl.Am_Customer_Num)
+                                                                                            FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
+              END
+
+            IF @P_Project_Id IS NOT NULL
+              BEGIN
+                  SET @ParamStr = concat(@ParamStr, 'Project : ', (SELECT DISTINCT
+                                                                                      STUFF((SELECT DISTINCT
+                                                                                                    concat(';', icl.proj_name)
+                                                                                             FROM   Capspay.Cl_Project icl
+                                                                                             JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                             ORDER  BY
+                                                                                              concat(';', icl.proj_name)
+                                                                                             FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
+              END
 
 
       IF @P_Invoice_Date_From IS NOT NULL
@@ -128,41 +187,7 @@ exec capspay.rp_invoice_ledger
                                                                       END), ',')
 
 
-	----------------------------------------------------------------------------------------------------
-	-- Temp tables
-	  IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL DROP TABLE #tmpKeys;
-	  IF OBJECT_ID('tempdb..#tmpGross') IS NOT NULL DROP TABLE #tmpGross;
-	  IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL DROP TABLE #tmpTx;
-	  IF OBJECT_ID('tempdb..#tmpTx2') IS NOT NULL DROP TABLE #tmpTx2;
-	  IF OBJECT_ID('tempdb..#tmpExport') IS NOT NULL DROP TABLE #tmpExport;
-	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL DROP TABLE #tmp_client_id;
-	  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL DROP TABLE #tmp_project_id;
-	----------------------------------------------------------------------------------------------------
 
-		  -- --------------------------------------
-	  -- Find Clients and projects
-	  -- --------------------------------------
-	  CREATE TABLE #tmp_client_id
-	    (
-	       client_id INT
-	    )
-
-	  SET @Sql='INSERT INTO #tmp_client_id Select '
-	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
-
-	  EXEC sp_executesql
-	    @Sql
-
-	  CREATE TABLE #tmp_project_id
-	    (
-	       project_id INT
-	    )
-
-	  SET @Sql='INSERT INTO #tmp_project_id Select '
-	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
-
-	  EXEC sp_executesql
-	    @Sql
 
       CREATE TABLE #tmpTx
         (
@@ -393,9 +418,9 @@ exec capspay.rp_invoice_ledger
 	  SELECT #tmpKeys.idInvoice,
 			 CASE 
 				WHEN emp.Employee_Type_Id = 2 THEN 
-					0
-				ELSE 
 					1
+				ELSE 
+					0
 			 END AS is_corp,
 			 payType.Is_Taxable, 
 			 payType.Description,
