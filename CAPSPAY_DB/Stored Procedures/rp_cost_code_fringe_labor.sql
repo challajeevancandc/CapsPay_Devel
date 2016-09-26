@@ -6,9 +6,9 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe_labor] @P_Office                VARCHAR(MAX),
-                                                       @P_Client_Id        VARCHAR(MAX),
-                                                       @P_Project_Id       VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe_labor] @P_Office                VARCHAR(Max),
+                                                       @P_Client_Id             VARCHAR(Max),
+                                                       @P_Project_Id            VARCHAR(Max),
                                                        @P_Invoice_Group_Id_From BIGINT,
                                                        @P_Invoice_Group_Id_To   BIGINT,
                                                        @P_Invoice_Id_From       BIGINT,
@@ -35,37 +35,37 @@ AS
       DECLARE @V_User_Name VARCHAR(8000)
       DECLARE @V_Logo_Path VARCHAR(8000)
       DECLARE @V_Eor_Name VARCHAR(8000)
+      DECLARE @Sql NVARCHAR(Max);
 
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-	 DROP TABLE #tmp_client_id
+        DROP TABLE #tmp_client_id
 
       IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-	 DROP TABLE #tmp_project_id
+        DROP TABLE #tmp_project_id
 
-            CREATE TABLE #tmp_client_id
-              (
-                 client_id INT
-              )
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
 
-            SET @Sql='INSERT INTO #tmp_client_id Select '
-                     + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
 
-            EXEC sp_executesql
-              @Sql
+      EXEC sp_executesql
+        @Sql
 
-            CREATE TABLE #tmp_project_id
-              (
-                 project_id INT
-              )
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
 
-            SET @Sql='INSERT INTO #tmp_project_id Select '
-                     + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
 
-            EXEC sp_executesql
-              @Sql
+      EXEC sp_executesql
+        @Sql
 
-	 
-	 SET @V_Param_Str = ''
+      SET @V_Param_Str = ''
 
       IF @P_Office IS NOT NULL
         SET @V_Param_Str = concat(@V_Param_Str, 'Office: ', @P_Office, ';    ')
@@ -145,17 +145,17 @@ AS
         SET @V_Param_Str = concat(@V_Param_Str, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
       SET @V_User_Name = ((SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
-                             FROM   Sys_Security_User
-                             WHERE  deleted = 0
-                                    AND idsecurity_user = @P_User_Id))
+                           FROM   Capspay.Sys_Security_User
+                           WHERE  is_deleted = 0
+                                  AND security_user_id = @P_User_Id))
       SET @V_Logo_Path = (SELECT logo_path
-                            FROM   Aa_Eor
-                            WHERE  deleted = 0
-                                   AND ideor = @P_Eor_Id)
+                          FROM   Capspay.Aa_Eor
+                          WHERE  is_deleted = 0
+                                 AND eor_id = @P_Eor_Id)
       SET @V_Eor_Name = (SELECT isnull(corp_name, '')
-                            FROM   Aa_Eor
-                            WHERE  deleted = 0
-                                   AND ideor = @P_Eor_Id)
+                         FROM   Capspay.Aa_Eor
+                         WHERE  is_deleted = 0
+                                AND eor_id = @P_Eor_Id)
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
@@ -198,7 +198,7 @@ AS
            occupation            VARCHAR(50),
            union_name            VARCHAR(50),
            is_corp               SMALLINT,
-           ideor_employee        BIGINT,
+           eor_employee_id        BIGINT,
            employee_name         VARCHAR(100),
            social_security       VARCHAR(15),
            regular_unit          DECIMAL(18, 2) DEFAULT 0,
@@ -256,17 +256,14 @@ AS
         )
 
       --	execute Cost Code SP (as resultset) 
-      EXECUTE CapsPay.rp_cost_code1
+      EXECUTE Capspay.rp_cost_code1
         @P_Office,
         @P_Client_Id,
-        @Pclient_To,
         @P_Project_Id,
-        @Pproject_To,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
         @P_Invoice_Id_From,
         @P_Invoice_Id_To,
-        NULL,
         NULL,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
@@ -467,7 +464,7 @@ AS
         tk10_val,
         occupation,
         union_name,
-        ideor_employee,
+        eor_employee_id,
         employee_name,
         social_security,
         ccattype,
