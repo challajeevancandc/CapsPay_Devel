@@ -1370,10 +1370,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 						if (fullLocation.substring(0, 2).equals("36")) { 
 							// NY
+							
 							if (tax.getUniqueTaxID().equals("36-000-0000-ER_POP-008")) {
 								if (!isNyMcmt) {
-									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, false), PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);
-									isNyMcmt = true;
+									String mcmtLocation = GtnServiceHelper.getErPopMcMtLocation(gtnData, stateCode, fullLocation);
+									if (StringUtils.isNotBlank(mcmtLocation)) {
+										ste.setPercentTotalPayrollTax(mcmtLocation, PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);
+										isNyMcmt = true;	
+									}
+									
 								}
 							}
 						} else if (stateCode.equals("34")) {

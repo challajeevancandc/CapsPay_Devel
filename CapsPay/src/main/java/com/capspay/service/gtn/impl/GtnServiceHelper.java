@@ -1651,6 +1651,32 @@ public class GtnServiceHelper {
 		return fullLocation;
 	}
 	
+	
+	// Returns MCMT location 
+	public static String getErPopMcMtLocation(GtnGrossData gtnData, String stateCode, String fullLocation) {
+		for (GtnGrossDataDetail locCodeDto : gtnData.getLocationGrossDetails()) {
+			String countyCode = locCodeDto.getLocationCode().substring(3, 6);
+			// Must be in a MCTMT County
+			if (locCodeDto.getLocationCode().substring(0, 2).equals(stateCode) 
+					&& (countyCode.equals("005")
+							|| countyCode.equals("005")
+							|| countyCode.equals("027")
+							|| countyCode.equals("047")
+							|| countyCode.equals("059")
+							|| countyCode.equals("061")
+							|| countyCode.equals("071")
+							|| countyCode.equals("081")
+							|| countyCode.equals("085")
+							|| countyCode.equals("087")
+							|| countyCode.equals("119")
+							|| countyCode.equals("103"))) {
+				return locCodeDto.getLocationCode();
+			}
+		}
+		
+		return null;
+	}
+	
 	// Get Mtd taxes
 	public static BigDecimal getMtdTaxes(GtnGrossData gtnData, String locTaxCode) {
 		
