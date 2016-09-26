@@ -6,7 +6,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-timecard-viewctrl',
 	requires : ['CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow', 'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow',
-			'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.batch.timecards.ErrorWin', 'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 'CapsPay.model.eor.GtnMessage'],
+			'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.batch.timecards.ErrorWin', 'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 'CapsPay.model.eor.GtnMessage',
+			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow'],
 	processStatus : null,
 	batchStatus : null,
 	myMask : null,
@@ -921,7 +922,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							fn : function(btn) {
 								if (btn === 'yes') {
 									me.enableOrDisableAllButtons(true);
-									me.batchStatusUpdate(process, null);
+									me.approveBatch(process);
 								} else {
 									return;
 								}
@@ -929,13 +930,73 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						});
 					}
 				}
-
-				/*
-				 * if (timecardscount < 1 && batchType != 'FeeOnly') { Helper.showMessage("Error", "There are no timecards in this Batch and the Batch Type is not Fee Only.", btn, Ext.MessageBox.ERROR); } else { Ext.Msg.show({ title :'Confirm', msg : 'Are you sure you want to approve this batch?',
-				 * buttons : Ext.Msg.YESNO, icon : Ext.Msg.QUESTION, fn : function(btn) { if (btn === 'yes') { me.updateBatch(me, process); me.getTimecardList(); me.setButtonsDisabled(); } else { return; } } }); }
-				 */
 			}
 		}
+	},
+
+	approveBatch : function(process) {
+		var me = this;
+		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		var paramsObject = {
+			batchId : batchId,
+			action : process,
+			updateUser : Helper.getLoginUserId()
+		};
+
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : 'timecardController/approveBatch',
+			timeout : 360000,
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var errorList = [];
+					me.errorList = null;
+					var result = Ext.decode(response.responseText);
+					if (result != null && result.length > 0) {
+						Ext.MessageBox.hide();
+						for (var i = 0; i < result.length; i++ ) {
+							errorList.push(result[i]);
+						}
+						me.errorList = errorList;
+						me.showErrors(errorList);
+
+						me.enableOrDisableAllButtons(false);
+					} else {
+						me.enableOrDisableAllButtons(false);
+						me.updateBatchHeader();
+						me.setButtonsDisabled();
+					}
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+
+	showErrors : function(errorList) {
+		var errorWindow = Ext.create('CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow');
+		var errorTextAreaField = Ext.ComponentQuery.query('#batchErrorWindowId', errorWindow)[0];
+		var errorText = "";
+		for (var i = 0; i < errorList.length; i++ ) {
+			if (i == 0) {
+				errorText = errorList[i];
+			} else {
+				errorText += "\n" + errorList[i];
+			}
+		}
+		errorTextAreaField.setValue(errorText);
 	},
 
 	onBatchCompleteBtnClick : function(btn) {
@@ -1399,7 +1460,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (me.lookupReference('timecardGrid').getSelectionModel().getSelection().length > 0) {
 				var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
 				var errorStore = Helper.getStoreObject('timecardController/getMessagesOrWarnings', 'CapsPay.model.eor.GtnMessage', {
-					invoiceGroupId : selectedRecord.invoiceGroupId
+					invoiceGroupId : selectedRecord.invoiceGroupId,
+					batchId : Helper.getBatchId()
 				}, false);
 				errorStore.load(function(records, operation, success) {
 					if (success) {

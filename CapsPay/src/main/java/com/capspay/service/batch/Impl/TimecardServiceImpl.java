@@ -169,31 +169,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> updateBatch");
 		TimecardDto timecardDto = new TimecardDto();
 		Note note = new Note();
-		Long isContainZeroGross;
-		Integer isContainNullEorEmployee;
-		
 		try {
 			Batch batch = getEntityById(Batch.class, batchId);
-			// Approve Batch
-			if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
-				//check timecards which have ZERO gross
-				isContainZeroGross = timecardDao.isZeroGross(batchId);
-				
-				// check timecards/ Client employees that has eor Employee as null
-				isContainNullEorEmployee = timecardDao.getTimecardsWithNullEorEmployee(batchId);
-				
-				if (isErrored == 1) {
-					timecardDto.setErrorMessage("Cannot approve batch - there are cards with errors ");
-					timecardDto.setUpdateCount(-1);
-				} else if (isContainZeroGross != null && isContainZeroGross > 0) {
-					timecardDto.setErrorMessage("Cannot approve batch - there are cards with zero gross ");
-					timecardDto.setUpdateCount(-1);
-				} else if (isContainNullEorEmployee != null && isContainNullEorEmployee > 0) {
-					timecardDto.setErrorMessage("Cannot approve batch - there are cards with null Eor Employee. Please Match and try again");
-				} else {
-					timecardDao.approveBatch(batchId, updateUser);
-				}
-			} else if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
+			if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
 				// Submit to CAPS (Received by CAPS)
 				timecardDao.submitBatch(batchId, updateUser);
 				// send email
@@ -692,10 +670,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 	
 	@Override
-	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception {
+	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId, Long batchId) throws Exception {
 		logger.info("TimecardServiceImpl -> getMessagesOrWarnings");
 		try {
-			return timecardDao.getMessagesOrWarnings(invoiceGroupId);
+			return timecardDao.getMessagesOrWarnings(invoiceGroupId, batchId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -725,7 +703,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 		}
 	}
-
+	
+	// For Batch Entry Audit Report
 	@Override
 	public Integer getTimecardsWithNullEorEmployee(Long batchId) throws Exception {
 		logger.info("TimecardServiceImpl -> getTimecardsWithNullEorEmployee");
@@ -735,5 +714,16 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			e.printStackTrace();
 			throw e;
 		}
+	}
+
+	@Override
+	public List<String> approveBatch(Long batchId, Integer userId) {
+		logger.info("TimecardServiceImpl -> approveBatch");
+		List<String> errors = timecardDao.getBatchErrors(batchId);
+		
+		if (errors == null || errors.isEmpty()) {
+			timecardDao.approveBatch(batchId, userId);
+		} 
+		return errors;
 	}
 }

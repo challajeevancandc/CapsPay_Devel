@@ -58,15 +58,15 @@ public interface TimecardDao {
 	
 	public Integer rejectEtcBatch(Long batchId, Integer updateUser);
 	
-	Long isZeroGross(Long batchId);
-	
 	Integer getTimecardsWithNullEorEmployee(Long batchId);
 	
 	void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId);
 	
-	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId);
+	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId, Long batchId);
 	
 	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId);
 	
 	ClientUserEmailDto getBatchDetails(Long batchId);
+	
+	List<String> getBatchErrors(Long batchId);
 }
