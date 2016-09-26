@@ -1634,8 +1634,8 @@ public class GtnServiceHelper {
 	}
 	
 	// Returns Er-POP location 
-	public static String getErPopLocation(GtnGrossData gtnData, String stateCode, String fullLocation) {
-		if (stateCode.equals(gtnData.getResStateCode())) {
+	public static String getErPopLocation(GtnGrossData gtnData, String stateCode, String fullLocation, boolean isBasedOnWorkLocation) {
+		if (!isBasedOnWorkLocation && stateCode.equals(gtnData.getResStateCode())) {
 			return gtnData.getResLocationCode();
 		}
 	
@@ -1643,6 +1643,10 @@ public class GtnServiceHelper {
 			if (locCodeDto.getLocationCode().substring(0, 2).equals(stateCode)) {
 				return locCodeDto.getLocationCode();
 			}
+		}
+		
+		if (isBasedOnWorkLocation && stateCode.equals(gtnData.getResStateCode())) {
+			return gtnData.getResLocationCode();
 		}
 		return fullLocation;
 	}

@@ -194,7 +194,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadPreTaxDeductions(ste, gtnData);
 			}
 			
-/*			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
+			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
 			System.out.println("Number in tax list: " + l.size());
 			
 			Iterator<TaxItem> iter = l.iterator();
@@ -203,7 +203,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			{
 				TaxItem tx = (TaxItem) iter.next();
 				System.out.println(tx.getUniqueTaxID());
-			}*/
+			}
 			
 			// calculate taxes
 			ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
@@ -1372,7 +1372,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							// NY
 							if (tax.getUniqueTaxID().equals("36-000-0000-ER_POP-008")) {
 								if (!isNyMcmt) {
-									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);
+									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, false), PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);
 									isNyMcmt = true;
 								}
 							}
@@ -1380,7 +1380,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							// NJ
 							if (tax.getUniqueTaxID().equals("34-000-878762-ER_POP-007")) {
 								if (!isNewarkPayrollTax) {
-									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false);
+									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, false), PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false);
 									isNewarkPayrollTax = true;
 								}
 							} else if (tax.getUniqueTaxID().equals("34-000-0000-ER_POP-001")) {
@@ -1392,13 +1392,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						} else if (stateCode.equals("06")) {
 							// CA
 							if (!isSfoPayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
+								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, true), PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
 								isSfoPayrollExpenseTax = true;
 							}
 						} else if (stateCode.equals("29")) {
 							// St Louis
 							if (!isStLouisPayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.ST_LOUIS_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
+								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, false), PercentOfPayrollTax.ST_LOUIS_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
 								isStLouisPayrollExpenseTax = true;
 							}
 						} else if (stateCode.equals("32")) {

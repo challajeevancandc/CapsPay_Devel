@@ -153,7 +153,7 @@
     <select id="getCheckStubReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT  Rp.Report_Id
 		FROM    Capspay.Rp_report rp WITH (NOLOCK) 
-		        INNER JOIN Capspay.Rp_report_group_detail rpd WITH (NOLOCK) ON Rpd.Report_id = Rp.Report_id
+		        INNER JOIN Capspay.Rp_report_group_detail rpd WITH (NOLOCK) ON Rpd.Report_id = Rp.Report_id AND rpd.Is_Deleted = 0
 		        INNER JOIN Capspay.Cl_client cl WITH (NOLOCK) ON Cl.Report_group_id = Rpd.Report_group_id
 		WHERE   Cl.Client_id = #{clientId}
 		        AND Rp.Is_check = 1;     
