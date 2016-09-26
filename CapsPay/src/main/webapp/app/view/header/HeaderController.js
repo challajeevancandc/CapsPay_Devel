@@ -23,8 +23,12 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					Ext.Ajax.setDefaultHeaders({
 						'securedToken' : ''
 					});
+					
 					// Open login window
-					Ext.widget('login');
+					if (window && window.location)
+						window.location.reload();
+					else					
+						Ext.widget('login');
 				}
 			}
 		});
