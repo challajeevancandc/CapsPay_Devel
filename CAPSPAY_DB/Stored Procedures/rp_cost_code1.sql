@@ -153,12 +153,25 @@ AS
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Client: ', @P_Client_Id)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Client: ',  (SELECT STUFF((SELECT DISTINCT
+                                                                                                   concat(';', icl.Am_Customer_Num)
+                                                                                            FROM   Capspay.Cl_Client icl
+                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                            ORDER  BY
+                                                                                             concat(';', icl.Am_Customer_Num)
+                                                                                            FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @V_Param_Str =concat(@V_Param_Str, 'Project: ', @P_Project_Id)
+            SET @V_Param_Str =concat(@V_Param_Str, 'Project: ',  (SELECT DISTINCT
+                                                                                      STUFF((SELECT DISTINCT
+                                                                                                    concat(';', icl.proj_name)
+                                                                                             FROM   Capspay.Cl_Project icl
+                                                                                             JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                             ORDER  BY
+                                                                                              concat(';', icl.proj_name)
+                                                                                             FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @P_Invoice_Group_From IS NOT NULL
