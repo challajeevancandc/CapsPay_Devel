@@ -401,9 +401,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getMessagesOrWarnings", method = RequestMethod.GET)
 	@ResponseBody
-	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception {
+	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId, Long batchId) throws Exception {
 		logger.info("TimecardController -> getMessagesOrWarnings");
-		return timecardService.getMessagesOrWarnings(invoiceGroupId);
+		return timecardService.getMessagesOrWarnings(invoiceGroupId, batchId);
 	}
 	
 	
@@ -426,6 +426,13 @@ public class TimecardController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
+	}
+	
+	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET)
+	@ResponseBody
+	public List<String> approveBatch(Long batchId, String action, Integer userId) throws Exception {
+		logger.info("TimecardController -> approveBatch");
+		return timecardService.approveBatch(batchId, userId);
 	}
 	
 }

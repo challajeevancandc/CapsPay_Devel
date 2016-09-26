@@ -49,7 +49,7 @@ public interface TimecardService {
 	void processCrewTimecard(Integer userId, CrewTimecardHeaderDto crewTimecardDto)
 			throws Exception, ParseException, IllegalAccessException, InvocationTargetException;
 	
-	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception;
+	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId, Long batchId) throws Exception;
 	
 	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception;
 	
@@ -58,4 +58,7 @@ public interface TimecardService {
 	byte[] generateTcReportForEtc(Map<String, String> parameters) throws Exception;
 	
 	Integer getTimecardsWithNullEorEmployee(Long batchId) throws Exception;
+	
+	List<String> approveBatch(Long batchId, Integer userId);
+	
 }

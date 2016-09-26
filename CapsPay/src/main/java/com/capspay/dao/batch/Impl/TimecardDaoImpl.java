@@ -291,12 +291,6 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public Long isZeroGross(Long batchId) {
-		logger.info("TimecardDaoImpl -> isZeroGross");
-		return sessionTemplate.selectOne("timecardSqlMap.isZeroGross", batchId);
-	}
-
-	@Override
 	public Integer getTimecardsWithNullEorEmployee(Long batchId) {
 		logger.info("TimecardDaoImpl -> getTimecardsWithNullEorEmployee");
 		return sessionTemplate.selectOne("timecardSqlMap.getTimecardsWithNullEorEmployee", batchId);
@@ -314,9 +308,12 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) {
+	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId, Long batchId) {
 		logger.info("TimecardDaoImpl -> getMessagesOrWarnings");
-		return sessionTemplate.selectList("timecardSqlMap.getMessagesOrWarnings", invoiceGroupId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		return sessionTemplate.selectList("timecardSqlMap.getMessagesOrWarnings", params);
 	}
 	
 	@Override
@@ -330,6 +327,16 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> getBatchDetails");
 		return sessionTemplate.selectOne("timecardSqlMap.getBatchDetails", batchId);
 	}
+	
+	@Override
+	public List<String> getBatchErrors(Long batchId) {
+		logger.info("TimecardDaoImpl -> getBatchDetails");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		List<String> errors = sessionTemplate.selectList("timecardSqlMap.getBatchErrors", params);
+		return errors;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -339,4 +346,5 @@ public class TimecardDaoImpl implements TimecardDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	
 }
