@@ -33,8 +33,8 @@ CREATE PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
                                       @P_Aggregate_By        VARCHAR(50),
                                       @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
                                       @P_Print_Params        VARCHAR(1),
-                                      @P_Eor_Id              BIGINT,
-                                      @P_User_Id             BIGINT
+                                      @P_Eor_Id              TINYINT,
+                                      @P_User_Id             INT
 AS
     SPROC:
   /*
