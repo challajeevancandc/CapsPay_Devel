@@ -445,7 +445,10 @@ Ext.define('CapsPay.Application', {
 		    				Helper.setIsAdminApp(true);
 		    				Ext.Ajax.setDefaultHeaders({'securedToken': ''});
 		    				// Open login window
-		    				Ext.widget('login');
+							if (window && window.location && response.status == 440)
+								window.location.reload();
+							else					
+								Ext.widget('login');
 	    				}
 	    			}
 	    		});
