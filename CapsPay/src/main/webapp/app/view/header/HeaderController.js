@@ -25,10 +25,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					});
 					
 					// Open login window
-					if (window && window.location)
-						window.location.reload();
-					else					
-						Ext.widget('login');
+					Ext.widget('login');
 				}
 			}
 		});
