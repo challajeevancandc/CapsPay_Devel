@@ -715,7 +715,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 								if (projectComboStore.getCount() > 0) {
 									var recordIndex = projectComboStore.findExact('projectId', parseInt(localStorage.getItem('projectId')));
 									// load current tracking key detail,current client data and current project data
-									me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), projectComboStore.getAt(recordIndex).get('trackingKeySetId'));
+									if (projectComboStore.getAt(recordIndex)) {
+										me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), projectComboStore.getAt(recordIndex).get('trackingKeySetId'));
+									}
 									if (recordIndex >= 0) {
 										headerProjectCombo.setValue(localStorage.getItem('projectId'));
 
