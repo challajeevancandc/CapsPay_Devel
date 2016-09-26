@@ -57,6 +57,7 @@ AS
       DECLARE @ParamStr VARCHAR(8000)
       DECLARE @Username VARCHAR(8000)
       DECLARE @User_Name VARCHAR(8000)
+	 DECLARE @Sql NVARCHAR(Max);
 
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tWorking
@@ -70,6 +71,20 @@ AS
       IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL
         DROP TABLE #stt_garnishments
 
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
+            CREATE TABLE #tmp_project_id
+              (
+                 project_id INT
+              )
+
+            SET @Sql='INSERT INTO #tmp_project_id Select '
+                     + REPLACE(@pProject_from, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql
+
       SET @ParamStr = ''
 
       IF @pOffice IS NOT NULL
@@ -79,15 +94,7 @@ AS
       IF @pProject_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Project: ',@pProject_from)
-
-            IF @pProject_to IS NOT NULL
-               AND @pProject_to != @pProject_from
-              SET @ParamStr = CONCAT(@ParamStr
-                                   , @pProject_to,';    ')
-            ELSE
-              SET @ParamStr = CONCAT(@ParamStr
-                                   , ';    ')
+                                 , 'Project: ',@pProject_from,';    ')
         END
 
       IF @pInvoiceGroup_from IS NOT NULL
@@ -342,32 +349,26 @@ AS
         @peor,
         @pInvoiceGroup_from,
         @pInvoiceGroup_to,
-        NULL,
-        NULL,
-        @pInvoice_from,
-        @pInvoice_to,
+        NULL, --@P_Invoice_Id_From
+        NULL, --@P_Invoice_Id_From
+        @pInvoice_from, --@Invoice_Number_From
+        @pInvoice_to, --@Invoice_Number_From
         @pBatch_from,
         @pBatch_to,
-        NULL,
-        NULL,
         @pOffice,
         @pOffice,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        @pProject_from,
-        @pProject_to,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+        NULL, --@P_Process_Center_Name_From
+        NULL, --@P_Process_Center_Name_To
+        NULL,--@P_Client_Id
+        @pProject_from,--@pProject_from
+        NULL,--@P_Union_Local_Id_From
+        NULL,--@P_Union_Local_Id_To
+        NULL,--@P_Union_Id_From
+        NULL,--@P_Union_Id_To
+        NULL,--@P_Contract_Id_From
+        NULL,--@P_Contract_Id_To
+        NULL,--@P_Contract_Name_From
+        NULL,--@P_Contract_Name_To
         @pInvoiceDate_from,
         @pInvoiceDate_to,
         @pCheckDate_from,
@@ -425,9 +426,7 @@ AS
       WHERE  (isnull((@pOffice), '') = ''
                OR @pOffice = #stt_deductions.process_center_name)
              AND (isnull((@pProject_from), '') = ''
-                   OR @pProject_from <= #stt_deductions.Proj_Name)
-             AND (isnull((@pProject_to), '') = ''
-                   OR @pProject_to >= #stt_deductions.Proj_Name)
+                   OR (#stt_deductions.idproject IN (SELECT project_id FROM #tmp_project_id)))
              AND (isnull((@pInvoiceGroup_from), '') = ''
                    OR @pInvoiceGroup_from <= #stt_deductions.idinvoice_group)
              AND (isnull((@pInvoiceGroup_to), '') = ''
@@ -535,9 +534,7 @@ AS
       WHERE  (isnull((@pOffice), '') = ''
                OR @pOffice = #stt_garnishments.process_center_name)
              AND (isnull((@pProject_from), '') = ''
-                   OR @pProject_from <= #stt_garnishments.Proj_Name)
-             AND (isnull((@pProject_to), '') = ''
-                   OR @pProject_to >= #stt_garnishments.Proj_Name)
+                   OR (#stt_garnishments.idproject IN (SELECT project_id FROM #tmp_project_id)))
              AND (isnull((@pInvoiceGroup_from), '') = ''
                    OR @pInvoiceGroup_from <= #stt_garnishments.idinvoice_group)
              AND (isnull((@pInvoiceGroup_to), '') = ''
