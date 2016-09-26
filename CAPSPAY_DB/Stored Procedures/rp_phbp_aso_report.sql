@@ -785,7 +785,7 @@ AS
            am_creportuser  VARCHAR(50),
            am_ccompany     VARCHAR(50),
            am_ctitle       VARCHAR(50),
-           paramstr        VARCHAR(255),
+           paramstr        VARCHAR(MAX),
         -- INDEX (idPay_sheet, is_negative)
         );
 
