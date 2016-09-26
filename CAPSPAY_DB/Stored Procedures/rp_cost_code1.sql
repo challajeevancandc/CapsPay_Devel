@@ -1160,7 +1160,7 @@ AS
                 e.union_id AS union_name,
                 e.pay_card_is_corp AS is_corp,
                 e.eor_employee_id AS eor_employee_Id,
-                concat(e.eor_employee_last_name, ', ', e.eor_employee_first_name, ' ', e.eor_employee_middle_initial) AS employee_name,
+                concat(ISNULL(e.eor_employee_last_name,''), ', ', ISNULL(e.eor_employee_first_name,''), ' ', ISNULL(e.eor_employee_middle_initial,'')) AS employee_name,
                 (CASE
                    WHEN LEN(e.eor_employee_ssn) = 9 THEN
                      concat('xxx-xx-', RIGHT(e.eor_employee_ssn, 4))
@@ -1608,9 +1608,9 @@ AS
                  un.Union_id AS union_name,
                  b.pay_card_is_corp AS is_corp,
                  b.ideor_employee AS eor_employee_Id,
-                 b.eor_employee_last_name + ', '
-                 + b.eor_employee_first_name + ' '
-                 + b.eor_employee_middle_initial AS employee_name,
+                 ISNULL(b.eor_employee_last_name,'') + ', '
+                 + ISNULL(b.eor_employee_first_name,'') + ' '
+                 + ISNULL(b.eor_employee_middle_initial,'') AS employee_name,
                  (CASE
                     WHEN LEN(b.eor_employee_ssn) = 9 THEN
                       'xxx-xx-' + RIGHT(b.eor_employee_ssn, 4)
@@ -1679,6 +1679,7 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Vw_Timecard_Billing tcb ON b.idtimecard_billing = tcb.timecard_billing_id
                                                     AND tcb.is_deleted = 0
+										  AND tcb.Line_Type=b.line_type
       LEFT JOIN  Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = b.idpay_sheet
                                             AND ps.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address addr ON addr.eor_employee_address_id = ps.eor_employee_address_res_id
@@ -2016,9 +2017,9 @@ AS
                  un.union_id AS union_name,
                  f.pay_card_is_corp AS is_corp,
                  f.ideor_employee AS eor_employee_Id,
-                 f.eor_employee_last_name + ', '
-                 + f.eor_employee_first_name + ' '
-                 + f.eor_employee_middle_initial AS employee_name,
+                 ISNULL(f.eor_employee_last_name,'') + ', '
+                 + ISNULL(f.eor_employee_first_name,'') + ' '
+                 + ISNULL(f.eor_employee_middle_initial,'') AS employee_name,
                  (CASE
                     WHEN LEN(f.eor_employee_ssn) = 9 THEN
                       'xxx-xx-' + RIGHT(f.eor_employee_ssn, 4)
