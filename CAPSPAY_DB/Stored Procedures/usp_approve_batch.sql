@@ -184,7 +184,7 @@ AS
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
                  'SSN # ' + emp_m.ssn
-                 + '- employee''s NRA status has been expired.' AS Compute_Msg
+                 + ' - employee''s NRA status has been expired.' AS Compute_Msg
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                 AND emp.is_deleted = 0
@@ -212,7 +212,7 @@ AS
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
                       'SSN # ' + emp_m.ssn
-                      + '- employee is deleted or does not have a valid status' AS Compute_Msg
+                      + ' - employee is deleted or does not have a valid status' AS Compute_Msg
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
       LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp corp ON emp.eor_loan_out_corp_id = corp.eor_loan_out_corp_id
@@ -288,7 +288,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      'SSN #' + emp_m.ssn
+                      'SSN # ' + emp_m.ssn
                       + ' does not have valid Corporation info' AS Compute_Msg
       FROM            #tmp_gross_lines tcg
       INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
@@ -312,7 +312,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      concat(CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg
+                      concat('Timecard header # ',CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg
       FROM            #tmp_gross_lines tcg
       LEFT OUTER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                 AND pt.is_deleted = 0
@@ -361,7 +361,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 concat(emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg
+                 concat('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg
       FROM       #tmp_gross_lines tcg
       INNER JOIN Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
                                                        AND occ.is_deleted = 0
