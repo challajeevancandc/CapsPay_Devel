@@ -70,7 +70,8 @@ AS
       SET @V_Param_String = ''
 
       IF @P_Office_Id IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Office: ', @P_Office_Id, ';    ')
+                SET @V_Param_String = @V_Param_String +  'Office: ' +  ( SELECT Process_Center_Name FROM CapsPay.Ax_Office WHERE Office_Id = @P_Office_Id)
+                             + ';    ';
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
@@ -859,9 +860,9 @@ AS
       LEFT JOIN Capspay.Cl_Client client ON client.client_id = #stt_Garnishments.idclient
       WHERE     (@P_Office_Id IS NULL
                   OR @P_Office_Id = #stt_Garnishments.idoffice)
-                AND (@P_Client_Id) IS NULL
+                AND (@P_Client_Id IS NULL
                  OR (client.client_id IN (SELECT *
-                                          FROM   #tmp_client_id))
+                                          FROM   #tmp_client_id)))
                     AND (@P_Project_Id IS NULL
                           OR (#stt_Garnishments.idproject IN (SELECT *
                                                               FROM   #tmp_project_id)))
