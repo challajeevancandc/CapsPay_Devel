@@ -39,17 +39,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		eorTaxListStore.load(function(records, operation, success) {
 			if (success) {
 				if (records.length > 0) {
-					var totalAmount = null;
-					var amountCalculatedOn = null;
-					for (var i = 0; i < eorTaxListStore.getCount(); i++ ) {
-						if (eorTaxListStore.getAt(i).data.amount) {
-							totalAmount += eorTaxListStore.getAt(i).data.amount;
-						}
-						if (eorTaxListStore.getAt(i).data.amountCalculatedOn != 0) {
-							amountCalculatedOn = eorTaxListStore.getAt(i).data.amountCalculatedOn;
-						}
-					}
-					var netTotal = amountCalculatedOn - totalAmount;
+					var netTotal = eorTaxListStore.sum('amountCalculatedOn') - eorTaxListStore.sum('amount');
 					// me.resetNetTotal(eorTaxListStore.getAt(i).data.isAdjustmentBatch);
 					me.lookupReference('eorTaxesNetTotal').setValue('US$' + Ext.util.Format.number(netTotal, '0.00'));
 				}
@@ -62,27 +52,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 	changeNetTotal : function() {
 		var me = this;
 		var eorTaxListStore = me.getStore('eorTaxList');
-		var totalAmount = null;
-		var amountCalculatedOn = null;
-		for (var i = 0; i < eorTaxListStore.getCount(); i++ ) {
-			if (eorTaxListStore.getAt(i).data.amount) {
-				totalAmount += eorTaxListStore.getAt(i).data.amount;
-			}
-			if (eorTaxListStore.getAt(i).data.amountCalculatedOn != 0) {
-				amountCalculatedOn = eorTaxListStore.getAt(i).data.amountCalculatedOn;
-			}
-		}
-		var netTotal = Ext.util.Format.number(amountCalculatedOn - totalAmount, '0.00');
+		var netTotal = eorTaxListStore.sum('amountCalculatedOn') - eorTaxListStore.sum('amount');
+		netTotal = Ext.util.Format.number(netTotal, '0.00');
 		me.lookupReference('eorTaxesNetTotal').setValue('US$' + netTotal);
-		
-		
-		/*if (netTotal < 0) {
-			Helper.showMessage('ERROR', 'This change would create a Negative Net Total which is not allowed!', null, Ext.MessageBox.ERROR);
-			return;
-		} else {
-			me.lookupReference('eorTaxesNetTotal').setValue('US$' + netTotal);
-		}*/
-
 	},
 
 	loadAdujustTaxesNoteList : function() {
@@ -151,17 +123,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			});
 			return;
 		} else {
-			var totalAmount = null;
-			var amountCalculatedOn = null;
-			for (var i = 0; i < eorTaxListStore.getCount(); i++ ) {
-				if (eorTaxListStore.getAt(i).data.amount) {
-					totalAmount += eorTaxListStore.getAt(i).data.amount;
-				}
-				if (eorTaxListStore.getAt(i).data.amountCalculatedOn != 0) {
-					amountCalculatedOn = eorTaxListStore.getAt(i).data.amountCalculatedOn;
-				}
-			}
-			var netTotal = Ext.util.Format.number(amountCalculatedOn - totalAmount, '0.00');
+			var netTotal = eorTaxListStore.sum('amountCalculatedOn') - eorTaxListStore.sum('amount');
+			netTotal = Ext.util.Format.number(netTotal, '0.00');
+			me.lookupReference('eorTaxesNetTotal').setValue('US$' + netTotal);
+			
 			if (netTotal < 0) {
 				Ext.MessageBox.show({
 					title : 'Error',
