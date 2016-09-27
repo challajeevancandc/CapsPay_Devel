@@ -1135,8 +1135,20 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						}
 						
 					} else {
-						if (!nonWorkDayWithSpecialWeeklyPayCode && htgDetails.getIsPayAtScaleRate() == 0 && htgDetails.getIsCommercialCard() == 0) {
-							// TODO: check functionality of line #5410 -- 5563
+						if (!nonWorkDayWithSpecialWeeklyPayCode && htgDetails.getIsPayAtScaleRate() == 0 && htgDetails.getIsCommercialCard() == 0 && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) {
+							BigDecimal dailyPayRate = timecardDay.getPayRate(); 
+							BigDecimal dayHours = originalTch.getGuaranteeHours();
+							
+							if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
+								dayHours = timecardDay.getGuaranteeHours();
+							}
+							
+							if (tch.getRateUnit().equals(RATE_UNIT_DAY)) {
+								// hourly
+								dayHours = HtgServiceHelper.calculateHours(otRule, tch.getRateUnit(), dayHours);
+								dailyPayRate = timecardDay.getPayRate().divide(dayHours, 6, RoundingMode.HALF_UP);
+							} 
+							timecardDay.setHourlyPayRate(dailyPayRate);
 						} else {
 							//Different Rate and/or Hours
 							if (timecardDay.getGuaranteeHours().compareTo(tch.getGuaranteeHours()) != 0 && timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
