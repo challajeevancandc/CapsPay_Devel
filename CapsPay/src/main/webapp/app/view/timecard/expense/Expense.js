@@ -372,27 +372,42 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					xtype : 'textfield',
 					fieldLabel : 'TK1',
 					reference : 'tk1Name',
-					name : 'tk1Value'
+					name : 'tk1Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK2',
 					reference : 'tk2Name',
-					name : 'tk2Value'
+					name : 'tk2Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK3',
 					reference : 'tk3Name',
-					name : 'tk3Value'
+					name : 'tk3Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK4',
 					reference : 'tk4Name',
-					name : 'tk4Value'
+					name : 'tk4Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK5',
 					reference : 'tk5Name',
-					name : 'tk5Value'
+					name : 'tk5Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}]
 			}, {
 				xtype : 'fieldcontainer',
@@ -407,27 +422,42 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					xtype : 'textfield',
 					fieldLabel : 'TK6',
 					reference : 'tk6Name',
-					name : 'tk6Value'
+					name : 'tk6Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK7',
 					reference : 'tk7Name',
-					name : 'tk7Value'
+					name : 'tk7Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK8',
 					reference : 'tk8Name',
-					name : 'tk8Value'
+					name : 'tk8Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK9',
 					reference : 'tk9Name',
-					name : 'tk9Value'
+					name : 'tk9Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'TK10',
 					reference : 'tk10Name',
-					name : 'tk10Value'
+					name : 'tk10Value',
+					listeners: {
+						specialKey: 'onTrackingKeysBlur'
+					}
 				}]
 			}]
 		}, {

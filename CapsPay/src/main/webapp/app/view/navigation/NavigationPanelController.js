@@ -239,6 +239,9 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		} else {
 			me.getStore('navigationMenuList').getProxy().setUrl(CapsPay.util.Helper.getServicePath() + 'CapsPayExternalUserMenuList.json');
 			me.getStore('navigationMenuList').load();
+			
+			var navToolbar = me.lookupReference('searchNavToolbar');
+			if (navToolbar) navToolbar.hide();
 		}
 	}
 });
