@@ -476,7 +476,7 @@ public class HtgServiceImpl implements HtgService
 				&& htgDetails.getIsBatchWaiveMp() == 0 
 				&& TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()) 
 				&& !(timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) == 0 || timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) == 0)
-				&& !("VACATION".equalsIgnoreCase(timecardDay.getWorkStatusDescription())  || "SICK PAY".equalsIgnoreCase(timecardDay.getWorkStatusDescription()))) {
+				&& !("VACATION".equalsIgnoreCase(timecardDay.getWorkStatusDescription()) || "SICK".equalsIgnoreCase(timecardDay.getWorkStatusDescription())  || "SICK PAY".equalsIgnoreCase(timecardDay.getWorkStatusDescription()))) {
 			applyMealPenaltyRule(tch, mpRule, otRule, modifiedPunchList, timecardDay, htgDetails);
 		}
 		
