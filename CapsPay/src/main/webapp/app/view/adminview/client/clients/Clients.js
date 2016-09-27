@@ -46,6 +46,13 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'clientName',
+			renderer : function(value, meta, record) {
+				if (value != undefined && value != null) {
+					return record.get('clientName') + ' - '+ record.get('amCustomerNum');
+				} else {
+					return value;
+				}
+			},
 			filterField : true
 		}, {
 			text : 'Client Type',
