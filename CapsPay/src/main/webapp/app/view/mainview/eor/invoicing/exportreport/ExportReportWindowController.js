@@ -58,9 +58,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 				"Accept" : "application/json"
 			},
 			jsonData : printJobs,
-			headers : {
-				"Accept" : "application/json"
-			},
 			success : function(response) {
 				try {
 //					var result = Ext.decode(response.responseText);
@@ -119,14 +116,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 		me.sendAjaxRequestExportToEmail('gtnController/exportToEmail', printJobs);
 	},
 	
-	sendAjaxRequestExportToEmail : function(serviceUrl, paramsObject) {
+	sendAjaxRequestExportToEmail : function(serviceUrl, printJobs) {
 		var me = this;
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 6000000,
 			method : 'POST',
-			params : paramsObject,
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : printJobs,
 			success : function(response) {
 				try {
 //					var result = Ext.decode(response.responseText);
