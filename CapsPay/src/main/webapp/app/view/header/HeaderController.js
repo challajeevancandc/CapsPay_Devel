@@ -261,15 +261,18 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			if (success) {
 				if (store.length > 0) {
 					// set client name
-					me.lookupReference('headerClientCombo').getStore().removeAll();
-					me.lookupReference('headerClientCombo').getStore().add(store[0].data);
-					me.lookupReference('headerClientCombo').setValue(clientId);
+					var headerClientCombo = me.lookupReference('headerClientCombo');
+					var headerClientComboStore = headerClientCombo.getStore();
+					headerClientComboStore.removeAll();
+					headerClientComboStore.add(store[0].data);
+					headerClientCombo.setValue(clientId);
 					// storing clientId and client Name value
 					localStorage.setItem('clientId', clientId);
 					Helper.setClientId(clientId);
-					localStorage.setItem('clientName', me.lookupReference('headerClientCombo').getRawValue());
+					localStorage.setItem('clientName', headerClientCombo.getRawValue());
 					// load projects related to client
-					if (me.lookupReference('headerProjectCombo')) {
+					var headerProjectCombo = me.lookupReference('headerProjectCombo');
+					if (headerProjectCombo) {
 						// me.getAllProjectComboList(store[0].get('clientId'),0);
 						var projectComboStore = me.getStore('projectComboList');
 						projectComboStore.getProxy().setExtraParams({
@@ -283,9 +286,12 @@ Ext.define('CapsPay.view.header.HeaderController', {
 									// storing the project id
 									localStorage.setItem('projectId', projectId);
 									Helper.setProjectId(projectId);
-									me.lookupReference('headerProjectCombo').setValue(projectId);
+									
+									headerProjectCombo.setValue(projectId);
 									// load the tracking key detail
-									me.getTrackingKeyDetail(clientId, projectId, me.lookupReference('headerProjectCombo').getSelectedRecord().get('trackingKeySetId'));
+									if (headerProjectCombo.getSelectedRecord()) {
+										me.getTrackingKeyDetail(clientId, projectId, headerProjectCombo.getSelectedRecord().get('trackingKeySetId'));
+									}
 									// get batch detail
 									var batchComboStore = me.getStore('batchComboList');
 									batchComboStore.getProxy().setExtraParams({
