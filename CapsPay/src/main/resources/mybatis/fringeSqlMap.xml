@@ -46,14 +46,14 @@
 		                tcf.update_count AS updateCount,
 		                tcf.updated_by AS updateUser,
 		                tcf.updated_on AS updateDatetime
-		FROM            Capspay.Tc_Fringe tcf
-		INNER JOIN      Capspay.Fr_Fringe_Line fl ON fl.fr_fringe_line_id = tcf.fr_fringe_line_id
+		FROM            Capspay.Tc_Fringe tcf WITH (NOLOCK) 
+		INNER JOIN      Capspay.Fr_Fringe_Line fl  WITH (NOLOCK) ON fl.fr_fringe_line_id = tcf.fr_fringe_line_id
 		                                             AND fl.is_deleted = 0
-		INNER JOIN      Capspay.Fr_Fringe_Type ft ON ft.fr_fringe_type_id = fl.fr_fringe_type_id
+		INNER JOIN      Capspay.Fr_Fringe_Type ft  WITH (NOLOCK) ON ft.fr_fringe_type_id = fl.fr_fringe_type_id
 		                                             AND ft.is_deleted = 0
-		INNER JOIN      Capspay.Fr_Fringe_Rule fr ON fr.fr_fringe_rule_id = fl.fr_fringe_rule_id
+		INNER JOIN      Capspay.Fr_Fringe_Rule fr  WITH (NOLOCK) ON fr.fr_fringe_rule_id = fl.fr_fringe_rule_id
 		                                             AND fr.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+		LEFT OUTER JOIN Capspay.Tc_Timecard_Day tcd  WITH (NOLOCK) ON tcd.timecard_day_id = tcf.timecard_day_id
 		                                               AND tcd.is_deleted = 0
 		WHERE           tcf.timecard_header_id = #{timecardHeaderId}
 		                AND tcf.fringe_amount != 0
@@ -109,7 +109,7 @@
      
      <select id="fetchCurrentPaycardGrossFringeForTimecardHeader" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
        SELECT SUM(g_gross)
-       FROM   Capspay.Tc_Timecard_Gross
+       FROM   Capspay.Tc_Timecard_Gross WITH (NOLOCK) 
        WHERE  timecard_header_id = #{timecardHeaderId}
               AND SUBSTRING(pay_type_code, 1, 3) = 'FR-'
               AND is_deleted = 0 
@@ -144,10 +144,10 @@
      
     <select id="getContractCalculateFringes" parameterType="java.lang.Long" resultType="java.lang.Integer">
 	   SELECT     con.is_calc_fringes AS contractCalcFringes
-       FROM       Capspay.Tc_Timecard_Header tch
-       INNER JOIN Capspay.Em_Project_Employee pe ON tch.project_employee_id = pe.project_employee_id
+       FROM       Capspay.Tc_Timecard_Header tch WITH (NOLOCK) 
+       INNER JOIN Capspay.Em_Project_Employee pe  WITH (NOLOCK) ON tch.project_employee_id = pe.project_employee_id
                                                     AND pe.is_deleted = 0
-       INNER JOIN Capspay.Hg_Contract con ON con.contract_id = pe.contract_id
+       INNER JOIN Capspay.Hg_Contract con  WITH (NOLOCK) ON con.contract_id = pe.contract_id
                                              AND con.is_deleted = 0
        WHERE      tch.timecard_header_id = #{timecardHeaderId}
                   AND tch.is_deleted = 0        
@@ -185,7 +185,7 @@
 	
 	<select id="getActualWorkedHours" parameterType="java.util.Map" resultType="java.math.BigDecimal">
 	    SELECT  SUM(SCALE * actual_work_hours) AS actualWorkedHours
-	    FROM    CapsPay.tc_timecard_gross
+	    FROM    CapsPay.tc_timecard_gross WITH (NOLOCK) 
 	    WHERE   Is_Deleted = 0
 	            AND Timecard_Header_Id = #{timecardHeaderId}
 	            AND Timecard_Day_Id = #{timecardDayId}
@@ -273,21 +273,21 @@
 		        tch.updated_on AS updateDatetime,
 		        tch.updated_by AS updateUser,
 		        usr.[user_id] AS userId
-		FROM    Capspay.Tc_Timecard_Header tch
-		        LEFT JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = tch.updated_by
-		        LEFT OUTER JOIN Capspay.Hg_Contract cont ON cont.contract_id = tch.contract_id
+		FROM    Capspay.Tc_Timecard_Header tch WITH (NOLOCK) 
+		        LEFT JOIN Capspay.Sys_Security_User usr WITH (NOLOCK)  ON usr.security_user_id = tch.updated_by
+		        LEFT OUTER JOIN Capspay.Hg_Contract cont WITH (NOLOCK)  ON cont.contract_id = tch.contract_id
 		                                                    AND cont.is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
+		        LEFT OUTER JOIN Capspay.Em_Occupation occ WITH (NOLOCK)  ON occ.occupation_id = tch.occupation_id
 		                                                     AND occ.is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+		        LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK)  ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
 		                                                              AND sched_occ.is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
+		        LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type WITH (NOLOCK)  ON tc_type.timecard_type_id = tch.timecard_type_id
 		                                                            AND tc_type.is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Tc_Timecard_Type prev_tc_type ON prev_tc_type.timecard_type_id = tch.timecard_type_id
+		        LEFT OUTER JOIN Capspay.Tc_Timecard_Type prev_tc_type WITH (NOLOCK)  ON prev_tc_type.timecard_type_id = tch.timecard_type_id
 		                                                              AND prev_tc_type.is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
+		        LEFT OUTER JOIN Capspay.Ax_Union_Local un WITH (NOLOCK) ON un.union_local_id = tch.union_local_id
 		                                                     AND un.is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
+		        LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk WITH (NOLOCK) ON tch_tk.timecard_header_id = tch.timecard_header_id
 		                                                              AND tch_tk.is_deleted = 0
 		WHERE   tch.is_deleted = 0
 		        AND tch.timecard_header_id = #{timecardHeaderId}
@@ -305,7 +305,7 @@
 		        tk8_val AS tk8Value,
 		        tk9_val AS tk9Value,
 		        tk10_val AS tk10Value
-		FROM    Capspay.Pa_Batch_Gross_Costcode_Mapping pb_gross_cstcd_map
+		FROM    Capspay.Pa_Batch_Gross_Costcode_Mapping pb_gross_cstcd_map WITH (NOLOCK) 
 		WHERE   pb_gross_cstcd_map.batch_id = #{batchId}
 		        AND ( pb_gross_cstcd_map.htg_pay_code IS NULL
 		              OR pb_gross_cstcd_map.htg_pay_code = #{payCode}
@@ -334,7 +334,7 @@
 		              OR pb_gross_cstcd_map.schedule_occupation_id = #{scheduleOccupationId}
 		            )
 		        AND pb_gross_cstcd_map.not_null_count = ( SELECT    MAX(not_null_count)
-		                                                  FROM      Capspay.Pa_Batch_Gross_Costcode_Mapping ipb_gross_cstcd_map
+		                                                  FROM      Capspay.Pa_Batch_Gross_Costcode_Mapping ipb_gross_cstcd_map WITH (NOLOCK) 
 		                                                  WHERE     ipb_gross_cstcd_map.batch_id = #{batchId}
 		                                                            AND ( ipb_gross_cstcd_map.htg_pay_code IS NULL
 		                                                              OR ipb_gross_cstcd_map.htg_pay_code = #{payCode}
@@ -376,7 +376,7 @@
 		        tk8_val AS tk8Value,
 		        tk9_val AS tk9Value,
 		        tk10_val AS tk10Value
-		FROM    Capspay.Cl_Client_Costcode_Mapping cl_cstcd_map
+		FROM    Capspay.Cl_Client_Costcode_Mapping cl_cstcd_map WITH (NOLOCK) 
 		WHERE   cl_cstcd_map.client_id = #{clientId}
 		        AND ( cl_cstcd_map.htg_pay_code IS NULL
 		              OR cl_cstcd_map.htg_pay_code = #{payCode}
@@ -405,7 +405,7 @@
 		              OR cl_cstcd_map.schedule_occupation_id = #{scheduleOccupationId}
 		            )
 		        AND cl_cstcd_map.not_null_count = ( SELECT  MAX(not_null_count)
-		                                            FROM    CapsPay.Cl_Client_Costcode_Mapping icl_cstcd_map
+		                                            FROM    CapsPay.Cl_Client_Costcode_Mapping icl_cstcd_map WITH (NOLOCK) 
 		                                            WHERE   icl_cstcd_map.Client_id = #{clientId}
 		                                                    AND ( icl_cstcd_map.Htg_pay_code IS NULL
 		                                                          OR icl_cstcd_map.Htg_pay_code = #{payCode}
@@ -475,7 +475,7 @@
 	<select id="checkTimecardIsErrored" parameterType="java.lang.Long" resultType="java.lang.Integer">
 	
 		SELECT  tch.Is_Calc_Error AS isErrored
-		FROM    CapsPay.Tc_Timecard_Header tch
+		FROM    CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) 
 		WHERE   tch.Timecard_Header_Id = #{timecardHeaderId}
 		        AND tch.Is_Deleted = 0;	
 	
