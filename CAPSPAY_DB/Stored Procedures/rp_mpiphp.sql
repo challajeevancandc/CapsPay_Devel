@@ -9,12 +9,9 @@ GO
 CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office           VARCHAR(50),
                                    @P_Client_Id      VARCHAR(MAX),
                                    @P_Union_From       VARCHAR(50),
-                                   @P_Union_To         VARCHAR(50),
                                    @P_Contract_from    VARCHAR(50),
-                                   @P_Contract_to      VARCHAR(50),
                                    @P_Project_Id     VARCHAR(MAX),
                                    @P_Job_From         VARCHAR(50),
-                                   @P_Job_To           VARCHAR(50),
                                    @P_Invoice_Num_From     BIGINT,
                                    @P_Invoice_Num_To       BIGINT,
                                    @P_Batch_Id_From       BIGINT,
@@ -93,6 +90,15 @@ AS
       IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
         DROP TABLE #tmp_project_id
 
+      IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
+        DROP TABLE #tmp_contract_id
+
+      IF OBJECT_ID('tempdb..#tmp_job_id') IS NOT NULL
+        DROP TABLE #tmp_job_id
+
+      IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NOT NULL
+        DROP TABLE #tmp_union_local_id
+
       IF OBJECT_ID('tempdb..#fringe_data') IS NOT NULL
         DROP TABLE #fringe_data
 
@@ -142,6 +148,48 @@ AS
 
       EXEC sp_executesql
         @Sql
+
+
+
+
+      CREATE TABLE #tmp_union_local_id
+        (
+           union_local_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_union_local_id Select '
+               + REPLACE(@P_Union_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+	  
+
+      CREATE TABLE #tmp_contract_id
+        (
+           contract_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_contract_id Select '
+               + REPLACE(@P_Contract_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+
+      CREATE TABLE #tmp_job_id
+        (
+           job_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_job_id Select '
+               + REPLACE(@P_Job_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+
+
+
 
       CREATE TABLE #mpi_data
         (
@@ -466,21 +514,21 @@ AS
                    OR (inv_grp.pay_date >= @P_Check_Date_From
                        AND inv_grp.pay_date <= @P_Check_Date_to))
              AND (@P_Union_From IS NULL
-                   OR (unLocal.union_id >= @P_Union_From
-                       AND unLocal.union_id <= @P_Union_To))
+                   OR (unLocal.Union_Local_Id IN (SELECT union_local_id
+                                         FROM   #tmp_union_local_id)))
              AND (@P_Contract_from IS NULL
-                   OR (cont.contract_name >= @P_Contract_from
-                       AND cont.contract_name <= @P_Contract_to))
+                   OR (cont.Contract_Id IN (SELECT contract_id
+                                         FROM   #tmp_contract_id)))
              AND office.Process_Center_Name = isnull(@P_Office, office.Process_Center_Name)
              AND (@P_Client_Id IS NULL
-                   OR (cli.client_id IN (SELECT *
+                   OR (cli.client_id IN (SELECT client_id
                                          FROM   #tmp_client_id)))
              AND (@P_Project_Id IS NULL
-                   OR (Proj.project_id IN (SELECT *
+                   OR (Proj.project_id IN (SELECT project_id
 											FROM   #tmp_project_id)))
              AND (@P_Job_From IS NULL
-                   OR (proj.job_number >= @P_Job_From
-                       AND proj.job_number <= @P_Job_To))
+                   OR (proj.job_number IN (SELECT job_id
+                                         FROM   #tmp_job_id)))
              AND frType.fringe_sub_type LIKE '%IAP%'
       GROUP  BY
         tcHeader.Pay_Sheet_Id,
@@ -610,21 +658,21 @@ AS
                    OR (inv_grp.pay_date >= @P_Check_Date_From
                        AND inv_grp.pay_date <= @P_Check_Date_to))
              AND (@P_Union_From IS NULL
-                   OR (unLocal.union_id >= @P_Union_From
-                       AND unLocal.union_id <= @P_Union_To))
+                   OR (unLocal.Union_Local_Id IN (SELECT union_local_id
+                                         FROM   #tmp_union_local_id)))
              AND (@P_Contract_from IS NULL
-                   OR (cont.contract_name >= @P_Contract_from
-                       AND cont.contract_name <= @P_Contract_to))
+                   OR (cont.contract_id IN (SELECT contract_id
+                                           FROM   #tmp_contract_id)))
              AND office.Process_Center_Name = isnull(@P_Office, office.Process_Center_Name)
              AND (@P_Client_Id IS NULL
-                   OR (cli.client_id IN (SELECT *
+                   OR (cli.client_id IN (SELECT client_id
                                          FROM   #tmp_client_id)))
              AND (@P_Project_Id IS NULL
-                   OR (Proj.project_id IN (SELECT *
+                   OR (Proj.project_id IN (SELECT project_id
                                            FROM   #tmp_project_id)))
              AND (@P_Job_From IS NULL
-                   OR (proj.job_number >= @P_Job_From
-                       AND proj.job_number <= @P_Job_To))
+                   OR (proj.job_number IN (SELECT job_id
+                                         FROM   #tmp_job_id)))
              AND frType.fringe_sub_type LIKE '%IAP%'
 
       UPDATE #mpip_keys
@@ -1886,6 +1934,15 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
         DROP TABLE #tmp_project_id
+
+      IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
+        DROP TABLE #tmp_contract_id
+
+      IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NOT NULL
+        DROP TABLE #tmp_union_local_id
+
+      IF OBJECT_ID('tempdb..#tmp_job_id') IS NOT NULL
+        DROP TABLE #tmp_job_id
 
   ----------------------------------------------------------------------------------------------------
   END 
