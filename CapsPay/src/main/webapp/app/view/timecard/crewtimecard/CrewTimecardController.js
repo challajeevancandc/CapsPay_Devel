@@ -1266,7 +1266,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	 * Sets the grid dates.
 	 * 
 	 * @return true, if successful
-	 */
+	 */		
 	setGridDates : function(dateField, newValue, oldValue) {
 		var me = this;
 		var isDateSet = true;
@@ -1949,7 +1949,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// to clear deduction list
 			me.tempDeductionList = [];
 			me.isStartOfWeekChanged = 0;
-
+			var crewTimecardGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			// setting totals
 			if (me.showTotalFlag == 1) {
 				me.showTotalFlag = 0;
@@ -1965,7 +1965,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (request != 'Refresh') {
 				if (me.requestType == 'CopyTimesNewEmployee') {
 					var noOfDaysForCopyTimes = Ext.create('Ext.data.Store');
-					Ext.apply(noOfDaysForCopyTimes.data, me.lookupReference('crewTimecardGrid').getStore().data);
+					Ext.apply(noOfDaysForCopyTimes.data, crewTimecardGridStore.data);
 
 					/*
 					 * noOfDaysForCopyTimes.filterBy(function(record){ if (record.get('timecardDayId') != null && record.get('timecardDayId') != 0) return true; }); var temp = noOfDaysForCopyTimes.data; var temp1 = me.lookupReference('crewTimecardGrid').getStore().data; if
@@ -2018,25 +2018,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					}
 					noOfDaysForCopyTimes = null;
-					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
+					crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
+					//me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 					me.checkBatchDefaultsForRetainTC();
 				} else {
-					// set default work status as 'HOL' if holidayColumn is checked
-					/*
-					 * for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) { var record = crewTimecardData.timecardDayList[i]; if (record.timecardDayId == null) { if (record.isContractUnionHoliday == 1 && record.isHoliday == 1) {
-					 * crewTimecardData.timecardDayList[i].workStatus = 'HOL'; crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL'; } } }
-					 */
-					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
-					for (var i = 0; i < me.getStore('timecardDayList').getCount(); i++ ) {
-						var record = me.getStore('timecardDayList').getAt(i);
-						record.commit();
-					}
+					// set default work status as 'HOL' if holidayColumn is checked					
+					crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);					
 				}
 
 			} else {
-				me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
-				var timecardDayStore = me.getStore('timecardDayList');
-				for (var i = 0; i < timecardDayStore.getCount(); i++ ) {
+				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
+				//me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
+				for (var i = 0; i < crewTimecardGridStore.getCount(); i++ ) {
 					var record = me.getStore('timecardDayList').getAt(i);
 					if ((record.get('workStatusDescription') != null && record.get('workStatusDescription') != "")
 							|| ((record.get('timeIn') != '' && record.get('timeIn') != null && me.getFloatValue(record.get('timeIn')) > 0) || (record.get('timeOut') != '' && record.get('timeOut') != null && me.getFloatValue(record.get('timeOut')) > 0))) {
@@ -4686,7 +4679,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardDay.unionId = crewTimecardData.unionId;
 					timecardDay.timecardHeaderId = crewTimecardData.timecardHeaderId;
 					// timecardDay.clientProductionJobNumberId
-
 					timecardDayList.push(timecardDay);
 				}
 
@@ -5938,8 +5930,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var workStatus = "";
 				var isTimecardDayValid = true;
 				var record = timecardDayList.getAt(i);
-				var dayOfWeek = Ext.Date.format(new Date(record.get('gridDate') + ' '), 'D');
-				var gridDate = Ext.Date.format(new Date(record.get('gridDate') + ' '), 'm/d/y');
+				var gridDateVal = record.get('gridDate').replace(/-/g, "/");
+				var dayOfWeek = Ext.Date.format(new Date(gridDateVal), 'D');
+				var gridDate = Ext.Date.format(new Date(gridDateVal), 'm/d/y');
 
 				if (record.get('workStatusDescription') == null || record.get('workStatusDescription') == ""
 						|| (Helper.getClientType() == "VENUE" && record.get('workStatusDescription').toUpperCase() == "HOLIDAY" && record.get('timeOut') != undefined && me.getFloatValue(record.get('timeOut')) != 0)) {

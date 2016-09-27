@@ -2,14 +2,6 @@ body {
 	margin: 2;
 }
 
-.collapse-icon {
-	background-image: url('../../resources/images/collapseall.gif');
-}
-
-.expand-icon {
-	background-image: url('../../resources/images/expandall.gif');
-}
-
 .filter-icon {
 	background-image: url('../../resources/images/funnel_plus.gif');
 }
@@ -806,3 +798,13 @@ input[role=combobox] + div.saki-gms-clear {
     font-weight: bold;
 }
 
+.x-panel-header-default .x-tool-img {
+	background: transparent !important;
+	outline: none !important;
+}
+
+.expandCollapseCls {
+    border-color: transparent !important;
+    background-color: transparent !important;
+    outline: none !important;
+}

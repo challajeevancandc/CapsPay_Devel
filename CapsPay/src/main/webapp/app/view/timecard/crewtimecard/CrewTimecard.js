@@ -253,7 +253,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					labelClsExtra : 'timecardCls',
 					reference : 'startofWeekField',
 					listeners : {
-						change : 'setGridDates'
+						change : 'setGridDates'						
 					}
 				}, {
 					xtype : 'displayfield',
@@ -804,24 +804,31 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					xtype : 'actioncolumn',
 					width : 30,
 					margin : '0 5 0 0',
-					icon : 'resources/images/deleted.png',
+					iconCls: 'x-fa fa-times',
 					listeners : {
 						click : 'deleteEntry'
 					}
-				}, {
-					text : '',
+				}, {	
+					text: '',
+					xtype: 'datecolumn',
+					format: 'D',
 					dataIndex : 'gridDate',
 					hideable : false,
-					width : 50,
-					renderer : function(value, metaData) {
-						return Ext.Date.format(new Date(value + ' '), 'D');
-					}
+					renderer: function(val, rec) {
+						var dateVal = val.replace(/-/g, "/");
+						
+						return Ext.Date.format(new Date(dateVal), 'D');
+					},
+					width : 50					
 				}, {
 					text : 'Date',
 					dataIndex : 'gridDate',
+					xtype: 'datecolumn',
+					format: 'm/d/y',
 					hideable : false,
-					renderer : function(value) {
-						return Ext.Date.format(new Date(value + ' '), 'm/d/y');
+					renderer: function(val, rec) {
+						var dateVal = val.replace(/-/g, "/");
+						return Ext.Date.format(new Date(dateVal), 'm/d/y');
 					},
 					width : 75
 				}, {

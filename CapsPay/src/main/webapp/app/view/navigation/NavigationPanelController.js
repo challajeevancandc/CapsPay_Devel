@@ -148,13 +148,13 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 	},
 
 	// function to collapse or expand the menulist
-	expandAndCollapseMenuList : function(btn, pressed, eOpts) {
-		if (pressed) {
-			btn.setIconCls('collapse-icon');
+	expandAndCollapseMenuList : function(btn, pressed, eOpts) {		
+		if (pressed) {			
+			btn.setIconCls('x-fa fa-minus-square');
 			btn.setTooltip('Collapse All');
 			this.getView().down('treepanel').expandAll();
 		} else {
-			btn.setIconCls('expand-icon');
+			btn.setIconCls('x-fa fa-plus-square');
 			btn.setTooltip('Expand All');
 			var treePanel = this.getView().down('treepanel');
 			treePanel.collapseAll(function() {

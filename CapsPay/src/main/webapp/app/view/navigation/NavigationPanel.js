@@ -65,7 +65,8 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 			}, {
 				xtype : 'button',
 				tooltip : 'Collapse All',
-				iconCls : 'collapse-icon',
+				cls: 'expandCollapseCls',
+				iconCls : 'x-fa fa-minus-square',
 				pressed : true,
 				enableToggle : true,
 				listeners : {
