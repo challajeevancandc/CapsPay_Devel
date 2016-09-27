@@ -719,16 +719,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	private String getFormattedAddress(String addressLine) {
 		
-		if (addressLine != null && addressLine != EMPTY_STRING && (addressLine.contains("PO BOX") || addressLine.contains("P.O. BOX")) && Character.isDigit(addressLine.charAt(0))) {
+		if (addressLine != null && addressLine != EMPTY_STRING && (addressLine.contains("PO BOX") || addressLine.contains("P.O. BOX") || addressLine.contains("P O BOX")) && Character.isDigit(addressLine.charAt(0))) {
 			
 			Matcher matcher = Pattern.compile("\\d+").matcher(addressLine);
 			matcher.find();
 			int i = Integer.valueOf(matcher.group());
-			if (addressLine.contains("P.O. BOX")) {
-				addressLine = "P.O. BOX " + i;
-			} else {
-				addressLine = "PO BOX " + i;
-			}
+			addressLine = "P.O. BOX " + i;
 		}
 		
 		return addressLine;
