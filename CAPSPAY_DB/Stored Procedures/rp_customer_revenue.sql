@@ -154,7 +154,7 @@ AS
             SELECT DISTINCT
                    @P_Parent_Client_Id AS client_id
             FROM   Capspay.Cl_Client
-            WHERE  client_parent_id IN (SELECT client_id
+            WHERE  client_parent_id IN (SELECT Client_Parent_Id
                                         FROM   Capspay.Cl_Client
                                         WHERE  client_parent_id IN (SELECT *
                                                                     FROM   #tmp_parent_client_id))
@@ -162,7 +162,7 @@ AS
             SELECT DISTINCT
                    client_id
             FROM   Capspay.Cl_Client
-            WHERE  client_parent_id IN (SELECT client_id
+            WHERE  client_parent_id IN (SELECT Client_Parent_Id
                                         FROM   Capspay.Cl_Client
                                         WHERE  client_parent_id IN (SELECT *
                                                                     FROM   #tmp_parent_client_id))
@@ -339,16 +339,18 @@ AS
                                                                  WHERE  eor_id = @P_Corp), ';    ')
 
       IF @P_Office_Id IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Office: ', @P_Office_Id, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Office: ', (SELECT Process_Center_Name
+                                                                 FROM   Capspay.Ax_Office
+                                                                 WHERE  Office_Id = @P_Office_Id), ';    ')
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
             SET @V_Param_String = concat(@V_Param_String, 'Client : ', (SELECT STUFF((SELECT DISTINCT
-                                                                                             concat(';', client_name)
+                                                                                             concat(';', icl.Am_Customer_Num)
                                                                                       FROM   Capspay.Cl_Client icl
                                                                                       JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
                                                                                       ORDER  BY
-                                                                                       concat(';', client_name)
+                                                                                       concat(';', icl.Am_Customer_Num)
                                                                                       FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
@@ -710,7 +712,7 @@ AS
               UNION ALL
               SELECT     tch.pay_sheet_id,
                          loc.loc_state AS work_state,
-                         tce.expense_amount AS pay_amount,
+                         ROUND(tce.expense_amount,2) AS pay_amount,
                          tce.pay_type_id
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
