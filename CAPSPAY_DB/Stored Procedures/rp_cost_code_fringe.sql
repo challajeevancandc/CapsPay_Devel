@@ -1330,6 +1330,7 @@ AS
              LEFT JOIN CapsPay.Eo_Eor_Employee_Address eoa				ON e.ideor_employee = eoa.Eor_Employee_Id	
 																		AND eoa.Is_Latest = 1
 																		AND eoa.Is_Deleted = 0
+																		AND eoa.Addr_Type = 'P'
              LEFT JOIN CapsPay.Cl_Client clc							ON clc.Client_Id = e.idclient
              LEFT JOIN CapsPay.Cl_Project clp							ON clp.Project_Id = e.idproject
              LEFT JOIN(SELECT cc_cost_code.Eor_Id AS ideor,
@@ -1741,6 +1742,7 @@ AS
              LEFT JOIN CapsPay.Eo_Eor_Employee_Address eoa	ON b.ideor_employee = eoa.Eor_Employee_Id
 															AND eoa.Is_Deleted = 0
 															AND eoa.Is_Latest = 1
+															AND eoa.Addr_Type = 'P'
              LEFT JOIN CapsPay.Cl_Client clc				ON clc.Client_Id = b.idclient
              LEFT JOIN CapsPay.Cl_Project clp				ON clp.Project_Id = b.idproject
              LEFT JOIN(SELECT cc_cost_code.Eor_Id AS ideor,
@@ -2144,6 +2146,7 @@ AS
              LEFT JOIN CapsPay.Eo_Eor_Employee_Address eoa	ON f.ideor_employee = eoa.Eor_Employee_Id
 															AND eoa.Is_Deleted = 0
 															AND eoa.Is_Latest = 1
+															AND eoa.Addr_Type = 'P'
              LEFT JOIN CapsPay.Cl_Client clc				ON clc.Client_Id = f.idclient
              LEFT JOIN CapsPay.Cl_Project clp				ON clp.Project_Id = f.idproject	
              LEFT JOIN(SELECT cc_cost_code.Eor_Id AS ideor,
