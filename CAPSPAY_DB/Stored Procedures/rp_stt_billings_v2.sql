@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_stt_billings_v2] @P_Eor_Id                   TINYINT,
                                                 @P_Invoice_Group_Id_From    INT,
@@ -16,8 +19,8 @@ CREATE PROCEDURE [CapsPay].[rp_stt_billings_v2] @P_Eor_Id                   TINY
                                                 @P_Office_Id_To             INT,
                                                 @P_Process_Center_Name_From VARCHAR(45),
                                                 @P_Process_Center_Name_To   VARCHAR(45),
-                                                @P_Client_Id           VARCHAR(max),
-                                                @P_Project_Id          VARCHAR(max),
+                                                @P_Client_Id                VARCHAR(Max),
+                                                @P_Project_Id               VARCHAR(Max),
                                                 @P_Union_Local_Id_From      INT,
                                                 @P_Union_Local_Id_To        INT,
                                                 @P_Union_Id_From            VARCHAR(20),
@@ -35,31 +38,31 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-          DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(Max);
 
-          CREATE TABLE #tmp_client_id
-            (
-               client_id INT
-            )
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
 
-          SET @Sql='INSERT INTO #tmp_client_id Select '
-                   + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
 
-          EXEC sp_executesql
-            @Sql
+      EXEC sp_executesql
+        @Sql
 
-          CREATE TABLE #tmp_project_id
-            (
-               project_id INT
-            )
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
 
-          SET @Sql='INSERT INTO #tmp_project_id Select '
-                   + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
 
-          EXEC sp_executesql
-            @Sql
+      EXEC sp_executesql
+        @Sql
 
-/* taxes  */
+      /* taxes  */
       INSERT INTO #stt_billings
                   (idtimecard_billing,
                    idtimecard_header,
@@ -177,7 +180,7 @@ AS
                  btax.tk8_val AS tk8_val,
                  btax.tk9_val AS tk9_val,
                  btax.tk10_val AS tk10_val,
-				 btax.tk1_val_fringe AS tk1_val_fringe,
+                 btax.tk1_val_fringe AS tk1_val_fringe,
                  Hg_Schedule_Occupation.occ_code,
                  Hg_Schedule_Occupation.description AS occ_description,
                  NULL AS idFeeType,
@@ -208,7 +211,7 @@ AS
                    WHEN Pr_Tax_Type.mastertax_code LIKE '%WA II%' THEN
                      0
                    ELSE
-                     0 
+                     0
                  END AS idwc_code,
                  0 AS deduction_type_id,
                  NULL AS deduction_type,
@@ -222,13 +225,13 @@ AS
                      CASE
                        WHEN btax.timecard_billing_tax_id IS NOT NULL THEN
                          'T'
-					   ELSE
-						''
-						END
+                       ELSE
+                         ''
+                     END
                  END AS line_type,
                  btax.description AS billing_description,
                  btax.amount AS amount,
-				  0 AS fee_amount,
+                 0 AS fee_amount,
                  (CASE
                     WHEN btax.tax_type_id IS NOT NULL
                          AND isnull(Pr_Tax_Type.mastertax_code, '') NOT LIKE '%WA II%' THEN
@@ -236,8 +239,8 @@ AS
                     ELSE
                       0
                   END) AS tax_amount,
-				  0 AS wc_amount,
-				  0 AS deduction_amount,
+                 0 AS wc_amount,
+                 0 AS deduction_amount,
                  (CASE
                     WHEN btax.tax_type_id IS NOT NULL
                          AND Pr_Tax_Type.is_employer = 1
@@ -358,7 +361,7 @@ AS
       INNER JOIN Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
                                  AND Ps_Pay_Sheet.is_deleted = 0
       INNER JOIN Aa_Eor ON Pr_Invoice_Group.eor_id = Aa_Eor.eor_id
-      INNER JOIN  Tc_Timecard_Billing_Tax btax ON Tc_Timecard_Header.timecard_header_id = btax.timecard_header_id
+      INNER JOIN Tc_Timecard_Billing_Tax btax ON Tc_Timecard_Header.timecard_header_id = btax.timecard_header_id
                                                  AND btax.is_deleted = 0
       LEFT JOIN  Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = btax.schedule_occupation_id
       LEFT JOIN  Hg_Schedule ON Hg_Schedule.schedule_id = Hg_Schedule_Occupation.schedule_id
@@ -396,12 +399,12 @@ AS
                  AND (@P_Process_Center_Name_From IS NULL
                        OR (Ax_Office.process_center_name >= @P_Process_Center_Name_From
                            AND Ax_Office.process_center_name <= @P_Process_Center_Name_To))
-                            AND (@P_Client_Id IS NULL
-                                  OR (Cl_Client.client_id IN (SELECT *
-                                                       FROM   #tmp_client_id)))
-                            AND (@P_Project_Id IS NULL
-                                  OR (Cl_Project.project_id IN (SELECT *
-                                                          FROM   #tmp_project_id)))
+                 AND (@P_Client_Id IS NULL
+                       OR (Cl_Client.client_id IN (SELECT *
+                                                   FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (Cl_Project.project_id IN (SELECT *
+                                                     FROM   #tmp_project_id)))
                  AND (@P_Union_Local_Id_From IS NULL
                        OR (Ax_Union_Local.union_local_id >= @P_Union_Local_Id_From
                            AND Ax_Union_Local.union_local_id <= @P_Union_Local_Id_To))
@@ -425,7 +428,7 @@ AS
                             OR (@P_Batch_Id_From IS NOT NULL
                                 AND @P_Batch_Id_From = @P_Batch_Id_To)))
 
-/* fees  */
+      /* fees  */
       INSERT INTO #stt_billings
                   (idtimecard_billing,
                    idtimecard_header,
@@ -543,14 +546,14 @@ AS
                  bfee.tk8_val AS tk8_val,
                  bfee.tk9_val AS tk9_val,
                  bfee.tk10_val AS tk10_val,
-				 bfee.tk1_val_fringe AS tk1_val_fringe,
+                 bfee.tk1_val_fringe AS tk1_val_fringe,
                  Hg_Schedule_Occupation.occ_code,
                  Hg_Schedule_Occupation.description AS occ_description,
                  bfee.fee_type_id AS idFeeType,
                  Cf_Fee_Type.fee_type,
                  Cf_Fee_Type.description AS fee_description,
                  Cf_Fee_Type.overhead_type_id AS idoverhead_type,
-				 0 AS idTax_type,
+                 0 AS idTax_type,
                  NULL AS tax_type,
                  NULL AS tax_type_overhead_type,
                  NULL AS tax_type_mastertax_code,
@@ -566,7 +569,7 @@ AS
                  NULL AS deduction_type_description,
                  bfee.work_date AS work_date,
                  bfee.work_state AS work_state,
-				 'F' AS line_type,
+                 bfee.line_type AS line_type,
                  bfee.description AS billing_description,
                  bfee.amount AS amount,
                  (CASE
@@ -575,29 +578,17 @@ AS
                     ELSE
                       0
                   END) AS fee_amount,
-                      0
-                   AS tax_amount,
-                      0
-                   AS wc_amount,
-                      0
-                   AS deduction_amount,
-
-                      0
-					 AS er_fica,
-                      0
-                   AS er_medicare,
-                      0
-                   AS ee_fica,
-                      0
-                   AS ee_fica,
-                      0
-                   AS er_futa,
-                      0
-                   er_suta,
-                      0
-                   AS ee_futa,
-                      0
-				 AS ee_suta,
+                 0 AS tax_amount,
+                 0 AS wc_amount,
+                 0 AS deduction_amount,
+                 0 AS er_fica,
+                 0 AS er_medicare,
+                 0 AS ee_fica,
+                 0 AS ee_fica,
+                 0 AS er_futa,
+                 0 er_suta,
+                 0 AS ee_futa,
+                 0 AS ee_suta,
                  Ax_Union_Local.union_local_id AS idUnionLocal,
                  Ax_Union_Local.union_id,
                  Ax_Union_Local.description AS union_description,
@@ -654,8 +645,9 @@ AS
       INNER JOIN Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
                                  AND Ps_Pay_Sheet.is_deleted = 0
       INNER JOIN Aa_Eor ON Pr_Invoice_Group.eor_id = Aa_Eor.eor_id
-      INNER JOIN  Tc_Timecard_Billing_Fee bfee ON Tc_Timecard_Header.timecard_header_id = bfee.timecard_header_id
-                                                 AND bfee.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Billing_Fee bfee ON Tc_Timecard_Header.timecard_header_id = bfee.timecard_header_id
+                                                         AND bfee.is_deleted = 0
+											  AND bfee.Wc_Code_Id IS NULL
       LEFT JOIN  Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = bfee.schedule_occupation_id
       LEFT JOIN  Hg_Schedule ON Hg_Schedule.schedule_id = Hg_Schedule_Occupation.schedule_id
       LEFT JOIN  Hg_Union_Contract ON Hg_Union_Contract.union_contract_id = Hg_Schedule.union_contract_id
@@ -692,12 +684,12 @@ AS
                  AND (@P_Process_Center_Name_From IS NULL
                        OR (Ax_Office.process_center_name >= @P_Process_Center_Name_From
                            AND Ax_Office.process_center_name <= @P_Process_Center_Name_To))
-                            AND (@P_Client_Id IS NULL
-                                  OR (Cl_Client.client_id IN (SELECT *
-                                                       FROM   #tmp_client_id)))
-                            AND (@P_Project_Id IS NULL
-                                  OR (Cl_Project.project_id IN (SELECT *
-                                                          FROM   #tmp_project_id)))
+                 AND (@P_Client_Id IS NULL
+                       OR (Cl_Client.client_id IN (SELECT *
+                                                   FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (Cl_Project.project_id IN (SELECT *
+                                                     FROM   #tmp_project_id)))
                  AND (@P_Union_Local_Id_From IS NULL
                        OR (Ax_Union_Local.union_local_id >= @P_Union_Local_Id_From
                            AND Ax_Union_Local.union_local_id <= @P_Union_Local_Id_To))
@@ -721,7 +713,7 @@ AS
                             OR (@P_Batch_Id_From IS NOT NULL
                                 AND @P_Batch_Id_From = @P_Batch_Id_To)))
 
-/* workers comp */
+      /* workers comp */
       INSERT INTO #stt_billings
                   (idtimecard_billing,
                    idtimecard_header,
@@ -819,7 +811,8 @@ AS
                    idclient_prod_job_num,
                    is_checks_printed,
                    is_sent_to_accounting)
-      SELECT     bwc.timecard_billing_workers_comp_id AS timecard_billing_id,
+			    
+      SELECT     bwc.timecard_billing_id AS timecard_billing_id,
                  Tc_Timecard_Header.timecard_header_id,
                  Ps_Pay_Sheet.pay_sheet_id,
                  Ps_Pay_Sheet.pay_date AS pay_sheet_pay_date,
@@ -839,16 +832,16 @@ AS
                  bwc.tk8_val AS tk8_val,
                  bwc.tk9_val AS tk9_val,
                  bwc.tk10_val AS tk10_val,
-				 bwc.tk1_val_fringe AS tk1_val_fringe,
+                 bwc.tk1_val_fringe AS tk1_val_fringe,
                  Hg_Schedule_Occupation.occ_code,
                  Hg_Schedule_Occupation.description AS occ_description,
-                 null AS idFeeType,
-                 '' as fee_type,
+                 bwc.fee_type_id AS idFeeType,
+                 '' AS fee_type,
                  '' AS fee_description,
                  NULL AS idoverhead_type,
-				 NULL AS idTax_type,
+                 NULL AS idTax_type,
                  '' AS tax_type,
-				 NULL AS tax_type_overhead_type,
+                 NULL AS tax_type_overhead_type,
                  '' AS tax_type_mastertax_code,
                  '' AS tax_type_description,
                  '' AS tax_type_state,
@@ -856,27 +849,27 @@ AS
                  0 AS tax_type_is_fed,
                  0 AS tax_type_is_state,
                  0 AS tax_type_is_local,
-				 bwc.wc_code_id AS idwc_code,
+                 bwc.wc_code_id AS idwc_code,
                  NULL AS deduction_type_id,
                  '' AS deduction_type,
                  '' AS deduction_type_description,
-                 COALESCE(bwc.work_date, PA_Batch.work_start_date) AS work_date,
+                 COALESCE(bwc.work_date, Pa_Batch.work_start_date) AS work_date,
                  COALESCE(bwc.work_state, '') AS work_state,
-				 'W' AS line_type,
-                 IIF(LEN(RTRIM(LTRIM(ISNULL(bwc.description, ''))))=0, 'WC', bwc.description) AS billing_description,
+                 bwc.line_type AS line_type,
+                 iif(LEN(RTRIM(LTRIM(isnull(bwc.description, '')))) = 0, 'WC', bwc.description) AS billing_description,
                  COALESCE(bwc.amount, 0) AS amount,
-				  0.00 AS fee_amount,
-				  0.00 AS tax_amount,
-				  COALESCE(bwc.amount, 0) AS wc_amount,
-				  0.00 AS deduction_amount,
-				  0.00 AS er_fica,
-				  0.00 AS er_medicare,
-				  0.00 AS ee_fica,
-				  0.00 AS ee_fica,
-				  0.00 AS er_futa,
-				  0.00 AS er_suta,
-				  0.00 AS ee_futa,
-				  0.00 AS ee_suta,
+                 0.00 AS fee_amount,
+                 0.00 AS tax_amount,
+                 COALESCE(bwc.amount, 0) AS wc_amount,
+                 0.00 AS deduction_amount,
+                 0.00 AS er_fica,
+                 0.00 AS er_medicare,
+                 0.00 AS ee_fica,
+                 0.00 AS ee_fica,
+                 0.00 AS er_futa,
+                 0.00 AS er_suta,
+                 0.00 AS ee_futa,
+                 0.00 AS ee_suta,
                  Ax_Union_Local.union_local_id AS idUnionLocal,
                  --	tc_timecard_header.union_id,
                  Ax_Union_Local.union_id,
@@ -934,8 +927,9 @@ AS
       INNER JOIN Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
                                  AND Ps_Pay_Sheet.is_deleted = 0
       INNER JOIN Aa_Eor ON Pr_Invoice_Group.eor_id = Aa_Eor.eor_id
-      INNER JOIN  Tc_Timecard_Billing_Workers_Comp bwc ON Tc_Timecard_Header.timecard_header_id = bwc.timecard_header_id
+      INNER JOIN CapsPay.Vw_Timecard_Billing bwc ON Tc_Timecard_Header.timecard_header_id = bwc.timecard_header_id
                                                          AND bwc.is_deleted = 0
+											  AND (bwc.Line_Type ='W' OR (bwc.Line_Type='R' AND bwc.Wc_Code_Id IS NOT NULL))
       LEFT JOIN  Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = bwc.schedule_occupation_id
       LEFT JOIN  Hg_Schedule ON Hg_Schedule.schedule_id = Hg_Schedule_Occupation.schedule_id
       LEFT JOIN  Hg_Union_Contract ON Hg_Union_Contract.union_contract_id = Hg_Schedule.union_contract_id
@@ -948,7 +942,7 @@ AS
       LEFT JOIN  Eo_Eor_Loan_Out_Corp ON Ps_Pay_Sheet.eor_loan_out_corp_id = Eo_Eor_Loan_Out_Corp.eor_loan_out_corp_id
       LEFT JOIN  Em_Project_Employee ON Ps_Pay_Sheet.project_employee_id = Em_Project_Employee.project_employee_id
       LEFT JOIN  Em_Employee ON Em_Employee.employee_id = Em_Project_Employee.employee_id
-      LEFT JOIN  Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(bwc.client_prod_job_num_id, null)
+      LEFT JOIN  Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(bwc.client_prod_job_num_id, NULL)
       WHERE      (Aa_Eor.eor_id = @P_Eor_Id)
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (Pr_Invoice_Group.invoice_group_id >= @P_Invoice_Group_Id_From
@@ -971,12 +965,12 @@ AS
                  AND (@P_Process_Center_Name_From IS NULL
                        OR (Ax_Office.process_center_name >= @P_Process_Center_Name_From
                            AND Ax_Office.process_center_name <= @P_Process_Center_Name_To))
-                            AND (@P_Client_Id IS NULL
-                                  OR (Cl_Client.client_id IN (SELECT *
-                                                       FROM   #tmp_client_id)))
-                            AND (@P_Project_Id IS NULL
-                                  OR (Cl_Project.project_id IN (SELECT *
-                                                          FROM   #tmp_project_id)))
+                 AND (@P_Client_Id IS NULL
+                       OR (Cl_Client.client_id IN (SELECT *
+                                                   FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (Cl_Project.project_id IN (SELECT *
+                                                     FROM   #tmp_project_id)))
                  AND (@P_Union_Local_Id_From IS NULL
                        OR (Ax_Union_Local.union_local_id >= @P_Union_Local_Id_From
                            AND Ax_Union_Local.union_local_id <= @P_Union_Local_Id_To))
@@ -1000,9 +994,7 @@ AS
                             OR (@P_Batch_Id_From IS NOT NULL
                                 AND @P_Batch_Id_From = @P_Batch_Id_To)))
 
-
-
-/* billing deductions */
+      /* billing deductions */
       INSERT INTO #stt_billings
                   (idtimecard_billing,
                    idtimecard_header,
@@ -1100,7 +1092,7 @@ AS
                    idclient_prod_job_num,
                    is_checks_printed,
                    is_sent_to_accounting)
-      SELECT     ded.Timecard_Billing_Deduction_Id AS timecard_billing_id,
+      SELECT     ded.timecard_billing_deduction_id AS timecard_billing_id,
                  Tc_Timecard_Header.timecard_header_id,
                  Ps_Pay_Sheet.pay_sheet_id,
                  Ps_Pay_Sheet.pay_date AS pay_sheet_pay_date,
@@ -1120,16 +1112,16 @@ AS
                  ded.tk8_val AS tk8_val,
                  ded.tk9_val AS tk9_val,
                  ded.tk10_val AS tk10_val,
-				 COALESCE(ded.tk1_val, ded.tk1_val_fringe) AS tk1_val_fringe,
+                 COALESCE(ded.tk1_val, ded.tk1_val_fringe) AS tk1_val_fringe,
                  Hg_Schedule_Occupation.occ_code,
                  Hg_Schedule_Occupation.description AS occ_description,
-                 null AS idFeeType,
-                 '' as fee_type,
+                 NULL AS idFeeType,
+                 '' AS fee_type,
                  '' AS fee_description,
                  NULL AS idoverhead_type,
-				 NULL AS idTax_type,
+                 NULL AS idTax_type,
                  '' AS tax_type,
-				 NULL AS tax_type_overhead_type,
+                 NULL AS tax_type_overhead_type,
                  '' AS tax_type_mastertax_code,
                  '' AS tax_type_description,
                  '' AS tax_type_state,
@@ -1137,27 +1129,27 @@ AS
                  0 AS tax_type_is_fed,
                  0 AS tax_type_is_state,
                  0 AS tax_type_is_local,
-				 null AS idwc_code,
-                 Pr_Deduction_Type.Deduction_Type_Id AS deduction_type_id,
-                 Pr_Deduction_Type.Deduction_Type AS deduction_type,
-                 Pr_Deduction_Type.Description AS deduction_type_description,
-                 COALESCE(ded.work_date, PA_Batch.work_start_date) AS work_date,
+                 NULL AS idwc_code,
+                 Pr_Deduction_Type.deduction_type_id AS deduction_type_id,
+                 Pr_Deduction_Type.deduction_type AS deduction_type,
+                 Pr_Deduction_Type.description AS deduction_type_description,
+                 COALESCE(ded.work_date, Pa_Batch.work_start_date) AS work_date,
                  COALESCE(ded.work_state, '') AS work_state,
-				 'D' AS line_type,
-                 IIF(LEN(RTRIM(LTRIM(ISNULL(ded.Description, ''))))=0, 'DEDUCTION', ded.Description)  AS billing_description,
+                 'D' AS line_type,
+                 iif(LEN(RTRIM(LTRIM(isnull(ded.description, '')))) = 0, 'DEDUCTION', ded.description) AS billing_description,
                  COALESCE(ded.amount, 0) AS amount,
-				  0.00 AS fee_amount,
-				  0.00 AS tax_amount,
-				  0.00 AS wc_amount,
-				  COALESCE(ded.amount, 0) AS deduction_amount,
-				  0.00 AS er_fica,
-				  0.00 AS er_medicare,
-				  0.00 AS ee_fica,
-				  0.00 AS ee_fica,
-				  0.00 AS er_futa,
-				  0.00 AS er_suta,
-				  0.00 AS ee_futa,
-				  0.00 AS ee_suta,
+                 0.00 AS fee_amount,
+                 0.00 AS tax_amount,
+                 0.00 AS wc_amount,
+                 COALESCE(ded.amount, 0) AS deduction_amount,
+                 0.00 AS er_fica,
+                 0.00 AS er_medicare,
+                 0.00 AS ee_fica,
+                 0.00 AS ee_fica,
+                 0.00 AS er_futa,
+                 0.00 AS er_suta,
+                 0.00 AS ee_futa,
+                 0.00 AS ee_suta,
                  Ax_Union_Local.union_local_id AS idUnionLocal,
                  Ax_Union_Local.union_id,
                  Ax_Union_Local.description AS union_description,
@@ -1214,8 +1206,8 @@ AS
       INNER JOIN Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
                                  AND Ps_Pay_Sheet.is_deleted = 0
       INNER JOIN Aa_Eor ON Pr_Invoice_Group.eor_id = Aa_Eor.eor_id
-      INNER JOIN  Tc_Timecard_Billing_Deduction ded ON Tc_Timecard_Header.timecard_header_id = ded.timecard_header_id
-                                                       AND ded.is_deleted = 0
+      INNER JOIN Tc_Timecard_Billing_Deduction ded ON Tc_Timecard_Header.timecard_header_id = ded.timecard_header_id
+                                                      AND ded.is_deleted = 0
       LEFT JOIN  Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = ded.schedule_occupation_id
       LEFT JOIN  Hg_Schedule ON Hg_Schedule.schedule_id = Hg_Schedule_Occupation.schedule_id
       LEFT JOIN  Hg_Union_Contract ON Hg_Union_Contract.union_contract_id = Hg_Schedule.union_contract_id
@@ -1229,7 +1221,7 @@ AS
       LEFT JOIN  Eo_Eor_Loan_Out_Corp ON Ps_Pay_Sheet.eor_loan_out_corp_id = Eo_Eor_Loan_Out_Corp.eor_loan_out_corp_id
       LEFT JOIN  Em_Project_Employee ON Ps_Pay_Sheet.project_employee_id = Em_Project_Employee.project_employee_id
       LEFT JOIN  Em_Employee ON Em_Employee.employee_id = Em_Project_Employee.employee_id
-      LEFT JOIN  Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(ded.client_prod_job_num_id, null)
+      LEFT JOIN  Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(ded.client_prod_job_num_id, NULL)
       WHERE      (Aa_Eor.eor_id = @P_Eor_Id)
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (Pr_Invoice_Group.invoice_group_id >= @P_Invoice_Group_Id_From
@@ -1252,12 +1244,12 @@ AS
                  AND (@P_Process_Center_Name_From IS NULL
                        OR (Ax_Office.process_center_name >= @P_Process_Center_Name_From
                            AND Ax_Office.process_center_name <= @P_Process_Center_Name_To))
-                            AND (@P_Client_Id IS NULL
-                                  OR (Cl_Client.client_id IN (SELECT *
-                                                       FROM   #tmp_client_id)))
-                            AND (@P_Project_Id IS NULL
-                                  OR (Cl_Project.project_id IN (SELECT *
-                                                          FROM   #tmp_project_id)))
+                 AND (@P_Client_Id IS NULL
+                       OR (Cl_Client.client_id IN (SELECT *
+                                                   FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (Cl_Project.project_id IN (SELECT *
+                                                     FROM   #tmp_project_id)))
                  AND (@P_Union_Local_Id_From IS NULL
                        OR (Ax_Union_Local.union_local_id >= @P_Union_Local_Id_From
                            AND Ax_Union_Local.union_local_id <= @P_Union_Local_Id_To))
@@ -1281,76 +1273,73 @@ AS
                             OR (@P_Batch_Id_From IS NOT NULL
                                 AND @P_Batch_Id_From = @P_Batch_Id_To)))
 
-
-
-
-
       IF OBJECT_ID('tempdb..#tmpBillingFeesCostCodes') IS NOT NULL
-        DROP TABLE #tmpBillingFeesCostCodes
+        DROP TABLE #tmpbillingfeescostcodes
 
       SELECT DISTINCT
              idfee_type,
              idbatch,
              tk1_val_fringe
-      INTO   #tmpBillingFeesCostCodes
+      INTO   #tmpbillingfeescostcodes
       FROM   #stt_billings
-      WHERE  Isnull(tk1_val_fringe, '') != ''
+      WHERE  isnull(tk1_val_fringe, '') != ''
 
       UPDATE #stt_billings
-      SET    tk1_val_fringe = #tmpBillingFeesCostCodes.tk1_val_fringe
+      SET    tk1_val_fringe = #tmpbillingfeescostcodes.tk1_val_fringe
       FROM   #stt_billings
-             JOIN #tmpBillingFeesCostCodes ON #stt_billings.idBatch = #tmpBillingFeesCostCodes.idBatch
-                                              AND #stt_billings.idfee_type = #tmpBillingFeesCostCodes.idfee_type
-      WHERE  Isnull(#stt_billings.tk1_val_fringe, '') = ''
-             AND #stt_billings.idfee_type IS NOT NULL
+             JOIN #tmpbillingfeescostcodes ON #stt_Billings.idbatch = #tmpbillingfeescostcodes.idbatch
+                                              AND #stt_Billings.idfee_type = #tmpbillingfeescostcodes.idfee_type
+      WHERE  isnull(#stt_Billings.tk1_val_fringe, '') = ''
+             AND #stt_Billings.idfee_type IS NOT NULL
 
       IF OBJECT_ID('tempdb..#tmpBillingFeesCostCodes') IS NOT NULL
-        DROP TABLE #tmpBillingFeesCostCodes
+        DROP TABLE #tmpbillingfeescostcodes
 
       /* 2.)  fix tax lines */
       IF OBJECT_ID('tempdb..#tmpBillingTaxesCostCodes') IS NOT NULL
-        DROP TABLE #tmpBillingTaxesCostCodes
+        DROP TABLE #tmpbillingtaxescostcodes
 
       SELECT DISTINCT
              idtax_type,
              idbatch,
              tk1_val_fringe
-      INTO   #tmpBillingTaxesCostCodes
+      INTO   #tmpbillingtaxescostcodes
       FROM   #stt_billings
-      WHERE  Isnull(tk1_val_fringe, '') != ''
+      WHERE  isnull(tk1_val_fringe, '') != ''
 
       UPDATE #stt_billings
-      SET    tk1_val_fringe = #tmpBillingTaxesCostCodes.tk1_val_fringe
+      SET    tk1_val_fringe = #tmpbillingtaxescostcodes.tk1_val_fringe
       FROM   #stt_billings
-             JOIN #tmpBillingTaxesCostCodes ON #stt_billings.idBatch = #tmpBillingTaxesCostCodes.idBatch
-                                               AND #stt_billings.idtax_type = #tmpBillingTaxesCostCodes.idtax_type
-      WHERE  Isnull(#stt_billings.tk1_val_fringe, '') = ''
-             AND #stt_billings.idtax_type IS NOT NULL
+             JOIN #tmpbillingtaxescostcodes ON #stt_Billings.idbatch = #tmpbillingtaxescostcodes.idbatch
+                                               AND #stt_Billings.idtax_type = #tmpbillingtaxescostcodes.idtax_type
+      WHERE  isnull(#stt_Billings.tk1_val_fringe, '') = ''
+             AND #stt_Billings.idtax_type IS NOT NULL
 
       IF OBJECT_ID('tempdb..#tmpBillingTaxesCostCodes') IS NOT NULL
-        DROP TABLE #tmpBillingTaxesCostCodes
+        DROP TABLE #tmpbillingtaxescostcodes
 
       /* 3.)  fix workers compensation lines */
       IF OBJECT_ID('tempdb..#tmpBillingWCCostCodes') IS NOT NULL
-        DROP TABLE #tmpBillingWCCostCodes
+        DROP TABLE #tmpbillingwccostcodes
 
       SELECT DISTINCT
              idwc_code,
              idbatch,
              tk1_val_fringe
-      INTO   #tmpBillingWCCostCodes
+      INTO   #tmpbillingwccostcodes
       FROM   #stt_billings
-      WHERE  Isnull(tk1_val_fringe, '') != ''
+      WHERE  isnull(tk1_val_fringe, '') != ''
 
       UPDATE #stt_billings
-      SET    tk1_val_fringe = #tmpBillingWCCostCodes.tk1_val_fringe
+      SET    tk1_val_fringe = #tmpbillingwccostcodes.tk1_val_fringe
       FROM   #stt_billings
-             JOIN #tmpBillingWCCostCodes ON #stt_billings.idBatch = #tmpBillingWCCostCodes.idBatch
-                                            AND #stt_billings.idwc_code = #tmpBillingWCCostCodes.idwc_code
-      WHERE  Isnull(#stt_billings.tk1_val_fringe, '') = ''
-             AND #stt_billings.idwc_code IS NOT NULL
+             JOIN #tmpbillingwccostcodes ON #stt_Billings.idbatch = #tmpbillingwccostcodes.idbatch
+                                            AND #stt_Billings.idwc_code = #tmpbillingwccostcodes.idwc_code
+      WHERE  isnull(#stt_Billings.tk1_val_fringe, '') = ''
+             AND #stt_Billings.idwc_code IS NOT NULL
 
       IF OBJECT_ID('tempdb..#tmpBillingWCCostCodes') IS NOT NULL
-        DROP TABLE #tmpBillingWCCostCodes
-  END 
-GO
+        DROP TABLE #tmpbillingwccostcodes
+  END
+
+Go 
