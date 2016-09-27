@@ -177,6 +177,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 		if (me.enableGridRefreshBtn) {
 			me.btnRefresh = Ext.create('Ext.button.Button', {
 				text : 'Refresh List',
+				iconCls: 'x-fa fa-refresh color-green small-btn-font-size',
 				handler : function(btn) {
 					me.refreshGridList(btn, me);
 				}

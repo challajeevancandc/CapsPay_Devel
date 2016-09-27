@@ -808,3 +808,30 @@ input[role=combobox] + div.saki-gms-clear {
     background-color: transparent !important;
     outline: none !important;
 }
+
+.color-green {
+	color: green;
+}
+
+.color-red {
+	color: red;
+}
+
+.color-blue {
+	color: #2196F3;
+}
+
+.small-btn-font-size {
+	font-size: 14px !important;
+}
+
+/* This is a temp override. Would like to do a scss override instead. */
+.x-btn-inner-default-toolbar-small,
+.x-btn-inner-plain-toolbar-small {
+	padding: 0 2px !important;
+}
+
+.x-btn-icon-right > .x-btn-inner-default-toolbar-small, .x-btn-icon-left > .x-btn-inner-default-toolbar-small,
+.x-btn-icon-right > .x-btn-inner-plain-toolbar-small, .x-btn-icon-left > .x-btn-inner-plain-toolbar-small {
+    max-width: none !important;
+}

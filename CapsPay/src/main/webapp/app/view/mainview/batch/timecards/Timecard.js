@@ -176,6 +176,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			{
 				text : 'Refresh List',
 				handler : 'onRefreshBtnClick',
+				iconCls: 'x-fa fa-refresh color-green small-btn-font-size',
 				reference : 'refreshBtn'
 			}, {
 				xtype : 'button',
@@ -509,7 +510,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			{
 				text : 'Approve Batch',
 				handler : 'onApproveBatchBtnClick',
-				iconCls : 'accept-icon',
+				iconCls : 'x-fa fa-check-circle color-green small-btn-font-size',
 				hidden : true,
 				reference : 'tbApproveBatchBtn'
 			},

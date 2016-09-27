@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		// load expense combo
 		me.loadExpenseDefinitions();
 		me.lookupReference('deleteButton').disable();
+		me.createDynamicTabIndexes();
 	},
 
 	onExpenseRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -529,5 +530,66 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				}
 			}
 		});
+	},
+	
+	createDynamicTabIndexes: function(isDomReady) {
+		//to change the tabIndexes after form rendered we need to set tabindex of DOM element
+		var me = this,
+			wndow = me.getView(),
+			form = wndow.down('form');			
+        if (form) {
+            var formFields = form.getForm().getFields();
+            var tbIdx = 1;
+            Ext.each(formFields.items, function (field) {
+                if (field && field.xtype !== 'hiddenfield' && !field.readOnly && !field.isDisabled() && !field.isHidden() && field.ui !== "default-toolbar" && field.activeUI !== 'toolbar') {
+                    field.tabIndex = tbIdx;
+                    if (field.inputEl && isDomReady)
+                        field.inputEl.dom.tabIndex = tbIdx;
+                    tbIdx += 1;
+                } else {
+                    if (field.inputEl && isDomReady)
+                        field.inputEl.dom.tabIndex = -1;
+                    field.tabIndex = -1;//no tab stop on hidden/disabled/readonly fields
+                }
+            });
+            
+            var saveBtn = form.down('button[reference=saveButton]');
+            if (saveBtn) {            	
+        		saveBtn.el.dom.tabIndex = tbIdx;
+        		saveBtn.tabIndex = tbIdx;
+            }
+        }
+	},
+	
+	onTrackingKeysBlur: function(field, e) {
+		if (!e.shiftKey && e.getKey() === e.TAB) {
+			var me = this;
+			var maxTrackingKeyId = 10;
+			var trackingKeyRef = field.getReference();
+			var regexPattern = /\d+/;
+			var currTrackingKeyId = trackingKeyRef.match(regexPattern)[0];
+			function hasNextTrackingKey(me, trackingKeyId) {				
+				var maxTrackingKeyId = 10;				
+				var nextKeyId = ++trackingKeyId;
+				var hasTrackingKey = false;
+				
+				for (var i = trackingKeyId; i <= maxTrackingKeyId; i++) {
+					var nextTrackingKey = me.lookupReference('tk' + nextKeyId + 'Name');
+					if (nextTrackingKey && !nextTrackingKey.isHidden()) {
+						hasTrackingKey = true;
+						return true;
+					}
+				}
+				
+				return hasTrackingKey;
+			}
+			if (currTrackingKeyId && currTrackingKeyId.length > 0 && !Number.isNaN(currTrackingKeyId)) {
+				currTrackingKeyId = Number.parseInt(currTrackingKeyId);
+				var isNextTrackingKeyAvailable = hasNextTrackingKey(me, currTrackingKeyId);		
+				if (!isNextTrackingKeyAvailable && me.lookupReference('saveButton')) {
+					me.lookupReference('saveButton').focus(true, 10);
+				}
+			}			
+		}		
 	}
 });

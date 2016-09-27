@@ -99,7 +99,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Delete',
-				iconCls : 'delete-icon',
+				iconCls : 'x-fa fa-trash-o color-red small-btn-font-size',
 				disabled : true,
 				hidden : !isPermitable,
 				handler : 'onDeleteBtnClick'
@@ -166,7 +166,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Refresh',
-				iconCls : 'refresh-icon',
+				iconCls : 'x-fa fa-refresh color-green small-btn-font-size',
 				handler : 'onRefreshBtnClick'
 			});
 		}
@@ -223,7 +223,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Notes',
-				iconCls : 'note-icon',
+				iconCls : 'note-icon', //'x-fa fa-sticky-note-o',
 				disabled : true,
 				hidden : !isPermitable,
 				handler : 'onNotesBtnClick'
@@ -233,7 +233,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Clear Filter',
-				iconCls : 'clearFilter-icon',
+				iconCls : 'clearFilter-icon', //x-fa fa-filter
 				iconAlign : 'left',
 				scale : 'small',
 				disabled : true,
