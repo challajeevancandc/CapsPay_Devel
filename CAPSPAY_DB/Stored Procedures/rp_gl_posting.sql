@@ -43,6 +43,9 @@ AS
             SET @Puserid = 1799;
         END;
 
+	IF @Pinvoicegroup_To IS NULL SET @Pinvoicegroup_To = @Pinvoicegroup_From
+	IF @Pinvoice_To IS NULL SET @Pinvoice_To = @Pinvoice_From
+
   /*EXECUTE CapsPay.rp_gl_posting
       @pClient_from = NULL,
       @pInvoiceGroup_from = NULL,
