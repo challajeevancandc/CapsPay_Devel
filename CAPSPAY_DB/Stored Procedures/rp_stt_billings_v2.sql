@@ -647,7 +647,6 @@ AS
       INNER JOIN Aa_Eor ON Pr_Invoice_Group.eor_id = Aa_Eor.eor_id
       INNER JOIN Capspay.Tc_Timecard_Billing_Fee bfee ON Tc_Timecard_Header.timecard_header_id = bfee.timecard_header_id
                                                          AND bfee.is_deleted = 0
-											  AND bfee.Wc_Code_Id IS NULL
       LEFT JOIN  Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = bfee.schedule_occupation_id
       LEFT JOIN  Hg_Schedule ON Hg_Schedule.schedule_id = Hg_Schedule_Occupation.schedule_id
       LEFT JOIN  Hg_Union_Contract ON Hg_Union_Contract.union_contract_id = Hg_Schedule.union_contract_id
@@ -812,7 +811,7 @@ AS
                    is_checks_printed,
                    is_sent_to_accounting)
 			    
-      SELECT     bwc.timecard_billing_id AS timecard_billing_id,
+      SELECT     bwc.Timecard_Billing_Workers_Comp_Id AS timecard_billing_id,
                  Tc_Timecard_Header.timecard_header_id,
                  Ps_Pay_Sheet.pay_sheet_id,
                  Ps_Pay_Sheet.pay_date AS pay_sheet_pay_date,
@@ -835,7 +834,7 @@ AS
                  bwc.tk1_val_fringe AS tk1_val_fringe,
                  Hg_Schedule_Occupation.occ_code,
                  Hg_Schedule_Occupation.description AS occ_description,
-                 bwc.fee_type_id AS idFeeType,
+                 NULL AS idFeeType,			  
                  '' AS fee_type,
                  '' AS fee_description,
                  NULL AS idoverhead_type,
@@ -855,7 +854,7 @@ AS
                  '' AS deduction_type_description,
                  COALESCE(bwc.work_date, Pa_Batch.work_start_date) AS work_date,
                  COALESCE(bwc.work_state, '') AS work_state,
-                 bwc.line_type AS line_type,
+                 'W' AS line_type,
                  iif(LEN(RTRIM(LTRIM(isnull(bwc.description, '')))) = 0, 'WC', bwc.description) AS billing_description,
                  COALESCE(bwc.amount, 0) AS amount,
                  0.00 AS fee_amount,
@@ -927,9 +926,8 @@ AS
       INNER JOIN Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
                                  AND Ps_Pay_Sheet.is_deleted = 0
       INNER JOIN Aa_Eor ON Pr_Invoice_Group.eor_id = Aa_Eor.eor_id
-      INNER JOIN CapsPay.Vw_Timecard_Billing bwc ON Tc_Timecard_Header.timecard_header_id = bwc.timecard_header_id
+      INNER JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp bwc ON Tc_Timecard_Header.timecard_header_id = bwc.timecard_header_id
                                                          AND bwc.is_deleted = 0
-											  AND (bwc.Line_Type ='W' OR (bwc.Line_Type='R' AND bwc.Wc_Code_Id IS NOT NULL))
       LEFT JOIN  Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = bwc.schedule_occupation_id
       LEFT JOIN  Hg_Schedule ON Hg_Schedule.schedule_id = Hg_Schedule_Occupation.schedule_id
       LEFT JOIN  Hg_Union_Contract ON Hg_Union_Contract.union_contract_id = Hg_Schedule.union_contract_id
