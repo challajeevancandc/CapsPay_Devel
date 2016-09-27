@@ -39,4 +39,6 @@ public interface SubmitReportService {
 	Integer getBatchEntryAuditReportId (Integer projectId);
 
 	void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response);
+
+	void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception;
 }

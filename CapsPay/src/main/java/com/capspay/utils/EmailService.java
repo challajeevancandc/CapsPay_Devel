@@ -1,18 +1,26 @@
 package com.capspay.utils;
 
+import java.util.List;
+
+import javax.mail.internet.MimeMessage;
+
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.MailSender;
 import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+
+import com.capspay.dto.gtn.FileAttachmentDto;
 
 
 @Service ("emailService")
 public class EmailService {
 
 	@Autowired
-	private MailSender mailSender;
+	private JavaMailSender mailSender;
 	
 	private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
 
@@ -31,7 +39,6 @@ public class EmailService {
 			
 			smm.setSubject(subject);
 			smm.setText(message);
-			
 			mailSender.send(smm);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -40,7 +47,44 @@ public class EmailService {
 		
 	}
 	
-	public void setMailSender(MailSender mailSender) {
+	public void sendEmailWithAttachments(String toAddresses,  String ccAddresses, String subject, String textMessage, List<FileAttachmentDto> fileList) {
+
+		try {
+			
+			 MimeMessage message = mailSender.createMimeMessage();
+			 
+			 MimeMessageHelper helper = new MimeMessageHelper(message, true);
+			
+			 helper.setTo(toAddresses.split(ApplicationConstants.STR_COMMA));
+			 helper.setFrom(ApplicationConstants.FROM_ADDRESS);
+			
+			if (ccAddresses != null && !ccAddresses.isEmpty()) {
+				helper.setCc(ccAddresses.split(ApplicationConstants.STR_COMMA));
+			}
+			
+			helper.setSubject(subject);
+			helper.setText(textMessage);
+			
+			if (fileList != null && !fileList.isEmpty()) {
+				for (FileAttachmentDto fileAttachmentDto : fileList) {
+					
+					if (StringUtils.isNotBlank(fileAttachmentDto.getFileName())) {
+						helper.addAttachment(fileAttachmentDto.getFileName(), fileAttachmentDto.getFile());	
+					} else {
+						helper.addAttachment(fileAttachmentDto.getFile().getName(), fileAttachmentDto.getFile());
+					}
+				}
+			}
+			
+			mailSender.send(message);
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getMessage());
+		}
+		
+	}
+	
+	public void setMailSender(JavaMailSender mailSender) {
 		this.mailSender = mailSender;
 	}
 
