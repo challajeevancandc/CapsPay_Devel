@@ -87,12 +87,37 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 	
 	onExportToEmailBtnClick : function() {
 		var me = this;
-		var paramsObject = {
-				invoiceGroupId : me.invoiceGroupId,
-				userId : Helper.getLoginUserId()
+
+		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var officeId = me.parentViewController.lookupReference('cmbInvoiceOffice').getValue();
+		var printJobs = [];
+		
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			var currentForm = me.parentViewController.lookupReference('invoiceGroupForm').getValues();
+			currentForm.userId = Helper.getLoginUserId();
+			currentForm.officeId = officeId;
+			var printer = {
+				printerId : currentForm.printerId,
+				printerName : me.parentViewController.lookupReference('cmbCheckPrinter').getRawValue()
 			};
-			me.getView().destroy();
-			me.sendAjaxRequestExportToEmail('gtnController/exportToEmail', paramsObject);
+			delete currentForm.reportPrinterId;
+			delete currentForm.printerId;
+
+			currentForm.printer = printer;
+
+			var jobs = {};
+			jobs = currentForm;
+			jobs.eorId = Helper.getEorId();
+			jobs.clientId = selectedRecord[i].get('clientId');
+			jobs.projectId = selectedRecord[i].get('projectId');
+			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			jobs.batchType = selectedRecord[i].get('batchType');
+			jobs.userName = Helper.getLoginData().email;
+			printJobs.push(jobs);
+		}
+		debugger;
+		me.getView().destroy();
+		// me.sendAjaxRequestExportToEmail('gtnController/exportToEmail', printJobs);
 	},
 	
 	sendAjaxRequestExportToEmail : function(serviceUrl, paramsObject) {

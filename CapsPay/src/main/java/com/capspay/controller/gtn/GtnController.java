@@ -153,7 +153,8 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/exportToEmail", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String exportToEmail(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) {
+	public String exportToEmail(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
+		submitReportService.exportReportToEmail(printJobs, response);
 		return "success";
 	}
 	

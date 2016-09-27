@@ -33,6 +33,11 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.mail.BodyPart;
+import javax.mail.MessagingException;
+import javax.mail.Multipart;
+import javax.mail.internet.MimeBodyPart;
+import javax.mail.internet.MimeMultipart;
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
@@ -62,6 +67,7 @@ import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.FileAttachmentDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
@@ -73,6 +79,8 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.DateUtil;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.ReportCollatedNameType;
 import com.capspay.utils.reports.AuditReportUtil;
@@ -144,6 +152,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	EmailService emailService;
 
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
 
@@ -1729,7 +1740,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							buildCollated.setEndTime();
 							reportEvents.peekFirst().setEndTime();
 						}
-
 						
 						// Fillin the params
 						collatedAuditRow.setReportAuditId(null);
@@ -2055,14 +2065,49 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 	}
+	
+	@Override
+	public void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response) throws MessagingException {
+		
+		String userName = printJobs.get(0).getUserName();
+
+		Multipart multipart = new MimeMultipart();
+		BodyPart messageBodyPart = new MimeBodyPart();
+		multipart.addBodyPart(messageBodyPart);
+
+		StringBuffer message = new StringBuffer("The following reports are attached:");
+		
+		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
+		for (PrintJobDto job : printJobs) {
+			Integer auditReportId = getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
+			
+			if (auditReportId != null && auditReportId !=0) {
+				File reportFile = displayReport(null, auditReportId, 4756, response);
+			
+				
+				if (reportFile != null && reportFile.canRead()) {
+					FileAttachmentDto attachementDto = new FileAttachmentDto();
+					
+					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
+					attachementDto.setFileName(invoiceList.get(0) + ".pdf");
+					attachementDto.setFile(reportFile);
+					
+					message.append("\n\t ").append(attachementDto.getFileName());
+					
+					fileList.add(attachementDto);
+				}
+			}
+		}
+		
+		if (fileList != null && !fileList.isEmpty()) {
+			emailService.sendEmailWithAttachments(userName, null, "CapsPay Report Export : " + DateUtil.getCurrentDate(), message.toString(), fileList);
+		}
+		
+	}
 	public Integer getBatchEntryAuditReportId (Integer projectId) {
 		return submitReportDao.getBatchEntryAuditReportId(projectId);
 	}
 	
-	
-	public void exportToClientDisk() {
-		
-	}
 	
 	
 	public GtnCalculationService getGtnCalculationService() {
