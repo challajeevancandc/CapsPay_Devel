@@ -175,7 +175,7 @@ AS
            tk10_val              VARCHAR(15) DEFAULT NULL,
            cost_code_hdr         VARCHAR(15) DEFAULT '' NOT NULL,
            cost_code             VARCHAR(50) DEFAULT '' NOT NULL,
-           payment_type          VARCHAR(63) DEFAULT NULL,
+           payment_type          VARCHAR(100) DEFAULT NULL,
            pay_units             DECIMAL(31, 2) DEFAULT 0,
            calc_rate             DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
            pay_amount            DECIMAL(31, 2) DEFAULT 0,
