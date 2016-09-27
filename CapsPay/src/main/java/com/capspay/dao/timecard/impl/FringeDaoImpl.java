@@ -179,6 +179,7 @@ public class FringeDaoImpl implements FringeDao {
 	public TimecardFringe updateTimecardFringeData(TimecardFringe fringe) {
 		//TimecardFringeDto timecardFringeDto = new TimecardFringeDto();
 		fringe = entityManager.merge(fringe);
+		entityManager.flush();
 		return fringe;
 	}
 	
