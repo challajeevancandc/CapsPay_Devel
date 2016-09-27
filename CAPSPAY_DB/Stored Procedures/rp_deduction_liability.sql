@@ -57,6 +57,8 @@ AS
             SET @Puserid = 8
         END
 
+	   IF @Pssn_To IS NULL SET @Pssn_To = @Pssn_From;
+
   /* EXEC CapsPay.rp_deduction_liability
   1, -- P_Corp_Id = 0, -- smallint
   'All', -- P_Radio_Button = '', -- varchar(50)
