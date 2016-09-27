@@ -115,9 +115,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			jobs.userName = Helper.getLoginData().email;
 			printJobs.push(jobs);
 		}
-		debugger;
 		me.getView().destroy();
-		// me.sendAjaxRequestExportToEmail('gtnController/exportToEmail', printJobs);
+		me.sendAjaxRequestExportToEmail('gtnController/exportToEmail', printJobs);
 	},
 	
 	sendAjaxRequestExportToEmail : function(serviceUrl, paramsObject) {
