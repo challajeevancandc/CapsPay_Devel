@@ -1531,57 +1531,45 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					tcd.setContractId(contractIds.get(0));
 					tcd.setDistantProdFee(tch.getDistantProdFee());
 					tcd.setProdFee(tch.getProdFee());
-					if ((StringUtils.isNotBlank(tcd.getOccupationCode()) && StringUtils.isNotBlank(tch.getOccupationCode())) || (tcd.getLocationId() != null && tcd.getLocationId() > 0 )) {
-						// check for the occupation - contract information and validate against the header contract. get the occupation level scale rates.
-						
-						if (tcd.getLocationId() != null && tcd.getLocationId() > 0) {
-							params.put("locationId", tcd.getLocationId());	
-						} else {
-							params.put("locationId", tch.getLocationId());	
-						}
-						
-						if (StringUtils.isNotBlank(tcd.getOccupationCode())) {
-							params.put("scheduleOccCode", tcd.getOccupationCode());
-						} else {
-							params.put("scheduleOccCode", tch.getOccupationCode());
-						}
-						
-						params.put("startOfWeek", tch.getStartOfWeek());
-						HtgDayScheduleRate dayScheduleRate =  htgCalculationDao.getScaleRateInformation(params);
-						
-						if (dayScheduleRate == null) {
-							tch.setIsSucces(0);
-							tch.getMessageList().add(new MessageDto(0, "EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - " + crewTimeCardHtgDetails.getContractName() 
-									+ ", UNION - " + tcd.getUnionId() + ", CONTRACT TYPE - " + tch.getContractType() /*+ ", SCHEDULE - " + tch.getScheduleCode() */
-									+ ", OCC - " + (StringUtils.isBlank(tcd.getOccupationCode()) ? tch.getOccupationCode() : tcd.getOccupationCode())));
-							/*tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));*/
-							return crewTimeCardHtgDetails;
-						}
-						
-						if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
-							tcd.setHourlyScaleRate(dayScheduleRate.getDistantScheduleScaleRate());
-							tcd.setScaleOtRate(dayScheduleRate.getDistantScheduleScaleOtRate());
-							tcd.setScaleRate(dayScheduleRate.getDistantScaleRate());
-						} else {
-							tcd.setHourlyScaleRate(dayScheduleRate.getHourlyScaleRate());
-							tcd.setScaleOtRate(dayScheduleRate.getHourlyScaleOtRate());
-							tcd.setScaleRate(dayScheduleRate.getScaleRate());
-							
-						}
-						tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
-						tcd.setProdFee(dayScheduleRate.getProdFee());
-						tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
+					// check for the occupation - contract information and validate against the header contract. get the occupation level scale rates.
+					
+					if (tcd.getLocationId() != null && tcd.getLocationId() > 0) {
+						params.put("locationId", tcd.getLocationId());	
 					} else {
-						if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
-							tcd.setHourlyScaleRate(crewTimeCardHtgDetails.getDistantScheduleScaleRate());
-							tcd.setScaleOtRate(crewTimeCardHtgDetails.getDistantScheduleScaleOtRate());
-							tcd.setScaleRate(crewTimeCardHtgDetails.getDistantScaleRate());
-						} else {
-							tcd.setHourlyScaleRate(crewTimeCardHtgDetails.getHourlyScaleRate());
-							tcd.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
-							tcd.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
-						}
+						params.put("locationId", tch.getLocationId());	
 					}
+					
+					if (StringUtils.isNotBlank(tcd.getOccupationCode())) {
+						params.put("scheduleOccCode", tcd.getOccupationCode());
+					} else {
+						params.put("scheduleOccCode", tch.getOccupationCode());
+					}
+					
+					params.put("startOfWeek", tcd.getGridDate());
+					HtgDayScheduleRate dayScheduleRate =  htgCalculationDao.getScaleRateInformation(params);
+					
+					if (dayScheduleRate == null) {
+						tch.setIsSucces(0);
+						tch.getMessageList().add(new MessageDto(0, "EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - " + crewTimeCardHtgDetails.getContractName() 
+								+ ", UNION - " + tcd.getUnionId() + ", CONTRACT TYPE - " + tch.getContractType() /*+ ", SCHEDULE - " + tch.getScheduleCode() */
+								+ ", OCC - " + (StringUtils.isBlank(tcd.getOccupationCode()) ? tch.getOccupationCode() : tcd.getOccupationCode())));
+						/*tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));*/
+						return crewTimeCardHtgDetails;
+					}
+					
+					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
+						tcd.setHourlyScaleRate(dayScheduleRate.getDistantScheduleScaleRate());
+						tcd.setScaleOtRate(dayScheduleRate.getDistantScheduleScaleOtRate());
+						tcd.setScaleRate(dayScheduleRate.getDistantScaleRate());
+					} else {
+						tcd.setHourlyScaleRate(dayScheduleRate.getHourlyScaleRate());
+						tcd.setScaleOtRate(dayScheduleRate.getHourlyScaleOtRate());
+						tcd.setScaleRate(dayScheduleRate.getScaleRate());
+						
+					}
+					tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
+					tcd.setProdFee(dayScheduleRate.getProdFee());
+					tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
 					tcd.setHourlyOtRate(tcd.getScaleOtRate());
 				}
 			}
