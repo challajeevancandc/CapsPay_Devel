@@ -50,7 +50,7 @@ AS
                    created_on,
                    updated_on,
                    updated_by,
-			       Is_Paper_Less)
+			    Is_Paper_Less)
       SELECT     DISTINCT
                  ig.invoice_group_id AS invoiceGroupId,
                  tch.eor_employee_id AS eorEmployeeId,
@@ -94,7 +94,7 @@ AS
                  GETDATE(),
                  GETDATE(),
                  @P_User_Id,
-			     0
+			  0
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -104,15 +104,23 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                 AND emp.is_deleted = 0
+
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr_res ON emp_addr_res.eor_employee_id = emp.eor_employee_id
                                                                  AND emp_addr_res.addr_type = 'P'
                                                                  AND emp_addr_res.is_latest = 1
                                                                  AND emp_addr_res.is_deleted = 0
+													AND emp_addr_res.Effective_Date = (SELECT MAX(addr1.Effective_Date) 
+																FROM CapsPay.Eo_Eor_Employee_Address addr1 WHERE addr1.Is_Latest = 1  AND addr1.Addr_Type = 'P'
+																    AND addr1.Eor_Employee_Id = emp.Eor_Employee_Id)
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr_mail ON emp_addr_mail.eor_employee_id = emp.eor_employee_id
                                                                   AND emp_addr_mail.addr_type = 'M'
                                                                   AND emp_addr_mail.is_latest = 1
                                                                   AND emp_addr_mail.is_mailing_active = 1
                                                                   AND emp_addr_mail.is_deleted = 0
+													 AND emp_addr_mail.Effective_Date = (SELECT MAX(addr2.Effective_Date) 
+																FROM CapsPay.Eo_Eor_Employee_Address addr2 WHERE addr2.Is_Latest = 1  AND addr2.Addr_Type = 'P'
+																    AND addr2.Eor_Employee_Id = emp.Eor_Employee_Id)
+
       LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON emp_w4_fed.eor_employee_id = emp.eor_employee_id
                                                               AND emp_w4_fed.is_latest = 1
                                                               AND emp_w4_fed.is_deleted = 0
