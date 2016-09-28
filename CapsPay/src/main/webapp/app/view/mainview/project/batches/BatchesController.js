@@ -231,7 +231,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.setFieldValues();
 		me.showInternalFields(!Helper.isClientUser());
 		me.setWorkStartDateLimit();
-		
+
 		if (Helper.getCurrentClientData().isHasOutstandingBalance == 1 && !Helper.isClientUser()) {
 			me.lookupReference('showHasOutstandingMsg').show();
 		}
@@ -254,7 +254,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('payPremiumOvertimeCb').show();
 			me.lookupReference('dspNote').show();
 		}
-		
+
 		if (!Permission.isUserAuthorized('PaBatch', null)) {
 			me.lookupReference('tbSaveBtn').hide();
 			me.lookupReference('tbDeleteBtn').hide();
@@ -264,7 +264,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Permission.isUserAuthorized('PaBatchCopyToDiffProj', null)) {
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 		}
-		
+
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -883,6 +883,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
 		var formFieldValues = me.prepareRequestObject();
+		var selectedRecord = me.currentGrid.getSelection()[0];
+
+		if (selectedRecord != null && selectedRecord != undefined) {
+			formFieldValues.isEtcBatch = selectedRecord.getData().isEtcBatch;
+			formFieldValues.source = selectedRecord.getData().source;
+		}
 		// Mixin - function to save the form
 		if (me.currentForm.isValid() && me.isBatchValid()) {
 			if (formFieldValues.batchId != null && formFieldValues.batchId != '') { // update the record
@@ -957,7 +963,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 											headerController.getCurrentBatchDetail(record.batchId);
 										}
 									}
-
 								}
 								me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 								me.setShootDateField();
