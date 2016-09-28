@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.WcGroupDetailDao;
 import com.capspay.dto.setup.WcGroupDetailDto;
+import com.capspay.dto.setup.wcGroupDetail;
 import com.capspay.model.setup.WcCode;
 import com.capspay.model.setup.WcGroupDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -76,9 +77,41 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<WcGroupDetailDto> getWcGroupDetailExportList(Integer wcGroupId) throws Exception {
+		logger.info("WcGroupDetailServiceImpl -> getWcGroupDetailExportList");
+		return wcGroupDetailDao.getWcGroupDetailExportList(wcGroupId);
+	}
+	
+	@Override
+	public void saveOrUpdateImportedWcGroupDetails(List<WcGroupDetailDto> wcGroupDetailList) throws Exception {
+		logger.info("WcGroupDetailServiceImpl -> saveOrUpdateImportedWcGroupDetails");
+		
+		if (wcGroupDetailList != null && !wcGroupDetailList.isEmpty()) {
+
+			for (WcGroupDetailDto wcGroupDetailImport : wcGroupDetailList) {
+				WcGroupDetail wcGroupDetail = new WcGroupDetail();
+				//get Existing wc code Id
+				wcGroupDetail wcGroupDetailData = wcGroupDetailDao.getWcGroupDetails(wcGroupDetailImport.getWcGroupId(), wcGroupDetailImport.getWcCode(), wcGroupDetailImport.getState());
+				
+				if (wcGroupDetailData != null) {
+					wcGroupDetailImport.setWcCodeId(wcGroupDetailData.getWcCodeId());
+					//wcGroupDetailImport.setWcGroupDetailId(wcGroupDetailData.getWcGroupDetailId());
+					//wcGroupDetailImport.setUpdateCount(wcGroupDetailImport.getUpdateCount() + 1);
+				} 
+				
+				BeanUtils.copyProperties(wcGroupDetailImport, wcGroupDetail);
+				wcGroupDetail.setImportDatetime(new Date());
+				wcGroupDetail.setUpdateDatetime(new Date());
+				wcGroupDetailDao.saveOrUpateWcGroupDetail(wcGroupDetail);
+			}
+		}
+	}
 
 	public void setWcGroupDetailDao(WcGroupDetailDao wcGroupDetailDao) {
 		this.wcGroupDetailDao = wcGroupDetailDao;
 	}
+
 
 }

@@ -28,6 +28,8 @@ public class WcGroupDetailDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	
+	private String wcGroup;
 
 	public Integer getWcGroupDetailId() {
 		return wcGroupDetailId;
@@ -187,6 +189,14 @@ public class WcGroupDetailDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getWcGroup() {
+		return wcGroup;
+	}
+
+	public void setWcGroup(String wcGroup) {
+		this.wcGroup = wcGroup;
 	}
 
 }

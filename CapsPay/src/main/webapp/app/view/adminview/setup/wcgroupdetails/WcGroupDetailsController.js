@@ -17,6 +17,20 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 			this.lookupReference('wcCodeDescription').setValue(cmb.getSelectedRecord().get('description'));
 		}
 	},
+	
+	onImportBtnClick : function(btn) {
+		// import code will go here
+		var me = this;
+		var wcGroupCmb = me.lookupReference('wcGroupCmb');
+		if (wcGroupCmb.getValue() != null) {
+			var importWindow = Ext.create('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailImportWindow');
+			var importWindowViewController = importWindow.getController();
+			importWindowViewController.lookupReference('wcGroupDetailImportGrid').getStore().removeAll();
+			importWindowViewController.lookupReference('wcGroupDetailIdRef').setValue(wcGroupCmb.getValue());
+		} else {
+			Helper.showMessage('Error', 'You must select W/C group before importing.', null, Ext.MessageBox.ERROR);
+		}
+	},
 
 	onWcGroupStateSelect : function(cmb, rec, eOpts) {
 		var me = this;
@@ -45,20 +59,38 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 
 	// saving/updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('wcGroupDetailsForm');
-		this.currentGrid = this.lookupReference('wcGroupDetailsGrid');
-		var wcGroupCmb = this.lookupReference('wcGroupCmb');
-		var stateCmb = this.lookupReference('wcGroupStateCmb');
-		var formFieldValues = this.currentForm.getValues();
+		var me = this;
+		me.currentForm = me.lookupReference('wcGroupDetailsForm');
+		me.currentGrid = me.lookupReference('wcGroupDetailsGrid');
+		var wcGroupCmb = me.lookupReference('wcGroupCmb');
+		var stateCmb = me.lookupReference('wcGroupStateCmb');
+		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.wcGroupId = wcGroupCmb.getValue();
 		formFieldValues.state = stateCmb.getValue();
 		// update the record
 		if (formFieldValues.wcGroupDetailId != null && formFieldValues.wcGroupDetailId != '') {
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
-
+	},
+	
+	onExportBtnClick : function(btn) {
+		var me = this;
+		var wcGroupCmb = me.lookupReference('wcGroupCmb');
+		if (wcGroupCmb.getValue()) {
+			var paramsObject = {
+					wcGroupId : wcGroupCmb.getValue()	
+			};
+			me.sendAjaxRequestforWcGroupExport('wcGroupDetailsController/getWcGroupDetailExportList', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+		}
+	},
+	
+	sendAjaxRequestforWcGroupExport : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?wcGroupId=" + paramsObject.wcGroupId, "_blank");
+		return;
 	},
 
 	// used this viewmodel initialization function to disable the save
