@@ -345,7 +345,7 @@ AS
                  Pr_Invoice_Group.project_id,
                  Cl_Project.proj_name,
                  Cl_Project.job_number,
-                 cpjn.prod_job_num AS client_prod_job_num,
+                 cpjn.Client_Prod_Job_Num_Id AS client_prod_job_num,
                  Pr_Invoice_Group.is_checks_printed,
                  Pr_Invoice_Group.is_sent_to_accounting
       FROM       Pa_Batch
@@ -376,7 +376,7 @@ AS
       LEFT JOIN  Eo_Eor_Loan_Out_Corp ON Ps_Pay_Sheet.eor_loan_out_corp_id = Eo_Eor_Loan_Out_Corp.eor_loan_out_corp_id
       LEFT JOIN  Em_Project_Employee ON Ps_Pay_Sheet.project_employee_id = Em_Project_Employee.project_employee_id
       LEFT JOIN  Em_Employee ON Em_Employee.employee_id = Em_Project_Employee.employee_id
-      LEFT JOIN  Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = btax.client_prod_job_num_id
+      LEFT JOIN  CapsPay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = btax.client_prod_job_num_id
       WHERE      (Aa_Eor.eor_id = @P_Eor_Id)
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (Pr_Invoice_Group.invoice_group_id >= @P_Invoice_Group_Id_From
@@ -629,7 +629,7 @@ AS
                  Pr_Invoice_Group.project_id,
                  Cl_Project.proj_name,
                  Cl_Project.job_number,
-                 cpjn.prod_job_num AS client_prod_job_num,
+                 cpjn.Client_Prod_Job_Num_Id AS client_prod_job_num,
                  Pr_Invoice_Group.is_checks_printed,
                  Pr_Invoice_Group.is_sent_to_accounting
       FROM       Pa_Batch
@@ -910,7 +910,7 @@ AS
                  Pr_Invoice_Group.project_id,
                  Cl_Project.proj_name,
                  Cl_Project.job_number,
-                 cpjn.prod_job_num AS client_prod_job_num,
+                 cpjn.Client_Prod_Job_Num_Id AS client_prod_job_num,
                  Pr_Invoice_Group.is_checks_printed,
                  Pr_Invoice_Group.is_sent_to_accounting
       FROM       Pa_Batch
@@ -1188,7 +1188,7 @@ AS
                  Pr_Invoice_Group.project_id,
                  Cl_Project.proj_name,
                  Cl_Project.job_number,
-                 cpjn.prod_job_num AS client_prod_job_num,
+                 cpjn.Client_Prod_Job_Num_Id AS client_prod_job_num,
                  Pr_Invoice_Group.is_checks_printed,
                  Pr_Invoice_Group.is_sent_to_accounting
       FROM       Pa_Batch
