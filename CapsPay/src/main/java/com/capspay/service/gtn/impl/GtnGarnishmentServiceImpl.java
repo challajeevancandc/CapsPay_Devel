@@ -261,7 +261,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									}
 									
 									// Check for minimum fed wages. OR if already paid for this period - dont deduct garnishment
-									 if (netAmount.subtract(garnishmentAmount).compareTo(garnishmentDto.getFedMinWage()) < 0 || gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
+									 if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
 										 garnishmentAmount = BigDecimal.ZERO;
 									 }
 									 
