@@ -19,8 +19,6 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe] @P_Office_Id             VARCHA
                                                  @P_User_Id               VARCHAR(50),
                                                  @P_Report_Type           VARCHAR(1)
 AS
-    SPROC:
-
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -766,115 +764,109 @@ AS
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
+        NULL,--@P_Invoice_Id_From
+        NULL,--@P_Invoice_Id_To
         @P_Invoice_Id_From,
         @P_Invoice_Id_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+        @P_Office_Id,
+        @P_Office_Id,
+        NULL,--@P_Process_Center_Name_From
+        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+        NULL,--@P_Union_Local_Id_From
+        NULL,--@P_Union_Local_Id_To
+        NULL,--@P_Union_Id_From
+        NULL,--@P_Union_Id_To
+        NULL,--@P_Contract_Id_From
+        NULL,--@P_Contract_Id_To
+        NULL,--@P_Contract_Name_From
+        NULL,--@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
-        NULL,
-        NULL,
+        NULL,--@P_Check_Date_From
+        NULL,--@P_Check_Date_To
         @P_Work_Start_Date_From,
         @P_Work_Start_Date_To,
         @P_Work_State,
-        NULL
+        @P_Res_State
 
-      -- CALL rp_stt_billings(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
-      -- ;
       EXECUTE Capspay.rp_stt_billings_v2
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
+        NULL,--@P_Invoice_Id_From
+        NULL,--@P_Invoice_Id_To
         @P_Invoice_Id_From,
         @P_Invoice_Id_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+        @P_Office_Id,--@P_Office_Id_From
+        @P_Office_Id,--@P_Office_Id_To
+        NULL,--@P_Process_Center_Name_From
+        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL
-
-      -- CALL rp_stt_fringes(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
-      -- ;
+        NULL,--@P_Union_Local_Id_From
+        NULL,--@P_Union_Local_Id_To
+        NULL,--@P_Union_Id_From
+        NULL,--@P_Union_Id_To
+        NULL,--@P_Contract_Id_From
+        NULL,--@P_Contract_Id_To
+        NULL,--@P_Contract_Name_From
+        NULL,--@P_Contract_Name_To
+        @P_Invoice_Date_From,--@P_Invoice_Date_From
+        @P_Invoice_Date_To,--@P_Invoice_Date_To
+        NULL,--@P_Check_Date_From
+        NULL--@P_Check_Date_To
       EXECUTE Capspay.rp_stt_fringes_v2
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
+        NULL,--@P_Invoice_Id_From
+        NULL,--@P_Invoice_Id_To
         @P_Invoice_Id_From,
         @P_Invoice_Id_To,
-        NULL,
-        NULL,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+        @P_Office_Id,--@P_Office_Id_From
+        @P_Office_Id,--@P_Office_Id_To
+        NULL,--@P_Process_Center_Name_From
+        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL
-
+        NULL,--@P_Union_Local_From
+        NULL,--@P_Union_Local_To
+        NULL,--@P_Union_Id_From
+        NULL,--@P_Union_Id_To
+        NULL,--@P_Contract_Id_From
+        NULL,--@P_Contract_Id_To
+        NULL,--@P_Contract_Name_From
+        NULL,--@P_Contract_Name_To
+        @P_Invoice_Date_From,--@P_Invoice_Date_From
+        @P_Invoice_Date_To,--@P_Invoice_Date_To
+        NULL,--@P_Check_Date_From
+        NULL--@P_Check_Date_To
       EXECUTE Capspay.rp_stt_batch_billings
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
+        NULL,--@P_Invoice_Id_From
+        NULL,--@P_Invoice_Id_To
         @P_Invoice_Id_From,
         @P_Invoice_Id_To,
-        NULL,
-        NULL,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
         @P_Office_Id,
-        NULL,
-        NULL,
-        NULL,
+        @P_Office_Id,
+        NULL,--@P_Process_Center_Name_From,
+        NULL,--@P_Process_Center_Name_From,
         @P_Client_Id,
         @P_Project_Id,
-        NULL,
-        NULL
+        @P_Invoice_Date_From,
+        @P_Invoice_Date_To
 
       IF OBJECT_ID('tempdb..#stt_earnings2') IS NOT NULL
         DROP TABLE #stt_earnings2
@@ -1041,7 +1033,8 @@ AS
                    pc_addr_zip,
                    pc_country,
                    pc_phone)
-      SELECT    'Earnings' AS record_type,
+      SELECT    DISTINCT
+                'Earnings' AS record_type,
                 (CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
                      CONVERT(VARCHAR, e.invoice_num)
@@ -1212,7 +1205,7 @@ AS
                 e.union_description AS union_name,
                 e.pay_card_is_corp AS is_corp,
                 e.ideor_employee AS ideor_employee,
-                concat(e.eor_employee_last_name, ', ', e.eor_employee_first_name, ' ', e.eor_employee_middle_initial) AS employee_name,
+                concat(isnull(e.eor_employee_last_name, ''), ', ', isnull(e.eor_employee_first_name, ''), ' ', isnull(e.eor_employee_middle_initial, '')) AS employee_name,
                 (CASE
                    WHEN LEN(e.eor_employee_ssn) = 9 THEN
                      concat('xxx-xx-', RIGHT(e.eor_employee_ssn, 4))
@@ -1321,6 +1314,7 @@ AS
       FROM      #stt_earnings e
       LEFT JOIN Capspay.Eo_Eor_Employee_Address eoa ON e.ideor_employee = eoa.eor_employee_id
                                                        AND eoa.is_latest = 1
+                                                       AND eoa.addr_type = 'P'
                                                        AND eoa.is_deleted = 0
       LEFT JOIN Capspay.Cl_Client clc ON clc.client_id = e.idclient
       LEFT JOIN Capspay.Cl_Project clp ON clp.project_id = e.idproject
@@ -1662,9 +1656,9 @@ AS
                 Ax_Union_Local.description AS union_name,
                 b.pay_card_is_corp AS is_corp,
                 b.ideor_employee AS ideor_employee,
-                b.eor_employee_last_name + ', '
-                + b.eor_employee_first_name + ' '
-                + b.eor_employee_middle_initial AS employee_name,
+                isnull(b.eor_employee_last_name, '') + ', '
+                + isnull(b.eor_employee_first_name, '') + ' '
+                + isnull(b.eor_employee_middle_initial, '') AS employee_name,
                 (CASE
                    WHEN LEN(b.eor_employee_ssn) = 9 THEN
                      'xxx-xx-' + RIGHT(b.eor_employee_ssn, 4)
@@ -1732,6 +1726,7 @@ AS
       LEFT JOIN #tworkingearningsclone ON #tworkingearningsclone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
       LEFT JOIN Capspay.Eo_Eor_Employee_Address eoa ON b.ideor_employee = eoa.eor_employee_id
                                                        AND eoa.is_deleted = 0
+                                                       AND eoa.addr_type = 'P'
                                                        AND eoa.is_latest = 1
       LEFT JOIN Capspay.Cl_Client clc ON clc.client_id = b.idclient
       LEFT JOIN Capspay.Cl_Project clp ON clp.project_id = b.idproject
@@ -2060,7 +2055,7 @@ AS
                 Ax_Union_Local.description AS union_name,
                 f.pay_card_is_corp AS is_corp,
                 f.ideor_employee AS ideor_employee,
-                concat(f.eor_employee_last_name, ', ', f.eor_employee_first_name, ' ', f.eor_employee_middle_initial) AS employee_name,
+                concat(isnull(f.eor_employee_last_name, ''), ', ', isnull(f.eor_employee_first_name, ''), ' ', isnull(f.eor_employee_middle_initial, '')) AS employee_name,
                 (CASE
                    WHEN LEN(f.eor_employee_ssn) = 9 THEN
                      'xxx-xx-' + RIGHT(f.eor_employee_ssn, 4)
@@ -2134,6 +2129,7 @@ AS
       LEFT JOIN #tworkingearningsclone ON #tworkingearningsclone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
       LEFT JOIN Capspay.Eo_Eor_Employee_Address eoa ON f.ideor_employee = eoa.eor_employee_id
                                                        AND eoa.is_deleted = 0
+                                                       AND eoa.addr_type = 'P'
                                                        AND eoa.is_latest = 1
       LEFT JOIN Capspay.Cl_Client clc ON clc.client_id = f.idclient
       LEFT JOIN Capspay.Cl_Project clp ON clp.project_id = f.idproject
