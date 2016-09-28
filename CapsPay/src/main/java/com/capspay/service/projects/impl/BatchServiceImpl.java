@@ -228,7 +228,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						if (StringUtils.isBlank(batchDto.getBatchStatus())) {
 							batch.setBatchStatus("Open");
 						}
-						batch.setSource("CapsPay");
+						
+						if (batch.getIsEtcBatch() == null || batch.getIsEtcBatch() == 0) {
+							batch.setSource("CapsPay");
+						}
+						
 						batch.setUpdateCount(batchDto.getUpdateCount() + 1);
 						batch.setUpdateDatetime(new Date());
 						batch = batchDao.saveOrUpdateBatch(batch);

@@ -92,6 +92,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 		 */
 		{
 			xtype : 'customtextfield',
+			fieldLabel : 'isEtcBatch',
+			hidden : true,
+			name : 'isEtcBatch'
+		},
+		{
+			xtype : 'customtextfield',
+			fieldLabel : 'source',
+			hidden : true,
+			name : 'source'
+		},
+		{
+			xtype : 'customtextfield',
 			fieldLabel : 'UpdateCount',
 			hidden : true,
 			name : 'updateCount'
