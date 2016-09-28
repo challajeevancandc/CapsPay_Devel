@@ -49,5 +49,65 @@
 		 ORDER BY 
 		 		t1.wc_group;
     </select>
+    <select id="getWcGroupDetailExportList" resultType="com.capspay.dto.setup.WcGroupDetailDto">
+	    
+		SELECT     wstate.wc_group_id AS wcGroupId,
+		           wstate.wc_state_id AS wcGroupDetailId,
+		           wstate.wc_code_id AS wcCodeId,
+		           wgrp.wc_group AS wcGroup,
+		           wstate.state AS state,
+		           wcode.wc_code AS wcCode,
+		           wstate.is_based_on_hours AS isBasedOnHours,
+		           wstate.is_exclude_corp AS isExcludeCorporations,
+		           wstate.rate AS rate,
+		           wstate.limit AS limit,
+		           wstate.effective_date AS effectiveDate,
+		           wstate.import_datetime AS importDatetime,
+		           wstate.import_file_name AS importFileName,
+		           wstate.updated_on AS updateDatetime,
+		           wstate.is_deleted AS deleted,
+		           wstate.update_count AS updateCount,
+		           wstate.updated_by AS updateUser
+		FROM       Capspay.Cf_Wc_State wstate
+		INNER JOIN Capspay.Cf_Wc_Group wgrp ON wgrp.wc_group_id = wstate.wc_group_id
+		                                       AND wgrp.is_deleted = 0
+		INNER JOIN Capspay.Cf_Wc_Code wcode ON wcode.wc_code_id = wstate.wc_code_id
+		                                       AND wcode.is_deleted = 0
+		INNER JOIN (SELECT wc_group_id,
+		                   state,
+		                   wc_code_id,
+		                   MAX(effective_date) AS effective_date
+		            FROM   Capspay.Cf_Wc_State
+		            WHERE  wc_group_id = #{wcGroupId}
+		                   AND is_deleted = 0
+		            GROUP  BY
+		             wc_group_id,
+		             state,
+		             wc_code_id) detail ON detail.wc_group_id = wstate.wc_group_id
+		                                   AND detail.state = wstate.state
+		                                   AND detail.wc_code_id = wstate.wc_code_id
+		                                   AND detail.effective_date = wstate.effective_date
+		WHERE      wstate.wc_group_id = #{wcGroupId}
+		           AND wstate.is_deleted = 0
+		ORDER      BY
+		  wstate.state,
+		  wcode.wc_code 
+    </select>
+    
+    <select id="getWcGroupDetails" resultType="com.capspay.dto.setup.wcGroupDetail" parameterType="java.util.Map">
+		SELECT    TOP 1
+		          cfs.wc_state_id AS wcGroupDetailId,
+		          cwc.wc_code_id AS wcCodeId
+		FROM      Capspay.Cf_Wc_State cfs
+		LEFT JOIN Capspay.Cf_Wc_Code cwc ON cwc.wc_code_id = cfs.wc_code_id
+		                                    AND cwc.is_deleted = 0
+		LEFT JOIN Capspay.Cf_Wc_Group cwg ON cwg.wc_group_id = cfs.wc_group_id
+		                                     AND cwg.is_deleted = 0
+		WHERE     cfs.is_deleted = 0
+		          AND cwc.wc_code = #{wcCode}
+		          AND cwg.wc_group_id = #{wcGroupId}
+		          AND cfs.state = #{state}    
+    
+    </select>
 </mapper>
 

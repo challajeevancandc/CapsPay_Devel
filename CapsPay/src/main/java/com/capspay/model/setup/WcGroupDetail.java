@@ -213,12 +213,12 @@ public class WcGroupDetail implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public WcCode getWcCodeObj() {
+	/*public WcCode getWcCodeObj() {
 		return wcCodeObj;
 	}
 
 	public void setWcCodeObj(WcCode wcCodeObj) {
 		this.wcCodeObj = wcCodeObj;
-	}
+	}*/
 	
 }
