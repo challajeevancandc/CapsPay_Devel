@@ -13,7 +13,7 @@ AS
 
   BEGIN
       /*
-      
+
           EXEC [CapsPay].[rp_cost_code_export_need_staff1_sum]
             @P_Invoice_Number_From = '1000573276',
             @P_Invoice_Number_To = '1000573276',
