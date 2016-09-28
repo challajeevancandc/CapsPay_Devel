@@ -131,7 +131,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 
 	}
 	
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
 		
 		List<Long> timecardIds = new ArrayList<Long>();
@@ -307,7 +307,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			HourTimecardDto hourTimecardDto = map.get(existingssn);
 			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
-			venueInterfaceTimecardDao.updateTimecardHeaderTotals(hourTimecardDto.getTimecardHeaderId());
 			
 			// Caclulate fringes
 			Boolean result = false;
