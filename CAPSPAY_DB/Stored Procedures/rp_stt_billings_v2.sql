@@ -62,6 +62,9 @@ AS
       EXEC sp_executesql
         @Sql
 
+	  IF @P_Invoice_Group_Id_To IS NULL SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From;
+	  IF @P_Invoice_Number_To IS NULL SET @P_Invoice_Number_To = @P_Invoice_Number_From;
+	  IF @P_Batch_Id_To IS NULL SET @P_Batch_Id_To = @P_Batch_Id_From;
       /* taxes  */
       INSERT INTO #stt_billings
                   (idtimecard_billing,
