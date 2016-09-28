@@ -171,7 +171,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		Note note = new Note();
 		try {
 			Batch batch = getEntityById(Batch.class, batchId);
-			if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
+			
+			if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
+				// Fee only batches approval
+				timecardDao.approveBatch(batchId, updateUser);
+			} else if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
 				// Submit to CAPS (Received by CAPS)
 				timecardDao.submitBatch(batchId, updateUser);
 				// send email
