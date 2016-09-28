@@ -819,9 +819,9 @@ AS
                   as taxes will be loaded only with one of the timecard*/
                 INNER JOIN (SELECT DISTINCT
                                    timecard_header_id
-                            FROM   Capspay.Vw_Timecard_Billing
-                            WHERE  line_type = 'T'
-                                   AND is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
+                            FROM   CapsPay.Tc_Timecard_Billing_Tax
+					   INNER JOIN #tmp_work_billing1 ON #tmp_work_billing1.Timecard_Header_Id = Tc_Timecard_Billing_Tax.Timecard_Header_Id
+                            WHERE  is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
                 INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
@@ -1039,9 +1039,9 @@ AS
                   as taxes will be loaded only with one of the timecard*/
                 INNER JOIN (SELECT DISTINCT
                                    timecard_header_id
-                            FROM   Capspay.Vw_Timecard_Billing
-                            WHERE  line_type = 'T'
-                                   AND is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
+                            FROM   CapsPay.Tc_Timecard_Billing_Tax
+					   INNER JOIN #tmp_work_billing1 ON #tmp_work_billing1.Timecard_Header_Id = Tc_Timecard_Billing_Tax.Timecard_Header_Id
+                            WHERE  is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
                 INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
@@ -3400,10 +3400,9 @@ AS
                                         ELSE
                                           0
                                       END)
-          FROM       Capspay.Vw_Timecard_Billing tcb
+          FROM       CapsPay.Tc_Timecard_Billing_Tax tcb
           INNER JOIN #tmp_work_billing1 b1 ON tcb.timecard_header_id = b1.timecard_header_id
-          WHERE      tcb.line_type = 'T'
-                     AND tcb.is_deleted IN(0, 3)
+          WHERE      tcb.is_deleted IN(0, 3)
                      AND @P_Is_Recalc_Billing = 0
 
           IF (isnull(@V_New_Amt, 0) != isnull(@V_Old_Amt, 0))
@@ -3429,10 +3428,9 @@ AS
                                    0
                                END) AS old_amt
                 INTO       #tmp_problem_employee
-                FROM       Capspay.Vw_Timecard_Billing tcb
+                FROM       CapsPay.Tc_Timecard_Billing_Tax tcb
                 INNER JOIN #tmp_work_billing1 b1 ON tcb.timecard_header_id = b1.timecard_header_id
-                WHERE      tcb.line_type = 'T'
-                           AND tcb.is_deleted IN(0, 3)
+                WHERE      tcb.is_deleted IN(0, 3)
                            AND @P_Is_Recalc_Billing = 0
                 GROUP      BY
                   b1.eor_employee_id
