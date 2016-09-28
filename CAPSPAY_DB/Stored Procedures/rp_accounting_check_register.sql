@@ -30,6 +30,36 @@ AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+	  /*
+
+
+
+ EXEC [CapsPay].[rp_accounting_check_register] @pOffice           = NULL,
+                                                         @pProductLine_from   = NULL,
+                                                     @pProductLine_to     = NULL,
+                                                     @pClient_from        = NULL,
+                                                     @pClient_to          = NULL,
+                                                     @pTaxState           = NULL,
+                                                     @pLastName_from      = NULL,
+                                                     @pLastName_to        = NULL,
+                                                     @pBank_from          = NULL,
+                                                     @pBank_to            = NULL,
+                                                     @pInvoiceDate_from   = NULL,
+                                                     @pInvoiceDate_to     = NULL,
+                                                     @pCheckDate_from     = '2016-09-06',
+                                                     @pCheckDate_to       = '2016-09-06',
+                                                     @pFinalizedDate_from = NULL,
+                                                     @pFinalizedDate_to   = NULL,
+                                                     @pAggregateBy        = 'Bank',
+                                                     @pInvoiceState       = 0, -- SMALLINT,-- 0 - sent to A/C; 1 - finalized only, but not sent to A/C; 2 - unfinalized
+                                                     @peor                = 3,
+                                                     @pUserId             = 707
+
+
+
+
+
+	  */
 
       -- Development
       DECLARE @V_Param_Str VARCHAR(8000)
@@ -816,7 +846,7 @@ AS
       LEFT JOIN  Capspay.Aa_Bank bank ON ig.bank_id = bank.bank_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON ps.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
       LEFT JOIN  (SELECT pay_sheet_id,
-                         MAX(rownumber) AS rowNumber,
+                         MIN(rownumber) AS rowNumber,
                          MAX(ps_payment_id) AS ps_payment_id,
                          MAX(payment_status) AS payment_status,
                          check_number,
@@ -853,6 +883,9 @@ AS
         check_number,
         payee,
         pay_sheet_id
+
+
+
 
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys
