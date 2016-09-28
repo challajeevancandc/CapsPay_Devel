@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_totals](@P_Timecard_Header_Id BIGINT)
 AS
@@ -115,10 +118,38 @@ AS
           SELECT 4 AS sortOrder,
                  'Total' AS keyField,
                  SUM(tcg.pay_amount) AS valueField
-          FROM   Capspay.Vw_Gross_Lines tcg
-          WHERE  tcg.is_deleted = 0
-                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
-                 AND tcg.pay_type_code NOT LIKE 'FR%'
+          FROM   (--Gross
+                 SELECT     Tcg.g_gross AS Pay_amount
+                 FROM       Capspay.Tc_Timecard_Header tch
+                 INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+                                                             AND Tcg.is_deleted = 0
+                 WHERE      Tch.is_deleted = 0
+                            AND isnull(Tcg.pay_type_code, '') NOT LIKE 'FR%'
+                            AND Tch.timecard_header_id = @P_Timecard_Header_Id
+                 --Expenses
+                 UNION ALL
+                 SELECT     Tce.expense_amount AS Pay_amount
+                 FROM       Capspay.Tc_Timecard_Header tch
+                 INNER JOIN Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
+                                                      AND Tce.is_deleted = 0
+                 INNER JOIN Capspay.As_Expense_Definition exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id
+                                                                     AND Exp_def.is_deleted = 0
+                 WHERE      Tch.is_deleted = 0
+                            AND isnull(Exp_def.expense_code, '') NOT LIKE 'FR%'
+                            AND isnull(Tch.timecard_type_id, 0) != 5
+                            AND Tch.timecard_header_id = @P_Timecard_Header_Id
+                  --Other Pay
+                  UNION ALL
+                  SELECT     Tco.other_pay_total_gross AS Pay_amount
+                  FROM       Capspay.Tc_Timecard_Header tch
+                  INNER JOIN Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
+                                                         AND Tco.is_deleted = 0
+                  INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON Other_pay_def.other_pay_definition_id = Tco.other_pay_definition_id
+                                                                              AND Other_pay_def.is_deleted = 0
+                  WHERE      Tch.is_deleted = 0
+                             AND isnull(Tch.timecard_type_id, 0) != 5
+                             AND isnull(Other_pay_def.other_pay_code, '') NOT LIKE 'FR%'
+                             AND Tch.timecard_header_id = @P_Timecard_Header_Id) AS tcg
 
           SELECT 5 + CONVERT(DECIMAL(10, 2), row_number()
                                                OVER (
@@ -183,5 +214,6 @@ AS
       BEGIN Catch
           THROW;
       END Catch
-  END 
-GO
+  END
+
+Go 
