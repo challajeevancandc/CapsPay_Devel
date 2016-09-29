@@ -1,0 +1,1 @@
+ UPDATE CapsPay.Rp_Param SET Filter='Ax_Sales_Person.salesperson_code', Source_Report_Value='salesperson_code', Source_Table='Ax_Sales_Person' WHERE Param_Id=54
