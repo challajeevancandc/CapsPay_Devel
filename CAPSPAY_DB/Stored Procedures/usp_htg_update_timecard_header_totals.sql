@@ -65,6 +65,8 @@ AS
                              AND isnull(other_pay_def.other_pay_code, '') NOT LIKE 'FR%'
                              AND tch.timecard_header_id = @P_Timecard_Header_Id) AS a
 
+          BEGIN TRAN
+
           UPDATE Capspay.Tc_Timecard_Header
           SET    total_gross = @Total_Gross,
                  total_expenses = @Expense_Gross,
@@ -78,9 +80,13 @@ AS
                                   0
                               END
           WHERE  timecard_header_id = @P_Timecard_Header_Id
+
+          COMMIT TRAN;
       END Try
 
       BEGIN Catch
+          ROLLBACK TRAN;
+
           THROW;
       END Catch
   END
