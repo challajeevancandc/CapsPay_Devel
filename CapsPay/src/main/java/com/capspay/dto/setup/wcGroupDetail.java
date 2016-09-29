@@ -8,8 +8,7 @@ public class wcGroupDetail implements Serializable {
 
 	private Integer wcGroupDetailId;
 	private Integer wcCodeId;
-	private String subWorkersCompCode;
-
+	
 	public Integer getWcGroupDetailId() {
 		return wcGroupDetailId;
 	}
@@ -24,14 +23,6 @@ public class wcGroupDetail implements Serializable {
 
 	public void setWcCodeId(Integer wcCodeId) {
 		this.wcCodeId = wcCodeId;
-	}
-
-	public String getSubWorkersCompCode() {
-		return subWorkersCompCode;
-	}
-
-	public void setSubWorkersCompCode(String subWorkersCompCode) {
-		this.subWorkersCompCode = subWorkersCompCode;
 	}
 
 }

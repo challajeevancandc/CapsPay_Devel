@@ -62,6 +62,13 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailImportStore
 			source : 'Effective Date'
 		},
 		mandatory : true
+	}, {
+		name : 'subWorkersCompCode',
+		type : 'string',
+		mapping : {
+			source : 'Sub W/C Code'
+		},
+		mandatory : true
 	}],
 	autoGuessMapping : false,
 	proxy : {
