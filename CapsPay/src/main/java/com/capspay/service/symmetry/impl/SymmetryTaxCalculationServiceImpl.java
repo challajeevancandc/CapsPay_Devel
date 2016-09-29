@@ -1397,7 +1397,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						} else if (stateCode.equals("06")) {
 							// CA
 							if (!isSfoPayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, true), PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
 								isSfoPayrollExpenseTax = true;
 							}
 						} else if (stateCode.equals("29")) {
