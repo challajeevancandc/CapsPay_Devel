@@ -166,7 +166,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'txtWorkStartDate',
 				name : 'workStartDate',
 				listeners : {
-					select : 'onworkStartDateChange'
+					change : 'onworkStartDateChange'
 				}
 			}, {
 				xtype : 'datefield',

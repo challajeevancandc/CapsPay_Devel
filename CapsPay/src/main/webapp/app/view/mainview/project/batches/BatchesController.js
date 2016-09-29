@@ -573,8 +573,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	},
 
 	onworkStartDateChange : function(field, newValue, oldValue) {
+		var me = this;
 		if (Helper.isVenueClient()) {
 			this.setDefaultGrid(7);
+		}
+		var maxDate = new Date();
+		var minDate = new Date();
+		if (me.lookupReference('txtWorkStartDate').getRawValue().length == 10) {
+			var workStartDate = new Date(me.lookupReference('txtWorkStartDate').getValue());
+			minDate.setDate(minDate.getDate() - 180);
+			maxDate.setDate(maxDate.getDate() + 180);
+			if (workStartDate > maxDate || workStartDate < minDate) {
+				Helper.showMessage('Warning', 'Work Start Date is 6 months before/after the current date. Please verify.', null, Ext.MessageBox.INFO);
+				me.lookupReference('txtWorkStartDate').focus();
+			}
 		}
 	},
 
@@ -1056,11 +1068,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var workStartDate = new Date(me.lookupReference('txtWorkStartDate').getValue());
 		minDate.setDate(minDate.getDate() - 180);
 		maxDate.setDate(maxDate.getDate() + 180);
-		if (workStartDate > maxDate || workStartDate < minDate) {
+		/*if (workStartDate > maxDate || workStartDate < minDate) {
 			Helper.showMessage('Error', 'Work Start Date is 6 months before/after the current date. Please verify.', null, Ext.MessageBox.ERROR);
 			me.lookupReference('txtWorkStartDate').focus();
 			return false;
-		}
+		}*/
 
 		if (!Helper.isClientUser()) {
 			if (me.lookupReference('txtDueDate').getRawValue().length < 10) {
