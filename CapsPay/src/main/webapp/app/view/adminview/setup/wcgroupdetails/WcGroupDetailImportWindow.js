@@ -103,12 +103,12 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailImportWindo
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'effectiveDate'
-		}, {
+		}/*, {
 			text : 'Sub W/C Code',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'subWorkersCompCode'
-		}]
+		}*/]
 	}
 
 	],
