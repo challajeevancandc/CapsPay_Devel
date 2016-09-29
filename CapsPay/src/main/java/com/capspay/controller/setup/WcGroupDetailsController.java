@@ -182,7 +182,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 				
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(wcGroupDetailExportData.getSubWorkersCompCode());
 				columnDataList.add(columnData);
 				
