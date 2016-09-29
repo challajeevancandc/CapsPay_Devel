@@ -1,0 +1,1 @@
+UPDATE CapsPay.Rp_Param SET Filter='ax_work_comp_def.work_comp_type', Source_Report_Value='work_comp_type' WHERE Param_Id=47
