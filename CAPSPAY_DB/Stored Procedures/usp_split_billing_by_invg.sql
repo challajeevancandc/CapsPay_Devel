@@ -7,10 +7,10 @@ SET Quoted_identifier ON
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
-                                                      @P_Is_Recalc_Billing BIT,
-                                                      @P_User_Id           INT,
-                                                      @P_Return_Code       INT Output,
-                                                      @P_Error_Employees   VARCHAR(200) Output
+                                                       @P_Is_Recalc_Billing BIT,
+                                                       @P_User_Id           INT,
+                                                       @P_Return_Code       INT Output,
+                                                       @P_Error_Employees   VARCHAR(200) Output
 AS
   BEGIN
       SET Nocount ON;
@@ -384,6 +384,7 @@ AS
             ON #tmp_work_billing1 (timecard_header_id)
 
           /*create a temp table of gross rows with no tracking keys,      
+          
             where the timecard_day does have tracking keys*/
           IF OBJECT_ID('tempdb..#tmp_work_gross_tk1') IS NOT NULL
             DROP TABLE #tmp_work_gross_tk1
@@ -818,6 +819,7 @@ AS
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON rate.timecard_header_id = tch.timecard_header_id
                                                              AND tch.is_deleted = 0
                 /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
+                
                   as taxes will be loaded only with one of the timecard*/
                 INNER JOIN (SELECT     DISTINCT
                                        Tc_Timecard_Billing_Tax.timecard_header_id
@@ -1038,6 +1040,7 @@ AS
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON rate.timecard_header_id = tch.timecard_header_id
                                                              AND tch.is_deleted = 0
                 /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
+                
                   as taxes will be loaded only with one of the timecard*/
                 INNER JOIN (SELECT     DISTINCT
                                        Tc_Timecard_Billing_Tax.timecard_header_id
@@ -3820,9 +3823,74 @@ AS
                           tax_type.overhead_type AS tax_overhead_type,
                           tcb.description
           INTO            #tmp_work_billing
-          FROM            Capspay.Vw_Timecard_Billing tcb
+          FROM            (SELECT     t1.timecard_billing_deduction_id AS Timecard_Billing_Id,
+                                      t1.timecard_header_id AS Timecard_Header_Id,
+                                      NULL AS Fee_Type_Id,
+                                      NULL AS Tax_Type_Id,
+                                      NULL AS Wc_Code_Id,
+                                      NULL AS Fr_Fringe_Line_Id,
+                                      t1.deduction_type_id AS Deduction_Type_Id,
+                                      t1.schedule_occupation_id AS Schedule_Occupation_Id,
+                                      t1.work_date AS Work_Date,
+                                      t1.work_state AS Work_State,
+                                      t1.description AS Description,
+                                      t1.tk1_val AS Tk1_Val,
+                                      'D' AS Line_Type
+                           FROM       Capspay.Tc_Timecard_Billing_Deduction t1
+                           INNER JOIN #tmp_work_billing1 zz ON t1.timecard_header_id = zz.timecard_header_id
+                                                               AND t1.Is_deleted = 0
+                           UNION ALL
+                           SELECT     t2.timecard_billing_fee_id AS Timecard_Billing_Id,
+                                      t2.timecard_header_id,
+                                      t2.fee_type_id,
+                                      NULL AS Tax_Type_Id,
+                                      t2.wc_code_id,
+                                      t2.fr_fringe_line_id,
+                                      NULL AS Deduction_Type_Id,
+                                      t2.schedule_occupation_id,
+                                      t2.work_date,
+                                      t2.work_state,
+                                      t2.description,
+                                      t2.tk1_val,
+                                      t2.line_type AS Line_Type
+                           FROM       Capspay.Tc_Timecard_Billing_Fee t2
+                           INNER JOIN #tmp_work_billing1 zz ON t2.timecard_header_id = zz.timecard_header_id
+                                                               AND t2.Is_deleted = 0
+                           UNION ALL
+                           SELECT     t3.timecard_billing_tax_id AS Timecard_Billing_Id,
+                                      t3.timecard_header_id,
+                                      NULL AS Fee_Type_Id,
+                                      t3.tax_type_id,
+                                      NULL AS Wc_Code_Id,
+                                      NULL AS Fr_Fringe_Line_Id,
+                                      NULL AS Deduction_Type_Id,
+                                      t3.schedule_occupation_id,
+                                      t3.work_date,
+                                      t3.work_state,
+                                      t3.description,
+                                      t3.tk1_val,
+                                      'T' AS Line_Type
+                           FROM       Capspay.Tc_Timecard_Billing_Tax t3
+                           INNER JOIN #tmp_work_billing1 zz ON t3.timecard_header_id = zz.timecard_header_id
+                                                               AND t3.Is_deleted = 0
+                           UNION ALL
+                           SELECT     t4.timecard_billing_workers_comp_id AS Timecard_Billing_Id,
+                                      t4.timecard_header_id,
+                                      NULL AS Fee_Type_Id,
+                                      NULL AS Tax_Type_Id,
+                                      t4.wc_code_id,
+                                      NULL AS Fr_Fringe_Line_Id,
+                                      NULL AS Deduction_Type_Id,
+                                      t4.schedule_occupation_id,
+                                      t4.work_date,
+                                      t4.work_state,
+                                      t4.description,
+                                      t4.tk1_val,
+                                      'W' AS Line_Type
+                           FROM       Capspay.Tc_Timecard_Billing_Workers_Comp t4
+                           INNER JOIN #tmp_work_billing1 zz ON t4.timecard_header_id = zz.timecard_header_id
+                                                               AND t4.Is_deleted = 0) tcb
           INNER JOIN      #tmp_work_billing1 zz ON tcb.timecard_header_id = zz.timecard_header_id
-                                                   AND tcb.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Tax_Type tax_type ON tcb.tax_type_id = tax_type.tax_type_id
           INNER JOIN      Capspay.Cc_Overhead_Type coh ON coh.eor_id = zz.eor_id
                                                           AND ((tcb.line_type = 'T'
@@ -3849,7 +3917,6 @@ AS
                                                               AND cgo.cat_type_id = cgd.cat_type_id
                                                               AND cgo.is_deleted = 0
                                                               AND cgd.is_deleted = 0
-          WHERE           tcb.is_deleted = 0
 
           CREATE INDEX Ix_#tmp_work_billing_timecard_billing_id_line_type
             ON #tmp_work_billing (timecard_billing_id, timecard_header_id, tk1_val, line_type)
