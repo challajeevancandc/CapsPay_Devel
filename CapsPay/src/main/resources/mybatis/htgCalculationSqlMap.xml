@@ -1070,7 +1070,7 @@
 	        AND hso.occ_code = #{scheduleOccCode}        
 	        AND un.is_deleted = 0
 	        AND hc.contract_id = #{contractId}
-	         <![CDATA[AND hsr.Effective_Date < #{startOfWeek} ]]>
+	         <![CDATA[AND hsr.Effective_Date <= #{startOfWeek} ]]>
 	        ORDER BY hsr.Effective_Date DESC
             OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
 <!-- 	        <![CDATA[    AND ((SELECT TOP 1 hsr2.effective_date FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id) <= #{startOfWeek}) ]]>   -->
