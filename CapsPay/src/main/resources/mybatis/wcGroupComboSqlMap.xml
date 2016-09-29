@@ -21,12 +21,12 @@
                 t2.User_Id AS userId,
                 t1.Is_Deleted AS deleted,
                 t1.Update_Count AS updateCount
-      FROM      CapsPay.cf_wc_state t1
-                LEFT OUTER JOIN capspay.cf_wc_code t3 ON t3.Wc_Code_Id = t1.Wc_Code_Id
+      FROM      CapsPay.cf_wc_state t1 WITH ( NOLOCK )
+                LEFT OUTER JOIN capspay.cf_wc_code t3 WITH ( NOLOCK ) ON t3.Wc_Code_Id = t1.Wc_Code_Id
                                                          AND t3.Is_Deleted = 0
-                LEFT OUTER JOIN CapsPay.cf_wc_group t4 ON t4.Wc_Group_Id = t1.Wc_Group_Id
+                LEFT OUTER JOIN CapsPay.cf_wc_group t4 WITH ( NOLOCK ) ON t4.Wc_Group_Id = t1.Wc_Group_Id
                                                           AND t4.Is_Deleted = 0
-                LEFT OUTER JOIN CapsPay.sys_security_user t2 ON t2.Security_User_Id = t1.Updated_By
+                LEFT OUTER JOIN CapsPay.sys_security_user t2 WITH ( NOLOCK ) ON t2.Security_User_Id = t1.Updated_By
       WHERE     t1.Is_Deleted = 0
                 AND t1.Wc_Group_Id = #{wcGroupId}
                 AND t1.STATE LIKE #{state}
@@ -68,16 +68,16 @@
 		           wstate.is_deleted AS deleted,
 		           wstate.update_count AS updateCount,
 		           wstate.updated_by AS updateUser
-		FROM       Capspay.Cf_Wc_State wstate
-		INNER JOIN Capspay.Cf_Wc_Group wgrp ON wgrp.wc_group_id = wstate.wc_group_id
-		                                       AND wgrp.is_deleted = 0
-		INNER JOIN Capspay.Cf_Wc_Code wcode ON wcode.wc_code_id = wstate.wc_code_id
-		                                       AND wcode.is_deleted = 0
+		FROM       Capspay.Cf_Wc_State wstate WITH ( NOLOCK )
+		INNER JOIN Capspay.Cf_Wc_Group wgrp WITH ( NOLOCK ) ON wgrp.wc_group_id = wstate.wc_group_id
+		                                                       AND wgrp.is_deleted = 0
+		INNER JOIN Capspay.Cf_Wc_Code wcode WITH ( NOLOCK ) ON wcode.wc_code_id = wstate.wc_code_id
+		                                                       AND wcode.is_deleted = 0
 		INNER JOIN (SELECT wc_group_id,
 		                   state,
 		                   wc_code_id,
 		                   MAX(effective_date) AS effective_date
-		            FROM   Capspay.Cf_Wc_State
+		            FROM   Capspay.Cf_Wc_State WITH ( NOLOCK )
 		            WHERE  wc_group_id = #{wcGroupId}
 		                   AND is_deleted = 0
 		            GROUP  BY
@@ -92,16 +92,18 @@
 		ORDER      BY
 		  wstate.state,
 		  wcode.wc_code 
+
     </select>
     
     <select id="getWcGroupDetails" resultType="com.capspay.dto.setup.wcGroupDetail" parameterType="java.util.Map">
 		SELECT    TOP 1
 		          cfs.wc_state_id AS wcGroupDetailId,
-		          cwc.wc_code_id AS wcCodeId
-		FROM      Capspay.Cf_Wc_State cfs
-		LEFT JOIN Capspay.Cf_Wc_Code cwc ON cwc.wc_code_id = cfs.wc_code_id
+		          cwc.wc_code_id AS wcCodeId,
+				  cfs.sub_wc_code AS subWorkersCompCode
+		FROM      Capspay.Cf_Wc_State cfs WITH ( NOLOCK )
+		LEFT JOIN Capspay.Cf_Wc_Code cwc WITH ( NOLOCK ) ON cwc.wc_code_id = cfs.wc_code_id
 		                                    AND cwc.is_deleted = 0
-		LEFT JOIN Capspay.Cf_Wc_Group cwg ON cwg.wc_group_id = cfs.wc_group_id
+		LEFT JOIN Capspay.Cf_Wc_Group cwg WITH ( NOLOCK ) ON cwg.wc_group_id = cfs.wc_group_id
 		                                     AND cwg.is_deleted = 0
 		WHERE     cfs.is_deleted = 0
 		          AND cwc.wc_code = #{wcCode}
