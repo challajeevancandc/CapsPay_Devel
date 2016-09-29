@@ -447,7 +447,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 						if (dayNumber > 7) {
 							dayNumber = 1;
-							consecutiveDayNumber = 1;
+							consecutiveDayNumber = 0;
+							
+							if (cdRule.getIsCountsToConsec() == 1) {
+								consecutiveDayNumber++;
+							}
 							htgDetails.setConsecutiveIdleDays(0);
 						}
 
