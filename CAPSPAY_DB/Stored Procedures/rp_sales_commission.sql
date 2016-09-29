@@ -31,7 +31,7 @@ AS
       DECLARE @V_User_Name VARCHAR(255)
       DECLARE @V_Logo_Path VARCHAR(255)
       DECLARE @V_Report_Title VARCHAR(500)
-      DECLARE @V_Paramstr VARCHAR(MAX)
+      DECLARE @V_Paramstr VARCHAR(Max)
       DECLARE @Sql NVARCHAR(Max);
 
       IF isnull((@Peor), '') = '57' -- running from iReports/CR, not Application
@@ -413,11 +413,11 @@ AS
                                WHEN DATEDIFF(Day, cliYear1.first_invoice, ig.pay_date) <= 365 --YEAR(ig.pay_date) = cliYear1.year1
                                     AND isnull(payType.is_artist, 0) = 0
                                     AND payType.is_taxable = 1
-                                    AND isnull(emp.Is_Corp_Ind, 0) = 0
+                                    AND isnull(emp.is_corp_ind, 0) = 0
                                     AND NOT(isnull(payType.is_compable, 0) = 0
                                             AND isnull(payType.is_commissionable, 0) = 0
                                             AND isnull(payType.is_feesable, 0) = 0) THEN
-                                 tcg.G_Gross
+                                 tcg.pay_amount
                                ELSE
                                  0
                              END), 0)) AS TaxableWages1Year,
@@ -425,18 +425,18 @@ AS
                                WHEN DATEDIFF(Day, cliYear1.first_invoice, ig.pay_date) <= 365--YEAR(ig.pay_date) = cliYear1.year1
                                     AND isnull(payType.is_artist, 0) = 0
                                     AND payType.is_taxable = 1
-                                    AND isnull(emp.Is_Corp_Ind, 0) = 1
+                                    AND isnull(emp.is_corp_ind, 0) = 1
                                     AND NOT(isnull(payType.is_compable, 0) = 0
                                             AND isnull(payType.is_commissionable, 0) = 0
                                             AND isnull(payType.is_feesable, 0) = 0) THEN
-                                 tcg.G_Gross
+                                 tcg.pay_amount
                                ELSE
                                  0
                              END), 0)) AS CorpWages1Year,
                  SUM(isnull((CASE
                                WHEN DATEDIFF(Day, cliYear1.first_invoice, ig.pay_date) <= 365--YEAR(ig.pay_date) = cliYear1.year1
                                     AND isnull(payType.is_artist, 0) = 1 THEN
-                                 tcg.G_Gross
+                                 tcg.pay_amount
                                ELSE
                                  0
                              END), 0)) AS ArtistsPay1Year,
@@ -445,11 +445,11 @@ AS
                                     AND DATEDIFF(Day, cliYear1.first_invoice, ig.pay_date) < 730--YEAR(ig.pay_date) = (cliYear1.year1 + 1)
                                     AND isnull(payType.is_artist, 0) = 0
                                     AND payType.is_taxable = 1
-                                    AND isnull(emp.Is_Corp_Ind, 0) = 0
+                                    AND isnull(emp.is_corp_ind, 0) = 0
                                     AND NOT(isnull(payType.is_compable, 0) = 0
                                             AND isnull(payType.is_commissionable, 0) = 0
                                             AND isnull(payType.is_feesable, 0) = 0) THEN
-                                 tcg.G_Gross
+                                 tcg.pay_amount
                                ELSE
                                  0
                              END), 0)) AS TaxableWages2Year,
@@ -458,11 +458,11 @@ AS
                                     AND DATEDIFF(Day, cliYear1.first_invoice, ig.pay_date) < 730--YEAR(ig.pay_date) = (cliYear1.year1 + 1)
                                     AND isnull(payType.is_artist, 0) = 0
                                     AND payType.is_taxable = 1
-                                    AND isnull(emp.Is_Corp_Ind, 0) = 1
+                                    AND isnull(emp.is_corp_ind, 0) = 1
                                     AND NOT(isnull(payType.is_compable, 0) = 0
                                             AND isnull(payType.is_commissionable, 0) = 0
                                             AND isnull(payType.is_feesable, 0) = 0) THEN
-                                 tcg.G_Gross
+                                 tcg.pay_amount
                                ELSE
                                  0
                              END), 0)) AS CorpWages2Year,
@@ -472,7 +472,7 @@ AS
                                     AND isnull(payType.is_artist, 0) = 1
                              --		AND	(IFNULL(payType.is_compable,0) = 0 AND IFNULL(payType.is_commissionable,0) = 0 AND IFNULL(payType.is_feesable,0) = 0)		
                              THEN
-                                 tcg.G_Gross
+                                 tcg.pay_amount
                                ELSE
                                  0
                              END), 0)) AS ArtistsPay2Year,
@@ -480,11 +480,11 @@ AS
                                WHEN DATEDIFF(Day, cliYear1.first_invoice, ig.pay_date) > 730--YEAR(ig.pay_date) > (cliYear1.year1 + 1)
                                     AND isnull(payType.is_artist, 0) = 0
                                     AND payType.is_taxable = 1
-                                    AND isnull(emp.Is_Corp_Ind, 0) = 0
+                                    AND isnull(emp.is_corp_ind, 0) = 0
                                     AND NOT(isnull(payType.is_compable, 0) = 0
                                             AND isnull(payType.is_commissionable, 0) = 0
                                             AND isnull(payType.is_feesable, 0) = 0) THEN
-                                 tcg.G_Gross
+                                 tcg.pay_amount
                                ELSE
                                  0
                              END), 0)) AS TaxableWages3Year,
@@ -492,11 +492,11 @@ AS
                                WHEN DATEDIFF(Day, cliYear1.first_invoice, ig.pay_date) > 730--YEAR(ig.pay_date) > (cliYear1.year1 + 1)
                                     AND isnull(payType.is_artist, 0) = 0
                                     AND payType.is_taxable = 1
-                                    AND isnull(emp.Is_Corp_Ind, 0) = 1
+                                    AND isnull(emp.is_corp_ind, 0) = 1
                                     AND NOT(isnull(payType.is_compable, 0) = 0
                                             AND isnull(payType.is_commissionable, 0) = 0
                                             AND isnull(payType.is_feesable, 0) = 0) THEN
-                                 tcg.G_Gross
+                                 tcg.pay_amount
                                ELSE
                                  0
                              END), 0)) AS CorpWages3Year,
@@ -505,7 +505,7 @@ AS
                                     AND isnull(payType.is_artist, 0) = 1
                              --		AND	(IFNULL(payType.is_compable,0) = 0 AND IFNULL(payType.is_commissionable,0) = 0 AND IFNULL(payType.is_feesable,0) = 0)		
                              THEN
-                                 tcg.G_Gross
+                                 tcg.pay_amount
                                ELSE
                                  0
                              END), 0)) AS ArtistsPay3Year,
@@ -514,7 +514,7 @@ AS
                  isnull(@Pyr3percent, 0.00) AS Yr3Comm
       INTO       #tworking
       FROM       #tmpkeys
-      INNER JOIN Capspay.Pr_Invoice_Group ig ON #tmpkeys.Invoice_Group_Id = ig.invoice_group_id
+      INNER JOIN Capspay.Pr_Invoice_Group ig ON #tmpkeys.invoice_group_id = ig.invoice_group_id
                                                 AND ig.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -523,8 +523,65 @@ AS
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON batch.batch_id = tch.batch_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                  AND tcg.is_deleted = 0
+      INNER JOIN (SELECT     tch.timecard_header_id,
+                             tcg.work_state,
+                             tcg.pay_type_id AS Pay_Type_Id,
+                             tcg.g_gross AS pay_amount
+                  FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+                  INNER JOIN Capspay.Tc_Timecard_Day tcd (Nolock) ON tcd.timecard_header_id = tch.timecard_header_id
+                                                                     AND tcd.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                       AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                                       AND tcg.is_deleted = 0
+                  UNION ALL
+                  --Hour card expenses with no timecard day
+                  SELECT     tch.timecard_header_id,
+                             tcg.work_state,
+                             tcg.pay_type_id AS Pay_Type_Id,
+                             tcg.g_gross AS pay_amount
+                  FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+                  INNER JOIN Capspay.Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                       AND tcg.is_deleted = 0
+                  WHERE      tch.is_deleted = 0
+                             AND tcg.timecard_day_id IS NULL
+                  --Expenses
+                  UNION ALL
+                  SELECT     tch.timecard_header_id,
+                             loc.loc_state AS work_state,
+                             tce.expense_amount AS pay_amount,
+                             tce.pay_type_id
+                  FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+                  INNER JOIN Capspay.Tc_Expense tce (Nolock) ON tce.timecard_header_id = tch.timecard_header_id
+                                                                AND tce.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
+                                                             AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = pb.project_id
+                                                                 AND proj.is_deleted = 0
+                  LEFT JOIN  Capspay.Cl_Project_Location proj_loc (Nolock) ON proj_loc.project_location_id = tch.project_location_id
+                                                                              AND proj_loc.is_deleted = 0
+                  INNER JOIN Capspay.Su_Location loc (Nolock) ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
+                                                                 AND loc.is_deleted = 0
+                  WHERE      tch.is_deleted = 0
+                             AND isnull(tch.timecard_type_id, 0) != 5
+                  --Other Pay
+                  UNION ALL
+                  SELECT     tch.timecard_header_id,
+                             loc.loc_state AS work_state,
+                             tco.other_pay_total_gross AS pay_amount,
+                             tco.pay_type_id
+                  FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+                  INNER JOIN Capspay.Tc_Other_Pay tco (Nolock) ON tco.timecard_header_id = tch.timecard_header_id
+                                                                  AND tco.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
+                                                             AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = pb.project_id
+                                                                 AND proj.is_deleted = 0
+                  LEFT JOIN  Capspay.Cl_Project_Location proj_loc (Nolock) ON proj_loc.project_location_id = tch.project_location_id
+                                                                              AND proj_loc.is_deleted = 0
+                  INNER JOIN Capspay.Su_Location loc (Nolock) ON loc.location_id = proj_loc.location_id
+                                                                 AND loc.is_deleted = 0
+                  WHERE      tch.is_deleted = 0
+                             AND isnull(tch.timecard_type_id, 0) != 5)tcg ON tch.timecard_header_id = tcg.timecard_header_id
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                AND sheet.is_deleted = 0
       INNER JOIN Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
@@ -537,15 +594,15 @@ AS
                                                               AND emp_master.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type payType ON tcg.pay_type_id = payType.pay_type_id
                                                 AND payType.is_deleted = 0
-      LEFT JOIN (SELECT     ig.client_id,
-                            MIN(ig.pay_date) AS first_invoice,
-                            YEAR(MIN(ig.pay_date)) AS year1
-                 FROM       #tmpkeys1
-                 INNER JOIN Capspay.Pr_Invoice_Group ig ON #tmpkeys1.idclient = ig.client_id
-                                                           AND ig.is_deleted = 0
-                 WHERE      ig.is_sent_to_accounting = 1
-                 GROUP      BY
-                  ig.client_id) cliYear1 ON ig.client_id = cliYear1.client_id
+      LEFT JOIN  (SELECT     ig.client_id,
+                             MIN(ig.pay_date) AS first_invoice,
+                             YEAR(MIN(ig.pay_date)) AS year1
+                  FROM       #tmpkeys1
+                  INNER JOIN Capspay.Pr_Invoice_Group ig ON #tmpkeys1.idclient = ig.client_id
+                                                            AND ig.is_deleted = 0
+                  WHERE      ig.is_sent_to_accounting = 1
+                  GROUP      BY
+                   ig.client_id) cliYear1 ON ig.client_id = cliYear1.client_id
       WHERE      (@Pworkstate IS NULL
                    OR (tcg.work_state = @Pworkstate))
                  AND (@Pstatelist IS NULL
@@ -592,7 +649,7 @@ AS
                                                           AND ig.is_deleted = 0
                 GROUP      BY
                  ig.client_id) cliYear1 ON #tmpkeys.idclient = cliYear1.client_id
-      WHERE     Invoice_Group_Id = 0
+      WHERE     invoice_group_id = 0
       GROUP     BY
         #tmpkeys.am_customer_num
 
