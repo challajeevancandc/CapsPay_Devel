@@ -1,9 +1,5 @@
-SET QUOTED_IDENTIFIER ON;
-
-GO
-
-SET ANSI_NULLS ON;
-
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
@@ -1561,8 +1557,8 @@ AS
                       ig.client_id,
                       ig.invoice_group_id,
                       ig.finalized_date,
-                      ps.pay_sheet_id,
-                      ps_reprint.pay_sheet_id,
+				  ps_reprint.pay_sheet_id,
+                      ps.pay_sheet_id,                      
                       pp.ps_payment_id,
                       pp.payment_number,
                       (CASE
@@ -1747,11 +1743,11 @@ AS
                          ELSE
                            (ISNULL(grs.gross_amount, 0) - ISNULL(tax.tax_amount, 0) - ISNULL(ded.deduction_amount, 0) - ISNULL(garn.garnishment_amount, 0))
                        END) AS net_amount,
-                      (ISNULL(grs.taxable_gross_amount, 0)
+                      (CASE WHEN ps_reprint.pay_sheet_reprint_id IS NOT NULL THEN 0 ELSE ISNULL(grs.taxable_gross_amount, 0) END 
                        + ISNULL(grs_ytd.taxable_gross_amount, 0)) AS ytd_taxable,
-                      (ISNULL(grs.nontaxable_gross_amount, 0)
+                      (CASE WHEN ps_reprint.pay_sheet_reprint_id IS NOT NULL THEN 0 ELSE ISNULL(grs.nontaxable_gross_amount, 0) END  
                        + ISNULL(grs_ytd.nontaxable_gross_amount, 0)) AS ytd_nontaxable,
-                      (ISNULL(grs.gross_amount, 0)
+                      (CASE WHEN ps_reprint.pay_sheet_reprint_id IS NOT NULL THEN 0 ELSE ISNULL(grs.gross_amount, 0) END   
                        + ISNULL(grs_ytd.gross_amount, 0)) AS ytd_earnings,
                       (ISNULL(tax.tax_amount, 0)
                        + ISNULL(ded.deduction_amount, 0)
@@ -1911,7 +1907,7 @@ AS
       LEFT JOIN       Capspay.Ps_Pay_Sheet ps_reprint ON ps_reprint.pay_sheet_id = pp.pay_sheet_id
                                                          AND ps_reprint.is_deleted = 0
                                                          AND pp.is_deleted = 0
-      INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = COALESCE(ps_reprint.pay_sheet_reprint_id, pp.pay_sheet_id)
+      INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = COALESCE(pp.pay_sheet_id, ps_reprint.pay_sheet_reprint_id)
                                                  AND ps.is_deleted = 0
                                                  AND pp.is_deleted = 0
       INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps_reprint.invoice_group_id
@@ -2049,13 +2045,13 @@ AS
                                                                                ELSE
                                                                                  0
                                                                              END)
-      LEFT JOIN       #ytd_grs grs_ytd ON grs_ytd.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
+      LEFT JOIN       #ytd_grs grs_ytd ON grs_ytd.pay_sheet_id = ISNULL(ps.pay_sheet_id, ps.pay_sheet_reprint_id)
                                           AND grs_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
-      LEFT JOIN       #ytd_tax tax_ytd ON tax_ytd.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
+      LEFT JOIN       #ytd_tax tax_ytd ON tax_ytd.pay_sheet_id = ISNULL(ps.pay_sheet_id, ps.pay_sheet_reprint_id)
                                           AND tax_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
-      LEFT JOIN       #ytd_ded ded_ytd ON ded_ytd.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
+      LEFT JOIN       #ytd_ded ded_ytd ON ded_ytd.pay_sheet_id = ISNULL(ps.pay_sheet_id, ps.pay_sheet_reprint_id)
                                           AND ded_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
-      LEFT JOIN       #ytd_garn garn_ytd ON garn_ytd.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
+      LEFT JOIN       #ytd_garn garn_ytd ON garn_ytd.pay_sheet_id = ISNULL(ps.pay_sheet_id, ps.pay_sheet_reprint_id)
                                             AND garn_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
       LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                             AND cont_type.is_deleted = 0
@@ -2456,7 +2452,7 @@ AS
                    deduction_description,
                    current_deduction_amount,
                    ytd_deduction_amount)
-      SELECT     #tworking.pay_sheet_id,
+      SELECT    DISTINCT #tworking.pay_sheet_id,
                  #tworking.ps_payment_id,
                  ded_type.description,
                  ded.deduction_amount AS current_deduction_amount,
@@ -3198,7 +3194,7 @@ AS
              employer_zip,
              office_phone,
              department,
-             is_pay_to_agent,
+             COALESCE(is_pay_to_agent, 0) AS is_pay_to_agent,
              idagent,
              agent_name,
              agent_address1,
@@ -3446,4 +3442,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END;
 
-GO 
+GO
