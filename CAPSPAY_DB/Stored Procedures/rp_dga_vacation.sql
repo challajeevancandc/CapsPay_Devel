@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 
-CREATE  PROCEDURE [CapsPay].[rp_dga_vacation] @pOffice             VARCHAR(50),
+CREATE PROCEDURE [dbo].[rp_dga_vacation] @pOffice             VARCHAR(50),
                                         @pClient_from        VARCHAR(50),
                                         @pClient_to          VARCHAR(50),
                                         @pUnion_from         VARCHAR(50),
@@ -339,8 +339,6 @@ AS
                                                  AND tcDay.Is_Deleted = 0
              INNER JOIN [CapsPay].tc_timecard_header tcHeader ON tcDay.Timecard_header_id = tcHeader.Timecard_header_id
                                                        AND tcHeader.Is_Deleted = 0
-             --INNER JOIN [CapsPay].pc_pay_card payCard ON tcDay.idTimecard_header = payCard.idTimecard_header
-             --                                  AND payCard.Is_Deleted = 0
              INNER JOIN [CapsPay].pa_batch batch ON tcHeader.Batch_Id = batch.Batch_Id
                                           AND batch.Is_Deleted = 0
              INNER JOIN [CapsPay].pr_invoice inv ON batch.Invoice_Id = inv.Invoice_Id
@@ -383,18 +381,23 @@ AS
                    OR (inv_grp.pay_date >= @pCheckDate_from
                        AND inv_grp.pay_date <= @pCheckDate_to))
              AND (@pUnion_from IS NULL
-                   OR (unLocal.union_id >= @pUnion_from
-                       AND unLocal.union_id <= @pUnion_to))
+                   OR (unLocal.union_local_id IN (SELECT union_local_id
+                                                          FROM   #tmp_union_local_id))
+			)
              AND (@pContract_from IS NULL
-                   OR (cont.contract_name >= @pContract_from
-                       AND cont.contract_name <= @pContract_to))
+                   OR (cont.contract_id IN (SELECT contract_id
+                                                          FROM   #tmp_contract_id))
+				)
              AND office.Process_Center_Name = isnull(@pOffice, office.Process_Center_Name)
              AND (@pClient_from IS NULL
-                   OR (cli.am_customer_num >= @pClient_from
-                       AND cli.am_customer_num <= @pClient_to))
+                   OR (cli.client_id IN (SELECT client_id
+                                                          FROM   #tmp_client_id))
+
+				   )
              AND (@pProject_from IS NULL
-                   OR (proj.proj_name >= @pProject_from
-                       AND proj.proj_name <= @pProject_to))
+                   OR (proj.project_id IN (SELECT project_id
+                                                          FROM   #tmp_project_id))
+				   )
              AND (frLine.is_incl_holiday = 0
                   AND frLine.is_incl_gross = 0
                   AND frLine.is_incl_vacation = 1)
@@ -473,6 +476,32 @@ AS
 
 	  If Object_id('tempdb..#payTypeIDs') is not null
 	     Drop Table #payTypeIDs
+
+      IF OBJECT_ID('tempdb..#generic_union_keys') IS NOT NULL
+--        DROP TABLE #generic_union_keys
+
+      IF OBJECT_ID('tempdb..#generic_keys') IS NOT NULL
+        DROP TABLE #generic_keys
+
+      IF OBJECT_ID('tempdb..#generic_union_data') IS NOT NULL
+        DROP TABLE #generic_union_data
+
+      --	local tables
+      IF OBJECT_ID('tempdb..#tmpAddr') IS NOT NULL
+        DROP TABLE #tmpaddr
+
+      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
+        DROP TABLE #tresult
+
+      IF OBJECT_ID('tempdb..#tmpBatches') IS NOT NULL
+        DROP TABLE #tmpbatches
+
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
   END 
 
 GO
