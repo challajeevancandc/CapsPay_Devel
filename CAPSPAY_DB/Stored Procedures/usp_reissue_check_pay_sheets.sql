@@ -190,7 +190,7 @@ AS
                  --INNER JOIN #tmp_keys ON tch.Timecard_Header_Id=#tmp_keys.positive_timecard_header_id
                  INNER JOIN #tmp_all_keys ON #tmp_All_Keys.reissue_timecard_header_id = tch.timecard_header_id
 
-          --Positive Payment Lines
+          --negetive Payment Lines
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
                        bank_id,
@@ -244,58 +244,7 @@ AS
           WHERE      pp.is_deleted = 0
                      AND pp.amount > 0;
 
-          INSERT INTO Capspay.Ps_Payment
-                      (pay_sheet_id,
-                       bank_id,
-                       ps_payment_void_from_id,
-                       ps_payment_reissue_from_id,
-                       payment_type,
-                       is_sep_expense,
-                       payment_status,
-                       payment_number,
-                       amount,
-                       check_number,
-                       bank_name,
-                       bank_route,
-                       acct_type,
-                       bank_acct,
-                       limit_amount,
-                       memo_line,
-                       is_deleted,
-                       update_count,
-                       created_on,
-                       cleared_datetime,
-                       updated_on,
-                       updated_by,
-                       timecard_header_void_id)
-          SELECT     DISTINCT
-                     #tmp_Keys.reissue_pay_sheet_id,
-                     bank_id,
-                     NULL AS ps_payment_void_from_id,
-                     pp.ps_payment_id AS ps_payment_reissue_from_id,
-                     pp.Payment_Type AS payment_type,
-                     is_sep_expense,
-                     pp.payment_status AS payment_status,
-                     payment_number,
-                     amount,
-                     0 AS check_number,
-                     pp.Bank_Name AS bank_name,
-                     pp.Bank_Route AS bank_route,
-                     pp.Acct_Type AS acct_type,
-                     pp.Bank_Acct AS bank_acct,
-                     limit_amount,
-                     memo_line,
-                     0 AS is_deleted,
-                     0 AS update_count,
-                     GETDATE() AS created_on,
-                     NULL AS cleared_datetime,
-                     GETDATE() AS updated_on,
-                     @P_User_Id AS updated_by,
-                     NULL AS timecard_header_void_id
-          FROM       Capspay.Ps_Payment pp
-          INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
-          WHERE      pp.is_deleted = 0
-                     AND pp.amount > 0;
+          
 
           --Positive Deduction Lines
           INSERT INTO Capspay.Ps_Deduction
