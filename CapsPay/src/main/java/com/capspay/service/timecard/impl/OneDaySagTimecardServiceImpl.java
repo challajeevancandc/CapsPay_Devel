@@ -834,7 +834,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					grossDto.setUpdateCount(0);
 					grossDto.setUpdateDatetime(new Date());
 					grossDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-					
+					grossDto.setWorkStartDate(timecardDay.getGridDate());
+					grossDto.setWorkEndDate(timecardDay.getGridDate());
 					// read Gross TK Values
 					oneDayPayAssignmentDto.setPayCode(grossDto.getPayTypeCode());
 					oneDayPayAssignmentDto.setContractId(grossDto.getContractId());
