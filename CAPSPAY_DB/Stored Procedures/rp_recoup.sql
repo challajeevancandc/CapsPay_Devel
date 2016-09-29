@@ -1,4 +1,4 @@
-ALTER PROCEDURE [Capspay].[rp_recoup] @Pclient_From    VARCHAR(50),
+CREATE PROCEDURE [Capspay].[rp_recoup] @Pclient_From    VARCHAR(50),
                                        @Pclient_To      VARCHAR(50),
                                        @Pinvoice_From   VARCHAR(50),-- Recoup Invoice --
                                        @Pinvoice_To     VARCHAR(50),

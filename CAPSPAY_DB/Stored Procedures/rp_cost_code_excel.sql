@@ -1,33 +1,34 @@
 SET Quoted_identifier ON
-
 Go
 
 SET Ansi_nulls ON
-
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_cost_code_excel] @pOffice            VARCHAR(50),
-                                            @pClient_from       VARCHAR(MAX),
-                                            @pProject_from      VARCHAR(MAX),
-                                            @pInvoiceGroup_from VARCHAR(50),
-                                            @pInvoiceGroup_To   VARCHAR(50),
-                                            @pInvoice_from      VARCHAR(50),
-                                            @pInvoice_to        VARCHAR(50),
-                                            @pCPJob_from        VARCHAR(MAX),
-                                            @pCPJob_to          VARCHAR(MAX),
-                                            @pBatch_from        VARCHAR(50),
-                                            @pBatch_to          VARCHAR(50),
-                                            @pWorkState         VARCHAR(MAX),
-                                            @pResState          VARCHAR(MAX),
-                                            @pInvoiceDate_from  VARCHAR(50),
-                                            @pInvoiceDate_to    VARCHAR(50),
-                                            @pWorkDate_from     VARCHAR(50),
-                                            @pWorkDate_to       VARCHAR(50),
-                                            @pAggregateBy       VARCHAR(50),
-                                            @pPrintParams       VARCHAR(1),
-                                            @pRadioButton       VARCHAR(1),-- suppress subtotals    
-                                            @pEor               VARCHAR(50),
-                                            @pUserId            VARCHAR(50)
+CREATE PROCEDURE [CapsPay].[rp_cost_code_excel] 
+			 @Poffice            VARCHAR(50),
+                @Pclient_From       VARCHAR(50),
+                @Pclient_To         VARCHAR(50),
+                @Pproject_From      VARCHAR(50),
+                @Pproject_To        VARCHAR(50),
+                @Pinvoicegroup_From VARCHAR(50),
+                @Pinvoicegroup_To   VARCHAR(50),
+                @Pinvoice_From      VARCHAR(50),
+                @Pinvoice_To        VARCHAR(50),
+                @Pcpjob_From        VARCHAR(50),
+                @Pcpjob_To          VARCHAR(50),
+                @Pbatch_From        VARCHAR(50),
+                @Pbatch_To          VARCHAR(50),
+                @Pworkstate         VARCHAR(50),
+                @Presstate          VARCHAR(50),
+                @Pinvoicedate_From  VARCHAR(50),
+                @Pinvoicedate_To    VARCHAR(50),
+                @Pworkdate_From     VARCHAR(50),
+                @Pworkdate_To       VARCHAR(50),
+                @Paggregateby       VARCHAR(50),
+                @Pprintparams       VARCHAR(1),
+                @Pradiobutton       VARCHAR(1),-- suppress subtotals    
+                @Peor               VARCHAR(50),
+                @Puserid            VARCHAR(50)		   
 AS
     SPROC:
 
@@ -375,6 +376,7 @@ AS
            parameters            VARCHAR(500)
         )
 
+     	    
       EXEC [CapsPay].rp_cost_code_excel_data
         @pOffice,
         @pClient_from,
