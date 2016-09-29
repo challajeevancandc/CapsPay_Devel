@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_delete_timecard] (@P_Tch_Id   VARCHAR(1000),
                                                   @P_User_Id  INT,
@@ -42,6 +45,8 @@ AS
       BEGIN Try
           IF @P_Tch_Id IS NULL
             RETURN
+
+          BEGIN TRAN
 
           UPDATE Capspay.Tc_Timecard_Header
           SET    is_deleted = 1,
@@ -145,9 +150,13 @@ AS
                                               AND tch_tk.is_deleted = 0
 
           SET @Return = 1
+
+          COMMIT TRAN
       END Try
 
       BEGIN Catch
+          ROLLBACK TRAN
+
           SET @Return=0
           SET @V_Error = error_number()
           SET @V_Error_Msg = error_message()
@@ -159,4 +168,4 @@ AS
         DROP TABLE #v_tch_id_list
   END
 
-GO
+Go 
