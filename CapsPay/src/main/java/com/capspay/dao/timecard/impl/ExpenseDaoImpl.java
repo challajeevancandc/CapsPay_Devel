@@ -80,7 +80,9 @@ public class ExpenseDaoImpl implements ExpenseDao {
 	
 	@Override
 	public Expense saveOrUpdateExpense(Expense expense) {
-		return entityManager.merge(expense);
+		expense = entityManager.merge(expense);
+		entityManager.flush();
+		return expense;
 	}
 	
 	@Override
