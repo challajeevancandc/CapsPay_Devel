@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 -- =============================================
@@ -35,13 +34,14 @@ BEGIN
 
     SELECT 
 	   sheet.Eor_Employee_Id, 
-	   MIN(tcg.Work_Start_Date) workStartDate, 
-	   MAX(tcg.Work_End_Date) AS workEndDate,
+	   MIN(ISNULL(tcg.Work_Start_Date, tcd.G_Date)) workStartDate, 
+	   MAX(ISNULL(tcg.Work_End_Date, tcd.G_Date)) AS workEndDate,
 	   eo.Pay_Frequency, 
 	   MAX(cp.Garnishment_Work_Week) AS garnishmentWorkWeek
     INTO #zz_employee_info    
     FROM CapsPay.Tc_Timecard_Gross tcg
     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+    INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Day_Id = tcg.Timecard_Day_Id AND tch.Timecard_Header_Id = tcd.Timecard_Header_Id AND tcd.Is_Deleted= 0 
     INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
     INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
     INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
@@ -86,4 +86,8 @@ BEGIN
     ) ytd ON ytd.Eor_Employee_Id = t1.Eor_Employee_Id AND t1.work_period = ytd.work_period
 	
 END
+
+
+
+
 GO
