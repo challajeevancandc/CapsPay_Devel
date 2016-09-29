@@ -253,7 +253,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					labelClsExtra : 'timecardCls',
 					reference : 'startofWeekField',
 					listeners : {
-						change : 'setGridDates'						
+						blur : 'setGridDates'						
 					}
 				}, {
 					xtype : 'displayfield',
