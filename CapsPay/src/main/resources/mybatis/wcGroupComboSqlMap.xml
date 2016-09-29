@@ -62,12 +62,7 @@
 		           wstate.rate AS rate,
 		           wstate.limit AS limit,
 		           wstate.effective_date AS effectiveDate,
-		           wstate.import_datetime AS importDatetime,
-		           wstate.import_file_name AS importFileName,
-		           wstate.updated_on AS updateDatetime,
-		           wstate.is_deleted AS deleted,
-		           wstate.update_count AS updateCount,
-		           wstate.updated_by AS updateUser
+		           wstate.sub_wc_code AS subWorkersCompCode
 		FROM       Capspay.Cf_Wc_State wstate WITH ( NOLOCK )
 		INNER JOIN Capspay.Cf_Wc_Group wgrp WITH ( NOLOCK ) ON wgrp.wc_group_id = wstate.wc_group_id
 		                                                       AND wgrp.is_deleted = 0
@@ -98,8 +93,7 @@
     <select id="getWcGroupDetails" resultType="com.capspay.dto.setup.wcGroupDetail" parameterType="java.util.Map">
 		SELECT    TOP 1
 		          cfs.wc_state_id AS wcGroupDetailId,
-		          cwc.wc_code_id AS wcCodeId,
-				  cfs.sub_wc_code AS subWorkersCompCode
+		          cwc.wc_code_id AS wcCodeId
 		FROM      Capspay.Cf_Wc_State cfs WITH ( NOLOCK )
 		LEFT JOIN Capspay.Cf_Wc_Code cwc WITH ( NOLOCK ) ON cwc.wc_code_id = cfs.wc_code_id
 		                                    AND cwc.is_deleted = 0
