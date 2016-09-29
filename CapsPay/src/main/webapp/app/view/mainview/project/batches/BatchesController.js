@@ -319,6 +319,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	onBatchStatusSelect : function() {
 		var me = this;
+		me.resetFormData(false);
 		me.loadBatchList();
 	},
 
@@ -329,12 +330,27 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		} else {
 			me.lookupReference('projectNameColumn').hide();
 		}
+		me.resetFormData(false);
 		me.loadBatchList();
 	},
 
-	loadBatchList : function() {
+	
+	resetFormData : function(isClear) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('batchesForm'));
+		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
+		me.lookupReference('shootDaysCmb').reset();
+		if (isClear == true) {
+			me.enableOrDisableButtons(false, true, true, true, true, true);
+		} 
+		me.setShootDateField();
+		me.setFieldValues();
+	},
+	
+	
+	loadBatchList : function() {
+		var me = this;
+		//me.resetFormFields(me.lookupReference('batchesForm'));
 		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 		me.setShootDateField();
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -575,7 +591,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onworkStartDateChange : function(field, newValue, oldValue) {
 		var me = this;
 		if (Helper.isVenueClient()) {
-			this.setDefaultGrid(7);
+			me.setDefaultGrid(7);
 		}
 		var maxDate = new Date();
 		var minDate = new Date();
@@ -862,12 +878,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	onClearBtnClick : function() {
 		var me = this;
-		me.resetFormFields(me.lookupReference('batchesForm'));
+		me.resetFormData(true);
+		/*me.resetFormFields(me.lookupReference('batchesForm'));
 		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 		me.lookupReference('shootDaysCmb').reset();
 		me.enableOrDisableButtons(false, true, true, true, true, true);
 		me.setShootDateField();
-		me.setFieldValues();
+		me.setFieldValues();*/
 
 	},
 
@@ -1065,7 +1082,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		var maxDate = new Date();
 		var minDate = new Date();
-		var workStartDate = new Date(me.lookupReference('txtWorkStartDate').getValue());
+		//var workStartDate = new Date(me.lookupReference('txtWorkStartDate').getValue());
 		minDate.setDate(minDate.getDate() - 180);
 		maxDate.setDate(maxDate.getDate() + 180);
 		/*if (workStartDate > maxDate || workStartDate < minDate) {
