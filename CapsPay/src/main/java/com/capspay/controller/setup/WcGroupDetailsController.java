@@ -120,6 +120,11 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Sub W/C Code");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
 			List<ExcelRowData> rowList = new ArrayList<ExcelRowData>();
 			
 			for (WcGroupDetailDto wcGroupDetailExportData : wcGroupDetailExportList) {
@@ -173,6 +178,12 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(wcGroupDetailExportData.getEffectiveDate());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.lOCKED);
+				columnData.setColumnValue(wcGroupDetailExportData.getSubWorkersCompCode());
 				columnDataList.add(columnData);
 				
 				row.setExcelColumnDataList(columnDataList);
