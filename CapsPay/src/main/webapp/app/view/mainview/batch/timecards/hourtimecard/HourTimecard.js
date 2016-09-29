@@ -651,32 +651,37 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								name : 'tk1Value',
 								tabIndex : 6,
 								enableKeyEvent:true,
-								listeners:{
-									specialkey:function(field,e){
-										if(e.getKey()===e.TAB){
-											e.stopEvent();
-											var form=field.up('form');
-											var btn=form.up().down('*[itemId=saveandNewBtn]');
-											btn.focus();
-										}
-									}
-								}
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}								
 							}, {
 								fieldLabel : 'TK2',
 								reference : 'tk2Name',
-								name : 'tk2Value'
+								name : 'tk2Value',
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}
 							}, {
 								fieldLabel : 'TK3',
 								reference : 'tk3Name',
-								name : 'tk3Value'
+								name : 'tk3Value',
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}
 							}, {
 								fieldLabel : 'TK4',
 								reference : 'tk4Name',
-								name : 'tk4Value'
+								name : 'tk4Value',
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}
 							}, {
 								fieldLabel : 'TK5',
 								reference : 'tk5Name',
-								name : 'tk5Value'
+								name : 'tk5Value',
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}
 							}]
 						}, {
 							xtype : 'fieldcontainer',
@@ -692,23 +697,38 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							items : [{
 								fieldLabel : 'TK6',
 								reference : 'tk6Name',
-								name : 'tk6Value'
+								name : 'tk6Value',
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}
 							}, {
 								fieldLabel : 'TK7',
 								reference : 'tk7Name',
-								name : 'tk7Value'
+								name : 'tk7Value',
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}
 							}, {
 								fieldLabel : 'TK8',
 								reference : 'tk8Name',
-								name : 'tk8Value'
+								name : 'tk8Value',
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}
 							}, {
 								fieldLabel : 'TK9',
 								reference : 'tk9Name',
-								name : 'tk9Value'
+								name : 'tk9Value',
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}
 							}, {
 								fieldLabel : 'TK10',
 								reference : 'tk10Name',
-								name : 'tk10Value'
+								name : 'tk10Value',
+								listeners: {
+									specialKey: 'onTrackingKeysBlur'
+								}
 							}]
 						}]
 					}, {

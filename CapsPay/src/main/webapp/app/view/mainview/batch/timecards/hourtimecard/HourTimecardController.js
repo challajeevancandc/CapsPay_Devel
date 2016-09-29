@@ -2506,6 +2506,47 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			});
 			workStatusStore.load();
 		}
+	},	
+	
+	onTrackingKeysBlur: function(field, e) {
+		if (!e.shiftKey && e.getKey() === e.TAB) {
+			var me = this;
+			var maxTrackingKeyId = 10;
+			var trackingKeyRef = field.getReference();
+			var regexPattern = /\d+/;
+			var currTrackingKeyId = trackingKeyRef.match(regexPattern)[0];
+			function hasNextTrackingKey(me, trackingKeyId) {				
+				var maxTrackingKeyId = 10;				
+				var nextKeyId = ++trackingKeyId;
+				var hasTrackingKey = false;
+				
+				for (var i = trackingKeyId; i <= maxTrackingKeyId; i++) {
+					var nextTrackingKey = me.lookupReference('tk' + nextKeyId + 'Name');
+					if (nextTrackingKey && !nextTrackingKey.isHidden()) {
+						hasTrackingKey = true;
+						return true;
+					}
+				}
+				
+				return hasTrackingKey;
+			}
+			if (currTrackingKeyId && currTrackingKeyId.length > 0 && !Number.isNaN(currTrackingKeyId)) {
+				currTrackingKeyId = Number.parseInt(currTrackingKeyId);
+				var isNextTrackingKeyAvailable = hasNextTrackingKey(me, currTrackingKeyId);		
+				if (!isNextTrackingKeyAvailable) {
+					e.stopEvent();
+					var saveBtn = me.lookupReference('saveAsNewButton'); //form.down('button[reference=saveAsNewButton]');
+		            var updateBtn = me.lookupReference('updateButton');
+		            if (updateBtn && !updateBtn.isDisabled()) {
+		            	console.log('updateBtn');
+		            	updateBtn.focus();
+		            } else if (saveBtn) {     
+		            	console.log('saveBtn');
+		        		saveBtn.focus();
+		            }					
+				}
+			}			
+		}		
 	}
 
 });
