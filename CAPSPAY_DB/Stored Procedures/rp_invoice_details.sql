@@ -1,10 +1,11 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_details] @P_Invoice_Id   BIGINT,
-                                               @P_Is_Feedetail SMALLINT,
-                                               @P_Is_Bmp       SMALLINT
+                                                @P_Is_Feedetail SMALLINT,
+                                                @P_Is_Bmp       SMALLINT
 AS
   BEGIN
       SET Nocount ON;
@@ -249,7 +250,8 @@ AS
                                                AND sheet.is_deleted = 0
       INNER JOIN Capspay.Tc_Fringe fringe ON tcHed.timecard_header_id = fringe.timecard_header_id
                                              AND fringe.is_deleted = 0
-      INNER JOIN Capspay.Fr_Fringe_Line frLine ON fringe.fr_fringe_line_id = frLine.fr_fringe_line_id AND frLine.Is_Bill_To_Client = 1
+      INNER JOIN Capspay.Fr_Fringe_Line frLine ON fringe.fr_fringe_line_id = frLine.fr_fringe_line_id
+                                                  AND frLine.is_bill_to_client = 1
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
       INNER JOIN Capspay.Tc_Timecard_Day tcDay ON fringe.timecard_day_id = tcDay.timecard_day_id
                                                   AND tcDay.is_deleted = 0
@@ -367,7 +369,7 @@ AS
                  3 AS category,
                  1 AS category_order,
                  taxType.description AS item_description,
-                 ISNULL(taxes.work_state,''),
+                 isnull(taxes.work_state, ''),
                  taxType.sort_order AS sort_order,
                  SUM(isnull(taxes.amount_billed_on, 0)) AS billed_on,
                  isnull(taxes.tax_rate, 0.0000) AS actual_rate,
@@ -386,7 +388,7 @@ AS
       GROUP      BY
         batch.invoice_id,
         taxType.description,
-        ISNULL(taxes.work_state,''),
+        isnull(taxes.work_state, ''),
         taxType.sort_order,
         COALESCE(taxes.calc_by, '%'),
         isnull(taxes.tax_rate, 0.0000)
@@ -411,7 +413,7 @@ AS
                  5 AS category,
                  3 AS category_order,
                  feeType.description AS item_description,
-                 ISNULL(fees.work_state,''),
+                 isnull(fees.work_state, ''),
                  0 AS sort_order,
                  SUM(isnull(fees.amount_billed_on, 0)) AS billed_on,
                  iif(clientfee.rate != 0, isnull(clientfee.rate, feeType.rate), feeType.rate) AS actual_rate,
@@ -438,7 +440,7 @@ AS
       GROUP      BY
         batch.invoice_id,
         feeType.description,
-        ISNULL(fees.work_state,''),
+        isnull(fees.work_state, ''),
         feeType.rate_type,
         iif(clientfee.rate != 0, isnull(clientfee.rate, feeType.rate), feeType.rate)
 
@@ -458,8 +460,8 @@ AS
                  'Workers Compensation' AS category_name,
                  4 AS category,
                  2 AS category_order,
-                 CONCAT(IIF(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),' ',ISNULL(wctype.Description,'')) AS item_description,
-                 ISNULL(comp.work_state,''),
+                 concat(iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'), ' ', CONCAT(ISNULL(wcState.sub_wc_code,''),'-',ISNULL(wctype.description, ''))) AS item_description,
+                 isnull(comp.work_state, ''),
                  1 AS sort_order,
                  SUM(isnull(comp.amount_billed_on, 0)) AS billed_on,
                  MAX(wcState.rate) AS actual_rate,
@@ -487,8 +489,8 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
-        CONCAT(IIF(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),' ',ISNULL(wctype.Description,'')),
-        ISNULL(comp.work_state,''),
+        concat(iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'), ' ', CONCAT(ISNULL(wcState.sub_wc_code,''),'-',ISNULL(wctype.description, ''))),
+        isnull(comp.work_state, ''),
         comp.calc_by
 
       --
@@ -975,4 +977,5 @@ AS
         DROP TABLE #sub1;
   ----------------------------------------------------------------------------------------------------
   END;
-GO
+
+Go 
