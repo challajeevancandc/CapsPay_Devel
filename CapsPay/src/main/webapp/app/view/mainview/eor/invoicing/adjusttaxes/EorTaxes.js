@@ -142,7 +142,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 				name : 'amount',
 				minValue : 0,
 				listeners : {
-					blur : 'changeNetTotal'
+					change : 'changeNetTotal'
 				}
 			}
 		}, {
