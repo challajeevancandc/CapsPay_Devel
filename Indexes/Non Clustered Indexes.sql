@@ -502,7 +502,7 @@ CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Eor_Id_Cat_Typ
 GO
 CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (  Cost_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Eor_Id , Overhead_Type_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val )   
 GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (  Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Cost_Group_Id , Overhead_Type_Id , Tk1_Val )   
+CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (Is_Deleted) INCLUDE (Cost_Group_Id, Eor_Id, Cat_Type_Id, Overhead_Type_Id, Tk1_Val)
 GO
 CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Overhead_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (  Overhead_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Cost_Group_Id , Tk1_Val )   
 GO
@@ -706,7 +706,7 @@ CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Is_Deleted ON CapsPay
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_State ON CapsPay.Tc_Timecard_Billing_Deduction (  State ASC  )    
 GO
-CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Calc_By , Client_Prod_Job_Num_Id , Deduction_Type_Id , Description , Schedule_Occupation_Id , Tax_Rate , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Work_Date , Work_State,State )
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Calc_By , Client_Prod_Job_Num_Id , Deduction_Type_Id , Description , Schedule_Occupation_Id , State , Tax_Rate , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Work_Date , Work_State,Taxable_Amount )
 GO
 CREATE NONCLUSTERED INDEX IX_Ps_Payment_Check_Number_Is_Deleted ON CapsPay.Ps_Payment (  Check_Number ASC  , Is_Deleted ASC  )   INCLUDE ( Pay_Sheet_Id , Ps_Payment_Reissue_From_Id )   
 GO
@@ -849,4 +849,14 @@ GO
 CREATE INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Pay_Date], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Group_Id],Eor_Id,Bank_Id)
 GO
 CREATE INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Pay_Date], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Eor_Id])
+GO
+CREATE NONCLUSTERED INDEX IX_Cost_Group_Id_Cat_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail (Cost_Group_Id,Cat_Type_Id,Is_Deleted) INCLUDE (Cost_Code_Id)
+GO
+CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Occupation_Schedule_Id_Is_Deleted ON CapsPay.Hg_Schedule_Occupation (Schedule_Id, Is_Deleted) INCLUDE (Schedule_Occupation_Id, Occ_Code, Description, Guarantee_Hours, Distant_Guarantee_Hours, Guarantee_Days, Distant_Guarantee_Days, Is_Active, Update_Count, Updated_By)
+GO
+CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Eor_Id_Cat_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (Eor_Id, Cat_Type_Id, Is_Deleted) INCLUDE (Cost_Group_Id, Overhead_Type_Id, Tk1_Val)
+GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Tk1_Val_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (Tk1_Val, Is_Deleted) INCLUDE (Timecard_Billing_Deduction_Id, Timecard_Header_Id, Deduction_Type_Id, Schedule_Occupation_Id, Work_Date, Work_State, Description)
+GO
+CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Eor_Id_Overhead_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (Cost_Group_Id, Eor_Id, Overhead_Type_Id, Is_Deleted) INCLUDE (Cat_Type_Id, Tk1_Val)
 GO
