@@ -440,7 +440,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
 		}
-
 	},
 
 	checkIsUserAuthorizedEorEmployeeData : function() {
@@ -855,6 +854,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 					me.lookupReference('tbDeleteBtn').setDisabled(false);
 					me.checkIsUserAuthorizedEorEmployeeData();
+
+					if (me.lookupReference('isDirectDepositCb')) {
+						me.lookupReference('isDirectDepositCb').setValue(eorEmployeeDataRecord.get('isDirectDeposit'));
+					}
 //					Ext.MessageBox.hide();
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -1807,7 +1810,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
 			currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
 			currentForm.updateUser = Helper.getLoginUserId();
-			
 			if (me.lookupReference('isDirectDepositCb')) {
 				currentForm.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
 			}
