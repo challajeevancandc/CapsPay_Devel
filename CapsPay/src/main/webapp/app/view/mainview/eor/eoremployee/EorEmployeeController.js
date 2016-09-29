@@ -829,6 +829,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('eorEmployeeI9Form').reset();
 					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
 					var stateStore = me.getStore('stateComboList');
+					var mailingCountry = me.lookupReference('mailingCountry');
 					stateStore.filter('iso', eorEmployeeDataRecord.data.pCountry);
 					if (eorEmployeeDataRecord.data.mailingCountry != null || eorEmployeeDataRecord.data.mailingCountry != "") {
 						var stateMailingStore = me.getStore('stateComboMailingList');
@@ -836,7 +837,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 					me.lookupReference('eorEmployeeDataForm').loadRecord(eorEmployeeDataRecord);
 					if (eorEmployeeDataRecord.data.mailingCountry == null || eorEmployeeDataRecord.data.mailingCountry == "") {
-						me.lookupReference('mailingCountry').setValue('US');
+						mailingCountry.setValue('US');
+						var stateMailingStore = me.getStore('stateComboMailingList');
+						stateMailingStore.filter('iso', 'US');
 					}
 					me.setEorEmployeeData(eorEmployeeDataRecord.data);
 					me.lookupReference('unlockSSN').setValue(0);
