@@ -1383,6 +1383,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	loadEorEmployeeDeductionTabList : function() {
 		var me = this;
+		me.lookupReference('eorEmployeeDeductionGrid').getStore().clearFilter();
 		var eorEmployeeDeductionStore = me.getStore('eorEmployeeDeductionListTab');
 		if (me.lookupReference('eorEmployeeId').getValue()) {
 			eorEmployeeDeductionStore.getProxy().setExtraParams({
@@ -3213,6 +3214,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeDeductionBtnClick : function() {
 		var me = this;
 		me.isBillableDeduction = false;
+		me.lookupReference('eorEmployeeDeductionGrid').getStore().clearFilter();
 		me.lookupReference('eorEmployeeDeductionForm').reset();
 		me.lookupReference('deleteEorEmployeeDeduction').disable();
 		me.lookupReference('calculateByCmb').enable();
