@@ -35,7 +35,7 @@ AS
                totals     VARCHAR(10),
                localgross DECIMAL(18, 2),
                localwh    DECIMAL(18, 2),
-               localcode  VARCHAR(50)
+               localcode  VARCHAR(255)
             )
 
           INSERT INTO #tmp_results
