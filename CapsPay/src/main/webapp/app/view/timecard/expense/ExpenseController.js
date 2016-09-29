@@ -561,8 +561,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
         }
 	},
 	
-	onTrackingKeysBlur: function(field, e) {
-		if (!e.shiftKey && e.getKey() === e.TAB) {
+	onTrackingKeysBlur: function(field, e) {		
+		if (!e.shiftKey && e.getKey() === e.TAB) {			
 			var me = this;
 			var maxTrackingKeyId = 10;
 			var trackingKeyRef = field.getReference();
@@ -587,7 +587,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				currTrackingKeyId = Number.parseInt(currTrackingKeyId);
 				var isNextTrackingKeyAvailable = hasNextTrackingKey(me, currTrackingKeyId);		
 				if (!isNextTrackingKeyAvailable && me.lookupReference('saveButton')) {
-					me.lookupReference('saveButton').focus(true, 10);
+					e.stopEvent();
+					me.lookupReference('saveButton').focus();
 				}
 			}			
 		}		
