@@ -133,7 +133,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setPayDate(payDate);
 		
 		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
-			result.setStatus(gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser));
+			String status = gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser);
+			if (PROCESSED.equalsIgnoreCase(status)) {
+				if (!paymentService.processReissuePayments(invoiceGroupId, updateUser)) {
+					status = ERRORED;
+				}
+			}
+			result.setStatus(status);
 			isFinalized = 1;
 		} else {
 			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);

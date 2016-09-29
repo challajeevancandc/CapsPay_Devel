@@ -517,6 +517,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser) {
 		logger.info("GtnServiceImpl -> reIssueChecks");
 		return gtnCalculationDao.reIssueChecks(invoiceGroupId, payDate, updateUser);

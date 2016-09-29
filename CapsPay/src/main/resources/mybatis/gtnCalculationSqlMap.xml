@@ -582,4 +582,17 @@
 		SET Is_Checks_Printed = 1, status = 'Processed'
 		WHERE Invoice_Group_Id = #{invoiceGroupId}
 	 </update>
+	 
+	 <select id="getReissueEmployeeDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnReissuePaymentDto">
+	 	SELECT 
+	 		sheet.Invoice_Group_Id AS invoiceGroupId,
+			sheet.Eor_Employee_Id AS eorEmployeeId,
+			sheet.Ssn,
+			CONCAT(sheet.Last_Name, sheet.First_Name) AS employeeName,
+			sheet.Pay_Sheet_Id AS paySheetId,
+			0 isPayExpenseSepCheck,
+			sheet.Net_Amount AS totalNet
+		FROM CapsPay.Ps_Pay_Sheet sheet WITH (NOLOCK)
+		WHERE Invoice_Group_Id = #{invoiceGroupId} AND Is_Deleted = 0
+	 </select>
 </mapper>

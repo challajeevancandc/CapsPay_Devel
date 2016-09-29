@@ -12,7 +12,6 @@ import static com.capspay.utils.GtnConstants.VOID_TYPE_CHECK_CASHED_W;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
@@ -28,6 +27,7 @@ import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
+import com.capspay.dto.gtn.GtnReissuePaymentDto;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.gtn.GtnCalculationService;
@@ -530,6 +530,26 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		return true;
 	}
 	
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	public boolean processReissuePayments(Long invoiceGroupId, Integer updateUser) throws Exception {
+		logger.info("processReissuePayments - started");
+		List<GtnReissuePaymentDto> reissuePayments = gtnCalculationService.getReissueEmployeeDetails(invoiceGroupId);
+		
+		// Take latest information from eor employee
+		if (reissuePayments != null && !reissuePayments.isEmpty()) {
+			for (GtnReissuePaymentDto gtnReissuePaymentDto : reissuePayments) {
+				checkForPayments(invoiceGroupId, gtnReissuePaymentDto.getEorEmployeeId(), gtnReissuePaymentDto.getSsn(),
+						gtnReissuePaymentDto.getEmployeeName(), gtnReissuePaymentDto.getPaySheetId(),
+						gtnReissuePaymentDto.getIsPayExpenseSepCheck(), gtnReissuePaymentDto.getTotalNet(), updateUser);
+			}
+		}
+		logger.info("processReissuePayments - Completed");
+		return true;
+	}
+	
+	
 	private void updatePaySheetNet(final Long paySheetId, BigDecimal netAmount, int updateUser) throws Exception {
 		gtnService.updatePaySheetNet(paySheetId, netAmount, updateUser);
 	}
@@ -547,8 +567,6 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationService.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
 			
 			BigDecimal net = totalNet;
-			
-			
 			
 			if (employeeBankAccounts != null && !employeeBankAccounts.isEmpty()) {
 				// Eor employee has Payment set up 

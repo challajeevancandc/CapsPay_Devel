@@ -21,6 +21,7 @@ import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.GtnPsPaymentDto;
+import com.capspay.dto.gtn.GtnReissuePaymentDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
@@ -176,5 +177,7 @@ public interface GtnCalculationDao {
 	void updateOffsettingDeductions(List<GtnGarnishmentRecoupDto> deductions);
 
 	GtnBatchInfoDto getBatchInfoByBatchIds(List<Long> batchIds);
+
+	List<GtnReissuePaymentDto> getReissueEmployeeDetails(Long invoiceGroupId);
 
 }
