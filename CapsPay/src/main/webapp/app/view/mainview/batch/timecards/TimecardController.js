@@ -940,7 +940,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var paramsObject = {
 			batchId : batchId,
 			action : process,
-			updateUser : Helper.getLoginUserId()
+			userId : Helper.getLoginUserId()
 		};
 
 		Ext.Ajax.setTimeout(360000);
