@@ -51,6 +51,7 @@ import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
+import com.capspay.dto.gtn.GtnReissuePaymentDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
@@ -696,6 +697,12 @@ import com.symmetry.ste.FederalFilingStatus;
 	public List<GtnEmployeePaymentDto> getEorEmployeePaymentList(final Long invoiceGroupId, final Integer eorEmployeeId) {
 		logger.info("getEorEmployeePaymentList");
 		return gtnCalculationDao.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
+	}
+	
+	@Override
+	public List<GtnReissuePaymentDto> getReissueEmployeeDetails(final Long invoiceGroupId) {
+		logger.info("getReissueEmployeeDetails");
+		return gtnCalculationDao.getReissueEmployeeDetails(invoiceGroupId);
 	}
 	
 	@Override

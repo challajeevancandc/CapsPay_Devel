@@ -19,7 +19,7 @@ import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
-import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.dto.gtn.GtnReissuePaymentDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
@@ -124,5 +124,7 @@ public interface GtnCalculationService {
 			Integer workPeriod);
 
 	GtnBatchInfoDto getBatchInfoByBatchIds(List<Long> batchIds);
+
+	List<GtnReissuePaymentDto> getReissueEmployeeDetails(Long invoiceGroupId);
 
 }

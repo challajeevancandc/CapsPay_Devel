@@ -34,6 +34,7 @@ import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.GtnPsPaymentDto;
+import com.capspay.dto.gtn.GtnReissuePaymentDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
@@ -353,6 +354,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("eorEmployeeId", eorEmployeeId);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeePaymentList", params);
+	}
+	
+	
+	@Override
+	public List<GtnReissuePaymentDto> getReissueEmployeeDetails(final Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getReissueEmployeeDetails");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getReissueEmployeeDetails", invoiceGroupId);
 	}
 	
 	@Override
