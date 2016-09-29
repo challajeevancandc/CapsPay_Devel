@@ -1267,54 +1267,49 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	 * 
 	 * @return true, if successful
 	 */		
-	setGridDates : function(dateField, newValue, oldValue) {
+	setGridDates : function(dateField) {
 		var me = this;
 		var isDateSet = true;
 		try {
-			if (dateField.isValid() && dateField.getRawValue().length == 10) {
-				if (me.lookupReference('startofWeekField').getRawValue() != '' && me.lookupReference('startofWeekField').getRawValue().length > 0) {
-					/*
-					 * var startOfWeek = Ext.util.Format.date(me.lookupReference('startofWeekField').getRawValue(),'m/d/Y'); if (startOfWeek == Ext.util.Format.date(me.crewTimecardData.startOfWeek,'m/d/Y') && startOfWeek ==
-					 * Ext.util.Format.date(me.getStore('timecardDayList').getAt(0).get('gridDate'),'m/d/Y')) { return false; }
-					 */
-					var startOfWeek = Ext.util.Format.date(me.lookupReference('startofWeekField').getRawValue(), 'Y-m-d');
-					if (startOfWeek == me.crewTimecardData.startOfWeek && startOfWeek == me.getStore('timecardDayList').getAt(0).get('gridDate')) {
-						return false;
-					}
-					var startDate = Ext.Date.parse(me.lookupReference('startofWeekField').getRawValue(), 'm/d/Y');
-					if (me.crewTimecardData.timecardSOW == "SUNPRIOR") {
-						// backdate start of week to Sunday prior
-						var dow = startDate.getDay();
-						if (dow != 0) {
-							startDate = Ext.Date.subtract(new Date(me.lookupReference('startofWeekField').getValue()), Ext.Date.DAY, dow);
-							me.lookupReference('startofWeekField').setValue(startDate);
-						}
-					}
-					if (newValue != null && oldValue != null && newValue != oldValue) {
-						var timecardDayList = me.getStore('timecardDayList');
-						for (var j = 0; j < timecardDayList.getCount(); j++ ) {
-							var record = timecardDayList.getAt(j);
-							// record.set('gridDate', startDate);
-							record.set('gridDate', Ext.util.Format.date(startDate, 'Y-m-d'));
-							// record.set('gridDayOfWeek', startDate.getDay());
-							record.commit();
-							startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
-							record.set('isHoliday', false);
-						}
-						me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(me.lookupReference('startofWeekField').getValue()), Ext.Date.DAY, 7);
-						me.lookupReference('holidayColumn').hide();
-						me.isStartOfWeekChanged = 1;
-						if (me.requestType == "CopyTimesSameEmployee") {
-							me.checkBatchDefaultsForRetainTC();
-						} else {
-							me.checkBatchDefaults();
-						}
-						/* me.hideHolidayColumn(); */
-					} else {
-						isDateSet = false;
-					}
-
+			var dateRawVal =  dateField.getRawValue();
+			var rawVal = dateRawVal ? dateRawVal.replace(/\//g, "") : "";
+			if (dateField.isValid() && rawVal.length >= 8) {				
+				var startOfWeek = Ext.util.Format.date(dateField.getRawValue(), 'Y-m-d');
+				if (startOfWeek == me.crewTimecardData.startOfWeek && startOfWeek == me.getStore('timecardDayList').getAt(0).get('gridDate')) {
+					return false;
 				}
+				var startDate = Ext.Date.parse(dateField.getRawValue(), 'm/d/Y');
+				if (me.crewTimecardData.timecardSOW == "SUNPRIOR") {						
+					var dow = startDate.getDay();
+					if (dow != 0) {
+						startDate = Ext.Date.subtract(new Date(dateField.getValue()), Ext.Date.DAY, dow);
+						dateField.setValue(startDate);
+					}
+				}
+				if (!dateField.prevValue || dateRawVal != dateField.prevValue) {
+					var timecardDayList = me.getStore('timecardDayList');
+					for (var j = 0; j < timecardDayList.getCount(); j++ ) {
+						var record = timecardDayList.getAt(j);
+						// record.set('gridDate', startDate);
+						record.set('gridDate', Ext.util.Format.date(startDate, 'Y-m-d'));
+						// record.set('gridDayOfWeek', startDate.getDay());
+						record.commit();
+						startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
+						record.set('isHoliday', false);
+					}
+					me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(dateField.getValue()), Ext.Date.DAY, 7);
+					me.lookupReference('holidayColumn').hide();
+					me.isStartOfWeekChanged = 1;
+					if (me.requestType == "CopyTimesSameEmployee") {
+						me.checkBatchDefaultsForRetainTC();
+					} else {
+						me.checkBatchDefaults();
+					}
+					dateField.prevValue = dateRawVal;
+					/* me.hideHolidayColumn(); */
+				} else {						
+					isDateSet = false;
+				}				
 				return isDateSet;
 			} else {
 				return false;
@@ -5416,17 +5411,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('startofWeekField').getRawValue();
 		var startDate = Ext.Date.parse(me.lookupReference('startofWeekField').getRawValue(), 'm/d/Y');
 		startDate = Ext.Date.add(startDate, Ext.Date.DAY, 7);
-		me.lookupReference('startofWeekField').setValue(startDate);
-		var timecardDayListStore = me.getStore('timecardDayList');
-		for (var i = 0; i < timecardDayListStore.getCount(); i++ ) {
-			var record = timecardDayListStore.getAt(i);
-			record.set('timecardDayId', null);
-			record.commit();
+		if (Ext.isDate(startDate)) {
+			me.lookupReference('startofWeekField').setValue(startDate);
+			var timecardDayListStore = me.getStore('timecardDayList');
+			for (var i = 0; i < timecardDayListStore.getCount(); i++ ) {
+				var record = timecardDayListStore.getAt(i);
+				record.set('timecardDayId', null);
+				record.commit();
+			}
+			me.lookupReference('notesField').setValue('');
+			me.lookupReference('estimatedGrossField').setValue('0.00');
+			me.lookupReference('employeeGrossField').setValue('0.00');
+			me.lookupReference('computedByInfoLbl').setValue('');
 		}
-		me.lookupReference('notesField').setValue('');
-		me.lookupReference('estimatedGrossField').setValue('0.00');
-		me.lookupReference('employeeGrossField').setValue('0.00');
-		me.lookupReference('computedByInfoLbl').setValue('');
+		
 	},
 	
 	onRetainTimesForNextTimecardBtnClick : function(btn) {
