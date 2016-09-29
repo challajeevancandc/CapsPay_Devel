@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 
-CREATE PROCEDURE [dbo].[rp_dga_vacation] @pOffice             VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_dga_vacation] @pOffice             VARCHAR(50),
                                         @pClient_from        VARCHAR(50),
                                         @pClient_to          VARCHAR(50),
                                         @pUnion_from         VARCHAR(50),
