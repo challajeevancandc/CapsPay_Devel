@@ -97,8 +97,7 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 				
 				if (wcGroupDetailData != null) {
 					wcGroupDetailImport.setWcCodeId(wcGroupDetailData.getWcCodeId());
-					//wcGroupDetailImport.setWcGroupDetailId(wcGroupDetailData.getWcGroupDetailId());
-					//wcGroupDetailImport.setUpdateCount(wcGroupDetailImport.getUpdateCount() + 1);
+					wcGroupDetailImport.setSubWorkersCompCode(wcGroupDetailData.getSubWorkersCompCode());
 				} 
 				
 				BeanUtils.copyProperties(wcGroupDetailImport, wcGroupDetail);
