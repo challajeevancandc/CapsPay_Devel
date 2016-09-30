@@ -34,7 +34,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.CheckPrintDao;
-import com.capspay.dao.projects.ReportGroupDetailProjectDao;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.PrintJobDto;
@@ -70,9 +69,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 
 	@Autowired
 	Environment environment;
-
-	@Autowired
-	ReportGroupDetailProjectDao reportGroupDetailProjectDao;
 
 	@Autowired
 	CheckPrintDao checkPrintDao;
@@ -149,7 +145,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					}
 				}
 				
-				if (DateUtil.parseDate(job.getPayDate()).before(DateUtil.getFullDate())) {
+				if (job.getIsReprintChecks() == 0 && DateUtil.parseDate(job.getPayDate()).before(DateUtil.getFullDate())) {
 					job.setPayDate(DateUtil.getCurrentDate());
 				}
 				
