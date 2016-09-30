@@ -2217,7 +2217,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var isHasOutstandingBalance = (Helper.getCurrentClientData().isHasOutstandingBalance == 1 && Helper.getUserType() == "I");
 			me.lookupReference('titleInfo').setText(
 					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:red;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
-							+ (isHasOutstandingBalance ? "Client Has Outstanding Balance, Please Contact Supervisor." : "") + "</b>");
+							+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
 		}
 
 		// var approveBatchBtn = Ext.ComponentQuery.query('button[text="Approve Batch"]')[0];
