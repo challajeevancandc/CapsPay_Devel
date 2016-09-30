@@ -893,17 +893,22 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	
 	// Load federal taxes 
 	private void loadFederalWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
-		ste.setWages(TAX_CODE_FEDERAL, 
-				WageType.REGULAR, 
-				getHours(gtnData.getFedHours()),  // hours 
-				getMoney(gtnData.getFedWages()),  // wages
-				Money.zero(), 					  // MTD
-				Money.zero(), 					  // QTD
-				getMoney(gtnData.getYtdFitWages())); // YTD
 		
-		if (gtnData.getFedSupplementalWages().compareTo(BigDecimal.ZERO) == 0) {
+		// Regular Pay
+		if (gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0) {
+			ste.setWages(TAX_CODE_FEDERAL, 
+					WageType.REGULAR, 
+					getHours(gtnData.getFedHours()),  // hours 
+					getMoney(gtnData.getFedWages()),  // wages
+					Money.zero(), 					  // MTD
+					Money.zero(), 					  // QTD
+					getMoney(gtnData.getYtdFitWages())); // YTD
+			
 			ste.setCalculationMethod(TAX_CODE_FEDERAL, CalcMethod.ANNUALIZED, CalcMethod.NONE);
-		} else {
+		}
+		
+		// Bonus Pay
+		if (gtnData.getFedSupplementalWages().compareTo(BigDecimal.ZERO) > 0) {
 			ste.setWages(TAX_CODE_FEDERAL, 
 					WageType.SUPPLEMENTAL, 
 					new Hours(0.00),  // hours 
@@ -913,7 +918,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					getMoney(gtnData.getYtdFitWages())); // YTD
 			
 			ste.setCalculationMethod(TAX_CODE_FEDERAL, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
-		}
+		} 
 		
 		ste.setFederalParameters(gtnData.getIsExemptFwt() == 1, 
 				gtnData.getFilingStatus() == null ? FederalFilingStatus.SINGLE: gtnData.getFilingStatus(), 
