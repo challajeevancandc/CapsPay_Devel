@@ -21,22 +21,22 @@ CREATE PROCEDURE [CapsPay].[rp_stt_earnings_v2] @P_Eor_Id                   TINY
                                                 @P_Process_Center_Name_To   VARCHAR(45),
                                                 @P_Client_Id                VARCHAR(Max),
                                                 @P_Project_Id               VARCHAR(Max),
-                                                @P_Union_Local_Id_From      INT,
-                                                @P_Union_Local_Id_To        INT,
-                                                @P_Union_Id_From            VARCHAR(20),
-                                                @P_Union_Id_To              VARCHAR(20),
-                                                @P_Contract_Id_From         INT,
-                                                @P_Contract_Id_To           INT,
-                                                @P_Contract_Name_From       VARCHAR(128),
-                                                @P_Contract_Name_To         VARCHAR(128),
+                                                @P_Union_Local_Id_From      VARCHAR(MAX),
+                                                @P_Union_Local_Id_To        VARCHAR(MAX),
+                                                @P_Union_Id_From            VARCHAR(MAX),
+                                                @P_Union_Id_To              VARCHAR(MAX),
+                                                @P_Contract_Id_From         VARCHAR(MAX),
+                                                @P_Contract_Id_To           VARCHAR(MAX),
+                                                @P_Contract_Name_From       VARCHAR(MAX),
+                                                @P_Contract_Name_To         VARCHAR(MAX),
                                                 @P_Invoice_Date_From        DATE,
                                                 @P_Invoice_Date_To          DATE,
                                                 @P_Check_Date_From          DATE,
                                                 @P_Check_Date_To            DATE,
                                                 @P_Work_Start_Date_From     DATE,
                                                 @P_Work_Start_Date_To       DATE,
-                                                @P_Work_State_From          VARCHAR(20),
-                                                @P_Work_State_To            VARCHAR(20)
+                                                @P_Work_State_From          VARCHAR(MAX),
+                                                @P_Work_State_To            VARCHAR(MAX)
 AS
   BEGIN
       SET Nocount ON;
@@ -79,6 +79,53 @@ AS
 
           EXEC sp_executesql
             @Sql
+
+
+	 IF OBJECT_ID('tempdb..#tmp_work_state_id') IS NULL 
+	 BEGIN
+
+          CREATE TABLE #tmp_work_state_id
+            (
+               work_state_id INT
+            )
+
+          SET @Sql='INSERT INTO #tmp_work_state_id Select '
+                   + REPLACE(@P_Work_State_from, ',', ' UNION ALL Select ')
+	  EXEC sp_executesql
+	    @Sql
+
+	end
+
+		 IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NULL 
+		 BEGIN
+
+			  CREATE TABLE #tmp_union_local_id
+				(
+				   union_local_id INT
+				)
+
+			  SET @Sql='INSERT INTO #tmp_union_local_id Select '
+					   + REPLACE(@P_Union_Local_Id_From, ',', ' UNION ALL Select ')
+		  EXEC sp_executesql
+			@Sql
+
+		end
+
+	 IF OBJECT_ID('tempdb..#tmp_contract_id') IS NULL 
+	 BEGIN
+
+          CREATE TABLE #tmp_contract_id
+            (
+               contract_id INT
+            )
+
+          SET @Sql='INSERT INTO #tmp_contract_id Select '
+                   + REPLACE(@P_Contract_Id_from, ',', ' UNION ALL Select ')
+	  EXEC sp_executesql
+	    @Sql
+
+	end
+
 
           IF @P_Invoice_Group_Id_To IS NULL
             SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From;
@@ -419,14 +466,17 @@ AS
                            OR (proj.project_id IN (SELECT *
                                                    FROM   #tmp_project_id)))
                      AND (@P_Union_Local_Id_From IS NULL
-                           OR (tched.union_local_id >= @P_Union_Local_Id_From
-                               AND tched.union_local_id <= @P_Union_Local_Id_To))
+						  OR (unLoc.Union_Local_Id IN (SELECT union_local_id
+							 FROM   #tmp_union_local_id))
+						   )
                      AND (@P_Union_Id_From IS NULL
-                           OR (unLoc.union_id >= @P_Union_Id_From
-                               AND unLoc.union_id <= @P_Union_Id_To))
+						  OR (unLoc.Union_Local_Id IN (SELECT union_local_id
+							 FROM   #tmp_union_local_id))
+							   )
                      AND (@P_Contract_Id_From IS NULL
-                           OR (tcHed.contract_id >= @P_Contract_Id_From
-                               AND tcHed.contract_id <= @P_Contract_Id_To))
+						  OR (tcHed.Contract_Id IN (SELECT contract_id
+							 FROM   #tmp_contract_id))
+						   )
                      AND (@P_Contract_Name_From IS NULL
                            OR (Cont.contract_name >= @P_Contract_Name_From
                                AND Cont.contract_name <= @P_Contract_Name_To))
@@ -437,8 +487,9 @@ AS
                            OR (gross.work_start_date >= @P_Work_Start_Date_From
                                AND gross.work_start_date <= @P_Work_Start_Date_To))
                      AND (@P_Work_State_From IS NULL
-                           OR (gross.work_state >= @P_Work_State_From
-                               AND gross.work_state <= @P_Work_State_To))
+                          OR (gross.work_state IN (SELECT work_state_id
+                                                          FROM   #tmp_work_state_id))
+				      )
                      AND (inv_grp.is_sent_to_accounting = 1
                            OR ((@P_Invoice_Group_Id_From IS NOT NULL
                                 AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
@@ -779,14 +830,17 @@ AS
                            OR (proj.project_id IN (SELECT *
                                                    FROM   #tmp_project_id)))
                      AND (@P_Union_Local_Id_From IS NULL
-                           OR (tched.union_local_id >= @P_Union_Local_Id_From
-                               AND tched.union_local_id <= @P_Union_Local_Id_To))
+						  OR (tched.Union_Local_Id IN (SELECT union_local_id
+							 FROM   #tmp_union_local_id))
+						)
                      AND (@P_Union_Id_From IS NULL
-                           OR (unLoc.union_id >= @P_Union_Id_From
-                               AND unLoc.union_id <= @P_Union_Id_To))
+						  OR (unLoc.Union_Local_Id IN (SELECT union_local_id
+							 FROM   #tmp_union_local_id))
+							 )
                      AND (@P_Contract_Id_From IS NULL
-                           OR (tcHed.contract_id >= @P_Contract_Id_From
-                               AND tcHed.contract_id <= @P_Contract_Id_To))
+						  OR (tcHed.Contract_Id IN (SELECT contract_id
+							 FROM   #tmp_contract_id))
+							 )
                      AND (@P_Contract_Name_From IS NULL
                            OR (Cont.contract_name >= @P_Contract_Name_From
                                AND Cont.contract_name <= @P_Contract_Name_To))
@@ -797,8 +851,10 @@ AS
                            OR (expense.expense_date >= @P_Work_Start_Date_From
                                AND expense.expense_date <= @P_Work_Start_Date_To))
                      AND (@P_Work_State_From IS NULL
-                           OR (loc.loc_state >= @P_Work_State_From
-                               AND loc.loc_state <= @P_Work_State_To))
+                          OR (loc.loc_state IN (SELECT work_state_id
+                                                          FROM   #tmp_work_state_id))
+
+							   )
                      AND (inv_grp.is_sent_to_accounting = 1
                            OR ((@P_Invoice_Group_Id_From IS NOT NULL
                                 AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
@@ -1136,14 +1192,17 @@ AS
                            OR (proj.project_id IN (SELECT *
                                                    FROM   #tmp_project_id)))
                      AND (@P_Union_Local_Id_From IS NULL
-                           OR (tched.union_local_id >= @P_Union_Local_Id_From
-                               AND tched.union_local_id <= @P_Union_Local_Id_To))
+						  OR (tched.Union_Local_Id IN (SELECT union_local_id
+							 FROM   #tmp_union_local_id))
+						)
                      AND (@P_Union_Id_From IS NULL
-                           OR (unLoc.union_id >= @P_Union_Id_From
-                               AND unLoc.union_id <= @P_Union_Id_To))
+						  OR (unLoc.Union_Local_Id IN (SELECT union_local_id
+							 FROM   #tmp_union_local_id))
+							 )
                      AND (@P_Contract_Id_From IS NULL
-                           OR (tcHed.contract_id >= @P_Contract_Id_From
-                               AND tcHed.contract_id <= @P_Contract_Id_To))
+						  OR (tcHed.Contract_Id IN (SELECT contract_id
+							 FROM   #tmp_contract_id))
+						)
                      AND (@P_Contract_Name_From IS NULL
                            OR (Cont.contract_name >= @P_Contract_Name_From
                                AND Cont.contract_name <= @P_Contract_Name_To))
@@ -1154,8 +1213,10 @@ AS
                            OR (other.other_pay_date >= @P_Work_Start_Date_From
                                AND other.other_pay_date <= @P_Work_Start_Date_To))
                      AND (@P_Work_State_From IS NULL
-                           OR (loc.loc_state >= @P_Work_State_From
-                               AND loc.loc_state <= @P_Work_State_To))
+                          OR (loc.loc_state IN (SELECT work_state_id
+                                                          FROM   #tmp_work_state_id))
+
+							   )
                      AND (inv_grp.is_sent_to_accounting = 1
                            OR ((@P_Invoice_Group_Id_From IS NOT NULL
                                 AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)

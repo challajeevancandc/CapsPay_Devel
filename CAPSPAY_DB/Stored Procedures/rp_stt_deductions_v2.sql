@@ -3,33 +3,33 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE Procedure [CapsPay].[rp_stt_deductions_v2] @ideor VARCHAR(50),
-	@P_Invoice_Group_Id_From VARCHAR(50),
-	@P_Invoice_Group_Id_To VARCHAR(50),
-	@P_Invoice_Id_From VARCHAR(50),
-	@P_Invoice_Id_To VARCHAR(50),
-	@Invoice_Number_From VARCHAR(50),
-	@Invoice_Number_To VARCHAR(50),	
-	@Batch_Id_From VARCHAR(50),
-	@Batch_Id_To VARCHAR(50),
+CREATE Procedure [CapsPay].[rp_stt_deductions_v2] @ideor TINYINT,
+	@P_Invoice_Group_Id_From BIGINT,
+	@P_Invoice_Group_Id_To BIGINT,
+	@P_Invoice_Id_From BIGINT,
+	@P_Invoice_Id_To BIGINT,
+	@Invoice_Number_From BIGINT,
+	@Invoice_Number_To BIGINT,	
+	@Batch_Id_From BIGINT,
+	@Batch_Id_To BIGINT,
  	@Office_Id_From VARCHAR(50),
  	@Office_Id_To VARCHAR(50),
  	@P_Process_Center_Name_From VARCHAR(50),
  	@P_Process_Center_Name_To VARCHAR(50),
 	@P_Client_Id			VARCHAR(MAX),
 	@P_Project_Id			VARCHAR(MAX),
-	@P_Union_Local_Id_From VARCHAR(50),
-	@P_Union_Local_Id_To VARCHAR(50),
-	@P_Union_Id_From VARCHAR(50),
-	@P_Union_Id_To VARCHAR(50),
-	@P_Contract_Id_From VARCHAR(50),
-	@P_Contract_Id_To VARCHAR(50),
-	@P_Contract_Name_From VARCHAR(50),
-	@P_Contract_Name_To VARCHAR(50),
-	@P_Invoice_Date_From VARCHAR(50),
-	@P_Invoice_Date_To VARCHAR(50),
-	@P_Check_Date_From VARCHAR(50),
-	@P_Check_Date_To VARCHAR(50) 
+	@P_Union_Local_Id_From VARCHAR(MAX),
+	@P_Union_Local_Id_To VARCHAR(MAX),
+	@P_Union_Id_From VARCHAR(MAX),
+	@P_Union_Id_To VARCHAR(MAX),
+	@P_Contract_Id_From VARCHAR(MAX),
+	@P_Contract_Id_To VARCHAR(MAX),
+	@P_Contract_Name_From VARCHAR(MAX),
+	@P_Contract_Name_To VARCHAR(MAX),
+	@P_Invoice_Date_From DATE,
+	@P_Invoice_Date_To DATE,
+	@P_Check_Date_From DATE,
+	@P_Check_Date_To DATE
 AS
 	
 BEGIN
@@ -73,43 +73,68 @@ exec rp_stt_deductions_v2
 	NULL,
 	NULL
 */
-	  DECLARE @Sql		VARCHAR(MAX)
-	  DECLARE @Sqlproj	VARCHAR(MAX)	 
+	  DECLARE @Sql		NVARCHAR(MAX)
+	  DECLARE @Sqlproj	NVARCHAR(MAX)	 
 	 
-	 IF OBJECT_ID('tempdb..#tmp_client_id_ded') IS NOT NULL 
-		DROP TABLE #tmp_client_id_ded;
-	 IF OBJECT_ID('tempdb..#tmp_project_id_ded') IS NOT NULL 
-		DROP TABLE #tmp_project_id_ded;
+	 IF OBJECT_ID('tempdb..#tmp_project_id_ded') IS NULL 
+	 BEGIN
+		  CREATE TABLE #tmp_project_id_ded
+			(
+			   project_id INT
+			)
+		  IF @P_Project_Id IS NOT NULL
+		  BEGIN
 
-	  CREATE TABLE #tmp_client_id_ded
-	    (
-	       client_id INT
-	    )
-	  IF @P_Client_Id IS NOT NULL
-      
-	  BEGIN
+			  SET @Sqlproj='INSERT INTO #tmp_project_id_ded Select '
+					   + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
 
-	  SET @Sql='INSERT INTO #tmp_client_id_ded Select '
-	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+			  EXEC sp_executesql
+				@Sqlproj
+			END
+	  END
+		 IF OBJECT_ID('tempdb..#tmp_client_id_ded') IS NULL 
+		 BEGIN
+		  CREATE TABLE #tmp_client_id_ded
+			(
+			   client_id INT
+			)
 
+		  SET @Sql='INSERT INTO #tmp_client_id_ded Select '
+				   + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+		  EXEC sp_executesql
+			@Sql
+		END
+	 IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NULL 
+	 BEGIN
+
+          CREATE TABLE #tmp_union_local_id
+            (
+               union_local_id INT
+            )
+
+          SET @Sql='INSERT INTO #tmp_union_local_id Select '
+                   + REPLACE(@P_Union_Local_Id_from, ',', ' UNION ALL Select ')
 	  EXEC sp_executesql
 	    @Sql
-		END
 
-	 CREATE TABLE #tmp_project_id_ded
-	    (
-	       project_id_ded INT
-	    )
-	  IF @P_Project_Id IS NOT NULL
-      
-	  BEGIN
+	end
 
-	  SET @Sqlproj='INSERT INTO #tmp_client_id Select '
-	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+	 IF OBJECT_ID('tempdb..#tmp_contract_id') IS NULL 
+	 BEGIN
 
+          CREATE TABLE #tmp_contract_id
+            (
+               contract_id INT
+            )
+
+          SET @Sql='INSERT INTO #tmp_contract_id Select '
+                   + REPLACE(@P_Contract_Id_from, ',', ' UNION ALL Select ')
 	  EXEC sp_executesql
-	    @Sqlproj
-		END
+	    @Sql
+
+	end
+
 
    INSERT INTO #stt_deductions(idtimecard_deduction,
 	idTimecard_header,
@@ -265,14 +290,24 @@ exec rp_stt_deductions_v2
    AND (ISNULL(CONVERT(VARCHAR,@Office_Id_From),'') = '' OR (prgroup.Invoice_Office_Id >= @Office_Id_From AND prgroup.Invoice_Office_Id <= @Office_Id_To))
    AND (ISNULL(CONVERT(VARCHAR,@P_Process_Center_Name_From),'') = '' OR (ax.Process_Center_Name >= @P_Process_Center_Name_From AND ax.Process_Center_Name <= @P_Process_Center_Name_To))
    AND (@P_Client_Id IS NULL
-                                  OR (clc.client_id IN (SELECT *
+                                  OR (clc.client_id IN (SELECT client_id
                                                        FROM   #tmp_client_id_ded)))
                             AND (@P_Project_Id IS NULL
-                                  OR (proj.project_id IN (SELECT *
+                                  OR (proj.project_id IN (SELECT project_id
                                                           FROM   #tmp_project_id_ded)))
-   AND (ISNULL(CONVERT(VARCHAR,@P_Union_Local_Id_From),'') = '' OR (unLoc.Union_Local_Id >= @P_Union_Local_Id_From AND unLoc.Union_Local_Id <= @P_Union_Local_Id_To))
-   AND (ISNULL(CONVERT(VARCHAR,@P_Union_Id_From),'') = '' OR (unLoc.union_id >= @P_Union_Id_From AND unLoc.union_id <= @P_Union_Id_To))
-   AND (ISNULL(CONVERT(VARCHAR,@P_Contract_Id_From),'') = '' OR (tcHed.Contract_Id >= @P_Contract_Id_From AND tcHed.Contract_Id <= @P_Contract_Id_To))
+   AND (ISNULL(CONVERT(VARCHAR,@P_Union_Local_Id_From),'') = '' 
+			OR (unLoc.union_local_id IN (SELECT union_local_id
+                                                          FROM   #tmp_union_local_id))
+														  )
+   AND (ISNULL(CONVERT(VARCHAR,@P_Union_Id_From),'') = '' 
+			OR (unLoc.union_local_id IN (SELECT union_local_id
+                                                          FROM   #tmp_union_local_id))
+														  )
+   AND (ISNULL(CONVERT(VARCHAR,@P_Contract_Id_From),'') = '' 
+   OR 
+	(hCont.Contract_id IN (SELECT contract_id
+                 FROM   #tmp_contract_id))
+   )
    AND (ISNULL(CONVERT(VARCHAR,@P_Contract_Name_From),'') = '' OR (hcont.contract_name >= @P_Contract_Name_From AND hcont.contract_name <= @P_Contract_Name_To))
    AND (ISNULL(CONVERT(VARCHAR,CONVERT(DATE, @P_Check_Date_From)),'') = '' OR (paysht.pay_date >= CONVERT(DATE, @P_Check_Date_From) AND paysht.pay_date <= CONVERT(DATE, @P_Check_Date_To)))
    AND (prgroup.is_sent_to_accounting = 1
@@ -282,9 +317,9 @@ exec rp_stt_deductions_v2
    OR (@Invoice_Number_From IS NOT NULL AND @Invoice_Number_From = @Invoice_Number_To)
    OR (@Batch_Id_From IS NOT NULL AND @Batch_Id_From = @Batch_Id_To)))
    	 
-	 IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL 
+	 IF OBJECT_ID('tempdb..#tmp_client_id_ded') IS NOT NULL 
 		DROP TABLE #tmp_client_id_ded;
-	 IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL 
+	 IF OBJECT_ID('tempdb..#tmp_project_id_ded') IS NOT NULL 
 		DROP TABLE #tmp_project_id_ded;
 
 END
