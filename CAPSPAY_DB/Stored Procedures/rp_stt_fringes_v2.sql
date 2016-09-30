@@ -16,16 +16,16 @@ CREATE PROCEDURE [CapsPay].[rp_stt_fringes_v2] @P_Eor_Id                    INT,
                                           @P_Office_Id_To              BIGINT,
                                           @P_Process_Center_Name_From VARCHAR(50),
                                           @P_Process_Center_Name_To   VARCHAR(50),
-                                          @P_Client_Id		            INT,
-                                          @P_Project_Id		           INT,
-                                          @P_Union_Local_From        VARCHAR(50),
-                                          @P_Union_Local_To          VARCHAR(50),
-                                          @P_Union_Id_From            BIGINT,
-                                          @P_Union_Id_To              BIGINT,
-                                          @P_Contract_Id_From          BIGINT,
-                                          @P_Contract_Id_To           BIGINT,
-                                          @P_Contract_Name_From       VARCHAR(50),
-                                          @P_Contract_Name_To         VARCHAR(50),
+                                          @P_Client_Id		            VARCHAR(MAX),
+                                          @P_Project_Id		           VARCHAR(MAX),
+                                          @P_Union_Local_From        VARCHAR(MAX),
+                                          @P_Union_Local_To          VARCHAR(MAX),
+                                          @P_Union_Id_From            VARCHAR(MAX),
+                                          @P_Union_Id_To              VARCHAR(MAX),
+                                          @P_Contract_Id_From          VARCHAR(MAX),
+                                          @P_Contract_Id_To           VARCHAR(MAX),
+                                          @P_Contract_Name_From       VARCHAR(MAX),
+                                          @P_Contract_Name_To         VARCHAR(MAX),
                                           @P_Invoice_Date_From         DATE,
                                           @P_Invoice_Date_To           DATE,
                                           @P_Check_Date_From           DATE,
@@ -103,6 +103,39 @@ CALL rp_stt_fringes_v2(
           EXEC sp_executesql
             @Sql
 	
+
+		 IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NULL 
+		 BEGIN
+
+			  CREATE TABLE #tmp_union_local_id
+				(
+				   union_local_id INT
+				)
+
+			  SET @Sql='INSERT INTO #tmp_union_local_id Select '
+					   + REPLACE(@P_Union_Local_From, ',', ' UNION ALL Select ')
+		  EXEC sp_executesql
+			@Sql
+
+		end
+
+	 IF OBJECT_ID('tempdb..#tmp_contract_id') IS NULL 
+	 BEGIN
+
+          CREATE TABLE #tmp_contract_id
+            (
+               contract_id INT
+            )
+
+          SET @Sql='INSERT INTO #tmp_contract_id Select '
+                   + REPLACE(@P_Contract_Id_from, ',', ' UNION ALL Select ')
+	  EXEC sp_executesql
+	    @Sql
+
+	end
+
+
+
 	  IF @P_Invoice_Group_Id_To IS NULL SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From;
 	  IF @P_Invoice_Number_To IS NULL SET @P_Invoice_Number_To = @P_Invoice_Number_From;
 	  IF @P_Batch_Id_To IS NULL SET @P_Batch_Id_To = @P_Batch_Id_From;
@@ -405,9 +438,20 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
  	AND (@P_Invoice_Date_From IS NULL OR (prgroup.pay_date >= @P_Invoice_Date_From AND prgroup.pay_date <= @P_Invoice_Date_To))
   	AND (@P_Office_Id_From IS NULL OR (prgroup.Invoice_Office_Id >= @P_Office_Id_From AND prgroup.Invoice_Office_Id <= @P_Office_Id_To))
   	AND (@P_Process_Center_Name_From IS NULL OR (ax.process_center_name >= @P_Process_Center_Name_From AND ax.process_center_name <= @P_Process_Center_Name_To))
-  	AND (@P_Union_Local_From IS NULL OR (alocal.Union_Local_Id >= @P_Union_Local_From AND alocal.Union_Local_Id <= @P_Union_Local_To))
-  	AND (@P_Union_Id_From IS NULL OR (alocal.union_id >= @P_Union_Id_From AND alocal.union_id <= @P_Union_Id_To))
-  	AND (@P_Contract_Id_From IS NULL OR (tched.Contract_Id >= @P_Contract_Id_From AND tched.Contract_Id <= @P_Contract_Id_To))
+  	AND (@P_Union_Local_From IS NULL 
+              OR (alocal.Union_Local_Id IN (SELECT *
+                 FROM   #tmp_union_local_id))
+		)
+  	AND (@P_Union_Id_From IS NULL 
+        OR (alocal.Union_Local_Id IN (SELECT *
+                 FROM   #tmp_union_local_id))
+
+		)
+  	AND (@P_Contract_Id_From IS NULL 
+              OR (hgc.Contract_Id IN (SELECT *
+                 FROM   #tmp_contract_id))
+
+		)
   	AND (@P_Contract_Name_From IS NULL OR (hgc.contract_name >= @P_Contract_Name_From AND hgc.contract_name <= @P_Contract_Name_To))
  	AND (@P_Check_Date_From IS NULL OR (paysht.pay_date >= @P_Check_Date_From AND paysht.pay_date <= @P_Check_Date_To))
 	AND (

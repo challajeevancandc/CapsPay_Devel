@@ -12,12 +12,9 @@ CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_employee]  @P_Office_Id     
                                                          @P_Invoice_Num_to        BIGINT,
                                                          @P_Batch_Id_from         BIGINT,
                                                          @P_Batch_Id_to           BIGINT,
-                                                         @P_Union_From            VARCHAR(50),
-                                                         @P_Union_To              VARCHAR(50),
-                                                         @P_Contract_From         VARCHAR(50),
-                                                         @P_Contract_To           VARCHAR(50),
-                                                         @P_Work_State_From       VARCHAR(50),
-                                                         @P_Work_State_To         VARCHAR(50),
+                                                         @P_Union_From            VARCHAR(MAX),
+                                                         @P_Contract_From         VARCHAR(MAX),
+                                                         @P_Work_State_From       VARCHAR(MAX),
                                                          @P_Invoice_Date_From     DATE,
                                                          @P_Invoice_Date_To       DATE,
                                                          @P_Check_Date_From       DATE,
@@ -33,31 +30,87 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 /*
-EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NULL,
-                                                         @P_Client_Id        = NULL,
-                                                         @P_Project_Id       = NULL,
-                                                         @P_Invoice_Group_From  = NULL,
-                                                         @P_Invoice_Group_To    = NULL,
-                                                         @P_Invoice_Num_From       = 1000612880,
-                                                         @P_Invoice_Num_to         = 1000612880,
-                                                         @P_Batch_Id_from         = NULL,
-                                                         @P_Batch_Id_to           = NULL,
-                                                         @P_Union_From         = NULL,
-                                                         @P_Union_To           = NULL,
-                                                         @P_Contract_From      = NULL,
-                                                         @P_Contract_To        = NULL,
-                                                         @P_Work_State_From= NULL,
-                                                         @P_Work_State_To  = NULL,
-                                                         @P_Invoice_Date_From   = NULL,
-                                                         @P_Invoice_Date_To     = NULL,
-                                                         @P_Check_Date_From     = NULL,
-                                                         @P_Check_Date_To       = NULL,
-                                                         @P_Work_Date_From      = NULL,
-                                                         @P_Work_Date_To        = NULL,
-                                                         @P_Transmission_Date   = NULL,
-                                                         @P_Rpt_Fmt             =  'PDF',
-                                                         @P_User_Id             =  707,
-                                                         @P_Eor_Id                = 1
+exec CapsPay.rp_monthly_union_export_employee 
+N'1', -- OFFICE
+N'7964,10374,11507', -- customer_id
+N'23471,32834,6758', -- project_id
+N'111111', -- invoice_group_id first
+N'123456', -- invoice_group_id last
+N'1000000000', -- invoice_num first
+N'1000000099', -- invoice_num last
+N'123', -- batch_id first
+N'456', -- batch_id last
+N'731,734,937', -- union_local_id
+N'2356,2167,2009,1931', -- contract_id
+N'130,76,1,2,69', -- work_state_id
+N'2016-09-01', -- invoice_date first
+N'2016-09-03', -- invoice_date last
+N'2016-09-04', -- check_date first
+N'2016-09-10', -- check_date last
+N'2016-08-25', -- work_date first
+N'2016-08-31', -- work_date last
+N'2016-09-29', -- transmit_date
+N'CSV', -- rpt_fmt
+N'707', -- sys_security_user_id
+N'1' -- eor_id
+
+exec CapsPay.rp_monthly_union_export_employee 
+NULL, -- OFFICE
+NULL, -- customer_id
+NULL, -- project_id
+NULL, -- invoice_group_id first
+NULL, -- invoice_group_id last
+NULL, -- invoice_num first
+NULL, -- invoice_num last
+NULL, -- batch_id first
+NULL, -- batch_id last
+NULL, -- union_local_id
+NULL, -- contract_id
+NULL, -- work_state_id
+NULL, -- invoice_date first
+NULL, -- invoice_date last
+N'2016-09-04', -- check_date first
+N'2016-09-10', -- check_date last
+NULL, -- work_date first
+NULL, -- work_date last
+N'2016-09-29', -- transmit_date
+N'CSV', -- rpt_fmt
+N'707', -- sys_security_user_id
+N'1' -- eor_id
+
+exec CapsPay.rp_monthly_union_export_employee 
+NULL, -- OFFICE
+NULL, -- customer_id
+NULL, -- project_id
+NULL, -- invoice_group_id first
+NULL, -- invoice_group_id last
+NULL, -- invoice_num first
+NULL, -- invoice_num last
+NULL, -- batch_id first
+NULL, -- batch_id last
+NULL, -- union_local_id
+NULL, -- contract_id
+NULL, -- work_state_id
+NULL, -- invoice_date first
+NULL, -- invoice_date last
+N'2016-09-08', -- check_date first
+N'2016-09-08', -- check_date last
+NULL, -- work_date first
+NULL, -- work_date last
+N'2016-09-29', -- transmit_date
+N'CSV', -- rpt_fmt
+N'707', -- sys_security_user_id
+N'1' -- eor_id
+
+
+
+
+
+
+exec CapsPay.rp_monthly_union_export_employee N'1',N'8112,8840,8841,8842,11231',N'27035,34079,42495,12318,44875',N'111111',N'555555',N'1000000000',N'4999999999',N'121212',N'777777',N'731',N'427',N'130,76,1,2,69',N'2013-01-01',N'2017-01-01',N'2014-01-01',N'2016-09-30',N'2015-01-01',N'2016-10-31',N'2016-10-07',N'CSV',N'707',N'1'
+exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',N'27035,34079,42495,12318,44875',N'111111',N'555555',N'1000000000',N'4999999999',N'121212',N'777777',N'731',N'427',N'130,76,1,2,69',N'2013-01-01',N'2017-01-01',N'2014-01-01',N'2016-09-30',N'2015-01-01',N'2016-10-31',N'2016-10-07',N'CSV',N'707',N'1'
+
+
 */
     
       DECLARE @SWGV_username VARCHAR(8000)
@@ -193,11 +246,11 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
       IF @P_Invoice_Group_From IS NOT NULL
         BEGIN
             SET @SWGV_paramStr = @SWGV_paramStr + 'Invoice Group: '
-                                 + @P_Invoice_Group_From
+                                 + CONVERT(VARCHAR(MAX), @P_Invoice_Group_From)
 
             IF @P_Invoice_Group_To IS NOT NULL
                AND @P_Invoice_Group_To != @P_Invoice_Group_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + @P_Invoice_Group_To
+              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), @P_Invoice_Group_To)
                                    + ';    '
             ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
@@ -230,10 +283,10 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
         BEGIN
             SET @SWGV_paramStr = @SWGV_paramStr + 'Union: ' + CONVERT(VARCHAR(MAX), @P_Union_From)
 
-            IF @P_Union_To IS NOT NULL
-               AND @P_Union_To != @P_Union_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), @P_Union_To) + ';    '
-            ELSE
+            --IF @P_Union_To IS NOT NULL
+            --   AND @P_Union_To != @P_Union_From
+            --  SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), @P_Union_To) + ';    '
+            --ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 		
@@ -242,10 +295,10 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
             SET @SWGV_paramStr = @SWGV_paramStr + 'Contract: '
                                  + CONVERT(VARCHAR(MAX), @P_Contract_From)
 
-            IF @P_Contract_To IS NOT NULL
-               AND @P_Contract_To != @P_Contract_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), @P_Contract_To) + ';    '
-            ELSE
+            --IF @P_Contract_To IS NOT NULL
+            --   AND @P_Contract_To != @P_Contract_From
+            --  SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), @P_Contract_To) + ';    '
+            --ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
@@ -254,11 +307,11 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
             SET @SWGV_paramStr = @SWGV_paramStr + 'WorkState: '
                                  + @P_Work_State_From
 
-            IF @P_Work_State_To IS NOT NULL
-               AND @P_Work_State_To != @P_Work_State_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + @P_Work_State_To
-                                   + ';    '
-            ELSE
+            --IF @P_Work_State_To IS NOT NULL
+            --   AND @P_Work_State_To != @P_Work_State_From
+            --  SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + @P_Work_State_To
+            --                       + ';    '
+            --ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
@@ -844,6 +897,7 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
       -- CALL rp_stt_deductions(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to);
       -- CALL rp_stt_fringes(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to);
 	  -- EXECUTE CapsPay.rp_stt_earnings_v2
+
       EXECUTE CapsPay.rp_stt_earnings_v2
         @P_Eor_Id,
         @P_Invoice_Group_From,
@@ -861,11 +915,11 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
         @P_Client_Id,
         @P_Project_Id,
         @P_Union_From,
-        @P_Union_To,
+        @P_Union_From,
         NULL,
         NULL,
         @P_Contract_From,
-        @P_Contract_To,
+        @P_Contract_From,
 		NULL,
 		NULL,
         @P_Invoice_Date_From,
@@ -875,7 +929,8 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State_From,
-        @P_Work_State_To
+        @P_Work_State_From
+
 
       EXECUTE CapsPay.rp_stt_deductions_v2
         @P_Eor_Id,
@@ -896,15 +951,16 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
         NULL,
         NULL,
         @P_Union_From,
-        @P_Union_To,
+        @P_Union_From,
         NULL,
         NULL,
         @P_Contract_From,
-        @P_Contract_To,
+        @P_Contract_From,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,
         @P_Check_Date_To
+
 
       EXECUTE CapsPay.rp_stt_fringes_v2
         @P_Eor_Id,
@@ -923,11 +979,11 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
         @P_Client_Id,
         @P_Project_Id,
         @P_Union_From,
-        @P_Union_To,
+        @P_Union_From,
         NULL,
         NULL,
         @P_Contract_From,
-        @P_Contract_To,
+        @P_Contract_From,
         NULL,
         NULL,
         @P_Invoice_Date_From,
@@ -1072,8 +1128,8 @@ EXEC [CapsPay].[rp_monthly_union_export_employee] @P_Office_Id             = NUL
       WHERE
         (isnull(CONVERT(VARCHAR, @P_Work_State_From), '') = ''
           OR @P_Work_State_From <= e.work_state)
-        AND (isnull(CONVERT(VARCHAR, @P_Work_State_To), '') = ''
-              OR @P_Work_State_To >= e.work_state)
+        --AND (isnull(CONVERT(VARCHAR, @P_Work_State_To), '') = ''
+        --      OR @P_Work_State_To >= e.work_state)
         AND (isnull(CONVERT(VARCHAR, @P_Invoice_Date_From), '') = ''
               OR @P_Invoice_Date_From <= e.invoice_group_pay_date)
         AND (isnull(CONVERT(VARCHAR, @P_Invoice_Date_To), '') = ''
