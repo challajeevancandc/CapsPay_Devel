@@ -91,6 +91,11 @@ AS
             SET @pUserId = 8
         END
 
+    IF @pBatch_to IS NULL SET @pBatch_to = @pBatch_from
+    IF @pInvoice_to IS NULL SET @pInvoice_to = @pInvoice_from
+    IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to = @pInvoiceGroup_from
+
+
       --  -----------------------------------
       --  check for valid parameters
       --  -----------------------------------
