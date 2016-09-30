@@ -19,6 +19,8 @@ public class GtnCheckPrintingDto implements Serializable {
 	private String payDate;
 	
 	private Integer updateUser;
+	
+	private int isReprintCheck = 0;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -74,6 +76,14 @@ public class GtnCheckPrintingDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public int getIsReprintCheck() {
+		return isReprintCheck;
+	}
+
+	public void setIsReprintCheck(int isReprintCheck) {
+		this.isReprintCheck = isReprintCheck;
 	}
 
 }

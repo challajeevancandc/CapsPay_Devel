@@ -155,6 +155,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				checkPrintingDto.setStatus(GtnConstants.RUNNING);
 				checkPrintingDto.setBankId(job.getBankId());
 				checkPrintingDto.setUpdateUser(job.getUserId());
+				checkPrintingDto.setIsReprintCheck(job.getIsReprintChecks());
 				try {		
 					checkPrintingDtos.add(checkPrintingDto);
 					checkPrintingMaps.put(checkPrintingDto.getInvoiceGroupId(), checkPrintingDto);

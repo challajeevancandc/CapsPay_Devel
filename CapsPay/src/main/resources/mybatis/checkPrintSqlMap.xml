@@ -185,7 +185,9 @@
 	<update id="updateInvoiceGroupsForCheck"  parameterType="java.util.List">
 		<foreach collection="list" item="ig"  separator=";">
 			UPDATE CapsPay.Pr_Invoice_Group
-			SET status = #{ig.status}, updated_by = #{ig.updateUser}, pay_date = #{ig.payDate}, bank_id = #{ig.bankId}
+			SET status = #{ig.status}, updated_by = #{ig.updateUser}, 
+				pay_date = CASE WHEN #{ig.isReprintCheck} = 0 THEN #{ig.payDate} ELSE pay_date END, 
+				bank_id = #{ig.bankId}
 			WHERE invoice_group_id = #{ig.invoiceGroupId}
 		</foreach>
 	</update>
