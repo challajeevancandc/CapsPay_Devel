@@ -31,6 +31,10 @@ AS
 
       DECLARE @V_Field_Delimiter VARCHAR(50)
 
+	  IF @P_Invoice_Group_To IS NULL SET @P_Invoice_Group_To = @P_Invoice_Group_From
+	  IF @P_Invoice_To IS NULL SET @P_Invoice_To = @P_Invoice_From
+	  IF @P_Batch_To IS NULL SET @P_Batch_To = @P_Batch_From
+
       IF isnull(@P_Eor, 0) = 0 -- test/dev  
         BEGIN
             SET @P_Office_Id = NULL
