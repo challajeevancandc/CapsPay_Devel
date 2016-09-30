@@ -143,6 +143,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			params.searchBy = lastName + '#' + firstName;
 			me.getEorEmployeeList(params);
 		}
+		console.log('1');
 	},
 
 	getEorEmployeeList : function(params) {
@@ -1281,6 +1282,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourcardHeader.getData().projectLocationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);
 			}
 		}
+		me.createDynamicTabIndexes(true); //setDefaultValues
 		Ext.MessageBox.hide();
 	},
 	onSaveHourCardBtnClick : function() {
@@ -1898,6 +1900,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	setProjectInfo : function(hourcardHeader) {
 		var me = this;
+		console.log('setProjectInfo');
 		var projectHeaderCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var projectInfo = "Project: " + projectHeaderCmb.getRawValue() + " Batch: " + Helper.getBatchId();
 		me.lookupReference('projectInfoLbl').setValue(projectInfo);
@@ -1912,6 +1915,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onEmployeeSelect : function(selectedRecord) {
 		// this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
 		var me = this;
+		console.log('2');
 		// initially enable all fields in timecardheader
 		me.enableDisableFields(false);
 		Helper.showProgressWin('Loading...', 'Please wait...');
@@ -1936,6 +1940,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('corporationName', selectedRecord.get('corporationName'));
 		me.eorEmployeeId = selectedRecord.get('eorEmployeeId');
 		me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
+		console.log('getEmployeeDetails');
 		me.loadEmployeeSearchData(me.hourcardHeaderDetail);
 	},
 
@@ -1966,6 +1971,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					 * me.hourcardHeaderDetail.set('otPremiumBasedOn', hourcardHeader.otPremiumBasedOn); me.hourcardHeaderDetail.set('rateUnits', hourcardHeader.rateUnits); me.hourcardHeaderDetail.set('unionId', hourcardHeader.unionId); me.hourcardHeaderDetail.set('workStartWeek',
 					 * hourcardHeader.workStartWeek);
 					 */
+					console.log('getEmployeeDetailsBySsn');
 					Ext.apply(me.hourcardHeaderDetail.data, hourcardHeader);
 					me.loadHourcardDetailFromSSN(hourcardHeader);
 				}
@@ -1979,6 +1985,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	loadHourcardDetailFromSSN : function(hourcardHeader) {
 		var me = this;
+		console.log('loadHourcardDetailFromSSN');
 		// var isOverrideSickTimeHours = me.lookupReference('overrideSickTimeHours').getValue();
 		var sickTimeHoursField = me.lookupReference('sickTimeHoursField');
 		if (hourcardHeader == "" && hourcardHeader == null) {
@@ -2057,6 +2064,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (me.hourcardHeaderDetail == null) {
 			return;
 		}
+		console.log('loadHourcardDetail');
 		me.defaultPayRate = hourcardHeader.payRate;
 		if (hourcardHeader.contractType == null) {
 			hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
@@ -2111,8 +2119,67 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		me.enableDisableButtons(timecardGrossId);
 		me.lookupReference('updateButton').disable();
-		me.lookupReference('deleteButton').disable();
+		me.lookupReference('deleteButton').disable();		
+		me.createDynamicTabIndexes(true); //loadHourcardDetail
+	},
+	
+	createDynamicTabIndexes: function(isDomReady, setFocusOnFirstField) {
+		//to change the tabIndexes after form rendered we need to set tabindex of DOM element
+		var me = this,
+			wndow = me.getView(),
+			form = wndow.down('form');			
+        if (form) {
+            var formFields = form.getForm().getFields();
+            var tbIdx = 1;    
+            var lastField;
+            Ext.each(formFields.items, function (field) {
+            	if (field) {            		
+            		var fieldSet = field.up('fieldset');
+	            	var putIndex = true;
+	            	if (fieldSet && (fieldSet.isHidden() || (fieldSet.collapsible && fieldSet.collapsed))) {
+	            		putIndex = false;
+	            	}            	
+	                if (field.xtype !== 'hiddenfield' && !field.readOnly && !field.isDisabled() && !field.isHidden() && field.ui !== "default-toolbar" && field.activeUI !== 'toolbar' && putIndex) {
+	                    field.tabIndex = tbIdx;
+	                    if (field.inputEl && isDomReady)
+	                        field.inputEl.dom.tabIndex = tbIdx;
+	                    if (tbIdx === 1 && setFocusOnFirstField) {
+	                    	field.focus();
+	                    }
+	                    tbIdx += 1;  
+	                    lastField = field;
+	                } else {
+	                    if (field.inputEl && isDomReady)
+	                        field.inputEl.dom.tabIndex = -1;
+	                    field.tabIndex = -1;//no tab stop on hidden/disabled/readonly fields
+	                }
+            	}            	
+            });
 
+            var saveBtn = me.lookupReference('saveAsNewButton'); //form.down('button[reference=saveAsNewButton]');
+            var updateBtn = me.lookupReference('updateButton');
+            
+            if (lastField) {
+            	lastField.on('specialKey', function(field, e) {
+            		if (e.getKey() == e.TAB && !e.shiftKey) {
+            			e.stopEvent();            			
+            			if (saveBtn && !saveBtn.isDisabled()) saveBtn.focus();
+            			else if (updateBtn && !updateBtn.isDisabled()) updateBtn.focus();
+            		}
+            	});
+            }
+            
+            if (updateBtn) {
+            	console.log('updateBtn', tbIdx);
+            	updateBtn.el.dom.tabIndex = tbIdx;
+        		updateBtn.tabIndex = tbIdx;
+            } 
+            if (saveBtn) {     
+            	console.log('saveBtn', tbIdx);
+        		saveBtn.el.dom.tabIndex = tbIdx;
+        		saveBtn.tabIndex = tbIdx;
+            }
+        }
 	},
 
 	onHourTimecardSelect : function(view, selectedRecord, item, index, event) {
@@ -2175,6 +2242,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					me.lookupReference('viewDeductionButton').enable();
 					me.lookupReference('viewFringeButton').enable();
 				}
+				me.createDynamicTabIndexes(true, true); //onHourTimecardSelect
 			} else {
 				me.lookupReference('updateButton').disable();
 				me.lookupReference('deleteButton').disable();
@@ -2256,7 +2324,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		clientProdJobNumberStore.load();
 		// setting tracking keys
 		Helper.setTrackingKeys(me);
-		me.lookupReference('trackingKeysFieldSet').updateLayout();
+		me.lookupReference('trackingKeysFieldSet').updateLayout();		
 		// me.loadDependentComboStore(contractId, contractUnionId, contractUnionScheduleId, 0, parseInt(locationId), 0, 0, 0, contractType, null);
 	},
 
