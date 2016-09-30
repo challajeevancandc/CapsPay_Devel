@@ -1990,4 +1990,19 @@ public class GtnServiceHelper {
 
 		return null;
 	}
+	
+	
+	public static BigDecimal getStageWages(List<GtnStateGrossDataDetails> stateGrossDetails, final String state) {
+		BigDecimal stateWages = BigDecimal.ZERO;
+		
+		if (stateGrossDetails != null && !stateGrossDetails.isEmpty()) {
+			for (GtnStateGrossDataDetails gtnStateGrossDataDetails : stateGrossDetails) {
+				if (gtnStateGrossDataDetails.getStateCode().equals(state)) {
+					stateWages = stateWages.add(gtnStateGrossDataDetails.getStateWages());
+				}
+			}
+		}
+		
+		return stateWages;
+	}
 }
