@@ -204,7 +204,7 @@ AS
                  ig.is_deleted AS ig_deleted,
                  ig.pay_date AS ded_pay_date,
                  inv.invoice_num AS ded_invoice_num,
-                 tch.timecard_header_id AS idTimecard_header
+                 NULL AS idTimecard_header
       INTO       #tmpkeys
       FROM       Capspay.Eo_Eor_Employee_Deduction emp_ded
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON emp_ded.eor_employee_id = eor_emp.eor_employee_id
@@ -389,7 +389,7 @@ AS
                 MAX(#tmpkeys.ssn) AS SSN,
                 MAX(#tmpkeys.ideor_employee) AS ideor_employee,
                 #tmpkeys.eor_employee_deduction_id,
-                MAX(#tmpkeys.idtimecard_header) AS idTimecard_header,
+                NULL AS idTimecard_header,
                 #tmpkeys.emp_ded_deleted AS emp_ded_deleted,
                 MAX(#tmporig.orig_invoice_num) AS orig_invoice_num,
                 MAX(#tmporig.orig_pay_date) AS orig_pay_date,
