@@ -18,7 +18,8 @@ AS
                                   is_deleted,
                                   project_id
                            FROM   Capspay.Pa_Batch
-                          ORDER BY Batch_id Offset 0 Rows FETCH Next 1000 Rows Only
+					  WHERE Project_Id = @P_Proj_Id
+                           ORDER BY Batch_id Offset 0 Rows FETCH Next 1000 Rows Only
                           ) Pb ON Pb.batch_id = Txt.parent_key
                                   AND Pb.is_deleted = 0
                JOIN       Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id
