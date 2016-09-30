@@ -531,16 +531,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				exporter.setParameter(JRXlsExporterParameter.IS_COLLAPSE_ROW_SPAN, true);
 				exporter.setParameter(JRXlsExporterParameter.IS_REMOVE_EMPTY_SPACE_BETWEEN_COLUMNS, true);
 				exporter.setParameter(JRXlsExporterParameter.IS_REMOVE_EMPTY_SPACE_BETWEEN_ROWS, true);
-
+				jPrintFile.setProperty("net.sf.jasperreports.export.xls.ignore.graphics", "true");
 				// new params
 				exporter.setParameter(JRXlsExporterParameter.IS_ONE_PAGE_PER_SHEET, Boolean.FALSE);
-
-				// Debug
-				// Map<String,String> props =
-				// exporter.getJasperReportsContext().getProperties();
-				// for(String propName : props.keySet()){
-				// System.out.println(propName.toString()+" - "+props.get(propName).toString());
-				// }
 
 				exporter.exportReport();
 
