@@ -47,6 +47,9 @@ AS
 	  -----------------------------------------------------------------------------------
         DECLARE @Sql NVARCHAR(MAX);
 
+	   IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to = @pInvoiceGroup_from
+	   IF @pInvoice_to IS NULL SET @pInvoice_to = @pInvoice_from
+	   IF @pBatch_to IS NULL SET @pBatch_to = @pBatch_from
 
 	  ----------------------------------------------------------------------------------------------------
       -- Temp tables
