@@ -289,10 +289,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 		if ((Helper.getClientType() != "COMMERCIAL" && Helper.getClientType() != "VENUE")) {
 			me.lookupReference('studioDspField').show();
-			me.lookupReference('distantFieldSet').show();
+			me.lookupReference('distantFieldSet').setVisible(true);
 		} else {
 			me.lookupReference('studioDspField').hide();
-			me.lookupReference('distantFieldSet').hide();
+			me.lookupReference('distantFieldSet').setVisible(false);
 		}
 
 		// show/hide hourly rate based upon client type and unit combo
@@ -305,9 +305,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('dayOverrideField').hide();
 		// hide /show tracking keys
 		if ((Helper.getClientType() == "COMMERCIAL") || (Helper.getClientType() == "VENUE")) {
-			me.lookupReference('trackingKeysFieldSet').hide();
+			me.lookupReference('trackingKeysFieldSet').setVisible(false);
 		} else {
-			me.lookupReference('trackingKeysFieldSet').show();
+			me.lookupReference('trackingKeysFieldSet').setVisible(true);
 		}
 
 		if (Helper.getClientType() == "COMMERCIAL") {
