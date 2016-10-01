@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
                                                        @P_Is_Recalc_Billing BIT,
                                                        @P_User_Id           INT,
                                                        @P_Return_Code       INT Output,
@@ -692,7 +692,7 @@ AS
                                             b1.eor_employee_id,
                                             b1.work_period_w,
                                             NULL fee_type_id,
-                                            NULL tax_type_id,
+                                            tcb.Tax_Type_Id tax_type_id,
                                             NULL wc_code_id,
                                             NULL fr_fringe_line_id,
                                             NULL deduction_type_id,
@@ -745,7 +745,7 @@ AS
                             GROUP           BY
                              tax_type.overhead_type,
                              b1.eor_employee_id,
-                             b1.work_period_w,
+                             b1.work_period_w,tcb.Tax_Type_Id,
                              tcb.schedule_occupation_id,
                              tcb.work_date,
                              tcb.work_state,
