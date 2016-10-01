@@ -7,7 +7,13 @@
 Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 	extend : 'Ext.form.Panel',
 	xtype : 'crewtimecard',
-	requires : ['Ext.container.Container', 'CapsPay.view.timecard.crewtimecard.CrewTimecardController', 'CapsPay.view.timecard.crewtimecard.CrewTimecardModel', 'CapsPay.view.common.CustomGrid', 'CapsPay.view.common.ComboGrid', 'Ext.PagingToolbar', 'Ext.grid.plugin.CellEditing'],
+	requires : [
+			'Ext.container.Container',
+			'CapsPay.view.timecard.crewtimecard.CrewTimecardController',
+			'CapsPay.view.timecard.crewtimecard.CrewTimecardModel',
+			'CapsPay.view.common.CustomGrid',
+			'CapsPay.view.common.ComboGrid',
+			'Ext.PagingToolbar', 'Ext.grid.plugin.CellEditing' ],
 	controller : 'crewtimecard-viewctrl',
 	viewModel : {
 		type : 'crewtimecard-viewmodel'
@@ -109,8 +115,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 			// region : 'north',
 			xtype : 'form',
 			reference : 'timecardHeaderPanel',
-			height : 280,
-			margin : '1 2 1 2',
+			minHeight: 180,
+			margin : 5,
 			layout : 'vbox',
 			items : [{
 				xtype : 'fieldcontainer',
