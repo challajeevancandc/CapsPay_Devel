@@ -1154,7 +1154,7 @@ AS
              employee_name,
              first_name,
              last_name,
-             middle_initial,
+             isnull(middle_initial, '   ') as middle_initial,
              ssn,
              address,
              city,
