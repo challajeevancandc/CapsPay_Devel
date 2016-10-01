@@ -7,22 +7,19 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[rp_scale_wage_union] @P_Office                TINYINT,
-                                                 @P_Client_Id             VARCHAR(50),
-                                                 @P_Project_Id            VARCHAR(50),
+                                                 @P_Client_Id             VARCHAR(MAX),
+                                                 @P_Project_Id            VARCHAR(MAX),
                                                  @P_Invoice_Group_From    BIGINT,
                                                  @P_Invoice_Group_To      BIGINT,
                                                  @P_Invoice_From          BIGINT,
                                                  @P_Invoice_To            BIGINT,
                                                  @P_Batch_From            BIGINT,
                                                  @P_Batch_To              BIGINT,
-                                                 @P_Union_Range_From      BIGINT,
-                                                 @P_Union_Range_To        BIGINT,
-                                                 @P_Contract_From         BIGINT,
-                                                 @P_Contract_To           BIGINT,
-                                                 @P_Work_State_Range_From VARCHAR(50),
-                                                 @P_Work_State_Range_To   VARCHAR(50),
-                                                 @P_Rate_Group_From       VARCHAR(50),
-                                                 @P_Rate_Group_To         VARCHAR(50),
+                                                 @P_Union_Local_Id_From      VARCHAR(MAX),
+                                                 @P_Contract_Id_From         VARCHAR(MAX),
+                                                 @P_Work_State_From VARCHAR(MAX),
+                                                 @P_Rate_Group_From       VARCHAR(MAX),
+                                                 @P_Rate_Group_To         VARCHAR(MAX),
                                                  @P_Invoice_Date_From     DATE,
                                                  @P_Invoice_Date_To       DATE,
                                                  @P_Check_Date_From       DATE,
@@ -41,6 +38,35 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
   /*
+
+  exec [CapsPay].[rp_scale_wage_union] @P_Office              = null,
+                                            @P_Client_Id         = null,
+                                            @P_Project_Id        = null,
+                                            @P_Invoice_Group_From   = NULL,
+                                            @P_Invoice_Group_To    = NULL,
+                                            @P_Invoice_From        = NULL,
+                                            @P_Invoice_To          = NULL,
+                                            @P_Batch_From          = 362192,
+                                            @P_Batch_To            = 362192,
+                                            @P_Union_Local_Id_From     = NULL,
+                                            @P_Contract_Id_From       = NULL,
+                                            @P_Work_State_From = NULL,
+                                            @P_Rate_Group_From      = NULL,
+                                            @P_Rate_Group_To        = NULL,
+                                            @P_Invoice_Date_From    = NULL,
+                                            @P_Invoice_Date_To      = NULL,
+                                            @P_Check_Date_From      = NULL,
+                                            @P_Check_Date_To        = NULL,
+                                            @P_Work_Date_From       = NULL,
+                                            @P_Work_Date_To         = NULL,
+                                            @P_Sort_By              = 'SSN',
+                                            @P_Aggregate_By         = 'Invoice',
+                                            @P_Show_Adjustment      = 1,-- 0 - exclude, 1 - include (default), 2 - adjustments only
+                                            @P_Print_Params         = 1,
+                                            @P_Eor_Id               = 1,
+                                            @P_User_Id              = 707
+  
+
   
   exec [CapsPay].[rp_scale_wage_union] @P_Office              = null,
                                             @P_Client_Id         = null,
@@ -51,12 +77,9 @@ AS
                                             @P_Invoice_To          = NULL,
                                             @P_Batch_From          = 362192,
                                             @P_Batch_To            = 362192,
-                                            @P_Union_Range_From     = NULL,
-                                            @P_Union_Range_To       = NULL,
-                                            @P_Contract_From       = NULL,
-                                            @P_Contract_To         = NULL,
-                                            @P_Work_State_Range_From = NULL,
-                                            @P_Work_State_Range_To   = NULL,
+                                            @P_Union_Local_Id_From     = NULL,
+                                            @P_Contract_Id_From       = NULL,
+                                            @P_Work_State_From = NULL,
                                             @P_Rate_Group_From      = NULL,
                                             @P_Rate_Group_To        = NULL,
                                             @P_Invoice_Date_From    = NULL,
@@ -95,9 +118,9 @@ AS
       DECLARE @Swgv_Emptystring VARCHAR(100)
       DECLARE @Sql NVARCHAR(Max);
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '57' -- running from CR, not Application (or DB verify)
+      IF ISNULL(@P_Eor_Id, '') = '' -- running from CR, not Application (or DB verify)
         BEGIN
-            SET @P_Eor_Id = '1' -- set to '57' when finished Dev (to speed up DB Verify)
+            SET @P_Eor_Id = 1 -- set to '57' when finished Dev (to speed up DB Verify)
             SET @P_Office = NULL
             SET @P_Client_Id = NULL
             SET @P_Client_Id = NULL
@@ -107,14 +130,11 @@ AS
             SET @P_Invoice_Group_To = NULL
             SET @P_Invoice_From = NULL
             SET @P_Invoice_To = NULL
-            SET @P_Batch_From = '87420'
-            SET @P_Batch_To = '87420'
-            SET @P_Union_Range_From = NULL
-            SET @P_Union_Range_To = NULL
-            SET @P_Contract_From = NULL
-            SET @P_Contract_To = NULL
-            SET @P_Work_State_Range_From = NULL
-            SET @P_Work_State_Range_To = NULL
+            SET @P_Batch_From = '362192'
+            SET @P_Batch_To = '362192'
+            SET @P_Union_Local_Id_From = NULL
+            SET @P_Contract_Id_From = NULL
+            SET @P_Work_State_From = NULL
             SET @P_Rate_Group_From = NULL
             SET @P_Rate_Group_To = NULL
             SET @P_Invoice_Date_From= NULL
@@ -159,6 +179,60 @@ AS
 
       EXEC sp_executesql
         @Sql
+
+
+      IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NOT NULL
+        DROP TABLE #tmp_union_local_id
+
+      CREATE TABLE #tmp_union_local_id
+        (
+           union_local_id INT
+        )
+
+
+      SET @Sql='INSERT INTO #tmp_union_local_id Select '
+               + REPLACE(@P_Union_Local_Id_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+
+      CREATE TABLE #tmp_contract_id
+        (
+           contract_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_contract_id Select '
+               + REPLACE(@P_Contract_Id_from, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+
+      CREATE TABLE #tmp_work_state_id
+        (
+           work_state_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_work_state_id Select '
+               + REPLACE(@P_Work_State_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+
+      CREATE TABLE #tmp_rate_group_id
+        (
+           rate_group_id CHAR(20)
+        )
+
+      SET @Sql='INSERT INTO #tmp_rate_group_id Select '
+               + REPLACE(@P_Rate_Group_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+
 
       --  -----------------------------------
       --  check for valid parameters/set defaults
@@ -242,36 +316,36 @@ AS
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
         END
 
-      IF @P_Union_Range_From IS NOT NULL
+      IF @P_Union_Local_Id_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Union: ', @P_Union_Range_From)
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Union: ', @P_Union_Local_Id_From)
 
-            IF @P_Union_Range_To IS NOT NULL
-               AND @P_Union_Range_To != @P_Union_Range_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Union_Range_To, ';    ')
-            ELSE
+            --IF @P_Union_Range_To IS NOT NULL
+            --   AND @P_Union_Range_To != @P_Union_Range_From
+            --  SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Union_Range_To, ';    ')
+            --ELSE
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
         END
 
-      IF @P_Contract_From IS NOT NULL
+      IF @P_Contract_Id_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Contract: ', @P_Contract_From)
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Contract: ', @P_Contract_Id_From)
 
-            IF @P_Contract_To IS NOT NULL
-               AND @P_Contract_To != @P_Contract_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Contract_To, ';    ')
-            ELSE
+            --IF @P_Contract_To IS NOT NULL
+            --   AND @P_Contract_To != @P_Contract_From
+            --  SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Contract_To, ';    ')
+            --ELSE
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
         END
 
-      IF @P_Work_State_Range_From IS NOT NULL
+      IF @P_Work_State_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work State: ', @P_Work_State_Range_From)
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work State: ', @P_Work_State_From)
 
-            IF @P_Work_State_Range_To IS NOT NULL
-               AND @P_Work_State_Range_To != @P_Work_State_Range_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Work_State_Range_To, ';    ')
-            ELSE
+            --IF @P_Work_State_Range_To IS NOT NULL
+            --   AND @P_Work_State_Range_To != @P_Work_State_Range_From
+            --  SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Work_State_Range_To, ';    ')
+            --ELSE
               SET @Swgv_Paramstr =concat(@Swgv_Paramstr, ';    ')
         END
 
@@ -675,12 +749,12 @@ AS
         @P_Invoice_To,
         @P_Batch_From,
         @P_Batch_To,
-        @P_Union_Range_From,
-        @P_Union_Range_To,
-        @P_Contract_From,
-        @P_Contract_To,
-        @P_Work_State_Range_From,
-        @P_Work_State_Range_To,
+        @P_Union_Local_Id_From,
+        @P_Union_Local_Id_From,
+        @P_Contract_Id_From,
+        @P_Contract_Id_From,
+        @P_Work_State_From,
+        @P_Work_State_From,
         @P_Rate_Group_From,
         @P_Rate_Group_To,
         @P_Invoice_Date_From,
