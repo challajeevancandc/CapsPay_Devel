@@ -178,7 +178,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			//payDate = invoiceGroup.getPayDate();
 			// Create Invoice
 			
-			Invoice inv = createInvoice(batchInfo.getEorId(), invoiceGroup.getInvoiceGroupId(), updateUser);
+			Invoice inv = createInvoice(batchInfo.getEorId(), invoiceGroup.getInvoiceGroupId(), updateUser, false);
 			batchInfo.setInvoiceId(inv.getInvoiceId());
 			
 		}
@@ -225,7 +225,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 				if (isOneInvoicePerBatch == 1) {
 					// Create Invoice for each batch
-					Invoice inv = createInvoice(batchInfo.getEorId(), invoiceGroupId, updateUser);
+					Invoice inv = createInvoice(batchInfo.getEorId(), invoiceGroupId, updateUser, true);
 					pb.setInvoiceId(inv.getInvoiceId());
 				} else {
 					pb.setInvoiceId(batchInfo.getInvoiceId());
@@ -246,18 +246,22 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		return batchInfo;
 	}
 	
-	private Invoice createInvoice(Integer eorId, Long invoiceGroupId, Integer updateUser) {
+	public Invoice createInvoice(Integer eorId, Long invoiceGroupId, Integer updateUser, boolean isConsolidate) {
 		logger.info("createInvoice - Started");
 		Invoice inv = new Invoice();
 		
 		// Create Invoice
 		String invoiceNumber = null;
-		if (eorId == 1) {
-			invoiceNumber = preInvoiceAuditDao.getCapsInvoiceSequenceNumber();
+		
+		if (isConsolidate) {
+			invoiceNumber = gtnCalculationService.getConsolidatedInvoiceNumber(eorId);
 		} else {
-			invoiceNumber = preInvoiceAuditDao.getPaiInvoiceSequenceNumber();
+			if (eorId == 1) {
+				invoiceNumber = preInvoiceAuditDao.getCapsInvoiceSequenceNumber();
+			} else {
+				invoiceNumber = preInvoiceAuditDao.getPaiInvoiceSequenceNumber();
+			}
 		}
-					
 		
 		inv.setInvoiceGroupId(invoiceGroupId);
 		inv.setInvoiceNumber(invoiceNumber);

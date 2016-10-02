@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
@@ -100,6 +101,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Autowired
 	CheckPrintDao checkPrintingDao;
+	
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
 	
 	@Override
 	public GtnBatchInfoDto getBatchInfo(Long batchId) {
@@ -1062,6 +1066,15 @@ import com.symmetry.ste.FederalFilingStatus;
 	public GtnCheckPrintingDto getInvoiceGroupDetailsById(Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> getInvoiceGroupDetailsById");
 		return checkPrintingDao.getInvoiceGroupDetailsById(invoiceGroupId);
+	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public String getConsolidatedInvoiceNumber(Integer eorId) {
+		if (eorId == 1) {
+			return preInvoiceAuditDao.getCapsInvoiceSequenceNumber();
+		}
+		return preInvoiceAuditDao.getPaiInvoiceSequenceNumber();
 	}
 
 }
