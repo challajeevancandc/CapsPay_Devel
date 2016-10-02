@@ -1992,7 +1992,7 @@ public class GtnServiceHelper {
 	}
 	
 	
-	public static BigDecimal getStageWages(List<GtnStateGrossDataDetails> stateGrossDetails, final String state) {
+	public static BigDecimal getStateWages(List<GtnStateGrossDataDetails> stateGrossDetails, final String state) {
 		BigDecimal stateWages = BigDecimal.ZERO;
 		
 		if (stateGrossDetails != null && !stateGrossDetails.isEmpty()) {

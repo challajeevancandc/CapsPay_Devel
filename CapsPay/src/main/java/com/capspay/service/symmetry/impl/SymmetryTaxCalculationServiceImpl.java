@@ -1075,9 +1075,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		BigDecimal stateWages = stateGrossDto.getStateWages();
 		
 		if (isSupplementalPay) {
-			stateWages = stateWages.add(GtnServiceHelper.getStageWages(gtnData.getStateGrossDetails(), stateGrossDto.getStateCode()));
+			stateWages = stateWages.add(GtnServiceHelper.getStateWages(gtnData.getStateGrossDetails(), stateGrossDto.getStateCode()));
 		} else {
-			stateWages = stateWages.add(GtnServiceHelper.getStageWages(gtnData.getStateSuppGrossDetails(), stateGrossDto.getStateCode()));
+			stateWages = stateWages.add(GtnServiceHelper.getStateWages(gtnData.getStateSuppGrossDetails(), stateGrossDto.getStateCode()));
 		}
 		
 		GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateGrossDto.getStateCode() + "-000-0000-ER_SUTA-000");
