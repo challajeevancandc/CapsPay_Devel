@@ -127,18 +127,27 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 
 		me.setFieldValue();
 		me.setOccupationFieldForm();
-		if (Permission.isUserAuthorized('EorEmployee', null) || Permission.isUserAuthorized('EorEmployee_RO', null)) {
-			var eorEmpBtn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
-
+		var eorEmpBtn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
+		var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
+		
+		if (Helper.isClientUser()) {
 			if (eorEmpBtn != undefined) {
 				eorEmpBtn.hide();
 			}
-		}
-		if (Permission.isUserAuthorized('EmEmployee', null) || Permission.isUserAuthorized('EmEmployee_RO', null)) {
-			var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
-
 			if (clientEmpBtn != undefined) {
 				clientEmpBtn.hide();
+			}
+		}
+		if (!Permission.getIsMasterAdmin()) {
+			if (!Permission.isUserAuthorized('EorEmployee', null) && !Permission.isUserAuthorized('EorEmployee_RO', null)) {
+				if (eorEmpBtn != undefined) {
+					eorEmpBtn.hide();
+				}
+			}
+			if (!Permission.isUserAuthorized('EmEmployee', null) && !Permission.isUserAuthorized('EmEmployee_RO', null)) {
+				if (clientEmpBtn != undefined) {
+					clientEmpBtn.hide();
+				}
 			}
 		}
 	},
