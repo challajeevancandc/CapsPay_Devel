@@ -166,7 +166,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0);
 					
 					if (result && isFringeWritten) {
-
+						hourTimecardDao.updatePayCodes(timecardHeaderId ,new Long(batchId));
 						TimecardFringeDto fringeDetails = new TimecardFringeDto();
 						fringeDetails.setBatchId(batchId);
 						fringeDetails.setTimecardHeaderId(timecardHeaderId);
@@ -1394,7 +1394,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 		}
 		
-		if(fringeDetails.getMultiplierCode().equalsIgnoreCase("SCPTM")){
+		if(fringeDetails.getMultiplierCode().equalsIgnoreCase("SCPTM")) {
 
 			boolean hasGross  = true;
 			BigDecimal maxHours = fringeDetails.getPaidWorkHours();				//	<<<============= Pension Hours
