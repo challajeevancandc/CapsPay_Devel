@@ -155,9 +155,9 @@ AS
            caggregate      VARCHAR(50),
            idinvoice_group BIGINT,
            pay_date        DATE,
-           client_name     VARCHAR(150),
-           contract_type   VARCHAR(150),
-           proj_name       VARCHAR(150),
+           client_name     VARCHAR(4000),
+           contract_type   VARCHAR(4000),
+           proj_name       VARCHAR(4000),
            PRIMARY KEY(idinvoice_group)
         )
 
