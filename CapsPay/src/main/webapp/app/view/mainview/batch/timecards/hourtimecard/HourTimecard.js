@@ -467,8 +467,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						reference : 'calculateRateField',
 						listeners : {
 							change : 'calculateAmount'
-						},
-						
+						}						
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Pay Units',
@@ -479,8 +478,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						name : 'payUnits',
 						listeners : {
 							change : 'calculateAmount'
-						},
-						
+						}						
 					}, {
 						xtype : 'fieldcontainer',
 						layout : 'hbox',
