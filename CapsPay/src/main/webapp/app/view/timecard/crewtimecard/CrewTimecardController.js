@@ -5359,7 +5359,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		
 		var startDate = Ext.Date.parse(me.lookupReference('startofWeekField').getRawValue(), 'm/d/Y');
 		startDate = Ext.Date.add(startDate, Ext.Date.DAY, 7);
-		me.lookupReference('startofWeekField').setValue(startDate);
+		var startOfWeekField = me.lookupReference('startofWeekField');
+		startOfWeekField.setValue(startDate);
+		me.setGridDates(startOfWeekField);
 		me.clearGrid();
 		me.lookupReference('notesField').setValue('');
 		me.lookupReference('estimatedGrossField').setValue('0.00');
@@ -5408,11 +5410,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		
 		me.requestType = "CopyTimesSameEmployee";
 		// Increment Start Date by 1 Week
-		me.lookupReference('startofWeekField').getRawValue();
-		var startDate = Ext.Date.parse(me.lookupReference('startofWeekField').getRawValue(), 'm/d/Y');
+		var startOfWeekField = me.lookupReference('startofWeekField');		
+		var startDate = Ext.Date.parse(startOfWeekField.getRawValue(), 'm/d/Y');
 		startDate = Ext.Date.add(startDate, Ext.Date.DAY, 7);
 		if (Ext.isDate(startDate)) {
-			me.lookupReference('startofWeekField').setValue(startDate);
+			startOfWeekField.setValue(startDate);
+			me.setGridDates(startOfWeekField);
 			var timecardDayListStore = me.getStore('timecardDayList');
 			for (var i = 0; i < timecardDayListStore.getCount(); i++ ) {
 				var record = timecardDayListStore.getAt(i);
