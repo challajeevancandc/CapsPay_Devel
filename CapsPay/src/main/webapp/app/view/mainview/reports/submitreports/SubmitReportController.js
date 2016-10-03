@@ -214,7 +214,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		var me = this;
 		var clientId = null;
 		var num = null;
-		var num1 = null
+		var num1 = null;
+		var num2 = null;
 		for (var i = 0; i < me.tempParamList.length; i++ ) {
 			var parameterName = me.tempParamList[i].get('parameterName');
 
@@ -223,6 +224,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 			if (parameterName == 'pProject') {
 				num1 = i;
+			}
+			if (parameterName == 'pCPJob') {
+				num2 = i;
 			}
 		}
 
@@ -236,6 +240,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				selectedClients += "'" + clientId[i] + "'";
 			}
 		}
+		/*Project store*/
 		if (num1 != null) {
 			me.lookupReference('fromRange' + num1).getStore().removeAll();
 			me.lookupReference('fromRange' + num1).clearValue();
@@ -250,6 +255,23 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					searchValue : selectedClients
 				});
 				projectStore.getStore().load();
+			}
+		}
+		/*CLient Prod Job Number store*/
+		if (num2 != null) {
+			me.lookupReference('fromRange' + num2).getStore().removeAll();
+			me.lookupReference('fromRange' + num2).clearValue();
+			var cpjnStore = me.lookupReference('fromRange' + num2);
+			if (clientId != null) {
+				cpjnStore.getStore().getProxy().setExtraParams({
+					sourceTable : me.tempParamList[num2].get('sourceTable'),
+					sourceDisplayValue : me.tempParamList[num2].get('sourceDisplayValue'),
+					sourceReportValue : me.tempParamList[num2].get('sourceReportValue'),
+					sourceSql : me.tempParamList[num2].get('sourceSql'),
+					filter : me.tempParamList[num2].get('filter'),
+					searchValue : selectedClients
+				});
+				cpjnStore.getStore().load();
 			}
 		}
 		// return store;
