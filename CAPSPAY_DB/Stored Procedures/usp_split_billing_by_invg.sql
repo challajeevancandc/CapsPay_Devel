@@ -2582,13 +2582,14 @@ AS
                        tk9_val,
                        tk10_val,
                        tk_work_state,
+				       Tax_Type,
                        is_deleted,
                        update_count,
                        created_on,
                        updated_on,
                        updated_by)
           SELECT timecard_header_id,
-                 tax_type_id,
+                 t1.tax_type_id,
                  schedule_occupation_id,
                  work_date,
                  work_state,
@@ -2598,9 +2599,9 @@ AS
                  tax_rate,
                  calc_by,
                  amount,
-                 description,
+                 t1.description,
                  country,
-                 state,
+                 t1.state,
                  client_prod_job_num_id,
                  tk1_val_fringe,
                  tk1_val,
@@ -2614,12 +2615,14 @@ AS
                  tk9_val,
                  tk10_val,
                  RIGHT(isnull(tk_work_state, ''), 2) AS tk_work_state,
-                 is_deleted,
-                 update_count,
-                 created_on,
-                 updated_on,
-                 updated_by
-          FROM   #tmp_timecard_billing
+			     pt.Tax_Type,
+                 t1.is_deleted,
+                 t1.update_count,
+                 t1.created_on,
+                 t1.updated_on,
+                 t1.updated_by
+          FROM   #tmp_timecard_billing t1
+		  INNER JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t1.tax_type_id
           WHERE  line_type = 'T'
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Fee
