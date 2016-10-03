@@ -1,10 +1,10 @@
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_check_register_aeg] @Poffice            VARCHAR(50),
                                                   @Pclient_From       VARCHAR(50),
@@ -36,49 +36,9 @@ CREATE PROCEDURE [CapsPay].[rp_check_register_aeg] @Poffice            VARCHAR(5
                                                   @Puserid            BIGINT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
-
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAY_PAYROLL
-      --
-      -- Description: Returns payroll check register data for AEG clients
-      --
-      -- Params:      see above
-      --
-      -- Test:       
-  /*
-  		  rp_check_register_aeg 
-  		NULL, -- pOffice           
-  		NULL, -- pClient_from      
-  		NULL, -- pClient_to        
-  		NULL, -- pProject_from     
-  		NULL, -- pProject_to       
-  		NULL, -- pCPJob_from       
-  		NULL, -- pCPJob_to         
-  		NULL, -- pJob_from         
-  		NULL, -- pJob_to           
-  		NULL, -- pInvoiceGroup_from
-  		NULL, -- pInvoiceGroup_to  
-  		'1000498489', -- pInvoice_from  
-  		'1000498489', -- pInvoice_to    
-  		NULL, -- pBatch_from       
-  		NULL, -- pBatch_to         
-  		NULL, -- pSSN_from         
-  		NULL, -- pSSN_to           
-  		NULL, -- pInvoiceDate_from 
-  		NULL, -- pInvoiceDate_to   
-  		NULL, -- pWorkDate_from    
-  		NULL, -- pWorkDate_to      
-  		NULL, -- pCheckDate_from   
-  		NULL, -- pCheckDate_to     
-  		NULL, -- pAggregateBy      
-  		NULL, -- pOrderBy          
-  		1, -- pPrintParams  
-  		1, -- peor          
-  		6737 -- pUserId     
-    */
-      -- Development
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    
       DECLARE @Paramstr VARCHAR(8000);
       DECLARE @Idoffice VARCHAR(8);
       DECLARE @Swgv_Username VARCHAR(100);
@@ -87,9 +47,9 @@ AS
       DECLARE @Reporttitle VARCHAR(23);
       DECLARE @Rownumber VARCHAR(10);
       DECLARE @Idpay_Sheet VARCHAR(10);
-      DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(MAX);
 
-      IF isnull(CONVERT(VARCHAR, @Peor), '') = '' -- running from CR, not Application
+      IF ISNULL(CONVERT(VARCHAR, @Peor), '') = '' -- running from CR, not Application
         BEGIN
             SET @Poffice = NULL;
             SET @Pclient_From = NULL;
@@ -114,6 +74,10 @@ AS
             SET @Pprintparams = 1;
         END;
 
+	   IF @Pinvoicegroup_To IS NULL SET @Pinvoicegroup_To = @Pinvoicegroup_From
+	   IF @Pinvoice_To IS NULL SET @Pinvoice_To = @Pinvoice_From
+	   IF @Pbatch_To IS NULL SET @Pbatch_To = @Pbatch_From
+	   IF @Pssn_To IS NULL SET @Pssn_To = @Pssn_From
       --  ---------------------------
       --  check parameters
       --  ---------------------------
@@ -132,14 +96,14 @@ AS
                        FROM   Capspay.Ax_Office
                        WHERE  process_center_name = @Poffice
                               AND is_deleted = 0);
-      SET @Swgv_Username = (SELECT concat(usr.first_name, ' ', usr.last_name)
+      SET @Swgv_Username = (SELECT CONCAT(usr.first_name, ' ', usr.last_name)
                             FROM   Capspay.Sys_Security_User usr
                             WHERE  usr.security_user_id = @Puserid);
       SET @Eor = (SELECT corp_name
                   FROM   Capspay.Aa_Eor
                   WHERE  eor_id = @Peor
                          AND is_deleted = 0);
-      SET @Logo_Path = (SELECT isnull(logo_path, 'CAPSUniversalLogo.jpg')
+      SET @Logo_Path = (SELECT ISNULL(logo_path, 'CAPSUniversalLogo.jpg')
                         FROM   Capspay.Aa_Eor
                         WHERE  eor_id = @Peor
                                AND is_deleted = 0);
@@ -390,25 +354,25 @@ AS
              MIN(work_start_date) AS min_work_date,
              MAX(work_end_date) AS max_work_date,
              SUM(CASE
-                   WHEN isnull(is_taxable, 1) = 1 THEN
+                   WHEN ISNULL(is_taxable, 1) = 1 THEN
                      pay_amount
                    ELSE
                      0
                  END) AS pay_taxable_gross,
              SUM(CASE
-                   WHEN isnull(is_taxable, 1) = 0 THEN
+                   WHEN ISNULL(is_taxable, 1) = 0 THEN
                      pay_amount
                    ELSE
                      0
                  END) AS pay_nontaxable_gross,
              SUM(CASE
-                   WHEN isnull(is_taxable, 1) = 1 THEN
+                   WHEN ISNULL(is_taxable, 1) = 1 THEN
                      pay_units
                    ELSE
                      0
                  END) AS pay_taxable_units,
              SUM(CASE
-                   WHEN isnull(is_taxable, 1) = 0 THEN
+                   WHEN ISNULL(is_taxable, 1) = 0 THEN
                      pay_units
                    ELSE
                      0
@@ -490,13 +454,13 @@ AS
                  #tmpkeys.pay_sheet_id,
                  'DEDTAX',
                  CASE
-                   WHEN isnull((emp_tax.state), '') != '' THEN
-                     concat(taxType.description, ' - ', emp_tax.state)
+                   WHEN ISNULL((emp_tax.state), '') != '' THEN
+                     CONCAT(taxType.description, ' - ', emp_tax.state)
                    ELSE
                      taxType.description
                  END AS tx_item,
                  taxType.sort_order,
-                 SUM(isnull(emp_tax.amount, 0))
+                 SUM(ISNULL(emp_tax.amount, 0))
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON #tmpkeys.pay_sheet_id = tcHed.pay_sheet_id
       INNER JOIN Capspay.Ps_Eor_Tax emp_tax ON tcHed.timecard_header_id = emp_tax.timecard_header_id
@@ -506,8 +470,8 @@ AS
       GROUP      BY
         #tmpkeys.pay_sheet_id,
         CASE
-          WHEN isnull((emp_tax.state), '') != '' THEN
-            concat(taxType.description, ' - ', emp_tax.state)
+          WHEN ISNULL((emp_tax.state), '') != '' THEN
+            CONCAT(taxType.description, ' - ', emp_tax.state)
           ELSE
             taxType.description
         END,
@@ -529,7 +493,7 @@ AS
                  'DED',
                  ded_type.description,
                  20000,
-                 SUM(isnull(ded.amount, 0))
+                 SUM(ISNULL(ded.amount, 0))
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmpkeys.pay_sheet_id = tcHeader.pay_sheet_id
                                                         AND tcHeader.is_deleted = 0
@@ -554,7 +518,7 @@ AS
       SELECT     #tmpkeys.invoice_group_id,
                  #tmpkeys.pay_sheet_id,
                  'DED' AS tx_type,
-                 concat(gType.garnishment_type, isnull(CONVERT(VARCHAR, ' - ' + COALESCE(CASE WHEN MAX(eo_garn.case_identifier) = '' THEN NULL ELSE MAX(eo_garn.case_identifier) END, CASE WHEN
+                 CONCAT(gType.garnishment_type, ISNULL(CONVERT(VARCHAR, ' - ' + COALESCE(CASE WHEN MAX(eo_garn.case_identifier) = '' THEN NULL ELSE MAX(eo_garn.case_identifier) END, CASE WHEN
                                                                         MAX(eo_garn.order_identifier) = '' THEN NULL ELSE
                                                                                                               MAX(eo_garn.order_identifier)
                                                                                                               END, CASE WHEN MAX(eo_garn.identifier) = '' THEN NULL ELSE MAX(eo_garn.identifier) END)),
@@ -563,7 +527,7 @@ AS
                  AS
                  garnishment_type,
                  30000 AS sort_order,
-                 SUM(isnull(garn.amount, 0)) AS tx_amount
+                 SUM(ISNULL(garn.amount, 0)) AS tx_amount
       FROM       #tmpkeys
       INNER JOIN Capspay.Ps_Deduction garn ON #tmpkeys.pay_sheet_id = garn.pay_sheet_id
                                               AND garn.is_deleted = 0
@@ -589,7 +553,7 @@ AS
                  'DED' AS tx_type,
                  COALESCE(vendor.vendor_name, 'Trust Fund'),
                  400000 AS sort_order,
-                 SUM(isnull(trust.amount, 0)) AS tx_amount
+                 SUM(ISNULL(trust.amount, 0)) AS tx_amount
       FROM       #tmpkeys
       INNER JOIN Capspay.Ps_Deduction trust ON #tmpkeys.pay_sheet_id = trust.pay_sheet_id
                                                AND trust.is_deleted = 0
@@ -618,14 +582,14 @@ AS
                  #tmpkeys.pay_sheet_id,
                  'FR',
                  CASE
-                   WHEN isnull(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
-                     concat(dedType.description, ' - ', billing.work_state)
+                   WHEN ISNULL(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
+                     CONCAT(dedType.description, ' - ', billing.work_state)
                    ELSE
                      dedType.description
                  END AS tx_item,
                  1 AS sort_order,
                  '' AS cost_code,
-                 SUM(isnull(billing.amount, 0))
+                 SUM(ISNULL(billing.amount, 0))
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmpkeys.pay_sheet_id = tcHeader.pay_sheet_id
                                                         AND tcHeader.is_deleted = 0
@@ -636,8 +600,8 @@ AS
         #tmpkeys.invoice_group_id,
         #tmpkeys.pay_sheet_id,
         CASE
-          WHEN isnull(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
-            concat(dedType.description, ' - ', billing.work_state)
+          WHEN ISNULL(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
+            CONCAT(dedType.description, ' - ', billing.work_state)
           ELSE
             dedType.description
         END;
@@ -657,14 +621,14 @@ AS
                  #tmpkeys.pay_sheet_id,
                  'FR',
                  CASE
-                   WHEN isnull(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
-                     concat(taxType.description, ' - ', billing.work_state)
+                   WHEN ISNULL(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
+                     CONCAT(taxType.description, ' - ', billing.work_state)
                    ELSE
                      taxType.description
                  END AS tx_item,
                  taxType.sort_order,
                  '' AS cost_code,
-                 SUM(isnull(billing.amount, 0))
+                 SUM(ISNULL(billing.amount, 0))
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmpkeys.pay_sheet_id = tcHeader.pay_sheet_id
                                                         AND tcHeader.is_deleted = 0
@@ -677,8 +641,8 @@ AS
         #tmpkeys.pay_sheet_id,
         taxType.sort_order,
         CASE
-          WHEN isnull(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
-            concat(taxType.description, ' - ', billing.work_state)
+          WHEN ISNULL(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
+            CONCAT(taxType.description, ' - ', billing.work_state)
           ELSE
             taxType.description
         END;
@@ -697,10 +661,10 @@ AS
       SELECT     #tmpkeys.invoice_group_id,
                  #tmpkeys.pay_sheet_id,
                  'FR',
-                 isnull(CONVERT(VARCHAR, frType.fringe_sub_type), ''),
+                 ISNULL(CONVERT(VARCHAR, frType.fringe_sub_type), ''),
                  MAX(frType.print_order),
                  '' AS cost_code,
-                 SUM(isnull(billing.fringe_amount, 0))
+                 SUM(ISNULL(billing.fringe_amount, 0))
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmpkeys.pay_sheet_id = tcHeader.pay_sheet_id
                                                         AND tcHeader.is_deleted = 0
@@ -714,7 +678,7 @@ AS
       GROUP      BY
         #tmpkeys.invoice_group_id,
         #tmpkeys.pay_sheet_id,
-        isnull(CONVERT(VARCHAR, frType.fringe_sub_type), '');
+        ISNULL(CONVERT(VARCHAR, frType.fringe_sub_type), '');
 
       --
       --  Fees
@@ -731,14 +695,14 @@ AS
                  #tmpkeys.pay_sheet_id,
                  'FR',
                  CASE
-                   WHEN isnull(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
-                     concat(billing.description, ' - ', billing.work_state)
+                   WHEN ISNULL(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
+                     CONCAT(billing.description, ' - ', billing.work_state)
                    ELSE
                      billing.description
                  END AS tx_item,
                  9999,
                  '' AS cost_code,
-                 SUM(isnull(billing.amount, 0))
+                 SUM(ISNULL(billing.amount, 0))
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmpkeys.pay_sheet_id = tcHeader.pay_sheet_id
                                                         AND tcHeader.is_deleted = 0
@@ -748,8 +712,8 @@ AS
         #tmpkeys.invoice_group_id,
         #tmpkeys.pay_sheet_id,
         CASE
-          WHEN isnull(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
-            concat(billing.description, ' - ', billing.work_state)
+          WHEN ISNULL(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
+            CONCAT(billing.description, ' - ', billing.work_state)
           ELSE
             billing.description
         END;
@@ -769,14 +733,14 @@ AS
                  #tmpkeys.pay_sheet_id,
                  'FR',
                  CASE
-                   WHEN isnull(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
-                     concat(billing.description, ' - ', billing.work_state)
+                   WHEN ISNULL(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
+                     CONCAT(billing.description, ' - ', billing.work_state)
                    ELSE
                      billing.description
                  END AS tx_item,
                  9999,
                  '' AS cost_code,
-                 SUM(isnull(billing.amount, 0))
+                 SUM(ISNULL(billing.amount, 0))
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmpkeys.pay_sheet_id = tcHeader.pay_sheet_id
                                                         AND tcHeader.is_deleted = 0
@@ -786,8 +750,8 @@ AS
         #tmpkeys.invoice_group_id,
         #tmpkeys.pay_sheet_id,
         CASE
-          WHEN isnull(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
-            concat(billing.description, ' - ', billing.work_state)
+          WHEN ISNULL(CONVERT(VARCHAR, billing.work_state), '') != '' THEN
+            CONCAT(billing.description, ' - ', billing.work_state)
           ELSE
             billing.description
         END;
@@ -813,9 +777,9 @@ AS
       UPDATE #tmptx
       SET    rownum = t2.rownumber
       FROM   #tmptx t1
-             INNER JOIN(SELECT row_number()
+             INNER JOIN(SELECT ROW_NUMBER()
                                  OVER(
-                                   Partition BY idpay_sheet, tx_type
+                                   PARTITION BY idpay_sheet, tx_type
                                    ORDER BY idtable) rowNumber,
                                idpay_sheet,
                                tx_type,
@@ -895,7 +859,7 @@ AS
       --  ---------------------------------
       --  first payment for each pay_sheet
       SELECT     #tmpkeys.pay_sheet_id AS idpay_sheet,
-                 MIN(isnull(payment_number, 1)) AS payment_number
+                 MIN(ISNULL(payment_number, 1)) AS payment_number
       INTO       #tmpchkseq
       FROM       #tmpkeys
       INNER JOIN Capspay.Ps_Payment payment ON #tmpkeys.pay_sheet_id = payment.pay_sheet_id
@@ -905,7 +869,7 @@ AS
 
       SELECT     sheet.pay_sheet_id,
                  CASE
-                   WHEN isnull(@Paggregateby, 'Invoice') = 'Invoice' THEN
+                   WHEN ISNULL(@Paggregateby, 'Invoice') = 'Invoice' THEN
                      CAST(MAX(inv_grp.invoice_group_id) AS CHAR)
                    WHEN @Paggregateby = 'Job' THEN
                      MAX(proj.job_number)
@@ -916,27 +880,27 @@ AS
                  END AS aggregate_by,
                  'detail' AS crectype,
                  STUFF((SELECT DISTINCT
-                               concat(',', inv1.invoice_num)
+                               CONCAT(',', inv1.invoice_num)
                         FROM   Capspay.Pr_Invoice inv1
                         WHERE  MAX(inv_grp.invoice_group_id) = inv1.invoice_group_id
                                AND inv1.is_deleted = 0
                         ORDER  BY
-                         concat(',', inv1.invoice_num)
-                        FOR Xml Path( '' )), 1, 1, '') AS caggregate,
+                         CONCAT(',', inv1.invoice_num)
+                        FOR XML PATH( '' )), 1, 1, '') AS caggregate,
                  MAX(proj.job_number) AS cjobno,
                  STUFF((SELECT DISTINCT
-                               concat(',', batch1.batch_id)
+                               CONCAT(',', batch1.batch_id)
                         FROM   Capspay.Pa_Batch batch1
                         WHERE  MAX(inv.invoice_id) = batch1.invoice_id
                                AND batch1.is_deleted = 0
                         ORDER  BY
-                         concat(',', batch1.batch_id)
-                        FOR Xml Path( '' )), 1, 1, '') AS cinvtrans,
+                         CONCAT(',', batch1.batch_id)
+                        FOR XML PATH( '' )), 1, 1, '') AS cinvtrans,
                  MAX(inv_grp.pay_date) AS dinvoice,
                  MIN(inv_min_work_date) AS dinvworkstart,
                  MAX(inv_max_work_date) AS dinvworkend,
                  CASE
-                   WHEN isnull((MAX(clAddr.production_company)), '') != '' THEN
+                   WHEN ISNULL((MAX(clAddr.production_company)), '') != '' THEN
                      MAX(clAddr.production_company)
                    ELSE
                      MAX(cli.client_name)
@@ -958,21 +922,21 @@ AS
                  END AS cjobprod,
                  MAX(mast.ssn) AS cssn,
                  MAX(mast.ssn) AS cempno,
-                 concat(isnull(concat(MAX(mast.last_name), ', '), ''), isnull(MAX(mast.first_name), ''), (isnull(concat(' ', MAX(mast.middle_initial)), ''))) AS cempname,
-                 isnull(CONVERT(VARCHAR, MAX(loan_out.fed_id)), '') AS cfedid,
+                 CONCAT(ISNULL(CONCAT(MAX(mast.last_name), ', '), ''), ISNULL(MAX(mast.first_name), ''), (ISNULL(CONCAT(' ', MAX(mast.middle_initial)), ''))) AS cempname,
+                 ISNULL(CONVERT(VARCHAR, MAX(loan_out.fed_id)), '') AS cfedid,
                  MAX(loan_out.corp_name) AS cempyco,
                  STUFF((SELECT DISTINCT
-                               concat(',', unionlocal1.union_id)
+                               CONCAT(',', unionlocal1.union_id)
                         FROM   Capspay.Ax_Union_Local unionlocal1
                         WHERE  MAX(tcHed.union_local_id) = unionlocal1.union_local_id
                                AND unionlocal1.is_deleted = 0
-                        FOR Xml Path( '' )), 1, 1, '') AS cunionno,
+                        FOR XML PATH( '' )), 1, 1, '') AS cunionno,
                  REPLACE(STUFF((SELECT DISTINCT
-                                       concat(',', ultable.description)
+                                       CONCAT(',', ultable.description)
                                 FROM   Capspay.Ax_Union_Local ultable
                                 WHERE  ultable.union_local_id = MAX(unionlocal.union_local_id)
                                        AND ultable.is_deleted = 0
-                                FOR Xml Path( '' )), 1, 1, ''), '&amp;', '&') AS cunionname,
+                                FOR XML PATH( '' )), 1, 1, ''), '&amp;', '&') AS cunionname,
                  MIN(pcGross.work_start_date) AS dworkstart,
                  MAX(pcGross.work_end_date) AS dworkend,
                  CASE
@@ -989,15 +953,15 @@ AS
                    ELSE
                      ''
                  END AS cprddesc,
-                 concat(isnull(CONVERT(VARCHAR, MAX(eor_emp_addr.addr_line_1)), ''), (CASE
-                                                                                        WHEN(isnull(MAX(eor_emp_addr.addr_line_2), '') = '') THEN
+                 CONCAT(ISNULL(CONVERT(VARCHAR, MAX(eor_emp_addr.addr_line_1)), ''), (CASE
+                                                                                        WHEN(ISNULL(MAX(eor_emp_addr.addr_line_2), '') = '') THEN
                                                                                           ', '
                                                                                         ELSE
-                                                                                          concat(' ', MAX(eor_emp_addr.addr_line_2), ', ')
-                                                                                      END), isnull(MAX(eor_emp_addr.city), ''), ', ', isnull(MAX(eor_emp_addr.state), ''), ' ',
-                 isnull(MAX(eor_emp_addr.zip), ''), ' ', (
+                                                                                          CONCAT(' ', MAX(eor_emp_addr.addr_line_2), ', ')
+                                                                                      END), ISNULL(MAX(eor_emp_addr.city), ''), ', ', ISNULL(MAX(eor_emp_addr.state), ''), ' ',
+                 ISNULL(MAX(eor_emp_addr.zip), ''), ' ', (
                  CASE
-                 WHEN(isnull(MAX(eor_emp_addr.country), 'US') = 'US') THEN
+                 WHEN(ISNULL(MAX(eor_emp_addr.country), 'US') = 'US') THEN
                    ''
                  ELSE
                    MAX(eor_emp_addr.country)
@@ -1011,11 +975,11 @@ AS
                  '' AS cemppaytype,
                  MAX(eor_emp.eor_hire_date) AS dHireDate,
                  MAX(w4lu.description) AS cmarry,
-                 isnull(CONVERT(VARCHAR, Capspay.fn_w4_state_tax_info(MAX(eor_emp.eor_employee_id), MAX(eor_emp_addr.state), MAX(eor_emp_addr.effective_date))), '') AS cmarryst,
+                 ISNULL(CONVERT(VARCHAR, Capspay.fn_w4_state_tax_info(MAX(eor_emp.eor_employee_id), MAX(eor_emp_addr.state), MAX(eor_emp_addr.effective_date))), '') AS cmarryst,
                  MAX(w4_fed.num_allowances) AS nfallow,
                  0 AS nsallow,
                  REPLACE(STUFF((SELECT     DISTINCT
-                                           concat(',', concat(hg.occ_code, '-', hg.description))
+                                           CONCAT(',', CONCAT(hg.occ_code, '-', hg.description))
                                 FROM       #tmpkeys keys
                                 INNER JOIN Capspay.Ps_Pay_Sheet sheet2 ON keys.pay_sheet_id = sheet2.pay_sheet_id
                                                                           AND sheet2.is_deleted = 0
@@ -1027,16 +991,16 @@ AS
                                                                                  AND pcGross2.is_deleted = 0
                                 INNER JOIN Capspay.Hg_Schedule_Occupation hg ON pcGross2.schedule_occupation_id = hg.schedule_occupation_id
                                 WHERE      sheet.pay_sheet_id = sheet2.pay_sheet_id
-                                FOR Xml Path( '' )), 1, 1, ''), '&amp;', '&') AS cperfdesc,
+                                FOR XML PATH( '' )), 1, 1, ''), '&amp;', '&') AS cperfdesc,
                  MAX(#tmpkeys.pay_freq) AS cpayperiod,
                  STUFF((SELECT     DISTINCT
-                                   concat(',', tcGross.work_state)
+                                   CONCAT(',', tcGross.work_state)
                         FROM       Capspay.Tc_Timecard_Header tcHed
                         INNER JOIN Capspay.Tc_Timecard_Gross tcGross ON tched.timecard_header_id = tcGross.timecard_header_id
                                                                         AND tcGross.is_deleted = 0
                         WHERE      MAX(sheet.pay_sheet_id) = tcHed.pay_sheet_id
                                    AND tcHed.is_deleted = 0
-                        FOR Xml Path( '' )), 1, 1, '') AS cworkstate,
+                        FOR XML PATH( '' )), 1, 1, '') AS cworkstate,
                  CAST('' AS CHAR(40)) AS cchkno,
                  sheet.pay_sheet_id AS ctrsno,
                  '' AS cbankno,
@@ -1047,17 +1011,17 @@ AS
                  CAST('' AS CHAR(1)) AS payment_type,
                  CAST('' AS CHAR(1)) AS check_status,
                  MAX(#tmpkeys.work_days) AS cdatestr,
-                 isnull(MAX(CAST(eor_emp.is_pay_to_agent AS SMALLINT)), 0) AS lpayagent,
+                 ISNULL(MAX(CAST(eor_emp.is_pay_to_agent AS SMALLINT)), 0) AS lpayagent,
                  MAX(agent.agent_num) AS cagentno,
                  MAX(agent.agent_name) AS agent_name,
-                 concat(isnull(MAX(agent.addr_line_1), ''), (CASE
-                                                               WHEN(isnull(MAX(agent.addr_line_2), '') = '') THEN
+                 CONCAT(ISNULL(MAX(agent.addr_line_1), ''), (CASE
+                                                               WHEN(ISNULL(MAX(agent.addr_line_2), '') = '') THEN
                                                                  ', '
                                                                ELSE
-                                                                 concat(' ', MAX(agent.addr_line_2), ', ')
-                                                             END), isnull(MAX(agent.city), ''), ', ', isnull(MAX(agent.state), ''), ' ', isnull(MAX(agent.zip), ''), ' ', (CASE
+                                                                 CONCAT(' ', MAX(agent.addr_line_2), ', ')
+                                                             END), ISNULL(MAX(agent.city), ''), ', ', ISNULL(MAX(agent.STATE), ''), ' ', ISNULL(MAX(agent.zip), ''), ' ', (CASE
                                                                                                                                                                              WHEN (
-                 isnull(MAX(agent.country), 'US') = 'US') THEN
+                 ISNULL(MAX(agent.country), 'US') = 'US') THEN
                                                                                                                                                                                ''
                                                                                                                                                                              ELSE
                                                                                                                                                                                MAX(agent.country)
@@ -1157,9 +1121,9 @@ AS
       --  payments (much better perf. as a separate update)
       --
       UPDATE #tmpregister
-      SET    payment_number = isnull(payment.payment_number, 1),
+      SET    payment_number = ISNULL(payment.payment_number, 1),
              payment_type = payment.payment_type,
-             cchkno = concat('', isnull(CAST(payment.check_number AS VARCHAR(30)), 'N/A')),
+             cchkno = CONCAT('', ISNULL(CAST(payment.check_number AS VARCHAR(30)), 'N/A')),
              check_status = payment.payment_status,
              nchkamt = CASE
                          WHEN payment.payment_type = 'C' THEN
@@ -1178,7 +1142,7 @@ AS
       SET    nepamt = payment.amount
       FROM   #tmpregister reg
              INNER JOIN(SELECT     #tmpkeys.pay_sheet_id,
-                                   SUM(isnull(amount, 0)) AS amount
+                                   SUM(ISNULL(amount, 0)) AS amount
                         FROM       #tmpkeys
                         INNER JOIN Capspay.Ps_Payment pp ON #tmpkeys.pay_sheet_id = pp.pay_sheet_id
                                                             AND pp.is_deleted = 0
@@ -1197,7 +1161,7 @@ AS
                  dinvoice,
                  payment.payment_number,
                  payment.payment_type,
-                 concat('', isnull(CAST(payment.check_number AS VARCHAR(30)), 'N/A')) AS cchkno,
+                 CONCAT('', ISNULL(CAST(payment.check_number AS VARCHAR(30)), 'N/A')) AS cchkno,
                  payment.payment_status AS check_status,
                  payment.amount AS nchkamt,
                  crectype,
@@ -1238,7 +1202,7 @@ AS
       FROM       #tmpregister
       INNER JOIN Capspay.Ps_Payment payment ON #tmpregister.pay_sheet_id = payment.pay_sheet_id
                                                AND payment.is_deleted = 0
-      WHERE      concat('', isnull(CAST(payment.check_number AS VARCHAR(30)), 'N/A')) != #tmpregister.cchkno
+      WHERE      CONCAT('', ISNULL(CAST(payment.check_number AS VARCHAR(30)), 'N/A')) != #tmpregister.cchkno
                  AND payment.payment_type != 'D';
 
       INSERT INTO #tmpregister
@@ -1474,7 +1438,7 @@ AS
                  ctrsno,
                  cbankno,
                  dcheck,
-                 CAST((isnull(nchkamt, 0) + isnull(nepamt, 0)) AS DECIMAL(20, 2)) AS nnetamt,
+                 CAST((ISNULL(nchkamt, 0) + ISNULL(nepamt, 0)) AS DECIMAL(20, 2)) AS nnetamt,
                  nchkamt,
                  nepamt,
                  #tmpctab.rownum,
@@ -1507,23 +1471,23 @@ AS
                  agent_chomevenue,
                  CASE
                    WHEN(#tmpctab.rownum = 1
-                        AND (isnull(nepamt, 0) = 0)) THEN
+                        AND (ISNULL(nepamt, 0) = 0)) THEN
                      1
                    ELSE
                      0
                  END AS CheckCountLive,
                  CASE
                    WHEN(#tmpctab.rownum = 1
-                        AND (isnull(nepamt, 0) != 0
-                             AND isnull(nchkamt, 0) = 0)) THEN
+                        AND (ISNULL(nepamt, 0) != 0
+                             AND ISNULL(nchkamt, 0) = 0)) THEN
                      1
                    ELSE
                      0
                  END AS CheckCountDD,
                  CASE
                    WHEN(#tmpctab.rownum = 1
-                        AND (isnull(nepamt, 0) != 0
-                             AND isnull(nchkamt, 0) != 0)) THEN
+                        AND (ISNULL(nepamt, 0) != 0
+                             AND ISNULL(nchkamt, 0) != 0)) THEN
                      1
                    ELSE
                      0
@@ -1542,7 +1506,7 @@ AS
       ORDER  BY
         caggregate,
         CASE
-          WHEN isnull(@Porderby, 'Check') = 'Check' THEN
+          WHEN ISNULL(@Porderby, 'Check') = 'Check' THEN
             cchkno
           WHEN @Porderby = 'Employee Number' THEN
             cssn
