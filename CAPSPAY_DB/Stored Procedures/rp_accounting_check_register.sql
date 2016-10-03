@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_accounting_check_register] @pOffice           VARCHAR(50),
                                                          @pProductLine_from   VARCHAR(50),
@@ -129,6 +126,7 @@ AS
            check_number         INT,
            expense_check_number INT,
            is_sep_expense       SMALLINT,
+		 Employee_Type_Id SMALLINT
            PRIMARY KEY(pay_sheet_id)
         )
 
@@ -358,7 +356,8 @@ AS
                      1
                    ELSE
                      0
-                 END
+                 END,
+			  ps.Employee_Type_Id
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -417,7 +416,8 @@ AS
       GROUP      BY
         ps.pay_sheet_id,
         ps.check_number,
-        ps.expense_check_number
+        ps.expense_check_number,
+	   ps.Employee_Type_Id
 
       --  Gross Pay by pay_sheet
       INSERT #tmpscrgross
@@ -435,7 +435,7 @@ AS
                          CASE
                            WHEN isnull(pt.is_artist, 0) = 0
                                 AND isnull(pt.is_taxable, 1) = 1
-                                AND isnull(emp.employee_type_id, 0) != 2 THEN
+                                AND isnull(#tmpkeys.employee_type_id, 0) != 2 THEN
                              isnull(tcg.g_gross, 0)
                            ELSE
                              0
@@ -443,7 +443,7 @@ AS
                          CASE
                            WHEN isnull(pt.is_artist, 0) = 0
                                 AND isnull(pt.is_taxable, 1) = 1
-                                AND isnull(emp.employee_type_id, 0) = 2 THEN
+                                AND isnull(#tmpkeys.employee_type_id, 0) = 2 THEN
                              isnull(tcg.g_gross, 0)
                            ELSE
                              0
@@ -477,7 +477,7 @@ AS
                          CASE
                            WHEN isnull(pt.is_artist, 0) = 0
                                 AND isnull(pt.is_taxable, 1) = 1
-                                AND isnull(emp.employee_type_id, 0) != 2 THEN
+                                AND isnull(#tmpkeys.employee_type_id, 0) != 2 THEN
                              isnull(tcg.expense_amount, 0)
                            ELSE
                              0
@@ -485,7 +485,7 @@ AS
                          CASE
                            WHEN isnull(pt.is_artist, 0) = 0
                                 AND isnull(pt.is_taxable, 1) = 1
-                                AND isnull(emp.employee_type_id, 0) = 2 THEN
+                                AND isnull(#tmpkeys.employee_type_id, 0) = 2 THEN
                              isnull(tcg.expense_amount, 0)
                            ELSE
                              0
@@ -519,7 +519,7 @@ AS
                          CASE
                            WHEN isnull(pt.is_artist, 0) = 0
                                 AND isnull(pt.is_taxable, 1) = 1
-                                AND isnull(emp.employee_type_id, 0) != 2 THEN
+                                AND isnull(#tmpkeys.employee_type_id, 0) != 2 THEN
                              isnull(tcg.other_pay_total_gross, 0)
                            ELSE
                              0
@@ -527,7 +527,7 @@ AS
                          CASE
                            WHEN isnull(pt.is_artist, 0) = 0
                                 AND isnull(pt.is_taxable, 1) = 1
-                                AND isnull(emp.employee_type_id, 0) = 2 THEN
+                                AND isnull(#tmpkeys.employee_type_id, 0) = 2 THEN
                              isnull(tcg.other_pay_total_gross, 0)
                            ELSE
                              0
@@ -743,93 +743,94 @@ AS
 
       --  Final resultset
       --  aggregate keys based on level of detail
-      SELECT     DISTINCT
-                 bank.bank_no AS bank_no,
-                 sfl.client_name,
-                 sfl.am_customer_num,
-                 sfl.proj_name,
-                 sfl.job_number,
-                 ps.pay_sheet_id AS pay_sheet_id,
-                 office.office_id AS order_col1,
-                 ig.invoice_group_id AS invoice_group_id,
-                 office.process_center_name AS Process_Center_Name,
-                 isnull(office.addr_line_1, '') AS Addr_Line_1,
-                 isnull(office.addr_line_2, '') AS Addr_Line_2,
-                 isnull(office.addr_city, '') AS Addr_City,
-                 isnull(office.addr_state, '') AS Addr_State,
-                 isnull(office.addr_zip, '') AS Addr_Zip,
-                 isnull(office.addr_country, '') AS Addr_Country,
-                 isnull(office.phone, '') AS phone,
-                 CASE
-                   WHEN LEN(isnull(ps.ssn, '')) > 8 THEN
-                     STUFF((STUFF(ps.ssn, 4, 0, '-')), 7, 0, '-')
-                   ELSE
-                     ps.ssn
-                 END AS SSN,
-                 concat('xxx-xx-', SUBSTRING(ps.ssn, 6, 4)) AS SSN_masked,
-                 concat('xxx-xx-', SUBSTRING(ps.ssn, 6, 4)) AS employee_number,
-                 concat(ps.last_name, ', ', ps.first_name, ' ', ps.middle_initial) AS payee,
-                 loan_out.corp_name AS corp_name,
-                 loan_out.fed_id AS fed_id,
-                 sfl.batches,
-                 CONVERT(DATETIME, ps.pay_date) AS pay_date,
-                 CONVERT(DATETIME, ig.pay_date) AS invoiced_date,
-                 ig.finalized_date AS finalized_date,
-                 sfl.invoice_numbers,
-                 chk.check_number AS check_number,
-                 chk.dd_amount AS dd_amount,
-                 chk.check_amount AS check_amount,
-                 chk.payment_status AS payment_status,
-                 chk.payment_total AS payment_total,
-                 #tmpscrgross.min_work_date AS min_work_date,
-                 #tmpscrgross.max_work_date AS max_work_date,
-                 isnull(#tmpscrgross.taxable_gross, 0) AS taxable_gross,
-                 isnull(#tmpscrgross.artist_payment, 0) AS artist_payment,
-                 isnull(#tmpscrgross.corp_gross, 0) AS corp_gross,
-                 isnull(#tmpscrgross.nontaxable_gross, 0) AS nontaxable_gross,
-                 (isnull(#tmpscrgross.total_gross, 0) - isnull(#tmpscrgross.nontaxable_gross, 0)) AS total_gross,
-                 (isnull(#tmpscrgross.total_gross, 0)
-                  + isnull(prCost.amount, 0)) AS pr_cost,
-                 CASE
-                   WHEN @pAggregateBy LIKE '%Invoice%' THEN
-                     CONVERT(VARCHAR, ig.invoice_group_id)
-                   WHEN @pAggregateBy LIKE '%Bank%' THEN
-                     isnull(bank.bank_no, '')
-                   WHEN @pAggregateBy LIKE '%GL%' THEN
-                     isnull(bank.gl_acct, '')
-                 END AS aggregate_by,
-                 CASE
-                   WHEN @pAggregateBy LIKE '%Invoice%' THEN
-                     'Invoice Group: '
-                   WHEN @pAggregateBy LIKE '%Bank%' THEN
-                     'Bank: '
-                   WHEN @pAggregateBy LIKE '%GL%' THEN
-                     'GL Account ID: '
-                 END AS aggregate_by_header,
-                 CASE
-                   WHEN @pAggregateBy LIKE '%Invoice%' THEN
-                     CONVERT(VARCHAR, ig.invoice_group_id)
-                   WHEN @pAggregateBy LIKE '%Bank%' THEN
-                     isnull(bank.bank_no, '')
-                   WHEN @pAggregateBy LIKE '%GL%' THEN
-                     isnull(bank.gl_acct, '')
-                   ELSE
-                     CONVERT(VARCHAR, chk.check_number)
-                 END AS order_by_1,
-                 CASE
-                   WHEN @pAggregateBy LIKE '%Check%' THEN
-                     chk.check_number
-                   WHEN @pAggregateBy LIKE '%SSN%' THEN
-                     ps.ssn
-                   WHEN @pAggregateBy LIKE '%Employee%' THEN
-                     concat((isnull(concat(ps.last_name, ', '), '')), isnull(ps.first_name, ''), (isnull(concat(' ', ps.middle_initial), '')))
-                   ELSE
-                     chk.check_number
-                 END AS order_by_2,
-                 @V_Eor_Name AS eor_name,
-                 @V_Logo_Path AS logo_path,
-                 @V_User_Name AS UserName,
-                 @V_Param_Str AS parameters
+     
+ SELECT     
+		  MAX(bank.bank_no) AS bank_no,
+		  MAX(sfl.client_name) AS client_name,
+		  MAX(sfl.am_customer_num) AS am_customer_num,
+		  MAX(sfl.proj_name) AS proj_name,
+		  MAX(sfl.job_number) AS job_number,
+		  MAX(ps.pay_sheet_id) AS pay_sheet_id,
+		  MAX(office.office_id) AS order_col1,
+		  MAX(ig.invoice_group_id) AS invoice_group_id,
+		  MAX(office.process_center_name) AS Process_Center_Name,
+		  isnull(MAX(office.addr_line_1), '') AS Addr_Line_1,
+		  isnull(MAX(office.addr_line_2), '') AS Addr_Line_2,
+		  isnull(MAX(office.addr_city), '') AS Addr_City,
+		  isnull(MAX(office.addr_state), '') AS Addr_State,
+		  isnull(MAX(office.addr_zip), '') AS Addr_Zip,
+		  isnull(MAX(office.addr_country), '') AS Addr_Country,
+		  isnull(MAX(office.phone), '') AS phone,
+		  CASE
+		  WHEN LEN(isnull(MAX(ps.ssn), '')) > 8 THEN
+			 STUFF((STUFF(MAX(ps.ssn), 4, 0, '-')), 7, 0, '-')
+		  ELSE
+			 MAX(ps.ssn)
+		  END AS SSN,
+		  concat('xxx-xx-', SUBSTRING(MAX(ps.ssn), 6, 4)) AS SSN_masked,
+		  concat('xxx-xx-', SUBSTRING(MAX(ps.ssn), 6, 4)) AS employee_number,
+		  concat(MAX(ps.last_name), ', ', MAX(ps.first_name), ' ', MAX(ps.middle_initial)) AS payee,
+		  MAX(loan_out.corp_name) AS corp_name,
+		  MAX(loan_out.fed_id) AS fed_id,
+		  MAX(sfl.batches) AS batches,
+		  CONVERT(DATETIME, MAX(ps.pay_date)) AS pay_date,
+		  CONVERT(DATETIME, MAX(ig.pay_date)) AS invoiced_date,
+		  MAX(ig.finalized_date) AS finalized_date,
+		  MAX(sfl.invoice_numbers) AS invoice_numbers,
+		  MAX(chk.check_number) AS check_number,
+		  MAX(chk.dd_amount) AS dd_amount,
+		  MAX(chk.check_amount) AS check_amount,
+		  MAX(chk.payment_status) AS payment_status,
+		  MAX(chk.payment_total) AS payment_total,
+		  MAX(#tmpscrgross.min_work_date) AS min_work_date,
+		  MAX(#tmpscrgross.max_work_date) AS max_work_date,
+		  isnull(MAX(#tmpscrgross.taxable_gross), 0) AS taxable_gross,
+		  isnull(MAX(#tmpscrgross.artist_payment), 0) AS artist_payment,
+		  isnull(MAX(#tmpscrgross.corp_gross), 0) AS corp_gross,
+		  isnull(MAX(#tmpscrgross.nontaxable_gross), 0) AS nontaxable_gross,
+		  (isnull(MAX(#tmpscrgross.total_gross), 0) - isnull(MAX(#tmpscrgross.nontaxable_gross), 0)) AS total_gross,
+		  (isnull(MAX(#tmpscrgross.total_gross), 0)
+		  + isnull(MAX(prCost.amount), 0)) AS pr_cost,
+		  CASE
+		  WHEN @pAggregateBy LIKE '%Invoice%' THEN
+			 CONVERT(VARCHAR, MAX(ig.invoice_group_id))
+		  WHEN null LIKE '%Bank%' THEN
+			 isnull(MAX(bank.bank_no), '')
+		  WHEN @pAggregateBy LIKE '%GL%' THEN
+			 isnull(MAX(bank.gl_acct), '')
+		  END AS aggregate_by,
+		  CASE
+		  WHEN @pAggregateBy LIKE '%Invoice%' THEN
+			 'Invoice Group: '
+		  WHEN null LIKE '%Bank%' THEN
+			 'Bank: '
+		  WHEN @pAggregateBy LIKE '%GL%' THEN
+			 'GL Account ID: '
+		  END AS aggregate_by_header,
+		  CASE
+		  WHEN @pAggregateBy LIKE '%Invoice%' THEN
+			 CONVERT(VARCHAR, MAX(ig.invoice_group_id))
+		  WHEN null LIKE '%Bank%' THEN
+			 isnull(MAX(bank.bank_no), '')
+		  WHEN @pAggregateBy LIKE '%GL%' THEN
+			 isnull(MAX(bank.gl_acct), '')
+		  ELSE
+			 CONVERT(VARCHAR, MAX(chk.check_number))
+		  END AS order_by_1,
+		  CASE
+		  WHEN @pAggregateBy LIKE '%Check%' THEN
+			 chk.check_number
+		  WHEN @pAggregateBy LIKE '%SSN%' THEN
+			 MAX(ps.ssn)
+		  WHEN @pAggregateBy LIKE '%Employee%' THEN
+			 concat((isnull(concat(MAX(ps.last_name), ', '), '')), isnull(MAX(ps.first_name), ''), (isnull(concat(' ', MAX(ps.middle_initial)), '')))
+		  ELSE
+			 chk.check_number
+		  END AS order_by_2,
+		  '' AS eor_name,
+		  ''AS logo_path,
+		  ''AS UserName,
+		  '' AS parameters
       INTO       #tresult
       FROM       #tmpkeys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmpkeys.pay_sheet_id = ps.pay_sheet_id
@@ -868,22 +869,17 @@ AS
                                            AND prCost.pay_sheet_id = chk.pay_sheet_id
                                            AND chk.rownumber = 1
       LEFT JOIN  #tmp_stuff_fields sfl ON sfl.pay_sheet_id = #tmpkeys.pay_sheet_id
-      ORDER      BY
-        order_by_1,
-        order_by_2,
-        chk.check_number,
-        payee,
-        ps.pay_sheet_id
+    GROUP BY #tmpKeys.pay_sheet_id,
+        chk.check_number
 
       SELECT *
       FROM   #tresult
-      ORDER  BY
+      ORDER  BY             
         order_by_1,
         order_by_2,
         check_number,
         payee,
         pay_sheet_id
-
 
 
 
@@ -906,4 +902,3 @@ AS
         DROP TABLE #tresult
   END
 
-Go 
