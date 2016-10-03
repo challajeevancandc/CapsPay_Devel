@@ -4,7 +4,7 @@
 Ext.define('CapsPay.view.header.HeaderController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.headerctrl',
-
+	clientSearch : false,
 	// Log off button code
 	onLogOffBtnClick : function(btn, event, eOpts) {
 		// remove the main view to the viewport
@@ -46,6 +46,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		me.clearStoreData(true, true, true);
 		// remove the dependent pages based upon Eor selection from tabpanel
 		Helper.removeDependentTabItem('isEorHeaderDependent');
+		me.clientSearch = false;
 		// populate the client header combo based upon eor selection in header section
 		me.getClientList(cmb.getValue(), "", 0);
 	},
@@ -93,6 +94,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			// add code here on enter button
 			me.closeClientTabs();
 			Helper.setClientId(0);
+			me.clientSearch = true;
 			me.refreshClientList();
 		}
 	},
@@ -351,9 +353,15 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					Helper.showMessage('Information', 'The client you entered does not exist.', null, Ext.MessageBox.INFO);
 					// if client is not there then load default client list
 					// me.getClientList(eorId, '', 0);
-				}/*
-				 * else { if(me.lookupReference('headerClientCombo')) me.lookupReference('headerClientCombo').expand(); }
-				 */
+				} else {
+					if (me.clientSearch) {
+						me.clientSearch = false;
+	 					var headerClientCombo = me.lookupReference('headerClientCombo');
+	 					headerClientCombo.getStore().clearFilter();
+	 					headerClientCombo.expand();
+					}
+				}
+				 
 			}
 
 		});
