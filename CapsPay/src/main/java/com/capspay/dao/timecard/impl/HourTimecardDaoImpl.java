@@ -213,6 +213,15 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 	
 	@Override
+	public void updatePayCodesForFringes(Long timecardHeaderId, Long batchId) {
+		logger.info("HourTimecardDaoImpl -> updatePayCodes");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("batchId", batchId);
+		sessionTemplate.update("hourTimecardSqlMap.updatePayCodesForFringes", params);
+	}
+	
+	@Override
 	public void deleteOverridenExpenseOtherPay(Long timecardHeaderId) {
 		logger.info("HourTimecardDaoImpl -> overrideTimecard");
 		this.sessionTemplate.update("hourTimecardSqlMap.deleteOverridenExpenseOtherPayByTimecardHeaderId", timecardHeaderId);

@@ -574,6 +574,12 @@
      	EXEC CapsPay.usp_htg_update_gross_line_pay_type_flags #{timecardHeaderId}, #{batchId};
      </update>
     
+     <update id="updatePayCodesForFringes" parameterType="java.util.Map">
+     	EXEC CapsPay.usp_htg_update_fringes_pay_type_flags #{timecardHeaderId}, #{batchId};
+     </update>
+     
+    
+    
     <update id="deleteOverridenExpenseOtherPayByTimecardHeaderId" parameterType="java.lang.Long">
     	UPDATE Capspay.Tc_Expense
     	SET    is_deleted = 91
