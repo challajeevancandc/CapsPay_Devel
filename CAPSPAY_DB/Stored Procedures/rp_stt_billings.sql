@@ -376,7 +376,7 @@ AS
                  Pr_Invoice_Group.project_id,
                  Cl_Project.proj_name,
                  Cl_Project.job_number,
-                 cpjn.prod_job_num AS client_prod_job_num,
+                 cpjn.client_prod_job_num_id AS client_prod_job_num,
                  Pr_Invoice_Group.is_checks_printed,
                  Pr_Invoice_Group.is_sent_to_accounting
       FROM       Pa_Batch
@@ -689,7 +689,7 @@ AS
                  Pr_Invoice_Group.project_id,
                  Cl_Project.proj_name,
                  Cl_Project.job_number,
-                 cpjn.prod_job_num AS client_prod_job_num,
+                 cpjn.client_prod_job_num_id AS client_prod_job_num,
                  Pr_Invoice_Group.is_checks_printed,
                  Pr_Invoice_Group.is_sent_to_accounting
       FROM       Pa_Batch
@@ -1111,7 +1111,7 @@ AS
                  Pr_Invoice_Group.project_id,
                  Cl_Project.proj_name,
                  Cl_Project.job_number,
-                 cpjn.prod_job_num AS client_prod_job_num,
+                 cpjn.client_prod_job_num_id AS client_prod_job_num,
                  Pr_Invoice_Group.is_checks_printed,
                  Pr_Invoice_Group.is_sent_to_accounting
       FROM       Pa_Batch
@@ -1535,7 +1535,7 @@ AS
                  Pr_Invoice_Group.project_id,
                  Cl_Project.proj_name,
                  Cl_Project.job_number,
-                 cpjn.prod_job_num AS client_prod_job_num,
+                 cpjn.client_prod_job_num_id AS client_prod_job_num,
                  Pr_Invoice_Group.is_checks_printed,
                  Pr_Invoice_Group.is_sent_to_accounting
       FROM       Pa_Batch
