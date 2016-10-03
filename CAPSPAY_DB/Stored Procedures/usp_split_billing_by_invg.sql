@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
                                                        @P_Is_Recalc_Billing BIT,
                                                        @P_User_Id           INT,
                                                        @P_Return_Code       INT Output,
@@ -821,7 +821,7 @@ AS
                 INNER JOIN (SELECT     DISTINCT
                                        Tc_Timecard_Billing_Tax.timecard_header_id
                             FROM       Capspay.Tc_Timecard_Billing_Tax
-                            INNER JOIN #tmp_work_billing1 ON #tmp_Work_Billing1.timecard_header_id = Tc_Timecard_Billing_Tax.timecard_header_id
+                            -- INNER JOIN #tmp_work_billing1 ON #tmp_Work_Billing1.timecard_header_id = Tc_Timecard_Billing_Tax.timecard_header_id
                             WHERE      is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
@@ -1042,7 +1042,7 @@ AS
                 INNER JOIN (SELECT     DISTINCT
                                        Tc_Timecard_Billing_Tax.timecard_header_id
                             FROM       Capspay.Tc_Timecard_Billing_Tax
-                            INNER JOIN #tmp_work_billing1 ON #tmp_Work_Billing1.timecard_header_id = Tc_Timecard_Billing_Tax.timecard_header_id
+                            -- INNER JOIN #tmp_work_billing1 ON #tmp_Work_Billing1.timecard_header_id = Tc_Timecard_Billing_Tax.timecard_header_id
                             WHERE      is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
@@ -3868,8 +3868,10 @@ AS
                                       t3.tk1_val,
                                       'T' AS Line_Type
                            FROM       Capspay.Tc_Timecard_Billing_Tax t3
-                           INNER JOIN #tmp_work_billing1 zz ON t3.timecard_header_id = zz.timecard_header_id
+						   INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t3.Timecard_Header_Id AND tch.Is_Deleted = 0
+					       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id AND sheet.Is_Deleted = 0                           
                                                                AND t3.Is_deleted = 0
+												   AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id
                            UNION ALL
                            SELECT     t4.timecard_billing_workers_comp_id AS Timecard_Billing_Id,
                                       t4.timecard_header_id,
