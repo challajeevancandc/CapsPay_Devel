@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_payroll_summary] @P_Client_Ids         VARCHAR(Max),
                                                 @P_Project_Ids        VARCHAR(Max),
@@ -22,42 +25,7 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAY_PAYROLL
-      --
-      -- Description: Returns detail for the Payroll Summary
-      --
-      -- Params:      Client, Project, Invoice Date
-      --
-      -- Test:       
-  /*
-    capspay.rp_payroll_summary
-  '8112,8840,8841,8842,11231', -- 'RIPC01', -- pClient_from VARCHAR(50),
-  --NULL, -- 'RIPC01', -- pClient_to VARCHAR(50),
-  '47545,47546', -- 'STAGEHAND', -- pProject_from VARCHAR(50),
-  --NULL, -- 'STAGEHAND', -- pProject_to VARCHAR(50),
-  NULL, -- '251512', -- pInvoiceGroup_from VARCHAR(50),
-  NULL, -- '251512', -- pInvoiceGroup_to VARCHAR(50),
-  NULL, -- '1000498193', -- pInvoice_from VARCHAR(50),
-  NULL, -- '1000498193', -- pInvoice_to VARCHAR(50),
-  '2016-06-01', -- pInvoiceDate_from VARCHAR(50),
-  '2016-08-01', -- pInvoiceDate_to VARCHAR(50),
-  'Invoice', -- pAggregateBy VARCHAR(50),
-  1, -- pPrintParams SMALLINT,
-  1, -- peor BIGINT,
-  7003 -- pUserId BIGINT
-   */
-      --
-      -- History:     
-      --      10/11/2012 - Manus Dennison
-      --          Created SP
-      --		4/2/2014 - Manus - --2498 - various issues with filtering
-      --		4/30/2014 - Manus - --2498 follow-up; fix LEFT join to Tax type
-      --		5/5/2014 - Manus - fix pInvoiceDate_to when pay_date is not 'today'; fix pay_date
-      -- --------------------------------------------------------------------------------
-      --  -----------------------------------
       -- Development
-      --  -----------------------------------
       DECLARE @V_Param_Str VARCHAR(8000) --VARBINARY(8000)
       DECLARE @V_User_Name VARCHAR(8000) --VARBINARY(8000)
       DECLARE @V_Logo_Path VARCHAR(8000) --VARBINARY(8000)
@@ -67,8 +35,6 @@ AS
       DECLARE @V_Invoice_Num VARCHAR(8000) --VARBINARY(8000)
       DECLARE @V_Client_Id VARCHAR(8000) --VARBINARY(8000)
       DECLARE @V_Batches VARCHAR(8000) --VARBINARY(8000)
-      DECLARE @V_Timecard_Header_Id AS Capspay.UTP_TBL_ID
-      DECLARE @V_Gross_Lines AS Capspay.UTP_TBL_GROSS_LINES
       DECLARE @V_Sql NVARCHAR(Max);
 
       CREATE TABLE #tmp_client_id
@@ -82,7 +48,6 @@ AS
       EXEC sp_executesql
         @V_Sql
 
-		
       CREATE TABLE #tmp_project_id
         (
            project_id INT
@@ -93,7 +58,7 @@ AS
 
       EXEC sp_executesql
         @V_Sql
-		
+
       IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from report designer, not Application
         BEGIN
             SET @P_Invoice_Group_From = 483
@@ -276,14 +241,12 @@ AS
                                             ORDER      BY
                                              concat(',', pabatch.batch_id)
                                             FOR Xml Path ('')), 1, 1, ''))
-
-			SET @P_Invoice_Date_To =(SELECT pay_date
-                               FROM   Capspay.Pr_Invoice_Group
-                               WHERE  invoice_group_id = @V_Idinvoice_Group
-                                      AND is_deleted = 0)
+            SET @P_Invoice_Date_To =(SELECT pay_date
+                                     FROM   Capspay.Pr_Invoice_Group
+                                     WHERE  invoice_group_id = @V_Idinvoice_Group
+                                            AND is_deleted = 0)
         END
 
-	  
       --  -----------------------------------
       --  Grab the keys
       --  -----------------------------------
@@ -477,21 +440,67 @@ AS
         inv_grp.invoice_group_id,
         #tmpproject.cur_pay_date
 
-      INSERT INTO @V_Timecard_Header_Id
-      SELECT     DISTINCT
-                 tch.timecard_header_id
-      FROM       #tmpkeys
-      INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys.idinvoice_group = inv.invoice_group_id
-                                           AND inv.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
-                                           AND batch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = batch.batch_id
-                                                   AND tch.is_deleted = 0
-      WHERE      tch.timecard_header_id > 0
-
-      INSERT INTO @V_Gross_Lines
-      EXEC Capspay.[rp_gross_lines]
-        @V_Timecard_Header_Id;
+      SELECT *
+      INTO   #tmp_gross_lines
+      FROM   (
+             --Gross
+             SELECT     tcg.work_start_date AS Work_Start_Date,
+                        tcg.work_end_date AS Work_End_Date,
+                        tcg.g_hours AS pay_units,
+                        tcg.g_gross AS pay_amount,
+                        tcg.pay_type_id,
+                        tch.pay_sheet_id
+             FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+             INNER JOIN Capspay.Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                  AND tcg.is_deleted = 0
+             INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
+                                                        AND pb.is_deleted = 0
+             INNER JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_id = pb.invoice_id
+                                                           AND inv.is_deleted = 0
+             INNER JOIN (SELECT DISTINCT
+                                idinvoice_group AS Invoice_group_id
+                         FROM   #tmpkeys) keys ON keys.invoice_group_id = inv.invoice_group_id
+             WHERE      tch.is_deleted = 0
+             --Expenses
+             UNION ALL
+             SELECT     tce.expense_date AS Work_Start_Date,
+                        tce.expense_date AS Work_End_Date,
+                        tce.expense_quantity AS pay_units,
+                        tce.expense_amount AS pay_amount,
+                        tce.pay_type_id,
+                        tch.pay_sheet_id
+             FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+             INNER JOIN Capspay.Tc_Expense tce (Nolock) ON tce.timecard_header_id = tch.timecard_header_id
+                                                           AND tce.is_deleted = 0
+             INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
+                                                        AND pb.is_deleted = 0
+             INNER JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_id = pb.invoice_id
+                                                           AND inv.is_deleted = 0
+             INNER JOIN (SELECT DISTINCT
+                                idinvoice_group AS Invoice_group_id
+                         FROM   #tmpkeys) keys ON keys.invoice_group_id = inv.invoice_group_id
+             WHERE      tch.is_deleted = 0
+                        AND isnull(tch.timecard_type_id, 0) != 5
+              --Other Pay
+              UNION ALL
+              SELECT     tco.other_pay_date AS Work_Start_Date,
+                         tco.other_pay_date AS Work_End_Date,
+                         tco.other_pay_quantity AS pay_units,
+                         tco.other_pay_total_gross AS pay_amount,
+                         tco.pay_type_id,
+                         tch.pay_sheet_id
+              FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+              INNER JOIN Capspay.Tc_Other_Pay tco (Nolock) ON tco.timecard_header_id = tch.timecard_header_id
+                                                              AND tco.is_deleted = 0
+              INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
+                                                         AND pb.is_deleted = 0
+              INNER JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_id = pb.invoice_id
+                                                            AND inv.is_deleted = 0
+              INNER JOIN (SELECT DISTINCT
+                                 idinvoice_group AS Invoice_group_id
+                          FROM   #tmpkeys) keys ON keys.invoice_group_id = inv.invoice_group_id
+              WHERE      tch.is_deleted = 0
+                         AND isnull(tch.timecard_type_id, 0) != 5) AS tcg
 
       --  -----------------------------------
       --  Transactions
@@ -524,7 +533,7 @@ AS
       FROM       #tmpkeys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmpkeys.idinvoice_group = ps.invoice_group_id
                                             AND ps.is_deleted = 0
-      INNER JOIN @V_Gross_Lines gross ON ps.pay_sheet_id = gross.pay_sheet_id
+      INNER JOIN #tmp_gross_lines gross ON ps.pay_sheet_id = gross.pay_sheet_id
       INNER JOIN Capspay.Pr_Pay_Type ppt ON gross.pay_type_id = ppt.pay_type_id
       GROUP      BY
         #tmpkeys.idinvoice_group,
@@ -822,7 +831,7 @@ AS
           WHEN tax_type.is_fed = 1 THEN
             'FEDERAL'
         END
-		
+
       --  duplicate table for other aggregations
       SELECT TOP 0 *
       INTO   #tmppstx2
@@ -1140,4 +1149,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go 
