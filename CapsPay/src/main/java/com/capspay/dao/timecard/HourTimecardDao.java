@@ -70,5 +70,7 @@ public interface HourTimecardDao {
 	void deleteTrackingKeysetValues(Long timecardHeaderId, Integer updateUser);
 
 	void saveOrUpdateTimecardNotes(Note note);
+
+	void updatePayCodesForFringes(Long timecardHeaderId, Long batchId);
 }
  
