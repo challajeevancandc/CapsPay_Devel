@@ -725,7 +725,7 @@ AS
 					ON proj.Contract_Type_Id = hType.Contract_Type_Id
 
       SELECT caggregate,
-             cjobno,
+             ISNULL(cjobno, '') AS cjobno,
              cinvtrans,
              format(dinvoice, 'M/d/yy')      AS dinvoice,
              format(dinvworkstart, 'M/d/yy') AS dinvworkstart,
