@@ -238,9 +238,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.enableOrDisableButtons(false, true, true, true, true, true);
 		if (Helper.isClientUser()) {
 			me.lookupReference('txtDueDate').hide();
-			me.lookupReference('payPremiumOvertimeCb').hide();
-			me.lookupReference('dspNote').hide();
-
 			me.lookupReference('tbDeleteBtn').hide();
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 
