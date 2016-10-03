@@ -256,7 +256,7 @@ CREATE NONCLUSTERED INDEX IX_Em_Occupation_Updated_By ON CapsPay.Em_Occupation (
 GO
 CREATE NONCLUSTERED INDEX IX_Em_Occupation_Updated_On ON CapsPay.Em_Occupation (  Updated_On ASC  )    
 GO
-CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Is_Deleted ON CapsPay.Hg_Schedule (  Is_Deleted ASC  )   INCLUDE ( Timecard_Type_Id , Union_Contract_Id )   
+CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Is_Deleted ON CapsPay.Hg_Schedule (  Is_Deleted ASC  )   INCLUDE ( Timecard_Type_Id , Union_Contract_Id,Schedule_Id,Schedule_Code )
 GO
 CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Schedule_Code ON CapsPay.Hg_Schedule (  Schedule_Code ASC  )   INCLUDE ( Schedule_Id , Union_Contract_Id )   
 GO
@@ -859,4 +859,8 @@ GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Tk1_Val_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (Tk1_Val, Is_Deleted) INCLUDE (Timecard_Billing_Deduction_Id, Timecard_Header_Id, Deduction_Type_Id, Schedule_Occupation_Id, Work_Date, Work_State, Description)
 GO
 CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Eor_Id_Overhead_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (Cost_Group_Id, Eor_Id, Overhead_Type_Id, Is_Deleted) INCLUDE (Cat_Type_Id, Tk1_Val)
+GO
+CREATE INDEX IX_Eo_Eor_Employee_Master_Email_Is_Deleted ON Caps_Pay_Payroll_Prod.CapsPay.Eo_Eor_Employee_Master (Email, Is_Deleted)
+GO
+CREATE INDEX IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Eor_Employee_Id_Addr_Geocode ON Caps_Pay_Payroll_Prod.CapsPay.Eo_Eor_Employee_Address (Addr_Type, Is_Deleted,Eor_Employee_Id, Addr_Geocode)
 GO
