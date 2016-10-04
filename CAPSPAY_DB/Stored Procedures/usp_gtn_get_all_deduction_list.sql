@@ -425,7 +425,8 @@ AS
                           emp_ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
-                          emp_type.employee_type_id AS employeeTypeId
+                          emp_type.employee_type_id AS employeeTypeId,
+					 NULL AS note
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -664,7 +665,8 @@ AS
                           NULL AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
-                          emp_type.employee_type_id AS employeeTypeId
+                          emp_type.employee_type_id AS employeeTypeId,
+					 NULL AS note
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -848,7 +850,8 @@ AS
                           pb_ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
-                          emp_type.employee_type_id AS employeeTypeId
+                          emp_type.employee_type_id AS employeeTypeId,
+					 NULL AS note
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -1256,7 +1259,8 @@ AS
                           one_Ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
-                          emp_type.employee_type_id AS employeeTypeId
+                          emp_type.employee_type_id AS employeeTypeId,
+					 one_Ded.Note AS note
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
