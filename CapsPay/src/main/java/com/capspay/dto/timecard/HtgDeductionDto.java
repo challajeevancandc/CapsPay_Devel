@@ -85,11 +85,10 @@ public class HtgDeductionDto implements Serializable {
 	private String firstName;
 	private Integer updateCount = 0;
 	private Integer isBillableDeduction;
-	
 	private String deductionClass;
 	private String strdeductionType;
+	private String note;
 	
-
 	public String getDeductionType() {
 		return deductionType;
 	}
@@ -720,6 +719,14 @@ public class HtgDeductionDto implements Serializable {
 
 	public void setStrdeductionType(String strdeductionType) {
 		this.strdeductionType = strdeductionType;
+	}
+
+	public String getNote() {
+		return note;
+	}
+
+	public void setNote(String note) {
+		this.note = note;
 	}
 	
 }
