@@ -1295,15 +1295,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 		if (me.isOverride) {
 			var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
+			me.modifiedRecords = [];
 			if (hourcardGrossStore.getCount() > 0) {
 				for (var i = 0; i < hourcardGrossStore.getCount(); i++ ) {
-					for (var j = 0; j < me.modifiedRecords.length; j++ ) {
-						if (hourcardGrossStore.getAt(i).get('timecardExpenseId') != null) {
-							if (hourcardGrossStore.getAt(i).get('timecardExpenseId') != me.modifiedRecords[j].get('timecardExpenseId')) {
-								me.modifiedRecords.push(hourcardGrossStore.getAt(i));
-							}
-						}
-					}
+					me.modifiedRecords.push(hourcardGrossStore.getAt(i));
 				}
 			}
 		}
