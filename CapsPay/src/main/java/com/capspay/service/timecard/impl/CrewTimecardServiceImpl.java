@@ -1556,7 +1556,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						return crewTimeCardHtgDetails;
 					}
 					
-					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone()) && dayScheduleRate.getDistantScaleRate().compareTo(BigDecimal.ZERO) > 0) {
+					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone()) 
+							&& dayScheduleRate.getDistantScaleRate() != null && dayScheduleRate.getDistantScaleRate().compareTo(BigDecimal.ZERO) > 0) {
 						tcd.setHourlyScaleRate(dayScheduleRate.getDistantScheduleScaleRate());
 						tcd.setScaleOtRate(dayScheduleRate.getDistantScheduleScaleOtRate());
 						tcd.setScaleRate(dayScheduleRate.getDistantScaleRate());
