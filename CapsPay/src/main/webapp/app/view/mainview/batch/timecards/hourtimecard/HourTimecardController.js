@@ -560,7 +560,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var timecardController = timecardView.getController();
 		timecardController.closeTimecardScreenIfExists();
 		if (me.prevTypeCardTypeId == 1) {
-			me.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "1DSAG", 0);
+			/*open 1DSAG Timecard view*/
+			timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "1DSAG", "1DSAG", 0);
 			// Get crewtimecard controller
 			var oneDaySagTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
 			var oneDaySagTimecardController = oneDaySagTimecardView.getController();
