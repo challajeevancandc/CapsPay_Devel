@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
-		// permissionType : 'CcCostCode',
+		permissionType : 'EmProjectEmployee',
 		reference : 'expenseWindowForm',
 		layout : 'anchor',
 		bodyPadding : 10,
