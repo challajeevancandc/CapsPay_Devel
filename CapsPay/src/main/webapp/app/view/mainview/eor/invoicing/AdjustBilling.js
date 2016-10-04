@@ -163,6 +163,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			reference : 'adjustBilling',
 			items : [{
 				xtype : 'button',
+				text : 'Clear',
+				handler : 'onClearBtnClick'
+			}, {
+				xtype : 'button',
 				text : 'Save',
 				handler : 'onSaveValidateForm'
 			}, {
