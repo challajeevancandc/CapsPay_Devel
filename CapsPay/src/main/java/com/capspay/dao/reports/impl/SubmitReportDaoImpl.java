@@ -108,11 +108,19 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				params.put("sourceTable", "CapsPay." + sourceTable);
 				
 				if (searchValue == null || searchValue.trim().isEmpty()) {
-					paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlData", params);
+					if (sourceTable.equals("pr_vendor")) {
+						paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlDataLimit", params);
+					} else {
+						paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlData", params);
+					}
 				} else {
-					searchValueParam = new StringBuffer("AND cl.client_id").append(" IN (").append(searchValue).append(") ");
-					params.put("searchValue", searchValueParam);
-					paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getProjectDataBasedOnClient", params);
+					if (sourceTable.equals("pr_vendor")) {
+						paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlDataLimit", params);
+					} else {
+						searchValueParam = new StringBuffer("AND cl.client_id").append(" IN (").append(searchValue).append(") ");
+						params.put("searchValue", searchValueParam);
+						paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getProjectDataBasedOnClient", params);
+					}
 				}
 				
 			} else {
