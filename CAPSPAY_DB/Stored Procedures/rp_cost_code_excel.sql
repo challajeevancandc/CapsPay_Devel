@@ -4,74 +4,42 @@ Go
 SET Ansi_nulls ON
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_excel] 
-			 @Poffice            VARCHAR(50),
-                @Pclient_From       VARCHAR(50),
-                @Pclient_To         VARCHAR(50),
-                @Pproject_From      VARCHAR(50),
-                @Pproject_To        VARCHAR(50),
-                @Pinvoicegroup_From VARCHAR(50),
-                @Pinvoicegroup_To   VARCHAR(50),
-                @Pinvoice_From      VARCHAR(50),
-                @Pinvoice_To        VARCHAR(50),
-                @Pcpjob_From        VARCHAR(50),
-                @Pcpjob_To          VARCHAR(50),
-                @Pbatch_From        VARCHAR(50),
-                @Pbatch_To          VARCHAR(50),
-                @Pworkstate         VARCHAR(50),
-                @Presstate          VARCHAR(50),
-                @Pinvoicedate_From  VARCHAR(50),
-                @Pinvoicedate_To    VARCHAR(50),
-                @Pworkdate_From     VARCHAR(50),
-                @Pworkdate_To       VARCHAR(50),
-                @Paggregateby       VARCHAR(50),
-                @Pprintparams       VARCHAR(1),
-                @Pradiobutton       VARCHAR(1),-- suppress subtotals    
-                @Peor               VARCHAR(50),
-                @Puserid            VARCHAR(50)		   
+CREATE PROCEDURE [CapsPay].[rp_cost_code_excel] @pOffice            VARCHAR(50),
+									   @pClient_from       VARCHAR(50),
+									   @pClient_to         VARCHAR(50),
+									   @pProject_from      VARCHAR(50),
+									   @pProject_to        VARCHAR(50),
+									   @pInvoiceGroup_from VARCHAR(50),
+									   @pInvoiceGroup_to   VARCHAR(50),
+									   @pInvoice_from      VARCHAR(50),
+									   @pInvoice_to        VARCHAR(50),
+									   @pCPJob_from        VARCHAR(50),
+									   @pCPJob_to          VARCHAR(50),
+									   @pBatch_from        VARCHAR(50),
+									   @pBatch_to          VARCHAR(50),
+									   @pWorkState         VARCHAR(50),
+									   @pResState          VARCHAR(50),
+									   @pInvoiceDate_from  VARCHAR(50),
+									   @pInvoiceDate_to    VARCHAR(50),
+									   @pWorkDate_from     VARCHAR(50),
+									   @pWorkDate_to       VARCHAR(50),
+									   @pAggregateBy       VARCHAR(50),
+									   @pPrintParams       VARCHAR(1),
+									   @pRadioButton       VARCHAR(1),-- suppress subtotals    
+									   @peor               VARCHAR(50),
+									   @pUserId            VARCHAR(50)		   
 AS
-    SPROC:
-
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-  /* 
-  exec  [Capspay].[rp_cost_code_excel] @pOffice            = NULL,
-                                            @pClient_from = NULL,
-                                            @pProject_from = NULL,
-                                            @pInvoiceGroup_from = NULL,
-                                            @pInvoiceGroup_To = NULL,
-                                            @pInvoice_from = NULL,
-                                            @pInvoice_to = NULL,
-                                            @pCPJob_from = NULL,
-                                            @pCPJob_to = NULL,
-                                            @pBatch_from = '370725',
-                                            @pBatch_to = '370725',
-                                            @pWorkState = NULL,
-                                            @pResState = NULL,
-                                            @pInvoiceDate_from = NULL,
-                                            @pInvoiceDate_to = NULL,
-                                            @pWorkDate_from = NULL,
-                                            @pWorkDate_to = NULL,
-                                            @pAggregateBy = 'Invoice',
-                                            @pPrintParams  = 1,
-                                            @pRadioButton = NULL,-- suppress subtotals    
-                                            @pEor = 1,
-                                            @pUserId = 707
-  
-  
-  
-  
-  */
-      -- --------------------------------------------------------------------------------
-      DECLARE @Swgv_Paramstr VARCHAR(8000)
-      DECLARE @Swgv_Username VARCHAR(250)
-      DECLARE @Swgv_Logopath VARCHAR(500)
-      DECLARE @Swgv_Eor_Name VARCHAR(250)
-	  DECLARE @Sql NVARCHAR(Max);
 
-      ----------------------------------------------------------------------------------------------------
+      DECLARE @V_Param_String VARCHAR(8000)
+      DECLARE @V_User_Name VARCHAR(250)
+      DECLARE @V_Logo_Path VARCHAR(500)
+      DECLARE @V_Eor_Name VARCHAR(250)
+	 DECLARE @Sql NVARCHAR(Max);
+
       -- Temp tables
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id
@@ -158,125 +126,117 @@ AS
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
-      SET @Swgv_Paramstr = ''
+      SET @V_Param_String = ''
 
       IF @pOffice IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Office: ', @pOffice, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Office: ', @pOffice, ';    ')
 
       IF @pClient_from IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Client: ', @pClient_from)
+            SET @V_Param_String = concat(@V_Param_String, 'Client: ', @pClient_from)
 
-            --IF @pClient_from IS NOT NULL
-            --   AND @pClient_from != @pClient_from
-            --  SET @Swgv_Paramstr = concat(@Swgv_Paramstr, @pClient_from, ';   ')
-            --ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @pProject_from IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Project: ', @pProject_from)
+            SET @V_Param_String = concat(@V_Param_String, 'Project: ', @pProject_from)
 
-            --IF @pProject_from IS NOT NULL
-            --   AND @pProject_from != @pProject_from
-            --  SET @Swgv_Paramstr = concat(@Swgv_Paramstr, @pProject_from, ';    ')
-            --ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @pInvoiceGroup_from IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Invoice Group: ', @pInvoiceGroup_from)
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice Group: ', @pInvoiceGroup_from)
 
             IF @pInvoiceGroup_To IS NOT NULL
                AND @pInvoiceGroup_To != @pInvoiceGroup_from
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @pInvoiceGroup_To, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @pInvoiceGroup_To, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @pInvoice_from IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Invoice Number: ', @pInvoice_from)
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice Number: ', @pInvoice_from)
 
             IF @pInvoice_to IS NOT NULL
                AND @pInvoice_to != @pInvoice_from
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @pInvoice_to, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @pInvoice_to, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @pCPJob_from IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Client Production Job: ', @pCPJob_from)
+            SET @V_Param_String = concat(@V_Param_String, 'Client Production Job: ', @pCPJob_from)
 
             IF @pCPJob_to IS NOT NULL
                AND @pCPJob_to != @pCPJob_from
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @pCPJob_to, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @pCPJob_to, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @pBatch_from IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Batch: ', @pBatch_from)
+            SET @V_Param_String = concat(@V_Param_String, 'Batch: ', @pBatch_from)
 
             IF @pBatch_to IS NOT NULL
                AND @pBatch_to != @pBatch_from
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @pBatch_to, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @pBatch_to, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @pWorkState IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work State: ', @pWorkState, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Work State: ', @pWorkState, ';    ')
 
       IF @pResState IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Resident State: ', @pResState, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Resident State: ', @pResState, ';    ')
 
       IF @pInvoiceDate_from IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Invoice Date: ', format(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice Date: ', format(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
 
             IF @pInvoiceDate_to IS NOT NULL
                AND @pInvoiceDate_to != @pInvoiceDate_from
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', format(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @pWorkDate_from IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work Date: ', format(CONVERT(DATE, @pWorkDate_from), 'MM/dd/yyyy'))
+            SET @V_Param_String = concat(@V_Param_String, 'Work Date: ', format(CONVERT(DATE, @pWorkDate_from), 'MM/dd/yyyy'))
 
             IF @pWorkDate_to IS NOT NULL
                AND @pWorkDate_to != @pWorkDate_from
-              SET @Swgv_Paramstr =concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @pWorkDate_to), 'MM/dd/yyyy'), ';    ')
+              SET @V_Param_String =concat(@V_Param_String, ' to ', format(CONVERT(DATE, @pWorkDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @pAggregateBy IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Aggregate By: ', @pAggregateBy, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Aggregate By: ', @pAggregateBy, ';    ')
 
       IF @pRadioButton IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Suppress Subtotals: ', CASE
+        SET @V_Param_String = concat(@V_Param_String, 'Suppress Subtotals: ', CASE
                                                                               WHEN @pRadioButton = '1' THEN
                                                                                 'Yes'
                                                                               ELSE
                                                                                 'No'
                                                                             END, ';    ')
 
-      SET @Swgv_Username = (SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
+      SET @V_User_Name = (SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
                             FROM   [CapsPay].Sys_Security_User
                             WHERE  Is_Deleted = 0
                                    AND security_user_id = @pUserId)
-      SET @Swgv_Logopath = (SELECT logo_path
+      SET @V_Logo_Path = (SELECT logo_path
                             FROM   [CapsPay].Aa_Eor
                             WHERE  Is_Deleted = 0
                                    AND eor_id = @pEor)
-      SET @Swgv_Eor_Name = (SELECT isnull(corp_name, '')
+      SET @V_Eor_Name = (SELECT isnull(corp_name, '')
                             FROM   [CapsPay].Aa_Eor
                             WHERE  Is_Deleted = 0
                                    AND eor_id = @pEor)
@@ -300,7 +260,6 @@ AS
            project_name          VARCHAR(45),
            job_number            VARCHAR(255),
            invoice_date          DATETIME,
-           --	work_date DATE,
            min_invoice_work_date DATETIME,
            max_invoice_work_date DATETIME,
            work_date_first       DATETIME,
@@ -454,16 +413,16 @@ AS
              holiday + holiday_paid AS HOL,
              other2 AS OtherFee,
              handling_fee AS HandlingFee,
-             totalwageshours,
-             totalwagesdollars,
-             totalwageshours2,
-             totalwagesdollars2,
-             fringetotal,
-             fringetotal2,
-             linetotal,
-             eff_rate_numerator,
-             eff_rate_denominator,
-             parameters
+             totalwageshours AS TotalWagesHours,
+             totalwagesdollars AS TotalWagesDollars,
+             totalwageshours2 AS TotalWagesHours2,
+             totalwagesdollars2 AS TotalWagesDollars2,
+             fringetotal AS FringeTotal,
+             fringetotal2 AS FringeTotal2,
+             linetotal AS LineTotal,
+             eff_rate_numerator AS eff_rate_numerator,
+             eff_rate_denominator AS eff_rate_denominator,
+             parameters AS parameters
       INTO   #toutput
       FROM   #tresult
 
@@ -502,7 +461,3 @@ AS
   END
 
 Go
-
-GRANT EXECUTE ON [CapsPay].[rp_cost_code_excel] TO [db_executor]
-
-Go 
