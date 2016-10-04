@@ -165,10 +165,8 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
 						 adjustTaxesDao.updateRecoupOffsettingDeduction(paySheetNetRecoup);
 
-					} else if (paySheetNetRecoup.getIsAdjustmentBatch() == 1) {
-						if (paySheetNetRecoup.getTimecardHeaderId() != 0) {
+					} else if (paySheetNetRecoup.getIsAdjustmentBatch() == 1 && paySheetNetRecoup.getTimecardHeaderId() != 0) {
 							adjustTaxesDao.insertRecoupAndOffsettingDeductions(invoiceGroupId, updateUser, paySheet.getEorEmployeeId(), paySheet.getSsn(), paySheet.getPayee(), paySheetNetRecoup.getTimecardHeaderId(), paySheetId, recoupAmount.abs().toString());
-						}
 					}
 				}
 
