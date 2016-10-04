@@ -43,6 +43,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				case 'LOOKUPRANGEV':
 					if (paramsList[i].get('parameterName') == 'pClient') {
 						fields = this.createClientRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+					} else if (paramsList[i].get('parameterName') == 'pVendor') {
+						fields = this.createVendorRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					} else {
 						fields = this.createRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					}
@@ -209,7 +211,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		}
 		return lookupRangeCmb;
 	},
-
+	
 	onClientComboSelect : function() {
 		var me = this;
 		var clientId = null;
@@ -298,6 +300,107 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		// return store;
 	},
 
+	createVendorRangeCombo : function(record, i, defaultValues, name) {
+		var me = this;
+
+		var lookupRangeCmb = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			margin : '5 0 0 0',
+			reference : record.get('parameterName'),
+			items : [{
+				columnWidth : 0.20,
+				maxWidth : 100,
+				xtype : 'displayfield',
+				labelSeparator : '',
+				fieldLabel : record.get('parameterPrompt')
+			}, {
+				columnWidth : 0.10,
+				maxWidth : 15,
+				xtype : 'checkbox',
+				margin : '1 0 0 10',
+				inputValue : 1,
+				uncheckedValue : 0,
+				reference : 'cbRange' + i,
+				itemId : 'cbRange' + i,
+				listeners : {
+					change : 'onLookupRangeComboCheckBoxClick'
+				}
+			}, {
+				columnWidth : 0.35,
+				maxWidth : 350,
+				xtype : 'container',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [{
+					xtype : 'combo',
+					selectOnFocus : true,
+					multiSelect : true,
+					margin : '0 0 0 10',
+					valueField : 'sourceReportValue',
+					displayField : 'sourceDisplayValue',
+					name : name + '_from',
+					queryMode : 'local',
+					// multiSelect : true,
+					disabled : true,
+					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+					store : me.populateStore(record),
+					reference : 'fromRange' + i,
+					listConfig : {
+						minWidth : 430,
+						getInnerTpl : function() {
+							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {sourceDisplayValue} </div>';
+						}
+					},
+					listeners : {
+						specialkey : 'onVendorEnter'
+					}
+				}]
+			}]
+		});
+		if (defaultValues == null) {
+			Ext.ComponentQuery.query('#cbRange' + i)[0].setValue(false);
+		}
+		return lookupRangeCmb;
+	},
+	
+	onVendorEnter : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			me.getVendorList();
+		}
+	},
+	
+	getVendorList : function() {
+		var me = this;
+		var num = null;
+		for (var i = 0; i < me.tempParamList.length; i++ ) {
+			var parameterName = me.tempParamList[i].get('parameterName');
+			if (parameterName == 'pVendor') {
+				num = i;
+			}
+		}		
+		if (num != null) {
+			var fromRange = me.lookupReference('fromRange' + num);
+			fromRange.getStore().removeAll();
+			fromRange.getStore().getProxy().setExtraParams({
+				sourceTable : me.tempParamList[num].get('sourceTable'),
+				sourceDisplayValue : me.tempParamList[num].get('sourceDisplayValue'),
+				sourceReportValue : me.tempParamList[num].get('sourceReportValue'),
+				sourceSql : me.tempParamList[num].get('sourceSql'),
+				filter : me.tempParamList[num].get('filter'),
+				searchValue : fromRange.getRawValue()
+			});
+			fromRange.getStore().load();
+			fromRange.getStore().clearFilter();
+			fromRange.expand();
+		}
+	},
+	
 	createRangeCombo : function(record, i, defaultValues, name) {
 		var me = this;
 
