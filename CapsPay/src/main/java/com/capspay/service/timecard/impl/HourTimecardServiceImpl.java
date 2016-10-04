@@ -139,13 +139,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
 		HourTimecardGrossDto hourTimecardGrossDto = new HourTimecardGrossDto();
 		Integer contractId = hourTimecardDto.getContractId();
-		BigDecimal guaranteeHours = BigDecimal.ZERO;
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
+		
+		TimecardHeaderDto timecardOverride = new TimecardHeaderDto();
 		
 		try {
 			
 			if (hourTimecardDto.getHourTimecardGrossList() != null && hourTimecardDto.getHourTimecardGrossList().size() > 0) {
 
+				// for Override TC
+				BeanUtils.copyProperties(hourTimecardDto, timecardOverride);
+				
 				hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
 				hourTimecardGrossDto.setBatchId(hourTimecardDto.getBatchId());
 				hourTimecardGrossDto.setBatchType(hourTimecardDto.getBatchType());
@@ -154,7 +158,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardGrossDto.setSsn(hourTimecardDto.getSsn());
 				hourTimecardGrossDto.setLastName(hourTimecardDto.getLastName());
 				hourTimecardGrossDto.setFirstName(hourTimecardDto.getFirstName());
-				guaranteeHours = hourTimecardDto.getGuaranteeHours();
 				
 				if (hourTimecardGrossDto.getDeleted() != 1) {
 					BeanUtils.copyProperties(hourTimecardGrossDto, hourTimecardDto);
@@ -264,7 +267,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getLocationId());
 				
 				// Setting defaults - as these are required for CREW TC
-				timecardHeaderDto.setGuaranteeDays(0);
+				
 				timecardHeaderDto.setIsPayPremiumOT(0);
 				timecardHeaderDto.setHourlyOTRate(BigDecimal.ZERO);
 				timecardHeaderDto.setPriorPeriodWorkDays(0);
@@ -275,7 +278,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setIsPayoutVacation(0);
 				timecardHeaderDto.setIsPayoutStOnly(0);
 				timecardHeaderDto.setTotalOtherPay(BigDecimal.ZERO);
-				//timecardHeaderDto.setIsNoPension(0);
 				timecardHeaderDto.setWorkPeriodA(0);
 				timecardHeaderDto.setWorkPeriodBW(0);
 				timecardHeaderDto.setWorkPeriodD(0);
@@ -284,16 +286,19 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setWorkPeriodSA(0);
 				timecardHeaderDto.setWorkPeriodSM(0);
 				timecardHeaderDto.setWorkPeriodW(0);
-//				timecardHeaderDto.setHourlyPayRate(BigDecimal.ZERO);
 				timecardHeaderDto.setOtPremiumBasedOn(BigDecimal.ZERO);
 				timecardHeaderDto.setTotalExpenses(BigDecimal.ZERO);
 				timecardHeaderDto.setIsDeductionCalculated(0);
 				timecardHeaderDto.setIsFringesCalculated(0);
 				timecardHeaderDto.setCalcError(0);
-				timecardHeaderDto.setGuaranteeHours(guaranteeHours);
+				
+				timecardHeaderDto.setGuaranteeHours(timecardOverride.getGuaranteeHours());
+				timecardHeaderDto.setGuaranteeDays(timecardOverride.getGuaranteeDays());
+				
 				if (timecardHeaderDto.getPrevTypeCardTypeId() == null) {
 					timecardHeaderDto.setRateUnit("H");
 					timecardHeaderDto.setGuaranteeHours(BigDecimal.ZERO);
+					timecardHeaderDto.setGuaranteeDays(0);
 				}				
 				timecardHeaderDto.setPayFrequency("W");
 				timecardHeaderDto.setIsAllowPartialWorkWeek(0);
@@ -801,7 +806,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			if (timecardHeaderDto != null && grossList != null) {
 				timecardHeaderDto.setHourTimecardGrossList(grossList);
-				timecardHeaderDto.setGuaranteeHours(grossList.get(0).getGuaranteeHours());
 			}
 			
 			return timecardHeaderDto;
