@@ -5,8 +5,8 @@
  */
 
 Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
-	extend : 'CapsPay.view.common.CustomForm',
-	requires : ['CapsPay.view.common.CustomForm'],
+	extend : 'Ext.form.Panel',
+//	requires : ['CapsPay.view.common.CustomForm'],
 	xtype : 'main-eor-invoice-adjustbillingform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
