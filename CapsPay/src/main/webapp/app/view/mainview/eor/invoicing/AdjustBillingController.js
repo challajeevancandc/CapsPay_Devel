@@ -144,91 +144,99 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 		}
 	},
 
-	onTaxRateChange : function(field, e) {
-		console.log('onTaxRateChange', field);
+	onTaxRateChange : function(field, newVal, oldVal, e) {		
 		var newTaxRate = field.getValue(), form = field.up('form').getForm();
 
 		if (form) {
-			e.event.stopEvent();
+			if (e && e.event) e.event.stopEvent();
 			var taxableAmountBilledOnField = form.findField('amountBilledOn'), amountField = form.findField('amount'), calculateBy = form.findField("calculateBy");
 			var newAmount = 0, taxableAmountBilledOn = taxableAmountBilledOnField.getValue();
+			amountField.suspendEvents();
 			switch (calculateBy.getValue()) {
 				case '%':
 					newAmount = (taxableAmountBilledOn * newTaxRate) / 100;
-					console.log('amountField', newAmount);
+					//console.log('amountField', newAmount);
 					amountField.setValue(newAmount);
 					break;
 				case 'FLATC':
 					newAmount = taxableAmountBilledOn - newTaxRate;
-					console.log('amountField', newAmount);
+					//console.log('amountField', newAmount);
 					amountField.setValue(newAmount);
 					break;
 				case 'FLATH':
 					newAmount = taxableAmountBilledOn - newTaxRate;
-					console.log('amountField', newAmount);
+					//console.log('amountField', newAmount);
 					amountField.setValue(newAmount);
 					break;
 			}
-
+			amountField.resumeEvents();			
 		}
 	},
 
-	onAmountValChange : function(field, e) {
-		console.log('onAmountValChange', field);
+	onAmountValChange : function(field, newVal, oldVal, e) {		
 		var newAmount = field.getValue(), form = field.up('form').getForm();
 
 		if (form) {
-			e.event.stopEvent();
-			var taxableAmountBilledOnField = form.findField('amountBilledOn'), taxRateField = form.findField('taxRate'), calculateBy = form.findField("calculateBy");
-			var newTaxRate = 0, taxableAmountBilledOn = taxableAmountBilledOnField.getValue();
+			if (e && e.event) e.event.stopEvent();
+			var taxableAmountBilledOnField = 
+				form.findField('amountBilledOn'), 
+				taxRateField = form.findField('taxRate'), 
+				calculateBy = form.findField("calculateBy");
+			var newTaxRate = 0, 
+				taxableAmountBilledOn = taxableAmountBilledOnField.getValue();
+			taxRateField.suspendEvents();
 			switch (calculateBy.getValue()) {
 				case '%':
 					newTaxRate = (100 * newAmount) / taxableAmountBilledOn;
-					console.log('newTaxRate', newTaxRate);
+					//console.log('newTaxRate', newTaxRate);
 					taxRateField.setValue(newTaxRate);
 					break;
 				case 'FLATC':
 					newTaxRate = taxableAmountBilledOn - newAmount;
-					console.log('newTaxRate', newTaxRate);
+					//console.log('newTaxRate', newTaxRate);
 					taxRateField.setValue(newTaxRate);
 					break;
 				case 'FLATH':
 					newTaxRate = taxableAmountBilledOn - newAmount;
-					console.log('newTaxRate', newTaxRate);
+					//console.log('newTaxRate', newTaxRate);
 					taxRateField.setValue(newTaxRate);
 					break;
 			}
+			taxRateField.resumeEvents();			
 		}
 	},
 
-	onCalculationChange : function(field, e) {
-		console.log('onCalculationChange', field);
+	onCalculationChange : function(field, e) {		
 		var calculateBy = field.getValue(), form = field.up('form').getForm();
 
 		if (form) {
-			e.event.stopEvent();
-			var taxableAmountBilledOnField = form.findField('amountBilledOn'), taxRateField = form.findField('taxRate'), amountField = form.findField('amount');
+			if (e && e.event) e.event.stopEvent();
+			var taxableAmountBilledOnField = form.findField('amountBilledOn'), 
+				taxRateField = form.findField('taxRate'), 
+				amountField = form.findField('amount');
 
-			var newAmount = amountField.getValue(), newTaxRate = taxRateField.getValue(), taxableAmountBilledOn = taxableAmountBilledOnField.getValue();
-
+			var newAmount = amountField.getValue(), 
+				newTaxRate = taxRateField.getValue(), 
+				taxableAmountBilledOn = taxableAmountBilledOnField.getValue();
+			amountField.suspendEvents();
 			switch (calculateBy) {
 				case '%':
 					newAmount = (taxableAmountBilledOn * newTaxRate) / 100;
-					console.log('amountField', newAmount);
+					//console.log('amountField', newAmount);
 					amountField.setValue(newAmount);
 					break;
 				case 'FLATC':
 					newAmount = taxableAmountBilledOn - newTaxRate;
-					console.log('amountField', newAmount);
+					//console.log('amountField', newAmount);
 					amountField.setValue(newAmount);
 					break;
 				case 'FLATH':
 					newAmount = taxableAmountBilledOn - newTaxRate;
-					console.log('amountField', newAmount);
+					//console.log('amountField', newAmount);
 					amountField.setValue(newAmount);
 					break;
 			}
-
+			amountField.resumeEvents();			
 		}
 	}
 // ,
