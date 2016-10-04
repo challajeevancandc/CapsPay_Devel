@@ -1083,7 +1083,9 @@ AS
                                                                  AND tcHed.is_deleted = 0
                   INNER JOIN Capspay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
                                                            AND other.is_deleted = 0)pcGross ON sheet.pay_sheet_id = pcGross.pay_sheet_id
-      INNER JOIN Capspay.Em_Project_Employee proj_emp ON sheet.project_employee_id = proj_emp.project_employee_id
+      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                     AND tcHed.is_deleted = 0
+      INNER JOIN Capspay.Em_Project_Employee proj_emp ON tched.project_employee_id = proj_emp.project_employee_id
       INNER JOIN Capspay.Em_Employee emp ON proj_emp.employee_id = emp.employee_id
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON sheet.eor_employee_id = eor_emp.eor_employee_id
       INNER JOIN Capspay.Eo_Eor_Employee_Master mast ON eor_emp.eor_employee_master_id = mast.eor_employee_master_id
@@ -1110,8 +1112,6 @@ AS
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON sheet.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
       LEFT JOIN  Capspay.Su_Lookup w4lu ON w4lu.lookup_name = 'FED_FILING_STATUS'
                                            AND w4lu.value = w4_fed.filing_status
-      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
-                                                     AND tcHed.is_deleted = 0
       LEFT JOIN  Capspay.Ax_Union_Local unionlocal ON tcHed.union_local_id = unionlocal.union_local_id
                                                       AND unionlocal.is_deleted = 0
       GROUP      BY
