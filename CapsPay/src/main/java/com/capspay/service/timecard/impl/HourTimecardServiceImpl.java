@@ -139,9 +139,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
 		HourTimecardGrossDto hourTimecardGrossDto = new HourTimecardGrossDto();
 		Integer contractId = hourTimecardDto.getContractId();
+		BigDecimal guaranteeHours = BigDecimal.ZERO;
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
-		
-		//Integer existingProjectEmployeeId = null; 
 		
 		try {
 			
@@ -155,7 +154,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardGrossDto.setSsn(hourTimecardDto.getSsn());
 				hourTimecardGrossDto.setLastName(hourTimecardDto.getLastName());
 				hourTimecardGrossDto.setFirstName(hourTimecardDto.getFirstName());
-				
+				guaranteeHours = hourTimecardDto.getGuaranteeHours();
 				
 				if (hourTimecardGrossDto.getDeleted() != 1) {
 					BeanUtils.copyProperties(hourTimecardGrossDto, hourTimecardDto);
@@ -266,7 +265,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				
 				// Setting defaults - as these are required for CREW TC
 				timecardHeaderDto.setGuaranteeDays(0);
-				timecardHeaderDto.setGuaranteeHours(BigDecimal.ZERO);
 				timecardHeaderDto.setIsPayPremiumOT(0);
 				timecardHeaderDto.setHourlyOTRate(BigDecimal.ZERO);
 				timecardHeaderDto.setPriorPeriodWorkDays(0);
@@ -292,8 +290,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setIsDeductionCalculated(0);
 				timecardHeaderDto.setIsFringesCalculated(0);
 				timecardHeaderDto.setCalcError(0);
+				timecardHeaderDto.setGuaranteeHours(guaranteeHours);
 				if (timecardHeaderDto.getPrevTypeCardTypeId() == null) {
 					timecardHeaderDto.setRateUnit("H");
+					timecardHeaderDto.setGuaranteeHours(BigDecimal.ZERO);
 				}				
 				timecardHeaderDto.setPayFrequency("W");
 				timecardHeaderDto.setIsAllowPartialWorkWeek(0);
@@ -801,6 +801,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			if (timecardHeaderDto != null && grossList != null) {
 				timecardHeaderDto.setHourTimecardGrossList(grossList);
+				timecardHeaderDto.setGuaranteeHours(grossList.get(0).getGuaranteeHours());
 			}
 			
 			return timecardHeaderDto;

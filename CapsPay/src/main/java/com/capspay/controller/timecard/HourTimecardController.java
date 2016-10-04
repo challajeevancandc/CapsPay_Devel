@@ -45,14 +45,8 @@ public class HourTimecardController extends ErrorHandlingController {
 	TimecardHeaderDto getHourTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardController -> getHourTimecardHeaderDetail");
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
-		//HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(timecardHeaderId, false);
-			/*if (timecardHeaderDto != null && timecardHeaderDto.getBatchStatus().equalsIgnoreCase("Open")) {
-				// Re-Calculate Deductions  
-				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
-				this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-			}*/
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			throw e;
