@@ -46,7 +46,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -1557,7 +1556,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						return crewTimeCardHtgDetails;
 					}
 					
-					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
+					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone()) && dayScheduleRate.getDistantScaleRate().compareTo(BigDecimal.ZERO) > 0) {
 						tcd.setHourlyScaleRate(dayScheduleRate.getDistantScheduleScaleRate());
 						tcd.setScaleOtRate(dayScheduleRate.getDistantScheduleScaleOtRate());
 						tcd.setScaleRate(dayScheduleRate.getDistantScaleRate());
