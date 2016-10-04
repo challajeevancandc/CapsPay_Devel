@@ -126,6 +126,17 @@
 	            OFFSET 0 ROWS FETCH NEXT 3000 ROWS ONLY;
     </select>
     
+    <select id="getSqlDataLimit" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
+	  SELECT DISTINCT
+	            ${sourceReportValue} as sourceReportValue,
+          		${sourceDisplayValue} as sourceDisplayValue
+	  FROM      ${sourceTable} t1
+	  WHERE     t1.Is_Deleted = 0
+	            ${searchValue}
+	  ORDER BY ${orderBy}
+	            OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
+    </select>
+    
     <select id="getProjectDataBasedOnClient" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
 	  SELECT DISTINCT
 	            ${sourceReportValue} as sourceReportValue,
