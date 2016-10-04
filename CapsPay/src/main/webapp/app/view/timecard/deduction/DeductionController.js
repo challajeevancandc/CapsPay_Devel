@@ -189,7 +189,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		formFieldValues.deductionType = me.lookupReference('dspDescription').getValue();
 		
 		var selectedRecord = me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0];
-		if (selectedRecord.get('timecardDeductionType') == "EOR" || selectedRecord.get('timecardDeductionType') == "UNION") {
+		if (selectedRecord && (selectedRecord.get('timecardDeductionType') == "EOR" || selectedRecord.get('timecardDeductionType') == "UNION")) {
 			if (formFieldValues.deductionType == selectedRecord.get('deductionType')) {
 				formFieldValues.deductionTypeId = selectedRecord.get('deductionTypeId');
 			}
