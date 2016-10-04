@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	prevTypeCardTypeId : null,
 	rateUnits : '',
 	isNegativeTimeCard : false,
+	isOverride : false,
 
 	renderColor : function() {
 		var me = this;
@@ -270,6 +271,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.setTotals(me.lookupReference('hourcardGrid').getStore());
 						me.renderColor();
 					}
+					me.isOverride = true;
 					me.lookupReference('revertToCrewButton').show();
 					me.loadDetail(hourcardDetail);
 					me.prevTypeCardTypeId = hourcardDetail.timecardTypeId;
@@ -1285,12 +1287,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		Ext.MessageBox.hide();
 	},
 	onSaveHourCardBtnClick : function() {
-		var me = this;
+		var me = this;		
 		if (me.modifiedRecords.length == 0) {
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
 			return;
 		}
 
+		if (me.isOverride) {
+			var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
+			if (hourcardGrossStore.getCount() > 0) {
+				for (var i = 0; i < hourcardGrossStore.getCount(); i++ ) {
+					for (var j = 0; j < me.modifiedRecords.length; j++ ) {
+						if (hourcardGrossStore.getAt(i).get('timecardExpenseId') != null) {
+							if (hourcardGrossStore.getAt(i).get('timecardExpenseId') != me.modifiedRecords[j].get('timecardExpenseId')) {
+								me.modifiedRecords.push(hourcardGrossStore.getAt(i));
+							}
+						}
+					}
+				}
+			}
+		}
 		if (me.hourcardHeaderDetail != null) {
 			me.hourcardHeaderDetail.set('firstName', me.lookupReference('firstNameField').getValue());
 			me.hourcardHeaderDetail.set('lastName', me.lookupReference('lastNameField').getValue());
@@ -1393,6 +1409,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							});
 							fringeErrorStore.load();
 						} else {
+							me.isOverride = false;
 							me.keepHourcardGrossList = null;
 						}
 					}
