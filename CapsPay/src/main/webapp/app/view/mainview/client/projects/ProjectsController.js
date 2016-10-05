@@ -765,14 +765,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
 			me.lookupReference('isIgnorePremiumOTCb').setValue(true);
 		}
-		var numberOfBatches = 0;
-		if ((numberOfBatches > 0) && (!Helper.isUserHasRole('ChangeProjectNames'))) {
-			me.lookupReference('txtProjectName').setReadOnly(true);
-			me.lookupReference('txtJobNumber').setReadOnly(true);
-		} else {
-			me.lookupReference('txtProjectName').setReadOnly(false);
-			me.lookupReference('txtJobNumber').setReadOnly(false);
-		}
 	},
 
 	clearFields : function() {
@@ -832,7 +824,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}
 		me.setDefaultValue();
-
+		
+		var txtProjName = me.lookupReference('txtProjectName');
+		var txtJobNumber = me.lookupReference('txtJobNumber');
+		txtProjName.setReadOnly(false);
+		txtJobNumber.setReadOnly(false);
+		
 		if (Helper.isClientUser()) {
 			var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
 			if (turnOffPMLogonBtn != undefined) {
@@ -868,6 +865,19 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					turnOffPMLogonBtn.show();
 					turnOffPMLogonBtn.enable();
 				}
+			}
+			var numOfBatches = 0;
+			if (selectedRecord.get('numberOfBatches') != "") {
+				numOfBatches = parseInt(selectedRecord.get('numberOfBatches'));
+			}
+			var txtProjName = me.lookupReference('txtProjectName');
+			var txtJobNumber = me.lookupReference('txtJobNumber');
+			if ((numOfBatches > 0) && !Helper.isUserHasRole('ChangeProjectNames')) {
+				txtProjName.setReadOnly(true);
+				txtJobNumber.setReadOnly(true);
+			} else {
+				txtProjName.setReadOnly(false);
+				txtJobNumber.setReadOnly(false);
 			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
