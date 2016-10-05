@@ -71,17 +71,20 @@
 		INNER JOIN (SELECT wc_group_id,
 		                   state,
 		                   wc_code_id,
-		                   MAX(effective_date) AS effective_date
+		                   MAX(effective_date) AS effective_date,
+		                   ISNULL(sub_wc_code, '') AS sub_wc_code
 		            FROM   Capspay.Cf_Wc_State WITH ( NOLOCK )
 		            WHERE  wc_group_id = #{wcGroupId}
 		                   AND is_deleted = 0
 		            GROUP  BY
 		             wc_group_id,
+		             sub_wc_code,
 		             state,
 		             wc_code_id) detail ON detail.wc_group_id = wstate.wc_group_id
 		                                   AND detail.state = wstate.state
 		                                   AND detail.wc_code_id = wstate.wc_code_id
 		                                   AND detail.effective_date = wstate.effective_date
+		                                   AND detail.sub_wc_code = ISNULL(wstate.sub_wc_code, '')
 		WHERE      wstate.wc_group_id = #{wcGroupId}
 		           AND wstate.is_deleted = 0
 		ORDER      BY
