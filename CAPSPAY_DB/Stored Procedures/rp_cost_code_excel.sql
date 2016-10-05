@@ -2,7 +2,7 @@ SET Quoted_identifier ON
 Go
 
 SET Ansi_nulls ON
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_excel] @pOffice            VARCHAR(50),
 									   @pClient_from       VARCHAR(50),
@@ -39,6 +39,18 @@ AS
       DECLARE @V_Logo_Path VARCHAR(500)
       DECLARE @V_Eor_Name VARCHAR(250)
 	 DECLARE @Sql NVARCHAR(Max);
+
+	 --Handling "_To " Parameter, if it is not entered in submit reports(only for crystal reports)
+
+	 IF @pInvoiceGroup_from IS NOT NULL AND @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to=@pInvoiceGroup_from;
+
+	 IF @pInvoice_from IS NOT NULL AND @pInvoice_to IS NULL SET @pInvoice_to=@pInvoice_from;
+	   
+	 IF @pBatch_from IS NOT NULL AND @pBatch_to IS NULL SET @pBatch_to=@pBatch_from;
+
+	 IF @pInvoiceDate_from IS NOT NULL AND @pInvoiceDate_to IS NULL SET @pInvoiceDate_to=@pInvoiceDate_from;
+
+	 IF @pWorkDate_from IS NOT NULL AND @pWorkDate_to IS NULL SET @pWorkDate_to=@pWorkDate_from;
 
       -- Temp tables
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
@@ -278,7 +290,7 @@ AS
            occupation            VARCHAR(50),
            union_name            VARCHAR(50),
            is_corp               SMALLINT,
-           ideor_employee        BIGINT,
+           eor_employee_id        BIGINT,
            employee_name         VARCHAR(100),
            social_security       VARCHAR(15),
            regular_unit          DECIMAL(18, 2) DEFAULT 0,
@@ -336,16 +348,16 @@ AS
         )
 
      	    
-      EXEC [CapsPay].rp_cost_code_excel_data
+      --	execute Cost Code SP (as resultset) 
+	   EXECUTE Capspay.rp_cost_code1
         @pOffice,
         @pClient_from,
         @pProject_from,
         @pInvoiceGroup_from,
-        @pInvoiceGroup_To,
+        @pInvoiceGroup_to,
         @pInvoice_from,
         @pInvoice_to,
-        @pCPJob_from,
-        @pCPJob_to,
+        NULL,--@P_Client_Prod_Job_Num_Id
         @pBatch_from,
         @pBatch_to,
         @pWorkState,
@@ -356,9 +368,9 @@ AS
         @pWorkDate_to,
         @pAggregateBy,
         @pPrintParams,
-        @pEor,
+        @peor,
         @pUserId,
-        2 -- only want the table created (tResult), not the SELECT
+        2
 
       SELECT eor_name,
              client_name AS ClientName,
