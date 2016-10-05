@@ -333,6 +333,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var firstName = me.lookupReference('firstName').getValue();
 			var lastName = me.lookupReference('lastName').getValue();
 			var ssn = me.lookupReference('ssn').getValue();
+			var batchIdVal = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 			var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
 			var timecardHeaderId = null;
 			if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
@@ -344,26 +345,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			matchViewController.lookupReference('tfSsn').setValue(ssn);
 			matchViewController.lookupReference('tfProjectEmployeeId').setValue(selectedTimecard.get('projectEmployeeId'));
 			matchViewController.lookupReference('tfClientEmployeeId').setValue(selectedTimecard.get('clientEmployeeId'));
-			matchViewController.lookupReference('tfBatchId').setValue(Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue());
+			matchViewController.lookupReference('tfBatchId').setValue(batchIdVal);
 			matchViewController.lookupReference('tfOldEorEmployeeId').setValue(selectedTimecard.get('eorEmployeeId'));
-			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-
-			// write ajax request to get eor employee details
-			var eorEmployeeSearchStore = matchViewController.getStore('possibleEorEmployeeMatchList');
-			eorEmployeeSearchStore.getProxy().setExtraParams({
-				'firstName' : firstName,
-				'lastName' : lastName,
-				'ssn' : ssn,
-				'eorId' : eorCmb.getValue()
-			});
-			eorEmployeeSearchStore.load(function(records, operation, success) {
-				if (success) {
-					if (eorEmployeeSearchStore.getCount() == 0) {
-						Helper.showMessage('Error', 'No Employee found for this criteria.', me, Ext.MessageBox.ERROR);
-					}
-				}
-			});
+			
 			matchViewController.parentViewController = me;
+			matchView.show();
 		}
 	},
 	onComputeBatchBtnClick : function(btn) {

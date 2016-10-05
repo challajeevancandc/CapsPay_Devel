@@ -10,6 +10,79 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
 	parentViewController : null,
+	
+	initEorEmployeeMatchWindow: function() {
+		var controller = this,
+			me = controller.getView();
+		
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var eorEmployeeSearchStore = controller.getStore('possibleEorEmployeeMatchList');
+		var unmatchedEorEmployeeMatchStore = controller.getStore('unmatchedEorEmployeeMatchList');
+		
+		var firstNameField = controller.lookupReference('tfFirstName');
+		var lastNameField = controller.lookupReference('tfLastName');
+		var ssnField = controller.lookupReference('tfSsn');
+		var batchIdField = controller.lookupReference('tfBatchId');		
+		var unmatchedEmployeeList = controller.lookupReference('unmatchedEmployeeList');
+		var possibleEorEmployeeMatchGrid = controller.lookupReference('possibleEorEmployeeMatchGrid');
+		
+		if (eorEmployeeSearchStore) {
+			eorEmployeeSearchStore.getProxy().setExtraParams({
+				'firstName' : firstNameField.getValue(),
+				'lastName' : lastNameField.getValue(),
+				'ssn' : ssnField.getValue(),
+				'eorId' : eorCmb.getValue()
+			});	
+			
+			eorEmployeeSearchStore.load(function(records, operation, success) {
+				if (success) {
+					possibleEorEmployeeMatchGrid.updateLayout();					
+					if (eorEmployeeSearchStore.getCount() == 0) {
+						Helper.showMessage('Error', 'No Employee found for this criteria.', me, Ext.MessageBox.ERROR);
+					}
+				}
+			});
+		}
+			
+		if (unmatchedEorEmployeeMatchStore) {
+			unmatchedEorEmployeeMatchStore.getProxy().setExtraParams({
+				batchId : batchIdField.getValue(),				
+				isClientUser: 0, 
+				page:1,
+				startIndex:0,
+				pageSize:100
+			});	
+			
+			unmatchedEorEmployeeMatchStore.load(function(records, op, success) {
+				if (success) {					
+					unmatchedEmployeeList.updateLayout();
+				}
+			});
+		}
+	},
+	
+	onUnmatchedEmployeeSelection: function(view, selectedRecord, item, index, event) {
+		var controller = this,
+			me = controller.getView();
+		
+		if (selectedRecord) {
+			var firstNameField = controller.lookupReference('tfFirstName');
+			var lastNameField = controller.lookupReference('tfLastName');
+			var ssnField = controller.lookupReference('tfSsn');
+			var refreshBtn = controller.lookupReference('refreshBtn');
+			
+			if (firstNameField) firstNameField.setValue(selectedRecord.data.firstName);
+			if (lastNameField) lastNameField.setValue(selectedRecord.data.lastName);
+			if (ssnField) ssnField.setValue(selectedRecord.data.ssn);	
+			
+			var eorEmployeeDetail = me.lookupReference('eorEmployeeDetail');
+			if (eorEmployeeDetail) {
+				eorEmployeeDetail.reset();
+			}
+					
+			controller.onEorEmployeeRefreshBtnClick(refreshBtn);			
+		}
+	},
 
 	onEorEmployeeRefreshBtnClick : function(btn) {
 		var me = this;
@@ -118,11 +191,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			params : paramsObject,
 			success : function(response) {
 				try {
-					me.getView().destroy();
+					//me.getView().destroy();
 					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 					if (timecardView != undefined) {
 						var timecardController = timecardView.getController();
 						timecardController.onRefreshBtnClick();
+					}
+					
+					var unmatchedEmployeeList = me.lookupReference('unmatchedEmployeeList');
+					if (unmatchedEmployeeList) {
+						var unmatchedEmpStore = unmatchedEmployeeList.getStore();
+						unmatchedEmpStore.reload();
+					}
+					var eorEmployeeDetail = me.lookupReference('eorEmployeeDetail');
+					if (eorEmployeeDetail) {
+						eorEmployeeDetail.reset();
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
