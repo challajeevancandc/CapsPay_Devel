@@ -1142,7 +1142,8 @@ AS
 
       --Updating temp id null for reuse
       UPDATE Capspay.Tc_Timecard_Header
-      SET    temp_id = NULL
+      SET    temp_id = NULL,
+		   Pay_Sheet_Id=NULL
       WHERE  batch_id = @P_Void_Batch_Id
 
       UPDATE Capspay.Tc_Timecard_Day

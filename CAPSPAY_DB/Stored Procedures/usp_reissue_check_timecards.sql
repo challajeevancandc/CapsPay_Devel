@@ -1,12 +1,16 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_reissue_check_timecards] (@P_Reissue_Batch_Id      BIGINT,
-                                                      @P_Original_Pay_Sheet_Id VARCHAR(Max),
-                                                      @P_User_Id               INT,
-                                                      @P_Batch_Notes           VARCHAR(255),
-                                                      @P_Customer_Notes        VARCHAR(255))
+                                                          @P_Original_Pay_Sheet_Id VARCHAR(Max),
+                                                          @P_User_Id               INT,
+                                                          @P_Batch_Notes           VARCHAR(255),
+                                                          @P_Customer_Notes        VARCHAR(255))
 AS
     SET Nocount ON;
 
@@ -135,7 +139,8 @@ AS
                    timecard_type_id,
                    prev_timecard_type_id,
                    is_calc_error)
-      SELECT     DISTINCT location_id,
+      SELECT     DISTINCT
+                 location_id,
                  project_location_id,
                  client_prod_job_num_id,
                  @P_User_Id AS created_by,
@@ -221,7 +226,8 @@ AS
                    update_count,
                    updated_on,
                    updated_by)
-      SELECT     DISTINCT tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tk1_val,
                  tk2_val,
                  tk3_val,
@@ -264,7 +270,8 @@ AS
                    created_on,
                    updated_by,
                    updated_on)
-      SELECT     DISTINCT tch_new.timecard_header_id AS Timecard_Header_Id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id AS Timecard_Header_Id,
                  0 AS Is_Negative_Adjustment,
                  0 AS Is_Adjust_Billing,
                  0 AS Is_Adjust_EOR,
@@ -423,7 +430,8 @@ AS
                    hg_change_of_day_rule_id,
                    hg_rest_violation_rule_id,
                    night_premium_id)
-      SELECT     DISTINCT tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tcd.g_grid_index,
                  tcd.tk1_val,
                  tcd.tk2_val,
@@ -651,7 +659,8 @@ AS
                    expense_location,
                    occupation_id,
                    location_id)
-      SELECT     DISTINCT tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcg.tk1_val,
                  tcg.tk2_val,
@@ -777,7 +786,8 @@ AS
                    updated_on,
                    updated_by,
                    temp_id)
-      SELECT     DISTINCT tcf.fr_fringe_line_id,
+      SELECT     DISTINCT
+                 tcf.fr_fringe_line_id,
                  tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcf.schedule_occupation_id,
@@ -864,7 +874,8 @@ AS
                    exp_mask_corp,
                    is_supplemental_pay,
                    pay_type_id)
-      SELECT     DISTINCT expense_definition_id,
+      SELECT     DISTINCT
+                 expense_definition_id,
                  tch_new.timecard_header_id,
                  tce.client_prod_job_num_id,
                  tce.tk1_val,
@@ -961,7 +972,8 @@ AS
                    exp_mask_corp,
                    is_supplemental_pay,
                    pay_type_id)
-      SELECT     DISTINCT other_pay_definition_id,
+      SELECT     DISTINCT
+                 other_pay_definition_id,
                  tch_new.timecard_header_id,
                  timecard_day_id,
                  other_pay_date,
@@ -1046,7 +1058,8 @@ AS
                    updated_on,
                    updated_by,
                    is_split)
-      SELECT     DISTINCT tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tc_ded.deduction_type_id,
                  tc_ded.eor_employee_deduction_id,
                  tc_ded.union_contract_deduction_id,
@@ -1193,7 +1206,8 @@ AS
                    timecard_type_id,
                    prev_timecard_type_id,
                    is_calc_error)
-      SELECT     DISTINCT location_id,
+      SELECT     DISTINCT
+                 location_id,
                  project_location_id,
                  client_prod_job_num_id,
                  @P_User_Id AS created_by,
@@ -1279,7 +1293,8 @@ AS
                    update_count,
                    updated_on,
                    updated_by)
-      SELECT     DISTINCT tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tk1_val,
                  tk2_val,
                  tk3_val,
@@ -1322,7 +1337,8 @@ AS
                    created_on,
                    updated_by,
                    updated_on)
-      SELECT     DISTINCT timecard_header_id AS Timecard_Header_Id,
+      SELECT     DISTINCT
+                 timecard_header_id AS Timecard_Header_Id,
                  1 AS Is_Negative_Adjustment,
                  0 AS Is_Adjust_Billing,
                  0 AS Is_Adjust_EOR,
@@ -1479,7 +1495,8 @@ AS
                    hg_change_of_day_rule_id,
                    hg_rest_violation_rule_id,
                    night_premium_id)
-      SELECT     DISTINCT tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tcd.g_grid_index,
                  tcd.tk1_val,
                  tcd.tk2_val,
@@ -1707,7 +1724,8 @@ AS
                    expense_location,
                    occupation_id,
                    location_id)
-      SELECT     DISTINCT tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcg.tk1_val,
                  tcg.tk2_val,
@@ -1833,7 +1851,8 @@ AS
                    updated_on,
                    updated_by,
                    temp_id)
-      SELECT     DISTINCT tcf.fr_fringe_line_id,
+      SELECT     DISTINCT
+                 tcf.fr_fringe_line_id,
                  tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcf.schedule_occupation_id,
@@ -1920,7 +1939,8 @@ AS
                    exp_mask_corp,
                    is_supplemental_pay,
                    pay_type_id)
-      SELECT     DISTINCT expense_definition_id,
+      SELECT     DISTINCT
+                 expense_definition_id,
                  tch_new.timecard_header_id,
                  tce.client_prod_job_num_id,
                  tce.tk1_val,
@@ -2017,7 +2037,8 @@ AS
                    exp_mask_corp,
                    is_supplemental_pay,
                    pay_type_id)
-      SELECT     DISTINCT other_pay_definition_id,
+      SELECT     DISTINCT
+                 other_pay_definition_id,
                  tch_new.timecard_header_id,
                  timecard_day_id,
                  other_pay_date,
@@ -2102,7 +2123,8 @@ AS
                    updated_on,
                    updated_by,
                    is_split)
-      SELECT     DISTINCT tch_new.timecard_header_id,
+      SELECT     DISTINCT
+                 tch_new.timecard_header_id,
                  tc_ded.deduction_type_id,
                  tc_ded.eor_employee_deduction_id,
                  tc_ded.union_contract_deduction_id,
@@ -2146,7 +2168,8 @@ AS
 
       --Updating temp id null for reuse
       UPDATE Capspay.Tc_Timecard_Header
-      SET    temp_id = NULL
+      SET    temp_id = NULL,
+             pay_sheet_id = NULL
       WHERE  batch_id = @P_Reissue_Batch_Id
 
       UPDATE Capspay.Tc_Timecard_Day
@@ -2183,5 +2206,6 @@ AS
              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                           AND tch.is_deleted = 0
       WHERE  tch.batch_id = @P_Reissue_Batch_Id
-  END 
-GO
+  END
+
+Go 

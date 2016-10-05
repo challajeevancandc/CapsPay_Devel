@@ -37,7 +37,6 @@ AS
                                AND Pa_Batch.batch_type = 'Adjustment')
             RETURN;
 
-
           --Loading pay_sheet parameters into table to query further
           DECLARE @Sql NVARCHAR(Max);
 
@@ -52,11 +51,11 @@ AS
           EXEC sp_executesql
             @Sql
 
-          DECLARE @V_Client_Id INT=(SELECT TOP 1 ig.client_id
-            FROM   Capspay.Pr_Invoice_Group ig
-            JOIN   Capspay.Ps_Pay_Sheet ps ON Ps.invoice_group_id = Ig.invoice_group_id
-                                              AND Ps.is_deleted = 0
-            INNER JOIN #tmp_pay_sheet_id ON #tmp_pay_sheet_id.pay_sheet_id = ps.Pay_Sheet_Id)
+          DECLARE @V_Client_Id INT=(SELECT     TOP 1 ig.client_id
+            FROM       Capspay.Pr_Invoice_Group ig
+            JOIN       Capspay.Ps_Pay_Sheet ps ON Ps.invoice_group_id = Ig.invoice_group_id
+                                                  AND Ps.is_deleted = 0
+            INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = ps.pay_sheet_id)
           DECLARE @V_Project_Id INT = (SELECT Pa_Batch.project_id
              FROM   Capspay.Pa_Batch
              WHERE  Pa_Batch.batch_id = @P_Cred_Debt_Batch_Id
@@ -892,7 +891,8 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT     DISTINCT Tch_new.timecard_header_id,
+          SELECT     DISTINCT
+                     Tch_new.timecard_header_id,
                      tch_tk.tk1_val,
                      tch_tk.tk2_val,
                      tch_tk.tk3_val,
@@ -1104,7 +1104,8 @@ AS
                        hg_change_of_day_rule_id,
                        hg_rest_violation_rule_id,
                        night_premium_id)
-          SELECT     DISTINCT Tch_new.timecard_header_id,
+          SELECT     DISTINCT
+                     Tch_new.timecard_header_id,
                      Tcd.g_grid_index,
                      Tcd.tk1_val,
                      Tcd.tk2_val,
@@ -1336,7 +1337,8 @@ AS
                        expense_location,
                        occupation_id,
                        location_id)
-          SELECT     DISTINCT Tch_new.timecard_header_id,
+          SELECT     DISTINCT
+                     Tch_new.timecard_header_id,
                      Tcd_new.timecard_day_id,
                      Tcg.tk1_val,
                      Tcg.tk2_val,
@@ -1469,7 +1471,8 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     DISTINCT Tcf.fr_fringe_line_id,
+          SELECT     DISTINCT
+                     Tcf.fr_fringe_line_id,
                      Tch_new.timecard_header_id,
                      Tcd_new.timecard_day_id,
                      Tcf.schedule_occupation_id,
@@ -1559,7 +1562,8 @@ AS
                        exp_mask_corp,
                        is_supplemental_pay,
                        pay_type_id)
-          SELECT     DISTINCT tce.expense_definition_id,
+          SELECT     DISTINCT
+                     tce.expense_definition_id,
                      Tch_new.timecard_header_id,
                      Tce.client_prod_job_num_id,
                      Tce.tk1_val,
@@ -1659,7 +1663,8 @@ AS
                        exp_mask_corp,
                        is_supplemental_pay,
                        pay_type_id)
-          SELECT     DISTINCT tco.other_pay_definition_id,
+          SELECT     DISTINCT
+                     tco.other_pay_definition_id,
                      Tch_new.timecard_header_id,
                      tco.timecard_day_id,
                      tco.other_pay_date,
@@ -1747,7 +1752,8 @@ AS
                        updated_on,
                        updated_by,
                        is_split)
-          SELECT     DISTINCT Tch_new.timecard_header_id,
+          SELECT     DISTINCT
+                     Tch_new.timecard_header_id,
                      Tc_ded.deduction_type_id,
                      Tc_ded.eor_employee_deduction_id,
                      Tc_ded.union_contract_deduction_id,
@@ -1897,7 +1903,8 @@ AS
                        timecard_type_id,
                        prev_timecard_type_id,
                        is_calc_error)
-          SELECT     DISTINCT tch.location_id,
+          SELECT     DISTINCT
+                     tch.location_id,
                      tch.project_location_id,
                      tch.client_prod_job_num_id,
                      Tch.created_by,
@@ -1983,7 +1990,8 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT     DISTINCT Tch_new.timecard_header_id,
+          SELECT     DISTINCT
+                     Tch_new.timecard_header_id,
                      tch_tk.tk1_val,
                      tch_tk.tk2_val,
                      tch_tk.tk3_val,
@@ -2193,7 +2201,8 @@ AS
                        hg_change_of_day_rule_id,
                        hg_rest_violation_rule_id,
                        night_premium_id)
-          SELECT     DISTINCT Tch_new.timecard_header_id,
+          SELECT     DISTINCT
+                     Tch_new.timecard_header_id,
                      Tcd.g_grid_index,
                      Tcd.tk1_val,
                      Tcd.tk2_val,
@@ -2424,7 +2433,8 @@ AS
                        expense_location,
                        occupation_id,
                        location_id)
-          SELECT     DISTINCT Tch_new.timecard_header_id,
+          SELECT     DISTINCT
+                     Tch_new.timecard_header_id,
                      Tcd_new.timecard_day_id,
                      Tcg.tk1_val,
                      Tcg.tk2_val,
@@ -2553,7 +2563,8 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     DISTINCT Tcf.fr_fringe_line_id,
+          SELECT     DISTINCT
+                     Tcf.fr_fringe_line_id,
                      Tch_new.timecard_header_id,
                      Tcd_new.timecard_day_id,
                      Tcf.schedule_occupation_id,
@@ -2643,7 +2654,8 @@ AS
                        exp_mask_corp,
                        is_supplemental_pay,
                        pay_type_id)
-          SELECT     DISTINCT tce.expense_definition_id,
+          SELECT     DISTINCT
+                     tce.expense_definition_id,
                      Tch_new.timecard_header_id,
                      Tce.client_prod_job_num_id,
                      Tce.tk1_val,
@@ -2743,7 +2755,8 @@ AS
                        exp_mask_corp,
                        is_supplemental_pay,
                        pay_type_id)
-          SELECT     DISTINCT tco.other_pay_definition_id,
+          SELECT     DISTINCT
+                     tco.other_pay_definition_id,
                      Tch_new.timecard_header_id,
                      tco.timecard_day_id,
                      tco.other_pay_date,
@@ -2831,7 +2844,8 @@ AS
                        updated_on,
                        updated_by,
                        is_split)
-          SELECT     DISTINCT Tch_new.timecard_header_id,
+          SELECT     DISTINCT
+                     Tch_new.timecard_header_id,
                      Tc_ded.deduction_type_id,
                      Tc_ded.eor_employee_deduction_id,
                      Tc_ded.union_contract_deduction_id,
@@ -2878,7 +2892,8 @@ AS
 
           --Updating temp id null for reuse
           UPDATE Capspay.Tc_Timecard_Header
-          SET    Tc_timecard_header.temp_id = NULL
+          SET    Tc_timecard_header.temp_id = NULL,
+                 pay_sheet_id = NULL
           WHERE  Tc_Timecard_Header.batch_id = @P_Cred_Debt_Batch_Id
 
           UPDATE Capspay.Tc_Timecard_Day
