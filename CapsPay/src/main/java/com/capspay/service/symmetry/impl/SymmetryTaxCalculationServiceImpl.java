@@ -38,6 +38,7 @@ import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.DateUtil;
+import com.symmetry.ste.BenefitType;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
@@ -494,7 +495,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				if (preTaxDeductions.containsKey(deductionDto.getDeductionType())) {
 					flat = preTaxDeductions.get(deductionDto.getDeductionType());
-				}
+				} 
 				flat = flat.add(deductionDto.getCalculatedDeduction());
 				preTaxDeductions.put(deductionDto.getDeductionType(), flat);
 			}
@@ -507,6 +508,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			while (list.hasNext()) {
 				com.symmetry.ste.BenefitType deductionType = list.next();
+				
+				if ("NQDC".equalsIgnoreCase(deductionType.toString())) {
+					ste.setCustomBenefitType (deductionType, "%FIT%");
+					ste.setCustomBenefitType (deductionType, "%SIT%");
+				}
 				
 				ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode 
 						deductionType, //  benefitType

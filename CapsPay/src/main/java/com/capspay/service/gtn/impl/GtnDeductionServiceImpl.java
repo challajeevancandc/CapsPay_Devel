@@ -150,7 +150,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						deductionDto.setDeductionType(BenefitType._Custom);
 						break;
 					case 101:
-						deductionDto.setDeductionType(BenefitType._Custom);
+						deductionDto.setDeductionType(new BenefitType("NQDC", 101));
 						break;
 					default:
 						deductionDto.setDeductionType(null);
