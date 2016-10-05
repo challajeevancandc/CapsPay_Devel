@@ -6,11 +6,10 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_wc_codes] @pWCCode_from VARCHAR(50),
-                                         @pWCCode_to   VARCHAR(50),
-                                         @pPrintParams VARCHAR(1),
-                                         @peor         VARCHAR(50),
-                                         @pUserId      VARCHAR(50)
+CREATE PROCEDURE [CapsPay].[rp_wc_codes] @P_Wc_Code_Ids VARCHAR(MAX),
+                                         @P_Print_Params VARCHAR(1),
+                                         @P_Eor_Id         VARCHAR(50),
+                                         @P_User_Id      VARCHAR(50)
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -27,7 +26,7 @@ AS
         );
 
       SET @Sql = 'INSERT INTO #tmp_wc_code Select '
-                 + REPLACE(@pWCCode_from, ',', ' UNION ALL Select ');
+                 + REPLACE(@P_Wc_Code_Ids, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
         @Sql;
@@ -46,7 +45,7 @@ AS
 
       SET @Swgv_Paramstr = ''
 
-      IF @pWCCode_from IS NOT NULL
+      IF @P_Wc_Code_Ids IS NOT NULL
         BEGIN
             SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'WC Code: ', (SELECT STUFF((SELECT DISTINCT
                                                                                            CONCAT(';', icl.wc_code)
@@ -61,10 +60,10 @@ AS
                                    + ISNULL(last_name, '')
                             FROM   Capspay.Sys_Security_User
                             WHERE  is_deleted = 0
-                                   AND security_user_id = @pUserId)
+                                   AND security_user_id = @P_User_Id)
       SET @Swgv_Corp_Name = (SELECT corp_name
                              FROM   Capspay.Aa_Eor
-                             WHERE  eor_id = @peor)
+                             WHERE  eor_id = @P_Eor_Id)
 
       INSERT INTO #tmp_tresult
                   (cwccode,
@@ -77,14 +76,14 @@ AS
              @Swgv_Username,
              @Swgv_Corp_Name,
              (CASE
-                WHEN @pPrintParams = 1 THEN
+                WHEN @P_Print_Params = 1 THEN
                   @Swgv_Paramstr
                 ELSE
                   ''
               END)
       FROM   Capspay.Cf_Wc_Code
       WHERE  is_deleted = 0
-             AND (@pWCCode_from IS NULL
+             AND (@P_Wc_Code_Ids IS NULL
                    OR wc_code_id IN (SELECT *
                                      FROM   #tmp_wc_code))
 
