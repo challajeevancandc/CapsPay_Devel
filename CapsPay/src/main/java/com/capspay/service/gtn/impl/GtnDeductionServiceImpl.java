@@ -55,7 +55,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		deductionDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
 		
 		Map<Integer, List<GtnDeductionDto>> employeeDeductions = new HashMap<Integer, List<GtnDeductionDto>>();
-		
+		BenefitType nqdc = new BenefitType("NQDC", 101);
 		// get All deductions for the Invoice
 		List<HtgDeductionDto> gtnDeductionList = gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate);
 		HtgDeductionDto gtnDeductionDto = new HtgDeductionDto();
@@ -150,7 +150,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						deductionDto.setDeductionType(BenefitType._Custom);
 						break;
 					case 101:
-						deductionDto.setDeductionType(new BenefitType("NQDC", 101));
+						deductionDto.setDeductionType(nqdc);
 						break;
 					default:
 						deductionDto.setDeductionType(null);
