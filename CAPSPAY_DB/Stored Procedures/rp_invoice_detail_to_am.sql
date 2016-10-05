@@ -7,33 +7,12 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_detail_to_am] (@P_Invoice_Id BIGINT)
 AS
   BEGIN
   /*
-select distinct ig.pay_date, ig.invoice_group_id, inv.invoice_num, inv.invoice_id, ba.batch_id
-from capspay.pr_invoice_group ig
-join capspay.pr_invoice inv on ig.invoice_group_id = inv.invoice_group_id
-	and inv.is_deleted = 0
-join capspay.pa_batch ba on inv.invoice_id = ba.invoice_id
-	and ba.is_deleted = 0
-join capspay.ps_pay_sheet ps on ig.invoice_group_id = ps.invoice_group_id
-	and ps.is_deleted = 0
-join capspay.tc_timecard_header tch on ps.pay_sheet_id = tch.pay_sheet_id
-	and tch.is_deleted = 0
-join capspay.tc_timecard_billing_Deduction ded on tch.timecard_header_id = ded.timecard_header_id
-	and ded.is_deleted = 0
-where ig.pay_date >= '2016-01-01'
-212180
-211863
-212348
-212211
-212264
-212278
-213900
+  select * from capspay.pr_invoice where invoice_num in (1000617838)
+	exec capspay.rp_invoice_detail_to_am 280328
 
-  EXEC capspay.rp_invoice_detail_to_am 205273;
-  EXEC capspay.rp_invoice_detail_to_am 213900;
-  EXEC capspay.rp_invoice_detail_to_am 283164
-  
+
   */
-      --  ------------------------------
+        --  ------------------------------
       --  temp tables and variables
       --  ------------------------------
       SET Nocount ON;
@@ -305,6 +284,7 @@ where ig.pay_date >= '2016-01-01'
                                                       AND ps.is_deleted = 0
       JOIN      [CapsPay].Tc_Timecard_Header tch (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                              AND tch.is_deleted = 0
+															 AND ba.batch_id = tch.batch_id
       JOIN      [CapsPay].Tc_Expense tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
                                                      AND tcb.is_deleted = 0
       LEFT JOIN [CapsPay].As_Expense_Definition et (Nolock) ON tcb.expense_definition_id = et.expense_definition_id
@@ -452,7 +432,7 @@ where ig.pay_date >= '2016-01-01'
       --
       -- 	Other Pay Non-Taxable
       --
-	  /*
+
       INSERT INTO #tmptx
              (invoice_id,
               batch_id,
@@ -490,7 +470,7 @@ where ig.pay_date >= '2016-01-01'
               rev_gl_acct,
               exp_gl_acct)
       SELECT          batch.invoice_id,
-                 batch.batch_id,
+                 batch.batch_id AS batch_id,
                  1 AS category,
                  2 AS category_order,
                  MAX(tch.timecard_header_id) AS Pay_Card_Id,
@@ -498,7 +478,7 @@ where ig.pay_date >= '2016-01-01'
                  'Miscellaneous & Advances' AS item_type,
                  MAX(other_pay.other_pay_code) AS item_code,
                  other_pay.description AS item_description,
-                 MAX(unLocal.description) AS union_name,
+                 MAX(uLoc.description) AS union_name,
                  NULL AS contract_type,
                  NULL AS contract_name,
                  NULL AS schedule_code,
@@ -507,7 +487,6 @@ where ig.pay_date >= '2016-01-01'
                  SUM(isnull(other.other_pay_total_gross, 0)) AS billed_on,
                  CONVERT(DECIMAL(18, 4), 0.00) AS calc_rate,
                  NULL AS rate_type,
-                 MAX(other_pay.work_state) AS state,
                  SUM(isnull(other.other_pay_total_gross, 0)) AS amount,
                  other_pay.[Other_Pay_Definition_Id] as pay_type_id,
                  999999999 AS Deduction_Type_Id,
@@ -516,7 +495,7 @@ where ig.pay_date >= '2016-01-01'
                  999999999 AS Fee_Type_Id,
                  999999999 AS WC_Code_Id,
                  999999999 AS Tax_Type_Id,
-                 other_pay.work_state AS tax_state,
+                 MAX(other.work_state) AS tax_state,
                  isnull(MAX(other.rev_mask), '4010-00-00') AS rev_mask,
                  isnull(MAX(other.exp_mask), '5110-00-00') AS exp_mask,
                  isnull(MAX(other.rev_mask_corp), '4750-00-00') AS rev_mask_corp,
@@ -528,29 +507,29 @@ where ig.pay_date >= '2016-01-01'
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Tc_Timecard_Header tch ON batch.batch_id = tch.batch_id
                                                      AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
+      INNER JOIN Capspay.Tc_Other_Pay other ON tcH.timecard_header_id = other.timecard_header_id
                                                AND other.is_deleted = 0
       INNER JOIN Capspay.As_Other_Pay_Definition other_pay ON other.other_pay_definition_id = other_pay.other_pay_definition_id
-	  LEFT JOIN [CapsPay].[Hg_Schedule_Occupation] sco on other.schedule_occupation_id = sch.schedule_occupation_id
-		and sco.is_deleted = 0
-	  JOIN [CapsPay].[Hg_Schedule] sch on sco.Schedule_id = sch.Schedule_id
-		and sch.is_deleted = 0
-	  JOIN [CapsPay].[Hg_Contract] con on sch.Contract_id = con.Contract_id
-		and con.is_deleted = 0
-	  JOIN [CapsPay].[Hg_Union_Contract] uc on con.Union_Contract_id = con.Union_Contract_id
-		and uc.is_deleted = 0
-	  JOIN [CapsPay].[Ax_Union_Local] unLocal on uc.union_local_id = unLocal.union_local_id
-		and ul.is_deleted = 0
+      LEFT JOIN [CapsPay].Hg_Schedule_Occupation hgSchOcc (Nolock) ON other.schedule_occupation_id = hgSchOcc.schedule_occupation_id
+      LEFT JOIN [CapsPay].Hg_Schedule hgSch (Nolock) ON hgSchOcc.schedule_id = hgSch.schedule_id
+                                                        AND hgSch.is_deleted = 0
+      LEFT JOIN [CapsPay].Hg_Union_Contract hgUnCon (Nolock) ON hgSch.union_contract_id = hgUnCon.union_contract_id
+                                                                AND hgUnCon.is_deleted = 0
+      LEFT JOIN [CapsPay].Ax_Union_Local uloc (Nolock) ON hgUnCon.union_local_id = uloc.union_local_id
+                                                          AND uloc.is_deleted = 0
+
+
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND (other.is_misc = 1
                        OR other.is_taxable = 0)
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		batch.batch_id,
 		other_pay.[Other_Pay_Definition_Id],
         other_pay.description,
         other.sort_order
-		*/
+
 
 
 
@@ -1182,8 +1161,8 @@ where ig.pay_date >= '2016-01-01'
       JOIN      [CapsPay].Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
                                                      AND ig.is_deleted = 0
                                                      AND inv.is_deleted = 0
-      --JOIN      [CapsPay].Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
-      --                                            AND ba.is_deleted = 0
+      JOIN      [CapsPay].Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                  AND ba.is_deleted = 0
       --JOIN      [CapsPay].Cl_Project proj (Nolock) ON proj.project_id = ba.project_id
       --                                                AND proj.is_deleted = 0
       -- JOIN      [CapsPay].Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
@@ -1192,6 +1171,8 @@ where ig.pay_date >= '2016-01-01'
                                                       AND ps.is_deleted = 0
       JOIN      [CapsPay].Tc_Timecard_Header tch (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                              AND tch.is_deleted = 0
+															AND ba.batch_id = tch.batch_id 
+															AND ba.Is_Deleted = 0
       JOIN      [CapsPay].Tc_Timecard_Billing_Workers_Comp tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
                                                                            AND tcb.is_deleted = 0
 -- select * from [CapsPay].Cf_Wc_Group
