@@ -12,100 +12,141 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		type : 'batch-employeematchwindow-viewmodel'
 	},
 	modal : true,
-	autoShow : true,
+	autoShow : false,
 	width : 800,
 	height : 600,
-
+	
 	title : 'Eor Employee Match',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [{
+	items : [
+	 {
+		 xtype: 'grid',
+		 reference: 'match',
+		 flex : 1,
+		 autoScroll : true,
+		 reference: 'unmatchedEmployeeList',
+		 title : 'Employees with no EorEmployee match',
+		 columns : [{
+		 	xtype : 'rownumberer',
+			width : 40,
+			resizable : true
+		 }, {
+			text : 'Last Name',
+			dataIndex : 'lastName',
+			minWidth : 150,
+			flex : 1
+		 }, {
+			text : 'First Name',
+			dataIndex : 'firstName',
+			flex : 1,
+			minWidth : 150		 
+		 }, {
+			text : 'SSN',
+			dataIndex : 'ssn',
+			flex : 1,
+			minWidth : 150
+		 }],
+		 bind : {
+			 store : '{unmatchedEorEmployeeMatchList}'
+		 },
+		 listeners : {
+			 itemclick : 'onUnmatchedEmployeeSelection'
+		 }
+	 },
+     {
 		xtype : 'grid',
 		reference : 'possibleEorEmployeeMatchGrid',
 		flex : 1,
 		autoScroll : true,
 		title : 'Possible EorEmployee matches',
-		tbar : [{
-			xtype : 'hiddenfield',
-			fieldLabel : 'Timecard Header Id',
-			name : 'timecardHeaderId',
-			reference : 'tfTimecardHeaderId'
-		}, {
-			xtype : 'hiddenfield',
-			fieldLabel : 'ProjectEmployeeId',
-			name : 'projectEmployeeId',
-			reference : 'tfProjectEmployeeId'
-		}, {
-			xtype : 'hiddenfield',
-			fieldLabel : 'ClientEmployeeId',
-			name : 'clientEmployeeId',
-			reference : 'tfClientEmployeeId'
-		}, {
-			xtype : 'hiddenfield',
-			fieldLabel : 'oldEorEmployeeId',
-			name : 'oldEorEmployeeId',
-			reference : 'tfOldEorEmployeeId'
-		}, {
-			xtype : 'hiddenfield',
-			fieldLabel : 'BatchId',
-			name : 'batchId',
-			reference : 'tfBatchId'
-		}, {
-			xtype : 'checkbox',
-			width : 18,
-			name : 'eorEmployeeMatch',
-			reference : 'cbFirstName'
-		}, {
-			xtype : 'customtextfield',
-			fieldLabel : 'First Name',
-			labelSeparator : '',
-			labelWidth : 70,
-			width : '25%',
-			maxWidth : 180,
-			reference : 'tfFirstName'
-		}, {
-			xtype : 'tbseparator'
-		}, {
-			xtype : 'checkbox',
-			width : 18,
-			name : 'eorEmployeeMatch',
-			reference : 'cbLastName'
-		}, {
-			xtype : 'customtextfield',
-			fieldLabel : 'Last Name',
-			labelSeparator : '',
-			labelWidth : 70,
-			width : '25%',
-			maxWidth : 180,
-			reference : 'tfLastName'
-		}, {
-			xtype : 'tbseparator'
-		}, {
-			xtype : 'checkbox',
-			width : 18,
-			checked : true,
-			name : 'eorEmployeeMatch',
-			reference : 'cbSsn'
-		}, {
-			xtype : 'customtextfield',
-			fieldLabel : 'SSN',
-			labelSeparator : '',
-			labelWidth : 30,
-			width : '22%',
-			maxWidth : 180,
-			reference : 'tfSsn'
-		}, {
-			xtype : 'tbseparator'
-		}, {
-			xtype : 'button',
-			text : 'Refresh',
-			reference : 'refreshBtn',
-			iconCls : 'refresh-icon',
-			handler : 'onEorEmployeeRefreshBtnClick'
-		}],
+		dockedItems: [{
+	        xtype: 'toolbar',
+	        dock: 'top',        
+	        padding: 5,        
+	        items: [
+			{
+				xtype : 'hiddenfield',
+				fieldLabel : 'Timecard Header Id',
+				name : 'timecardHeaderId',
+				reference : 'tfTimecardHeaderId'
+			}, {
+				xtype : 'hiddenfield',
+				fieldLabel : 'ProjectEmployeeId',
+				name : 'projectEmployeeId',
+				reference : 'tfProjectEmployeeId'
+			}, {
+				xtype : 'hiddenfield',
+				fieldLabel : 'ClientEmployeeId',
+				name : 'clientEmployeeId',
+				reference : 'tfClientEmployeeId'
+			}, {
+				xtype : 'hiddenfield',
+				fieldLabel : 'oldEorEmployeeId',
+				name : 'oldEorEmployeeId',
+				reference : 'tfOldEorEmployeeId'
+			}, {
+				xtype : 'hiddenfield',
+				fieldLabel : 'BatchId',
+				name : 'batchId',
+				reference : 'tfBatchId'			
+			}, {
+				xtype : 'checkbox',
+				width : 18,
+				name : 'eorEmployeeMatch',
+				reference : 'cbFirstName'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'First Name',
+				labelSeparator : '',
+				labelWidth : 70,
+				width : '25%',
+				maxWidth : 180,
+				reference : 'tfFirstName'
+			}, {
+				xtype : 'tbseparator'
+			}, {
+				xtype : 'checkbox',
+				width : 18,
+				name : 'eorEmployeeMatch',
+				reference : 'cbLastName'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'Last Name',
+				labelSeparator : '',
+				labelWidth : 70,
+				width : '25%',
+				maxWidth : 180,
+				reference : 'tfLastName'
+			}, {
+				xtype : 'tbseparator'
+			}, {
+				xtype : 'checkbox',
+				width : 18,
+				checked : true,
+				name : 'eorEmployeeMatch',
+				reference : 'cbSsn'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'SSN',
+				labelSeparator : '',
+				labelWidth : 30,
+				width : '22%',
+				maxWidth : 180,
+				reference : 'tfSsn'
+			}, {
+				xtype : 'tbseparator'
+			}, {
+				xtype : 'button',
+				text : 'Refresh',
+				reference : 'refreshBtn',
+				iconCls : 'refresh-icon',
+				handler : 'onEorEmployeeRefreshBtnClick'
+			}]
+		}],		
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40,
@@ -240,7 +281,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 
 			]
 		}]
+	}],
+	
+	listeners: {
+		render: 'initEorEmployeeMatchWindow'
 	}
-
-	]
 });

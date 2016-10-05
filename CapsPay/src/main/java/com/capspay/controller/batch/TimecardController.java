@@ -96,6 +96,31 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/timecardController/getUnmatchedTimecardsList", method = RequestMethod.GET)
+	public @ResponseBody
+	ResponseList<List<TimecardDto>> getUnmatchedTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
+		logger.info("TimecardController -> getUnmatchedTimecardsList");
+		Integer totalRecords = 0;
+		try {
+			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
+			TimecardDto timecardDto = new TimecardDto();
+			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize);
+			timecardDto = timecardsList.get(timecardsList.size() - 1);
+			for (TimecardDto timecard : timecardsList) {
+				if (timecard.getEorEmployeeId() > 0) {
+					timecardsList.remove(timecard);					
+				}
+			}
+			timecardsList.remove(timecardsList.size() - 1);
+			totalRecords = timecardDto.getOffsetRecordCount();
+			ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(timecardsList, totalRecords, true);
+			return responseTimecardList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseList<List<TimecardDto>>(null, 0, false);
+		}
+	}
+	
 	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId) throws Exception {
