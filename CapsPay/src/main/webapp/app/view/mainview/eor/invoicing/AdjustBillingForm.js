@@ -76,12 +76,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					inputValue : 1,
 					uncheckedValue : 0
 				}, {
-					xtype : 'customnumberfield',
+					xtype : 'customtextfield', //customnumberfield
 					fieldLabel : 'Tax Rate',
 					width : 150,
 					name : 'taxRate',
 					reference : 'taxRateField',
 					decimalPrecision : 6,
+					hideTrigger: true,
 					listeners : {
 						change : 'onTaxRateChange'
 					}
@@ -271,7 +272,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					width : 50,
 					name : 'amount',
 					reference : 'amountField',
-					decimalPrecision : 2,
+					decimalPrecision : 2,					
 					listeners : {
 						change : 'onAmountValChange'
 					}
