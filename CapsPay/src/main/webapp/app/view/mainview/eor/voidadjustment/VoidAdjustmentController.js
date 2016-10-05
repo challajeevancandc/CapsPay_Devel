@@ -740,6 +740,39 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			me.getVoidAdjustmentList();
 		}
 	},
+	
+	voidAdjustmentSearchValid : function() {
+		var me = this;
+		var currentForm = me.lookupReference('northVoidAdjustmentForm').getValues();
+		
+		if (!Ext.isEmpty(currentForm.eorEmployeeId)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.projectId)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.officeId)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.bankId)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.invoiceGroupIdFrom)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.invoiceGroupIdTo)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.batchIdFrom)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.batchIdTo)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.checkNumberFrom)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.checkNumberTo)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.payDateFrom)) {
+			return false;
+		} else if (!Ext.isEmpty(currentForm.payDateTo)) {
+			return false;
+		} else {
+			return true;
+		}
+	},
 
 	getVoidAdjustmentList : function(selectedRecord) {
 		var me = this;
@@ -759,10 +792,13 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		if (!Ext.isEmpty(currentForm.payDateFrom) && Ext.isEmpty(currentForm.payDateTo)) {
 			currentForm.payDateTo = currentForm.payDateFrom;
 		}
-		// if (me.lookupReference('txtEorEmployeeId').getValue() > 0) {
+
+		if (me.voidAdjustmentSearchValid()) {
+			Ext.Msg.alert("Void/Adjustment Search Error", "At least one search parameter must be submitted.");
+			return;
+		}
 		if (clientCmb) {
 			voidAdjustmentListStore.getProxy().setExtraParams({
-				// 'ssn' : me.lookupReference('txtSSN').getValue(), // '569858015',
 				'eorEmployeeId' : me.lookupReference('txtEorEmployeeId').getValue(),
 				'clientId' : clientCmb.getValue(),
 				'projectId' : currentForm.projectId,
@@ -803,6 +839,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		 * } else { Helper.showMessage('Error', "You must select an SSN", null, Ext.MessageBox.ERROR); }
 		 */
 	},
+	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
