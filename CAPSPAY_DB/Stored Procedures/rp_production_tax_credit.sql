@@ -1,17 +1,17 @@
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
-SET Quoted_identifier OFF
+SET QUOTED_IDENTIFIER OFF
 
-Go
+GO
 
-CREATE PROCEDURE [CapsPay].[rp_production_tax_credit] @P_Work_State            VARCHAR(Max),
-                                                      @P_Res_State             VARCHAR(Max),
-                                                      @P_Office_Id             VARCHAR(Max),
-                                                      @P_Client_Id             VARCHAR(Max),
-                                                      @P_Project_Id            VARCHAR(Max),
-                                                      @P_Job_Number            VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[rp_production_tax_credit] @P_Work_State            VARCHAR(MAX),
+                                                      @P_Res_State             VARCHAR(MAX),
+                                                      @P_Office_Id             VARCHAR(MAX),
+                                                      @P_Client_Id             VARCHAR(MAX),
+                                                      @P_Project_Id            VARCHAR(MAX),
+                                                      @P_Job_Number            VARCHAR(MAX),
                                                       @P_Invoice_Group_Id_From BIGINT,
                                                       @P_Invoice_Group_Id_To   BIGINT,
                                                       @P_Invoice_Id_From       BIGINT,
@@ -28,16 +28,16 @@ CREATE PROCEDURE [CapsPay].[rp_production_tax_credit] @P_Work_State            V
                                                       @P_User_Id               INT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      DECLARE @V_Print_Params VARCHAR(Max)
+      DECLARE @V_Print_Params VARCHAR(MAX)
       DECLARE @V_User_Name VARCHAR(8000)
       DECLARE @V_Eor VARCHAR(8000)
       DECLARE @V_Report_Title VARCHAR(8000)
-      DECLARE @Sql NVARCHAR(Max)
+      DECLARE @Sql NVARCHAR(MAX)
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '57' -- running from CR, not Application
+      IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '57' -- running from CR, not Application
         BEGIN
             SET @P_Office_Id = NULL
             SET @P_Client_Id = 'REMOTE BROADCASTING "GAFFIGAN"'
@@ -159,117 +159,117 @@ AS
       SET @V_Print_Params = ''
 
       IF @P_Work_State IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'Work State: ', @P_Work_State, ';    ')
+        SET @V_Print_Params = CONCAT(@V_Print_Params, 'Work State: ', @P_Work_State, ';    ')
 
       IF @P_Res_State IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'Res State: ', @P_Res_State, ';    ')
+        SET @V_Print_Params = CONCAT(@V_Print_Params, 'Res State: ', @P_Res_State, ';    ')
 
       IF @P_Office_Id IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'Office: ', @P_Office_Id, ';    ')
+        SET @V_Print_Params = CONCAT(@V_Print_Params, 'Office: ', @P_Office_Id, ';    ')
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
-                                                                                             concat(';', client_name)
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+                                                                                             CONCAT(';', client_name)
                                                                                       FROM   Capspay.Cl_Client icl
                                                                                       JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
                                                                                       ORDER  BY
-                                                                                       concat(';', client_name)
-                                                                                      FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
+                                                                                       CONCAT(';', client_name)
+                                                                                      FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Project : ', (SELECT DISTINCT
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Project : ', (SELECT DISTINCT
                                                                                 STUFF((SELECT DISTINCT
-                                                                                              concat(';', icl.proj_name)
+                                                                                              CONCAT(';', icl.proj_name)
                                                                                        FROM   Capspay.Cl_Project icl
                                                                                        JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
                                                                                        ORDER  BY
-                                                                                        concat(';', icl.proj_name)
-                                                                                       FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
+                                                                                        CONCAT(';', icl.proj_name)
+                                                                                       FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @P_Job_Number IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Job: ', (SELECT DISTINCT
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Job: ', (SELECT DISTINCT
                                                                            STUFF((SELECT DISTINCT
-                                                                                         concat(';', icl.job_number)
+                                                                                         CONCAT(';', icl.job_number)
                                                                                   FROM   Capspay.Cl_Project icl
                                                                                   JOIN   #tmp_job_number ON #tmp_Job_Number.job_number = icl.job_number
                                                                                   ORDER  BY
-                                                                                   concat(';', icl.job_number)
-                                                                                  FOR Xml Path ('')), 1, 1, '') AS Job_Number), ';    ')
+                                                                                   CONCAT(';', icl.job_number)
+                                                                                  FOR XML PATH ('')), 1, 1, '') AS Job_Number), ';    ')
         END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group: ', @P_Invoice_Group_Id_From)
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice Group: ', @P_Invoice_Group_Id_From)
 
             IF @P_Invoice_Group_Id_To IS NOT NULL
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Invoice_Group_Id_To, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Invoice_Group_Id_To, ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Invoice_Id_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice: ', @P_Invoice_Id_From)
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice: ', @P_Invoice_Id_From)
 
             IF @P_Invoice_Id_To IS NOT NULL
                AND @P_Invoice_Id_To != @P_Invoice_Id_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Invoice_Id_To, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Invoice_Id_To, ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Batch: ', @P_Batch_Id_From)
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Batch: ', @P_Batch_Id_From)
 
             IF @P_Batch_Id_To IS NOT NULL
                AND @P_Batch_Id_To != @P_Batch_Id_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Batch_Id_To, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Batch_Id_To, ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Date: ', @P_Invoice_Date_From)
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice Date: ', @P_Invoice_Date_From)
 
             IF @P_Invoice_Date_To IS NOT NULL
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Invoice_Date_To, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Invoice_Date_To, ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Check_Date_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Check Date: ', @P_Check_Date_From)
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Check Date: ', @P_Check_Date_From)
 
             IF @P_Check_Date_To IS NOT NULL
                AND @P_Check_Date_To != @P_Check_Date_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Check_Date_To, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Check_Date_To, ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Work_Date_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Work Date: ', @P_Work_Date_From)
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Work Date: ', @P_Work_Date_From)
 
             IF @P_Work_Date_To IS NOT NULL
                AND @P_Work_Date_To != @P_Work_Date_From
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Work_Date_To, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Work_Date_To, ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       --  Variables/Temp tables 
-      SET @V_User_Name = (SELECT concat(isnull(usr.first_name, ''), ' ', isnull(usr.last_name, ''))
+      SET @V_User_Name = (SELECT CONCAT(ISNULL(usr.first_name, ''), ' ', ISNULL(usr.last_name, ''))
                           FROM   Capspay.Sys_Security_User usr
                           WHERE  usr.security_user_id = @P_User_Id)
       SET @V_Eor = (SELECT corp_name
@@ -422,15 +422,15 @@ AS
       SELECT DISTINCT
              pay_sheet_id,
              STUFF((SELECT DISTINCT
-                           concat(',', i.occ_code)
+                           CONCAT(',', i.occ_code)
                     FROM   #tmp_ps_occ i
                     WHERE  i.pay_sheet_id = o.pay_sheet_id
-                    FOR Xml Path('')), 1, 1, '') AS occ_code,
+                    FOR XML PATH('')), 1, 1, '') AS occ_code,
              STUFF((SELECT DISTINCT
-                           concat(',', i.occ_description)
+                           CONCAT(',', i.occ_description)
                     FROM   #tmp_ps_occ i
                     WHERE  i.pay_sheet_id = o.pay_sheet_id
-                    FOR Xml Path('')), 1, 1, '') AS occ_description
+                    FOR XML PATH('')), 1, 1, '') AS occ_description
       INTO   #tmp_ps_concatenated_occ
       FROM   #tmp_ps_occ o
 
@@ -447,8 +447,8 @@ AS
                  MIN(work_start_date) AS work_start_date,
                  MAX(work_end_date) AS work_end_date,
                  SUM(hours_worked) AS hours_worked,
-                 SUM(iif((timecard_type='HRC' AND isnull(work_start_date, '')!=isnull(work_end_date, '')), DATEDIFF(Day, work_start_date, work_end_date)+1, 0))
-                 + isnull(COUNT(DISTINCT iif((timecard_type!='HRC' OR (timecard_type='HRC' AND isnull(work_start_date, '')=isnull(work_end_date, ''))), work_start_date, NULL)), 0) AS days_worked,
+                 SUM(IIF((timecard_type='HRC' AND ISNULL(work_start_date, '')!=ISNULL(work_end_date, '')), DATEDIFF(DAY, work_start_date, work_end_date)+1, 0))
+                 + ISNULL(COUNT(DISTINCT IIF((timecard_type!='HRC' OR (timecard_type='HRC' AND ISNULL(work_start_date, '')=ISNULL(work_end_date, ''))), work_start_date, NULL)), 0) AS days_worked,
                  SUM(taxable_gross) AS taxable_gross,
                  SUM(total_gross) AS total_gross,
                  CAST(0 AS DECIMAL(18, 2)) AS wc_amount,
@@ -470,30 +470,30 @@ AS
                                WHEN tcg.is_pensionable = 1
                                     AND tcg.is_expense = 0 THEN
                                  CASE
-                                   WHEN isnull(tcg.actual_work_hours, 0) != 0 THEN
+                                   WHEN ISNULL(tcg.actual_work_hours, 0) != 0 THEN
                                      tcg.actual_work_hours
                                    ELSE
-                                     CASE WHEN tch.rate_units = 'H' THEN isnull(tcg.g_hours, 0) ELSE 0 END + CASE WHEN tch.rate_units = 'W' THEN isnull(tcg.g_hours, 0) ELSE 0 END
+                                     CASE WHEN tch.rate_units = 'H' THEN ISNULL(tcg.g_hours, 0) ELSE 0 END + CASE WHEN tch.rate_units = 'W' THEN ISNULL(tcg.g_hours, 0) ELSE 0 END
                                  END
                                ELSE
                                  0
                              END AS hours_worked,
                              CASE
-                               WHEN isnull(tcg.actual_work_hours, 0) != 0
+                               WHEN ISNULL(tcg.actual_work_hours, 0) != 0
                                      OR ((tch.rate_units = 'H'
                                            OR tch.rate_units = 'W')
-                                         AND isnull(tcg.g_hours, 0) != 0) THEN
+                                         AND ISNULL(tcg.g_hours, 0) != 0) THEN
                                  tcg.work_start_date
                                ELSE
                                  NULL
                              END AS days_worked,
                              CASE
-                               WHEN isnull(tcg.is_taxable, 0) = 1 THEN
-                                 isnull(tcg.g_gross, 0)
+                               WHEN ISNULL(tcg.is_taxable, 0) = 1 THEN
+                                 ISNULL(tcg.g_gross, 0)
                                ELSE
                                  0
                              END AS taxable_gross,
-                             isnull(tcg.g_gross, 0) AS total_gross,
+                             ISNULL(tcg.g_gross, 0) AS total_gross,
                              tc_type.timecard_type
                   FROM       #tmp_keys_ps
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = #tmp_Keys_Ps.pay_sheet_id
@@ -528,25 +528,25 @@ AS
                              CASE
                                WHEN tcg.is_fringeable = 1
                                     AND tcg.is_expense = 0 THEN
-                                 CASE WHEN tch.rate_units = 'H' THEN isnull(tcg.expense_quantity, 0) ELSE 0 END + CASE WHEN tch.rate_units = 'W' THEN isnull(tcg.expense_quantity, 0) ELSE 0 END
+                                 CASE WHEN tch.rate_units = 'H' THEN ISNULL(tcg.expense_quantity, 0) ELSE 0 END + CASE WHEN tch.rate_units = 'W' THEN ISNULL(tcg.expense_quantity, 0) ELSE 0 END
                                ELSE
                                  0
                              END AS hours_worked,
                              CASE
                                WHEN ((tch.rate_units = 'H'
                                        OR tch.rate_units = 'W')
-                                     AND isnull(tcg.expense_quantity, 0) != 0) THEN
+                                     AND ISNULL(tcg.expense_quantity, 0) != 0) THEN
                                  tcg.expense_date
                                ELSE
                                  NULL
                              END AS days_worked,
                              CASE
-                               WHEN isnull(tcg.is_taxable, 0) = 1 THEN
-                                 isnull(tcg.expense_amount, 0)
+                               WHEN ISNULL(tcg.is_taxable, 0) = 1 THEN
+                                 ISNULL(tcg.expense_amount, 0)
                                ELSE
                                  0
                              END AS taxable_gross,
-                             isnull(tcg.expense_amount, 0) AS total_gross,
+                             ISNULL(tcg.expense_amount, 0) AS total_gross,
                              tc_type.timecard_type
                   FROM       #tmp_keys_ps
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = #tmp_Keys_Ps.pay_sheet_id
@@ -581,25 +581,25 @@ AS
                              CASE
                                WHEN tcg.is_fringeable = 1
                                     AND tcg.is_expense = 0 THEN
-                                 CASE WHEN tch.rate_units = 'H' THEN isnull(tcg.other_pay_quantity, 0) ELSE 0 END + CASE WHEN tch.rate_units = 'W' THEN isnull(tcg.other_pay_quantity, 0) ELSE 0 END
+                                 CASE WHEN tch.rate_units = 'H' THEN ISNULL(tcg.other_pay_quantity, 0) ELSE 0 END + CASE WHEN tch.rate_units = 'W' THEN ISNULL(tcg.other_pay_quantity, 0) ELSE 0 END
                                ELSE
                                  0
                              END AS hours_worked,
                              CASE
                                WHEN ((tch.rate_units = 'H'
                                        OR tch.rate_units = 'W')
-                                     AND isnull(tcg.other_pay_quantity, 0) != 0) THEN
+                                     AND ISNULL(tcg.other_pay_quantity, 0) != 0) THEN
                                  tcg.other_pay_date
                                ELSE
                                  NULL
                              END AS days_worked,
                              CASE
-                               WHEN isnull(tcg.is_taxable, 0) = 1 THEN
-                                 isnull(tcg.other_pay_total_gross, 0)
+                               WHEN ISNULL(tcg.is_taxable, 0) = 1 THEN
+                                 ISNULL(tcg.other_pay_total_gross, 0)
                                ELSE
                                  0
                              END AS taxable_gross,
-                             isnull(tcg.other_pay_total_gross, 0) AS total_gross,
+                             ISNULL(tcg.other_pay_total_gross, 0) AS total_gross,
                              tc_type.timecard_type
                   FROM       #tmp_keys_ps
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = #tmp_Keys_Ps.pay_sheet_id
@@ -653,11 +653,11 @@ AS
       SELECT     #tmp_Keys_St.pay_sheet_id,
                  ps.eor_employee_id,
                  CASE
-                   WHEN isnull((billing.tk_work_state), '') != '' THEN
+                   WHEN ISNULL((billing.tk_work_state), '') != '' THEN
                      billing.tk_work_state
                    ELSE
                      (CASE
-                        WHEN isnull((billing.work_state), '') != '' THEN
+                        WHEN ISNULL((billing.work_state), '') != '' THEN
                           billing.work_state
                         ELSE
                           billing.state
@@ -665,20 +665,20 @@ AS
                  END AS work_state,
                  SUM(CASE
                        WHEN billing.line_type = 'W' THEN
-                         isnull(billing.amount, 0)
+                         ISNULL(billing.amount, 0)
                        ELSE
                          0
                      END) AS wc_amount,
                  SUM(CASE
                        WHEN billing.line_type = 'T' THEN
-                         isnull(billing.amount, 0)
+                         ISNULL(billing.amount, 0)
                        ELSE
                          0
                      END) AS emplr_tax_amount,
                  CAST(0 AS DECIMAL(18, 2)) AS pension_amount,
                  SUM(CASE
                        WHEN billing.line_type IN('H', 'F', 'R') THEN
-                         isnull(billing.amount, 0)
+                         ISNULL(billing.amount, 0)
                        ELSE
                          0
                      END) AS handling_fee
@@ -696,11 +696,11 @@ AS
                                       FROM   #tmp_res_state)))
                  AND (@P_Work_State IS NULL
                        OR (CASE
-                             WHEN isnull((billing.tk_work_state), '') != '' THEN
+                             WHEN ISNULL((billing.tk_work_state), '') != '' THEN
                                billing.tk_work_state
                              ELSE
                                (CASE
-                                  WHEN isnull((billing.work_state), '') != '' THEN
+                                  WHEN ISNULL((billing.work_state), '') != '' THEN
                                     billing.work_state
                                   ELSE
                                     billing.state
@@ -711,11 +711,11 @@ AS
         #tmp_Keys_St.pay_sheet_id,
         ps.eor_employee_id,
         CASE
-          WHEN isnull((billing.tk_work_state), '') != '' THEN
+          WHEN ISNULL((billing.tk_work_state), '') != '' THEN
             billing.tk_work_state
           ELSE
             (CASE
-               WHEN isnull((billing.work_state), '') != '' THEN
+               WHEN ISNULL((billing.work_state), '') != '' THEN
                  billing.work_state
                ELSE
                  billing.state
@@ -732,7 +732,7 @@ AS
              INNER JOIN(SELECT     #tmp_Keys_St.pay_sheet_id,
                                    ps.eor_employee_id,
                                    COALESCE(loc.loc_state, #tmp_Keys_St.min_work_state) AS min_work_state,
-                                   SUM(isnull(tcf.fringe_amount, 0)) AS pension_amount
+                                   SUM(ISNULL(tcf.fringe_amount, 0)) AS pension_amount
                         FROM       #tmp_keys_st
                         INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Keys_St.pay_sheet_id = tch.pay_sheet_id
                                                                      AND 0 = tch.is_deleted
@@ -808,7 +808,7 @@ AS
 
       SELECT     #tmp_Keys_Ps.pay_sheet_id,
                  emp_tax.state,
-                 SUM(isnull(emp_tax.amount, 0)) AS nswt
+                 SUM(ISNULL(emp_tax.amount, 0)) AS nswt
       INTO       #tmp_nswt
       FROM       #tmp_keys_ps
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmp_Keys_Ps.pay_sheet_id
@@ -840,20 +840,20 @@ AS
                  NULL AS caddress,
                  w4lu.description AS filing_status,
                  w4_fed.num_allowances AS num_allowances,
-                 concat((isnull(concat(emp_m.last_name, ', '), '')), isnull(emp_m.first_name, ''), (isnull(concat(' ', emp_m.middle_initial), ''))) AS employee_name,
+                 CONCAT((ISNULL(CONCAT(emp_m.last_name, ', '), '')), ISNULL(emp_m.first_name, ''), (ISNULL(CONCAT(' ', emp_m.middle_initial), ''))) AS employee_name,
                  #tmp_Gross_Lines.work_state AS work_state,
                  #tmp_Gross_Lines.res_state AS res_state,
                  #tmp_Gross_Lines.citytaxcode AS cltaxcd,
                  #tmp_Gross_Lines.occ_code AS occ_code,
                  #tmp_Gross_Lines.occ_description AS occ_description,
-                 SUM(isnull(#tmp_Gross_Lines.hours_worked, 0)) AS hours_worked,
-                 SUM(isnull(#tmp_Gross_Lines.total_gross, 0)) AS total_gross,
-                 SUM(isnull(#tmp_Gross_Lines.wc_amount, 0)) AS wc_amount,
-                 SUM(isnull(#tmp_Gross_Lines.emplr_tax_amount, 0)
-                     + isnull(#tmp_Gross_Lines.handling_fee, 0)) AS emplr_tax_amount,
-                 SUM(isnull(#tmp_Gross_Lines.pension_amount, 0)) AS pension_amount,
+                 SUM(ISNULL(#tmp_Gross_Lines.hours_worked, 0)) AS hours_worked,
+                 SUM(ISNULL(#tmp_Gross_Lines.total_gross, 0)) AS total_gross,
+                 SUM(ISNULL(#tmp_Gross_Lines.wc_amount, 0)) AS wc_amount,
+                 SUM(ISNULL(#tmp_Gross_Lines.emplr_tax_amount, 0)
+                     + ISNULL(#tmp_Gross_Lines.handling_fee, 0)) AS emplr_tax_amount,
+                 SUM(ISNULL(#tmp_Gross_Lines.pension_amount, 0)) AS pension_amount,
                  CASE
-                   WHEN isnull((cl_addr.production_company), '') != '' THEN
+                   WHEN ISNULL((cl_addr.production_company), '') != '' THEN
                      cl_addr.production_company
                    ELSE
                      cl.client_name
@@ -863,9 +863,9 @@ AS
                  loan_out.fed_id AS fed_id,
                  MIN(#tmp_Gross_Lines.work_start_date) AS work_start_date,
                  MAX(#tmp_Gross_Lines.work_end_date) AS work_end_date,
-                 SUM(isnull(#tmp_Gross_Lines.taxable_gross, 0)) AS npaid_tax,
+                 SUM(ISNULL(#tmp_Gross_Lines.taxable_gross, 0)) AS npaid_tax,
                  SUM(#tmp_Nswt.nswt) AS nswt,
-                 SUM(isnull(#tmp_Gross_Lines.days_worked, 0)) AS ndays
+                 SUM(ISNULL(#tmp_Gross_Lines.days_worked, 0)) AS ndays
       INTO       #tmppreresults
       FROM       #tmp_keys_st
       INNER JOIN Capspay.Pr_Invoice_Group ig ON #tmp_Keys_St.invoice_group_id = ig.invoice_group_id
@@ -910,14 +910,14 @@ AS
         emp_m.gender,
         w4lu.description,
         w4_fed.num_allowances,
-        concat((isnull(concat(emp_m.last_name, ', '), '')), isnull(emp_m.first_name, ''), (isnull(concat(' ', emp_m.middle_initial), ''))),
+        CONCAT((ISNULL(CONCAT(emp_m.last_name, ', '), '')), ISNULL(emp_m.first_name, ''), (ISNULL(CONCAT(' ', emp_m.middle_initial), ''))),
         #tmp_Gross_Lines.work_state,
         #tmp_Gross_Lines.res_state,
         #tmp_Gross_Lines.citytaxcode,
         #tmp_Gross_Lines.occ_code,
         #tmp_Gross_Lines.occ_description,
         CASE
-          WHEN isnull((cl_addr.production_company), '') != '' THEN
+          WHEN ISNULL((cl_addr.production_company), '') != '' THEN
             cl_addr.production_company
           ELSE
             cl.client_name
@@ -976,15 +976,15 @@ AS
              res_state,
              cltaxcd,
              STUFF((SELECT DISTINCT
-                           concat(',', i.occ_code)
+                           CONCAT(',', i.occ_code)
                     FROM   #tmppreresults i
                     WHERE  i.employee_number = o.employee_number
-                    FOR Xml Path('')), 1, 1, '') AS occ_code,
+                    FOR XML PATH('')), 1, 1, '') AS occ_code,
              STUFF((SELECT DISTINCT
-                           concat(',', i.occ_description)
+                           CONCAT(',', i.occ_description)
                     FROM   #tmppreresults i
                     WHERE  i.employee_number = o.employee_number
-                    FOR Xml Path('')), 1, 1, '') AS occ_description,
+                    FOR XML PATH('')), 1, 1, '') AS occ_description,
              SUM(hours_worked) AS hours_worked,
              SUM(total_gross) AS total_gross,
              SUM(wc_amount) AS wc_amount,
@@ -1093,13 +1093,13 @@ AS
                  0 AS wc_amount,
                  SUM(CASE
                        WHEN OHType.overhead_type <> 'PW' THEN
-                         isnull(pbb.amount, 0)
+                         ISNULL(pbb.amount, 0)
                        ELSE
                          0
                      END) AS emplr_tax_amount,
                  SUM(CASE
                        WHEN OHType.overhead_type = 'PW' THEN
-                         isnull(pbb.amount, 0)
+                         ISNULL(pbb.amount, 0)
                        ELSE
                          0
                      END) AS pension_amount,
@@ -1182,7 +1182,7 @@ AS
                 MAX(cresstate) AS cresstate,
                 MAX(cltaxcd) AS cltaxcd,
                 cperftype AS cperftype,
-                cperfdesc AS cperfdesc,
+                REPLACE(REPLACE(cperfdesc, '&amp;', '&'), '&amp;', '&') AS cperfdesc,
                 SUM(np001units) AS nP001units,
                 SUM(npaid) AS npaid,
                 SUM(nwcamt) AS nwcamt,
@@ -1194,7 +1194,7 @@ AS
                 cfedid,
                 MIN(dworkstart) AS dworkstart,
                 MAX(dworkend) AS dworkend,
-                DATEDIFF(Week, MIN(dworkstart), MAX(dworkend)) AS dworkweeks,
+                DATEDIFF(WEEK, MIN(dworkstart), MAX(dworkend)) AS dworkweeks,
                 SUM(npaid_tax) AS npaid_tax,
                 SUM(nswt) AS nswt,
                 SUM(ndays) AS ndays,
@@ -1203,9 +1203,9 @@ AS
                 MAX(am_ctitle) AS AM_cTitle,
                 MAX(paramstr) AS paramStr
       FROM      #tmp_report
-      LEFT JOIN #tmp_count ON isnull(#tmp_Report.ccustno, '') = isnull(#tmp_Count.ccustno, '')
-                              AND isnull(#tmp_Report.cjobno, '') = isnull(#tmp_Count.cjobno, '')
-                              AND isnull(#tmp_Report.cworkstate, '') = isnull(#tmp_Count.cworkstate, '')
+      LEFT JOIN #tmp_count ON ISNULL(#tmp_Report.ccustno, '') = ISNULL(#tmp_Count.ccustno, '')
+                              AND ISNULL(#tmp_Report.cjobno, '') = ISNULL(#tmp_Count.cjobno, '')
+                              AND ISNULL(#tmp_Report.cworkstate, '') = ISNULL(#tmp_Count.cworkstate, '')
       GROUP     BY
         #tmp_Report.ccustno,
         cjobname,
@@ -1247,4 +1247,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+GO 
