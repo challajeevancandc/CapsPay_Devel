@@ -571,12 +571,38 @@ AS
 
       -- CALL rp_stt_earnings(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
       -- ;
-        EXECUTE CapsPay.rp_stt_earnings_v2 @peor, @pInvoiceGroup_from,
-            @pInvoiceGroup_to, NULL, NULL, @pInvoice_from, @pInvoice_to,
-            @pBatch_from, @pBatch_to, @pOffice, @pOffice, NULL, NULL,
-            @pClient_from, @pProject_from, NULL, NULL, NULL, NULL, NULL, NULL,
-            NULL, NULL, @pInvoiceDate_from, @pInvoiceDate_to, NULL, NULL,
-            @pWorkDate_from, @pWorkDate_to, NULL, NULL;
+        EXECUTE CapsPay.rp_stt_earnings_v2 
+	   @peor, 
+	   @pInvoiceGroup_from,
+        @pInvoiceGroup_to, 
+	   NULL, -- @P_Invoice_Id_From
+	   NULL, -- @P_Invoice_Id_To  
+	   @pInvoice_from, 
+	   @pInvoice_to,
+	   @pBatch_from, 
+	   @pBatch_to, 
+	   @pOffice, 
+	   @pOffice, 
+	   NULL, -- @P_Process_Center_Name_From
+	   NULL, -- @P_Process_Center_Name_To  
+	   @pClient_from, 
+	   @pProject_from, 
+	   NULL, -- @P_Union_Local_Id_From  
+	   NULL, -- @P_Union_Local_Id_To    
+	   NULL, -- @P_Union_Id_From        
+	   NULL, -- @P_Union_Id_To          
+	   NULL, -- @P_Contract_Id_From     
+	   NULL, -- @P_Contract_Id_To       
+	   NULL, -- @P_Contract_Name_From   
+	   NULL, -- @P_Contract_Name_To     
+	   @pInvoiceDate_from, 
+	   @pInvoiceDate_to, 
+	   NULL, -- @P_Check_Date_From
+	   NULL, -- @P_Check_Date_To  
+	   @pWorkDate_from, -- @P_Work_Start_Date_From
+	   @pWorkDate_to, 	-- @P_Work_Start_Date_To  
+	   NULL, --@P_Work_State_From   
+	   NULL  --@P_Work_State_To     
 
         INSERT  INTO #tEarnings
                 ( idinvoice_group,
@@ -718,12 +744,34 @@ AS
 
       -- CALL rp_stt_billings(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
       -- ;
-        EXECUTE CapsPay.rp_stt_billings_v2 @peor, @pInvoiceGroup_from,
-            @pInvoiceGroup_to, NULL, NULL, @pInvoice_from, @pInvoice_to,
-            @pBatch_from, @pBatch_to, @pOffice, @pOffice, NULL, NULL,
-            @pClient_from, @pProject_from, NULL, NULL, NULL, NULL, NULL, NULL,
-            NULL, NULL, @pInvoiceDate_from, @pInvoiceDate_to, @pWorkDate_from,
-            @pWorkDate_to;
+        EXECUTE CapsPay.rp_stt_billings_v2 
+	   @peor, 
+	   @pInvoiceGroup_from,
+	   @pInvoiceGroup_to, 
+	   NULL,--@P_Invoice_Id_From 
+	   NULL,--@P_Invoice_Id_To 
+	   @pInvoice_from, 
+	   @pInvoice_to,
+	   @pBatch_from, 
+	   @pBatch_to, 
+	   @pOffice, 
+	   @pOffice, 
+	   NULL,--@P_Process_Center_Name_From 
+	   NULL,--@P_Process_Center_Name_To
+	   @pClient_from, 
+	   @pProject_from, 
+	   NULL,--@P_Union_Local_Id_From 
+	   NULL,--@P_Union_Local_Id_To 
+	   NULL,--@P_Union_Id_From 
+	   NULL,--@P_Union_Id_To
+	   NULL,--@P_Contract_Id_From 
+	   NULL,--@P_Contract_Id_To
+	   NULL,--@P_Contract_Name_From 
+	   NULL,--@P_Contract_Name_To 
+	   @pInvoiceDate_from, 
+	   @pInvoiceDate_to, 
+	   NULL,--@P_Check_Date_From
+	   NULL --@P_Check_Date_To
 
         INSERT  INTO #tFees
                 ( idinvoice_group,
@@ -789,12 +837,34 @@ AS
       -- where line_type in ('F','W','R')
       -- CALL rp_stt_fringes(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
       -- ;
-        EXECUTE CapsPay.rp_stt_fringes_v2 @peor, @pInvoiceGroup_from,
-            @pInvoiceGroup_to, NULL, NULL, @pInvoice_from, @pInvoice_to,
-            @pBatch_from, @pBatch_to, @pOffice, @pOffice, NULL, NULL,
-            @pClient_from, @pProject_from, NULL, NULL, NULL, NULL, NULL, NULL,
-            NULL, NULL, @pInvoiceDate_from, @pInvoiceDate_to, @pWorkDate_from,
-            @pWorkDate_to;
+        EXECUTE CapsPay.rp_stt_fringes_v2
+	    @peor, 
+	    @pInvoiceGroup_from,
+         @pInvoiceGroup_to, 
+	    NULL,--@P_Invoice_Id_From
+	    NULL,--@P_Invoice_Id_To
+	    @pInvoice_from, 
+	    @pInvoice_to,
+	    @pBatch_from, 
+	    @pBatch_to, 
+	    @pOffice, 
+	    @pOffice, 
+	    NULL,--@P_Process_Center_Name_From 
+	    NULL,--@P_Process_Center_Name_To
+	    @pClient_from, 
+	    @pProject_from, 
+	    NULL,--@P_Union_Local_From
+	    NULL,--@P_Union_Local_To
+	    NULL,--@P_Union_Id_From
+	    NULL,--@P_Union_Id_To
+	    NULL,--@P_Contract_Id_From 
+	    NULL,--@P_Contract_Id_To
+	    NULL,--@P_Contract_Name_From
+	    NULL,--@P_Contract_Name_To
+	    @pInvoiceDate_from, 
+	    @pInvoiceDate_to, 
+	    NULL,--@P_Check_Date_From
+         NULL--@P_Check_Date_To
 
         INSERT  INTO #tFees
                 ( idinvoice_group,
