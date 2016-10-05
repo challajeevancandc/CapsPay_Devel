@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="wc_code_listing" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="1a043b53-5c94-46cf-8761-da5dd02e48e0">
+	<property name="ireport.zoom" value="3.138428376721004"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="300"/>
+	<parameter name="pWCCode_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pPrintParams" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="peor" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pUserId" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[EXECUTE CapsPay.rp_wc_codes
+	$P{pWCCode_from},
+	$P{pPrintParams},
+	$P{peor},
+	$P{pUserId}]]>
+	</queryString>
+	<field name="cwccode" class="java.lang.String"/>
+	<field name="cdescript" class="java.lang.String"/>
+	<field name="user_name" class="java.lang.String"/>
+	<field name="eor_corp_name" class="java.lang.String"/>
+	<field name="parameters" class="java.lang.String"/>
+	<variable name="Notes" class="java.lang.String">
+		<initialValueExpression><![CDATA[""]]></initialValueExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="67" splitType="Stretch">
+			<textField pattern="M/d/yyyy">
+				<reportElement uuid="91817dc2-435b-40eb-8060-bc0e784b8b50" x="1" y="0" width="50" height="13"/>
+				<textElement>
+					<font fontName="Times New Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<textField pattern="h:mm a">
+				<reportElement uuid="2e9801ae-fe6b-468b-a842-c116784f51cc" x="54" y="0" width="90" height="13"/>
+				<textElement>
+					<font fontName="Times New Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5fc1a16d-5290-456f-9a80-ac13d530f159" x="1" y="15" width="144" height="12"/>
+				<textElement>
+					<font fontName="Times New Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{user_name}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="cb5d34ed-5200-4564-b67d-f5e701fa6a93" x="145" y="0" width="251" height="13"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{eor_corp_name}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="e4a955e4-8b5d-400b-ba1c-c33b39d4ce08" x="145" y="15" width="251" height="19"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Workers Comp Code Listing]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="c36c3bae-0d14-46cb-b2c0-703eb9c7b08b" x="431" y="0" width="108" height="13"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="cce7053c-a344-4bdb-a2ec-8912a15c3a39" x="1" y="34" width="539" height="1"/>
+				<graphicElement>
+					<pen lineColor="#808080"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="4cdca415-5d5c-4127-93de-915d9f8fef60" x="1" y="48" width="113" height="12"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Workers Comp Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4ac5fc0d-6e61-480e-a858-4356d74a7fd4" x="114" y="48" width="102" height="12"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Code Description]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="bf09991e-0a4d-4f63-a8f0-69fda87801dd" x="1" y="60" width="538" height="1"/>
+			</line>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="d0757e95-01e2-46d6-808e-43dd7664c2e9" x="114" y="0" width="425" height="12"/>
+				<textElement markup="none">
+					<font fontName="Times New Roman" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cdescript}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="3f0ebd9e-3078-4694-814b-b0dca09335d6" x="1" y="0" width="113" height="12"/>
+				<textElement markup="none">
+					<font fontName="Times New Roman" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cwccode}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="55" splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="134" splitType="Stretch">
+			<line>
+				<reportElement uuid="43a2886c-510f-44a0-bd56-f740fe4122af" x="1" y="111" width="538" height="1"/>
+				<graphicElement>
+					<pen lineColor="#808080"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="18cb12b1-00d8-47da-940b-fbbe6a16e325" x="1" y="0" width="538" height="92"/>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[
+
+
+
+
+
+
+
+
+
+]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="23be4a25-dc52-49f9-94cc-de6a1368c4e0" x="1" y="92" width="538" height="12"/>
+				<textElement>
+					<font fontName="Times New Roman" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Notes}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="234fc0f8-eee3-49cf-8b98-ec9630b462e6" mode="Opaque" x="235" y="106" width="70" height="11"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[C R I T E R I A]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="0b03ae37-315b-4b69-b6a1-2773d115f7b6" x="1" y="119" width="538" height="12"/>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{parameters}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>
