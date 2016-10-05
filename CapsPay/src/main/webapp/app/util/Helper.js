@@ -258,7 +258,7 @@ Ext.define('CapsPay.util.Helper', {
 	 */
 	isUserHasRole : function(roleName) {
 		var loginData = Helper.getLoginData().userRoles;
-		for (var i = 0; loginData.length; i++ ) {
+		for (var i = 0; i < loginData.length; i++ ) {
 			if (roleName == loginData[i]) {
 				return true;
 			}
