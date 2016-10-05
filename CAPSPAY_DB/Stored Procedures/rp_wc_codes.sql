@@ -6,10 +6,10 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_wc_codes] @P_Wc_Code_Ids VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[rp_wc_codes] @P_Wc_Code_Ids  VARCHAR(MAX),
                                          @P_Print_Params VARCHAR(1),
-                                         @P_Eor_Id         VARCHAR(50),
-                                         @P_User_Id      VARCHAR(50)
+                                         @P_Eor_Id       SMALLINT,
+                                         @P_User_Id      INT
 AS
   BEGIN
       SET NOCOUNT ON;
