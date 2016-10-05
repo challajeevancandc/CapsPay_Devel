@@ -159,14 +159,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 					amountField.setValue(newAmount);
 					break;
 				case 'FLATC':
-					newAmount = taxableAmountBilledOn - newTaxRate;
+					//newAmount = taxableAmountBilledOn - newTaxRate;
 					//console.log('amountField', newAmount);
-					amountField.setValue(newAmount);
+					amountField.setValue(newTaxRate);
 					break;
 				case 'FLATH':
-					newAmount = taxableAmountBilledOn - newTaxRate;
+					//newAmount = taxableAmountBilledOn - newTaxRate;
 					//console.log('amountField', newAmount);
-					amountField.setValue(newAmount);
+					amountField.setValue(newTaxRate);
 					break;
 			}
 			amountField.resumeEvents();			
@@ -192,14 +192,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 					taxRateField.setValue(newTaxRate);
 					break;
 				case 'FLATC':
-					newTaxRate = taxableAmountBilledOn - newAmount;
+					//newTaxRate = taxableAmountBilledOn - newAmount;
 					//console.log('newTaxRate', newTaxRate);
-					taxRateField.setValue(newTaxRate);
+					taxRateField.setValue(newAmount);
 					break;
 				case 'FLATH':
-					newTaxRate = taxableAmountBilledOn - newAmount;
+					//newTaxRate = taxableAmountBilledOn - newAmount;
 					//console.log('newTaxRate', newTaxRate);
-					taxRateField.setValue(newTaxRate);
+					taxRateField.setValue(newAmount);
 					break;
 			}
 			taxRateField.resumeEvents();			
@@ -226,14 +226,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 					amountField.setValue(newAmount);
 					break;
 				case 'FLATC':
-					newAmount = taxableAmountBilledOn - newTaxRate;
+					//newAmount = taxableAmountBilledOn - newTaxRate;
 					//console.log('amountField', newAmount);
-					amountField.setValue(newAmount);
+					amountField.setValue(newTaxRate);
 					break;
 				case 'FLATH':
-					newAmount = taxableAmountBilledOn - newTaxRate;
+					//newAmount = taxableAmountBilledOn - newTaxRate;
 					//console.log('amountField', newAmount);
-					amountField.setValue(newAmount);
+					amountField.setValue(newTaxRate);
 					break;
 			}
 			amountField.resumeEvents();			
