@@ -1,6 +1,7 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_reissue_check_pay_sheets] (@P_Invoice_Group_Id BIGINT,
                                                            @P_Pay_Date         DATE,
@@ -114,19 +115,19 @@ AS
                     DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Wk, @P_Pay_Date) AS pay_period_w,
                     DATEPART(Yyyy, @P_Pay_Date) * 100 + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS pay_period_bw,
                     DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
-                                                       WHEN DATEPART(Dd, @P_Pay_Date) <= 15 THEN
-                                                         ((DATEPART(Mm, @P_Pay_Date) * 2) - 1)
-                                                       ELSE
-                                                         (DATEPART(Mm, @P_Pay_Date) * 2)
-                                                     END AS pay_period_sm,
+                                                          WHEN DATEPART(Dd, @P_Pay_Date) <= 15 THEN
+                                                            ((DATEPART(Mm, @P_Pay_Date) * 2) - 1)
+                                                          ELSE
+                                                            (DATEPART(Mm, @P_Pay_Date) * 2)
+                                                        END AS pay_period_sm,
                     concat(DATEPART(Yyyy, @P_Pay_Date), DATEPART(Month, @P_Pay_Date)) AS pay_period_m,
                     DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Qq, @P_Pay_Date) AS pay_period_q,
                     DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
-                                                       WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN
-                                                         1
-                                                       ELSE
-                                                         2
-                                                     END AS pay_period_sa,
+                                                          WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN
+                                                            1
+                                                          ELSE
+                                                            2
+                                                        END AS pay_period_sa,
                     project_employee_id,
                     ssn,
                     eor_loan_out_corp_id,
@@ -149,7 +150,7 @@ AS
                     GETDATE() AS created_on,
                     GETDATE() AS updated_on,
                     @P_User_Id AS updated_by,
-                    ps.Is_Paper_Less AS is_paper_less
+                    ps.is_paper_less AS is_paper_less
           FROM      Capspay.Ps_Pay_Sheet ps
           JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
           LEFT JOIN Capspay.Eo_Eor_Employee_Address res_address ON res_address.eor_employee_id = ps.eor_employee_id
@@ -220,7 +221,7 @@ AS
                      bank_id,
                      pp.ps_payment_id AS ps_payment_void_from_id,
                      NULL AS ps_payment_reissue_from_id,
-                     pp.Payment_Type AS payment_type,
+                     pp.payment_type AS payment_type,
                      is_sep_expense,
                      'V' AS payment_status,
                      payment_number,
@@ -244,30 +245,27 @@ AS
           WHERE      pp.is_deleted = 0
                      AND pp.amount > 0;
 
-          
-
           --Positive Deduction Lines
           INSERT INTO Capspay.Ps_Deduction
-                  ( Pay_Sheet_Id ,
-                    Eor_Employee_Garnishment_Id ,
-                    Eor_Employee_Minor_Trust_Fund_Id ,
-                    Deduction_Date ,
-                    Amount ,
-                    Calc_By ,
-                    Amount_Calculated_On ,
-                    Is_Not_Taken ,
-                    Is_Deleted ,
-                    Update_Count ,
-                    Created_On ,
-                    Updated_On ,
-                    Updated_By ,
-                    Work_Period,
-				Ps_Deduction_Adjustment_From_Id
-                  )
+                      (pay_sheet_id,
+                       eor_employee_garnishment_id,
+                       eor_employee_minor_trust_fund_id,
+                       deduction_date,
+                       amount,
+                       calc_by,
+                       amount_calculated_on,
+                       is_not_taken,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by,
+                       work_period,
+                       ps_deduction_adjustment_from_id)
           SELECT     DISTINCT
                      #tmp_Keys.reissue_pay_sheet_id,
-                     NULL AS eor_employee_garnishment_id,
-                     NULL AS eor_employee_minor_trust_fund_id,
+                     pd.eor_employee_garnishment_id AS eor_employee_garnishment_id,
+                     pd.eor_employee_minor_trust_fund_id AS eor_employee_minor_trust_fund_id,
                      deduction_date,
                      amount,
                      calc_by,
@@ -278,8 +276,8 @@ AS
                      GETDATE() AS created_on,
                      GETDATE() AS updated_on,
                      @P_User_Id AS updated_by,
-				 pd.Work_Period,
-				 pd.Ps_Deduction_Id
+                     pd.work_period,
+                     NULL
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pd.pay_sheet_id
           WHERE      pd.is_deleted = 0
@@ -300,13 +298,12 @@ AS
                        created_on,
                        updated_on,
                        updated_by,
-                    Work_Period,
-				Ps_Deduction_Adjustment_From_Id
-                  )
+                       work_period,
+                       ps_deduction_adjustment_from_id)
           SELECT     DISTINCT
-                     pd.pay_sheet_id,
-                     NULL AS eor_employee_garnishment_id,
-                     NULL AS eor_employee_minor_trust_fund_id,
+                     #tmp_Keys.reissue_pay_sheet_id,
+                     pd.eor_employee_garnishment_id AS eor_employee_garnishment_id,
+                     pd.eor_employee_minor_trust_fund_id AS eor_employee_minor_trust_fund_id,
                      deduction_date,
                      -amount,
                      calc_by,
@@ -317,8 +314,8 @@ AS
                      GETDATE() AS created_on,
                      GETDATE() AS updated_on,
                      @P_User_Id AS updated_by,
-				 pd.Work_Period,
-				 pd.Ps_Deduction_Id
+                     pd.work_period,
+                     pd.ps_deduction_id
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pd.pay_sheet_id
           WHERE      pd.is_deleted = 0
@@ -1048,4 +1045,4 @@ AS
       END Catch
   END
 
-GO
+Go 
