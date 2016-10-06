@@ -751,6 +751,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				String gridDate = tcd.getGridDate();
 				HtgCdRule cdRule = htgDetails.getCdRules().get(gridDate);
 
+				if (tcd.getGridDayNumber() == 1) {
+					htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
+					htgDetails.setPreviousWeekHours(BigDecimal.ZERO);
+					htgDetails.setPrevious1xWeekWorkHours(BigDecimal.ZERO);
+					htgDetails.setPreviousWeekWorkHours(BigDecimal.ZERO);
+				}
+				
 				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) 
 						&& cdRule != null && StringUtils.isNotBlank(cdRule.getPayCode())) {
 					
@@ -2220,7 +2227,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				} else {
 					tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
 				}
-				
 				
 				tcd.setGridDayNumber(prevTcd.getWorkDayNum() + 1);
 				
