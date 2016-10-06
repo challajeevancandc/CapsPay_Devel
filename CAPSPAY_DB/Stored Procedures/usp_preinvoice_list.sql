@@ -312,6 +312,7 @@ AS
                           Tiw.num_of_warnings AS Warnings,
                           Ig.is_check_reissue AS Ischeckreissue,
                           @V_Total_Ig_Count AS Totalcount,
+						  ig.Is_ACH_Debit AS isAchDebit,
 					 ig.Is_ACH_Debit_Approved AS isAchDebitApproved,
 					 ig.ACH_Debit_Approve_Date AS achDebitApprovedDate,
 					 ig.ACH_Debit_Approve_By AS achDebitApprovedBy,

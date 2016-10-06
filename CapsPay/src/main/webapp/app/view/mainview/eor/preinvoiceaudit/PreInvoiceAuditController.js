@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			achDebitBtn.disable();
 		}
 		
-		if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.isAchDebitApproved != 0) {
+		if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.isAchDebitApproved != 1) {
 			achDebitApprovedBtn.enable();
 		} else {
 			achDebitApprovedBtn.disable();
@@ -842,6 +842,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		me.lookupReference('achDebitBtn').disable();
+		me.lookupReference('achDebitApprovedBtn').disable();
+		me.lookupReference('approvedUserId').hide();
+		me.lookupReference('approvedDate').hide();
 		me.getStore('preInvoiceGroupList').currentPage = 1;
 		var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
 		if (me.lookupReference('panelPreInvoiceSearch').isValid()) {
