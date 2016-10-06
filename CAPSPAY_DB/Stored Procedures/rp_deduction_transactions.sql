@@ -1,214 +1,203 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE Procedure [CapsPay].[rp_deduction_transactions] @P_Office                  VARCHAR(50),
-                                                  @P_Client_Id				 VARCHAR(MAX),
-                                                  @P_Project_Id				 VARCHAR(MAX),
-                                                  @P_Invoice_Group_Id_From       VARCHAR(50),
-                                                  @P_Invoice_Group_Id_To         VARCHAR(50),
-                                                  @P_Invoice_From            VARCHAR(50),
-                                                  @P_Invoice_To              VARCHAR(50),
-                                                  @P_Batch_From              VARCHAR(50),
-                                                  @P_Batch_To                VARCHAR(50),
-                                                  @P_DeductionCodeRange_From VARCHAR(50),
-                                                  @P_DeductionCodeRange_To   VARCHAR(50),
-                                                  @P_SSN_From                VARCHAR(50),
-                                                  @P_SSN_To                  VARCHAR(50),
-                                                  @P_InvoiceDate_From        VARCHAR(50),
-                                                  @P_InvoiceDate_To          VARCHAR(50),
-                                                  @P_CheckDate_From          VARCHAR(50),
-                                                  @P_CheckDate_To            VARCHAR(50),
-                                                  @P_SortBy                  VARCHAR(50),
-                                                  @P_PrintParams             VARCHAR(1),
-                                                  @P_EOR                     VARCHAR(50),
-                                                  @P_UserID                  VARCHAR(50),
-                                                  @P_RadioButton             VARCHAR(50)
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_deduction_transactions] @P_Office                  VARCHAR(50),
+                                                       @P_Client_Id               VARCHAR(Max),
+                                                       @P_Project_Id              VARCHAR(Max),
+                                                       @P_Invoice_Group_Id_From   VARCHAR(50),
+                                                       @P_Invoice_Group_Id_To     VARCHAR(50),
+                                                       @P_Invoice_From            VARCHAR(50),
+                                                       @P_Invoice_To              VARCHAR(50),
+                                                       @P_Batch_From              VARCHAR(50),
+                                                       @P_Batch_To                VARCHAR(50),
+                                                       @P_Deductioncoderange_From VARCHAR(Max),
+                                                       @P_Deductioncoderange_To   VARCHAR(50),
+                                                       @P_Ssn_From                VARCHAR(50),
+                                                       @P_Ssn_To                  VARCHAR(50),
+                                                       @P_Invoicedate_From        VARCHAR(50),
+                                                       @P_Invoicedate_To          VARCHAR(50),
+                                                       @P_Checkdate_From          VARCHAR(50),
+                                                       @P_Checkdate_To            VARCHAR(50),
+                                                       @P_Sortby                  VARCHAR(50),
+                                                       @P_Printparams             VARCHAR(1),
+                                                       @P_Eor                     VARCHAR(50),
+                                                       @P_Userid                  VARCHAR(50),
+                                                       @P_Radiobutton             VARCHAR(50)
 AS
     SPROC:
 
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       -- --------------------------------------------------------------------------------
-/*  
-  
-  EXEC [CapsPay].[rp_deduction_transactions] @P_Office = NULL, -- VARCHAR(50),
-  	@P_Client_From  = 'SUPP01', -- VARCHAR(50),
-  	@P_Client_To  = 'SUPP01', -- VARCHAR(50),
-      @P_Project_From  = NULL, -- VARCHAR(50),
-      @P_Project_To  = NULL, -- VARCHAR(50),
-      @P_Invoice_Group_Id_From  = NULL, -- VARCHAR(50),
-      @P_Invoice_Group_Id_To  = NULL, -- VARCHAR(50),
-      @P_Invoice_From  = NULL, -- VARCHAR(50),
-      @P_Invoice_To  = NULL, -- VARCHAR(50),    
-      @P_Batch_From  = NULL, -- VARCHAR(50),
-      @P_Batch_To  = NULL, -- VARCHAR(50),
-      @P_DeductionCodeRange_From  = NULL, -- VARCHAR(50),
-      @P_DeductionCodeRange_To  = NULL, -- VARCHAR(50),
-      @P_SSN_From  = NULL, -- VARCHAR(50),
-      @P_SSN_To  = NULL, -- VARCHAR(50),
-      @P_InvoiceDate_From  = NULL, -- VARCHAR(50),
-      @P_InvoiceDate_To  = NULL , -- VARCHAR(50),
-      @P_CheckDate_From  = NULL, -- VARCHAR(50),
-      @P_CheckDate_To  = NULL, -- VARCHAR(50),
-      @P_SortBy  = NULL, -- VARCHAR(50),
-      @P_PrintParams  = NULL, -- VARCHAR(1),    
-      @P_EOR  = '1', -- VARCHAR(50),
-      @P_UserID  = '707', -- VARCHAR(50),
-      @P_RadioButton  = NULL -- VARCHAR(50) 
-	*/
-  	;
-  
-  
+      DECLARE @V_Param_String VARCHAR(8000)
+      DECLARE @V_User_Name VARCHAR(8000)
+      DECLARE @Sql NVARCHAR(Max)
 
-      -- --------------------------------------------------------------------------------
-      DECLARE @ParamStr VARCHAR(8000) 
-      DECLARE @Username VARCHAR(8000) 
-	  DECLARE @Sql		NVARCHAR(MAX)
-	  DECLARE @Sqlproj	NVARCHAR(MAX)
-     IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL 
-		DROP TABLE #tWorking;
-     IF OBJECT_ID('tempdb..#tPayment') IS NOT NULL 
-		DROP TABLE #tPayment;
-     IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL 
-		DROP TABLE #tFinal;
-	 IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL 
-		DROP TABLE #stt_deductions;
-     IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL 
-		DROP TABLE #stt_garnishments;
-	 IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL 
-		DROP TABLE #tmp_client_id;
-	 IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL 
-		DROP TABLE #tmp_project_id;
+      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+        DROP TABLE #tworking;
 
-      SET @ParamStr = ''
+      IF OBJECT_ID('tempdb..#tPayment') IS NOT NULL
+        DROP TABLE #tpayment;
+
+      IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
+        DROP TABLE #tfinal;
+
+      IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
+        DROP TABLE #stt_deductions;
+
+      IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL
+        DROP TABLE #stt_garnishments;
+
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id;
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id;
+
+      SET @V_Param_String = ''
 
       IF @P_Office IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Office: ', @P_Office, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Office: ', @P_Office, ';    ')
 
-	  CREATE TABLE #tmp_client_id
-	    (
-	       client_id INT
-	    )
-	  
-	  IF @P_Client_Id IS NOT NULL
-      
-	  BEGIN
 
-	  SET @Sql='INSERT INTO #tmp_client_id Select '
-	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
 
-	  EXEC sp_executesql
-	    @Sql
-		END
+      IF @P_Client_Id IS NOT NULL
+        BEGIN
+            SET @Sql='INSERT INTO #tmp_client_id Select '
+                     + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
 
-	 CREATE TABLE #tmp_project_id
-	    (
-	       project_id INT
-	    )
-	  IF @P_Project_Id IS NOT NULL
-      
-	  BEGIN
+            EXEC sp_executesql
+              @Sql
+        END
 
-	  SET @Sqlproj='INSERT INTO #tmp_project_id Select '
-	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
 
-	  EXEC sp_executesql
-	    @Sqlproj
-		END
+      IF @P_Project_Id IS NOT NULL
+        BEGIN
+            SET @Sql='INSERT INTO #tmp_project_id Select '
+                     + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql
+        END
+
+      CREATE TABLE #tmp_deduction_code_id
+        (
+           deduction_code_id INT
+        )
+
+      IF @P_Deductioncoderange_From IS NOT NULL
+        BEGIN
+            SET @Sql='INSERT INTO #tmp_deduction_code_id Select '
+                     + REPLACE(@P_Deductioncoderange_From, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql
+        END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Group: ', @P_Invoice_Group_Id_From)
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice Group: ', @P_Invoice_Group_Id_From)
 
             IF @P_Invoice_Group_Id_To IS NOT NULL
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Invoice_Group_Id_To, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_Group_Id_To, ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @P_Invoice_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Number: ', @P_Invoice_From)
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice Number: ', @P_Invoice_From)
 
             IF @P_Invoice_To IS NOT NULL
                AND @P_Invoice_To != @P_Invoice_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Invoice_To, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_To, ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @P_Batch_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Batch: ', @P_Batch_From)
+            SET @V_Param_String = concat(@V_Param_String, 'Batch: ', @P_Batch_From)
 
             IF @P_Batch_To IS NOT NULL
                AND @P_Batch_To != @P_Batch_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Batch_To, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Batch_To, ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
-      IF @P_DeductionCodeRange_From IS NOT NULL
+      IF @P_Deductioncoderange_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Deduction Code: ', @P_DeductionCodeRange_From)
+            SET @V_Param_String = concat(@V_Param_String, 'Deduction Code: ', @P_Deductioncoderange_From)
 
-            IF @P_DeductionCodeRange_To IS NOT NULL
-               AND @P_DeductionCodeRange_To != @P_DeductionCodeRange_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_DeductionCodeRange_To, ';    ')
+            IF @P_Deductioncoderange_To IS NOT NULL
+               AND @P_Deductioncoderange_To != @P_Deductioncoderange_From
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Deductioncoderange_To, ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
-      IF @P_SSN_From IS NOT NULL
+      IF @P_Ssn_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'SSN: ', @P_SSN_From)
+            SET @V_Param_String = concat(@V_Param_String, 'SSN: ', @P_Ssn_From)
 
-            IF @P_SSN_To IS NOT NULL
-               AND @P_SSN_To != @P_SSN_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_SSN_To, ';    ')
+            IF @P_Ssn_To IS NOT NULL
+               AND @P_Ssn_To != @P_Ssn_From
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Ssn_To, ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
-            IF @P_InvoiceDate_From IS NOT NULL
+      IF @P_Invoicedate_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', format(CONVERT(DATE, @P_InvoiceDate_From), 'MM/dd/yyyy'))
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoicedate_From), 'MM/dd/yyyy'))
 
-            
-            IF @P_InvoiceDate_To IS NOT NULL
-               AND @P_InvoiceDate_To != @P_InvoiceDate_From
-              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @P_InvoiceDate_To), 'MM/dd/yyyy'), ';    ')
+            IF @P_Invoicedate_To IS NOT NULL
+               AND @P_Invoicedate_To != @P_Invoicedate_From
+              SET @V_Param_String = concat(@V_Param_String, ' to ', format(CONVERT(DATE, @P_Invoicedate_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
-      IF @P_CheckDate_From IS NOT NULL
+      IF @P_Checkdate_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Check Date: ', format(CONVERT(DATE, @P_CheckDate_From), 'MM/dd/yyyy'))
+            SET @V_Param_String = concat(@V_Param_String, 'Check Date: ', format(CONVERT(DATE, @P_Checkdate_From), 'MM/dd/yyyy'))
 
-            IF @P_CheckDate_To IS NOT NULL
-               AND @P_CheckDate_To != @P_CheckDate_From
-              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @P_CheckDate_To), 'MM/dd/yyyy'), ';    ')
+            IF @P_Checkdate_To IS NOT NULL
+               AND @P_Checkdate_To != @P_Checkdate_From
+              SET @V_Param_String = concat(@V_Param_String, ' to ', format(CONVERT(DATE, @P_Checkdate_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
-      IF @P_SortBy IS NOT NULL
-        SET @ParamStr =concat(@ParamStr, 'Sort By: ', @P_SortBy, ';    ')
+      IF @P_Sortby IS NOT NULL
+        SET @V_Param_String =concat(@V_Param_String, 'Sort By: ', @P_Sortby, ';    ')
 
-      IF @P_RadioButton IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Type: ', @P_RadioButton, ';    ')
+      IF @P_Radiobutton IS NOT NULL
+        SET @V_Param_String = concat(@V_Param_String, 'Type: ', @P_Radiobutton, ';    ')
 
-      SET @Username = (SELECT concat(isnull((first_Name), ''), ' ', isnull((last_name), ''))
-                            FROM   CapsPay.Sys_Security_User
-                            WHERE  Is_Deleted = 0
-                                   AND Security_User_Id = @P_UserID)
+      SET @V_User_Name = (SELECT concat(isnull((first_name), ''), ' ', isnull((last_name), ''))
+                          FROM   Capspay.Sys_Security_User
+                          WHERE  is_deleted = 0
+                                 AND security_user_id = @P_Userid)
 
-      CREATE TABLE #tWorking
+      CREATE TABLE #tworking
         (
            record_type           VARCHAR(50),
            idpay_sheet           BIGINT,
@@ -236,7 +225,7 @@ AS
            sort4                 VARCHAR(100)
         )
 
-      CREATE TABLE #tFinal
+      CREATE TABLE #tfinal
         (
            xsortby          VARCHAR(50),
            cbankno          VARCHAR(50),
@@ -264,7 +253,7 @@ AS
            parameters       VARCHAR(500)
         )
 
-      CREATE TABLE #tPayment
+      CREATE TABLE #tpayment
         (
            idpay_sheet  BIGINT,
            bank_no      VARCHAR(1000),
@@ -274,13 +263,13 @@ AS
       CREATE TABLE #stt_deductions
         (
            idtimecard_deduction        BIGINT,
-           idTimecard_header           BIGINT,
+           idtimecard_header           BIGINT,
            idpay_sheet                 BIGINT,
            idinvoice_group             BIGINT,
-           idPay_Card                  BIGINT,
-           idBatch                     BIGINT,
-           idInvoice                   BIGINT,
-           Batch_Type                  VARCHAR(20),
+           idpay_card                  BIGINT,
+           idbatch                     BIGINT,
+           idinvoice                   BIGINT,
+           batch_type                  VARCHAR(20),
            invoice_num                 VARCHAR(10),
            iddeduction_type            BIGINT,
            is_dga_ee_pension           SMALLINT,
@@ -316,7 +305,7 @@ AS
            idclient                    BIGINT,
            client_name                 VARCHAR(100),
            idproject                   BIGINT,
-           Proj_Name                   VARCHAR(45),
+           proj_name                   VARCHAR(45),
            job_number                  VARCHAR(20),
            is_checks_printed           SMALLINT,
            is_sent_to_accounting       SMALLINT
@@ -359,14 +348,13 @@ AS
            idclient                        BIGINT,
            client_name                     VARCHAR(100),
            idproject                       BIGINT,
-           Proj_Name                       VARCHAR(45),
+           proj_name                       VARCHAR(45),
            job_number                      VARCHAR(20),
            is_checks_printed               SMALLINT,
            is_sent_to_accounting           SMALLINT
         )
 
-
-      IF @P_EOR IS NULL
+      IF @P_Eor IS NULL
         BEGIN
             SELECT xsortby,
                    cbankno,
@@ -392,78 +380,76 @@ AS
                    user_name,
                    eor_corp_name,
                    parameters
-            FROM   #tFinal
+            FROM   #tfinal
 
             RETURN
         END
 
-
-      EXECUTE CapsPay.rp_stt_deductions_v2
-        @P_EOR,
+      EXECUTE Capspay.rp_stt_deductions_v2
+        @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
+        NULL,--@P_Invoice_Id_From
+        NULL,--@P_Invoice_Id_To
         @P_Invoice_From,
         @P_Invoice_To,
         @P_Batch_From,
         @P_Batch_To,
         @P_Office,
         @P_Office,
-        NULL,
-        NULL,
-		NULL,
+        NULL,--@P_Process_Center_Name_From
+        NULL,--@P_Process_Center_Name_To
+        @P_Client_Id,
         @P_Project_Id,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        @P_InvoiceDate_From,
-        @P_InvoiceDate_To,
-        @P_CheckDate_From,
-        @P_CheckDate_To
+        NULL,--@P_Union_Local_Id_From
+        NULL,--@P_Union_Local_Id_To
+        NULL,--@P_Union_Id_From
+        NULL,--@P_Union_Id_To
+        NULL,--@P_Contract_Id_From
+        NULL,--@P_Contract_Id_To
+        NULL,--@P_Contract_Name_From
+        NULL,--@P_Contract_Name_To
+        @P_Invoicedate_From,
+        @P_Invoicedate_To,
+        @P_Checkdate_From,
+        @P_Checkdate_To
 
-      EXECUTE CapsPay.rp_stt_garnishments
-        @P_EOR,
+      EXECUTE Capspay.rp_stt_garnishments
+        @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
         @P_Office,
-        NULL,
-        NULL
-        
+        @P_Client_Id,
+        @P_Project_Id
 
-      INSERT INTO #tPayment
+      INSERT INTO #tpayment
                   (idpay_sheet,
                    bank_no,
                    check_number)
-      SELECT #stt_deductions.idpay_sheet,
-             STUFF((SELECT DISTINCT
-                           concat(';', bank_no)
-                    FROM   CapsPay.Aa_Bank a1
-                    WHERE  a1.Bank_Id = COALESCE(MAX(psp.Bank_Id), MAX(prgroup.Bank_Id), MAX(prgroup.Bank_Dd_Id))
-                           AND a1.Is_Deleted = 0
-                    FOR XML PATH ('')), 1, 1, '') AS bank_no,
-             STUFF((SELECT DISTINCT
-                           concat(';', check_number)
-                    FROM   CapsPay.Ps_Payment p1
-                    WHERE  p1.Pay_Sheet_Id = #stt_deductions.idpay_sheet
-                           AND p1.Is_Deleted = 0
-                    FOR XML PATH ('')), 1, 1, '') AS check_number
-      FROM   #stt_deductions
-             LEFT JOIN CapsPay.Pr_Invoice_Group prgroup ON prgroup.Invoice_Group_Id = #stt_deductions.idinvoice_group
-                                           AND prgroup.Is_Deleted = 0
-             LEFT JOIN CapsPay.Ps_Payment psp ON psp.Pay_Sheet_Id = #stt_deductions.idpay_sheet
-                                     AND psp.Is_Deleted = 0
-             LEFT JOIN CapsPay.Aa_Bank bank ON bank.Bank_Id = COALESCE(psp.Bank_Id, prgroup.Bank_Id, prgroup.Bank_Dd_Id)
-                                  AND bank.Is_Deleted = 0
-      GROUP  BY
-        #stt_deductions.idpay_sheet
+      SELECT    #stt_Deductions.idpay_sheet,
+                STUFF((SELECT DISTINCT
+                              concat(';', bank_no)
+                       FROM   Capspay.Aa_Bank a1
+                       WHERE  a1.bank_id = COALESCE(MAX(psp.bank_id), MAX(prgroup.bank_id), MAX(prgroup.bank_dd_id))
+                              AND a1.is_deleted = 0
+                       FOR Xml Path ('')), 1, 1, '') AS bank_no,
+                STUFF((SELECT DISTINCT
+                              concat(';', check_number)
+                       FROM   Capspay.Ps_Payment p1
+                       WHERE  p1.pay_sheet_id = #stt_Deductions.idpay_sheet
+                              AND p1.is_deleted = 0
+                       FOR Xml Path ('')), 1, 1, '') AS check_number
+      FROM      #stt_deductions
+      LEFT JOIN Capspay.Pr_Invoice_Group prgroup ON prgroup.invoice_group_id = #stt_Deductions.idinvoice_group
+                                                    AND prgroup.is_deleted = 0
+      LEFT JOIN Capspay.Ps_Payment psp ON psp.pay_sheet_id = #stt_Deductions.idpay_sheet
+                                          AND psp.is_deleted = 0
+      LEFT JOIN Capspay.Aa_Bank bank ON bank.bank_id = COALESCE(psp.bank_id, prgroup.bank_id, prgroup.bank_dd_id)
+                                        AND bank.is_deleted = 0
+      GROUP     BY
+        #stt_Deductions.idpay_sheet
 
-      INSERT INTO #tWorking
+      INSERT INTO #tworking
                   (record_type,
                    idpay_sheet,
                    bank_number,
@@ -488,200 +474,199 @@ AS
                    sort2,
                    sort3,
                    sort4)
-      SELECT 'DEDUCTION' AS record_type,
-             #stt_deductions.idpay_sheet,
-             MAX(#tPayment.bank_no) AS bank_number,
-             MAX(#tPayment.check_number) AS check_number,
-             CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
-             #stt_deductions.eor_employee_ssn AS employee_number,
-             #stt_deductions.eor_employee_last_name AS last_name,
-             #stt_deductions.eor_employee_first_name AS first_name,
-             #stt_deductions.deduction_type AS deduction_code,
-             SUM(#stt_deductions.deduction_amount) AS deduction_amount,
-             #stt_deductions.deduction_description AS deduction_description,
-             NULL AS vendor_number,
-             NULL AS vendor_name,
-             NULL AS vendor_number2,
-             NULL AS vendor_name2,
-             NULL AS case_identifier,
-             NULL AS order_identifier,
-             NULL AS identifier,
-             aa_eor.corp_name AS eor_corp_name,
-             (CASE
-                WHEN @P_SortBy = '2' THEN
-                  #stt_deductions.deduction_type
-                WHEN @P_SortBy = '1' THEN
-                  #stt_deductions.deduction_type
-                WHEN @P_SortBy = '4' THEN
-                  #stt_deductions.eor_employee_ssn
-                WHEN @P_SortBy = '3' THEN
-                  #stt_deductions.eor_employee_ssn
-                ELSE
-                  #stt_deductions.deduction_type
-              END) AS xsortby,
-             (CASE
-                WHEN @P_SortBy = '2' THEN
-                  #stt_deductions.deduction_description
-                WHEN @P_SortBy = '1' THEN
-                  #stt_deductions.deduction_type
-                WHEN @P_SortBy = '4' THEN
-                  #stt_deductions.eor_employee_ssn
-                WHEN @P_SortBy = '3' THEN
-                  #stt_deductions.eor_employee_ssn
-                ELSE
-                  #stt_deductions.deduction_description
-              END) AS sort1,
-             (CASE
-                WHEN @P_SortBy = '2' THEN
-                  CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
-                WHEN @P_SortBy = '1' THEN
-                  #stt_deductions.eor_employee_ssn
-                WHEN @P_SortBy = '4' THEN
-                  CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
-                WHEN @P_SortBy = '3' THEN
-                  #stt_deductions.deduction_type
-                ELSE
-                  CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
-              END) AS sort2,
-             (CASE
-                WHEN @P_SortBy = '2' THEN
-                  #stt_deductions.eor_employee_ssn
-                WHEN @P_SortBy = '1' THEN
-                  CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
-                WHEN @P_SortBy = '4' THEN
-                  #stt_deductions.deduction_type
-                WHEN @P_SortBy = '3' THEN
-                  CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
-              END) AS sort3,
-             (CASE
-                WHEN @P_SortBy = '2' THEN
-                  #stt_deductions.deduction_type
-                WHEN @P_SortBy = '1' THEN
-                  #stt_deductions.deduction_type
-                WHEN @P_SortBy = '4' THEN
-                  NULL
-                WHEN @P_SortBy = '3' THEN
-                  NULL
-                ELSE
-                  #stt_deductions.eor_employee_ssn
-              END) AS sort4
-      FROM   #stt_deductions
-             LEFT JOIN #tPayment ON #tPayment.idpay_sheet = #stt_deductions.idpay_sheet
-             LEFT JOIN CapsPay.Pr_Invoice_Group prgroup ON prgroup.Invoice_Group_Id = #stt_deductions.idinvoice_group
-                                           AND prgroup.Is_Deleted = 0
-             LEFT JOIN CapsPay.aa_eor aa_eor ON aa_eor.Eor_Id = #stt_deductions.ideor
-                                 AND aa_eor.Is_Deleted = 0
-             LEFT JOIN CapsPay.Cl_Client client ON client.Client_Id = #stt_deductions.idClient
-      WHERE  (isnull(@P_Office, '') = ''
-               OR @P_Office = #stt_deductions.process_center_name)
-             AND (@P_Client_Id IS NULL
-                                  OR (client.client_id IN (SELECT *
-                                                       FROM   #tmp_client_id)))
-                            AND (@P_Project_Id IS NULL
-                                  OR (#stt_deductions.idproject IN (SELECT *
-                                                          FROM   #tmp_project_id)))
-             AND (isnull(@P_Invoice_Group_Id_From, '') = ''
-                   OR @P_Invoice_Group_Id_From <= #stt_deductions.idinvoice_group)
-             AND (isnull(@P_Invoice_Group_Id_To, '') = ''
-                   OR @P_Invoice_Group_Id_To >= #stt_deductions.idinvoice_group)
-             AND (isnull(@P_Invoice_From, '') = ''
-                   OR @P_Invoice_From <= #stt_deductions.invoice_num)
-             AND (isnull(@P_Invoice_To, '') = ''
-                   OR @P_Invoice_To >= #stt_deductions.invoice_num)
-             AND (isnull(@P_Batch_From, '') = ''
-                   OR @P_Batch_From <= #stt_deductions.idBatch)
-             AND (isnull(@P_Batch_To, '') = ''
-                   OR @P_Batch_To >= #stt_deductions.idBatch)
-             AND (isnull(@P_DeductionCodeRange_From, '') = ''
-                   OR @P_DeductionCodeRange_From <= #stt_deductions.deduction_type)
-             AND (isnull(@P_DeductionCodeRange_To, '') = ''
-                   OR @P_DeductionCodeRange_To >= #stt_deductions.deduction_type)
-             AND (isnull(@P_SSN_From, '') = ''
-                   OR @P_SSN_From <= #stt_deductions.eor_employee_ssn)
-             AND (isnull(@P_SSN_To, '') = ''
-                   OR @P_SSN_To >= #stt_deductions.eor_employee_ssn)
-             AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_InvoiceDate_From)), '') = ''
-                   OR CAST(CONVERT(DATE, @P_InvoiceDate_From) AS VARCHAR(50)) <= CAST(prgroup.pay_date AS VARCHAR(50)))
-             AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_InvoiceDate_To)), '') = ''
-                   OR CAST(CONVERT(DATE, @P_InvoiceDate_To) AS VARCHAR(50)) >= CAST(prgroup.pay_date AS VARCHAR(50)))
-             AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_CheckDate_From)), '') = ''
-                   OR CAST(CONVERT(DATE, @P_CheckDate_From) AS VARCHAR(50)) <= CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50)))
-             AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_CheckDate_To)), '') = ''
-                   OR CAST(CONVERT(DATE, @P_CheckDate_To) AS VARCHAR(50)) >= CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50)))
-             AND (isnull(CONVERT(VARCHAR, @P_EOR), '') = ''
-                   OR @P_EOR = #stt_deductions.ideor)
-             AND prgroup.is_sent_to_accounting = 1
-             AND #stt_deductions.is_checks_printed = 1
-      GROUP  BY
-        #stt_deductions.idpay_sheet,
-        CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50)),
-        #stt_deductions.eor_employee_ssn,
-        #stt_deductions.eor_employee_last_name,
-        #stt_deductions.eor_employee_first_name,
-        #stt_deductions.deduction_type,
+      SELECT    'DEDUCTION' AS record_type,
+                #stt_Deductions.idpay_sheet,
+                MAX(#tpayment.bank_no) AS bank_number,
+                MAX(#tpayment.check_number) AS check_number,
+                CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
+                #stt_Deductions.eor_employee_ssn AS employee_number,
+                #stt_Deductions.eor_employee_last_name AS last_name,
+                #stt_Deductions.eor_employee_first_name AS first_name,
+                #stt_Deductions.deduction_type AS deduction_code,
+                SUM(#stt_Deductions.deduction_amount) AS deduction_amount,
+                #stt_Deductions.deduction_description AS deduction_description,
+                NULL AS vendor_number,
+                NULL AS vendor_name,
+                NULL AS vendor_number2,
+                NULL AS vendor_name2,
+                NULL AS case_identifier,
+                NULL AS order_identifier,
+                NULL AS identifier,
+                Aa_Eor.corp_name AS eor_corp_name,
+                (CASE
+                   WHEN @P_Sortby = '2' THEN
+                     #stt_Deductions.deduction_type
+                   WHEN @P_Sortby = '1' THEN
+                     #stt_Deductions.deduction_type
+                   WHEN @P_Sortby = '4' THEN
+                     #stt_Deductions.eor_employee_ssn
+                   WHEN @P_Sortby = '3' THEN
+                     #stt_Deductions.eor_employee_ssn
+                   ELSE
+                     #stt_Deductions.deduction_type
+                 END) AS xsortby,
+                (CASE
+                   WHEN @P_Sortby = '2' THEN
+                     #stt_Deductions.deduction_description
+                   WHEN @P_Sortby = '1' THEN
+                     #stt_Deductions.deduction_type
+                   WHEN @P_Sortby = '4' THEN
+                     #stt_Deductions.eor_employee_ssn
+                   WHEN @P_Sortby = '3' THEN
+                     #stt_Deductions.eor_employee_ssn
+                   ELSE
+                     #stt_Deductions.deduction_description
+                 END) AS sort1,
+                (CASE
+                   WHEN @P_Sortby = '2' THEN
+                     CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
+                   WHEN @P_Sortby = '1' THEN
+                     #stt_Deductions.eor_employee_ssn
+                   WHEN @P_Sortby = '4' THEN
+                     CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
+                   WHEN @P_Sortby = '3' THEN
+                     #stt_Deductions.deduction_type
+                   ELSE
+                     CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
+                 END) AS sort2,
+                (CASE
+                   WHEN @P_Sortby = '2' THEN
+                     #stt_Deductions.eor_employee_ssn
+                   WHEN @P_Sortby = '1' THEN
+                     CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
+                   WHEN @P_Sortby = '4' THEN
+                     #stt_Deductions.deduction_type
+                   WHEN @P_Sortby = '3' THEN
+                     CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
+                 END) AS sort3,
+                (CASE
+                   WHEN @P_Sortby = '2' THEN
+                     #stt_Deductions.deduction_type
+                   WHEN @P_Sortby = '1' THEN
+                     #stt_Deductions.deduction_type
+                   WHEN @P_Sortby = '4' THEN
+                     NULL
+                   WHEN @P_Sortby = '3' THEN
+                     NULL
+                   ELSE
+                     #stt_Deductions.eor_employee_ssn
+                 END) AS sort4
+      FROM      #stt_deductions
+      LEFT JOIN #tpayment ON #tpayment.idpay_sheet = #stt_Deductions.idpay_sheet
+      LEFT JOIN Capspay.Pr_Invoice_Group prgroup ON prgroup.invoice_group_id = #stt_Deductions.idinvoice_group
+                                                    AND prgroup.is_deleted = 0
+      LEFT JOIN Capspay.Aa_Eor aa_eor ON Aa_Eor.eor_id = #stt_Deductions.ideor
+                                         AND Aa_Eor.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Client client ON client.client_id = #stt_Deductions.idclient
+      WHERE     (isnull(@P_Office, '') = ''
+                  OR @P_Office = #stt_Deductions.idoffice)
+                AND (@P_Client_Id IS NULL
+                      OR (client.client_id IN (SELECT *
+                                               FROM   #tmp_client_id)))
+                AND (@P_Project_Id IS NULL
+                      OR (#stt_Deductions.idproject IN (SELECT *
+                                                        FROM   #tmp_project_id)))
+                AND (isnull(@P_Invoice_Group_Id_From, '') = ''
+                      OR @P_Invoice_Group_Id_From <= #stt_Deductions.idinvoice_group)
+                AND (isnull(@P_Invoice_Group_Id_To, '') = ''
+                      OR @P_Invoice_Group_Id_To >= #stt_Deductions.idinvoice_group)
+                AND (isnull(@P_Invoice_From, '') = ''
+                      OR @P_Invoice_From <= #stt_Deductions.invoice_num)
+                AND (isnull(@P_Invoice_To, '') = ''
+                      OR @P_Invoice_To >= #stt_Deductions.invoice_num)
+                AND (isnull(@P_Batch_From, '') = ''
+                      OR @P_Batch_From <= #stt_Deductions.idbatch)
+                AND (isnull(@P_Batch_To, '') = ''
+                      OR @P_Batch_To >= #stt_Deductions.idbatch)
+                AND (isnull(@P_Deductioncoderange_From, '') = ''
+                      OR #stt_Deductions.iddeduction_type IN (SELECT deduction_code_id
+                                                              FROM   #tmp_deduction_code_id))
+                AND (isnull(@P_Ssn_From, '') = ''
+                      OR @P_Ssn_From <= #stt_Deductions.eor_employee_ssn)
+                AND (isnull(@P_Ssn_To, '') = ''
+                      OR @P_Ssn_To >= #stt_Deductions.eor_employee_ssn)
+                AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_Invoicedate_From)), '') = ''
+                      OR CAST(CONVERT(DATE, @P_Invoicedate_From) AS VARCHAR(50)) <= CAST(prgroup.pay_date AS VARCHAR(50)))
+                AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_Invoicedate_To)), '') = ''
+                      OR CAST(CONVERT(DATE, @P_Invoicedate_To) AS VARCHAR(50)) >= CAST(prgroup.pay_date AS VARCHAR(50)))
+                AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_Checkdate_From)), '') = ''
+                      OR CAST(CONVERT(DATE, @P_Checkdate_From) AS VARCHAR(50)) <= CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50)))
+                AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_Checkdate_To)), '') = ''
+                      OR CAST(CONVERT(DATE, @P_Checkdate_To) AS VARCHAR(50)) >= CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50)))
+                AND (isnull(CONVERT(VARCHAR, @P_Eor), '') = ''
+                      OR @P_Eor = #stt_Deductions.ideor)
+                AND prgroup.is_sent_to_accounting = 1
+                AND #stt_Deductions.is_checks_printed = 1
+      GROUP     BY
+        #stt_Deductions.idpay_sheet,
+        CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50)),
+        #stt_Deductions.eor_employee_ssn,
+        #stt_Deductions.eor_employee_last_name,
+        #stt_Deductions.eor_employee_first_name,
+        #stt_Deductions.deduction_type,
         --	#stt_deductions.deduction_amount,
-        #stt_deductions.deduction_description,
+        #stt_Deductions.deduction_description,
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             #stt_deductions.deduction_type
-           WHEN @P_SortBy = '1' THEN
-             #stt_deductions.deduction_type
-           WHEN @P_SortBy = '4' THEN
-             #stt_deductions.eor_employee_ssn
-           WHEN @P_SortBy = '3' THEN
-             #stt_deductions.eor_employee_ssn
+           WHEN @P_Sortby = '2' THEN
+             #stt_Deductions.deduction_type
+           WHEN @P_Sortby = '1' THEN
+             #stt_Deductions.deduction_type
+           WHEN @P_Sortby = '4' THEN
+             #stt_Deductions.eor_employee_ssn
+           WHEN @P_Sortby = '3' THEN
+             #stt_Deductions.eor_employee_ssn
            ELSE
-             #stt_deductions.deduction_type
+             #stt_Deductions.deduction_type
          END),
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             #stt_deductions.deduction_description
-           WHEN @P_SortBy = '1' THEN
-             #stt_deductions.deduction_type
-           WHEN @P_SortBy = '4' THEN
-             #stt_deductions.eor_employee_ssn
-           WHEN @P_SortBy = '3' THEN
-             #stt_deductions.eor_employee_ssn
+           WHEN @P_Sortby = '2' THEN
+             #stt_Deductions.deduction_description
+           WHEN @P_Sortby = '1' THEN
+             #stt_Deductions.deduction_type
+           WHEN @P_Sortby = '4' THEN
+             #stt_Deductions.eor_employee_ssn
+           WHEN @P_Sortby = '3' THEN
+             #stt_Deductions.eor_employee_ssn
            ELSE
-             #stt_deductions.deduction_description
+             #stt_Deductions.deduction_description
          END),
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
-           WHEN @P_SortBy = '1' THEN
-             #stt_deductions.eor_employee_ssn
-           WHEN @P_SortBy = '4' THEN
-             CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
-           WHEN @P_SortBy = '3' THEN
-             #stt_deductions.deduction_type
+           WHEN @P_Sortby = '2' THEN
+             CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
+           WHEN @P_Sortby = '1' THEN
+             #stt_Deductions.eor_employee_ssn
+           WHEN @P_Sortby = '4' THEN
+             CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
+           WHEN @P_Sortby = '3' THEN
+             #stt_Deductions.deduction_type
            ELSE
-             CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
+             CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
          END),
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             #stt_deductions.eor_employee_ssn
-           WHEN @P_SortBy = '1' THEN
-             CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
-           WHEN @P_SortBy = '4' THEN
-             #stt_deductions.deduction_type
-           WHEN @P_SortBy = '3' THEN
-             CAST(#stt_deductions.pay_sheet_pay_date AS VARCHAR(50))
+           WHEN @P_Sortby = '2' THEN
+             #stt_Deductions.eor_employee_ssn
+           WHEN @P_Sortby = '1' THEN
+             CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
+           WHEN @P_Sortby = '4' THEN
+             #stt_Deductions.deduction_type
+           WHEN @P_Sortby = '3' THEN
+             CAST(#stt_Deductions.pay_sheet_pay_date AS VARCHAR(50))
          END),
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             #stt_deductions.deduction_type
-           WHEN @P_SortBy = '1' THEN
-             #stt_deductions.deduction_type
-           WHEN @P_SortBy = '4' THEN
+           WHEN @P_Sortby = '2' THEN
+             #stt_Deductions.deduction_type
+           WHEN @P_Sortby = '1' THEN
+             #stt_Deductions.deduction_type
+           WHEN @P_Sortby = '4' THEN
              NULL
-           WHEN @P_SortBy = '3' THEN
+           WHEN @P_Sortby = '3' THEN
              NULL
            ELSE
-             #stt_deductions.deduction_type
+             #stt_Deductions.deduction_type
          END),
-		 aa_eor.corp_name
+        Aa_Eor.corp_name
 
-      INSERT INTO #tWorking
+      INSERT INTO #tworking
                   (record_type,
                    idpay_sheet,
                    bank_number,
@@ -706,223 +691,222 @@ AS
                    sort2,
                    sort3,
                    sort4)
-      SELECT(CASE
-               WHEN #stt_garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                 'GARNISHMENT'
-               WHEN #stt_garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                 'TRUST'
-               ELSE
-                 'GARNISHMENT'
-             END) AS record_type,
-            #stt_garnishments.idpay_sheet,
-            STUFF((SELECT DISTINCT
-                          concat(',', bank_no)
-                   FROM   CapsPay.Aa_Bank a2
-                   WHERE  a2.Bank_Id = COALESCE(MAX(psp.Bank_Id), MAX(prgroup.Bank_Id), MAX(prgroup.Bank_Dd_Id))
-                          AND a2.Is_Deleted = 0
-                   FOR XML PATH ('')), 1, 1, '') AS bank_number,
-            MIN(psp.check_number) AS check_number,
-            CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
-            #stt_garnishments.eor_employee_ssn AS employee_number,
-            #stt_garnishments.eor_employee_last_name AS last_name,
-            #stt_garnishments.eor_employee_first_name AS first_name,
-            #stt_garnishments.garnishment_type AS deduction_code,
-            SUM(#stt_garnishments.deduction_amount) AS deduction_amount,
-            --	#stt_garnishments.deduction_description AS deduction_description,
-            (CASE
-               WHEN #stt_garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                 'GARNISHMENT'
-               WHEN #stt_garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                 'MINOR TRUST FUND'
-               ELSE
-                 'GARNISHMENT'
-             END) AS deduction_description,
-            (CASE
-               WHEN #stt_garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                 garnish_vendor.am_vendor_no
-               WHEN #stt_garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                 vendor.am_vendor_no
-               ELSE
-                 NULL
-             END) AS vendor_number,
-            (CASE
-               WHEN #stt_garnishments.ideor_employee_garnishment IS NOT NULL THEN
-                 garnish_vendor.vendor_name
-               WHEN #stt_garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
-                 vendor.vendor_name
-               ELSE
-                 NULL
-             END) AS vendor_name,
-            vendor2.am_vendor_no AS vendor_number2,
-            vendor2.vendor_name AS vendor_name2,
-            eog.case_identifier AS case_identifier,
-            eog.order_identifier AS order_identifier,
-            eog.identifier AS identifier,
-            aa_eor.corp_name AS eor_corp_name,
-            (CASE
-               WHEN @P_SortBy = '2' THEN
-                 #stt_garnishments.garnishment_type
-               WHEN @P_SortBy = '1' THEN
-                 #stt_garnishments.garnishment_type
-               WHEN @P_SortBy = '4' THEN
-                 #stt_garnishments.eor_employee_ssn
-               WHEN @P_SortBy = '3' THEN
-                 #stt_garnishments.eor_employee_ssn
-               ELSE
-                 #stt_garnishments.garnishment_type
-             END) AS xsortby,
-            (CASE
-               WHEN @P_SortBy = '2' THEN
-                 #stt_garnishments.deduction_description
-               WHEN @P_SortBy = '1' THEN
-                 #stt_garnishments.garnishment_type
-               WHEN @P_SortBy = '4' THEN
-                 #stt_garnishments.eor_employee_ssn
-               WHEN @P_SortBy = '3' THEN
-                 #stt_garnishments.eor_employee_ssn
-               ELSE
-                 #stt_garnishments.deduction_description
-             END) AS sort1,
-            (CASE
-               WHEN @P_SortBy = '2' THEN
-                 CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50))
-               WHEN @P_SortBy = '1' THEN
-                 #stt_garnishments.eor_employee_ssn
-               WHEN @P_SortBy = '4' THEN
-                 CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50))
-               WHEN @P_SortBy = '3' THEN
-                 #stt_garnishments.garnishment_type
-               ELSE
-                 CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50))
-             END) AS sort2,
-            (CASE
-               WHEN @P_SortBy = '2' THEN
-                 #stt_garnishments.eor_employee_ssn
-               WHEN @P_SortBy = '1' THEN
-                 CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50))
-               WHEN @P_SortBy = '4' THEN
-                 #stt_garnishments.garnishment_type
-               WHEN @P_SortBy = '3' THEN
-                 CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50))
-               ELSE
-                 #stt_garnishments.eor_employee_ssn
-             END) AS sort3,
-            (CASE
-               WHEN @P_SortBy = '2' THEN
-                 #stt_garnishments.garnishment_type
-               WHEN @P_SortBy = '1' THEN
-                 #stt_garnishments.garnishment_type
-               WHEN @P_SortBy = '4' THEN
-                 NULL
-               WHEN @P_SortBy = '3' THEN
-                 NULL
-               ELSE
-                 #stt_garnishments.garnishment_type
-             END) AS sort4
-      FROM   #stt_garnishments
-             LEFT JOIN CapsPay.Eo_Eor_Employee_Garnishment eog ON eog.Eor_Employee_Garnishment_Id = #stt_garnishments.ideor_employee_garnishment
-                                                      AND eog.Is_Deleted = 0
-             LEFT JOIN CapsPay.Eo_Eor_Employee_Minor_Trust_Fund fund ON fund.Eor_Employee_Minor_Trust_Fund_Id = #stt_garnishments.ideor_employee_minor_trust_fund
-                                                           AND fund.Is_Deleted = 0
-             LEFT JOIN CapsPay.Pr_Vendor vendor ON fund.Pr_Vendor_Id = vendor.Pr_Vendor_Id
-                                           AND vendor.Is_Deleted = 0
-             LEFT JOIN CapsPay.Pr_Vendor vendor2 ON fund.Pr_Vendor2_Id = vendor2.Pr_Vendor_Id
-                                            AND vendor2.Is_Deleted = 0
-             LEFT JOIN CapsPay.Pr_Vendor garnish_vendor ON garnish_vendor.Pr_Vendor_Id = eog.Pr_Vendor_Id
-                                                   AND garnish_vendor.Is_Deleted = 0
-             LEFT JOIN CapsPay.Ps_Payment psp ON psp.Pay_Sheet_Id = #stt_garnishments.idpay_sheet
-                                     AND psp.Is_Deleted = 0
-             LEFT JOIN CapsPay.Pr_Invoice_Group prgroup ON prgroup.Invoice_Group_Id = #stt_garnishments.idinvoice_group
-                                           AND prgroup.Is_Deleted = 0
-             LEFT JOIN CapsPay.Aa_Bank aa_bank ON aa_bank.Bank_Id = COALESCE(psp.Bank_Id, prgroup.Bank_Id, prgroup.Bank_Dd_Id)
-                                  AND aa_bank.Is_Deleted = 0
-             LEFT JOIN CapsPay.Aa_Eor aa_eor ON aa_eor.Eor_Id = #stt_garnishments.ideor
-             LEFT JOIN CapsPay.Cl_Client client ON client.Client_Id = #stt_garnishments.idClient
-      WHERE  (isnull(CONVERT(VARCHAR, @P_Office), '') = ''
-               OR @P_Office = #stt_garnishments.process_center_name)
-             AND (@P_Client_Id IS NULL
-                                  OR (client.client_id IN (SELECT *
-                                                       FROM   #tmp_client_id)))
-                            AND (@P_Project_Id IS NULL
-                                  OR (#stt_garnishments.idproject IN (SELECT *
+      SELECT   (CASE
+                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                    'GARNISHMENT'
+                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                    'TRUST'
+                  ELSE
+                    'GARNISHMENT'
+                END) AS record_type,
+               #stt_Garnishments.idpay_sheet,
+               STUFF((SELECT DISTINCT
+                             concat(',', bank_no)
+                      FROM   Capspay.Aa_Bank a2
+                      WHERE  a2.bank_id = COALESCE(MAX(psp.bank_id), MAX(prgroup.bank_id), MAX(prgroup.bank_dd_id))
+                             AND a2.is_deleted = 0
+                      FOR Xml Path ('')), 1, 1, '') AS bank_number,
+               MIN(psp.check_number) AS check_number,
+               CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
+               #stt_Garnishments.eor_employee_ssn AS employee_number,
+               #stt_Garnishments.eor_employee_last_name AS last_name,
+               #stt_Garnishments.eor_employee_first_name AS first_name,
+               #stt_Garnishments.garnishment_type AS deduction_code,
+               SUM(#stt_Garnishments.deduction_amount) AS deduction_amount,
+               --	#stt_garnishments.deduction_description AS deduction_description,
+               (CASE
+                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                    'GARNISHMENT'
+                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                    'MINOR TRUST FUND'
+                  ELSE
+                    'GARNISHMENT'
+                END) AS deduction_description,
+               (CASE
+                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                    garnish_vendor.am_vendor_no
+                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                    vendor.am_vendor_no
+                  ELSE
+                    NULL
+                END) AS vendor_number,
+               (CASE
+                  WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
+                    garnish_vendor.vendor_name
+                  WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+                    vendor.vendor_name
+                  ELSE
+                    NULL
+                END) AS vendor_name,
+               vendor2.am_vendor_no AS vendor_number2,
+               vendor2.vendor_name AS vendor_name2,
+               eog.case_identifier AS case_identifier,
+               eog.order_identifier AS order_identifier,
+               eog.identifier AS identifier,
+               Aa_Eor.corp_name AS eor_corp_name,
+               (CASE
+                  WHEN @P_Sortby = '2' THEN
+                    #stt_Garnishments.garnishment_type
+                  WHEN @P_Sortby = '1' THEN
+                    #stt_Garnishments.garnishment_type
+                  WHEN @P_Sortby = '4' THEN
+                    #stt_Garnishments.eor_employee_ssn
+                  WHEN @P_Sortby = '3' THEN
+                    #stt_Garnishments.eor_employee_ssn
+                  ELSE
+                    #stt_Garnishments.garnishment_type
+                END) AS xsortby,
+               (CASE
+                  WHEN @P_Sortby = '2' THEN
+                    #stt_Garnishments.deduction_description
+                  WHEN @P_Sortby = '1' THEN
+                    #stt_Garnishments.garnishment_type
+                  WHEN @P_Sortby = '4' THEN
+                    #stt_Garnishments.eor_employee_ssn
+                  WHEN @P_Sortby = '3' THEN
+                    #stt_Garnishments.eor_employee_ssn
+                  ELSE
+                    #stt_Garnishments.deduction_description
+                END) AS sort1,
+               (CASE
+                  WHEN @P_Sortby = '2' THEN
+                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                  WHEN @P_Sortby = '1' THEN
+                    #stt_Garnishments.eor_employee_ssn
+                  WHEN @P_Sortby = '4' THEN
+                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                  WHEN @P_Sortby = '3' THEN
+                    #stt_Garnishments.garnishment_type
+                  ELSE
+                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                END) AS sort2,
+               (CASE
+                  WHEN @P_Sortby = '2' THEN
+                    #stt_Garnishments.eor_employee_ssn
+                  WHEN @P_Sortby = '1' THEN
+                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                  WHEN @P_Sortby = '4' THEN
+                    #stt_Garnishments.garnishment_type
+                  WHEN @P_Sortby = '3' THEN
+                    CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+                  ELSE
+                    #stt_Garnishments.eor_employee_ssn
+                END) AS sort3,
+               (CASE
+                  WHEN @P_Sortby = '2' THEN
+                    #stt_Garnishments.garnishment_type
+                  WHEN @P_Sortby = '1' THEN
+                    #stt_Garnishments.garnishment_type
+                  WHEN @P_Sortby = '4' THEN
+                    NULL
+                  WHEN @P_Sortby = '3' THEN
+                    NULL
+                  ELSE
+                    #stt_Garnishments.garnishment_type
+                END) AS sort4
+      FROM      #stt_garnishments
+      LEFT JOIN Capspay.Eo_Eor_Employee_Garnishment eog ON eog.eor_employee_garnishment_id = #stt_Garnishments.ideor_employee_garnishment
+                                                           AND eog.is_deleted = 0
+      LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund fund ON fund.eor_employee_minor_trust_fund_id = #stt_Garnishments.ideor_employee_minor_trust_fund
+                                                                 AND fund.is_deleted = 0
+      LEFT JOIN Capspay.Pr_Vendor vendor ON fund.pr_vendor_id = vendor.pr_vendor_id
+                                            AND vendor.is_deleted = 0
+      LEFT JOIN Capspay.Pr_Vendor vendor2 ON fund.pr_vendor2_id = vendor2.pr_vendor_id
+                                             AND vendor2.is_deleted = 0
+      LEFT JOIN Capspay.Pr_Vendor garnish_vendor ON garnish_vendor.pr_vendor_id = eog.pr_vendor_id
+                                                    AND garnish_vendor.is_deleted = 0
+      LEFT JOIN Capspay.Ps_Payment psp ON psp.pay_sheet_id = #stt_Garnishments.idpay_sheet
+                                          AND psp.is_deleted = 0
+      LEFT JOIN Capspay.Pr_Invoice_Group prgroup ON prgroup.invoice_group_id = #stt_Garnishments.idinvoice_group
+                                                    AND prgroup.is_deleted = 0
+      LEFT JOIN Capspay.Aa_Bank aa_bank ON Aa_Bank.bank_id = COALESCE(psp.bank_id, prgroup.bank_id, prgroup.bank_dd_id)
+                                           AND Aa_Bank.is_deleted = 0
+      LEFT JOIN Capspay.Aa_Eor aa_eor ON Aa_Eor.eor_id = #stt_Garnishments.ideor
+      LEFT JOIN Capspay.Cl_Client client ON client.client_id = #stt_Garnishments.idclient
+      WHERE     (isnull(CONVERT(VARCHAR, @P_Office), '') = ''
+                  OR @P_Office = #stt_Garnishments.process_center_name)
+                AND (@P_Client_Id IS NULL
+                      OR (client.client_id IN (SELECT *
+                                               FROM   #tmp_client_id)))
+                AND (@P_Project_Id IS NULL
+                      OR (#stt_Garnishments.idproject IN (SELECT *
                                                           FROM   #tmp_project_id)))
-             AND (isnull(CONVERT(VARCHAR, @P_Invoice_Group_Id_From), '') = ''
-                   OR @P_Invoice_Group_Id_From <= #stt_garnishments.idinvoice_group)
-             AND (isnull(CONVERT(VARCHAR, @P_Invoice_Group_Id_To), '') = ''
-                   OR @P_Invoice_Group_Id_To >= #stt_garnishments.idinvoice_group)
-             AND (isnull(CONVERT(VARCHAR, @P_DeductionCodeRange_From), '') = ''
-                   OR @P_DeductionCodeRange_From <= #stt_garnishments.garnishment_type)
-             AND (isnull(CONVERT(VARCHAR, @P_DeductionCodeRange_To), '') = ''
-                   OR @P_DeductionCodeRange_To >= #stt_garnishments.garnishment_type)
-             AND (isnull(CONVERT(VARCHAR, @P_SSN_From), '') = ''
-                   OR @P_SSN_From <= #stt_garnishments.eor_employee_ssn)
-             AND (isnull(CONVERT(VARCHAR, @P_SSN_To), '') = ''
-                   OR @P_SSN_To >= #stt_garnishments.eor_employee_ssn)
-             AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_InvoiceDate_From)), '') = ''
-                   OR CONVERT(DATE, @P_InvoiceDate_From) <= prgroup.pay_date)
-             AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_InvoiceDate_To)), '') = ''
-                   OR CONVERT(DATE, @P_InvoiceDate_To) >= prgroup.pay_date)
-             AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_CheckDate_From)), '') = ''
-                   OR CAST(CONVERT(DATE, @P_CheckDate_From) AS VARCHAR(50)) <= CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50)))
-             AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_CheckDate_To)), '') = ''
-                   OR CAST(CONVERT(DATE, @P_CheckDate_To) AS VARCHAR(50)) >= CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50)))
-             AND (isnull(CONVERT(VARCHAR, @P_EOR), '') = ''
-                   OR @P_EOR = #stt_garnishments.ideor)
-             AND prgroup.is_sent_to_accounting = 1
-             AND #stt_garnishments.is_checks_printed = 1
-             AND EXISTS(SELECT 1
-                        FROM   CapsPay.Pr_Invoice_Group prgroup
-                               INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = prgroup.Invoice_Group_Id
-                                                        AND inv.Is_Deleted = 0
-                                                        AND prgroup.Is_Deleted = 0
-                               INNER JOIN CapsPay.Pa_Batch batch ON batch.Invoice_Id = inv.Invoice_Id
-                                                      AND batch.Is_Deleted = 0
-                        WHERE  prgroup.Invoice_Group_Id = #stt_garnishments.idinvoice_group
-                               AND (isnull(CONVERT(VARCHAR, @P_Invoice_From), '') = ''
-                                     OR @P_Invoice_From <= inv.invoice_num)
-                               AND (isnull(CONVERT(VARCHAR, @P_Invoice_To), '') = ''
-                                     OR @P_Invoice_To >= inv.invoice_num)
-                               AND (isnull(CONVERT(VARCHAR, @P_Batch_From), '') = ''
-                                     OR @P_Batch_From <= batch.Batch_Id)
-                               AND (isnull(CONVERT(VARCHAR, @P_Batch_To), '') = ''
-                                     OR @P_Batch_To >= batch.Batch_Id))
-      GROUP  BY
-        #stt_garnishments.idpay_sheet,
-        CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50)),
-        #stt_garnishments.eor_employee_ssn,
-        #stt_garnishments.eor_employee_last_name,
-        #stt_garnishments.eor_employee_first_name,
-        #stt_garnishments.garnishment_type,
+                AND (isnull(CONVERT(VARCHAR, @P_Invoice_Group_Id_From), '') = ''
+                      OR @P_Invoice_Group_Id_From <= #stt_Garnishments.idinvoice_group)
+                AND (isnull(CONVERT(VARCHAR, @P_Invoice_Group_Id_To), '') = ''
+                      OR @P_Invoice_Group_Id_To >= #stt_Garnishments.idinvoice_group)
+                --AND (isnull(CONVERT(VARCHAR, @P_Deductioncoderange_From), '') = ''
+                --      OR #stt_Garnishments.garnishment_type IN (SELECT CONVERT(VARCHAR,deduction_code_id)
+                --                                                FROM   #tmp_deduction_code_id))
+                AND (isnull(CONVERT(VARCHAR, @P_Ssn_From), '') = ''
+                      OR @P_Ssn_From <= #stt_Garnishments.eor_employee_ssn)
+                AND (isnull(CONVERT(VARCHAR, @P_Ssn_To), '') = ''
+                      OR @P_Ssn_To >= #stt_Garnishments.eor_employee_ssn)
+                AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_Invoicedate_From)), '') = ''
+                      OR CONVERT(DATE, @P_Invoicedate_From) <= prgroup.pay_date)
+                AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_Invoicedate_To)), '') = ''
+                      OR CONVERT(DATE, @P_Invoicedate_To) >= prgroup.pay_date)
+                AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_Checkdate_From)), '') = ''
+                      OR CAST(CONVERT(DATE, @P_Checkdate_From) AS VARCHAR(50)) <= CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50)))
+                AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_Checkdate_To)), '') = ''
+                      OR CAST(CONVERT(DATE, @P_Checkdate_To) AS VARCHAR(50)) >= CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50)))
+                AND (isnull(CONVERT(VARCHAR, @P_Eor), '') = ''
+                      OR @P_Eor = #stt_Garnishments.ideor)
+                AND prgroup.is_sent_to_accounting = 1
+                AND #stt_Garnishments.is_checks_printed = 1
+                AND EXISTS(SELECT     1
+                           FROM       Capspay.Pr_Invoice_Group prgroup
+                           INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = prgroup.invoice_group_id
+                                                                AND inv.is_deleted = 0
+                                                                AND prgroup.is_deleted = 0
+                           INNER JOIN Capspay.Pa_Batch batch ON batch.invoice_id = inv.invoice_id
+                                                                AND batch.is_deleted = 0
+                           WHERE      prgroup.invoice_group_id = #stt_Garnishments.idinvoice_group
+                                      AND (isnull(CONVERT(VARCHAR, @P_Invoice_From), '') = ''
+                                            OR @P_Invoice_From <= inv.invoice_num)
+                                      AND (isnull(CONVERT(VARCHAR, @P_Invoice_To), '') = ''
+                                            OR @P_Invoice_To >= inv.invoice_num)
+                                      AND (isnull(CONVERT(VARCHAR, @P_Batch_From), '') = ''
+                                            OR @P_Batch_From <= batch.batch_id)
+                                      AND (isnull(CONVERT(VARCHAR, @P_Batch_To), '') = ''
+                                            OR @P_Batch_To >= batch.batch_id))
+      GROUP     BY
+        #stt_Garnishments.idpay_sheet,
+        CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50)),
+        #stt_Garnishments.eor_employee_ssn,
+        #stt_Garnishments.eor_employee_last_name,
+        #stt_Garnishments.eor_employee_first_name,
+        #stt_Garnishments.garnishment_type,
         --	#stt_garnishments.deduction_amount,
-        #stt_garnishments.deduction_description,
+        #stt_Garnishments.deduction_description,
         (CASE
-           WHEN #stt_garnishments.ideor_employee_garnishment IS NOT NULL THEN
+           WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
              'GARNISHMENT'
-           WHEN #stt_garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+           WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
              'TRUST'
            ELSE
              'GARNISHMENT'
          END),
         (CASE
-           WHEN #stt_garnishments.ideor_employee_garnishment IS NOT NULL THEN
+           WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
              'GARNISHMENT'
-           WHEN #stt_garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+           WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
              'MINOR TRUST FUND'
            ELSE
              'GARNISHMENT'
          END),
         (CASE
-           WHEN #stt_garnishments.ideor_employee_garnishment IS NOT NULL THEN
+           WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
              garnish_vendor.am_vendor_no
-           WHEN #stt_garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+           WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
              vendor.am_vendor_no
            ELSE
              NULL
          END),
         (CASE
-           WHEN #stt_garnishments.ideor_employee_garnishment IS NOT NULL THEN
+           WHEN #stt_Garnishments.ideor_employee_garnishment IS NOT NULL THEN
              garnish_vendor.vendor_name
-           WHEN #stt_garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
+           WHEN #stt_Garnishments.ideor_employee_minor_trust_fund IS NOT NULL THEN
              vendor.vendor_name
            ELSE
              NULL
@@ -932,61 +916,61 @@ AS
         eog.case_identifier,
         eog.order_identifier,
         eog.identifier,
-        aa_eor.corp_name,
+        Aa_Eor.corp_name,
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             #stt_garnishments.garnishment_type
-           WHEN @P_SortBy = '1' THEN
-             #stt_garnishments.garnishment_type
-           WHEN @P_SortBy = '4' THEN
-             #stt_garnishments.eor_employee_ssn
-           WHEN @P_SortBy = '3' THEN
-             #stt_garnishments.eor_employee_ssn
+           WHEN @P_Sortby = '2' THEN
+             #stt_Garnishments.garnishment_type
+           WHEN @P_Sortby = '1' THEN
+             #stt_Garnishments.garnishment_type
+           WHEN @P_Sortby = '4' THEN
+             #stt_Garnishments.eor_employee_ssn
+           WHEN @P_Sortby = '3' THEN
+             #stt_Garnishments.eor_employee_ssn
            ELSE
-             #stt_garnishments.garnishment_type
+             #stt_Garnishments.garnishment_type
          END),
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             #stt_garnishments.deduction_description
-           WHEN @P_SortBy = '1' THEN
-             #stt_garnishments.garnishment_type
-           WHEN @P_SortBy = '4' THEN
-             #stt_garnishments.eor_employee_ssn
-           WHEN @P_SortBy = '3' THEN
-             #stt_garnishments.eor_employee_ssn
+           WHEN @P_Sortby = '2' THEN
+             #stt_Garnishments.deduction_description
+           WHEN @P_Sortby = '1' THEN
+             #stt_Garnishments.garnishment_type
+           WHEN @P_Sortby = '4' THEN
+             #stt_Garnishments.eor_employee_ssn
+           WHEN @P_Sortby = '3' THEN
+             #stt_Garnishments.eor_employee_ssn
          END),
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50))
-           WHEN @P_SortBy = '1' THEN
-             #stt_garnishments.eor_employee_ssn
-           WHEN @P_SortBy = '4' THEN
-             CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50))
-           WHEN @P_SortBy = '3' THEN
-             #stt_garnishments.garnishment_type
+           WHEN @P_Sortby = '2' THEN
+             CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+           WHEN @P_Sortby = '1' THEN
+             #stt_Garnishments.eor_employee_ssn
+           WHEN @P_Sortby = '4' THEN
+             CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+           WHEN @P_Sortby = '3' THEN
+             #stt_Garnishments.garnishment_type
          END),
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             #stt_garnishments.eor_employee_ssn
-           WHEN @P_SortBy = '1' THEN
-             CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50))
-           WHEN @P_SortBy = '4' THEN
-             #stt_garnishments.garnishment_type
-           WHEN @P_SortBy = '3' THEN
-             CAST(#stt_garnishments.pay_sheet_pay_date AS VARCHAR(50))
+           WHEN @P_Sortby = '2' THEN
+             #stt_Garnishments.eor_employee_ssn
+           WHEN @P_Sortby = '1' THEN
+             CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
+           WHEN @P_Sortby = '4' THEN
+             #stt_Garnishments.garnishment_type
+           WHEN @P_Sortby = '3' THEN
+             CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50))
          END),
         (CASE
-           WHEN @P_SortBy = '2' THEN
-             #stt_garnishments.garnishment_type
-           WHEN @P_SortBy = '1' THEN
-             #stt_garnishments.garnishment_type
-           WHEN @P_SortBy = '4' THEN
+           WHEN @P_Sortby = '2' THEN
+             #stt_Garnishments.garnishment_type
+           WHEN @P_Sortby = '1' THEN
+             #stt_Garnishments.garnishment_type
+           WHEN @P_Sortby = '4' THEN
              NULL
-           WHEN @P_SortBy = '3' THEN
+           WHEN @P_Sortby = '3' THEN
              NULL
          END)
 
-      INSERT INTO #tFinal
+      INSERT INTO #tfinal
                   (xsortby,
                    cbankno,
                    cchkno,
@@ -1035,18 +1019,18 @@ AS
              sort2,
              sort3,
              sort4,
-             @Username,
+             @V_User_Name,
              eor_corp_name,
-             @ParamStr AS parameters
-      FROM   #tWorking
-      WHERE  ((isnull(CONVERT(VARCHAR, @P_RadioButton), '') = '')
-               OR (isnull(CONVERT(VARCHAR, @P_RadioButton), '') = 'All')
-               OR (isnull(CONVERT(VARCHAR, @P_RadioButton), '') = 'Deductions'
-                   AND #tWorking.record_type = 'DEDUCTION')
-               OR (isnull(CONVERT(VARCHAR, @P_RadioButton), '') = 'Garnishments'
-                   AND #tWorking.record_type = 'GARNISHMENT')
-               OR (isnull(CONVERT(VARCHAR, @P_RadioButton), '') = 'Trusts'
-                   AND #tWorking.record_type = 'TRUST'))
+             @V_Param_String AS parameters
+      FROM   #tworking
+      WHERE  ((isnull(CONVERT(VARCHAR, @P_Radiobutton), '') = '')
+               OR (isnull(CONVERT(VARCHAR, @P_Radiobutton), '') = 'All')
+               OR (isnull(CONVERT(VARCHAR, @P_Radiobutton), '') = 'Deductions'
+                   AND #tworking.record_type = 'DEDUCTION')
+               OR (isnull(CONVERT(VARCHAR, @P_Radiobutton), '') = 'Garnishments'
+                   AND #tworking.record_type = 'GARNISHMENT')
+               OR (isnull(CONVERT(VARCHAR, @P_Radiobutton), '') = 'Trusts'
+                   AND #tworking.record_type = 'TRUST'))
       GROUP  BY
         xsortby,
         bank_number,
@@ -1068,10 +1052,10 @@ AS
         sort2,
         sort3,
         sort4,
-        -- @Username,
+        -- @V_User_Name,
         eor_corp_name
 
-      --,@ParamStr
+      --,@V_Param_String
       SELECT xsortby,
              cbankno,
              cchkno,
@@ -1096,33 +1080,31 @@ AS
              user_name,
              eor_corp_name,
              parameters
-      FROM   #tFinal
+      FROM   #tfinal
       ORDER  BY
         sort1,
         sort2,
         sort3,
         sort4
-     
-	 IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL 
-		DROP TABLE #tWorking;
-     IF OBJECT_ID('tempdb..#tPayment') IS NOT NULL 
-		DROP TABLE #tPayment;
-     IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL 
-		DROP TABLE #tFinal;
-	 IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL 
-		DROP TABLE #stt_deductions;
-     IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL 
-		DROP TABLE #stt_garnishments;
-	 IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL 
-		DROP TABLE #tmp_client_id;
-     IF OBJECT_ID('tempdb..#tmp_project_Id') IS NOT NULL 
-		DROP TABLE #tmp_project_Id;
+
+      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+        DROP TABLE #tworking;
+
+      IF OBJECT_ID('tempdb..#tPayment') IS NOT NULL
+        DROP TABLE #tpayment;
+
+      IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
+        DROP TABLE #tfinal;
+
+      IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
+        DROP TABLE #stt_deductions;
+
+      IF OBJECT_ID('tempdb..#stt_garnishments') IS NOT NULL
+        DROP TABLE #stt_garnishments;
+
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id;
+
+      IF OBJECT_ID('tempdb..#tmp_project_Id') IS NOT NULL
+        DROP TABLE #tmp_project_id;
   END 
-
-
-
-
-
-
-
-
