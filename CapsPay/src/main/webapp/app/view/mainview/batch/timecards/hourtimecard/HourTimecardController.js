@@ -658,15 +658,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		return calcRate;
 	},
 
-	onBlur : function(field) {
+	onWorkStartDateBlur : function(field, e) {
 		var me = this;
+		var workEndDateField = me.lookupReference('workEndDateField')
+		field.suspendEvents();
+		if (e && e.stopEvent) e.stopEvent();
+		workEndDateField.suspendEvents();
 		if (workStartDateCascade) {
-			me.lookupReference('workEndDateField').setValue(me.lookupReference('workStartDateField').getValue());
+			workEndDateField.setValue(field.getValue());			
 		}
+		field.resumeEvents();
+		workEndDateField.resumeEvents();
 	},
-	onFocus : function(field) {
+	onWorkStartDateFocus : function(field) {
 		var me = this;
-		if (Ext.isEmpty(me.lookupReference('workEndDateField').getValue()) || me.lookupReference('workStartDateField').getValue() != me.lookupReference('workEndDateField').getValue()) {
+		var workEndDateField = me.lookupReference('workEndDateField');
+		if (Ext.isEmpty(workEndDateField.getValue()) || field.getValue() != workEndDateField.getValue()) {
 			workStartDateCascade = true;
 		} else {
 			workStartDateCascade = false;
