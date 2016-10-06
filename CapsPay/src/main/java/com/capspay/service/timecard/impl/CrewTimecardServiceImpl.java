@@ -1544,6 +1544,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						params.put("scheduleOccCode", tch.getOccupationCode());
 					}
 					
+					params.put("scheduleId", crewTimeCardHtgDetails.getScheduleId());
+					
 					params.put("startOfWeek", tcd.getGridDate());
 					HtgDayScheduleRate dayScheduleRate =  htgCalculationDao.getScaleRateInformation(params);
 					
