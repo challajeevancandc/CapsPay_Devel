@@ -176,6 +176,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		int existingOcc = 0;
 		String inUse = null;
 		try {
+			if (projectEmployeeDto.getDepartmentId() == null || projectEmployeeDto.getDepartmentId() < 1) {
+				projectEmployeeDto.setDepartmentId(null);
+			}
 			ProjectEmployee projectEmployee = new ProjectEmployee();
 			// Concurrency Control
 			if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
@@ -335,9 +338,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							if (projectEmployee.getHireLocationId() == null || projectEmployee.getHireLocationId() == 0) {
 								projectEmployee.setHireLocationId(null);
 							}
-							if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
+							/*if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 								projectEmployee.setDepartmentId(null);
-							}
+							}*/
 							projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
 							/*if (projectEmployee.getProjectEmployeeId() > 0) {
 								projectEmployeeDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
@@ -361,9 +364,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								if (projectEmployee.getHireLocationId() == null || projectEmployee.getHireLocationId() == 0) {
 									projectEmployee.setHireLocationId(null);
 								}
-								if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
+								/*if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 									projectEmployee.setDepartmentId(null);
-								}
+								}*/
 								projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
 							}
 						}
