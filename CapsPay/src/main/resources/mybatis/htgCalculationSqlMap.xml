@@ -1070,6 +1070,7 @@
 	        AND hso.occ_code = #{scheduleOccCode}        
 	        AND un.is_deleted = 0
 	        AND hc.contract_id = #{contractId}
+	        AND hs.Schedule_id = #{scheduleId}
 	         <![CDATA[AND hsr.Effective_Date <= #{startOfWeek} ]]>
 	        ORDER BY hsr.Effective_Date DESC
             OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
