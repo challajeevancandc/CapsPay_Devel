@@ -16,6 +16,15 @@ Ext.define('CapsPay.view.timecard.RulesWindow', {
 	layout : {
 		type : 'fit'
 	},
+	initComponent : function() {
+		var me = this;
+		me.callParent(arguments);
+		me.mon(Ext.getBody(), 'click', function(el, e) {
+			me.close(me.closeAction);
+		}, me, {
+			delegate : '.x-mask'
+		});
+	},
 	items : [{
 		xtype : 'grid',
 		itemId : 'rulesGrid',
