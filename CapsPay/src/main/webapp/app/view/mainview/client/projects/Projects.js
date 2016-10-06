@@ -66,6 +66,11 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			flex : 1,
 			filterField : true
 		}, {
+			text : 'Job Number',
+			dataIndex : 'jobNumber',
+			minWidth : 100,
+			filterField : true
+		}, {
 			text : 'Project Type',
 			dataIndex : 'contractType',
 			minWidth : 100,
@@ -221,12 +226,6 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		}, {
 			text : 'Option To Waive Mp',
 			dataIndex : 'isOptionToWaiveMP',
-			minWidth : 100,
-			hidden : true
-		// flex : 1,
-		}, {
-			text : 'Job Number',
-			dataIndex : 'jobNumber',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
