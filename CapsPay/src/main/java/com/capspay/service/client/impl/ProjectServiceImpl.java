@@ -107,6 +107,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					sortParams.append("numberOfBatches " + sortOrder);
 				} else if ("contactName".equalsIgnoreCase(sortColumn)) {
 					sortParams.append("contactName " + sortOrder);
+				} else if ("jobNumber".equalsIgnoreCase(sortColumn)) {
+					sortParams.append("jobNumber " + sortOrder);
 				} else {
 					sortParams.append("projectName " + sortOrder);
 				}
@@ -452,6 +454,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					filterParams.append(" AND description LIKE '%" + filter.getValue() + "%'");	
 				} else if ("contractType".equals(filter.getProperty())) {
 					filterParams.append(" AND contractType LIKE '%" + filter.getValue() + "%'");	
+				} else if ("jobNumber".equals(filter.getProperty())) {
+					filterParams.append(" AND jobNumber LIKE '%" + filter.getValue() + "%'");	
 				}
 			}
 		} else {
