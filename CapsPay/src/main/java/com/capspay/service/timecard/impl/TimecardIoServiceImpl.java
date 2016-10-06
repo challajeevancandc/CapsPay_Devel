@@ -934,22 +934,41 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
 		try {
-			BeanUtils.copyProperties(projectEmployeeOccupation, projectEmployeeOccupationDto);
+			// BeanUtils.copyProperties(projectEmployeeOccupation, projectEmployeeOccupationDto);
 			
-			if (projectEmployeeOccupation.getOccupationId() == null || projectEmployeeOccupation.getOccupationId() < 1) {
+			if (projectEmployeeOccupationDto.getOccupationId() == null || projectEmployeeOccupationDto.getOccupationId() < 1) {
 				projectEmployeeOccupation.setOccupationId(null);
 				projectEmployeeOccupation.setUpdateCount(0);
 			} else {
+				projectEmployeeOccupation = getEntityById(ProjectEmployeeOccupation.class, projectEmployeeOccupationDto.getOccupationId());
 				projectEmployeeOccupation.setUpdateCount(projectEmployeeOccupationDto.getUpdateCount() + 1);
 			}
 			projectEmployeeOccupation.setUpdateDatetime(new Date());
 			
-			projectEmployeeOccupation.setRateUnits(projectEmployeeOccupationDto.getRateUnits());
-			projectEmployeeOccupation.setPayRate(projectEmployeeOccupationDto.getPayRate());
+			projectEmployeeOccupation.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+			projectEmployeeOccupation.setDistantGuaranteeDays(projectEmployeeOccupationDto.getDistantGuaranteeDays());
+			projectEmployeeOccupation.setDistantGuaranteeHours(projectEmployeeOccupationDto.getDistantGuaranteeHours());
+			projectEmployeeOccupation.setDistantHourlyOTRate(projectEmployeeOccupationDto.getDistantHourlyOTRate());
+			projectEmployeeOccupation.setDistantHourlyPayRate(projectEmployeeOccupationDto.getDistantHourlyPayRate());
+			projectEmployeeOccupation.setDistantPayPremiumOTBasedOn(projectEmployeeOccupationDto.getDistantPayPremiumOTBasedOn());
+			projectEmployeeOccupation.setDistantPayRate(projectEmployeeOccupationDto.getDistantPayRate());
+			projectEmployeeOccupation.setDistantProductionFee(projectEmployeeOccupationDto.getDistantProductionFee());
+			projectEmployeeOccupation.setDistantProductionFeeCap(projectEmployeeOccupationDto.getDistantProductionFeeCap());
+			projectEmployeeOccupation.setGuaranteeDays(projectEmployeeOccupationDto.getGuaranteeDays());
+			projectEmployeeOccupation.setGuaranteeHours(projectEmployeeOccupationDto.getGuaranteeHours());
+			projectEmployeeOccupation.setHourlyOTRate(projectEmployeeOccupationDto.getHourlyOTRate());
 			projectEmployeeOccupation.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
+			projectEmployeeOccupation.setIsPayPremiumOT(projectEmployeeOccupationDto.getIsPayPremiumOT());
+			projectEmployeeOccupation.setMinimumCallHours(projectEmployeeOccupationDto.getMinimumCallHours());
+			projectEmployeeOccupation.setPayPremiumOTBasedOn(projectEmployeeOccupationDto.getPayPremiumOTBasedOn());
+			projectEmployeeOccupation.setPayRate(projectEmployeeOccupationDto.getPayRate());
+			projectEmployeeOccupation.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
+			projectEmployeeOccupation.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
+			projectEmployeeOccupation.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
+			
+			projectEmployeeOccupation.setRateUnits(projectEmployeeOccupationDto.getRateUnits());
 			projectEmployeeOccupation.setEffectiveDate(projectEmployeeOccupationDto.getEffectiveDate());
 			projectEmployeeOccupation.setProjectEmployeeId(projectEmployeeOccupationDto.getProjectEmployeeId());
-			projectEmployeeOccupation.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 			projectEmployeeOccupation.setUpdateUser(projectEmployeeOccupationDto.getUpdateUser());
 			projectEmployeeOccupation.setDeleted(0);
 
