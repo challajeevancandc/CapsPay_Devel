@@ -228,14 +228,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (gtnData.getIsSupplementalPay() == 0) {
 					ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
 							new Hours(gtnData.getFedHours()),			                                    //Hours
-							getMoney(gtnData.getFedWages()), 												//Wages
+							getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
 							Money.zero(), 																		//MTD
 							Money.zero(), 																		//QTD
 							getMoney(gtnData.getYtdMediWages()));											//YTD
 				} else {
 					ste.setWages(TAX_CODE_FEDERAL, WageType.SUPPLEMENTAL, 
 							new Hours(gtnData.getFedHours()),			                                    //Hours
-							getMoney(gtnData.getFedWages()), 												//Wages
+							getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
 							Money.zero(), 																		//MTD
 							Money.zero(), 																		//QTD
 							getMoney(gtnData.getYtdMediWages()));											//YTD
