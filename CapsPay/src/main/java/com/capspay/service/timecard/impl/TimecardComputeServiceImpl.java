@@ -997,8 +997,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				} else {
 					// Weekly
 					if (originalTch.getGuaranteeHours().compareTo(HtgConstants.HOURS_24) >= 0) {
+						BigDecimal dayGuarHours = originalTch.getGuaranteeHours().divide(new BigDecimal(originalTch.getGuaranteeDays()), 2, RoundingMode.HALF_UP);
+						dayGuarHours = HtgServiceHelper.calculateHours(otRule, RATE_UNIT_DAY, dayGuarHours);
+						
+						BigDecimal dailyRate = originalTch.getNegotiationRate().divide(new BigDecimal(originalTch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
+						
 						if (originalTch.getGuaranteeHours().compareTo(otRule.getWeekOtAfter()) <= 0) {
-							tch.setHourlyPayRate(originalTch.getNegotiationRate().divide(originalTch.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
+							tch.setHourlyPayRate(dailyRate.divide(dayGuarHours, 6, RoundingMode.HALF_UP));
 						} else {
 							// e.g. Guar 54 hours with 1.5 OT after 40
 							// 54 - 40 = 14 * 1.5 = 21 + 40 = 61
@@ -1008,6 +1013,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							tch.setHourlyPayRate(originalTch.getNegotiationRate().divide(temp, 6, RoundingMode.HALF_UP));
 						}
 					} 
+					
+					
 					tch.setGuaranteeHours(originalTch.getGuaranteeHours().divide(new BigDecimal(originalTch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
 				}
 			}

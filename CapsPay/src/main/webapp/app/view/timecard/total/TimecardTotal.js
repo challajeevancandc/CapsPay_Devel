@@ -17,6 +17,15 @@ Ext.define('CapsPay.view.timecard.total.TimecardTotal', {
 	layout : {
 		type : 'fit'
 	},
+	initComponent : function() {
+		var me = this;
+		me.callParent(arguments);
+		me.mon(Ext.getBody(), 'click', function(el, e) {
+			me.close(me.closeAction);
+		}, me, {
+			delegate : '.x-mask'
+		});
+	},
 	buttonAlign : 'left',
 	items : [{
 		xtype : 'grid',
