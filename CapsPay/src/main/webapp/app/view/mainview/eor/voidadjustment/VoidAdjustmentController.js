@@ -741,39 +741,6 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		}
 	},
 	
-	voidAdjustmentSearchValid : function() {
-		var me = this;
-		var currentForm = me.lookupReference('northVoidAdjustmentForm').getValues();
-		
-		if (!Ext.isEmpty(currentForm.eorEmployeeId)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.projectId)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.officeId)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.bankId)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.invoiceGroupIdFrom)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.invoiceGroupIdTo)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.batchIdFrom)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.batchIdTo)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.checkNumberFrom)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.checkNumberTo)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.payDateFrom)) {
-			return false;
-		} else if (!Ext.isEmpty(currentForm.payDateTo)) {
-			return false;
-		} else {
-			return true;
-		}
-	},
-
 	getVoidAdjustmentList : function(selectedRecord) {
 		var me = this;
 		var currentForm = me.lookupReference('northVoidAdjustmentForm').getValues();
@@ -793,7 +760,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			currentForm.payDateTo = currentForm.payDateFrom;
 		}
 
-		if (me.voidAdjustmentSearchValid()) {
+		if (Ext.isEmpty(currentForm.eorEmployeeId) && Ext.isEmpty(currentForm.projectId) && Ext.isEmpty(currentForm.officeId) && Ext.isEmpty(currentForm.bankId) && Ext.isEmpty(currentForm.invoiceGroupIdFrom) && Ext.isEmpty(currentForm.invoiceGroupIdTo) && Ext.isEmpty(currentForm.batchIdFrom)
+				&& Ext.isEmpty(currentForm.batchIdTo) && Ext.isEmpty(currentForm.checkNumberFrom) && Ext.isEmpty(currentForm.checkNumberTo) && Ext.isEmpty(currentForm.payDateFrom) && Ext.isEmpty(currentForm.payDateTo)) {
 			Ext.Msg.alert("Void/Adjustment Search Error", "At least one search parameter must be submitted.");
 			return;
 		}
