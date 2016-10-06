@@ -40,12 +40,7 @@ public class InvoiceGroupDto implements Serializable {
 	int isExecutivePay;
 	int isPriorYearW2;
 	int isAdjustedPreCloseW2;
-	int isAchDebit;
-	int isAchDebitapproved;
-	Date achDebitApprovedDate;
-	int achDebitApprovedBy;
-	int isCodAchClient;
-	String achDebitApprovedByUser;
+	
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -287,52 +282,4 @@ public class InvoiceGroupDto implements Serializable {
 		this.isAdjustedPreCloseW2 = isAdjustedPreCloseW2;
 	}
 
-	public int getIsAchDebit() {
-		return isAchDebit;
-	}
-
-	public void setIsAchDebit(int isAchDebit) {
-		this.isAchDebit = isAchDebit;
-	}
-
-	public int getIsAchDebitapproved() {
-		return isAchDebitapproved;
-	}
-
-	public void setIsAchDebitapproved(int isAchDebitapproved) {
-		this.isAchDebitapproved = isAchDebitapproved;
-	}
-
-	public Date getAchDebitApprovedDate() {
-		return achDebitApprovedDate;
-	}
-
-	public void setAchDebitApprovedDate(Date achDebitApprovedDate) {
-		this.achDebitApprovedDate = achDebitApprovedDate;
-	}
-
-	public int getAchDebitApprovedBy() {
-		return achDebitApprovedBy;
-	}
-
-	public void setAchDebitApprovedBy(int achDebitApprovedBy) {
-		this.achDebitApprovedBy = achDebitApprovedBy;
-	}
-
-	public int getIsCodAchClient() {
-		return isCodAchClient;
-	}
-
-	public void setIsCodAchClient(int isCodAchClient) {
-		this.isCodAchClient = isCodAchClient;
-	}
-
-	public String getAchDebitApprovedByUser() {
-		return achDebitApprovedByUser;
-	}
-
-	public void setAchDebitApprovedByUser(String achDebitApprovedByUser) {
-		this.achDebitApprovedByUser = achDebitApprovedByUser;
-	}
-	
 }

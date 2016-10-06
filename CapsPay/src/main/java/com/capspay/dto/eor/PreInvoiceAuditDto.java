@@ -61,6 +61,14 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String date; // payDateAsString
 	
 	private int totalCount;
+	
+	// ACH
+	private int isAchDebit;
+	private int isAchDebitapproved;
+	private Date achDebitApprovedDate;
+	private int achDebitApprovedBy;
+	private int isCodAchClient;
+	private String achDebitApprovedByUser;
 
 	public Integer getOfficeId() {
 		return officeId;
@@ -436,6 +444,54 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setTotalCount(int totalCount) {
 		this.totalCount = totalCount;
+	}
+
+	public int getIsAchDebit() {
+		return isAchDebit;
+	}
+
+	public void setIsAchDebit(int isAchDebit) {
+		this.isAchDebit = isAchDebit;
+	}
+
+	public int getIsAchDebitapproved() {
+		return isAchDebitapproved;
+	}
+
+	public void setIsAchDebitapproved(int isAchDebitapproved) {
+		this.isAchDebitapproved = isAchDebitapproved;
+	}
+
+	public Date getAchDebitApprovedDate() {
+		return achDebitApprovedDate;
+	}
+
+	public void setAchDebitApprovedDate(Date achDebitApprovedDate) {
+		this.achDebitApprovedDate = achDebitApprovedDate;
+	}
+
+	public int getAchDebitApprovedBy() {
+		return achDebitApprovedBy;
+	}
+
+	public void setAchDebitApprovedBy(int achDebitApprovedBy) {
+		this.achDebitApprovedBy = achDebitApprovedBy;
+	}
+
+	public int getIsCodAchClient() {
+		return isCodAchClient;
+	}
+
+	public void setIsCodAchClient(int isCodAchClient) {
+		this.isCodAchClient = isCodAchClient;
+	}
+
+	public String getAchDebitApprovedByUser() {
+		return achDebitApprovedByUser;
+	}
+
+	public void setAchDebitApprovedByUser(String achDebitApprovedByUser) {
+		this.achDebitApprovedByUser = achDebitApprovedByUser;
 	}
 
 }

@@ -108,18 +108,6 @@ public class InvoiceGroup implements Serializable {
 	@Column(name = "Is_Adjusted_Pre_Close_W2")
 	private Integer isAdjustedPreCloseW2 = 0;
 	
-	@Column(name = "Is_ACH_Debit")
-	private int isAchDebit = 0;
-	
-	@Column(name = "Is_ACH_Debit_Approved")
-	private int isAchDebitapproved = 0;
-	
-	@Column(name = "ACH_Debit_Approve_Date")
-	private Date achDebitApprovedDate;
-	
-	@Column(name = "ACH_Debit_Approve_By")
-	private int achDebitApprovedBy;
-
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -358,38 +346,6 @@ public class InvoiceGroup implements Serializable {
 
 	public void setIsAdjustedPreCloseW2(Integer isAdjustedPreCloseW2) {
 		this.isAdjustedPreCloseW2 = isAdjustedPreCloseW2;
-	}
-
-	public int getIsAchDebit() {
-		return isAchDebit;
-	}
-
-	public void setIsAchDebit(int isAchDebit) {
-		this.isAchDebit = isAchDebit;
-	}
-
-	public int getIsAchDebitapproved() {
-		return isAchDebitapproved;
-	}
-
-	public void setIsAchDebitapproved(int isAchDebitapproved) {
-		this.isAchDebitapproved = isAchDebitapproved;
-	}
-
-	public Date getAchDebitApprovedDate() {
-		return achDebitApprovedDate;
-	}
-
-	public void setAchDebitApprovedDate(Date achDebitApprovedDate) {
-		this.achDebitApprovedDate = achDebitApprovedDate;
-	}
-
-	public int getAchDebitApprovedBy() {
-		return achDebitApprovedBy;
-	}
-
-	public void setAchDebitApprovedBy(int achDebitApprovedBy) {
-		this.achDebitApprovedBy = achDebitApprovedBy;
 	}
 
 }
