@@ -17,6 +17,15 @@ Ext.define('CapsPay.view.timecard.fringe.Fringe', {
 	height : 500,
 
 	title : 'Fringes',
+	initComponent : function() {
+		var me = this;
+		me.callParent(arguments);
+		me.mon(Ext.getBody(), 'click', function(el, e) {
+			me.close(me.closeAction);
+		}, me, {
+			delegate : '.x-mask'
+		});
+	},
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
