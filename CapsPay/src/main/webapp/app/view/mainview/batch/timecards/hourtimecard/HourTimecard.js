@@ -236,6 +236,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							format : 'm/d/Y',
 							reference : 'startOfWeekField',
 							name : 'startOfWeek',
+							selectOnFocus: true,
 							tabIndex : 1
 						}, {
 							xtype : 'datefield',
@@ -246,12 +247,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							allowBlank : false,
 							reference : 'workStartDateField',
 							name : 'workStartDate',
+							selectOnFocus: true,
 							/*
 							 * itemId: 'workStartDateField', vtype: 'daterange', endDateField: 'workEndDateField',
 							 */
 							listeners : {
-								blur : 'onBlur',
-								focus : 'onFocus'
+								blur : 'onWorkStartDateBlur',
+								focus : 'onWorkStartDateFocus'
 							}
 						}, {
 							xtype : 'datefield',
@@ -261,6 +263,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							format : 'm/d/Y',
 							submitFormat : 'D m/d/Y',
 							allowBlank : false,
+							selectOnFocus: true,
 							reference : 'workEndDateField',
 							name : 'workEndDate'							
 						/*
