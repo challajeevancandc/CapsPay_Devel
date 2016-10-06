@@ -91,6 +91,12 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 						var invoiceController = invoiceView.getController();
 						invoiceController.onRefreshBtnClick();
 					}
+				} else if (nodeText == 'Batches') {
+					var batchView = Ext.ComponentQuery.query('project-batches')[0];
+					if (batchView != undefined) {
+						var batchController = batchView.getController();
+						batchController.onRefreshBtnClick();
+					}
 				}
 			} else {
 				var xtypeOfView = record.get('xtype');
