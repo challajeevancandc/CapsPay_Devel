@@ -38,6 +38,20 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		disabled : true,
 		reference : 'btnShowErrorWarnings',
 		handler : 'onShowErrorWarningsBtnClick'
+	},{
+		xtype : 'displayfield',
+		fieldLabel : 'Approved UserId',
+		width : '100%',
+		maxWidth : 200,
+		reference : 'approvedUserId',
+		hidden : true
+	},{
+		xtype : 'displayfield',
+		fieldLabel : 'Approved Date',
+		width : '100%',
+		maxWidth : 250,
+		reference : 'approvedDate',
+		hidden : true
 	}]
 
 });

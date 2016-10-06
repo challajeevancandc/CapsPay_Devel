@@ -132,6 +132,34 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			reference : 'btnShowErrorWarnings',
 			handler : 'onShowErrorWarningsBtnClick'
 		}]
+	},{
+		columnWidth : 0.10,
+		xtype : 'container',
+		maxWidth : 150,
+		defaults : {
+			labelAlign : 'top',
+			width : '100%'
+		},
+		items : [{
+			xtype : 'displayfield',
+			fieldLabel : 'Approved UserId',
+			reference : 'approvedUserId',
+			hidden : true
+		}]
+	},{
+		columnWidth : 0.20,
+		xtype : 'container',
+		maxWidth : 200,
+		defaults : {
+			labelAlign : 'top',
+			width : '100%'
+		},
+		items : [{
+			xtype : 'displayfield',
+			fieldLabel : 'Approved Date',
+			reference : 'approvedDate',
+			hidden : true
+		}]
 	}]
 
 });

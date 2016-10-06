@@ -30,7 +30,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			enableTextSelection:true,
 			// based upon adjustment change the row color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
-
+				if (record.get('isAchDebitApproved') === 1) {
+					return 'bw-grid-adjustment-cpg';
+				}
 				if (record.get('isAdjustment') === 1) {
 					if (record.get('isChecksPrinted') === 1) {
 						if (record.get('isOnHold') === 1) {
@@ -516,6 +518,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			width : 100,
 			hidden : true,
 			dataIndex : 'isExecutivePay'
+		}, {
+			text : 'ACHDebit',
+			width : 100,
+			dataIndex : 'isAchDebit'
 		}],
 		bind : {
 			store : '{invoiceList}'
@@ -604,9 +610,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			}/*
-				 * , { xtype : 'button', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', disabled : true, handler : 'onClearFilterBtnClick' }
-				 */
+			}, {
+				xtype : 'button',
+				text : 'ACH Debit',
+				reference : 'achDebitBtn',
+				handler : 'onACHDebitBtnClick'
+			}, {
+				xtype : 'button',
+				text : 'ACH Debit Approved',
+				reference : 'achDebitApprovedBtn',
+				handler : 'onACHDebitApprovedBtnClick'
+			}
 			]
 		}],
 		region : 'south',
