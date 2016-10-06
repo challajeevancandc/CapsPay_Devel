@@ -38,7 +38,6 @@ import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.DateUtil;
-import com.symmetry.ste.BenefitType;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
@@ -222,7 +221,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			
 			// Calculate MEDICARE 2 taxes.
-			if (gtnData.getIsExemptMedi() == 0 & gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0 && gtnData.getIsBilling() == 0) {
+			if (gtnData.getIsExemptMedi() == 0 && gtnData.getYtdMediWages().compareTo(new BigDecimal(200000)) >= 0 
+					&& gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0 && gtnData.getIsBilling() == 0) {
 				// Calculated MEDICARE and MEDICARE 2 taxes separately
 				// ste.clearPayrollCalculations();
 				if (gtnData.getIsSupplementalPay() == 0) {
