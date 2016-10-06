@@ -82,5 +82,26 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'isAchDebit',
+		type : 'int'
+	}, {
+		name : 'isCodAchClient',
+		type : 'int'
+	}, {
+		name : 'isAchDebitApproved',
+		type : 'int'
+	}, {
+		name : 'achDebitApprovedDate',
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.achDebitApprovedDate), Helper.getDefaultDateTimeFormat());
+		}
+	}, {
+		name : 'achDebitApprovedBy',
+		type : 'int'
+	}, {
+		name : 'achDebitApprovedByUser ',
+		type : 'string'
 	}]
 });

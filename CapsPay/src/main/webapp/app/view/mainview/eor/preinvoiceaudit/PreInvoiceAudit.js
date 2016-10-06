@@ -31,10 +31,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			// based upon adjustment change the row
 			// color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
-				if (record.get('isAdjustment') === 1)
+				if (record.get('isAchDebitApproved') === 1) {
+					return 'bw-grid-adjustment-cpg';
+				}
+				if (record.get('isAdjustment') === 1) {
 					return 'bw-grid-adjustment';
-				else
+				} else {
 					return 'bw-grid-open';
+				}
 			}
 		},
 		reference : 'preInvoiceAuditListGrid',
@@ -363,6 +367,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			width : 80,
 			hidden : false,
 			dataIndex : 'warnings'
+		}, {
+			text : 'ACHDebit',
+			width : 100,
+			dataIndex : 'isAchDebit'
 		}],
 		bind : {
 			store : '{preInvoiceGroupList}'
@@ -441,10 +449,18 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				text : 'Refresh',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
+			}, {
+				xtype : 'button',
+				text : 'ACH Debit',
+				reference : 'achDebitBtn',
+				handler : 'onACHDebitBtnClick'
+			}, {
+				xtype : 'button',
+				text : 'ACH Debit Approved',
+				reference : 'achDebitApprovedBtn',
+				handler : 'onACHDebitApprovedBtnClick'
 			}
-			/*
-			 * , { xtype : 'button', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', disabled : true, handler : 'onClearFilterBtnClick' }
-			 */]
+			]
 		}],
 		region : 'south',
 		url : 'preInvoiceAuditController/updateDueDateOfInvoiceGroup',

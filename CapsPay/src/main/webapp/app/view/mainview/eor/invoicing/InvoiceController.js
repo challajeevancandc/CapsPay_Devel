@@ -52,6 +52,37 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					'printerType' : 'reportPrinter'
 				});
 				reportPrinterStore.load();
+				
+				var invoiceGroupData = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
+				var achDebitBtn = me.lookupReference('achDebitBtn');
+				var achDebitApprovedBtn = me.lookupReference('achDebitApprovedBtn');
+				var approvedUserId = me.lookupReference('approvedUserId');
+				var approvedDate = me.lookupReference('approvedDate');
+				var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit",null);
+				var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval",null);
+				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+					achDebitBtn.enable();
+				} else {
+					achDebitBtn.disable();
+				}
+				
+				if (isAchDebitApprovedAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit == 1 && invoiceGroupData.isAchDebitApproved != 1) {
+					achDebitApprovedBtn.enable();
+				} else {
+					achDebitApprovedBtn.disable();
+				}
+				
+				if (invoiceGroupData.isAchDebitApproved == 1) {
+					approvedUserId.setValue(invoiceGroupData.achDebitApprovedByUser);
+					approvedDate.setValue(Ext.util.Format.date(new Date(invoiceGroupData.achDebitApprovedDate), Helper.getDefaultDateTimeFormat()));
+					approvedUserId.show();
+					approvedDate.show();
+				} else {
+					approvedUserId.setValue('');
+					approvedDate.setValue('');
+					approvedUserId.hide();
+					approvedDate.hide();
+				}
 			} else if (count == 0) {
 				me.enableDisablebuttons(null);
 			} else {
@@ -74,6 +105,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnNotes').disable();
 				// me.lookupReference('holdFromGLBtn').disable();
 				me.lookupReference('btnShowErrorWarnings').disable();
+				me.lookupReference('achDebitBtn').disable();
+				me.lookupReference('achDebitApprovedBtn').disable();
 			}
 			
 			if (!Permission.isUserAuthorized("InvoiceAllowOutstandingAmountCheckPrinting",null)) {
@@ -257,6 +290,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('btnNotes').disable();
 			me.lookupReference('holdFromGLBtn').disable();
 			me.lookupReference('btnShowErrorWarnings').disable();
+			me.lookupReference('achDebitBtn').disable();
+			me.lookupReference('achDebitApprovedBtn').disable();
+			me.lookupReference('approvedUserId').hide();
+			me.lookupReference('approvedDate').hide();
 		}
 	},
 	onInvoiceOfficeSelect : function(combo, record, eOpts) {
@@ -297,6 +334,67 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.enableDisablebuttons(null);
+	},
+	
+	onACHDebitBtnClick : function() {
+		var me = this;
+		var invoiceGroupId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
+		var paramsObject = {
+			invoiceGroupId : invoiceGroupId
+		};
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg : 'Are you sure you want to select ACH Debit?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					me.updateACHDebit('invoiceController/updateAchDebit', paramsObject);
+					me.lookupReference('achDebitBtn').disable();
+				} else {
+					return;
+				}
+			}
+		});
+	},
+	
+	onACHDebitApprovedBtnClick : function() {
+		var me = this;
+		var invoiceGroupId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
+		var paramsObject = {
+			invoiceGroupId : invoiceGroupId,
+			updateUser : Helper.getLoginUserId()
+		};
+		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
+		me.lookupReference('achDebitApprovedBtn').disable();
+	},
+	
+	updateACHDebit : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 6000000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					me.onRefreshBtnClick();
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	/*
 	 * onUnFinalizeBtnClick : function(btn){ // write unfinalize code here var me = this; var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data; if (selectedRecord.isChecksPrinted > 0) { Helper.showConfirmation('WARNING: Checks have been printed

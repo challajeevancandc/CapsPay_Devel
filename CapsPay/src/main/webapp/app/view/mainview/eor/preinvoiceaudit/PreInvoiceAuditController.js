@@ -54,6 +54,37 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		me.lookupReference('invoiceDate').setValue(new Date());
 		// to enable buttons on record selection
 		me.enableDisablebuttons(selected);
+		
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
+		var achDebitBtn = me.lookupReference('achDebitBtn');
+		var achDebitApprovedBtn = me.lookupReference('achDebitApprovedBtn');
+		var approvedUserId = me.lookupReference('approvedUserId');
+		var approvedDate = me.lookupReference('approvedDate');
+		var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit",null);
+		var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval",null);
+		if (isAchDebitAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit != 1 && selectedRecord.toUpperCase() != 'ERRORED') {
+			achDebitBtn.enable();
+		} else {
+			achDebitBtn.disable();
+		}
+		
+		if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebitApproved != 1) {
+			achDebitApprovedBtn.enable();
+		} else {
+			achDebitApprovedBtn.disable();
+		}
+		
+		if (selectedRecord.isAchDebitApproved == 1) {
+			approvedUserId.setValue(selectedRecord.achDebitApprovedByUser);
+			approvedDate.setValue(Ext.util.Format.date(new Date(selectedRecord.achDebitApprovedDate), Helper.getDefaultDateTimeFormat()));
+			approvedUserId.show();
+			approvedDate.show();
+		} else {
+			approvedUserId.setValue('');
+			approvedDate.setValue('');
+			approvedUserId.hide();
+			approvedDate.hide();
+		}
 	},
 	enableDisablebuttons : function(selected) {
 		var me = this;
@@ -79,8 +110,74 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnNotes').disable();
 			me.lookupReference('btnBatchAuditEntryReport').disable();
 			me.lookupReference('btnClientBatchAuditEntryReport').disable();
+			me.lookupReference('achDebitBtn').disable();
+			me.lookupReference('achDebitApprovedBtn').disable();
+			me.lookupReference('approvedUserId').hide();
+			me.lookupReference('approvedDate').hide();
 		}
 	},
+	
+	onACHDebitBtnClick : function() {
+		var me = this;
+		var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData().invoiceGroupId;
+		var paramsObject = {
+			invoiceGroupId : invoiceGroupId
+		};
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg : 'Are you sure you want to select ACH Debit?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					me.updateACHDebit('invoiceController/updateAchDebit', paramsObject);
+					me.lookupReference('achDebitBtn').disable();
+				} else {
+					return;
+				}
+			}
+		});
+	},
+	
+	onACHDebitApprovedBtnClick : function() {
+		var me = this;
+		var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData().invoiceGroupId;
+		var paramsObject = {
+			invoiceGroupId : invoiceGroupId,
+			updateUser : Helper.getLoginUserId()
+		};
+		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
+		me.lookupReference('achDebitApprovedBtn').disable();
+	},
+	
+	updateACHDebit : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 6000000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					me.onRefreshBtnClick();
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	onPreInvoiceOfficeSelect : function(combo, record, eOpts) {
 		var me = this;
 		me.fetchPreInvoiceGroupList();
