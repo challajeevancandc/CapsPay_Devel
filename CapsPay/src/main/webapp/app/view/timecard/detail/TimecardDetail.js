@@ -14,6 +14,15 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 	height : 500,
 	closable : true,
 	title : 'Details',
+	initComponent : function() {
+		var me = this;
+		me.callParent(arguments);
+		me.mon(Ext.getBody(), 'click', function(el, e) {
+			me.close(me.closeAction);
+		}, me, {
+			delegate : '.x-mask'
+		});
+	},
 	layout : {
 		type : 'fit'
 	},
