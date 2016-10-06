@@ -300,6 +300,10 @@ img.logoImg {
 	text-transform:uppercase; color:BlueViolet;
 }
 
+.bw-grid-adjustment-cpg .x-grid-cell {
+	text-transform:uppercase; color:green;
+}
+
 /* Scrollin text css*/
 
 /* Make it a marquee */
