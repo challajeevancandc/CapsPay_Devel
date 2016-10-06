@@ -1,10 +1,10 @@
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_preinvoice_list] (@P_Eor_Id           TINYINT,
                                                   @P_Invoice_Group_Id BIGINT,
@@ -21,12 +21,12 @@ CREATE PROCEDURE [CapsPay].[usp_preinvoice_list] (@P_Eor_Id           TINYINT,
                                                   @P_Pageoffset       INT,
                                                   @P_Pagelimit        INT)
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       /*Usage: Pre-Invoice/Audit Screen in the Main App*/
-      BEGIN Try
+      BEGIN TRY
           --Create Temp tables 
           IF OBJECT_ID('tempdb..#tmp_Ig_List') IS NOT NULL
             DROP TABLE #tmp_ig_list
@@ -76,7 +76,7 @@ AS
                            OR Proj.project_id = @P_Project_Id)
                      AND Ig.is_sent_to_accounting = 0
                      AND (@P_Office_Id IS NULL
-                           OR isnull(Ig.invoice_office_id, Ig.office_id) = @P_Office_Id)
+                           OR ISNULL(Ig.invoice_office_id, Ig.office_id) = @P_Office_Id)
                      AND (ISNULL(@P_User_Id,0) =0
                            OR Ig.updated_by = @P_User_Id)
                      AND (@P_Pay_Date_From IS NULL
@@ -120,7 +120,7 @@ AS
                            OR Proj.project_id = @P_Project_Id)
                      AND Ig.is_sent_to_accounting = 0
                      AND (@P_Office_Id IS NULL
-                           OR isnull(Ig.invoice_office_id, Ig.office_id) = @P_Office_Id)
+                           OR ISNULL(Ig.invoice_office_id, Ig.office_id) = @P_Office_Id)
                      AND (ISNULL(@P_User_Id,0) =0
                            OR Ig.updated_by = @P_User_Id)
                      AND (@P_Pay_Date_From IS NULL
@@ -129,7 +129,7 @@ AS
                            OR Ig.[status] = @P_Ig_Status)
                      AND (@P_Batch_Type IS NULL
                            OR Pb.batch_type = @P_Batch_Type)
-          ORDER BY Ig.Invoice_group_id DESC Offset @P_Pageoffset Rows FETCH Next @P_Pagelimit Rows ONLY
+          ORDER BY Ig.Invoice_group_id DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY
           
           CREATE INDEX Ix_tmp_ig_list
             ON #tmp_ig_list(invoice_group_id)
@@ -146,7 +146,7 @@ AS
 
           CREATE INDEX Ix_tmp_inv_count
             ON #tmp_inv_count(invoice_group_id)
-            Include(Num_of_invoices)
+            INCLUDE(Num_of_invoices)
 
           --Number of Timecards By Invoice Group
           SELECT     Inv.invoice_group_id,
@@ -164,7 +164,7 @@ AS
 
           CREATE INDEX Ix_tmp_tc_count
             ON #tmp_tc_count(invoice_group_id)
-            Include(Num_of_tc)
+            INCLUDE(Num_of_tc)
 
           --Invoice Group Notes
           SELECT     Tig.invoice_group_id,
@@ -179,7 +179,7 @@ AS
 
           CREATE INDEX Ix_tmp_ig_notes
             ON #tmp_ig_notes(invoice_group_id)
-            Include(Num_of_notes)
+            INCLUDE(Num_of_notes)
 
           --Invoice Group Errors
           SELECT     Tig.invoice_group_id,
@@ -194,7 +194,7 @@ AS
 
           CREATE INDEX Ix_tmp_ig_errors
             ON #tmp_ig_errors(invoice_group_id)
-            Include(Num_of_errors)
+            INCLUDE(Num_of_errors)
 
           --Invoice Group Warnings
           SELECT     Tig.invoice_group_id,
@@ -209,26 +209,26 @@ AS
 
           CREATE INDEX Ix_tmp_ig_warnings
             ON #tmp_ig_warnings(invoice_group_id)
-            Include(Num_of_warnings)
+            INCLUDE(Num_of_warnings)
 
           --Batch and invoice List By Invoice Group
           SELECT Tig.invoice_group_id,
                  STUFF((SELECT DISTINCT
-                               concat(',', Pb.batch_id)
+                               CONCAT(',', Pb.batch_id)
                         FROM   Capspay.Pa_Batch pb
                         JOIN   Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id
                                                          AND Inv.is_deleted = 0
                         WHERE  Inv.invoice_group_id = Tig.invoice_group_id
                                AND Pb.is_deleted = 0
-                        FOR Xml Path('')), 1, 1, '') AS Batchlist,
+                        FOR XML PATH('')), 1, 1, '') AS Batchlist,
                  STUFF((SELECT DISTINCT
-                               concat(',', Inv.invoice_num)
+                               CONCAT(',', Inv.invoice_num)
                         FROM   Capspay.Pr_Invoice inv
                         WHERE  Inv.invoice_group_id = Tig.invoice_group_id
                                AND Inv.is_deleted = 0
-                        FOR Xml Path('')), 1, 1, '') AS Invoicelist,
+                        FOR XML PATH('')), 1, 1, '') AS Invoicelist,
                  STUFF((SELECT     DISTINCT
-                                   concat(',', Cl.client_id)
+                                   CONCAT(',', Cl.client_id)
                         FROM       Capspay.Cl_Client cl
                         INNER JOIN Capspay.Cl_Project proj ON Proj.client_id = Cl.client_id
                                                               AND Proj.is_deleted = 0
@@ -238,9 +238,9 @@ AS
                                                              AND Inv.is_deleted = 0
                         WHERE      Inv.invoice_group_id = Tig.invoice_group_id
                                    AND Inv.is_deleted = 0
-                        FOR Xml Path('')), 1, 1, '') AS Clientids,
+                        FOR XML PATH('')), 1, 1, '') AS Clientids,
                  STUFF((SELECT     DISTINCT
-                                   concat(Proj.project_id, ',')
+                                   CONCAT(Proj.project_id, ',')
                         FROM       Capspay.Cl_Project proj
                         INNER JOIN Capspay.Pa_Batch pb ON Pb.project_id = Proj.project_id
                                                           AND Pb.is_deleted = 0
@@ -248,9 +248,9 @@ AS
                                                              AND Inv.is_deleted = 0
                         WHERE      Inv.invoice_group_id = Tig.invoice_group_id
                                    AND Inv.is_deleted = 0
-                        FOR Xml Path('')), 1, 1, '') AS Projectids,
+                        FOR XML PATH('')), 1, 1, '') AS Projectids,
                  STUFF((SELECT     DISTINCT
-                                   concat(Cl.client_name, ',')
+                                   CONCAT(Cl.client_name, ',')
                         FROM       Capspay.Cl_Client cl
                         INNER JOIN Capspay.Cl_Project proj ON Proj.client_id = Cl.client_id
                                                               AND Proj.is_deleted = 0
@@ -260,9 +260,9 @@ AS
                                                              AND Inv.is_deleted = 0
                         WHERE      Inv.invoice_group_id = Tig.invoice_group_id
                                    AND Inv.is_deleted = 0
-                        FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Clientname,
+                        FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Clientname,
                  STUFF((SELECT     DISTINCT
-                                   concat(Proj.proj_name, ',')
+                                   CONCAT(Proj.proj_name, ',')
                         FROM       Capspay.Cl_Project proj
                         INNER JOIN Capspay.Pa_Batch pb ON Pb.project_id = Proj.project_id
                                                           AND Pb.is_deleted = 0
@@ -270,7 +270,7 @@ AS
                                                              AND Inv.is_deleted = 0
                         WHERE      Inv.invoice_group_id = Tig.invoice_group_id
                                    AND Inv.is_deleted = 0
-                        FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname
+                        FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname
           INTO   #tmp_ig_batch_invoice
           FROM   #tmp_ig_list tig
           GROUP  BY
@@ -289,16 +289,16 @@ AS
                           Igbi.invoicelist AS Invoicelist,
                           CASE
                             WHEN Pb.batch_type = 'Adjustment' THEN
-                              concat(CONVERT(VARCHAR, Pb.batch_id), '*')
+                              CONCAT(CONVERT(VARCHAR, Pb.batch_id), '*')
                             ELSE
                               Igbi.batchlist
                           END AS Batchlist,
                           Ig.status AS Invoicegroupstatus,
-                          format(Ig.due_date, 'yyyy-MM-dd') AS Duedate,
-                          format(Ig.pay_date, 'yyyy-MM-dd') AS Paydate,
-                          isnull(Tinvc.num_of_invoices, 0) AS Numberofinvoices,
-                          isnull(Ttc.num_of_tc, 0) AS Numberoftimecards,
-                          isnull(Tin.num_of_notes, 0) AS Notes,
+                          FORMAT(Ig.due_date, 'yyyy-MM-dd') AS Duedate,
+                          FORMAT(Ig.pay_date, 'yyyy-MM-dd') AS Paydate,
+                          ISNULL(Tinvc.num_of_invoices, 0) AS Numberofinvoices,
+                          ISNULL(Ttc.num_of_tc, 0) AS Numberoftimecards,
+                          ISNULL(Tin.num_of_notes, 0) AS Notes,
                           Ig.update_count AS Updatecount,
                           CASE
                             WHEN Pb.batch_type = 'Adjustment'
@@ -311,7 +311,12 @@ AS
                           Tie.num_of_errors AS Errors,
                           Tiw.num_of_warnings AS Warnings,
                           Ig.is_check_reissue AS Ischeckreissue,
-                          @V_Total_Ig_Count AS Totalcount
+                          @V_Total_Ig_Count AS Totalcount,
+					 ig.Is_ACH_Debit_Approved AS isAchDebitApproved,
+					 ig.ACH_Debit_Approve_Date AS achDebitApprovedDate,
+					 ig.ACH_Debit_Approve_By AS achDebitApprovedBy,
+					 ach_user.User_Id AS achDebitApprovedByUser,
+					 ISNULL(client_ach.isCodAchClient, 0) AS isCodAchClient
           FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0
@@ -323,8 +328,20 @@ AS
                                                      AND Proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON Cl.client_id = Proj.client_id
                                                   AND Cl.is_deleted = 0
-          INNER JOIN      Capspay.Ax_Office ofc ON Ofc.office_id = isnull(Ig.invoice_office_id, Ig.office_id)
+		  LEFT JOIN ( SELECT     DISTINCT
+						  cl.Client_Id AS clientId,
+						  1 AS isCodAchClient
+				    FROM    Capspay.Pr_Invoice_Group invg
+						  INNER JOIN #tmp_ig_list igl ON invg.invoice_group_id = igl.invoice_group_id
+						  INNER JOIN Capspay.Cl_Client cl ON cl.client_id = invg.client_id
+											 AND cl.is_deleted = 0
+				    WHERE   invg.is_deleted = 0
+						  AND cl.credit_terms = 'COD ACH'
+				    ) client_ach ON client_ach.clientId = ig.Client_Id
+		  
+          INNER JOIN      Capspay.Ax_Office ofc ON Ofc.office_id = ISNULL(Ig.invoice_office_id, Ig.office_id)
           LEFT OUTER JOIN Capspay.Sys_Security_User usr ON Usr.security_user_id = Ig.updated_by
+		LEFT OUTER JOIN Capspay.Sys_Security_User ach_user ON ach_user.security_user_id = ig.ACH_Debit_Approve_By
           LEFT OUTER JOIN #tmp_inv_count tinvc ON Tinvc.invoice_group_id = Ig.invoice_group_id
           LEFT OUTER JOIN #tmp_tc_count ttc ON Ttc.invoice_group_id = Ig.invoice_group_id
           LEFT OUTER JOIN #tmp_ig_notes tin ON Tin.invoice_group_id = Inv.invoice_group_id
@@ -357,9 +374,9 @@ AS
           IF OBJECT_ID('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
             DROP TABLE #tmp_ig_batch_invoice
       --------------------------------------------------
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END 

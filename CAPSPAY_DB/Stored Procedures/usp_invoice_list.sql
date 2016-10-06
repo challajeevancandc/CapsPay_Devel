@@ -513,7 +513,7 @@ AS
                     cl.Has_Outstanding_Balance AS hasOutstandingBalance,
                     @V_Total_Ig_Count AS Totalcount,
                     ig.Is_ACH_Debit AS isAchDebit,
-                    ig.Is_ACH_Debit_Approved AS isAchDebitapproved,
+                    ig.Is_ACH_Debit_Approved AS isAchDebitApproved,
                     ig.ACH_Debit_Approve_Date AS achDebitApprovedDate,
                     ig.ACH_Debit_Approve_By AS achDebitApprovedBy,
                     ach_user.User_Id AS achDebitApprovedByUser,
@@ -532,11 +532,11 @@ AS
                     LEFT JOIN ( SELECT     DISTINCT
                                         cl.Client_Id AS clientId,
                                         1 AS isCodAchClient
-                                FROM    Capspay.Pr_Invoice_Group ig
-                                        INNER JOIN #tmp_ig_list igl ON ig.invoice_group_id = igl.invoice_group_id
-                                        INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
+                                FROM    Capspay.Pr_Invoice_Group invg
+                                        INNER JOIN #tmp_ig_list igl ON invg.invoice_group_id = igl.invoice_group_id
+                                        INNER JOIN Capspay.Cl_Client cl ON cl.client_id = invg.client_id
                                                               AND cl.is_deleted = 0
-                                WHERE   ig.is_deleted = 0
+                                WHERE   invg.is_deleted = 0
                                         AND cl.credit_terms = 'COD ACH'
                               ) client_ach ON client_ach.clientId = ig.Client_Id
                     INNER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = ISNULL(Ig.invoice_office_id,
