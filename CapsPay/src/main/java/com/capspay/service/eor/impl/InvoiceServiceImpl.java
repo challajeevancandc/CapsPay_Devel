@@ -59,8 +59,6 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 					}
 				}
 			}
-			System.out.println("executiveInvoiceGrp:: " + executiveInvoiceGrp);
-			System.out.println("nonExecutiveInvoiceGrp:: " + nonExecutiveInvoiceGrp);
 			result = invoiceDao.unFinalizeInvoice(executiveInvoiceGrp, nonExecutiveInvoiceGrp, unfinalizeInvoiceList.get(0).getUserId());
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -77,6 +75,29 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			e.printStackTrace();
 		}
 		return result;
+	}
+	
+	@Override
+	public Integer updateAchDebit(Long invoiceGroupId) {
+		logger.info("InvoiceServiceImpl -> updateAchDebit");
+		try {
+			return invoiceDao.updateAchDebit(invoiceGroupId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public Integer achDebitApprove(Long invoiceGroupId, Integer updateUser) {
+		logger.info("InvoiceServiceImpl -> achDebitApprove");
+		try {
+			return invoiceDao.achDebitApprove(invoiceGroupId, updateUser);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		
 	}
 	
 }

@@ -53,4 +53,20 @@ public class InvoiceController extends ErrorHandlingController {
 		logger.info("InvoiceController -> unFinalizeInvoice");
 		return invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold);
 	}
+	
+	@RequestMapping(value = "/invoiceController/updateAchDebit", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	void updateAchDebit(@RequestParam Long invoiceGroupId) throws Exception {
+		logger.info("InvoiceController -> updateAchDebit");
+		invoiceService.updateAchDebit(invoiceGroupId);
+	}
+	
+	@RequestMapping(value = "/invoiceController/achDebitApprove", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser) throws Exception {
+		logger.info("InvoiceController -> achDebitApprove");
+		return invoiceService.achDebitApprove(invoiceGroupId, updateUser);
+	}
+	
+	
 }
