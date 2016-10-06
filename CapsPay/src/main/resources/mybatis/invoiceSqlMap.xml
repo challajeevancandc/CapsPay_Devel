@@ -78,4 +78,20 @@
 	<select id="runPostGtnByInvoiceGroupId" parameterType="com.capspay.dto.gtn.PostGtnDto" resultType="com.capspay.dto.gtn.PostGtnDto">
 		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId, mode=INOUT}, #{isFinalized, mode=INOUT}, #{updateUser, mode=INOUT}, #{procedureReturnCode, mode=INOUT}, #{errorMessage, mode=INOUT};
 	</select>
+	
+	<update id="updateAchDebit" parameterType="java.lang.Long">
+		UPDATE Capspay.Pr_Invoice_Group
+		SET    is_ach_debit = 1
+		WHERE  invoice_group_id = #{invoiceGroupId};	
+	</update>
+	
+	<update id="achDebitApprove" parameterType="java.util.Map">
+		UPDATE Capspay.Pr_Invoice_Group
+		SET    is_ach_debit_approved = 1,
+		       ach_debit_approve_date = GETDATE(),
+		       ach_debit_approve_by = #{updateUser}
+		WHERE  invoice_group_id = #{invoiceGroupId}; 
+	
+	</update>
+		
 </mapper>

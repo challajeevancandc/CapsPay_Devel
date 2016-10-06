@@ -160,6 +160,22 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		}
 		return postGtnDto;
 	}
+	
+	@Override
+	public Integer updateAchDebit(Long invoiceGroupId) {
+		logger.info("InvoiceDaoImpl -> updateAchDebit");
+		return sessionTemplate.update("invoiceSqlMap.updateAchDebit", invoiceGroupId);
+	}
+
+	@Override
+	public Integer achDebitApprove(Long invoiceGroupId, Integer updateUser) {
+		logger.info("InvoiceDaoImpl -> achDebitApprove");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("invoiceSqlMap.achDebitApprove", params);
+	}
 
 	@Override
 	public void detachInvoiceGroup(InvoiceGroup invoiceGroup) {
@@ -167,4 +183,5 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		entityManager.flush();
 		entityManager.detach(invoiceGroup);
 	}
+	
 }

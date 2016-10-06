@@ -26,4 +26,8 @@ public interface InvoiceDao {
 	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto);
 
 	public void detachInvoiceGroup(InvoiceGroup invoiceGroup);
+	
+	public Integer updateAchDebit(Long invoiceGroupId);
+	
+	public Integer achDebitApprove(Long invoiceGroupId, Integer updateUser);
 }
