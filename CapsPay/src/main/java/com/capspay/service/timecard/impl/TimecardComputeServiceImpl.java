@@ -751,6 +751,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				String gridDate = tcd.getGridDate();
 				HtgCdRule cdRule = htgDetails.getCdRules().get(gridDate);
 
+				// reset weekly hours 
 				if (tcd.getGridDayNumber() == 1) {
 					htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
 					htgDetails.setPreviousWeekHours(BigDecimal.ZERO);
