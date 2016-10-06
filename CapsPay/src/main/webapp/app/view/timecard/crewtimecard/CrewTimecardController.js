@@ -27,6 +27,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	isStartOfWeekChanged : 0,
 	isExternalUser : 0,
 	checkAllowPartial : 0,
+	
+	retainColumns: false,
 
 	onCrewTimeCardRender : function(field) {
 		var me = this;
@@ -254,7 +256,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		// initially disable all fields in timecardheader
 		me.enableDisableFields(true);
-
+		
 		/** *Time Card Grid default column setting Start** */
 		if (Helper.getClientType() == "COMMERCIAL") {
 			/** *default setting for Commercials client ** */
@@ -478,7 +480,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	initializeDefaultColumns : function(isCommercial, isVenue, isOthers) {
 		var me = this;
-
+		
 		me.lookupReference('consecutiveDayNumberColumn').setHidden(true);
 		me.lookupReference('consecutiveColumn').setHidden(true);
 		me.lookupReference('travelToLeaveColumn').setHidden(true);
@@ -3187,10 +3189,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			Ext.MessageBox.hide();
 		} catch (e) {
+			me.retainColumns = false;
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
-
+		me.retainColumns = false;
 	},
 
 	hideSagColumns : function() {
@@ -3723,16 +3726,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		}
 	},
+	
+	isRetainColumnsChecked: function() {
+		var me = this;
+			retainColumnCheckBox = me.lookupReference('retainColumnCheckBox');			
+			
+		me.retainColumns = retainColumnCheckBox && retainColumnCheckBox.getValue() ? true : false;
+			
+		return me.retainColumns;
+	},
 
 	showHideHalfdayColumns : function(showHalfDay) {
-		var me = this;
-		if (showHalfDay) {
-			me.lookupReference('halfDayColumn').setHidden(false);
+		var me = this,			
+			halfDayColumn = me.lookupReference('halfDayColumn');			
+		
+		if (me.retainColumns) return;
+		
+		if (showHalfDay && !retainColumns) {
+			halfDayColumn.setHidden(false);
 		} else {
-			if (me.lookupReference('halfDayColumn').isHidden()) {
-				me.lookupReference('halfDayColumn').setHidden(false);
+			if (halfDayColumn.isHidden()) {
+				halfDayColumn.setHidden(false);
 			} else {
-				me.lookupReference('halfDayColumn').setHidden(true);
+				halfDayColumn.setHidden(true);
 			}
 		}
 	},
@@ -3745,6 +3761,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		 */
 
 		var me = this;
+		
+		if (me.retainColumns) return;
+		
 		if (showDed2ndMeal) {
 			me.lookupReference('meal2TimeOutColumn').setHidden(false);
 			me.lookupReference('meal2TimeInColumn').setHidden(false);
@@ -3776,6 +3795,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	showHideTravelColumns : function(showTravel) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showTravel) {
 			me.lookupReference('driveTimeColumn').setHidden(false);
 		} else {
@@ -3789,6 +3809,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	showHideUnpaidTravelColumns : function(showUnpaidTravels) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showUnpaidTravels) {
 			me.lookupReference('unPaidTravelHoursFromColumn').setHidden(false);
 			me.lookupReference('unPaidTravelHoursToColumn').setHidden(false);
@@ -3810,7 +3831,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		 * me.lookupReference('guaranteeHoursColumn').hide(); }
 		 */
 
-		var me = this;
+		var me = this;		
+		if (me.retainColumns) return;
 		if (showOccupation) {
 			me.lookupReference('jobTitleColumn').setHidden(false);
 			me.lookupReference('negotiateRateColumn').setHidden(false);
@@ -3843,6 +3865,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	showHideLocationColumns : function(showLocation) {
 		var me = this;
 		me.lookupReference('workStateColumn').hide();
+		if (me.retainColumns) return;
 		if (showLocation) {
 			me.lookupReference('workLocationColumn').setHidden(false);
 		} else {
@@ -3856,6 +3879,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideStatusColumns : function(showStatus) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showStatus) {
 			me.lookupReference('workStatusColumn').setHidden(false);
 		} else {
@@ -3869,6 +3893,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideOnProdColumns : function(showProd) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showProd) {
 			me.lookupReference('onProductionColumn').setHidden(false);
 		} else {
@@ -3881,6 +3906,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideWorkZoneColumns : function(showWorkZone) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showWorkZone) {
 			me.lookupReference('workZoneColumn').setHidden(false);
 		} else {
@@ -3893,6 +3919,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideNDBColumns : function(showNdb) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showNdb) {
 			me.lookupReference('ndbColumn').setHidden(false);
 			if (me.crewTimecardData.clientType != "COMMERCIAL" || Helper.isInternalUser()) {
@@ -3917,6 +3944,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideMeal1GraceColumns : function(showGrace) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showGrace) {
 			me.lookupReference('meal1GraceColumn').setHidden(false);
 			me.lookupReference('wrapGraceColumn').setHidden(false);
@@ -3951,6 +3979,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	 */
 	showHideMeal1WalkingColumn : function(showMeal1Walking) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showMeal1Walking) {
 			// Ignore clicks if Walking Meals not allowed
 			if (me.crewTimecardData.isAllowWalkingMeals == 1) {
@@ -3988,6 +4017,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	showHideMPColumns : function(showMp) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showMp) {
 			me.lookupReference('waiveMp1Column').setHidden(false);
 			me.lookupReference('waiveMp2Column').setHidden(false);
@@ -4004,6 +4034,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	showHideTravelTimeColumns : function(showTravelTimes) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showTravelTimes) {
 			me.lookupReference('travelToLeaveColumn').setHidden(false);
 			me.lookupReference('travelToArriveColumn').setHidden(false);
@@ -4026,6 +4057,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideMakeUpColumns : function(showMakeUp) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showMakeUp) {
 			me.lookupReference('sagMakeUpWardFromInColumn').setHidden(false);
 			me.lookupReference('sagMakeUpWardFromOutColumn').setHidden(false);
@@ -4052,7 +4084,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (!Helper.isInternalUser()) {
 			return;
 		}
-
+		
 		if (!isToggleBtnClick) {
 			// no cpjns in the client
 			if (me.crewTimecardData.isCpjnAvailable == 1) {
@@ -4101,6 +4133,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideVenueLoadingColumns : function(showVenueLoading) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showVenueLoading) {
 			me.lookupReference('venueLoading100Column').setHidden(false);
 			me.lookupReference('venueLoading150Column').setHidden(false);
@@ -4122,6 +4155,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	showHideDaySplitColumns : function(showDaySplit) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showDaySplit) {
 			me.lookupReference('job100Column').setHidden(false);
 			me.lookupReference('job150Column').setHidden(false);
@@ -4229,7 +4263,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	showHideTrackingKeysColumns : function(showTrackingKey) {
 		var me = this;
-
+		if (me.retainColumns) return;
 		if (showTrackingKey) {
 			me.setTrackingKeysColumn();
 		} else {
@@ -4247,6 +4281,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideConsecdayColumns : function(showConsecutive) {
 		var me = this;
+		if (me.retainColumns) return;
 		if (showConsecutive) {
 			me.lookupReference('consecutiveDayNumberColumn').setHidden(false);
 			me.lookupReference('consecutiveColumn').setHidden(false);
@@ -4479,6 +4514,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// write code here to save the crew timecard
 		var me = this;
 		try {
+			me.retainColumns = false;
+			me.isRetainColumnsChecked();
 			var headerBatchCombo = Helper.getCurrentBatchData();
 			// var batchInformation = null;
 			if (headerBatchCombo != null) {
@@ -4944,6 +4981,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						} else {
 							me.showTotalFlag = 1;
 						}
+						
 						// load crew timecard
 						me.loadTimecard(responseObj, "Read");
 						me.lookupReference('textIdReference').setValue(responseObj.textId);
