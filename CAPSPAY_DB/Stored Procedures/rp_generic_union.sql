@@ -499,20 +499,63 @@ AS
       -- 	Keys
       --	---------------------------
       -- CREATE TABLE if not exists 
-
-      INSERT #generic_union_keys
+	PRINT '200'
+      INSERT INTO #generic_union_keys (
+           aggregate_by,
+           idinvoice,
+           ideor_employee,
+           ssn,
+           ideor_loan_out_corp,
+           process_center_name,
+           idpay_sheet,
+           payee,
+           idtimecard_header,
+           idtimecard_day,
+           is_fringeable_day,
+           is_negative,
+           fringe_effective_date,
+           idclient,
+           idproject,
+           idproject_employee,
+           payroll_end_date,
+           idscheduleoccupation,
+           idcontract,
+           contract_type,
+           contract_name,
+           idunionlocal,
+           rate_group,
+           union_id,
+           union_name,
+           parent_union,
+           non_union,
+           occ_code,
+           occ_description,
+           scale_rate,
+           work_start_date,
+           work_end_date,
+           is_date_range,
+           work_dates,
+           work_days,
+           actual_work_hours,
+           pay_units,
+           is_dga_vacation,
+           pension_days,
+           pension_hours,
+           pension_gross,
+           total_gross,
+           scale_gross
+		)
       SELECT     MAX(CASE @P_Aggregate_By
                        WHEN 'Invoice' THEN
-                         isnull(inv.invoice_num, '')
+                         convert(varchar(50), isnull( inv.invoice_num, 0))
                        WHEN 'Project' THEN
                          isnull(proj.Proj_Name, '')
                        WHEN 'Rate Group' THEN
-                         -- isnull(unContBenefit.rate_group, '')
-						 SPACE(20)
+                          isnull(unContBenefit.rate_group, '')
                        WHEN 'Venue' THEN
                          isnull(CAST(cli.Client_Id AS VARCHAR), '')
                        ELSE
-                         isnull(inv.invoice_num, '')
+                         CONVERT(VARCHAR(50), isnull(inv.invoice_num, ''))
                      END) AS aggregate_by,
                  MAX(inv.Invoice_id) idInvoice,
                  MAX(tcHeader.eor_employee_id) ideor_employee,
@@ -538,8 +581,8 @@ AS
                  MAX(cont.contract_name),
                  -- MAX(pcGross.Union_Local_id),
 				 unLocal.Union_Local_id,
-                 -- MAX(isnull(unContBenefit.rate_group, '')) AS rate_group,
-				 SPACE(20) AS rate_group,
+                 MIN(isnull(unContBenefit.rate_group, '')) AS rate_group,
+				 -- SPACE(20) AS rate_group,
                  -- MAX(unLocal.union_id),
 				 unLocal.union_id,
                  MAX(unLocal.description) AS union_name,
@@ -594,8 +637,8 @@ AS
       INNER JOIN capspay.hg_schedule hgSchedule ON hgScheduleOcc.Schedule_id = hgSchedule.Schedule_id
       INNER JOIN capspay.hg_union_contract unCont ON hgSchedule.Union_Contract_id = unCont.Union_Contract_id
 
-      --LEFT JOIN  capspay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_id
-      --                                                            AND unContBenefit.Is_Deleted = 0
+      LEFT JOIN  capspay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_id
+                                                                  AND unContBenefit.Is_Deleted = 0
       INNER JOIN capspay.ax_union_local unLocal ON unCont.Union_Local_Id = unLocal.Union_Local_id
       INNER JOIN capspay.hg_contract cont ON unCont.Contract_id = cont.Contract_id
 	  INNER JOIN Capspay.Hg_Contract_Type ct ON ct.contract_type_id = cont.contract_type_id
@@ -639,9 +682,8 @@ AS
                  AND (@P_Work_State_From IS NULL
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
-                 --AND (@P_Rate_Group_From IS NULL
-                 --      OR (unContBenefit.rate_group >= @P_Rate_Group_From
-                 --          AND unContBenefit.rate_group <= @P_Rate_Group_To))
+                 AND (@P_Rate_Group_From IS NULL
+                       OR (unContBenefit.rate_group IN (select rate_group_id FROM #tmp_rate_group_id)))
                  AND (@P_Contract_Id_From IS NULL
                        OR (cont.contract_id IN (SELECT contract_id
                                            FROM   #tmp_contract_id)))
@@ -670,16 +712,16 @@ AS
       UNION ALL
       SELECT     MAX(CASE @P_Aggregate_By
                        WHEN 'Invoice' THEN
-                         isnull(inv.invoice_num, '')
+                         convert(varchar(20), isnull(inv.invoice_num, ''))
                        WHEN 'Project' THEN
                          isnull(proj.Proj_Name, '')
                        WHEN 'Rate Group' THEN
-                         -- isnull(unContBenefit.rate_group, '')
-						 SPACE(20)
+                         isnull(unContBenefit.rate_group, '')
+				--		 SPACE(20)
                        WHEN 'Venue' THEN
                          isnull(CAST(cli.Client_Id AS VARCHAR), '')
                        ELSE
-                         isnull(inv.invoice_num, '')
+                         convert(varchar(20), isnull(inv.invoice_num, ''))
                      END) AS aggregate_by,
                  MAX(inv.Invoice_Id) idInvoice,
                  MAX(eor_emp.eor_employee_Id) ideor_employee,
@@ -705,8 +747,8 @@ AS
                  MAX(cont.contract_name),
                  -- MAX(pcGross.Union_Local_Id),
 				 unLocal.Union_Local_Id,
-                 -- MAX(isnull(unContBenefit.rate_group, '')) AS rate_group,
-				 SPACE(20) AS rate_group,
+                 MIN(isnull(unContBenefit.rate_group, '')) AS rate_group,
+				 -- SPACE(20) AS rate_group,
                  -- MAX(unLocal.union_id),
 				 unLocal.union_id,
                  MAX(unLocal.description) AS union_name,
@@ -766,8 +808,8 @@ AS
       INNER JOIN CapsPay.hg_schedule_occupation hgScheduleOcc ON pcGross.Schedule_Occupation_Id = hgScheduleOcc.Schedule_Occupation_Id
       INNER JOIN CapsPay.hg_schedule hgSchedule ON hgScheduleOcc.Schedule_Id = hgSchedule.Schedule_Id
       INNER JOIN CapsPay.hg_union_contract unCont ON hgSchedule.Union_Contract_Id = unCont.Union_Contract_Id
-      --LEFT JOIN  CapsPay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_Id
-      --                                                            AND unContBenefit.Is_Deleted = 0
+      LEFT JOIN  CapsPay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_Id
+                                                                  AND unContBenefit.Is_Deleted = 0
       INNER JOIN CapsPay.ax_union_local unLocal ON unCont.Union_Local_Id = unLocal.Union_Local_Id
       INNER JOIN CapsPay.hg_contract cont ON unCont.Contract_Id = cont.Contract_Id
       INNER JOIN Capspay.Hg_Contract_Type ct ON ct.contract_type_id = cont.contract_type_id
@@ -805,9 +847,9 @@ AS
                  AND (@P_Work_State_From IS NULL
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
-                 --AND (@P_Rate_Group_From IS NULL
-                 --      OR (unContBenefit.rate_group >= @P_Rate_Group_From
-                 --          AND unContBenefit.rate_group <= @P_Rate_Group_To))
+                 AND (@P_Rate_Group_From IS NULL
+                       OR (unContBenefit.rate_group >= @P_Rate_Group_From
+                           AND unContBenefit.rate_group <= @P_Rate_Group_To))
                  AND (@P_Contract_Id_From IS NULL
                        OR (cont.contract_id  IN (SELECT contract_id
                                            FROM   #tmp_contract_id)))
@@ -833,7 +875,7 @@ AS
         unCont.Contract_Id,
         pcGross.Schedule_Occupation_Id,
         iif(payType.description = 'DGA VACATION', 1, 0);
-		
+PRINT '210'	
 -- begin patch 2016-08-30: doubling when multiple rate groups span work dates 
       IF OBJECT_ID('tempdb..#generic_union_keys_patch') IS NOT NULL
         DROP TABLE #generic_union_keys_patch
@@ -857,7 +899,7 @@ AS
 
     	 CREATE INDEX idx_generic_union_keys_patch ON #generic_union_keys_patch (idtimecard_header, idtimecard_day, idscheduleoccupation);
 
-
+PRINT '220'
 	  INSERT INTO #generic_union_keys_patch 
 		(ideor_employee, 
 		 idtimecard_header, 
@@ -1053,9 +1095,9 @@ AS
                  AND (@P_Work_State_From IS NULL
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
-                 --AND (@P_Rate_Group_From IS NULL
-                 --      OR (unContBenefit.rate_group >= @P_Rate_Group_From
-                 --          AND unContBenefit.rate_group <= @P_Rate_Group_To))
+                 AND (@P_Rate_Group_From IS NULL
+                       OR (unContBenefit.rate_group >= @P_Rate_Group_From
+                           AND unContBenefit.rate_group <= @P_Rate_Group_To))
                  AND (@P_Contract_Id_From IS NULL
                        OR (cont.contract_id IN (SELECT contract_id
                                            FROM   #tmp_contract_id)))
