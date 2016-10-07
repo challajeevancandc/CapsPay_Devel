@@ -26,37 +26,37 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  
-      
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAY_PAYROLL
-      --
-      -- Description: Returns Casting Audit data
-      --
-      -- Params:      see above
-      --
-      -- Test:       
-  /* 
-  
-  EXEC rp_casting_audit 
-  NULL, -- pOffice VARCHAR(50),
-  NULL, -- pClient_from VARCHAR(50),
-  NULL, -- pClient_to VARCHAR(50),
-  NULL, -- pProject_from VARCHAR(50),
-  NULL, -- pProject_to VARCHAR(50),
-  NULL, -- pBatch_from VARCHAR(50),
-  NULL, -- pBatch_to VARCHAR(50),
-  NULL, -- pInvoice_from VARCHAR(50),
-  NULL, -- pInvoice_to VARCHAR(50),
-  NULL, -- pInvoiceGroup_from VARCHAR(50),
-  NULL, -- pInvoiceGroup_to VARCHAR(50),
-  '2014-01-01', -- pInvoiceDate_from VARCHAR(50),
-  '2014-01-05', -- pInvoiceDate_to VARCHAR(50),
-  NULL, -- pWorkDate_from VARCHAR(50),
-  NULL, -- pWorkDate_to VARCHAR(50),
-  1, -- pPrintParams SMALLINT,
-  1, -- peor BIGINT,
-  6737 -- pUserId BIGINT 
-  */
+	--Handling empty string and zeoroes
+     IF @pOffice = ''
+        SET @pOffice = NULL;	
+     IF @pClient_from = ''
+        SET @pClient_from = NULL;	
+     IF @pClient_to = ''
+        SET @pClient_to = NULL;	
+     IF @pProject_from = ''
+        SET @pProject_from = NULL;	
+     IF @pProject_to = ''
+        SET @pProject_to = NULL;	
+     IF @pBatch_from = ''
+        SET @pBatch_from = NULL;	
+     IF @pBatch_to = ''
+        SET @pBatch_to = NULL;	
+     IF @pInvoice_from = ''
+        SET @pInvoice_from = NULL;	
+     IF @pInvoice_to = ''
+        SET @pInvoice_to = NULL;	
+     IF @pInvoiceGroup_from = ''
+        SET @pInvoiceGroup_from = NULL;	
+     IF @pInvoiceGroup_to = ''
+        SET @pInvoiceGroup_to = NULL;	
+     IF @pInvoiceDate_from = ''
+        SET @pInvoiceDate_from = NULL;	
+     IF @pInvoiceDate_to = ''
+        SET @pInvoiceDate_to = NULL;	
+     IF @pWorkDate_from = ''
+        SET @pWorkDate_from = NULL;	
+     IF @pWorkDate_to = ''
+        SET @pWorkDate_to = NULL;	
 
       -- --------------------------------------------------------------------------------
       --  ---------------------------
@@ -68,8 +68,9 @@ AS
       DECLARE @EOR VARCHAR(45)
       DECLARE @ReportTitle VARCHAR(30)
       DECLARE @SWGV_idodffice VARCHAR(MAX)
+	 DECLARE @Sql NVARCHAR(MAX)
 
-      IF isnull(CONVERT(VARCHAR, @peor), '') = '' -- running from CR, not Application
+      IF ISNULL(CONVERT(VARCHAR, @peor), '') = '' -- running from CR, not Application
         BEGIN
             SET @pOffice = NULL
             SET @pClient_from = NULL
@@ -95,6 +96,35 @@ AS
     IF @pInvoice_to IS NULL SET @pInvoice_to = @pInvoice_from
     IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to = @pInvoiceGroup_from
 
+    CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+
+	  IF @pClient_from IS NOT NULL
+        BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+	    END
+
+	    CREATE TABLE #tmp_project_id
+	    (
+	       project_id INT
+	    )
+
+	  IF @pProject_from IS NOT NULL
+        BEGIN
+
+	  SET @Sql='INSERT INTO #tmp_project_id Select '
+	           + REPLACE(@pProject_from, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
 
       --  -----------------------------------
       --  check for valid parameters
@@ -105,83 +135,83 @@ AS
       SET @ParamStr = ''
 
       IF @pOffice IS NOT NULL
-        SET @ParamStr = concat(@ParamStr, 'Office: ', @pOffice, ';    ')
+        SET @ParamStr = CONCAT(@ParamStr, 'Office: ', @pOffice, ';    ')
 
       IF @pClient_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Client: ', @pClient_from)
-
-            IF @pClient_to IS NOT NULL
-               AND @pClient_to != @pClient_from
-              SET @ParamStr = concat(@ParamStr, @pClient_to, ';   ')
-            ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+            SET @ParamStr = CONCAT(@ParamStr, 'Client: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                              CONCAT(';', icl.Am_Customer_Num)
+                                                                                       FROM   Capspay.Cl_Client icl
+                                                                                       JOIN   #tmp_client_id tc ON tc.client_id = icl.Client_Id
+                                                                                       ORDER  BY
+                                                                                        CONCAT(';', icl.Am_Customer_Num)
+                                                                                       FOR XML PATH ('')), 1, 1, '') AS Am_Customer_Num), ';    ')
         END
 
       IF @pProject_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Project: ', @pProject_from)
-
-            IF @pProject_to IS NOT NULL
-               AND @pProject_to != @pProject_from
-              SET @ParamStr = concat(@ParamStr, @pProject_to, ';    ')
-            ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+            SET @ParamStr = CONCAT(@ParamStr, 'Project: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                              CONCAT(';', icl.Proj_Name)
+                                                                                       FROM   Capspay.Cl_Project icl
+                                                                                       JOIN   #tmp_project_id tc ON tc.project_id = icl.Project_Id
+                                                                                       ORDER  BY
+                                                                                        CONCAT(';', icl.Proj_Name)
+                                                                                       FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @pBatch_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Batch: ', @pBatch_From)
+            SET @ParamStr = CONCAT(@ParamStr, 'Batch: ', @pBatch_From)
 
             IF @pBatch_To IS NOT NULL
                AND @pBatch_To != @pBatch_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @pBatch_To, ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ' to ', @pBatch_To, ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ';    ')
         END
 
       IF @pInvoiceGroup_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Group: ', @pInvoiceGroup_From)
+            SET @ParamStr = CONCAT(@ParamStr, 'Invoice Group: ', @pInvoiceGroup_From)
 
             IF @pInvoiceGroup_To IS NOT NULL
                AND @pInvoiceGroup_To != @pInvoiceGroup_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @pInvoiceGroup_To, ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ' to ', @pInvoiceGroup_To, ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ';    ')
         END
 
       IF @pInvoice_From IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice: ', @pInvoice_From)
+            SET @ParamStr = CONCAT(@ParamStr, 'Invoice: ', @pInvoice_From)
 
             IF @pInvoice_To IS NOT NULL
                AND @pInvoice_To != @pInvoice_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @pInvoice_To, ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ' to ', @pInvoice_To, ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ';    ')
         END
 
       IF @pInvoiceDate_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Invoice Date: ', format(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
+            SET @ParamStr = CONCAT(@ParamStr, 'Invoice Date: ', FORMAT(CONVERT(DATE, @pInvoiceDate_from), 'MM/dd/yyyy'))
 
             IF @pInvoiceDate_to IS NOT NULL
                AND @pInvoiceDate_to != @pInvoiceDate_from
-              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ' to ', FORMAT(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ';    ')
         END
 
       IF @pWorkDate_from IS NOT NULL
         BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Work Date: ', format(CONVERT(DATE, @pWorkDate_from), 'MM/dd/yyyy'))
+            SET @ParamStr = CONCAT(@ParamStr, 'Work Date: ', FORMAT(CONVERT(DATE, @pWorkDate_from), 'MM/dd/yyyy'))
 
             IF @pWorkDate_to IS NOT NULL
                AND @pWorkDate_to != @pWorkDate_from
-              SET @ParamStr = concat(@ParamStr, ' to ', format(CONVERT(DATE, @pWorkDate_to), 'MM/dd/yyyy'), ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ' to ', FORMAT(CONVERT(DATE, @pWorkDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
+              SET @ParamStr = CONCAT(@ParamStr, ';    ')
         END
 
       --  --------------------------
@@ -191,7 +221,7 @@ AS
                             FROM   CapsPay.Ax_Office
                             WHERE  Process_Center_Name = @pOffice
                                    AND Is_Deleted = 0)
-      SET @Username = (SELECT concat(isnull(usr.first_Name, ''), ' ', isnull(usr.last_name, ''))
+      SET @Username = (SELECT CONCAT(ISNULL(usr.first_Name, ''), ' ', ISNULL(usr.last_name, ''))
                             FROM   CapsPay.sys_security_user usr
                             WHERE  usr.Security_User_Id = @pUserId)
       SET @EOR = (SELECT corp_name
@@ -237,16 +267,16 @@ AS
 
 	CREATE TABLE #pc_pay_card_gross
 	(
-		Eor_Employee_Id int
+		Eor_Employee_Id INT
 		,Timecard_Header_Id BIGINT
 		,Work_Start_Date DATE
 		,Work_End_Date DATE
-		,pay_units Decimal(9,2)
-		,pay_amount Decimal(20,2)
+		,pay_units DECIMAL(9,2)
+		,pay_amount DECIMAL(20,2)
 		,Pay_type VARCHAR(20)
 		,Description VARCHAR(40)
 		,Occupation VARCHAR(255)
-		,is_session bit
+		,is_session BIT
 	)
 
 
@@ -257,32 +287,32 @@ AS
 
 
 	INSERT #pc_pay_card_gross
-	select
+	SELECT
 		tched.Eor_Employee_Id
 		,tched.Timecard_Header_Id
 		,tcgross.Work_Start_Date
 		,tcgross.Work_End_Date
-		,tcgross.G_Hours as pay_units
-		,tcgross.G_Gross as pay_amount
+		,tcgross.G_Hours AS pay_units
+		,tcgross.G_Gross AS pay_amount
 		,payType.Pay_type
 		,payType.Description
-		,hg.Description as occupation
-		,0 as is_session
-	from
+		,hg.Description AS occupation
+		,0 AS is_session
+	FROM
 						CapsPay.Pr_Invoice_Group prgroup
-	INNER JOIN			CapsPay.Pr_Invoice inv		on prgroup.Invoice_Group_Id = inv.Invoice_Group_Id
-													and inv.Is_Deleted = 0
-	INNER JOIN			CapsPay.Pa_Batch batch		on inv.Invoice_Id = batch.Invoice_Id
-													and batch.is_Deleted = 0
-	INNER JOIN			CapsPay.Tc_Timecard_Header tched	on batch.Batch_id = tched.Batch_Id		
-															and tched.Is_Deleted = 0
-	INNER JOIN			CapsPay.Tc_Timecard_Gross tcgross	on tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
-															and tcgross.Is_Deleted = 0
-	INNER JOIN			CapsPay.Pr_Pay_Type payType			on tcgross.Pay_Type_Id = payType.Pay_Type_Id
-	INNER JOIN			CapsPay.Ax_Office office			on prgroup.Office_Id = office.Office_Id
-	INNER JOIN			CapsPay.Cl_Project proj				on prgroup.Project_Id = proj.Project_Id
-	INNER JOIN			CapsPay.Cl_Client clc				on proj.Client_Id = clc.Client_Id
-	INNER JOIN			CapsPay.Hg_Schedule_Occupation hg	on tcGross.Schedule_Occupation_Id = hg.Schedule_Occupation_Id
+	INNER JOIN			CapsPay.Pr_Invoice inv		ON prgroup.Invoice_Group_Id = inv.Invoice_Group_Id
+													AND inv.Is_Deleted = 0
+	INNER JOIN			CapsPay.Pa_Batch batch		ON inv.Invoice_Id = batch.Invoice_Id
+													AND batch.is_Deleted = 0
+	INNER JOIN			CapsPay.Tc_Timecard_Header tched	ON batch.Batch_id = tched.Batch_Id		
+															AND tched.Is_Deleted = 0
+	INNER JOIN			CapsPay.Tc_Timecard_Gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
+															AND tcgross.Is_Deleted = 0
+	INNER JOIN			CapsPay.Pr_Pay_Type payType			ON tcgross.Pay_Type_Id = payType.Pay_Type_Id
+	INNER JOIN			CapsPay.Ax_Office office			ON prgroup.Office_Id = office.Office_Id
+	INNER JOIN			CapsPay.Cl_Project proj				ON prgroup.Project_Id = proj.Project_Id
+	INNER JOIN			CapsPay.Cl_Client clc				ON proj.Client_Id = clc.Client_Id
+	INNER JOIN			CapsPay.Hg_Schedule_Occupation hg	ON tcGross.Schedule_Occupation_Id = hg.Schedule_Occupation_Id
 	WHERE  prgroup.Eor_Id = @peor
 				 AND (@pInvoiceGroup_From IS NULL
 					   OR (prgroup.Invoice_Group_Id >= @pInvoiceGroup_From
@@ -302,11 +332,11 @@ AS
 				 AND (@pOffice IS NULL
 					   OR (prgroup.Office_Id = @SWGV_idodffice))
 				 AND (@pClient_from IS NULL
-					   OR (clc.am_customer_num >= @pClient_from
-						   AND clc.am_customer_num <= @pClient_to))
+					   OR (clc.Client_Id IN (SELECT *
+                                                       FROM   #tmp_client_id)))
 				 AND (@pProject_from IS NULL
-					   OR (proj.proj_name >= @pProject_from
-						   AND proj.proj_name <= @pProject_to))
+					   OR (proj.Project_Id IN (SELECT *
+                                                       FROM   #tmp_project_id)))
 				 --    AND (pCPJob_from IS NULL OR (cliProd.prod_job_num >= pCPJob_from AND cliProd.prod_job_num <= pCPJob_to))
 				 AND (prgroup.is_sent_to_accounting = 1
 					   OR ((@pInvoiceGroup_From IS NOT NULL
@@ -317,31 +347,31 @@ AS
 								AND @pBatch_From = @pBatch_To)))
 				 AND prgroup.Is_Deleted = 0
 	INSERT #pc_pay_card_gross
-	select
+	SELECT
 		tched.Eor_Employee_Id
 		,tched.Timecard_Header_Id
-		,expense.Expense_Date as Work_Start_Date
-		,expense.Expense_Date as Work_End_Date
-		,1 as pay_units
-		,expense.Expense_Amount as pay_amount
+		,expense.Expense_Date AS Work_Start_Date
+		,expense.Expense_Date AS Work_End_Date
+		,1 AS pay_units
+		,expense.Expense_Amount AS pay_amount
 		,payType.Pay_type
 		,payType.Description
-		,'' as occupation
-		,1 as is_session
-	from
+		,'' AS occupation
+		,1 AS is_session
+	FROM
 						CapsPay.Pr_Invoice_Group prgroup
-	INNER JOIN			CapsPay.Pr_Invoice inv		on prgroup.Invoice_Group_Id = inv.Invoice_Group_Id
-													and inv.Is_Deleted = 0
-	INNER JOIN			CapsPay.Pa_Batch batch		on inv.Invoice_Id = batch.Invoice_Id
-													and batch.is_Deleted = 0
-	INNER JOIN			CapsPay.Tc_Timecard_Header tched	on batch.Batch_id = tched.Batch_Id		
-															and tched.Is_Deleted = 0
-	INNER JOIN			CapsPay.Tc_Expense expense	on tched.Timecard_Header_Id = expense.Timecard_Header_Id
-															and expense.Is_Deleted = 0
-	INNER JOIN			CapsPay.Pr_Pay_Type payType			on expense.Pay_Type_Id = payType.Pay_Type_Id
-	INNER JOIN			CapsPay.Ax_Office office			on prgroup.Office_Id = office.Office_Id
-	INNER JOIN			CapsPay.Cl_Project proj				on prgroup.Project_Id = proj.Project_Id
-	INNER JOIN			CapsPay.Cl_Client clc				on proj.Client_Id = clc.Client_Id
+	INNER JOIN			CapsPay.Pr_Invoice inv		ON prgroup.Invoice_Group_Id = inv.Invoice_Group_Id
+													AND inv.Is_Deleted = 0
+	INNER JOIN			CapsPay.Pa_Batch batch		ON inv.Invoice_Id = batch.Invoice_Id
+													AND batch.is_Deleted = 0
+	INNER JOIN			CapsPay.Tc_Timecard_Header tched	ON batch.Batch_id = tched.Batch_Id		
+															AND tched.Is_Deleted = 0
+	INNER JOIN			CapsPay.Tc_Expense expense	ON tched.Timecard_Header_Id = expense.Timecard_Header_Id
+															AND expense.Is_Deleted = 0
+	INNER JOIN			CapsPay.Pr_Pay_Type payType			ON expense.Pay_Type_Id = payType.Pay_Type_Id
+	INNER JOIN			CapsPay.Ax_Office office			ON prgroup.Office_Id = office.Office_Id
+	INNER JOIN			CapsPay.Cl_Project proj				ON prgroup.Project_Id = proj.Project_Id
+	INNER JOIN			CapsPay.Cl_Client clc				ON proj.Client_Id = clc.Client_Id
 	WHERE  prgroup.Eor_Id = @peor
 				 AND (@pInvoiceGroup_From IS NULL
 					   OR (prgroup.Invoice_Group_Id >= @pInvoiceGroup_From
@@ -361,11 +391,11 @@ AS
 				 AND (@pOffice IS NULL
 					   OR (prgroup.Office_Id = @SWGV_idodffice))
 				 AND (@pClient_from IS NULL
-					   OR (clc.am_customer_num >= @pClient_from
-						   AND clc.am_customer_num <= @pClient_to))
+					   OR (clc.Client_Id IN (SELECT *
+                                                       FROM   #tmp_client_id)))
 				 AND (@pProject_from IS NULL
-					   OR (proj.proj_name >= @pProject_from
-						   AND proj.proj_name <= @pProject_to))
+					   OR (proj.Project_Id IN (SELECT *
+                                                       FROM   #tmp_project_id)))
 				 --    AND (pCPJob_from IS NULL OR (cliProd.prod_job_num >= pCPJob_from AND cliProd.prod_job_num <= pCPJob_to))
 				 AND (prgroup.is_sent_to_accounting = 1
 					   OR ((@pInvoiceGroup_From IS NOT NULL
@@ -376,31 +406,31 @@ AS
 								AND @pBatch_From = @pBatch_To)))
 				 AND prgroup.Is_Deleted = 0
 	INSERT #pc_pay_card_gross
-	select
+	SELECT
 		tched.Eor_Employee_Id
 		,tched.Timecard_Header_Id
-		,other.Other_Pay_Date as Work_Start_Date
-		,other.Other_Pay_Date as Work_End_Date
-		,1 as pay_units
-		,other.Other_Pay_Total_Gross as pay_amount
+		,other.Other_Pay_Date AS Work_Start_Date
+		,other.Other_Pay_Date AS Work_End_Date
+		,1 AS pay_units
+		,other.Other_Pay_Total_Gross AS pay_amount
 		,payType.Pay_type
 		,payType.Description
-		,'' as occupation
-		,1 as is_session
-	from
+		,'' AS occupation
+		,1 AS is_session
+	FROM
 						CapsPay.Pr_Invoice_Group prgroup
-	INNER JOIN			CapsPay.Pr_Invoice inv		on prgroup.Invoice_Group_Id = inv.Invoice_Group_Id
-													and inv.Is_Deleted = 0
-	INNER JOIN			CapsPay.Pa_Batch batch		on inv.Invoice_Id = batch.Invoice_Id
-													and batch.is_Deleted = 0
-	INNER JOIN			CapsPay.Tc_Timecard_Header tched	on batch.Batch_id = tched.Batch_Id		
-															and tched.Is_Deleted = 0
-	INNER JOIN			CapsPay.Tc_Other_Pay other	on tched.Timecard_Header_Id = other.Timecard_Header_Id
-															and other.Is_Deleted = 0
-	INNER JOIN			CapsPay.Pr_Pay_Type payType			on other.Pay_Type_Id = payType.Pay_Type_Id
-	INNER JOIN			CapsPay.Ax_Office office			on prgroup.Office_Id = office.Office_Id
-	INNER JOIN			CapsPay.Cl_Project proj				on prgroup.Project_Id = proj.Project_Id
-	INNER JOIN			CapsPay.Cl_Client clc				on proj.Client_Id = clc.Client_Id
+	INNER JOIN			CapsPay.Pr_Invoice inv		ON prgroup.Invoice_Group_Id = inv.Invoice_Group_Id
+													AND inv.Is_Deleted = 0
+	INNER JOIN			CapsPay.Pa_Batch batch		ON inv.Invoice_Id = batch.Invoice_Id
+													AND batch.is_Deleted = 0
+	INNER JOIN			CapsPay.Tc_Timecard_Header tched	ON batch.Batch_id = tched.Batch_Id		
+															AND tched.Is_Deleted = 0
+	INNER JOIN			CapsPay.Tc_Other_Pay other	ON tched.Timecard_Header_Id = other.Timecard_Header_Id
+															AND other.Is_Deleted = 0
+	INNER JOIN			CapsPay.Pr_Pay_Type payType			ON other.Pay_Type_Id = payType.Pay_Type_Id
+	INNER JOIN			CapsPay.Ax_Office office			ON prgroup.Office_Id = office.Office_Id
+	INNER JOIN			CapsPay.Cl_Project proj				ON prgroup.Project_Id = proj.Project_Id
+	INNER JOIN			CapsPay.Cl_Client clc				ON proj.Client_Id = clc.Client_Id
 	WHERE  prgroup.Eor_Id = @peor
 				 AND (@pInvoiceGroup_From IS NULL
 					   OR (prgroup.Invoice_Group_Id >= @pInvoiceGroup_From
@@ -420,11 +450,11 @@ AS
 				 AND (@pOffice IS NULL
 					   OR (prgroup.Office_Id = @SWGV_idodffice))
 				 AND (@pClient_from IS NULL
-					   OR (clc.am_customer_num >= @pClient_from
-						   AND clc.am_customer_num <= @pClient_to))
+					   OR (clc.Client_Id IN (SELECT *
+                                                       FROM   #tmp_client_id)))
 				 AND (@pProject_from IS NULL
-					   OR (proj.proj_name >= @pProject_from
-						   AND proj.proj_name <= @pProject_to))
+					   OR (proj.Project_Id IN (SELECT *
+                                                       FROM   #tmp_project_id)))
 				 --    AND (pCPJob_from IS NULL OR (cliProd.prod_job_num >= pCPJob_from AND cliProd.prod_job_num <= pCPJob_to))
 				 AND (prgroup.is_sent_to_accounting = 1
 					   OR ((@pInvoiceGroup_From IS NOT NULL
@@ -466,38 +496,38 @@ AS
               AM_cTitle,
               paramStr)
       SELECT clc.client_name AS client_name,
-             isnull(proj.job_number, '') AS job_number,
+             ISNULL(proj.job_number, '') AS job_number,
              proj.proj_name AS proj_name,
              inv.invoice_num AS invoice_num,
              prgroup.pay_date AS pay_date,
              STUFF((SELECT DISTINCT
-                           concat(',', MAX(Batch_Id))
+                           CONCAT(',', MAX(Batch_Id))
                     FROM   CapsPay.Pa_Batch pb1
                     WHERE  MAX(inv.Invoice_Id) = pb1.Invoice_Id
                            AND pb1.Is_Deleted = 0
                     FOR XML PATH ('')), 1, 1, '') AS batch,
              MIN(pcGross.work_end_date) AS week_ending,
-             concat((isnull(concat(eomast.last_name, ', '), '')), isnull(eomast.first_name, ''), (isnull(concat(' ', eomast.middle_initial), ''))) AS employee_name,
-             max(pcGross.occupation) AS occ_description,
-             concat('xxx-xx-', SUBSTRING(eomast.SSN, 6, 4)) AS SSN_masked,
+             CONCAT((ISNULL(CONCAT(eomast.last_name, ', '), '')), ISNULL(eomast.first_name, ''), (ISNULL(CONCAT(' ', eomast.middle_initial), ''))) AS employee_name,
+             MAX(pcGross.occupation) AS occ_description,
+             CONCAT('xxx-xx-', SUBSTRING(eomast.SSN, 6, 4)) AS SSN_masked,
              loan.fed_id AS fed_id,
              loan.corp_name AS corp_name,
              pcGross.work_start_date AS work_start_date,
              pcGross.work_end_date AS work_end_date,
              pcGross.pay_type AS pay_type,
-             SUM(isnull(pcGross.pay_units, 0)) AS pay_units,
-             isnull(pcGross.description, '(missing description)') AS pay_description,
+             SUM(ISNULL(pcGross.pay_units, 0)) AS pay_units,
+             ISNULL(pcGross.description, '(missing description)') AS pay_description,
              'Base' AS pay_label,
              'Reimb Allow' AS exp_label,
              SUM(CASE
-                   WHEN isnull(pcGross.is_session, 0) = 0 THEN
-                     isnull(pcGross.pay_amount, 0)
+                   WHEN ISNULL(pcGross.is_session, 0) = 0 THEN
+                     ISNULL(pcGross.pay_amount, 0)
                    ELSE
                      0
                  END) AS pay_base,
              SUM(CASE
-                   WHEN isnull(pcGross.is_session, 0) = 1 THEN
-                     isnull(pcGross.pay_amount, 0)
+                   WHEN ISNULL(pcGross.is_session, 0) = 1 THEN
+                     ISNULL(pcGross.pay_amount, 0)
                    ELSE
                      0
                  END) AS pay_expense,
@@ -511,36 +541,36 @@ AS
                  ''
              END
       FROM  #pc_pay_card_gross pcGross
-	  INNER JOIN CapsPay.Tc_Timecard_Header tcHed		on pcGross.Timecard_Header_Id = tcHed.Timecard_Header_Id
-														and tcHed.Is_Deleted = 0
-	  INNER JOIN CapsPay.Pa_Batch batch					on tcHed.Batch_Id = batch.Batch_Id
-														and batch.Is_Deleted = 0
-	  INNER JOIN CapsPay.Pr_Invoice inv					on batch.Invoice_Id = inv.Invoice_Id
-														and inv.Is_Deleted = 0
-	  INNER JOIN CapsPay.Pr_Invoice_Group prgroup		on inv.Invoice_Group_Id = prgroup.Invoice_Group_Id
-														and prgroup.Is_Deleted = 0
-	  INNER JOIN CapsPay.Ps_Pay_Sheet paysht			on tcHed.Pay_Sheet_Id = paysht.Pay_Sheet_Id				
-														and paysht.Is_Deleted = 0
-	  INNER JOIN CapsPay.Cl_Project proj				on prgroup.Project_Id = proj.Project_Id
-	  INNER JOIN CapsPay.Cl_Client clc					on proj.Client_Id = clc.Client_Id	
-	  INNER JOIN CapsPay.Eo_Eor_Employee eor			on tcHed.Eor_Employee_Id = eor.Eor_Employee_Id
-	  INNER JOIN CapsPay.Eo_Eor_Employee_Master eomast	on eor.Eor_Employee_Master_Id = eomast.Eor_Employee_Master_Id
-      LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan		on eor.Eor_Loan_Out_Corp_Id = loan.Eor_Loan_Out_Corp_Id
-														and loan.Is_Deleted = 0
+	  INNER JOIN CapsPay.Tc_Timecard_Header tcHed		ON pcGross.Timecard_Header_Id = tcHed.Timecard_Header_Id
+														AND tcHed.Is_Deleted = 0
+	  INNER JOIN CapsPay.Pa_Batch batch					ON tcHed.Batch_Id = batch.Batch_Id
+														AND batch.Is_Deleted = 0
+	  INNER JOIN CapsPay.Pr_Invoice inv					ON batch.Invoice_Id = inv.Invoice_Id
+														AND inv.Is_Deleted = 0
+	  INNER JOIN CapsPay.Pr_Invoice_Group prgroup		ON inv.Invoice_Group_Id = prgroup.Invoice_Group_Id
+														AND prgroup.Is_Deleted = 0
+	  INNER JOIN CapsPay.Ps_Pay_Sheet paysht			ON tcHed.Pay_Sheet_Id = paysht.Pay_Sheet_Id				
+														AND paysht.Is_Deleted = 0
+	  INNER JOIN CapsPay.Cl_Project proj				ON prgroup.Project_Id = proj.Project_Id
+	  INNER JOIN CapsPay.Cl_Client clc					ON proj.Client_Id = clc.Client_Id	
+	  INNER JOIN CapsPay.Eo_Eor_Employee eor			ON tcHed.Eor_Employee_Id = eor.Eor_Employee_Id
+	  INNER JOIN CapsPay.Eo_Eor_Employee_Master eomast	ON eor.Eor_Employee_Master_Id = eomast.Eor_Employee_Master_Id
+      LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan		ON eor.Eor_Loan_Out_Corp_Id = loan.Eor_Loan_Out_Corp_Id
+														AND loan.Is_Deleted = 0
 GROUP BY
 			clc.client_name,
-             isnull(proj.job_number, ''),
+             ISNULL(proj.job_number, ''),
              proj.proj_name,
              inv.invoice_num,
              prgroup.pay_date,
-             concat((isnull(concat(eomast.last_name, ', '), '')), isnull(eomast.first_name, ''), (isnull(concat(' ', eomast.middle_initial), ''))),
-             concat('xxx-xx-', SUBSTRING(eomast.SSN, 6, 4)),
+             CONCAT((ISNULL(CONCAT(eomast.last_name, ', '), '')), ISNULL(eomast.first_name, ''), (ISNULL(CONCAT(' ', eomast.middle_initial), ''))),
+             CONCAT('xxx-xx-', SUBSTRING(eomast.SSN, 6, 4)),
              loan.fed_id,
              loan.corp_name,
              pcGross.work_start_date,
              pcGross.work_end_date,
              pcGross.pay_type,
-             isnull(pcGross.description, '(missing description)')
+             ISNULL(pcGross.description, '(missing description)')
 
 
 --
@@ -587,5 +617,9 @@ GROUP BY
         DROP TABLE #treport
 	  IF OBJECT_ID('tempdb..#pc_pay_card_gross') IS NOT NULL
         DROP TABLE #pc_pay_card_gross
+	    IF OBJECT_ID('tempdb..#tmp_client_Id') IS NOT NULL
+        DROP TABLE #tmp_client_Id
+	  IF OBJECT_ID('tempdb..#tmp_project_Id') IS NOT NULL
+        DROP TABLE #tmp_project_Id
 END
 GO
