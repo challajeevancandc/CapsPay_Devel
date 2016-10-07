@@ -1209,7 +1209,7 @@ AS
                                     ELSE
                                       0
                                   END) AS nontaxable_gross_amount,
-                              MAX(IIF(tcha.is_void_check = 1, 1, 0)) AS is_void_check
+                              IIF(tcha.is_void_check = 1, 1, 0) AS is_void_check
               FROM            (SELECT DISTINCT ps.pay_sheet_id FROM CapsPay.Ps_Pay_Sheet ps		    
 		    INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
 		    WHERE ps.Is_Deleted=0) ps
@@ -1221,7 +1221,7 @@ AS
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
               GROUP           BY
-                tch.pay_sheet_id
+                tch.pay_sheet_id,IIF(tcha.is_void_check = 1, 1, 0)
               UNION ALL
               SELECT          tch.pay_sheet_id,
                               SUM(tce.expense_amount) AS gross_amount,
@@ -1237,7 +1237,7 @@ AS
                                     ELSE
                                       0
                                   END) AS nontaxable_gross_amount,
-                              MAX(IIF(tcha.is_void_check = 1, 1, 0)) AS is_void_check
+                              IIF(tcha.is_void_check = 1, 1, 0) AS is_void_check
               FROM            (SELECT DISTINCT ps.pay_sheet_id FROM CapsPay.Ps_Pay_Sheet ps		    
 		    INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
 		    WHERE ps.Is_Deleted=0) ps
@@ -1249,7 +1249,7 @@ AS
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
               GROUP           BY
-                tch.pay_sheet_id
+                tch.pay_sheet_id,IIF(tcha.is_void_check = 1, 1, 0)
               UNION ALL
               SELECT          tch.pay_sheet_id,
                               SUM(tco.other_pay_total_gross) AS gross_amount,
@@ -1265,7 +1265,7 @@ AS
                                     ELSE
                                       0
                                   END) AS nontaxable_gross_amount,
-                              MAX(IIF(tcha.is_void_check = 1, 1, 0)) AS is_void_check
+                              IIF(tcha.is_void_check = 1, 1, 0) AS is_void_check
               FROM            (SELECT DISTINCT ps.pay_sheet_id FROM CapsPay.Ps_Pay_Sheet ps		    
 		    INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
 		    WHERE ps.Is_Deleted=0) ps
@@ -1277,7 +1277,7 @@ AS
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
               GROUP           BY
-                tch.pay_sheet_id) AS a;
+                tch.pay_sheet_id,IIF(tcha.is_void_check = 1, 1, 0)) AS a;
 
       CREATE INDEX Ix_#tmp_gross_ytd_lines_ps_pay_sheet_id
         ON #tmp_gross_ytd_lines_ps(pay_sheet_id);
