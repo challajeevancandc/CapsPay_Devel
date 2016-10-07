@@ -83,9 +83,12 @@ AS
       IF @pAggregateBy = ''
         SET @pAggregateBy = NULL;
 
-      SET @pWorkState_from = ''''
-                             + REPLACE(@pWorkState_from, ',', ''',''')
-                             + ''''
+      DECLARE @v_WorkState_from VARCHAR(5) -- to avoid data truncation 
+
+      IF @pWorkState_from IS NOT NULL
+        SET @V_WorkState_from = ''''
+                                + REPLACE(@pWorkState_from, ',', ''',''')
+                                + ''''
 
       CREATE TABLE #tmp_work_state
         (
@@ -93,7 +96,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_work_state Select '
-               + REPLACE(@pWorkState_from, ',', ' UNION ALL Select ')
+               + REPLACE(@V_WorkState_from, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -164,19 +167,11 @@ AS
 
       IF @pResState_from IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'Residence State: ', @pResState_from)
-
-            IF @pResState_to IS NOT NULL
-               AND @pResState_to != @pResState_from
-              SET @V_Print_Params = concat(@V_Print_Params, ' to ', @pResState_to, ';    ')
-            ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+            SET @V_Print_Params = concat(@V_Print_Params, 'Residence State: ', @pResState_from, ';    ')
         END
 
       IF @pOffice IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'Office: ', @pOffice)
-      ELSE
-        SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+        SET @V_Print_Params = concat(@V_Print_Params, 'Office: ', @pOffice, ';    ')
 
       IF @pClient_from IS NOT NULL
         BEGIN
@@ -230,19 +225,13 @@ AS
             IF @pWorkDate_to IS NOT NULL
                AND @pWorkDate_to != @pWorkDate_from
               SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @pWorkDate_to), 'MM/dd/yyyy'), ';    ')
-            ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
         END
 
       IF @pAggregateBy IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @pAggregateBy)
-      ELSE
-        SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+        SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @pAggregateBy, ';    ')
 
       IF @pSortBy IS NOT NULL
-        SET @V_Print_Params = concat(@V_Print_Params, 'Sort By: ', @pSortBy)
-      ELSE
-        SET @V_Print_Params =concat(@V_Print_Params, ';    ')
+        SET @V_Print_Params = concat(@V_Print_Params, 'Sort By: ', @pSortBy, ';    ')
 
       --  -----------------------------------
       --  Build Report Table
