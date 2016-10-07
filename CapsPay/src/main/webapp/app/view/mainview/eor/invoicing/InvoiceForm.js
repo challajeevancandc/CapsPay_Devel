@@ -11,107 +11,79 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 	bodyPadding : 10,
 
 	layout : {
-		type : 'column'
+		type : 'hbox'
 	},
 	defaults : {
-		margin : '0 0 0 10'
+		margin : '0 0 0 10',
+		labelSeparator : '',
+		labelAlign : 'top'
 	},
 	items : [{
-		columnWidth : 0.10,
-		xtype : 'container',
-		maxWidth : 100,
-		defaults : {
-			labelSeparator : '',
-			labelAlign : 'top'
-		},
-		items : [{
 			xtype : 'datefield',
 			fieldLabel : 'Invoice Date',
 			allowBlank : false,
-			width : '100%',
-			maxWidth : 220,
+			maxWidth : 100,
 			maxLength : 10,
 			format : Helper.getDefaultDateFormat(),// 'm/d/Y',
 			value : Ext.util.Format.date(new Date(), 'm-d-Y'),
 			name : 'payDate'
-		}]
-	}, {
-		columnWidth : 0.20,
-		xtype : 'container',
-		maxWidth : 200,
-		defaults : {
-			labelAlign : 'top',
-			labelSeparator : '',
-			width : '100%',
-			maxWidth : 200
-		},
-		items : [{
+		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Report Printer',
 			valueField : 'printerId',
 			displayField : 'printerName',
 			queryMode : 'local',
+			maxWidth : 150,
 			bind : {
 				store : '{reportPrinterList}'
 			},
 			reference : 'cmbReportPrinter',
 			name : 'reportPrinterId'
-		}]
-	}, {
-		columnWidth : 0.20,
-		xtype : 'container',
-		maxWidth : 200,
-		defaults : {
-			labelAlign : 'top',
-			maxWidth : 200,
-			labelSeparator : '',
-			width : '100%'
-		},
-		items : [{
-			xtype : 'combo',
-			selectOnFocus : true,
-			fieldLabel : 'Check Printer',
-			valueField : 'printerId',
-			displayField : 'printerName',
-			queryMode : 'local',
-			reference : 'cmbCheckPrinter',
-			bind : {
-				store : '{checkPrinterList}'
+		},{
+			xtype : 'container',
+			type : 'vbox',
+			defaults : {
+				labelAlign : 'top',
+				maxWidth : 170,
+				labelSeparator : '',
+				width : '100%'
 			},
-			name : 'printerId'
-		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			fieldLabel : 'Check Sort Order',
-			valueField : 'checkSortOrder',
-			displayField : 'description',
-			queryMode : 'local',
-			// forceSelection : true,
-			value : 'Last, First',
-			reference : 'cmbCheckSortOrder',
-			bind : {
-				store : '{checkSortOrderList}'
-			},
-			name : 'checkSortOrder'
-		}]
-	}, {
-		columnWidth : 0.20,
-		xtype : 'container',
-		maxWidth : 300,
-		defaults : {
-			labelAlign : 'top',
-			width : '100%',
-			labelSeparator : '',
-			maxWidth : 300
-		},
-		items : [{
+			items : [{
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Check Printer',
+				valueField : 'printerId',
+				displayField : 'printerName',
+				queryMode : 'local',
+				reference : 'cmbCheckPrinter',
+				bind : {
+					store : '{checkPrinterList}'
+				},
+				name : 'printerId'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Check Sort Order',
+				valueField : 'checkSortOrder',
+				displayField : 'description',
+				queryMode : 'local',
+				// forceSelection : true,
+				value : 'Last, First',
+				reference : 'cmbCheckSortOrder',
+				bind : {
+					store : '{checkSortOrderList}'
+				},
+				name : 'checkSortOrder'
+			}]
+		},{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Bank Account',
 			valueField : 'bankAccountId',
 			displayField : 'bankName',
 			queryMode : 'local',
+			maxWidth : 250,
 			reference : 'cmbBankName',
 			listConfig : {
 				minWidth : 500
@@ -120,46 +92,23 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 				store : '{bankAccountList}'
 			},
 			name : 'bankId'
-		}]
-	}, {
-		columnWidth : 0.10,
-		xtype : 'container',
-		items : [{
+		},{
 			xtype : 'button',
 			text : 'Show Errors/Warnings',
-			margin : '25 0 0 0',
+			margin : '25 0 0 10',
 			disabled : true,
 			reference : 'btnShowErrorWarnings',
 			handler : 'onShowErrorWarningsBtnClick'
-		}]
-	},{
-		columnWidth : 0.10,
-		xtype : 'container',
-		maxWidth : 150,
-		defaults : {
-			labelAlign : 'top',
-			width : '100%'
-		},
-		items : [{
+		},{
 			xtype : 'displayfield',
 			fieldLabel : 'Approved UserId',
 			reference : 'approvedUserId',
 			hidden : true
-		}]
-	},{
-		columnWidth : 0.20,
-		xtype : 'container',
-		maxWidth : 200,
-		defaults : {
-			labelAlign : 'top',
-			width : '100%'
-		},
-		items : [{
+		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Approved Date',
 			reference : 'approvedDate',
 			hidden : true
 		}]
-	}]
 
 });
