@@ -512,6 +512,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if ("NQDC".equalsIgnoreCase(deductionType.toString())) {
 					ste.setCustomBenefitType (deductionType, "%FIT%");
 					ste.setCustomBenefitType (deductionType, "%SIT%");
+					ste.setCustomBenefitType (deductionType, "%CITY%");
 				}
 				
 				ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode 
