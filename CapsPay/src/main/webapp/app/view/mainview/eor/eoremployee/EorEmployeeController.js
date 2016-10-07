@@ -742,6 +742,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeHeaderForm').reset();
 		me.lookupReference('eorEmployeeDataForm').reset();
+		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
@@ -839,6 +840,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						mailingCountry.setValue('US');
 						var stateMailingStore = me.getStore('stateComboMailingList');
 						stateMailingStore.filter('iso', 'US');
+					}
+					if (eorEmployeeDataRecord.data.mailingEorEmployeeAddressId != null) {
+						me.lookupReference('mailingAddressPanel').expand();
+					} else {
+						me.lookupReference('mailingAddressPanel').collapse();
 					}
 					me.setEorEmployeeData(eorEmployeeDataRecord.data);
 					me.lookupReference('unlockSSN').setValue(0);
@@ -2462,6 +2468,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	
 	clearFormData: function(me, isClearHeader) {
 		me.lookupReference('eorEmployeeDataForm').reset();
+		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
