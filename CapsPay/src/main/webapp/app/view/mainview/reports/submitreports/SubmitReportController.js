@@ -1334,7 +1334,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout : 600000,
+			timeout : 1500000,
 			method : 'POST',
 			headers : {
 				"Accept" : "application/json"
@@ -1375,7 +1375,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					
 				}
 			}
 		});
