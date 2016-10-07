@@ -59,7 +59,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 			bind : {
 				store : '{eorEmployeeADocumentsList}'
 			},
-			name : 'documentA'
+			name : 'documentA',
+			listeners : {
+				select : 'onEorI9ListADocumentComboSelect'
+			}
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Issuing Authority',

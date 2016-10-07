@@ -2200,6 +2200,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 
 	/* I9 validation */
+	onEorI9ListADocumentComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var listADocumentCombo = me.lookupReference('listADocumentCombo');
+		
+		var listAIssuingAuthority = me.lookupReference('listAIssuingAuthority');
+		var listADocumentNumber = me.lookupReference('listADocumentNumber');
+		var listAExpiryDate = me.lookupReference('listAExpiryDate');
+		
+		if (listADocumentCombo.getValue() == 'N00' || listADocumentCombo.getValue() == 'N01') {
+			listAIssuingAuthority.setValue('NA');
+			listADocumentNumber.setValue('NA');
+			listAExpiryDate.setValue('2099-01-01');
+		} else {
+			listAIssuingAuthority.setValue('');
+			listADocumentNumber.setValue('');
+			listAExpiryDate.setValue('');
+		}
+	},
+	
 	onEorI9ListCDocumentComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		if (me.lookupReference('listCDocumentCombo').getValue() == 'C01') {
