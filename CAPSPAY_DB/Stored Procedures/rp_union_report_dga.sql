@@ -37,101 +37,6 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAYROLL
-      --
-      -- Description: Returns Monthly Union Report
-      --
-      -- Params:     
-      --
-  /*
-DECLARE @RC int = null
-DECLARE @pOffice varchar(50) = null
-DECLARE @pClient_from varchar(200) = null
-DECLARE @pClient_to varchar(200) = null
-DECLARE @pProject_from varchar(50) = null
-DECLARE @pProject_to varchar(50) = null
-DECLARE @pInvoiceGroup_from varchar(50) = 196520
-DECLARE @pInvoiceGroup_to varchar(50) = 196520
-DECLARE @pInvoice_from varchar(50) = null
-DECLARE @pInvoice_to varchar(50) = null
-DECLARE @pBatch_from varchar(50) = null
-DECLARE @pBatch_to varchar(50) = null
-DECLARE @pUnion_from varchar(50) = null
-DECLARE @pUnion_to varchar(50) = null
-DECLARE @pContract_from varchar(50) = null
-DECLARE @pContract_to varchar(50) = null
-DECLARE @pInvoiceDate_from varchar(50) = null
-DECLARE @pInvoiceDate_to varchar(50) = null
-DECLARE @pCheckDate_from varchar(50) = null
-DECLARE @pCheckDate_to varchar(50) = null
-DECLARE @pLiquidatedDamages varchar(50) = null
-DECLARE @pDepositCheckNumber varchar(50) = null
-DECLARE @pPreparedBy varchar(50) = null
-DECLARE @pSortBy varchar(50) = null
-DECLARE @pAggregateBy varchar(50) = 'Invoice'
-DECLARE @pPrintParams varchar(1) = '1'
-DECLARE @peor varchar(50) = '1'
-DECLARE @pUserId varchar(50) = '707'
-
-
-EXECUTE @RC = [CapsPay].[rp_union_report_dga] 
-   @pOffice
-  ,@pClient_from
-  ,@pClient_to
-  ,@pProject_from
-  ,@pProject_to
-  ,@pInvoiceGroup_from
-  ,@pInvoiceGroup_to
-  ,@pInvoice_from
-  ,@pInvoice_to
-  ,@pBatch_from
-  ,@pBatch_to
-  ,@pUnion_from
-  ,@pUnion_to
-  ,@pContract_from
-  ,@pContract_to
-  ,@pInvoiceDate_from
-  ,@pInvoiceDate_to
-  ,@pCheckDate_from
-  ,@pCheckDate_to
-  ,@pLiquidatedDamages
-  ,@pDepositCheckNumber
-  ,@pPreparedBy
-  ,@pSortBy
-  ,@pAggregateBy
-  ,@pPrintParams
-  ,@peor
-  ,@pUserId
-GO
-
-
-  */
-      --
-      -- History:     1/19/2012 - Jack Gaw - Created SP
-      --		5/8/12 - Jack Gaw - Added eor_corp_name field to display EOR on report
-      --		5/22/12 - Jack Gaw - Modification to add  summary section.
-      --		5/29/12	- Jack Gaw - Fix sort1 
-      --		5/29/12 - Jack Gaw - Put dashes into the social security number.
-      --		6/1/12 - Jack Gaw - Fix join error on cl_project
-      --		5/7/13 - Jack Gaw - Issue# 1355 - Fix missing last digit in social security number
-      --		5/17/13 - Jack Gaw - Add filter is_checks_printed = 1
-      --		5/28/13 - Jack Gaw - Issue# 1572; Fix Contract Admin field value
-      --		5/29/13 - Jack Gaw - Issue# 1572; only show employees with union DGA
-      --		6/19/13 - Jack Gaw - Issue# 1572; Training Plan and Contract Admin amounts not correct; make required logic change
-      --								Add code to optimize crystal database verify and running of reports
-      --		8/22/13 - Jack Gaw - Modification to shard stored procedure usage to rp_#stt_earnings_v2 to include additional parameter for InvoiceDate range to increase performance
-      --		10/23/2013 - Manus - #1828 remove "like '%DGA%'" - allow for any union specified
-      --		11/5/2013 - Manus - #2121 DGA Gross wages ignoring Hol pay; is_sent_to_accounting filter
-      --		11/26/2013 - Manus - #2121 cater for cases where client is paying the employee deduction
-      --		12/02/2013 - Manus - #2121 exclude DGA Vacation pay
-      --		12/05/2013 - Manus - #2121 not showing correct days when HRC (date range)
-      --		3/5/2014 - Manus - #2467 EEPENF not showing up- temp fix to look for 'DGA EE PEN' in short desc; ticket pending for flag (2535)
-      --		5/8/2014 - Manus - #2535 update to use new flag (is_dga_ee_pension)
-      --		5/19/2014 - Manus - #2752 id and reformat report for both COMM and BASIC form differences 
-      --		5/28/2014 - Manus - updates for performance issues
-      --		6/24/2014 - Manus - updated to use stt_fringe_v3
-      -- --------------------------------------------------------------------------------
       DECLARE @vMinWorkStartDate DATE;
       DECLARE @vMaxWorkEndDate DATE;
       DECLARE @SWGV_paramStr VARCHAR(8000) -- VARBINARY(8000)
@@ -170,13 +75,55 @@ GO
             SET @pUserId = '1779';
         END;
 
-      -- IF ISNULL(@pInvoiceGroup_from,'') = '' Begin
-      -- 	SET @pInvoiceGroup_from = '21';
-      -- End;
-      -- 
-      -- IF ISNULL(@pInvoiceGroup_to,'') = '' Begin
-      -- 	SET @pInvoiceGroup_to = '21';
-      -- End;
+	   --Handling empty string and zeoroes
+	   IF @pOffice = ''
+	       SET @pOffice = NULL;
+	   IF @pClient_from = ''
+	       SET @pClient_from = NULL;
+	   IF @pClient_to = ''
+	       SET @pClient_to = NULL;
+	   IF @pProject_from = ''
+	       SET @pProject_from = NULL;
+	   IF @pProject_to = ''
+	       SET @pProject_to = NULL;
+	   IF @pInvoiceGroup_from = ''
+	       SET @pInvoiceGroup_from = NULL;
+	   IF @pInvoiceGroup_to = ''
+	       SET @pInvoiceGroup_to = NULL;
+	   IF @pInvoice_from = ''
+	       SET @pInvoice_from = NULL;
+	   IF @pInvoice_to = ''
+	       SET @pInvoice_to = NULL;
+	   IF @pBatch_from = ''
+	       SET @pBatch_from = NULL;
+	   IF @pBatch_to = ''
+	       SET @pBatch_to = NULL;
+	   IF @pUnion_from = ''
+	       SET @pUnion_from = NULL;
+	   IF @pUnion_to = ''
+	       SET @pUnion_to = NULL;
+	   IF @pContract_from = ''
+	       SET @pContract_from = NULL;
+	   IF @pContract_to = ''
+	       SET @pContract_to = NULL;
+	   IF @pInvoiceDate_from = ''
+	       SET @pInvoiceDate_from = NULL;
+	   IF @pInvoiceDate_to = ''
+	       SET @pInvoiceDate_to = NULL;
+	   IF @pCheckDate_from = ''
+	       SET @pCheckDate_from = NULL;
+	   IF @pCheckDate_to = ''
+	       SET @pCheckDate_to = NULL;
+	   IF @pLiquidatedDamages = ''
+	       SET @pLiquidatedDamages = NULL;
+	   IF @pDepositCheckNumber = ''
+	       SET @pDepositCheckNumber = NULL;
+
+	   --Handling empty to parameter
+	   IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to=@pInvoiceGroup_from
+	   IF @pInvoice_to IS NULL SET @pInvoice_to=@pInvoice_from
+	   IF @pBatch_to IS NULL SET @pBatch_to=@pBatch_from
+
       SET @SWGV_username = (SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
                             FROM   [CapsPay].sys_security_user
                             WHERE  Security_user_Id = @pUserId);

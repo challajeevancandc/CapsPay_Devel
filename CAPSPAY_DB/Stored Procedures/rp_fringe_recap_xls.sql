@@ -1,10 +1,10 @@
 CREATE PROCEDURE [CapsPay].[rp_fringe_recap_xls] @pOffice                 VARCHAR(50),
                                              @pClient_from              VARCHAR(50),
-											 @pClient_to         VARCHAR(50),
+									@pClient_to         VARCHAR(50),
                                              @pProject_from             VARCHAR(50),
-											 @pProject_to        VARCHAR(50),
+									@pProject_to        VARCHAR(50),
                                              @pCPJob_from VARCHAR(50),
-											 @pCPJob_to          VARCHAR(50),
+									@pCPJob_to          VARCHAR(50),
                                              @pInvoiceGroup_from     VARCHAR(50),
                                              @pInvoiceGroup_to       VARCHAR(50),
                                              @pInvoice_from           VARCHAR(50),
@@ -59,6 +59,56 @@ AS
             SET @peor = '1'
             SET @pUserId = 1799
         END
+
+	   --Handling empty string and zeoroes
+        IF @pOffice = ''
+            SET @pOffice = NULL;
+        IF @pClient_from = ''
+            SET @pClient_from = NULL;
+        IF @pClient_to = ''
+            SET @pClient_to = NULL;
+        IF @pProject_from = ''
+            SET @pProject_from = NULL;
+        IF @pProject_to = ''
+            SET @pProject_to = NULL;
+        IF @pCPJob_from = ''
+            SET @pCPJob_from = NULL;
+        IF @pCPJob_to = ''
+            SET @pCPJob_to = NULL;
+        IF @pInvoiceGroup_from = ''
+            SET @pInvoiceGroup_from = NULL;
+        IF @pInvoiceGroup_to = ''
+            SET @pInvoiceGroup_to = NULL;
+        IF @pInvoice_from = ''
+            SET @pInvoice_from = NULL;
+        IF @pInvoice_to = ''
+            SET @pInvoice_to = NULL;
+        IF @pBatch_from = ''
+            SET @pBatch_from = NULL;
+        IF @pBatch_to = ''
+            SET @pBatch_to = NULL;
+        IF @pInvoiceDate_from = ''
+            SET @pInvoiceDate_from = NULL;
+        IF @pInvoiceDate_to = ''
+            SET @pInvoiceDate_to = NULL;
+        IF @pWorkDate_from = ''
+            SET @pWorkDate_from = NULL;
+        IF @pWorkDate_to = ''
+            SET @pWorkDate_to = NULL;
+        IF @pSSN_from = ''
+            SET @pSSN_from = NULL;
+        IF @pSSN_to = ''
+            SET @pSSN_to = NULL;
+        IF @pWorkState = ''
+            SET @pWorkState = NULL;
+        IF @pResState = ''
+            SET @pResState = NULL;
+
+	   --Handling empty to parameter
+	   IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to=@pInvoiceGroup_from
+	   IF @pInvoice_to IS NULL SET @pInvoice_to=@pInvoice_from
+	   IF @pBatch_to IS NULL SET @pBatch_to=@pBatch_from
+	   IF @pSSN_to IS NULL SET @pSSN_to=@pSSN_from
 
       --  ---------------------------
       --  check parameters

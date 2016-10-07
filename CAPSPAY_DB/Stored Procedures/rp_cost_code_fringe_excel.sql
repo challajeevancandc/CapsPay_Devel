@@ -29,53 +29,56 @@ CREATE  PROCEDURE [CapsPay].[rp_cost_code_fringe_excel]
     @peor VARCHAR(50),
     @pUserId VARCHAR(50)
 AS
-    sproc:
     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
--- This procedure was converted on Wed Feb 18 17:03:03 2015 using Ispirer SQLWays 6.0 Build 2631 64bit Licensed to CAPS Payroll - David Lee - US (Professional License, Ispirer SQLWays 6.0 MySQL to MSSQLServer Database Migration Tool, 200 GB, 3000 Tables, 175000 LOC, 12 Months, 20150815).
- 
--- --------------------------------------------------------------------------------
--- Description: Optimized for Excel data output
---
--- Params:     
---
-/* 
-	
-	EXEC CAPSPAY.rp_cost_code_fringe_excel
-    NULL, -- pOffice VARCHAR(50),
-	'6652', -- pClient_from VARCHAR(50),
-	'6652', -- pClient_to VARCHAR(50),
-	NULL, -- pProject_from VARCHAR(50),
-	NULL, -- pProject_to VARCHAR(50),
-	NULL, -- pInvoiceGroup_from VARCHAR(50),
-	NULL, -- pInvoiceGroup_to VARCHAR(50),
-	NULL, -- pInvoice_from VARCHAR(50),
-	NULL, -- pInvoice_to VARCHAR(50),
-	NULL, -- pBatch_from VARCHAR(50),
-	NULL, -- pBatch_to VARCHAR(50),
-	NULL, -- pWorkState VARCHAR(50),
-	NULL, -- pResState VARCHAR(50),
-	'2014-01-01', -- pInvoiceDate_from VARCHAR(50),
-	'2014-01-10', -- pInvoiceDate_to VARCHAR(50),
-	NULL, -- pWorkDate_from VARCHAR(50),
-	NULL, -- pWorkDate_to VARCHAR(50),
-	'Invoice', -- pAggregateBy VARCHAR(50),
-	1, -- pPrintParams VARCHAR(1),
-	NULL, -- pRadioButton VARCHAR(1),	
-	1, -- peor VARCHAR(50),
-	6737 -- pUserId VARCHAR(50) 
-*/
---
--- History:     3/24/2014 - Manus - Created SP
---					execute the main cost code fringe sp and output resultset for Excel
---
--- --------------------------------------------------------------------------------
+
         DECLARE @Swgv_Paramstr VARCHAR(8000);
         DECLARE @V_User_Name VARCHAR(8000);
         DECLARE @Swgv_Logo_Path VARCHAR(8000);
         DECLARE @V_Eor_Name VARCHAR(8000);
 	   DECLARE @Sql NVARCHAR(MAX);
+
+	   --Handling empty string and zeoroes
+        IF @pOffice = ''
+            SET @pOffice = NULL;
+        IF @pClient_from = ''
+            SET @pClient_from = NULL;
+        IF @pClient_to = ''
+            SET @pClient_to = NULL;
+        IF @pProject_from = ''
+            SET @pProject_from = NULL;
+        IF @pProject_to = ''
+            SET @pProject_to = NULL;
+        IF @pInvoiceGroup_from = ''
+            SET @pInvoiceGroup_from = NULL;
+        IF @pInvoiceGroup_to = ''
+            SET @pInvoiceGroup_to = NULL;
+        IF @pInvoice_from = ''
+            SET @pInvoice_from = NULL;
+        IF @pInvoice_to = ''
+            SET @pInvoice_to = NULL;
+        IF @pBatch_from = ''
+            SET @pBatch_from = NULL;
+        IF @pBatch_to = ''
+            SET @pBatch_to = NULL;
+        IF @pWorkState = ''
+            SET @pWorkState = NULL;
+        IF @pResState = ''
+            SET @pResState = NULL;
+        IF @pInvoiceDate_from = ''
+            SET @pInvoiceDate_from = NULL;
+        IF @pInvoiceDate_to = ''
+            SET @pInvoiceDate_to = NULL;
+        IF @pWorkDate_from = ''
+            SET @pWorkDate_from = NULL;
+        IF @pWorkDate_to = ''
+            SET @pWorkDate_to = NULL;
+
+	   --Handling empty to parameter
+	   IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to=@pInvoiceGroup_from
+	   IF @pInvoice_to IS NULL SET @pInvoice_to=@pInvoice_from
+	   IF @pBatch_to IS NULL SET @pBatch_to=@pBatch_from
 
 	   CREATE TABLE #tmp_client_id
         (

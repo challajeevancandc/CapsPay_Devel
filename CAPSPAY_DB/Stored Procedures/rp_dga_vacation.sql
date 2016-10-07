@@ -31,58 +31,7 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAY_PAYROLL
-      --
-      -- Description: Returns data for the DGA Vacation report.
-      -- Params:      see above
-      --
-      -- Test:       
-  /*
-		EXEC [CapsPay].rp_dga_vacation
-		NULL, --  pOffice        VARCHAR(50),
-		NULL, --  pClient_from   VARCHAR(50),
-		NULL, --  pClient_to     VARCHAR(50),
-		NULL, --  pUnion_from    VARCHAR(50),
-		NULL, --  pUnion_to      VARCHAR(50),
-		NULL, --  pContract_from VARCHAR(50),
-		NULL, --  pContract_to   VARCHAR(50),
-		NULL, --  pProject_from  VARCHAR(50),
-		NULL, --  pProject_to    VARCHAR(50),
-		NULL, --  pInvoice_from  VARCHAR(50),
-		NULL, --  pInvoice_to    VARCHAR(50),
-		NULL, --  pBatch_from    VARCHAR(50),
-		NULL, --  pBatch_to      VARCHAR(50),
-		'2015-01-05 00:00:00.000', --  pInvoiceDate_from   VARCHAR(50),
-		'2015-01-06 23:59:59.999', --  pInvoiceDate_to     VARCHAR(50),
-		NULL, --  pCheckDate_from     VARCHAR(50),
-		NULL, --  pCheckDate_to       VARCHAR(50),
-		NULL, --  pLiquidatedDamages  DECIMAL(6, 2),
-		NULL, --  pDepositCheckNumber VARCHAR(50),
-		NULL, --  pPreparedBy         VARCHAR(50),
-		6737, --  pUserId             BIGINT,
-		1 --  peor                BIGINT
-  */
-      --
-      -- History: 9/13/2012 - Manus Dennison
-      --              Created SP
-      --          11/26/2012 - Manus
-      --              filter on client address type ('P')
-      --          4/30/2013 - Manus
-      --              fetch the rate and do the calc based on vac pay * rate
-      --			6/17/2013 - Manus
-      --				fix duplication when multiple TCs for same period
-      --			8/29/2013 - Manus
-      --				incorporate new incl_gross flag to id vacation only fringe
-      --			12/05/2013 - Manus
-      --				break on occ change
-      --			1/21/2014 - Jack Gaw - Ticket -- 2339; Remove grouping by Start of week to prevent multiple lines per employee
-      --			1/23/2014 - Jack Gaw - Ticket -- 2339;  Amounts doubling for invoice -- 1000400485.  Need to add criteria (clAddr.Is_Deleted = 0)
-      --			6/17/2014 - Manus - --2752 id and reformat report for both COMM and BASIC form differences 
-      -- --------------------------------------------------------------------------------
-      --  ---------------------------------
       --  check parameters/variables
-      --  ---------------------------------
       -- Development
       DECLARE @SWGV_reportTitle Varchar(500)
       DECLARE @SWGV_DGAname Varchar(8000)
@@ -116,10 +65,50 @@ AS
                                   AND Is_Deleted = 0)
         END
 
-      --  ---------------------------------
-      --  temp tables
-      --  ---------------------------------
-      ----------------------------------------------------------------------------------------------------
+	   --Handling empty string and zeoroes
+	   IF @pOffice = ''
+		  SET @pOffice = NULL;
+	   IF @pClient_from = ''
+		  SET @pClient_from = NULL;
+	   IF @pClient_to = ''
+		  SET @pClient_to = NULL;
+	   IF @pUnion_from = ''
+		  SET @pUnion_from = NULL;
+	   IF @pUnion_to = ''
+		  SET @pUnion_to = NULL;
+	   IF @pContract_from = ''
+		  SET @pContract_from = NULL;
+	   IF @pContract_to = ''
+		  SET @pContract_to = NULL;
+	   IF @pProject_from = ''
+		  SET @pProject_from = NULL;
+	   IF @pProject_to = ''
+		  SET @pProject_to = NULL;
+	   IF @pInvoice_from = ''
+		  SET @pInvoice_from = NULL;
+	   IF @pInvoice_to = ''
+		  SET @pInvoice_to = NULL;
+	   IF @pBatch_from = ''
+		  SET @pBatch_from = NULL;
+	   IF @pBatch_to = ''
+		  SET @pBatch_to = NULL;
+	   IF @pInvoiceDate_from = ''
+		  SET @pInvoiceDate_from = NULL;
+	   IF @pInvoiceDate_to = ''
+		  SET @pInvoiceDate_to = NULL;
+	   IF @pCheckDate_from = ''
+		  SET @pCheckDate_from = NULL;
+	   IF @pCheckDate_to = ''
+		  SET @pCheckDate_to = NULL;
+	   IF @pLiquidatedDamages = ''
+		  SET @pLiquidatedDamages = NULL;
+	   IF @pDepositCheckNumber = ''
+		  SET @pDepositCheckNumber = NULL;
+
+	   --Handling empty to parameter
+	   IF @pInvoice_to IS NULL SET @pInvoice_to=@pInvoice_from
+        IF @pBatch_to IS NULL SET @pBatch_to=@pBatch_from
+
       -- Temp tables
       --	tables created in called SP
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL

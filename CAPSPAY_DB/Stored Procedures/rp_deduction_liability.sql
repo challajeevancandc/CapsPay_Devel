@@ -57,33 +57,44 @@ AS
             SET @Puserid = 8
         END
 
+	   --Handling empty string and zeoroes
+	   IF @Pcorp = ''
+		  SET @Pcorp = NULL;
+	   IF @Pradiobutton = ''
+		  SET @Pradiobutton = NULL;
+	   IF @Pdeductioncoderange_From = ''
+		  SET @Pdeductioncoderange_From = NULL;
+	   IF @Pdeductioncoderange_To = ''
+		  SET @Pdeductioncoderange_To = NULL;
+	   IF @Pvendor_From = ''
+		  SET @Pvendor_From = NULL;
+	   IF @Pvendor_To = ''
+		  SET @Pvendor_To = NULL;
+	   IF @Pclient_From = ''
+		  SET @Pclient_From = NULL;
+	   IF @Pclient_To = ''
+		  SET @Pclient_To = NULL;
+	   IF @Pproject_From = ''
+		  SET @Pproject_From = NULL;
+	   IF @Pproject_To = ''
+		  SET @Pproject_To = NULL;
+	   IF @Pssn_From = ''
+		  SET @Pssn_From = NULL;
+	   IF @Pssn_To = ''
+		  SET @Pssn_To = NULL;
+	   IF @Pcheckdate_From = ''
+		  SET @Pcheckdate_From = NULL;
+	   IF @Pcheckdate_To = ''
+		  SET @Pcheckdate_To = NULL;
+	   IF @Pquarter = ''
+		  SET @Pquarter = NULL;
+	   IF @Pyear = ''
+		  SET @Pyear = NULL;
+
+	   --Handling empty to parameter
 	   IF @Pssn_To IS NULL SET @Pssn_To = @Pssn_From;
 
-  /* EXEC CapsPay.rp_deduction_liability
-  1, -- P_Corp_Id = 0, -- smallint
-  'All', -- P_Radio_Button = '', -- varchar(50)
-  NULL, -- P_Deduction_Code_Range_From = '', -- varchar(max)
-  NULL, -- P_Deduction_Code_Range_To = '', -- varchar(50)
-  NULL, -- P_Vendor_From = '', -- varchar(max)
-  NULL, -- P_Vendor_To = '', -- varchar(50)
-  NULL, -- P_Client_From = '', -- varchar(max)
-  NULL, -- P_Client_To = '', -- varchar(50)
-  NULL, -- P_Project_From = '', -- varchar(max)
-  NULL, -- P_Project_To = '', -- varchar(50)
-  NULL, -- P_Ssn_From = '', -- varchar(50)
-  NULL, -- P_Ssn_To = '', -- varchar(50)
-  '5/26/16', -- P_Check_Date_From = '2016-09-12 12:25:50', -- date
-  '5/26/16', -- P_Check_Date_To = '2016-09-12 12:25:50', -- date
-  1, -- P_Quarter = '', -- char(1)
-  2016, -- P_Year = '', -- char(4)
-  'Deduction', -- P_Aggregate_By = '', -- varchar(50)
-  1, -- P_Is_Show_Adjustment = 0, -- smallint
-  1, -- P_Is_Print_Params = 0, -- smallint
-  1, -- P_Eor_Id = 0, -- smallint
-  6737 -- P_User_Id = 0 -- int*/
-      --  -----------------------------------
       --  check for valid parameters/set defaults
-      --  -----------------------------------
       --  if year is null and quarter is set, set to current year
       CREATE TABLE #tmp_deduction_code
         (

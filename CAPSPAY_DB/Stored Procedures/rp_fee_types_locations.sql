@@ -27,6 +27,9 @@ AS
            nlimit    NUMERIC(9, 0),
            cratetype VARCHAR(20)
         )
+	   
+	   --Handling empty string and zeoroes
+	   IF @pFeeType='' SET @pFeeType=NULL;
 
       INSERT INTO #tmp_tresult
                   (cfeetype,

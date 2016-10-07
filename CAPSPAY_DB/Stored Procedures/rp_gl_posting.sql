@@ -46,18 +46,28 @@ AS
 	IF @Pinvoicegroup_To IS NULL SET @Pinvoicegroup_To = @Pinvoicegroup_From
 	IF @Pinvoice_To IS NULL SET @Pinvoice_To = @Pinvoice_From
 
-  /*EXECUTE CapsPay.rp_gl_posting
-      @pClient_from = NULL,
-      @pInvoiceGroup_from = NULL,
-      @pInvoiceGroup_to = NULL,
-      @pInvoice_from = 1000509166,
-      @pInvoice_to = 1000509166,
-      @pInvoiceDate_from = NULL,
-      @pInvoiceDate_to = NULL,
-      @pAggregateBy  = 'Invoice',
-      @pPrintParams   = 1,
-      @peor = 1,
-      @pUserId = 6737;*/
+	--Handling empty string and zeoroes
+     IF @Pclient_From = ''
+        SET @Pclient_From = NULL; 
+     IF @Pclient_To = ''
+        SET @Pclient_To = NULL; 
+     IF @Pinvoicegroup_From = ''
+        SET @Pinvoicegroup_From = NULL; 
+     IF @Pinvoicegroup_To = ''
+        SET @Pinvoicegroup_To = NULL; 
+     IF @Pinvoice_From = ''
+        SET @Pinvoice_From = NULL; 
+     IF @Pinvoice_To = ''
+        SET @Pinvoice_To = NULL; 
+     IF @Pinvoicedate_From = ''
+        SET @Pinvoicedate_From = NULL; 
+     IF @Pinvoicedate_To = ''
+        SET @Pinvoicedate_To = NULL; 
+
+    --Handling empty to parameter
+    IF @Pinvoicegroup_To IS NULL SET @Pinvoicegroup_To=@Pinvoicegroup_From
+    IF @Pinvoice_To IS NULL SET @Pinvoice_To=@Pinvoice_From
+
       --  ---------------------------
       --  check parameters
       --  ---------------------------

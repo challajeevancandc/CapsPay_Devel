@@ -59,6 +59,40 @@ AS
             SET @Puserid = 8
         END
 
+	   --Handling empty string and zeoroes
+        IF @Pcorp = ''
+            SET @Pcorp = NULL;
+        IF @Pproductline_From = ''
+            SET @Pproductline_From = NULL;
+        IF @Pproductline_To = ''
+            SET @Pproductline_To = NULL;
+        IF @Psalesperson_From = ''
+            SET @Psalesperson_From = NULL;
+        IF @Psalesperson_To = ''
+            SET @Psalesperson_To = NULL;
+        IF @Pclient_From = ''
+            SET @Pclient_From = NULL;
+        IF @Pclient_To = ''
+            SET @Pclient_To = NULL;
+        IF @Pproject_From = ''
+            SET @Pproject_From = NULL;
+        IF @Pproject_To = ''
+            SET @Pproject_To = NULL;
+        IF @Pworkstate = ''
+            SET @Pworkstate = NULL;
+        IF @Pinvoicedate_From = ''
+            SET @Pinvoicedate_From = NULL;
+        IF @Pinvoicedate_To = ''
+            SET @Pinvoicedate_To = NULL;
+        IF @Pstatelist = ''
+            SET @Pstatelist = NULL;
+        IF @Pyr1percent = ''
+            SET @Pyr1percent = NULL;
+        IF @Pyr2percent = ''
+            SET @Pyr2percent = NULL;
+        IF @Pyr3percent = ''
+            SET @Pyr3percent = NULL;
+
       --  -----------------------------------
       --  check parameters
       --  -----------------------------------

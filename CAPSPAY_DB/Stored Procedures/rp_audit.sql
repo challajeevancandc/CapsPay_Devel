@@ -45,6 +45,34 @@ AS
                                   AND is_deleted = 0)
         END
 
+	   --Handling empty string and zeoroes
+        IF @pCorp = ''
+            SET @pCorp = NULL;
+        IF @pClient_from = ''
+            SET @pClient_from = NULL;
+        IF @pClient_to = ''
+            SET @pClient_to = NULL;
+        IF @pProject_from = ''
+            SET @pProject_from = NULL;
+        IF @pProject_to = ''
+            SET @pProject_to = NULL;
+        IF @pInvoiceDate_from = ''
+            SET @pInvoiceDate_from = NULL;
+        IF @pInvoiceDate_to = ''
+            SET @pInvoiceDate_to = NULL;
+        IF @pAggregateBy = ''
+            SET @pAggregateBy = NULL;
+        IF @pInvoiceState = ''
+            SET @pInvoiceState = NULL;
+        IF @pShowAdjustment = ''
+            SET @pShowAdjustment = NULL;
+        IF @pPrintParams = ''
+            SET @pPrintParams = NULL;
+        IF @peor = ''
+            SET @peor = NULL;
+        IF @pUserId = ''
+            SET @pUserId = NULL;
+
 
 		  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
 		  DROP TABLE #tmp_client_id

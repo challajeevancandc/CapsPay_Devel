@@ -36,44 +36,6 @@ CREATE PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
                                       @P_Eor_Id              TINYINT,
                                       @P_User_Id             INT
 AS
-    SPROC:
-  /*
-EXEC CapsPay.rp_union 
-	@P_Office = NULL,
-	@P_Client_Id = N'8195,8490,9016',
-	@P_Project_Id = N'13977,13162,5632,10257,18507',
-	@P_Invoice_Group_From = NULL,
-	@P_Invoice_Group_to = NULL,
-	@P_Invoice_From = NULL,
-	@P_Invoice_To = NULL,
-	@P_Batch_From = NULL,
-	@P_Batch_to = NULL,
-	@P_Union_Local_Id_From = N'684,1022,802,841,687,1012,982,836,989,1019',
-	@P_Union_Local_Id_To = N'684,1022,802,841,687,1012,982,836,989,1019',
-	@P_Contract_Id_From = N'607,1429,1081,1604,1910,2002,1298',
-	@P_Contract_Id_To = N'607,1429,1081,1604,1910,2002,1298',
-	@P_Work_State_From = N'130,30,4',
-	@P_Work_State_To = N'130,30,4',
-	@P_Rate_Group_From = N'40,32',
-	@P_Rate_Group_To = N'40,32',
-	@P_Invoice_Date_From = NULL,
-	@P_Invoice_Date_To = NULL,
-	@P_Check_Date_From = N'2016-01-01',
-	@P_Check_Date_To = N'2016-01-07',
-	@P_Work_Date_From = NULL,
-	@P_Work_Date_To = NULL,
-	@P_Sort_By = N'SSN',
-	@P_Aggregate_By = N'Invoice',
-	@P_Show_Adjustment = 1,
-	@P_Print_Params = 1,
-	@P_Eor_Id = N'1',
-	@P_User_Id = N'707'
-
-
-
-select * from capspay.ax_union_local order by union_id;
-
-  */
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -124,6 +86,60 @@ select * from capspay.ax_union_local order by union_id;
                              WHERE  user_id = 'manusd'
                                     AND is_deleted = 0)
         END
+
+	   --Handling empty string and zeoroes
+        IF @P_Office = ''
+            SET @P_Office = NULL;
+        IF @P_Client_Id = ''
+            SET @P_Client_Id = NULL;
+        IF @P_Project_Id = ''
+            SET @P_Project_Id = NULL;
+        IF @P_Invoice_Group_From = ''
+            SET @P_Invoice_Group_From = NULL;
+        IF @P_Invoice_Group_To = ''
+            SET @P_Invoice_Group_To = NULL;
+        IF @P_Invoice_From = ''
+            SET @P_Invoice_From = NULL;
+        IF @P_Invoice_To = ''
+            SET @P_Invoice_To = NULL;
+        IF @P_Batch_From = ''
+            SET @P_Batch_From = NULL;
+        IF @P_Batch_To = ''
+            SET @P_Batch_To = NULL;
+        IF @P_Union_Local_Id_From = ''
+            SET @P_Union_Local_Id_From = NULL;
+        IF @P_Union_Local_Id_To = ''
+            SET @P_Union_Local_Id_To = NULL;
+        IF @P_Contract_Id_From = ''
+            SET @P_Contract_Id_From = NULL;
+        IF @P_Contract_Id_To = ''
+            SET @P_Contract_Id_To = NULL;
+        IF @P_Work_State_From = ''
+            SET @P_Work_State_From = NULL;
+        IF @P_Work_State_To = ''
+            SET @P_Work_State_To = NULL;
+        IF @P_Rate_Group_From = ''
+            SET @P_Rate_Group_From = NULL;
+        IF @P_Rate_Group_To = ''
+            SET @P_Rate_Group_To = NULL;
+        IF @P_Invoice_Date_From = ''
+            SET @P_Invoice_Date_From = NULL;
+        IF @P_Invoice_Date_To = ''
+            SET @P_Invoice_Date_To = NULL;
+        IF @P_Check_Date_From = ''
+            SET @P_Check_Date_From = NULL;
+        IF @P_Check_Date_To = ''
+            SET @P_Check_Date_To = NULL;
+        IF @P_Work_Date_From = ''
+            SET @P_Work_Date_From = NULL;
+        IF @P_Work_Date_To = ''
+            SET @P_Work_Date_To = NULL;
+
+	   --Handling empty to parameter
+	   IF @P_Invoice_Group_To IS NULL SET @P_Invoice_Group_To=@P_Invoice_Group_From
+	   IF @P_Invoice_To IS NULL SET @P_Invoice_To=@P_Invoice_From
+	   IF @P_Batch_To IS NULL SET @P_Batch_To=@P_Batch_From
+
 
       --  -----------------------------------
       --  check for valid parameters/set defaults

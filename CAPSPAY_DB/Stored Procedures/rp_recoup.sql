@@ -43,6 +43,39 @@ AS
             SET @Puserid = 8
         END
 
+	   --Handling empty string and zeoroes
+        IF @Pclient_From = ''
+            SET @Pclient_From = NULL;
+        IF @Pclient_To = ''
+            SET @Pclient_To = NULL;
+        IF @Pinvoice_From = ''
+            SET @Pinvoice_From = NULL;
+        IF @Pinvoice_To = ''
+            SET @Pinvoice_To = NULL;
+        IF @Pinvoice1_From = ''
+            SET @Pinvoice1_From = NULL;
+        IF @Pinvoice1_To = ''
+            SET @Pinvoice1_To = NULL;
+        IF @Pinvoice2_From = ''
+            SET @Pinvoice2_From = NULL;
+        IF @Pinvoice2_To = ''
+            SET @Pinvoice2_To = NULL;
+        IF @Pssn_From = ''
+            SET @Pssn_From = NULL;
+        IF @Pssn_To = ''
+            SET @Pssn_To = NULL;
+        IF @Pdaterange_From = ''
+            SET @Pdaterange_From = NULL;
+        IF @Pdaterange_To = ''
+            SET @Pdaterange_To = NULL;
+
+	   --Handling empty to parameter
+	   IF @Pinvoice_To IS NULL SET @Pinvoice_To=@Pinvoice_From
+	   IF @Pinvoice1_To IS NULL SET @Pinvoice1_To=@Pinvoice1_From
+	   IF @Pinvoice2_To IS NULL SET @Pinvoice2_To=@Pinvoice2_From
+	   IF @Pssn_To IS NULL SET @Pssn_To=@Pssn_From
+
+
       --  -----------------------------------
       --  check for valid parameters/set defaults
       --  -----------------------------------
