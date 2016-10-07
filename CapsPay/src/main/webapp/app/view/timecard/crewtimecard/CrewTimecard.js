@@ -18,6 +18,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 	viewModel : {
 		type : 'crewtimecard-viewmodel'
 	},
+	defaultSaveHandler: 'computeAndSaveButton',
 	scrollable : true,
 	/*
 	 * layout : { type : 'vbox', align : 'stretch' },
@@ -2111,7 +2112,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						xtype : 'button',
 						text : 'Compute+Save',
 						reference : 'computeAndSaveButton',
-						handler : 'onComputeAndSaveClick'
+						handler : 'onComputeAndSaveClick',
+						scope: 'controller'
 					}, {
 						xtype : 'button',
 						text : 'Reimbursements',
