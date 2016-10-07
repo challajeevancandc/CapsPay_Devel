@@ -40,6 +40,46 @@ AS
       DECLARE @V_Eor_Name VARCHAR(250)
 	 DECLARE @Sql NVARCHAR(Max);
 
+	 --Handling empty string and zeoroes
+      IF @pOffice = ''
+        SET @pOffice = NULL;
+      IF @pClient_from = ''
+        SET @pClient_from = NULL;
+      IF @pClient_to = ''
+        SET @pClient_to = NULL;
+      IF @pProject_from = ''
+        SET @pProject_from = NULL;
+      IF @pProject_to = ''
+        SET @pProject_to = NULL;
+      IF @pInvoiceGroup_from = ''
+        SET @pInvoiceGroup_from = NULL;
+      IF @pInvoiceGroup_to = ''
+        SET @pInvoiceGroup_to = NULL;
+      IF @pInvoice_from = ''
+        SET @pInvoice_from = NULL;
+      IF @pInvoice_to = ''
+        SET @pInvoice_to = NULL;
+      IF @pCPJob_from = ''
+        SET @pCPJob_from = NULL;
+      IF @pCPJob_to = ''
+        SET @pCPJob_to = NULL;
+      IF @pBatch_from = ''
+        SET @pBatch_from = NULL;
+      IF @pBatch_to = ''
+        SET @pBatch_to = NULL;
+      IF @pWorkState = ''
+        SET @pWorkState = NULL;
+      IF @pResState = ''
+        SET @pResState = NULL;
+      IF @pInvoiceDate_from = ''
+        SET @pInvoiceDate_from = NULL;
+      IF @pInvoiceDate_to = ''
+        SET @pInvoiceDate_to = NULL;
+      IF @pWorkDate_from = ''
+        SET @pWorkDate_from = NULL;
+      IF @pWorkDate_to = ''
+        SET @pWorkDate_to = NULL;
+
 	 --Handling "_To " Parameter, if it is not entered in submit reports(only for crystal reports)
 
 	 IF @pInvoiceGroup_from IS NOT NULL AND @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to=@pInvoiceGroup_from;

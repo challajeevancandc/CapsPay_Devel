@@ -16,8 +16,8 @@ CREATE PROCEDURE [CapsPay].[rp_state_tax_deposit]
     @pCheckDate_to VARCHAR(50),
     @pQuarter CHAR(1),
     @pYear CHAR(4),
-	@pEmployeeTypeRB VARCHAR(50),
-	@pAggregateBy VARCHAR(50),   -- Check, Employee, Employee with Check, 'Employee Type', 'Corp'
+    @pEmployeeTypeRB VARCHAR(50),
+    @pAggregateBy VARCHAR(50),   -- Check, Employee, Employee with Check, 'Employee Type', 'Corp'
     @pShowAdjustment SMALLINT,    -- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
     @pRadioButton SMALLINT, -- show payment comments (0 = default)
     @pPrintParams SMALLINT,
@@ -31,16 +31,7 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
    
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAY_PAYROLL
-      --
-      -- Description: Returns state tax deposit data, by EOR, for a range of date parameters
-      --
-      -- Params:      see above. ** At a minimum, Year is required (either by Check Date or Year param)**
-      --
-      -- Test:       
-  
-      -- Development
+      -- Variables
       DECLARE @Swgv_Errorstr VARCHAR(8000)
       DECLARE @Swgv_Pay_Period_Q VARCHAR(8000)
       DECLARE @Swgv_Is_Rpt_Selected_Detail SMALLINT;
@@ -51,6 +42,37 @@ AS
       DECLARE @Swgv_Includecomments VARCHAR(8000)
       DECLARE @Reccount BIGINT;
       DECLARE @Sql NVARCHAR(Max);
+
+	 --Handling empty string and zeoroes
+      IF @pCorp = ''
+        SET @pCorp = NULL;
+      IF @pTaxState = ''
+        SET @pTaxState = NULL;
+      IF @pClient_from = ''
+        SET @pClient_from = NULL;
+      IF @pClient_to = ''
+        SET @pClient_to = NULL;
+      IF @pProject_from = ''
+        SET @pProject_from = NULL;
+      IF @pProject_to = ''
+        SET @pProject_to = NULL;
+      IF @pSSN_from = ''
+        SET @pSSN_from = NULL;
+      IF @pSSN_to = ''
+        SET @pSSN_to = NULL;
+      IF @pCheckDate_from = ''
+        SET @pCheckDate_from = NULL;
+      IF @pCheckDate_to = ''
+        SET @pCheckDate_to = NULL;
+      IF @pQuarter = ''
+        SET @pQuarter = NULL;
+      IF @pYear = ''
+        SET @pYear = NULL;
+      IF @pEmployeeTypeRB = ''
+        SET @pEmployeeTypeRB = NULL;
+
+    --Handling empty to parameter
+    IF @pSSN_to IS NULL SET @pSSN_to=@pSSN_from
 
          CREATE TABLE #tmp_client_id
         (

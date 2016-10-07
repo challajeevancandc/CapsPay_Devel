@@ -66,6 +66,56 @@ AS
             SET @P_User_Id = 1799
         END
 
+	   --Handling empty string and zeoroes
+        IF @P_Office_Id = ''
+            SET @P_Office_Id = NULL;
+        IF @P_Client_Id = ''
+            SET @P_Client_Id = NULL;
+        IF @P_Project_Id = ''
+            SET @P_Project_Id = NULL;
+        IF @P_Client_Prod_Job_Num_Id = ''
+            SET @P_Client_Prod_Job_Num_Id = NULL;
+        IF @P_Invoice_Group_Id_From = ''
+            SET @P_Invoice_Group_Id_From = NULL;
+        IF @P_Invoice_Group_Id_To = ''
+            SET @P_Invoice_Group_Id_To = NULL;
+        IF @P_Invoice_Num_From = ''
+            SET @P_Invoice_Num_From = NULL;
+        IF @P_Invoice_Num_To = ''
+            SET @P_Invoice_Num_To = NULL;
+        IF @P_Batch_From = ''
+            SET @P_Batch_From = NULL;
+        IF @P_Batch_To = ''
+            SET @P_Batch_To = NULL;
+        IF @P_Invoice_Date_From = ''
+            SET @P_Invoice_Date_From = NULL;
+        IF @P_Invoice_Date_To = ''
+            SET @P_Invoice_Date_To = NULL;
+        IF @P_Work_Date_From = ''
+            SET @P_Work_Date_From = NULL;
+        IF @P_Work_Date_To = ''
+            SET @P_Work_Date_To = NULL;
+        IF @P_Ssn_From = ''
+            SET @P_Ssn_From = NULL;
+        IF @P_Ssn_To = ''
+            SET @P_Ssn_To = NULL;
+        IF @P_Work_State = ''
+            SET @P_Work_State = NULL;
+        IF @P_Res_State = ''
+            SET @P_Res_State = NULL;
+        IF @P_Aggregate_By = ''
+            SET @P_Aggregate_By = NULL;
+        IF @P_Eor = ''
+            SET @P_Eor = NULL;
+        IF @P_User_Id = ''
+            SET @P_User_Id = NULL;
+
+	   --Handling empty to parameter
+	   IF @P_Invoice_Group_Id_To IS NULL SET @P_Invoice_Group_Id_To=@P_Invoice_Group_Id_From
+	   IF @P_Invoice_Num_To IS NULL SET @P_Invoice_Num_To=@P_Invoice_Num_From
+	   IF @P_Batch_To IS NULL SET @P_Batch_To=@P_Batch_From
+	   IF @P_Ssn_To IS NULL SET @P_Ssn_To=@P_Ssn_From
+
       --  ---------------------------
       --  check parameters
       --  ---------------------------

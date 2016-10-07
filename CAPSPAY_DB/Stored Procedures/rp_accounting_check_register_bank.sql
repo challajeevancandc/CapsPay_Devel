@@ -70,6 +70,52 @@ AS
                 SET @pPrintParams = 1;
             END;
 
+		  --Handling empty string and zeoroes
+            IF @pProductLine_from = ''
+                SET @pProductLine_from = NULL;
+            IF @pProductLine_to = ''
+                SET @pProductLine_to = NULL;
+            IF @pClient_from = ''
+                SET @pClient_from = NULL;
+            IF @pClient_to = ''
+                SET @pClient_to = NULL;
+            IF @pInvoiceGroup_from = ''
+                SET @pInvoiceGroup_from = NULL;
+            IF @pInvoiceGroup_to = ''
+                SET @pInvoiceGroup_to = NULL;
+            IF @pInvoice_from = ''
+                SET @pInvoice_from = NULL;
+            IF @pInvoice_to = ''
+                SET @pInvoice_to = NULL;
+            IF @pSSN_from = ''
+                SET @pSSN_from = NULL;
+            IF @pSSN_to = ''
+                SET @pSSN_to = NULL;
+            IF @pCheckNumber_from = ''
+                SET @pCheckNumber_from = NULL;
+            IF @pCheckNumber_to = ''
+                SET @pCheckNumber_to = NULL;
+            IF @pBank_from = ''
+                SET @pBank_from = NULL;
+            IF @pBank_to = ''
+                SET @pBank_to = NULL;
+            IF @pInvoiceDate_from = ''
+                SET @pInvoiceDate_from = NULL;
+            IF @pInvoiceDate_to = ''
+                SET @pInvoiceDate_to = NULL;
+            IF @pCheckDate_from = ''
+                SET @pCheckDate_from = NULL;
+            IF @pCheckDate_to = ''
+                SET @pCheckDate_to = NULL;
+            IF @pCheckType = ''
+                SET @pCheckType = NULL;
+
+	   --Handling empty to parameter
+	   IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to=@pInvoiceGroup_from
+	   IF @pInvoice_to IS NULL SET @pInvoice_to=@pInvoice_from
+	   IF @pSSN_to IS NULL SET @pSSN_to=@pSSN_from
+	   IF @pCheckNumber_to IS NULL SET @pCheckNumber_to=@pCheckNumber_from
+
       --  Variables/Temp tables 
       -- cleanup
         IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL

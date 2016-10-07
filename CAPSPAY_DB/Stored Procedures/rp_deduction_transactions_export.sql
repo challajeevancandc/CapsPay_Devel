@@ -29,35 +29,52 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAYROLL
-      --
-      -- Description: Returns payroll deduction transactions
-
-      /*		rp_labor_distribution
-		null, -- @pOffice VARCHAR(50),
-		'SMUG01', -- pClient_from VARCHAR(50),
-		'SMUG01', -- pClient_to VARCHAR(50),
-		'7 UP #6310', -- pProject_from VARCHAR(50),
-		'7 UP #6310', -- pProject_to VARCHAR(50),
-		null, -- pInvoiceGroup_from VARCHAR(50),
-		null, -- pInvoiceGroup_to VARCHAR(50),
-		null, -- pInvoice_from VARCHAR(50),
-		null, -- pInvoice_to VARCHAR(50),
-		null, -- pBatch_from VARCHAR(50),
-		null, -- pBatch_to VARCHAR(50),
-		'2015-01-01', -- pInvoiceDate_from VARCHAR(50),
-		'2015-01-31', -- pInvoiceDate_to VARCHAR(50),
-		null, -- pWorkDate_from VARCHAR(50),
-		null, -- pWorkDate_to VARCHAR(50),
-		1, -- pPrintParams VARCHAR(1),    
-		1, -- peor VARCHAR(50),
-		6737 -- pUserId VARCHAR(50) */
-      -- --------------------------------------------------------------------------------
       DECLARE @ParamStr VARCHAR(8000)
       DECLARE @Username VARCHAR(8000)
       DECLARE @User_Name VARCHAR(8000)
 	 DECLARE @Sql NVARCHAR(Max);
+
+	   --Handling empty string and zeoroes
+        IF @pOffice = ''
+            SET @pOffice = NULL;
+        IF @pProject_from = ''
+            SET @pProject_from = NULL;
+        IF @pProject_to = ''
+            SET @pProject_to = NULL;
+        IF @pInvoiceGroup_from = ''
+            SET @pInvoiceGroup_from = NULL;
+        IF @pInvoiceGroup_to = ''
+            SET @pInvoiceGroup_to = NULL;
+        IF @pInvoice_from = ''
+            SET @pInvoice_from = NULL;
+        IF @pInvoice_to = ''
+            SET @pInvoice_to = NULL;
+        IF @pBatch_from = ''
+            SET @pBatch_from = NULL;
+        IF @pBatch_to = ''
+            SET @pBatch_to = NULL;
+        IF @pDeductionCodeRange_from = ''
+            SET @pDeductionCodeRange_from = NULL;
+        IF @pDeductionCodeRange_to = ''
+            SET @pDeductionCodeRange_to = NULL;
+        IF @pSSN_from = ''
+            SET @pSSN_from = NULL;
+        IF @pSSN_to = ''
+            SET @pSSN_to = NULL;
+        IF @pInvoiceDate_from = ''
+            SET @pInvoiceDate_from = NULL;
+        IF @pInvoiceDate_to = ''
+            SET @pInvoiceDate_to = NULL;
+        IF @pCheckDate_from = ''
+            SET @pCheckDate_from = NULL;
+        IF @pCheckDate_to = ''
+            SET @pCheckDate_to = NULL;
+
+	   --Handling empty to parameter
+	   IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to=@pInvoiceGroup_from
+	   IF @pInvoice_to IS NULL SET @pInvoice_to=@pInvoice_from
+	   IF @pBatch_to IS NULL SET @pBatch_to=@pBatch_from
+	   IF @pSSN_to IS NULL SET @pSSN_to=@pSSN_from
 
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tWorking

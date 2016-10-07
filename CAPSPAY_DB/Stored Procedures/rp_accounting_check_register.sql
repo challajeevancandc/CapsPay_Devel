@@ -27,36 +27,6 @@ AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-	  /*
-
-
-
- EXEC [CapsPay].[rp_accounting_check_register] @pOffice           = NULL,
-                                                         @pProductLine_from   = NULL,
-                                                     @pProductLine_to     = NULL,
-                                                     @pClient_from        = NULL,
-                                                     @pClient_to          = NULL,
-                                                     @pTaxState           = NULL,
-                                                     @pLastName_from      = NULL,
-                                                     @pLastName_to        = NULL,
-                                                     @pBank_from          = NULL,
-                                                     @pBank_to            = NULL,
-                                                     @pInvoiceDate_from   = NULL,
-                                                     @pInvoiceDate_to     = NULL,
-                                                     @pCheckDate_from     = '2016-09-06',
-                                                     @pCheckDate_to       = '2016-09-06',
-                                                     @pFinalizedDate_from = NULL,
-                                                     @pFinalizedDate_to   = NULL,
-                                                     @pAggregateBy        = 'Bank',
-                                                     @pInvoiceState       = 0, -- SMALLINT,-- 0 - sent to A/C; 1 - finalized only, but not sent to A/C; 2 - unfinalized
-                                                     @peor                = 3,
-                                                     @pUserId             = 707
-
-
-
-
-
-	  */
 
       -- Development
       DECLARE @V_Param_Str VARCHAR(8000)
@@ -84,6 +54,53 @@ AS
             SET @peor = '57'
             SET @pUserId = 1799
         END
+
+
+
+	   --Handling empty string and zeoroes
+        IF @pOffice = ''
+            SET @pOffice = NULL;
+        IF @pProductLine_from = ''
+            SET @pProductLine_from = NULL;
+        IF @pProductLine_to = ''
+            SET @pProductLine_to = NULL;
+        IF @pClient_from = ''
+            SET @pClient_from = NULL;
+        IF @pClient_to = ''
+            SET @pClient_to = NULL;
+        IF @pTaxState = ''
+            SET @pTaxState = NULL;
+        IF @pLastName_from = ''
+            SET @pLastName_from = NULL;
+        IF @pLastName_to = ''
+            SET @pLastName_to = NULL;
+        IF @pBank_from = ''
+            SET @pBank_from = NULL;
+        IF @pBank_to = ''
+            SET @pBank_to = NULL;
+        IF @pInvoiceDate_from = ''
+            SET @pInvoiceDate_from = NULL;
+        IF @pInvoiceDate_to = ''
+            SET @pInvoiceDate_to = NULL;
+        IF @pCheckDate_from = ''
+            SET @pCheckDate_from = NULL;
+        IF @pCheckDate_to = ''
+            SET @pCheckDate_to = NULL;
+        IF @pFinalizedDate_from = ''
+            SET @pFinalizedDate_from = NULL;
+        IF @pFinalizedDate_to = ''
+            SET @pFinalizedDate_to = NULL;
+        IF @pAggregateBy = ''
+            SET @pAggregateBy = NULL;
+        IF @pInvoiceState = ''
+            SET @pInvoiceState = NULL;
+        IF @peor = ''
+            SET @peor = NULL;
+        IF @pUserId = ''
+            SET @pUserId = NULL;
+
+	   --Handling empty to parameter
+	    IF @pLastName_to IS NULL SET @pLastName_to = @pLastName_from
 
       --  Variables/Temp tables
       -- cleanup

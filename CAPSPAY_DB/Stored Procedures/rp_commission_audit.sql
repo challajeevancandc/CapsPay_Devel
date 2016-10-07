@@ -28,6 +28,40 @@ AS
       DECLARE @V_Report_Title VARCHAR(100)
       DECLARE @Sql NVARCHAR(Max);
 
+	 --Handling empty string and zeoroes
+      IF @pOffice = ''
+        SET @pOffice = NULL;  
+      IF @pClient_from = ''
+        SET @pClient_from = NULL;
+      IF @pClient_to = ''
+        SET @pClient_to = NULL;
+      IF @pProject_from = ''
+        SET @pProject_from = NULL;
+      IF @pProject_to = ''
+        SET @pProject_to = NULL;
+      IF @pInvoiceGroup_from = ''
+        SET @pInvoiceGroup_from = NULL;
+      IF @pInvoiceGroup_to = ''
+        SET @pInvoiceGroup_to = NULL;
+      IF @pInvoice_from = ''
+        SET @pInvoice_from = NULL;
+      IF @pInvoice_to = ''
+        SET @pInvoice_to = NULL;
+      IF @pBatch_from = ''
+        SET @pBatch_from = NULL;
+      IF @pBatch_to = ''
+        SET @pBatch_to = NULL;
+      IF @pInvoiceDate_from = ''
+        SET @pInvoiceDate_from = NULL;
+      IF @pInvoiceDate_to = ''
+        SET @pInvoiceDate_to = NULL;
+
+    --Handling empty to parameter
+    IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to=@pInvoiceGroup_from
+    IF @pInvoice_to IS NULL SET @pInvoice_to=@pInvoice_from
+    IF @pBatch_to IS NULL SET @pBatch_to=@pBatch_from
+
+
       CREATE TABLE #tmp_client_id
         (
            client_id INT

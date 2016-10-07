@@ -28,6 +28,22 @@ AS
             SET @Pprintparams = 0
         END
 
+	   --Handling empty string and zeoroes
+        IF @Pstatecoderange_From = ''
+            SET @Pstatecoderange_From = NULL;
+        IF @Pstatecoderange_To = ''
+            SET @Pstatecoderange_To = NULL;
+        IF @Pemployeetype_From = ''
+            SET @Pemployeetype_From = NULL;
+        IF @Pemployeetype_To = ''
+            SET @Pemployeetype_To = NULL;
+        IF @Phiredate_From = ''
+            SET @Phiredate_From = NULL;
+        IF @Phiredate_To = ''
+            SET @Phiredate_To = NULL;
+        IF @Pstatus = ''
+            SET @Pstatus = NULL;
+
       DECLARE @Paramstr VARCHAR(Max)
 
       SET @Paramstr = ''

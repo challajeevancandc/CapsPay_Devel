@@ -72,15 +72,64 @@ AS
             SET @Peor = 1;
             SET @Puserid = 8;
             SET @Pprintparams = 1;
-        END;
+        END;                                                
 
+	   --Handling empty string and zeoroes
+        IF @Poffice = ''
+            SET @Poffice = NULL;
+        IF @Pclient_From = ''
+            SET @Pclient_From = NULL;
+        IF @Pclient_To = ''
+            SET @Pclient_To = NULL;
+        IF @Pproject_From = ''
+            SET @Pproject_From = NULL;
+        IF @Pproject_To = ''
+            SET @Pproject_To = NULL;
+        IF @Pcpjob_From = ''
+            SET @Pcpjob_From = NULL;
+        IF @Pcpjob_To = ''
+            SET @Pcpjob_To = NULL;
+        IF @Pjob_From = ''
+            SET @Pjob_From = NULL;
+        IF @Pjob_To = ''
+            SET @Pjob_To = NULL;
+        IF @Pinvoicegroup_From = ''
+            SET @Pinvoicegroup_From = NULL;
+        IF @Pinvoicegroup_To = ''
+            SET @Pinvoicegroup_To = NULL;
+        IF @Pinvoice_From = ''
+            SET @Pinvoice_From = NULL;
+        IF @Pinvoice_To = ''
+            SET @Pinvoice_To = NULL;
+        IF @Pbatch_From = ''
+            SET @Pbatch_From = NULL;
+        IF @Pbatch_To = ''
+            SET @Pbatch_To = NULL;
+        IF @Pssn_From = ''
+            SET @Pssn_From = NULL;
+        IF @Pssn_To = ''
+            SET @Pssn_To = NULL;
+        IF @Pinvoicedate_From = ''
+            SET @Pinvoicedate_From = NULL;
+        IF @Pinvoicedate_To = ''
+            SET @Pinvoicedate_To = NULL;
+        IF @Pworkdate_From = ''
+            SET @Pworkdate_From = NULL;
+        IF @Pworkdate_To = ''
+            SET @Pworkdate_To = NULL;
+        IF @Pcheckdate_From = ''
+            SET @Pcheckdate_From = NULL;
+        IF @Pcheckdate_To = ''
+            SET @Pcheckdate_To = NULL;
+
+	   --Handling empty to parameter
 	   IF @Pinvoicegroup_To IS NULL SET @Pinvoicegroup_To = @Pinvoicegroup_From
 	   IF @Pinvoice_To IS NULL SET @Pinvoice_To = @Pinvoice_From
 	   IF @Pbatch_To IS NULL SET @Pbatch_To = @Pbatch_From
-	   IF @Pssn_To IS NULL SET @Pssn_To = @Pssn_From
-      --  ---------------------------
+	   IF @Pssn_To IS NULL SET @Pssn_To = @Pssn_From  
+
+
       --  check parameters
-      --  ---------------------------
       --  default to 'Invoice' ** hard-coded to Invoice in AM
       IF @Paggregateby IS NULL
         SET @Paggregateby = 'Invoice';
