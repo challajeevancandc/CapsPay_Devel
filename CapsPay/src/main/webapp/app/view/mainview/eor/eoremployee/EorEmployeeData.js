@@ -689,6 +689,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 		{
 			xtype : 'panel',
 			title : 'Mailing Address',
+			reference : 'mailingAddressPanel',
 			useArrows : true,
 			collapsible : true,
 			collapsed : true,
