@@ -11,5 +11,32 @@ Ext.define('CapsPay.view.main.MainController', {
 	alias : 'controller.main',
 	routes : {
 		'!:tab' : 'processRoutes'
+	},
+	
+	init: function() {
+		var controller = this,
+			centerTabPanel = controller.lookupReference('centerTabPanel');		
+		// For now just implementing the Ctrl + S functionality in Hourcard and CrewTimecards.
+		// In order to add default save action in any form just add defaultSaveHandler pointing it to the reference of the btn to be clicked.
+		var mapKeys = new Ext.util.KeyMap(Ext.getDoc(), {	        
+	        key: 83, //You can also put multiple keys in an array, 
+	        ctrl: true,	        
+	        fn: function (key, e) {
+	        	if (key === 83) {
+	        		var activeTab = centerTabPanel.getActiveTab();	        		
+	        		if (activeTab) {
+	        			var activeTabCtrlr = activeTab.getController();	        		
+		        		if (activeTab.defaultSaveHandler) {
+		        			var defaultSaveBtn = activeTabCtrlr.lookupReference(activeTab.defaultSaveHandler);
+		        			if (defaultSaveBtn && !defaultSaveBtn.isHidden() && !defaultSaveBtn.isDisabled()) {
+		        				defaultSaveBtn.click(e);
+		        			}
+		        			e.preventDefault();
+		        			return;
+		        		}	  
+	        		}
+	        	}
+	        }
+		});
 	}
 });

@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 	},
 	// plugins : 'viewport',
 	layout : 'border',
+	defaultSaveHandler: 'saveHourcardButton',
 	tbar : [{
 		xtype : 'fieldcontainer',
 		reference : 'employeeDetailPanel',
@@ -1021,7 +1022,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				xtype : 'button',
 				reference : 'saveHourcardButton',
 				text : 'Save HourCard',
-				handler : 'onSaveHourCardBtnClick'
+				handler : 'onSaveHourCardBtnClick',
+				scope: 'controller'
 			}, {
 				xtype : 'button',
 				text : 'View Fringes',
