@@ -652,6 +652,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.put("uniqFilename", uniqueFilename);
 		parameters.put("fileExt", "pdf");
 		parameters.put("pIsGtnProcess", "false");
+		
+		Map<String, String> tempParams = new HashMap<String, String>();
+		Iterator<String> paramIterator = parameters.keySet().iterator();
+		
+		while (paramIterator.hasNext()) {
+			String key = paramIterator.next();
+			tempParams.put(key.toUpperCase(), parameters.get(key));
+				
+		}
 
 		// Default fileExt is PDF
 		String reportFormatParameter = parameters.remove("reportFormat");
@@ -826,15 +835,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				String val = "";
 				if (pName.startsWith("@")) {
-					val = parameters.get(pName.substring(1));
+					val = tempParams.get(pName.substring(1).toUpperCase());
 				} else {
-					val = parameters.get(pName);
+					val = tempParams.get(pName.toUpperCase());
 				}
 
 				if (val != null) {
 					val = val.equalsIgnoreCase("true") ? "1" : val.equalsIgnoreCase("false") ? "0" : val;
 					logger.debug(val + ", -- " + pName);
 				} else {
+					val = null;
 					logger.debug("null, -- " + pName);
 				}
 				/**
@@ -850,7 +860,18 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					logger.error("\t Param Name: \t" + pName);
 					logger.error("\t Param Value: \t" + val);
 					logger.error("\t Param Type: \t" + param.getType());
-					throw new Exception(e);
+					
+					try {
+						parameterFieldController.setCurrentValue("", pName, "");
+					} catch (Exception ex) {
+						try {
+							parameterFieldController.setCurrentValue("", pName, " ");
+						} catch (Exception exc) {
+							
+						}
+							
+					}
+					// throw new Exception(e);
 				}
 			}
 			paramFill.setEndTime();
