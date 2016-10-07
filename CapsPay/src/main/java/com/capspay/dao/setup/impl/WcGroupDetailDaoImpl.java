@@ -15,7 +15,6 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.WcGroupDetailDao;
 import com.capspay.dto.setup.WcGroupDetailDto;
-import com.capspay.dto.setup.wcGroupDetail;
 import com.capspay.model.setup.WcCode;
 import com.capspay.model.setup.WcGroupDetail;
 
@@ -61,13 +60,11 @@ public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
 	}
 	
 	@Override
-	public wcGroupDetail getWcGroupDetails(Integer wcGroupId, String wcCode, String state) {
+	public Integer getWcGroupDetails(String wcCode) {
 		logger.info("WcGroupDetailDaoImpl -> getWcGroupDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("wcGroupId", wcGroupId);
-		params.put("state", state);
 		params.put("wcCode", wcCode);
-		return sessionTemplate.selectOne("wcGroupComboSqlMap.getWcGroupDetails", params);
+		return sessionTemplate.selectOne("wcGroupComboSqlMap.getWcGroupDetails", wcCode);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
