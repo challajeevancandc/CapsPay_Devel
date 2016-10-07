@@ -93,8 +93,13 @@
 
     </select>
     
-    <select id="getWcGroupDetails" resultType="com.capspay.dto.setup.wcGroupDetail" parameterType="java.util.Map">
-		SELECT    TOP 1
+    <select id="getWcGroupDetails" resultType="java.lang.Integer" parameterType="java.lang.String">
+		SELECT TOP 1
+		        cwc.wc_code_id AS wcCodeId
+		FROM    Capspay.Cf_Wc_Code cwc
+		WHERE   cwc.wc_code = #{wcCode}
+		        AND cwc.is_deleted = 0; 
+		<!-- SELECT    TOP 1
 		          cfs.wc_state_id AS wcGroupDetailId,
 		          cwc.wc_code_id AS wcCodeId,
 		          cfs.sub_wc_code AS subWorkersCompCode
@@ -107,8 +112,7 @@
 		          AND cwc.wc_code = #{wcCode}
 		          AND cwg.wc_group_id = #{wcGroupId}
 		          AND cfs.state = #{state}   
-		          ORDER BY subWorkersCompCode DESC 
-    
+		          ORDER BY subWorkersCompCode DESC  -->
     </select>
 </mapper>
 
