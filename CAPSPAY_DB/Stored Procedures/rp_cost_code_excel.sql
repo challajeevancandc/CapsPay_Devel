@@ -144,28 +144,6 @@ AS
         @Sql
 
 
-      CREATE TABLE #tmp_res_state_id
-        (
-           client_prod_job_num_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_res_state_id Select '
-               + REPLACE(@pResState, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
-      CREATE TABLE #tmp_work_state_id
-        (
-           client_prod_job_num_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_work_state_id Select '
-               + REPLACE(@pWorkState, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
       IF isnull(@pEor, '') = ''
         SET @pEor = '57'
 

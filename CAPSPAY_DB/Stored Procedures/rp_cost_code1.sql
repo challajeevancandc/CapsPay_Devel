@@ -36,7 +36,8 @@ AS
       DECLARE @V_User_Name VARCHAR(50)
       DECLARE @V_Logo_Path VARCHAR(200)
       DECLARE @V_Eor_Name VARCHAR(50)
-      DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(Max)
+	 DECLARE @V_Work_State VARCHAR(MAX)
 
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
@@ -139,6 +140,20 @@ AS
 
       SET @Sql='INSERT INTO #tmp_client_prod_job_num_id Select '
                + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+	   IF @V_Work_State IS NOT NULL SET @P_Work_State = '''' + REPLACE(@P_Work_State, ',', ''',''') + ''''
+
+
+      CREATE TABLE #tmp_work_state_id
+        (
+           work_state_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_work_state_id Select '
+               + REPLACE(@V_Work_State, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -1738,7 +1753,7 @@ AS
       LEFT JOIN  Capspay.Cc_Overhead_Type oht ON oht.overhead_type_id = fee_type.overhead_type_id
                                                  AND oht.is_deleted = 0
       WHERE      (@P_Work_State IS NULL
-                   OR @P_Work_State = b.work_state)
+                   OR b.work_state IN (SELECT work_state_id FROM #tmp_work_state_id))
                  AND (@P_Res_State IS NULL
                        OR @P_Res_State = addr.state)
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
@@ -2144,7 +2159,7 @@ AS
                                                              AND sched_occ.is_deleted = 0
       WHERE      f.fringe_line_pay_to_employee = 0
                  AND (@P_Work_State IS NULL
-                       OR @P_Work_State = f.work_state)
+                       OR f.work_state IN (SELECT work_state_id FROM #tmp_work_state_id))
                  AND (@P_Res_State IS NULL
                        OR @P_Res_State = addr.state)
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
