@@ -1,35 +1,35 @@
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_alpha_ded_reg_aeg] @Pinvoicegroup_From VARCHAR(50),
                                                   @Pinvoicegroup_To   VARCHAR(50),
-                                                  @Pclient_From       VARCHAR(50),-- Customer or Client Number
-                                                  @Pclient_To         VARCHAR(50),-- Customer or Client Number
-                                                  @Pinvoice_From      VARCHAR(50),-- Invoice number
-                                                  @Pinvoice_To        VARCHAR(50),-- Invoice number
-                                                  @Pjob_From          VARCHAR(50),-- Job number
-                                                  @Pjob_To            VARCHAR(50),-- Job number
-                                                  @Pbatch_From        VARCHAR(50),-- Transaction or Batch number
-                                                  @Pbatch_To          VARCHAR(50),-- Transaction or Batch number
-                                                  @Pinvoicedate_From  VARCHAR(50),-- invoice date
-                                                  @Pinvoicedate_To    VARCHAR(50),-- invoice date
-                                                  @Pssn_From          VARCHAR(50),-- Employee Number from
-                                                  @Pssn_To            VARCHAR(50),-- Employee Number to    
-                                                  @Paggregateby       VARCHAR(25),-- Group by options, only used to display the header b in this report
-                                                  @Psortby            VARCHAR(50),-- Sort by
-                                                  @Peor               BIGINT,-- peor
-                                                  @Puserid            BIGINT,-- User running report
-                                                  @Pprintparams       SMALLINT -- Report parameters
+                                                  @Pclient_From       VARCHAR(50),
+                                                  @Pclient_To         VARCHAR(50),
+                                                  @Pinvoice_From      VARCHAR(50),
+                                                  @Pinvoice_To        VARCHAR(50),
+                                                  @Pjob_From          VARCHAR(50),
+                                                  @Pjob_To            VARCHAR(50),
+                                                  @Pbatch_From        VARCHAR(50),
+                                                  @Pbatch_To          VARCHAR(50),
+                                                  @Pinvoicedate_From  VARCHAR(50),
+                                                  @Pinvoicedate_To    VARCHAR(50),
+                                                  @Pssn_From          VARCHAR(50),
+                                                  @Pssn_To            VARCHAR(50),
+                                                  @Paggregateby       VARCHAR(25),
+                                                  @Psortby            VARCHAR(50),
+                                                  @Peor               BIGINT,
+                                                  @Puserid            BIGINT,
+                                                  @Pprintparams       SMALLINT
 AS
     SPROC:
 
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
@@ -56,6 +56,54 @@ AS
       IF OBJECT_ID('tempdb..#tmp_job_id') IS NOT NULL
         DROP TABLE #tmp_job_id
 
+    --Handling empty string and zeoroes
+      IF @Pinvoicegroup_From = ''
+        SET @Pinvoicegroup_From = NULL;
+
+      IF @Pinvoicegroup_To = ''
+        SET @Pinvoicegroup_To = NULL;
+
+      IF @Pclient_From = ''
+        SET @Pclient_From = NULL;
+
+      IF @Pclient_To = ''
+        SET @Pclient_To = NULL;
+
+      IF @Pinvoice_From = ''
+        SET @Pinvoice_From = NULL;
+
+      IF @Pinvoice_To = ''
+        SET @Pinvoice_To = NULL;
+
+      IF @Pjob_From = ''
+        SET @Pjob_From = NULL;
+
+      IF @Pjob_To = ''
+        SET @Pjob_To = NULL;
+
+      IF @Pbatch_From = ''
+        SET @Pbatch_From = NULL;
+
+      IF @Pbatch_To = ''
+        SET @Pbatch_To = NULL;
+
+      IF @Pinvoicedate_From = ''
+        SET @Pinvoicedate_From = NULL;
+
+      IF @Pinvoicedate_To = ''
+        SET @Pinvoicedate_To = NULL;
+
+      IF @Pssn_From = ''
+        SET @Pssn_From = NULL;
+
+      IF @Pssn_To = ''
+        SET @Pssn_To = NULL;
+
+      IF @Paggregateby = ''
+        SET @Paggregateby = NULL;
+
+
+      -- Handling To params
       IF @Pinvoicegroup_To IS NULL
         SET @Pinvoicegroup_To = @Pinvoicegroup_From
 
@@ -71,7 +119,7 @@ AS
       --------------------------------------------------
       --Temp Tables
       --------------------------------------------------
-      DECLARE @Sql NVARCHAR(Max)
+      DECLARE @Sql NVARCHAR(MAX)
 
       CREATE TABLE #tmp_client_id
         (
@@ -111,15 +159,15 @@ AS
 
       IF @Peor IS NOT NULL
         SET @Paramstr = concat(@Paramstr, 'Corp: ', (SELECT corp_name
-                                                     FROM   Capspay.Aa_Eor
+                                                     FROM   Capspay.Aa_eor
                                                      WHERE  eor_id = @Peor), ';    ')
 
       IF @Pclient_From IS NOT NULL
-        SET @Paramstr = concat(@Paramstr, 'Client #: ', (SELECT     CONVERT(VARCHAR(Max), clc.am_customer_num)
+        SET @Paramstr = concat(@Paramstr, 'Client #: ', (SELECT     CONVERT(VARCHAR(MAX), clc.am_customer_num)
                                                                     + ', '
-                                                         FROM       Capspay.Cl_Client clc
-                                                         INNER JOIN #tmp_client_id ON clc.client_id = #tmp_Client_Id.client_id
-                                                         FOR Xml Path('')))
+                                                         FROM       Capspay.Cl_client clc
+                                                         INNER JOIN #tmp_client_id ON clc.client_id = #tmp_client_id.client_id
+                                                         FOR XML PATH('')))
 
       IF @Pinvoice_From IS NOT NULL
         BEGIN
@@ -229,18 +277,18 @@ AS
                   (idpay_sheet)
       SELECT     DISTINCT
                  paysht.pay_sheet_id AS idpay_sheet
-      FROM       Capspay.Ps_Pay_Sheet paysht
-      INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON paysht.invoice_group_id = inv_grp.invoice_group_id
+      FROM       Capspay.Ps_pay_sheet paysht
+      INNER JOIN Capspay.Pr_invoice_group inv_grp ON paysht.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
                                                      AND paysht.is_deleted = 0
-      INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = inv_grp.invoice_group_id
+      INNER JOIN Capspay.Pr_invoice inv ON inv.invoice_group_id = inv_grp.invoice_group_id
                                            AND inv.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch batch ON batch.invoice_id = inv.invoice_id
+      INNER JOIN Capspay.Pa_batch batch ON batch.invoice_id = inv.invoice_id
                                            AND batch.is_deleted = 0
-      INNER JOIN Capspay.Eo_Eor_Employee eor ON eor.eor_employee_id = paysht.eor_employee_id
-      INNER JOIN Capspay.Eo_Eor_Employee_Master mast ON eor.eor_employee_master_id = mast.eor_employee_master_id
-      LEFT JOIN  Capspay.Cl_Client cli ON inv_grp.client_id = cli.client_id
-      LEFT JOIN  Capspay.Cl_Project proj ON inv_grp.project_id = proj.project_id
+      INNER JOIN Capspay.Eo_eor_employee eor ON eor.eor_employee_id = paysht.eor_employee_id
+      INNER JOIN Capspay.Eo_eor_employee_master mast ON eor.eor_employee_master_id = mast.eor_employee_master_id
+      LEFT JOIN  Capspay.Cl_client cli ON inv_grp.client_id = cli.client_id
+      LEFT JOIN  Capspay.Cl_project proj ON inv_grp.project_id = proj.project_id
       WHERE      (isnull(CONVERT(VARCHAR, @Peor), '') = ''
                    OR @Peor = inv_grp.eor_id)
                  AND (isnull(@Pinvoicegroup_From, '') = ''
@@ -320,16 +368,16 @@ AS
                  concat(isnull(MAX(dedType.deduction_type), ''), ' - ', isnull(MAX(dedType.description), '')),
                  SUM(ded.amount) AS amount,
                  0 AS ytd_amount
-      FROM       Capspay.Tc_Timecard_Deduction ded
-      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON ded.timecard_header_id = tcHed.timecard_header_id
+      FROM       Capspay.Tc_timecard_deduction ded
+      INNER JOIN Capspay.Tc_timecard_header tcHed ON ded.timecard_header_id = tcHed.timecard_header_id
                                                      AND tcHed.is_deleted = 0
                                                      AND ded.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet paysht ON paysht.pay_sheet_id = tcHed.pay_sheet_id
+      INNER JOIN Capspay.Ps_pay_sheet paysht ON paysht.pay_sheet_id = tcHed.pay_sheet_id
                                                 AND paysht.is_deleted = 0
-      INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id
+      INNER JOIN Capspay.Pr_invoice_group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN #tfilterpaysheet ON #tfilterpaysheet.idpay_sheet = paysht.pay_sheet_id
-      INNER JOIN Capspay.Pr_Deduction_Type dedType ON dedType.deduction_type_id = ded.deduction_type_id
+      INNER JOIN Capspay.Pr_deduction_type dedType ON dedType.deduction_type_id = ded.deduction_type_id
       WHERE      ded.is_not_taken = 0
       GROUP      BY
         inv_grp.eor_id,
@@ -369,16 +417,16 @@ AS
                   END) AS cdeddesc,
                  SUM(psDed.amount) AS amount,
                  0 AS ytd_amount
-      FROM       Capspay.Ps_Deduction psDed
-      INNER JOIN Capspay.Ps_Pay_Sheet paysht ON paysht.pay_sheet_id = psDed.pay_sheet_id
+      FROM       Capspay.Ps_deduction psDed
+      INNER JOIN Capspay.Ps_pay_sheet paysht ON paysht.pay_sheet_id = psDed.pay_sheet_id
                                                 AND paysht.is_deleted = 0
                                                 AND psDed.is_deleted = 0
-      INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id
+      INNER JOIN Capspay.Pr_invoice_group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN #tfilterpaysheet ON #tfilterpaysheet.idpay_sheet = paysht.pay_sheet_id
-      LEFT JOIN  Capspay.Eo_Eor_Employee_Garnishment garn ON garn.eor_employee_garnishment_id = psDed.eor_employee_garnishment_id
-      LEFT JOIN  Capspay.Eo_Eor_Employee_Minor_Trust_Fund minor ON minor.eor_employee_minor_trust_fund_id = psDed.eor_employee_minor_trust_fund_id
-      LEFT JOIN  Capspay.Pr_Garnishment_Type garnType ON garn.garnishment_type_id = garnType.garnishment_type_id
+      LEFT JOIN  Capspay.Eo_eor_employee_garnishment garn ON garn.eor_employee_garnishment_id = psDed.eor_employee_garnishment_id
+      LEFT JOIN  Capspay.Eo_eor_employee_minor_trust_fund minor ON minor.eor_employee_minor_trust_fund_id = psDed.eor_employee_minor_trust_fund_id
+      LEFT JOIN  Capspay.Pr_garnishment_type garnType ON garn.garnishment_type_id = garnType.garnishment_type_id
       GROUP      BY
         inv_grp.eor_id,
         paysht.pay_sheet_id,
@@ -389,20 +437,20 @@ AS
         psDed.eor_employee_minor_trust_fund_id
 
       UPDATE #tdeductions
-      SET    ytd_amount = #tdeductions.ytd_amount + isnull((SELECT SUM(ded.amount) FROM Capspay.Tc_Timecard_Deduction ded INNER JOIN Capspay.Tc_Timecard_Header tcHed ON ded.timecard_header_id =
+      SET    ytd_amount = #tdeductions.ytd_amount + isnull((SELECT SUM(ded.amount) FROM Capspay.Tc_timecard_deduction ded INNER JOIN Capspay.Tc_timecard_header tcHed ON ded.timecard_header_id =
                                  tcHed.timecard_header_id AND
-                                 tcHed.is_deleted = 0 AND ded.is_deleted = 0 INNER JOIN Capspay.Ps_Pay_Sheet paysht ON paysht.pay_sheet_id = tcHed.pay_sheet_id AND paysht.is_deleted = 0 INNER JOIN
-                                 Capspay.Pr_Invoice_Group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id AND inv_grp.is_deleted = 0 WHERE inv_grp.eor_id = #tdeductions.ideor AND
+                                 tcHed.is_deleted = 0 AND ded.is_deleted = 0 INNER JOIN Capspay.Ps_pay_sheet paysht ON paysht.pay_sheet_id = tcHed.pay_sheet_id AND paysht.is_deleted = 0 INNER JOIN
+                                 Capspay.Pr_invoice_group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id AND inv_grp.is_deleted = 0 WHERE inv_grp.eor_id = #tdeductions.ideor AND
                                  paysht.eor_employee_id =
                                  #tdeductions.ideor_employee AND ded.deduction_type_id = #tdeductions.iddeduction_type AND (CASE WHEN paysht.pay_sheet_id = #tdeductions.idpay_sheet THEN 1 WHEN
                                  YEAR(inv_grp.finalized_date) = YEAR(
                                  #tdeductions.finalized_date) AND inv_grp.finalized_date <= #tdeductions.finalized_date THEN 1 ELSE 0 END) = 1), 0)
 
       UPDATE #tdeductions
-      SET    ytd_amount = #tdeductions.ytd_amount + isnull((SELECT SUM(psDed.amount) FROM Capspay.Ps_Deduction psDed INNER JOIN Capspay.Ps_Pay_Sheet paysht ON paysht.pay_sheet_id = psDed.pay_sheet_id
+      SET    ytd_amount = #tdeductions.ytd_amount + isnull((SELECT SUM(psDed.amount) FROM Capspay.Ps_deduction psDed INNER JOIN Capspay.Ps_pay_sheet paysht ON paysht.pay_sheet_id = psDed.pay_sheet_id
                           AND
                                  paysht.is_deleted = 0
-                                 AND psDed.is_deleted = 0 INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id AND inv_grp.is_deleted = 0 WHERE
+                                 AND psDed.is_deleted = 0 INNER JOIN Capspay.Pr_invoice_group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id AND inv_grp.is_deleted = 0 WHERE
                           inv_grp.eor_id =
                                  #tdeductions.ideor AND paysht.eor_employee_id = #tdeductions.ideor_employee AND psDed.eor_employee_garnishment_id = #tdeductions.ideor_employee_garnishment AND(CASE
                           WHEN
@@ -411,10 +459,10 @@ AS
                                  0 END) = 1), 0)
 
       UPDATE #tdeductions
-      SET    ytd_amount = #tdeductions.ytd_amount + isnull((SELECT SUM(psDed.amount) FROM Capspay.Ps_Deduction psDed INNER JOIN Capspay.Ps_Pay_Sheet paysht ON paysht.pay_sheet_id = psDed.pay_sheet_id
+      SET    ytd_amount = #tdeductions.ytd_amount + isnull((SELECT SUM(psDed.amount) FROM Capspay.Ps_deduction psDed INNER JOIN Capspay.Ps_pay_sheet paysht ON paysht.pay_sheet_id = psDed.pay_sheet_id
                           AND
                                  paysht.is_deleted = 0
-                                 AND psDed.is_deleted = 0 INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id AND inv_grp.is_deleted = 0 WHERE
+                                 AND psDed.is_deleted = 0 INNER JOIN Capspay.Pr_invoice_group inv_grp ON inv_grp.invoice_group_id = paysht.invoice_group_id AND inv_grp.is_deleted = 0 WHERE
                           inv_grp.eor_id =
                                  #tdeductions.ideor AND paysht.eor_employee_id = #tdeductions.ideor_employee AND psDed.eor_employee_minor_trust_fund_id = #tdeductions.ideor_employee_minor_trust_fund
                           AND
@@ -440,15 +488,15 @@ AS
                          batch.batch_id AS idbatch,
                          MIN(tcGross.work_start_date) AS work_start_date,
                          MAX(tcGross.work_end_date) AS work_end_date
-              FROM       Capspay.Tc_Timecard_Header tcHed
-              INNER JOIN Capspay.Tc_Timecard_Gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
+              FROM       Capspay.Tc_timecard_header tcHed
+              INNER JOIN Capspay.Tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
                                                               AND tcGross.is_deleted = 0
                                                               AND tcHed.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch ON batch.batch_id = tcHed.batch_id
+              INNER JOIN Capspay.Pa_batch batch ON batch.batch_id = tcHed.batch_id
                                                    AND batch.is_deleted = 0
-              INNER JOIN Capspay.Pr_Invoice inv ON batch.invoice_id = inv.invoice_id
+              INNER JOIN Capspay.Pr_invoice inv ON batch.invoice_id = inv.invoice_id
                                                    AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
+              INNER JOIN Capspay.Pr_invoice_group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                              AND inv_grp.is_deleted = 0
               INNER JOIN #tfilterpaysheet ON #tfilterpaysheet.idpay_sheet = tcHed.pay_sheet_id
               GROUP      BY
@@ -467,15 +515,15 @@ AS
                          batch.batch_id AS idbatch,
                          MIN(expense.expense_date) AS work_start_date,
                          MAX(expense.expense_date) AS work_end_date
-              FROM       Capspay.Tc_Timecard_Header tcHed
-              INNER JOIN Capspay.Tc_Expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
+              FROM       Capspay.Tc_timecard_header tcHed
+              INNER JOIN Capspay.Tc_expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
                                                        AND expense.is_deleted = 0
                                                        AND tcHed.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch ON batch.batch_id = tcHed.batch_id
+              INNER JOIN Capspay.Pa_batch batch ON batch.batch_id = tcHed.batch_id
                                                    AND batch.is_deleted = 0
-              INNER JOIN Capspay.Pr_Invoice inv ON batch.invoice_id = inv.invoice_id
+              INNER JOIN Capspay.Pr_invoice inv ON batch.invoice_id = inv.invoice_id
                                                    AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
+              INNER JOIN Capspay.Pr_invoice_group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                              AND inv_grp.is_deleted = 0
               INNER JOIN #tfilterpaysheet ON #tfilterpaysheet.idpay_sheet = tcHed.pay_sheet_id
               GROUP      BY
@@ -494,15 +542,15 @@ AS
                          batch.batch_id AS idbatch,
                          MIN(other.other_pay_date) AS work_start_date,
                          MAX(other.other_pay_date) AS work_end_date
-              FROM       Capspay.Tc_Timecard_Header tcHed
-              INNER JOIN Capspay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
+              FROM       Capspay.Tc_timecard_header tcHed
+              INNER JOIN Capspay.Tc_other_pay other ON tcHed.timecard_header_id = other.timecard_header_id
                                                        AND other.is_deleted = 0
                                                        AND tcHed.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch batch ON batch.batch_id = tcHed.batch_id
+              INNER JOIN Capspay.Pa_batch batch ON batch.batch_id = tcHed.batch_id
                                                    AND batch.is_deleted = 0
-              INNER JOIN Capspay.Pr_Invoice inv ON batch.invoice_id = inv.invoice_id
+              INNER JOIN Capspay.Pr_invoice inv ON batch.invoice_id = inv.invoice_id
                                                    AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
+              INNER JOIN Capspay.Pr_invoice_group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                              AND inv_grp.is_deleted = 0
               INNER JOIN #tfilterpaysheet ON #tfilterpaysheet.idpay_sheet = tcHed.pay_sheet_id
               GROUP      BY
@@ -530,14 +578,14 @@ AS
                     WHERE  i.idpay_sheet = o.idpay_sheet
                            AND i.idinvoice_group = o.idinvoice_group
                            AND i.ideor_employee = o.ideor_employee
-                    FOR Xml Path('')), 1, 1, '') AS invoice_number,
+                    FOR XML PATH('')), 1, 1, '') AS invoice_number,
              STUFF((SELECT DISTINCT
                            concat(',', i.idbatch)
                     FROM   #tearnings1 i
                     WHERE  i.idpay_sheet = o.idpay_sheet
                            AND i.idinvoice_group = o.idinvoice_group
                            AND i.ideor_employee = o.ideor_employee
-                    FOR Xml Path('')), 1, 1, '') AS idbatch,
+                    FOR XML PATH('')), 1, 1, '') AS idbatch,
              work_start_date,
              work_end_date
       INTO   #tearnings2
@@ -641,17 +689,17 @@ AS
       INNER JOIN #tearnings ON #tearnings.ideor = #tdeductions.ideor
                                AND #tearnings.idpay_sheet = #tdeductions.idpay_sheet
                                AND #tearnings.ideor_employee = #tdeductions.ideor_employee
-      INNER JOIN Capspay.Eo_Eor_Employee eor ON eor.eor_employee_id = #tdeductions.ideor_employee
-      INNER JOIN Capspay.Eo_Eor_Employee_Master mast ON eor.eor_employee_master_id = mast.eor_employee_master_id
-      INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv_grp.invoice_group_id = #tdeductions.idinvoice_group
+      INNER JOIN Capspay.Eo_eor_employee eor ON eor.eor_employee_id = #tdeductions.ideor_employee
+      INNER JOIN Capspay.Eo_eor_employee_master mast ON eor.eor_employee_master_id = mast.eor_employee_master_id
+      INNER JOIN Capspay.Pr_invoice_group inv_grp ON inv_grp.invoice_group_id = #tdeductions.idinvoice_group
                                                      AND inv_grp.is_deleted = 0
-      LEFT JOIN  Capspay.Aa_Eor aeor ON aeor.eor_id = #tdeductions.ideor
-      LEFT JOIN  Capspay.Sys_Security_User ss_user ON ss_user.security_user_id = @Puserid
+      LEFT JOIN  Capspay.Aa_eor aeor ON aeor.eor_id = #tdeductions.ideor
+      LEFT JOIN  Capspay.Sys_security_user ss_user ON ss_user.security_user_id = @Puserid
                                                       AND ss_user.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Project proj ON proj.project_id = inv_grp.project_id
-      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON cliProd.client_prod_job_num_id = proj.client_prod_job_num_id
-      LEFT JOIN  Capspay.Cl_Client cli ON cli.client_id = inv_grp.client_id
-      INNER JOIN Capspay.Hg_Contract_Type hType ON proj.contract_type_id = hType.contract_type_id
+      LEFT JOIN  Capspay.Cl_project proj ON proj.project_id = inv_grp.project_id
+      LEFT JOIN  Capspay.Cl_client_prod_job_num cliProd ON cliProd.client_prod_job_num_id = proj.client_prod_job_num_id
+      LEFT JOIN  Capspay.Cl_client cli ON cli.client_id = inv_grp.client_id
+      INNER JOIN Capspay.Hg_contract_type hType ON proj.contract_type_id = hType.contract_type_id
 
       SELECT caggregate,
              isnull(cjobno, '') AS cjobno,

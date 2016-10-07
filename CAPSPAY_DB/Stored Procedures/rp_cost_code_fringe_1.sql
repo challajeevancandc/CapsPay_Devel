@@ -654,19 +654,38 @@ exec rp_cost_code_fringe
               is_sent_to_accounting SMALLINT
             );
 
-        EXECUTE CapsPay.rp_stt_earnings_v2 @peor, 
-		    @pInvoiceGroup_from, @pInvoiceGroup_to, 
-			NULL, NULL, 
-			@pInvoice_from, @pInvoice_to,
-            @pBatch_from, @pBatch_to, 
-			NULL, NULL, @pOffice, @pOffice, 
-            @pClient_from, @pProject_from, 
-			NULL, NULL, NULL, NULL, 
-			NULL, NULL, NULL, NULL, 
-            @pInvoiceDate_from, @pInvoiceDate_to, 
-			null, null, 
-			@pWorkDate_from, @pWorkDate_to, 
-			@pWorkState, @pWorkState; 
+	   EXECUTE CapsPay.rp_stt_earnings_v2
+		@peor,
+		@pInvoiceGroup_from,
+		@pInvoiceGroup_to,-- int
+		NULL,-- @P_Invoice_Id_From
+		NULL,-- @P_Invoice_Id_To
+		@pInvoice_from,
+		@pInvoice_to,
+		@pBatch_from,
+		@pBatch_to,
+		@pOffice,
+		@pOffice,
+		NULL,-- @P_Process_Center_Name_From
+		NULL,-- @P_Process_Center_Name_To
+		@pClient_from,
+		@pProject_from,
+		NULL,-- @P_Union_Local_Id_From
+		NULL,-- @P_Union_Local_Id_To
+		NULL,-- @P_Union_Id_From
+		NULL,-- @P_Union_Id_To
+		NULL,-- @P_Contract_Id_From
+		NULL,-- @P_Contract_Id_To
+		NULL,-- @P_Contract_Name_From
+		NULL,-- @P_Contract_Name_To
+		@pInvoiceDate_from,
+		@pInvoiceDate_to,
+		NULL,--   @P_Check_Date_From
+		NULL,--   @P_Check_Date_To
+		@pWorkDate_from,
+		@pWorkDate_to,
+		@pWorkState,
+		@pWorkState; 
 
         EXECUTE CapsPay.rp_stt_billings_v2 @peor, 
 		    @pInvoiceGroup_from, @pInvoiceGroup_to, 
