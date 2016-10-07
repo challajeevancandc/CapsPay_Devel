@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.WcGroupDetailDto;
 import com.capspay.service.setup.WcGroupDetailService;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
 import com.capspay.utils.ExcelExportService;
 import com.capspay.utils.ExcelStyleTypeEnum;
@@ -183,7 +184,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
-				columnData.setColumnValue(wcGroupDetailExportData.getSubWorkersCompCode());
+				columnData.setColumnValue(wcGroupDetailExportData.getSubWorkersCompCode() == null ? EMPTY_STRING : wcGroupDetailExportData.getSubWorkersCompCode());
 				columnDataList.add(columnData);
 				
 				row.setExcelColumnDataList(columnDataList);
