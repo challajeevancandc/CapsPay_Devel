@@ -18,6 +18,9 @@ Ext.define('CapsPay.view.common.note.NoteWindowController', {
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.parentKey = me.lookupReference('txtParentKey').getValue();
 		formFieldValues.parentTable = me.lookupReference('txtParentTable').getValue();
+		
+		formFieldValues.updateDatetime = Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat());
+		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {

@@ -85,19 +85,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel', {
 					rootProperty : ''
 				}
 			}
-		},
-		timecardNoteList : {
-			model : 'CapsPay.model.batch.Note',
-			autoDestroy : true,
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'preInvoiceAuditController/getInvoiceNotes',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
 		}
 
 	}
