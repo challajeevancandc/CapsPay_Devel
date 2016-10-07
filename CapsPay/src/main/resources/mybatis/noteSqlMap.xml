@@ -39,10 +39,8 @@
 		        t1.updated_by AS updateUser ,
 		        COALESCE(t2.user_id, '') AS userId
 		FROM    capspay.pr_invoice inv
-		        INNER JOIN capspay.pa_batch bat ON inv.invoice_id = bat.invoice_id
-		                                           AND bat.is_deleted = 0
-		        INNER JOIN capspay.su_text t1 ON t1.parent_key = bat.batch_id
-		                                         AND ( t1.parent_table = 'BAT'
+		        INNER JOIN capspay.su_text t1 ON t1.parent_key = inv.Invoice_Group_Id
+		                                         AND ( t1.parent_table = #{parentTable}
 		                                               OR t1.parent_table = 'VABN'
 		                                             )
 		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by

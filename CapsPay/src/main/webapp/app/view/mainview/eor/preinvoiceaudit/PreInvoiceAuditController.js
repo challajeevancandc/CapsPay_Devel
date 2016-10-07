@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-preinvoiceaudit-viewctrl',
-	requires : ['CapsPay.view.mainview.batch.timecards.NoteWin', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage'],
+	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage'],
 
 	checkPreviledgeBeforeViewRender : function() {
 		// Write code here to enable /hide any button based upon
@@ -812,15 +812,24 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		// var preInvoiceNotesStore = me.getStore('timecardNoteList');
 		if (selectedRecord.invoiceGroupId > 0) {
 
-			var notesWindow = Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
-			var notesWindowController = notesWindow.getController();
-			var preInvoiceNotesStore = notesWindowController.getStore('timecardNoteList');
-			preInvoiceNotesStore.getProxy().setExtraParams({
-				'invoiceGroupId' : selectedRecord.invoiceGroupId
+			var preInvoiceNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
+			var preInvoiceNoteController = preInvoiceNoteWindow.getController();
+			preInvoiceNoteController.lookupReference('txtParentKey').setValue(selectedRecord.invoiceGroupId);
+			preInvoiceNoteController.lookupReference('txtParentTable').setValue('INVG');
+
+			preInvoiceNoteController.lookupReference('isShowOnInvoiceColumn').hide();
+			preInvoiceNoteController.lookupReference('isShowOnInvoiceCb').hide();
+
+			var parentKey = selectedRecord.invoiceGroupId;
+			var parentTable = 'INVG';
+			var noteStore = preInvoiceNoteController.getStore('noteWindowList');
+			noteStore.getProxy().setExtraParams({
+				'parentKey' : parentKey,
+				'parentTable' : parentTable
 			});
-			preInvoiceNotesStore.load();
+			noteStore.load();
+			preInvoiceNoteController.parentViewController = me;
 		}
-		notesWindowController.parentViewController = me;
 	},
 
 	renderInvoiceGroupStatus : function(value, metaData, record, rowIndex, colIndex, store, view) {

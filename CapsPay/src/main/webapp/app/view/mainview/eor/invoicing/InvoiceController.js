@@ -1070,9 +1070,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			'parentTable' : parentTable
 		});
 		noteStore.load();
-		// hide add note button
-		var noteAddBtn = Ext.ComponentQuery.query('button[text="Add note"]', invoicingNoteWindow)[0];
-		noteAddBtn.hide();
+		
 		// pass parent controller to pop up window
 		invoicingNoteController.parentViewController = me;
 	},
