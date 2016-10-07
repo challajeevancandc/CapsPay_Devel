@@ -15,8 +15,8 @@
 		        t1.is_show_on_invoice AS isShowOnInvoice ,
 		        t1.updated_by AS updateUser ,
 		        COALESCE(t2.user_id, '') AS userId
-		FROM    capspay.su_text t1
-		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t2.Security_User_Id = t1.Updated_By
+		FROM    capspay.su_text t1 WITH (NOLOCK) 
+		        LEFT OUTER JOIN capspay.sys_security_user t2 WITH (NOLOCK)  ON t2.Security_User_Id = t1.Updated_By
 		WHERE   t1.is_deleted = 0
 		        AND t1.parent_key = #{parentKey}
 		        AND ( t1.parent_table = #{parentTable}
@@ -38,12 +38,12 @@
 		        t1.update_count AS updateCount ,
 		        t1.updated_by AS updateUser ,
 		        COALESCE(t2.user_id, '') AS userId
-		FROM    capspay.pr_invoice inv
-		        INNER JOIN capspay.su_text t1 ON t1.parent_key = inv.Invoice_Group_Id
+		FROM    capspay.pr_invoice inv WITH (NOLOCK) 
+		        INNER JOIN capspay.su_text t1 WITH (NOLOCK)  ON t1.parent_key = inv.Invoice_Group_Id
 		                                         AND ( t1.parent_table = #{parentTable}
 		                                               OR t1.parent_table = 'VABN'
 		                                             )
-		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		        LEFT OUTER JOIN capspay.sys_security_user t2 WITH (NOLOCK)  ON t2.security_user_id = t1.updated_by
 		WHERE   inv.invoice_group_id = #{parentKey}
 		        AND t1.is_deleted = 0
 		ORDER BY t1.updated_by DESC;
