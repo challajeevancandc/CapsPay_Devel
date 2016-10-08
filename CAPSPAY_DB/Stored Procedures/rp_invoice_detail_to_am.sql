@@ -7,8 +7,9 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_detail_to_am] (@P_Invoice_Id BIGINT)
 AS
   BEGIN
   /*
-  select * from capspay.pr_invoice where invoice_num in (1000617838)
+  select * from capspay.pr_invoice where invoice_num in (1000623341)
 	exec capspay.rp_invoice_detail_to_am 280328
+	exec capspay.rp_invoice_detail_to_am 286969
 
 
   */
@@ -142,7 +143,7 @@ AS
          -- NULL AS calc_rate,
       	NULL AS calc_rate,
           NULL AS rate_type,
-          SUM(ISNULL(billing.amount,0)) AS item_amount,
+          ROUND(SUM(ISNULL(billing.amount,0)), 2) AS item_amount,
           SPACE(30) AS acct_id,
           999999999 AS Pay_Type_Id,
           billing.Deduction_Type_Id AS Deduction_Type_Id,
@@ -249,7 +250,7 @@ AS
       SPACE(2) AS state,
       '01' AS sort_order,
       SUM(isnull(tcb.expense_quantity, 0)) AS billed_on,
-      SUM(isnull(tcb.expense_amount, 0)) AS item_amount,
+      ROUND(SUM(isnull(tcb.expense_amount, 0)), 2) AS item_amount,
       --    SPACE(30) AS acct_id,
       999999999 AS Pay_Type_Id,
       et.expense_definition_id AS Deduction_Type_Id,
@@ -378,7 +379,7 @@ AS
                  SUM(isnull(tcg.g_hours, 0)) AS billed_on,
                  MAX(tcg.pay_rate) AS calc_rate,
                  NULL AS rate_type,
-                 SUM(isnull(tcg.g_gross, 0)) AS item_amount,
+                 ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
                  payType.pay_type_id,
                  999999999 AS Deduction_Type_Id,
                  999999999 AS Fringe_Type_Id,
@@ -487,7 +488,7 @@ AS
                  SUM(isnull(other.other_pay_total_gross, 0)) AS billed_on,
                  CONVERT(DECIMAL(18, 4), 0.00) AS calc_rate,
                  NULL AS rate_type,
-                 SUM(isnull(other.other_pay_total_gross, 0)) AS amount,
+                 ROUND(SUM(isnull(other.other_pay_total_gross, 0)), 2) AS amount,
                  other_pay.[Other_Pay_Definition_Id] as pay_type_id,
                  999999999 AS Deduction_Type_Id,
                  999999999 AS Fringe_Type_Id,
@@ -521,7 +522,7 @@ AS
 
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND (other.is_misc = 1
-                       OR other.is_taxable = 0)
+                       OR other.is_taxable = 1)
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
@@ -729,7 +730,7 @@ AS
                 uloc.description AS union_name,
                 MAX(frType.print_order) AS sort_order,
                 SUM(isnull(tcb.fringe_quantity, 0)) AS billed_on,
-                SUM(isnull(tcb.fringe_amount, 0)) AS item_amount,
+                ROUND(SUM(isnull(tcb.fringe_amount, 0)), 2) AS item_amount,
                 999999999 AS Pay_Type_Id,
                 999999999 AS Deduction_Type_Id,
                 MAX(frType.fr_fringe_type_id) AS Fringe_Type_Id,
@@ -862,7 +863,7 @@ AS
                  -- ((ISNULL(billing.amount,0)/ISNULL(billing.billed_on,0))*100) 
                  NULL AS calc_rate,
                  '' AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS item_amount,
+                 ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
                  999999999 Pay_Type_Id,
                  999999999 AS Deduction_Type_Id,
                  999999999 AS Fringe_Type_Id,
@@ -1137,7 +1138,7 @@ AS
                 'Employer Fringes' AS item_type,
                 LEFT(concat('Workers Compensation - ', LEFT(isnull(tcb.work_state, ''), 3)), 50) AS item_description,
                 tcb.work_state AS sort_order,
-                SUM(isnull(tcb.amount, 0)) AS item_amount,
+                ROUND(SUM(isnull(tcb.amount, 0)), 2) AS item_amount,
                 999999999 AS Pay_Type_Id,
                 999999999 AS Deduction_Type_Id,
                 999999999 AS Fringe_Type_Id,
@@ -1269,7 +1270,7 @@ AS
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  MAX(feeType.rate) AS calc_rate,
                  LEFT(COALESCE(lu.description, feeType.rate_type), 10) AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS item_amount,
+                 ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
                  999999999 AS Pay_Type_Id,
                  999999999 AS Deduction_Type_Id,
                  999999999 AS Fringe_Type_Id,
@@ -1385,7 +1386,7 @@ AS
                               NULL
                           END, feeType.rate) AS actual_rate,
                  LEFT(COALESCE(feeType.rate_type, billing.calc_by), 10) AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS item_amount,
+                 ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
                  999999999 AS Pay_Type_Id,
                  999999999 AS Deduction_Type_Id,
                  999999999 AS Fringe_Type_Id,
@@ -1399,9 +1400,9 @@ AS
                  '0000-00-00' AS rev_mask_corp,
                  '0000-00-00' AS exp_mask_corp,
                  '0000-00-00' AS gl_acct_deduction,
-                 '0000-00-00' AS lia_gl_acct,
-                 LEFT(feeType.glacct_id, 20) AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 LEFT(gl.Gl_Acct, 20) AS lia_gl_acct,
+                 LEFT(gl.Gl_Acct, 20) AS rev_gl_acct,
+                 LEFT(gl.Gl_Acct, 20) AS exp_gl_acct
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Pa_Batch_Billing billing ON batch.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
@@ -1409,6 +1410,8 @@ AS
                                                 AND feeType.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
+ 	  INNER JOIN [CapsPay].[Pr_Gl_Acct] gl on feetype.Glacct_Id = gl.Glacct_Id
+				and gl.Is_Deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Fee clientfee ON proj.client_id = clientfee.client_id
                                                     AND billing.fee_type_id = clientfee.fee_type_id
                                                     AND clientfee.is_deleted = 0
@@ -1426,7 +1429,7 @@ AS
         COALESCE(feeType.rate_type, billing.calc_by),
         batch.batch_id,
         feeType.fee_type,
-        feeType.glacct_id
+        gl.Gl_Acct
       -- ORDER BY NULL
       ;
 
@@ -1566,7 +1569,7 @@ AS
                  END
              END AS item_description,
              sort_order,
-             SUM(item_amount) AS item_amount,
+             ROUND(SUM(item_amount), 2) AS item_amount,
              #tmptx.pay_type_id,
              #tmptx.deduction_type_id,
              #tmptx.fringe_type_id,
