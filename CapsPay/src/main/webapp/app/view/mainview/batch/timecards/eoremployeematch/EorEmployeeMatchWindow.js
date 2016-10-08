@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		pack : 'start'
 	},
 	items : [
-	 {
+/*	 {
 		 xtype: 'grid',
 		 reference: 'match',
 		 flex : 1,
@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		 listeners : {
 			 itemclick : 'onUnmatchedEmployeeSelection'
 		 }
-	 },
+	 },*/
      {
 		xtype : 'grid',
 		reference : 'possibleEorEmployeeMatchGrid',

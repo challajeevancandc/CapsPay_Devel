@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		
 		unmatchedEorEmployeeMatchList : {
 			model : 'CapsPay.model.batch.Timecard',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : false,
 			pageSize : 100,// Helper.getDefaultPageSize(),
