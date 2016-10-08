@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			});
 		}
 			
-		if (unmatchedEorEmployeeMatchStore) {
+		/*if (unmatchedEorEmployeeMatchStore) {
 			unmatchedEorEmployeeMatchStore.getProxy().setExtraParams({
 				batchId : batchIdField.getValue(),				
 				isClientUser: 0, 
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 					unmatchedEmployeeList.updateLayout();
 				}
 			});
-		}
+		}*/
 	},
 	
 	onUnmatchedEmployeeSelection: function(view, selectedRecord, item, index, event) {
@@ -191,18 +191,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			params : paramsObject,
 			success : function(response) {
 				try {
-					//me.getView().destroy();
+					me.getView().destroy();
 					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 					if (timecardView != undefined) {
 						var timecardController = timecardView.getController();
 						timecardController.onRefreshBtnClick();
 					}
 					
-					var unmatchedEmployeeList = me.lookupReference('unmatchedEmployeeList');
+					/*var unmatchedEmployeeList = me.lookupReference('unmatchedEmployeeList');
 					if (unmatchedEmployeeList) {
 						var unmatchedEmpStore = unmatchedEmployeeList.getStore();
 						unmatchedEmpStore.reload();
-					}
+					}*/
 					var eorEmployeeDetail = me.lookupReference('eorEmployeeDetail');
 					if (eorEmployeeDetail) {
 						eorEmployeeDetail.reset();
