@@ -69,6 +69,9 @@ public class TaxPayment implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Send_To_Gl")
+	private Integer sendToGl;
 
 	public Integer getTaxPaymentId() {
 		return taxPaymentId;
@@ -204,6 +207,14 @@ public class TaxPayment implements Serializable {
 
 	public void setTaxDue(BigDecimal taxDue) {
 		this.taxDue = taxDue;
+	}
+
+	public Integer getSendToGl() {
+		return sendToGl;
+	}
+
+	public void setSendToGl(Integer sendToGl) {
+		this.sendToGl = sendToGl;
 	}
 
 }
