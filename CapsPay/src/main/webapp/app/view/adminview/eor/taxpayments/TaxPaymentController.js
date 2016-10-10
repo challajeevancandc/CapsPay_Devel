@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.eor-taxpayment-viewctrl',
-
+	
 	populateTaxPayment : function(cmb, rec, eOpts) {
 		var me = this;
 		// load ot premium multipliers list based upon ot based on (hours)
@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 			me.lookupReference('dtSettlementDate').disable();
 			me.lookupReference('dtLiabilityDate').disable();
 			me.lookupReference('cmbCheckType').disable();
-			// me.lookupReference('cbIsSentToGl').disable();
+			// me.lookupReference('cbIsSendToGl').disable();
 			me.lookupReference('txtCheckNumber').disable();
 			me.lookupReference('cmbBank').disable();
 			me.lookupReference('nfAmount').disable();
@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 			me.lookupReference('dtSettlementDate').enable();
 			me.lookupReference('dtLiabilityDate').enable();
 			me.lookupReference('cmbCheckType').enable();
-			// me.lookupReference('cbIsSentToGl').enable();
+			// me.lookupReference('cbIsSendToGl').enable();
 			me.lookupReference('txtCheckNumber').enable();
 			me.lookupReference('cmbBank').enable();
 			me.lookupReference('nfAmount').enable();
@@ -113,62 +113,55 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 			me.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue() + '12');
 		}
 		
-		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		me.currentForm = me.lookupReference('taxPaymentForm');
 		me.currentGrid = me.lookupReference('taxPaymentGrid');
-		var formFieldValues = me.currentForm.getValues();
-		formFieldValues.eorId = eorCmb.getValue();
-		formFieldValues.sentToGl = me.lookupReference('cbIsSentToGl').getValue() ? 1 : 0;
-		formFieldValues.checkNumber = me.lookupReference('txtCheckNumber').getValue();
-		formFieldValues.bankId = me.lookupReference('cmbBank').getValue();
-		formFieldValues.fromPayYearMonth = me.lookupReference('dspPaymentYearMonth').getValue();
-		formFieldValues.toPayYearMonth = me.lookupReference('dspTaxYearMonth').getValue();
 		
-		formFieldValues.taxTypeId = me.lookupReference('taxPaymentGrid').getSelection()[0].getData().taxTypeId;
+		var taxPaymentDto = [];
+		var selectedRecord = me.lookupReference('taxPaymentGrid').getSelectionModel().getSelection();
+		var count = selectedRecord.length;
+
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			var formFieldValues = me.lookupReference('taxPaymentForm').getValues();
+			formFieldValues.eorId = Helper.getEorId();
+			formFieldValues.sendToGl = me.lookupReference('cbIsSendToGl').getValue() ? 1 : 0;
+			formFieldValues.checkNumber = me.lookupReference('txtCheckNumber').getValue();
+			formFieldValues.bankId = me.lookupReference('cmbBank').getValue();
+			formFieldValues.fromPayYearMonth = me.lookupReference('dspPaymentYearMonth').getValue();
+			formFieldValues.toPayYearMonth = me.lookupReference('dspTaxYearMonth').getValue();
+			formFieldValues.updateUser = Helper.getLoginUserId();
+			formFieldValues.taxTypeId = selectedRecord[i].get('taxTypeId');
+			formFieldValues.taxDue = selectedRecord[i].get('taxDue');
+			taxPaymentDto.push(formFieldValues);
+			
+		}
 		
 		if (me.currentForm.isValid() && me.isTaxPaymentValid(me.lookupReference('cmbCheckType'), me.lookupReference('txtCheckNumber'))) {
 			if (formFieldValues.taxPaymentId != null && formFieldValues.taxPaymentId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				me.submitFormDetails(me.currentForm, taxPaymentDto);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				me.submitFormDetails(me.currentForm, taxPaymentDto);
 			}
 		}
 	},
 	
-	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
-		// add login user id
-		formValues.updateUser = Helper.getLoginUserId();
+	submitFormDetails : function(currentForm, taxPaymentDto) {
 		var me = this;
-		// Validating form data
-		if (!currentForm.isValid()) {
-			return;
-		}
+		me.showProgressWindow('Saving, please wait...', 'Saving...');
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : currentForm.url,
 			timeout : 6000000, // 120 seconds
 			method : 'POST',
-			jsonData : formValues,
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : taxPaymentDto,
 			success : function(response) {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						// me.showPageSpecificMessageBasedUponUpdateCount(record);
-						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
-							if (currentGrid.modelName != undefined) {
-								if (isGridListRefresh == null || !isGridListRefresh) {
-									me.reloadGrid(currentGrid, currentForm);
-								} else {
-									// reload grid data if isGridListRefresh = true
-									me.reloadGrid(currentGrid, currentForm);
-									// me.lookupReference(me.getView().gridReference).reload();
-								}
-							} else {
-								// Hide the progress bar upon success of operation
-								me.reloadGrid(currentGrid, currentForm);
-								Ext.MessageBox.hide();
-							}
-						}
+						Ext.MessageBox.hide();
+						me.reloadGrid(me.lookupReference('taxPaymentGrid'), me.lookupReference('taxPaymentForm'));
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -180,6 +173,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 				}
 			},
 			failure : function(response) {
+				Ext.MessageBox.hide();
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
@@ -214,8 +208,13 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 	
 	changeTaxDue : function() {
 		var me = this;
-		var taxDue = me.lookupReference('taxPaymentGrid').getSelection()[0].getData().taxDue;
-		me.lookupReference('nfAmount').setValue(taxDue);
+		var selectedRecords = me.lookupReference('taxPaymentGrid').getSelection();
+		var totalTaxDue = null;
+		for (var i = 0; i < selectedRecords.length; i++) {
+			var taxDue = selectedRecords[i].get('taxDue');
+			totalTaxDue = totalTaxDue + taxDue;
+		}		
+		me.lookupReference('nfAmount').setValue(totalTaxDue);
 	},
 
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
@@ -283,11 +282,11 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		var cmbCheckType = cmb.getRawValue();
 
 		if (cmbCheckType == 'EFT') {
-			me.lookupReference('cbIsSentToGl').setValue(true);
+			me.lookupReference('cbIsSendToGl').setValue(true);
 			me.lookupReference('txtCheckNumber').disable();
 			me.lookupReference('txtCheckNumber').setValue('AUTO');
 		} else {
-			me.lookupReference('cbIsSentToGl').setValue(false);
+			me.lookupReference('cbIsSendToGl').setValue(false);
 			me.lookupReference('txtCheckNumber').enable();
 			me.lookupReference('txtCheckNumber').setValue('');
 		}

@@ -150,31 +150,29 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			// this model name property is used to add column level filter based upon model data type
 //			modelName : 'CapsPay.model.eor.TaxPayment',
 			reference : 'taxPaymentGrid',
-			
-			selType : 'cellmodel',
-			plugins : [{
-				ptype : 'cellediting',
-				clicksToEdit : 1,
-				pluginId : 'cellediting',
-				listeners : {
-					beforeedit : 'onGridEditorBeforeEdit'
-				}
 
-			}],
-			/*selModel : {
-				selType : 'checkboxmodel',
-				mode : 'MULTI'
-			},*/
-			selModel: Ext.create ('Ext.selection.CheckboxModel'),
-		        /*checkOnly: true,
-		        listeners: {
-		            selectionchange: function(model, records) {
-		                if (records[0] && !cellediting.editing) {
-		                	cellediting.startEdit(records[0], 2);    // 2 is the number of column you want to edit
-		                }
-		            }
-		        }
-		    }),*/
+			plugins : {
+				ptype : 'cellediting',
+				listeners : {
+					'beforeedit' : function(editor, context) {
+						var selectedList = editor.grid.getSelection();
+						var currentRecord = context.record;
+						var returnType = false;
+						for(var i = 0; i < selectedList.length; i++) {
+							var selRecord = selectedList[i];
+							if(selRecord.get('taxTypeId') == currentRecord.get('taxTypeId')) {
+								returnType = true;
+								break;
+							}
+						}
+						return returnType;
+						
+					}
+				}
+			},
+			selModel : Ext.create('Ext.selection.CheckboxModel', {
+				checkOnly : true
+			}),
 			columns : [{
 				text : 'Tax Type Id',
 				minWidth : 100,
