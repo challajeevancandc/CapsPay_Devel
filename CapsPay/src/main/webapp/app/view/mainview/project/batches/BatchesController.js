@@ -744,12 +744,35 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
 			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
+		} else {
+			me.setDefaultOffice();
 		}
 		if (!Helper.isClientUser()) {
 			me.lookupReference('isInternalUseCb').setValue(1);
 		}
 	},
+	
+	setDefaultOffice : function() {
+		// setting the Office COMBO default value
+		var me = this;
+		var officeList = me.getStore('officeComboList');
+		var officeRecord = officeList.findRecord('processCenterName', 'LA');
+		if (officeRecord != null) {
+			me.lookupReference('processingOfficeCmb').setValue(officeRecord.get('officeId'));
+		} else {
+			me.lookupReference('processingOfficeCmb').setValue(1);
+		}
+		
+		var officeByVirtualList = me.getStore('officeComboListByVirtual');
+		var officeByVirtualRecord = officeByVirtualList.findRecord('processCenterName', 'LA');
+		if (officeByVirtualRecord != null) {
+			me.lookupReference('officeInvoiceCmb').setValue(officeByVirtualRecord.get('officeId'));
+		} else {
+			me.lookupReference('officeInvoiceCmb').setValue(1);
+		}
 
+	},
+	
 	setDefaultCPJN : function(CPJN) {
 		var me = this;
 		var cpjnStore = me.getStore('clientProdJobNumberComboList');

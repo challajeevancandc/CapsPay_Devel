@@ -73,7 +73,6 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
-			forceSelection : true,
 			fieldLabel : 'Office',
 			valueField : 'officeId',
 			displayField : 'processCenterName',

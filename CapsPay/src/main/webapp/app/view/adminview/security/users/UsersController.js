@@ -16,7 +16,13 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	setDefaultOffice : function(store, records, success) {
 		// setting the Office COMBO default value
 		var me = this;
-		me.lookupReference('officeListCombo').setValue(store.first().data.officeId);
+		var officeList = me.getStore('officeList');
+		var officeRecord = officeList.findRecord('processCenterName', 'LA');
+		if (officeRecord != null) {
+			me.lookupReference('officeListCombo').setValue(officeRecord.get('officeId'));
+		} else {
+			me.lookupReference('officeListCombo').setValue('');
+		}
 
 	},
 
@@ -97,8 +103,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		}
 		me.lookupReference('usersForm').reset();
 		me.clientRenderer();
-		var officeId = me.lookupReference('officeListCombo').getStore().getAt(0).get('officeId');
-		me.lookupReference('officeListCombo').setValue(officeId);
+		me.setDefaultOffice();
 		// load all roles list
 		me.getRoleList(null);
 	},
@@ -186,8 +191,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 									me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
 									me.getRoleList(null);
-									var officeId = me.lookupReference('officeListCombo').getStore().getAt(0).get('officeId');
-									me.lookupReference('officeListCombo').setValue(officeId);
+									me.setDefaultOffice();
 								}
 							} else {
 								// Hide the progress bar upon success of operation
