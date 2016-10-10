@@ -184,10 +184,32 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 	},
 
 	isTaxPaymentValid : function(cmbCheckType, txtCheckNumber) {
+		var me = this;
+		var dtSettlementDate = me.lookupReference('dtSettlementDate');
+		var selectedRecord = me.lookupReference('taxPaymentGrid').getSelectionModel().getSelection();
+		var count = selectedRecord.length;
+		
+		if (me.lookupReference('ytdCalculation').getValue() == true) {
+			Helper.showMessage('Error', 'You must select at single Quarter in the header to make a payment', null, Ext.MessageBox.ERROR);
+			return false;
+		}
+		if (me.lookupReference('dspTaxType').getRawValue().length < 1) {
+			Helper.showMessage('Error', 'You must select at least one tax-row to make a payment', null, Ext.MessageBox.ERROR);
+			return false;
+		}
 		if (txtCheckNumber.getValue().length < 1 && cmbCheckType.getRawValue() != "EFT") {
 			Helper.showMessage('Error', 'You must enter a Check Number before saving', null, Ext.MessageBox.ERROR);
 			txtCheckNumber.focus();
 			return false;
+		}
+		if (count > 1) {
+			var currentAmount = parseFloat(me.lookupReference('nfAmount').getValue());
+			var totalAmount = me.calcTotalPayment();
+			if ((currentAmount > (totalAmount + 0.01)) || (currentAmount < (totalAmount - 0.01))) {
+				Helper.showMessage('Error', 'When paying multiple taxes, you must pay the full total Amount', null, Ext.MessageBox.ERROR);
+				me.lookupReference('nfAmount').focus();
+				return false;
+			}
 		}
 		return true;
 	},
@@ -204,6 +226,17 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		} else if (me.lookupReference('fourthQtr').getValue() != false) {
 			me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue() + '12');
 		}
+	},
+	
+	calcTotalPayment : function() {
+		var me = this;
+		var selectedRecords = me.lookupReference('taxPaymentGrid').getSelection();
+		var totalTaxDue = 0;
+		for (var i = 0; i < selectedRecords.length; i++) {
+			var taxDue = selectedRecords[i].get('taxDue');
+			totalTaxDue = totalTaxDue + taxDue;
+		}
+		return totalTaxDue;
 	},
 	
 	changeTaxDue : function() {
