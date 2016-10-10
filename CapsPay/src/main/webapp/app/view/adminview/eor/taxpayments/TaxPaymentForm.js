@@ -201,7 +201,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		width : '100%',
 		fieldLabel : 'Bank',
 		name : 'bankId',
-		// allowBlank : false,
+		allowBlank : false,
 		disabled : true,
 		reference : 'cmbBank'
 	}, {
