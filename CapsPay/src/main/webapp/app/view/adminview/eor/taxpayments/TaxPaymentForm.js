@@ -166,13 +166,13 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			}
 		}, {
 			xtype : 'checkbox',
-			fieldLabel : 'Sent to GL',
-			name : 'sentToGl',
+			fieldLabel : 'Send to GL',
+			name : 'sendToGl',
 			labelWidth : 80,
 			maxWidth : 300,
 			width : '50%',
 			disabled : true,
-			reference : 'cbIsSentToGl',
+			reference : 'cbIsSendToGl',
 			margin : '0 0 0 20'
 		}]
 	}, {
@@ -211,7 +211,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		maxWidth : 240,
 		width : '100%',
 		readOnly : true,
-		maxLength : 10,
+		maxLength : 15,
 		disabled : true,
 		allowNegative : true,
 		reference : 'nfAmount',
