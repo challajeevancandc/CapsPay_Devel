@@ -584,9 +584,9 @@ AS
                     AND (@P_Deduction_Code_Range_To IS NULL
                           OR @P_Deduction_Code_Range_To >= #stt_Deductions.iddeduction_type)
                     AND (@P_Ssn_From IS NULL
-                          OR @P_Ssn_From <= #stt_Deductions.eor_employee_ssn)
+                          OR @P_Ssn_From = #stt_Deductions.eor_employee_ssn)
                     AND (@P_Ssn_To IS NULL
-                          OR @P_Ssn_To >= #stt_Deductions.eor_employee_ssn)
+                          OR @P_Ssn_To = #stt_Deductions.eor_employee_ssn)
                     AND (@P_Invoice_Date_From IS NULL
                           OR Pr_Invoice_Group.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                     AND (@P_Check_Date_From IS NULL
@@ -873,9 +873,9 @@ AS
                     AND (@P_Deduction_Code_Range_To IS NULL
                           OR @P_Deduction_Code_Range_To >= #stt_Garnishments.garnishment_type)
                     AND (@P_Ssn_From IS NULL
-                          OR @P_Ssn_From <= #stt_Garnishments.eor_employee_ssn)
+                          OR @P_Ssn_From = #stt_Garnishments.eor_employee_ssn)
                     AND (@P_Ssn_To IS NULL
-                          OR @P_Ssn_To >= #stt_Garnishments.eor_employee_ssn)
+                          OR @P_Ssn_To = #stt_Garnishments.eor_employee_ssn)
                     AND (@P_Invoice_Date_From IS NULL
                           OR Pr_Invoice_Group.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                     AND (@P_Check_Date_From IS NULL
