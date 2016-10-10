@@ -58,14 +58,15 @@ public class TaxPaymentController {
 	 */
 	@RequestMapping(value = "/taxPaymentController/saveOrUpdateTaxPayment", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateTaxPayment(@RequestBody TaxPaymentDto taxPaymentDto) {
+	List<TaxPaymentDto> saveOrUpdateTaxPayment(@RequestBody List<TaxPaymentDto> taxPaymentList) {
+		List<TaxPaymentDto> savedTaxPaymentList = new ArrayList<TaxPaymentDto>();
 		try {
 			logger.info("TaxPaymentController -> saveOrUpdateTaxPayment");
-			taxPaymentDto = taxPaymentService.saveOrUpdateTaxPayment(taxPaymentDto);
+			savedTaxPaymentList = taxPaymentService.saveOrUpdateTaxPayment(taxPaymentList);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return taxPaymentDto;
+		return savedTaxPaymentList;
 	}
 
 	public void setTaxPaymentService(TaxPaymentService taxPaymentService) {

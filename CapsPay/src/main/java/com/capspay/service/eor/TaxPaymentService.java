@@ -8,5 +8,5 @@ public interface TaxPaymentService {
 
 	List<TaxPaymentDto> getTaxPaymentList(final Integer eorId, final String state, final Integer taxYear, final Integer taxQuarter) throws Exception;
 	
-	TaxPaymentDto saveOrUpdateTaxPayment(TaxPaymentDto taxPaymentDto) throws Exception;
+	List<TaxPaymentDto> saveOrUpdateTaxPayment(List<TaxPaymentDto> taxPaymentList) throws Exception;
 }

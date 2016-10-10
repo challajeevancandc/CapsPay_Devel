@@ -1,5 +1,7 @@
 package com.capspay.service.eor.impl;
 
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -34,36 +36,54 @@ public class TaxPaymentServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 
 	@Override
-	public TaxPaymentDto saveOrUpdateTaxPayment(TaxPaymentDto taxPaymentDto) throws Exception {
+	public List<TaxPaymentDto> saveOrUpdateTaxPayment(List<TaxPaymentDto> taxPaymentList) throws Exception {
 		logger.info("TaxPaymentServiceImpl -> saveOrUpdateTaxPayment");
 		
+		List<TaxPaymentDto> savedTaxPaymentList = new ArrayList<TaxPaymentDto>(); 
 		TaxPayment taxPayment = new TaxPayment();
-		//Concurrency Control
-		if (taxPaymentDto.getTaxPaymentId() != null && taxPaymentDto.getTaxPaymentId() > 0) {
-			taxPayment = getEntityById(TaxPayment.class, taxPaymentDto.getTaxPaymentId());
-			checkConcurrencyControl(taxPayment.getUpdateCount(), taxPaymentDto.getUpdateCount());
-		}
-		BeanUtils.copyProperties(taxPaymentDto, taxPayment);
 		
-		//Save/Update/Delete
-		taxPayment.setTaxPaymentId(null);
-		taxPayment.setUpdateCount(0);
-		
-		taxPayment.setTaxYearMonth(Integer.parseInt(taxPaymentDto.getToPayYearMonth()));
-		taxPayment.setPaymentYearMonth(Integer.parseInt(taxPaymentDto.getFromPayYearMonth()));
-		if (taxPayment.getBankId() == null || taxPayment.getBankId() == 0) {
-			taxPayment.setBankId(null);
+		for (TaxPaymentDto taxPaymentDto : taxPaymentList) {
+			taxPayment = new TaxPayment();
+			
+			//Concurrency Control
+			if (taxPaymentDto.getTaxPaymentId() != null && taxPaymentDto.getTaxPaymentId() > 0) {
+				taxPayment = getEntityById(TaxPayment.class, taxPaymentDto.getTaxPaymentId());
+				checkConcurrencyControl(taxPayment.getUpdateCount(), taxPaymentDto.getUpdateCount());
+			}
+			
+			if (taxPaymentDto.getCheckType().equalsIgnoreCase("E") && taxPaymentDto.getDeleted() != 1) {
+				// Generate auto check number 
+				Calendar cal = Calendar.getInstance();
+				cal.setTime(new Date());
+				Integer minutes = (cal.get(Calendar.HOUR) * 60 + cal.get(Calendar.MINUTE)) * 60 + cal.get(Calendar.SECOND);
+				String autoCheckNumber = cal.get(Calendar.YEAR) % 100 + "0" + (cal.get(Calendar.MONTH) + 1) + minutes;
+				System.out.println(autoCheckNumber);
+				taxPaymentDto.setCheckNumber(autoCheckNumber);
+			}
+			
+			BeanUtils.copyProperties(taxPaymentDto, taxPayment);
+			
+			//Save/Update/Delete
+			taxPayment.setTaxPaymentId(null);
+			taxPayment.setUpdateCount(0);
+			
+			taxPayment.setTaxYearMonth(Integer.parseInt(taxPaymentDto.getToPayYearMonth()));
+			taxPayment.setPaymentYearMonth(Integer.parseInt(taxPaymentDto.getFromPayYearMonth()));
+			if (taxPayment.getBankId() == null || taxPayment.getBankId() == 0) {
+				taxPayment.setBankId(null);
+			}
+			if (taxPayment.getEorId() == null || taxPayment.getEorId() == 0) {
+				taxPayment.setEorId(null);
+			}
+			if (taxPayment.getTaxTypeId() == null || taxPayment.getTaxTypeId() == 0) {
+				taxPayment.setTaxTypeId(null);
+			}
+			taxPayment.setUpdateDatetime(new Date());
+			taxPayment = taxPaymentDao.saveOrUpdateTaxPayment(taxPayment);
+			BeanUtils.copyProperties(taxPayment, taxPaymentDto);
+			savedTaxPaymentList.add(taxPaymentDto);
 		}
-		if (taxPayment.getEorId() == null || taxPayment.getEorId() == 0) {
-			taxPayment.setEorId(null);
-		}
-		if (taxPayment.getTaxTypeId() == null || taxPayment.getTaxTypeId() == 0) {
-			taxPayment.setTaxTypeId(null);
-		}
-		taxPayment.setUpdateDatetime(new Date());
-		taxPayment = taxPaymentDao.saveOrUpdateTaxPayment(taxPayment);
-		BeanUtils.copyProperties(taxPayment, taxPaymentDto);
-		return taxPaymentDto;
+		return savedTaxPaymentList;
 	}
 
 	public void setTaxPaymentDao(TaxPaymentDao taxPaymentDao) {
