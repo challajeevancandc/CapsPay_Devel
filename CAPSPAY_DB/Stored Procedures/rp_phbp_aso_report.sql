@@ -1,18 +1,18 @@
-SET QUOTED_IDENTIFIER ON;
+SET Quoted_identifier ON;
 
-GO
+Go
 
-SET ANSI_NULLS ON;
+SET Ansi_nulls ON;
 
-GO
+Go
 
-CREATE PROCEDURE [CapsPay].[rp_phbp_aso_report]  @P_Office_Id          INT,
-                                                @P_Client_Id          VARCHAR(MAX),
-                                                @P_Union_Local_Id     VARCHAR(MAX),
-                                                @P_Contract_Id        VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[rp_phbp_aso_report] @P_Office_Id          INT,
+                                                @P_Client_Id          VARCHAR(Max),
+                                                @P_Union_Local_Id     VARCHAR(Max),
+                                                @P_Contract_Id        VARCHAR(Max),
                                                 @P_Invoice_Num_From   BIGINT,
                                                 @P_Invoice_Num_To     BIGINT,
-                                                @P_Job_Num            VARCHAR(MAX),
+                                                @P_Job_Num            VARCHAR(Max),
                                                 @P_Batch_Id_From      BIGINT,
                                                 @P_Batch_Id_To        BIGINT,
                                                 @P_Invoice_Date_From  DATE,
@@ -28,40 +28,40 @@ CREATE PROCEDURE [CapsPay].[rp_phbp_aso_report]  @P_Office_Id          INT,
                                                 @P_User_Id            INT
 -- User running report
 AS
-  BEGIN																						
-      SET NOCOUNT ON;																			
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;												
-																							
-      DECLARE @Swgv_Username VARCHAR(8000);															
-      DECLARE @Swgv_Field_Delimiter VARCHAR(8000);													
-      DECLARE @Swgv_Ptransmissiondate VARCHAR(8000);													
-      DECLARE @Swgv_Paramstr VARCHAR(8000);															
-      DECLARE @Swgv_Rownum VARCHAR(8000);															
-      DECLARE @Sql NVARCHAR(MAX);																	
-																							
-      IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '57' -- running from CR, not Application					
-        BEGIN																					
-            SET @P_Office_Id = NULL;																
-            SET @P_Client_Id = 'RSAU01';															
-            SET @P_Union_Local_Id = NULL;															
-            SET @P_Contract_Id = 'PHBP, PHBP2-PSA-AICP';												
-            SET @P_Invoice_Num_From = NULL;															
-            SET @P_Invoice_Num_To = NULL;															
-            SET @P_Job_Num = NULL;																	
-            SET @P_Batch_Id_From = NULL;															
-            SET @P_Batch_Id_To = NULL;																
-            SET @P_Invoice_Date_From = '2014-02-02';													
-            SET @P_Invoice_Date_To = '2014-02-21';													
-            SET @P_Check_Date_From = NULL;															
-            SET @P_Check_Date_To = NULL;															
-            SET @P_Work_Date_From = NULL;															
-            SET @P_Work_Date_To = NULL;																
-            SET @P_Sort_By = 'Client';																
-            SET @P_Eor_Id = '1';																	
-            SET @P_User_Id = (SELECT security_user_id													
-                              FROM   Capspay.Sys_Security_User											
-                              WHERE  user_id = 'manusd'												
-                                     AND is_deleted = 0);												
+  BEGIN
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
+
+      DECLARE @Swgv_Username VARCHAR(8000);
+      DECLARE @Swgv_Field_Delimiter VARCHAR(8000);
+      DECLARE @Swgv_Ptransmissiondate VARCHAR(8000);
+      DECLARE @Swgv_Paramstr VARCHAR(8000);
+      DECLARE @Swgv_Rownum VARCHAR(8000);
+      DECLARE @Sql NVARCHAR(Max);
+
+      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '57' -- running from CR, not Application					
+        BEGIN
+            SET @P_Office_Id = NULL;
+            SET @P_Client_Id = 'RSAU01';
+            SET @P_Union_Local_Id = NULL;
+            SET @P_Contract_Id = 'PHBP, PHBP2-PSA-AICP';
+            SET @P_Invoice_Num_From = NULL;
+            SET @P_Invoice_Num_To = NULL;
+            SET @P_Job_Num = NULL;
+            SET @P_Batch_Id_From = NULL;
+            SET @P_Batch_Id_To = NULL;
+            SET @P_Invoice_Date_From = '2014-02-02';
+            SET @P_Invoice_Date_To = '2014-02-21';
+            SET @P_Check_Date_From = NULL;
+            SET @P_Check_Date_To = NULL;
+            SET @P_Work_Date_From = NULL;
+            SET @P_Work_Date_To = NULL;
+            SET @P_Sort_By = 'Client';
+            SET @P_Eor_Id = '1';
+            SET @P_User_Id = (SELECT security_user_id
+                              FROM   Capspay.Sys_Security_User
+                              WHERE  user_id = 'manusd'
+                                     AND is_deleted = 0);
         END;
 
       CREATE TABLE #tmp_client_id
@@ -119,6 +119,7 @@ AS
 
       IF @P_Is_Show_Adjustment IS NULL
         SET @P_Is_Show_Adjustment = 1; -- include
+
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
@@ -132,109 +133,112 @@ AS
                              + ';    ';
 
       IF @P_Office_Id IS NOT NULL
-        SET @Swgv_Paramstr = @Swgv_Paramstr + 'Office: ' +  ( SELECT Process_Center_Name FROM CapsPay.Ax_Office WHERE Office_Id = @P_Office_Id)
+        SET @Swgv_Paramstr = @Swgv_Paramstr + 'Office: '
+                             + (SELECT process_center_name
+                                FROM   Capspay.Ax_Office
+                                WHERE  office_id = @P_Office_Id)
                              + ';    ';
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Client: ', (SELECT STUFF((SELECT DISTINCT
-                                                                                          CONCAT(';', icl.am_customer_num)
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Client: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                          concat(';', icl.am_customer_num)
                                                                                    FROM   Capspay.Cl_Client icl
                                                                                    JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
                                                                                    ORDER  BY
-                                                                                    CONCAT(';', icl.am_customer_num)
-                                                                                   FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ');
+                                                                                    concat(';', icl.am_customer_num)
+                                                                                   FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ');
         END;
 
       IF @P_Union_Local_Id IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Union: ', (SELECT STUFF((SELECT DISTINCT
-                                                                                          CONCAT(';', ulc.Union_Id)
-                                                                                   FROM   Capspay.Ax_Union_Local ulc
-                                                                                   JOIN   #tmp_union_id tu ON tu.union_local_id = ulc.Union_Local_Id
-                                                                                   ORDER  BY
-                                                                                    CONCAT(';', ulc.Union_Id)
-                                                                                   FOR XML PATH ('')), 1, 1, '') AS union_id), ';    ');
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Union: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                         concat(';', ulc.union_id)
+                                                                                  FROM   Capspay.Ax_Union_Local ulc
+                                                                                  JOIN   #tmp_union_id tu ON tu.union_local_id = ulc.union_local_id
+                                                                                  ORDER  BY
+                                                                                   concat(';', ulc.union_id)
+                                                                                  FOR Xml Path ('')), 1, 1, '') AS union_id), ';    ');
         END;
 
       IF @P_Contract_Id IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Contract: ', (SELECT STUFF((SELECT DISTINCT
-                                                                                          CONCAT(';', hcont.Contract_Name)
-                                                                                   FROM   Capspay.Hg_Contract hcont
-                                                                                   JOIN   #tmp_contract_id tc ON tc.contract_id = hcont.Contract_Id
-                                                                                   ORDER  BY
-                                                                                    CONCAT(';', hcont.Contract_Name)
-                                                                                   FOR XML PATH ('')), 1, 1, '') AS union_id), ';    ');
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Contract: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                            concat(';', hcont.contract_name)
+                                                                                     FROM   Capspay.Hg_Contract hcont
+                                                                                     JOIN   #tmp_contract_id tc ON tc.contract_id = hcont.contract_id
+                                                                                     ORDER  BY
+                                                                                      concat(';', hcont.contract_name)
+                                                                                     FOR Xml Path ('')), 1, 1, '') AS union_id), ';    ');
         END;
 
       IF @P_Invoice_Num_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice #: ', @P_Invoice_Num_From);
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Invoice #: ', @P_Invoice_Num_From);
 
             IF @P_Invoice_Num_To IS NOT NULL
                AND @P_Invoice_Num_To != @P_Invoice_Num_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', @P_Invoice_Num_To, ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Invoice_Num_To, ';    ');
             ELSE
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ');
         END;
 
       IF @P_Job_Num IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Job #: ', @P_Job_Num, ';    ');
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Job #: ', @P_Job_Num, ';    ');
         END;
 
       IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Batch #: ', @P_Batch_Id_From);
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Batch #: ', @P_Batch_Id_From);
 
             IF @P_Batch_Id_To IS NOT NULL
                AND @P_Batch_Id_To != @P_Batch_Id_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', @P_Batch_Id_To, ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Batch_Id_To, ';    ');
             ELSE
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ');
         END;
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Invoice Date: ', FORMAT(@P_Invoice_Date_From, 'MM/dd/yyyy'));
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Invoice Date: ', format(@P_Invoice_Date_From, 'MM/dd/yyyy'));
 
             IF @P_Invoice_Date_To IS NOT NULL
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', FORMAT(@P_Invoice_Date_To, 'MM/dd/yyyy'), ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(@P_Invoice_Date_To, 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ');
         END;
 
       IF @P_Check_Date_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Check Date: ', FORMAT(@P_Check_Date_From, 'MM/dd/yyyy'));
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Check Date: ', format(@P_Check_Date_From, 'MM/dd/yyyy'));
 
             IF @P_Check_Date_To IS NOT NULL
                AND @P_Check_Date_To != @P_Check_Date_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', FORMAT(@P_Check_Date_From, 'MM/dd/yyyy'), ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(@P_Check_Date_From, 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ');
         END;
 
       IF @P_Work_Date_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Work Date: ', FORMAT(@P_Work_Date_From, 'MM/dd/yyyy'));
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work Date: ', format(@P_Work_Date_From, 'MM/dd/yyyy'));
 
             IF @P_Work_Date_To IS NOT NULL
                AND @P_Work_Date_To != @P_Work_Date_From
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', FORMAT(@P_Work_Date_To, 'MM/dd/yyyy'), ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(@P_Work_Date_To, 'MM/dd/yyyy'), ';    ');
             ELSE
-              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ');
         END;
 
       IF @P_Sort_By IS NOT NULL
-        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Sort By: ', @P_Sort_By, ';    ');
+        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Sort By: ', @P_Sort_By, ';    ');
       ELSE
-        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ');
+        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ');
 
       IF @P_Is_Show_Adjustment IS NOT NULL
-        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, 'Adjustments: ', (CASE @P_Is_Show_Adjustment
+        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Adjustments: ', (CASE @P_Is_Show_Adjustment
                                                                         WHEN 0 THEN
                                                                           'Exclude'
                                                                         WHEN 1 THEN
@@ -299,7 +303,7 @@ AS
            am_creportuser VARCHAR(50),
            am_ccompany    VARCHAR(50),
            am_ctitle      VARCHAR(50),
-           paramstr       VARCHAR(MAX)
+           paramstr       VARCHAR(Max)
         );
 
       IF @P_Eor_Id IS NULL
@@ -361,7 +365,7 @@ AS
              pay_amounts AS npaid
       INTO   #tmpgross
       FROM   (SELECT     ps.pay_sheet_id AS idpay_sheet,
-                         ISNULL((CASE
+                         isnull((CASE
                                    WHEN tcha.is_void_check > tcha.is_negative_adjustment THEN
                                      tcha.is_void_check
                                    ELSE
@@ -374,15 +378,15 @@ AS
                          MAX(tcg.contract_id) AS idContract,
                          MAX(tcg.union_local_id) AS idUnionLocal,
                          STUFF((SELECT     DISTINCT
-                                           CONCAT(',', tgross.work_state)
+                                           concat(',', tgross.work_state)
                                 FROM       Capspay.Tc_Timecard_Gross tgross
                                 INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON tgross.timecard_header_id = tcHeader.timecard_header_id
                                                                                   AND tcHeader.is_deleted = 0
                                 WHERE      tcHeader.pay_sheet_id = ps.pay_sheet_id
                                            AND tgross.is_deleted = 0
                                 ORDER      BY
-                                 CONCAT(',', tgross.work_state)
-                                FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS cworkstate,
+                                 concat(',', tgross.work_state)
+                                FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS cworkstate,
                          MAX(sch_occ.occ_code) AS cperftype,
                          MAX(sch_occ.[description]) AS cperfdesc,
                          MIN(tcg.work_start_date) AS work_start_date,
@@ -393,13 +397,13 @@ AS
                              + 1
                            ELSE
                              (COUNT(DISTINCT (CASE
-                                                WHEN ISNULL(tcg.actual_work_hours, 0) != 0 THEN
+                                                WHEN isnull(tcg.actual_work_hours, 0) != 0 THEN
                                                   tcg.work_start_date
                                                 ELSE
                                                   NULL
                                               END)))
                          END AS work_days,
-                         SUM(ISNULL(tcg.g_pension_hours, 0)) AS pension_hours,
+                         SUM(isnull(tcg.g_pension_hours, 0)) AS pension_hours,
                          SUM(tcg.g_gross) AS pay_amounts
               FROM       Capspay.Tc_Timecard_Gross tcg
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.timecard_header_id = tch.timecard_header_id
@@ -425,7 +429,7 @@ AS
               INNER JOIN Capspay.Ax_Office ofc ON pb.office_id = ofc.office_id
               WHERE      ig.eor_id = @P_Eor_Id
                          AND ig.is_sent_to_accounting = 1
-                         AND ofc.process_center_name = ISNULL((SELECT process_center_name
+                         AND ofc.process_center_name = isnull((SELECT process_center_name
                                                                FROM   Capspay.Ax_Office
                                                                WHERE  office_id = @P_Office_Id), ofc.process_center_name)
                          AND (@P_Client_Id IS NULL
@@ -453,7 +457,7 @@ AS
                          AND tcg.is_pensionable = 1
               GROUP      BY
                 ps.pay_sheet_id,
-                ISNULL((CASE
+                isnull((CASE
                           WHEN tcha.is_void_check > tcha.is_negative_adjustment THEN
                             tcha.is_void_check
                           ELSE
@@ -463,7 +467,7 @@ AS
               -- Expenses
               UNION ALL
               SELECT     ps.pay_sheet_id,
-                         ISNULL((CASE
+                         isnull((CASE
                                    WHEN tcha.is_void_check > tcha.is_negative_adjustment THEN
                                      tcha.is_void_check
                                    ELSE
@@ -476,15 +480,15 @@ AS
                          MAX(cont.contract_id) AS idContract,
                          MAX(unLocal.union_local_id) AS idUnionLocal,
                          STUFF((SELECT     DISTINCT
-                                           CONCAT(',', tgross.work_state)
+                                           concat(',', tgross.work_state)
                                 FROM       Capspay.Tc_Timecard_Gross tgross
                                 INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON tgross.timecard_header_id = tcHeader.timecard_header_id
                                                                                   AND tcHeader.is_deleted = 0
                                 WHERE      tcHeader.pay_sheet_id = ps.pay_sheet_id
                                            AND tgross.is_deleted = 0
                                 ORDER      BY
-                                 CONCAT(',', tgross.work_state)
-                                FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS cworkstate,
+                                 concat(',', tgross.work_state)
+                                FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS cworkstate,
                          MAX(sch_occ.occ_code) AS cperftype,
                          MAX(sch_occ.[description]) AS cperfdesc,
                          MIN(tce.expense_date) AS work_start_date,
@@ -496,7 +500,7 @@ AS
                            ELSE
                              NULL
                          END AS work_days,
-                         SUM(IIF(tce.is_fringeable = 1, IIF(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0)) AS pension_hours,
+                         SUM(iif(tce.is_fringeable = 1, iif(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0)) AS pension_hours,
                          SUM(tce.expense_amount) AS pay_amounts
               FROM       Capspay.Tc_Expense tce
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tce.timecard_header_id = tch.timecard_header_id
@@ -522,7 +526,7 @@ AS
               INNER JOIN Capspay.Ax_Office ofc ON pb.office_id = ofc.office_id
               WHERE      ig.eor_id = @P_Eor_Id
                          AND ig.is_sent_to_accounting = 1
-                         AND ofc.process_center_name = ISNULL((SELECT process_center_name
+                         AND ofc.process_center_name = isnull((SELECT process_center_name
                                                                FROM   Capspay.Ax_Office
                                                                WHERE  office_id = @P_Office_Id), ofc.process_center_name)
                          AND (@P_Client_Id IS NULL
@@ -550,7 +554,7 @@ AS
                          AND tce.is_fringeable = 1
               GROUP      BY
                 ps.pay_sheet_id,
-                ISNULL((CASE
+                isnull((CASE
                           WHEN tcha.is_void_check > tcha.is_negative_adjustment THEN
                             tcha.is_void_check
                           ELSE
@@ -560,7 +564,7 @@ AS
               UNION ALL
               /*OtherPay*/
               SELECT     ps.pay_sheet_id,
-                         ISNULL((CASE
+                         isnull((CASE
                                    WHEN tcha.is_void_check > tcha.is_negative_adjustment THEN
                                      tcha.is_void_check
                                    ELSE
@@ -573,15 +577,15 @@ AS
                          MAX(cont.contract_id) AS idContract,
                          MAX(unLocal.union_local_id) AS idUnionLocal,
                          STUFF((SELECT     DISTINCT
-                                           CONCAT(',', tgross.work_state)
+                                           concat(',', tgross.work_state)
                                 FROM       Capspay.Tc_Timecard_Gross tgross
                                 INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON tgross.timecard_header_id = tcHeader.timecard_header_id
                                                                                   AND tcHeader.is_deleted = 0
                                 WHERE      tcHeader.pay_sheet_id = ps.pay_sheet_id
                                            AND tgross.is_deleted = 0
                                 ORDER      BY
-                                 CONCAT(',', tgross.work_state)
-                                FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS cworkstate,
+                                 concat(',', tgross.work_state)
+                                FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS cworkstate,
                          MAX(sch_occ.occ_code) AS cperftype,
                          MAX(sch_occ.[description]) AS cperfdesc,
                          MIN(tco.other_pay_date) AS work_start_date,
@@ -593,7 +597,7 @@ AS
                            ELSE
                              NULL
                          END AS work_days,
-                         SUM(IIF(tco.is_fringeable = 1, IIF(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0)) AS pension_hours,
+                         SUM(iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0)) AS pension_hours,
                          SUM(tco.other_pay_total_gross) AS pay_amounts
               FROM       Capspay.Tc_Other_Pay tco
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tco.timecard_header_id = tch.timecard_header_id
@@ -619,7 +623,7 @@ AS
               INNER JOIN Capspay.Ax_Office ofc ON pb.office_id = ofc.office_id
               WHERE      ig.eor_id = @P_Eor_Id
                          AND ig.is_sent_to_accounting = 1
-                         AND ofc.process_center_name = ISNULL((SELECT process_center_name
+                         AND ofc.process_center_name = isnull((SELECT process_center_name
                                                                FROM   Capspay.Ax_Office
                                                                WHERE  office_id = @P_Office_Id), ofc.process_center_name)
                          AND (@P_Client_Id IS NULL
@@ -647,7 +651,7 @@ AS
                          AND tco.is_fringeable = 1
               GROUP      BY
                 ps.pay_sheet_id,
-                ISNULL((CASE
+                isnull((CASE
                           WHEN tcha.is_void_check > tcha.is_negative_adjustment THEN
                             tcha.is_void_check
                           ELSE
@@ -708,7 +712,7 @@ AS
       SELECT     #tmpkeys.idpay_sheet,
                  CASE
                    WHEN @P_Is_Show_Adjustment >= 1 THEN
-                     ISNULL(tcha.is_negative_adjustment, 0)
+                     isnull(tcha.is_negative_adjustment, 0)
                    ELSE
                      0
                  END AS is_negative,
@@ -719,12 +723,12 @@ AS
                  MAX(unContBenefit.union_code),
                  MAX(unContBenefit.rate_group),
                  MAX(unContBenefit.production_code),
-                 ISNULL(MAX(hgScheduleOcc.occ_code), '') AS occ_code,
+                 isnull(MAX(hgScheduleOcc.occ_code), '') AS occ_code,
                  MAX(tch.start_of_week),
                  MAX(tcDay.g_date) AS work_date,
                  SUM(tcDay.hourly_pay_rate),
-                 SUM(ISNULL(tcDay.g_pension_hours, 0)) AS fringe_hours,
-                 SUM(ISNULL(tcf.fringe_amount, 0)) AS fringe_amount,
+                 SUM(isnull(tcDay.g_pension_hours, 0)) AS fringe_hours,
+                 SUM(isnull(tcf.fringe_amount, 0)) AS fringe_amount,
                  MAX(frType.fringe_sub_type)
       FROM       #tmpkeys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmpkeys.idpay_sheet = ps.pay_sheet_id
@@ -751,7 +755,7 @@ AS
         #tmpkeys.idpay_sheet,
         CASE
           WHEN @P_Is_Show_Adjustment >= 1 THEN
-            ISNULL(tcha.is_negative_adjustment, 0)
+            isnull(tcha.is_negative_adjustment, 0)
           ELSE
             0
         END,
@@ -785,7 +789,7 @@ AS
            am_creportuser  VARCHAR(50),
            am_ccompany     VARCHAR(50),
            am_ctitle       VARCHAR(50),
-           paramstr        VARCHAR(MAX),
+           paramstr        VARCHAR(Max),
         -- INDEX (idPay_sheet, is_negative)
         );
 
@@ -821,7 +825,7 @@ AS
                    am_ctitle,
                    paramstr)
       SELECT     #tmpkeys.idpay_sheet,
-                 ISNULL((CASE
+                 isnull((CASE
                            WHEN tcha.is_void_check > tcha.is_negative_adjustment THEN
                              tcha.is_void_check
                            ELSE
@@ -838,13 +842,13 @@ AS
                  MAX(ps.last_name) AS clname,
                  MAX(ps.middle_initial) AS cminitial,
                  CASE
-                   WHEN LEN(ISNULL(MAX(ps.ssn), '')) > 8 THEN
+                   WHEN LEN(isnull(MAX(ps.ssn), '')) > 8 THEN
                      STUFF((STUFF(MAX(ps.ssn), 4, 0, '-')), 7, 0, '-')
                    ELSE
                      MAX(ps.ssn)
                  END AS cssn,
                  MAX(emp_m.birth_date) AS cbirthdate,
-                 CONCAT(RTRIM(MAX(emp_addr.addr_line_1)), (' ' + MAX(emp_addr.addr_line_2))) AS caddr,
+                 concat(RTRIM(MAX(emp_addr.addr_line_1)), (' ' + MAX(emp_addr.addr_line_2))) AS caddr,
                  MAX(emp_addr.city),
                  MAX(emp_addr.[state]),
                  MAX(emp_addr.zip),
@@ -853,12 +857,12 @@ AS
                  MAX(ps.pay_date) AS dcheck,
                  CASE
                    WHEN UPPER(MIN(ded_class.description)) = 'UNION DUES' THEN
-                     ISNULL(SUM(tc_ded.amount), 0)
+                     isnull(SUM(tc_ded.amount), 0)
                    ELSE
                      0
                  END union_dues,
                  -- additional columns for AM variables
-                 CONCAT(ISNULL(MAX(ss_user.first_name), ''), ' ', ISNULL(MAX(ss_user.last_name), '')) AS AM_cReportUser,
+                 concat(isnull(MAX(ss_user.first_name), ''), ' ', isnull(MAX(ss_user.last_name), '')) AS AM_cReportUser,
                  MAX(eor.corp_name) AS AM_cCompany,
                  'ASO Report' AS AM_cTitle,
                  CASE
@@ -881,7 +885,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                 AND ig.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_address_res_id = emp_addr.eor_employee_address_id
-      INNER JOIN Capspay.Em_Project_Employee proj_emp ON ps.project_employee_id = proj_emp.project_employee_id
+      INNER JOIN Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
       INNER JOIN Capspay.Em_Employee emp ON proj_emp.employee_id = emp.employee_id
                                             AND cl.client_id = emp.client_id
       INNER JOIN Capspay.Aa_Eor eor ON ig.eor_id = eor.eor_id
@@ -896,7 +900,7 @@ AS
                                                          AND emp_m.is_deleted = 0
       GROUP      BY
         #tmpkeys.idpay_sheet,
-        ISNULL((CASE
+        isnull((CASE
                   WHEN tcha.is_void_check > tcha.is_negative_adjustment THEN
                     tcha.is_void_check
                   ELSE
@@ -1018,7 +1022,7 @@ AS
           WHEN @P_Sort_By = 'Client' THEN
             ccompany
           WHEN @P_Sort_By = 'Employee Name' THEN
-            CONCAT(cfname, clname)
+            concat(cfname, clname)
           WHEN @P_Sort_By = 'SSN' THEN
             cssn
         END,
@@ -1059,9 +1063,4 @@ AS
       IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
         DROP TABLE #tfinal;
   ----------------------------------------------------------------------------------------------------
-  END;
-
-GO
-
---GRANT EXECUTE ON  [dbo].[rp_phbp_aso_report] TO [db_executor]
-GO 
+  END; 
