@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 
-alter  PROCEDURE [CapsPay].[rp_stt_fringes_v3] @ideor VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_stt_fringes_v3] @ideor VARCHAR(50),
 	@idinvoice_group_from VARCHAR(50),
 	@idinvoice_group_to VARCHAR(50),
 	@idinvoice_from VARCHAR(50),

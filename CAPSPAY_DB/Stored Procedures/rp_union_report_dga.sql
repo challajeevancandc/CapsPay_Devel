@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-alter Procedure [CapsPay].[rp_union_report_dga](@pOffice             VARCHAR(50),
+create Procedure [CapsPay].[rp_union_report_dga](@pOffice             VARCHAR(50),
                                             @pClient_from        VARCHAR(200),
                                             @pClient_to          VARCHAR(200),
                                             @pProject_from       VARCHAR(50),
@@ -47,7 +47,7 @@ AS
 	  DECLARE @Sql NVARCHAR(Max);
 /*
 
-exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'731,734,937',NULL,NULL,NULL,NULL,NULL,N'2016-09-25',N'2016-10-01',NULL,NULL,N'Tom Gaida',N'Customer #',N'Invoice',N'1',N'1',N'707'
+exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'731,734,937',NULL,NULL,NULL,NULL,NULL,N'2016-09-25',N'2016-10-01',NULL,NULL,N'Tom Gaida',NULL,N'Invoice',N'1',N'1',N'707'
 
 
 */
