@@ -1,5 +1,6 @@
-SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
@@ -382,7 +383,7 @@ AS
 
           SELECT     garn.*,
                      COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
-                     (grs.totalgross - tax.totaltax) AS disposibleIncome,
+                     (grs.totalgross - tax.totaltax- COALESCE(canadaTax, 0)) AS disposibleIncome,
                      COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount,
 				 ISNULL(emp_garn_credit.amount,0) AS garnishmentCreditAmount
           FROM       #zz_final_garn garn
@@ -416,6 +417,24 @@ AS
                                  AND tax.is_employee_tax = 1
                       GROUP      BY
                        sheet.eor_employee_id) tax ON tax.eor_employee_id = garn.eoremployeeid
+
+		LEFT JOIN (SELECT     sheet.eor_employee_id,
+                                 SUM(tcd.Amount) AS canadaTax
+                      FROM       Capspay.Tc_Timecard_Deduction tcd
+                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
+                      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                               AND tcha.is_deleted = 0
+                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
+				  INNER JOIN CapsPay.Pr_Deduction_Type pd ON pd.Deduction_Type_Id = tcd.Deduction_Type_Id AND pd.Is_Deleted = 0
+                      WHERE      tcd.is_deleted = 0
+                                 AND tch.is_deleted = 0
+                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                 AND sheet.is_deleted = 0
+                                 AND sheet.invoice_group_id = @P_Invoice_Group_Id                                 
+						   AND pd.Deduction_Class_Id = 13
+                      GROUP      BY
+                       sheet.eor_employee_id) can_tax ON can_tax.eor_employee_id = garn.eoremployeeid
+
           LEFT JOIN  (SELECT     sheet.eor_employee_id,
                                  SUM(pd.amount) AS ytdGarnishmentAmount
                       FROM       Capspay.Ps_Deduction pd
@@ -474,4 +493,7 @@ AS
       END Catch
   END
 
-GO
+
+
+
+
