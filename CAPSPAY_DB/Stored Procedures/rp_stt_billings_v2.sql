@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_stt_billings_v2] @P_Eor_Id                   TINYINT,
+ALTER PROCEDURE [CapsPay].[rp_stt_billings_v2] @P_Eor_Id                   TINYINT,
                                                 @P_Invoice_Group_Id_From    INT,
                                                 @P_Invoice_Group_Id_To      INT,
                                                 @P_Invoice_Id_From          INT,
@@ -21,12 +21,12 @@ CREATE PROCEDURE [CapsPay].[rp_stt_billings_v2] @P_Eor_Id                   TINY
                                                 @P_Process_Center_Name_To   VARCHAR(45),
                                                 @P_Client_Id                VARCHAR(Max),
                                                 @P_Project_Id               VARCHAR(Max),
-                                                @P_Union_Local_Id_From      INT,
-                                                @P_Union_Local_Id_To        INT,
-                                                @P_Union_Id_From            VARCHAR(20),
-                                                @P_Union_Id_To              VARCHAR(20),
-                                                @P_Contract_Id_From         INT,
-                                                @P_Contract_Id_To           INT,
+                                                @P_Union_Local_Id_From      VARCHAR(Max),
+                                                @P_Union_Local_Id_To        VARCHAR(Max),
+                                                @P_Union_Id_From            VARCHAR(Max),
+                                                @P_Union_Id_To              VARCHAR(Max),
+                                                @P_Contract_Id_From         VARCHAR(Max),
+                                                @P_Contract_Id_To           VARCHAR(Max),
                                                 @P_Contract_Name_From       VARCHAR(128),
                                                 @P_Contract_Name_To         VARCHAR(128),
                                                 @P_Invoice_Date_From        DATE,
@@ -409,11 +409,9 @@ AS
                        OR (Cl_Project.project_id IN (SELECT *
                                                      FROM   #tmp_project_id)))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (Ax_Union_Local.union_local_id >= @P_Union_Local_Id_From
-                           AND Ax_Union_Local.union_local_id <= @P_Union_Local_Id_To))
+                       OR (Ax_Union_Local.union_local_id IN (SELECT union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Union_Id_From IS NULL
-                       OR (Ax_Union_Local.union_id >= @P_Union_Id_From
-                           AND Ax_Union_Local.union_id <= @P_Union_Id_To))
+                       OR (Ax_Union_Local.union_local_id IN (SELECT union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Contract_Id_From IS NULL
                        OR (Hg_Contract.contract_id >= @P_Contract_Id_From
                            AND Hg_Contract.contract_id <= @P_Contract_Id_To))
@@ -693,11 +691,9 @@ AS
                        OR (Cl_Project.project_id IN (SELECT *
                                                      FROM   #tmp_project_id)))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (Ax_Union_Local.union_local_id >= @P_Union_Local_Id_From
-                           AND Ax_Union_Local.union_local_id <= @P_Union_Local_Id_To))
+                       OR (Ax_Union_Local.union_local_id in (select union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Union_Id_From IS NULL
-                       OR (Ax_Union_Local.union_id >= @P_Union_Id_From
-                           AND Ax_Union_Local.union_id <= @P_Union_Id_To))
+                       OR (Ax_Union_Local.union_local_id in (select union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Contract_Id_From IS NULL
                        OR (Hg_Contract.contract_id >= @P_Contract_Id_From
                            AND Hg_Contract.contract_id <= @P_Contract_Id_To))
@@ -973,11 +969,9 @@ AS
                        OR (Cl_Project.project_id IN (SELECT *
                                                      FROM   #tmp_project_id)))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (Ax_Union_Local.union_local_id >= @P_Union_Local_Id_From
-                           AND Ax_Union_Local.union_local_id <= @P_Union_Local_Id_To))
+                       OR (Ax_Union_Local.union_local_id IN (select union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Union_Id_From IS NULL
-                       OR (Ax_Union_Local.union_id >= @P_Union_Id_From
-                           AND Ax_Union_Local.union_id <= @P_Union_Id_To))
+                       OR (Ax_Union_Local.union_local_id IN (select union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Contract_Id_From IS NULL
                        OR (Hg_Contract.contract_id >= @P_Contract_Id_From
                            AND Hg_Contract.contract_id <= @P_Contract_Id_To))
@@ -1252,11 +1246,9 @@ AS
                        OR (Cl_Project.project_id IN (SELECT *
                                                      FROM   #tmp_project_id)))
                  AND (@P_Union_Local_Id_From IS NULL
-                       OR (Ax_Union_Local.union_local_id >= @P_Union_Local_Id_From
-                           AND Ax_Union_Local.union_local_id <= @P_Union_Local_Id_To))
+                       OR (Ax_Union_Local.union_local_id IN (SELECT union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Union_Id_From IS NULL
-                       OR (Ax_Union_Local.union_id >= @P_Union_Id_From
-                           AND Ax_Union_Local.union_id <= @P_Union_Id_To))
+                       OR (Ax_Union_Local.union_local_id IN (SELECT union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Contract_Id_From IS NULL
                        OR (Hg_Contract.contract_id >= @P_Contract_Id_From
                            AND Hg_Contract.contract_id <= @P_Contract_Id_To))

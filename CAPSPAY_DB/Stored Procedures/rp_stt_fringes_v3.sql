@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 
-CREATE  PROCEDURE [CapsPay].[rp_stt_fringes_v3] @ideor VARCHAR(50),
+alter  PROCEDURE [CapsPay].[rp_stt_fringes_v3] @ideor VARCHAR(50),
 	@idinvoice_group_from VARCHAR(50),
 	@idinvoice_group_to VARCHAR(50),
 	@idinvoice_from VARCHAR(50),
@@ -407,7 +407,7 @@ CALL rp_stt_fringes_v3(
    AND (ISNULL(CONVERT(VARCHAR,@proj_name_from),'') = '' OR (cl_project.Proj_Name >= @proj_name_from AND cl_project.Proj_Name <= @proj_name_to))
    AND (ISNULL(CONVERT(VARCHAR,@invoicedate_from),'') = '' OR (pr_invoice_group.pay_date >= @invoicedate_from AND pr_invoice_group.pay_date <= @invoicedate_to))
    AND (ISNULL(CONVERT(VARCHAR,@checkdate_from),'') = '' OR (ps_pay_sheet.pay_date >= @checkdate_from AND ps_pay_sheet.pay_date <= @checkdate_to))
-   AND (ISNULL(CONVERT(VARCHAR,@union_id_from),'') = '' OR (ax_union_local.union_id >= @union_id_from AND ax_union_local.union_id <= @union_id_to))
+   AND (ISNULL(CONVERT(VARCHAR,@union_id_from),'') = '' OR (ax_union_local.union_local_id in (SELECT union_local_id FROM #tmp_union_local_id)))
    AND (ISNULL(CONVERT(VARCHAR,@contract_name_from),'') = '' OR (hg_contract.contract_name >= @contract_name_from AND hg_contract.contract_name <= @contract_name_to))
    AND (ISNULL(CONVERT(VARCHAR,@idoffice_from),'') = '' OR (pr_invoice_group.invoice_office_id >= @idoffice_from AND pr_invoice_group.invoice_office_id <= @idoffice_to))
    AND (ISNULL(CONVERT(VARCHAR,@process_center_name_from),'') = '' OR (ax_office.Process_Center_Name >= @process_center_name_from AND ax_office.Process_Center_Name <= @process_center_name_to))
@@ -424,7 +424,7 @@ CALL rp_stt_fringes_v3(
 			OR (ax_union_local.union_local_id IN (SELECT *
                                                           FROM   #tmp_union_local_id))
 	)
-   AND (ISNULL(CONVERT(VARCHAR,@idcontract_from),'') = '' OR (tc_timecard_header.contract_id >= @idcontract_from AND tc_timecard_header.contract_id <= @idcontract_to))
+   AND (ISNULL(CONVERT(VARCHAR,@idcontract_from),'') = '' OR (tc_timecard_header.contract_id in (select contract_id from #tmp_contract_id)))
    AND (pr_invoice_group.is_sent_to_accounting = 1
    OR
 				(
