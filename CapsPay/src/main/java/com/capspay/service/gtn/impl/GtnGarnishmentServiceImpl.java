@@ -128,7 +128,6 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									totalOtherGarnishment = totalOtherGarnishment.add(garnishmentAmount);
 								}
 								
-								
 								// Check for any garnishment credit
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && garnishmentDto.getGarnishmentCreditAmount().compareTo(BigDecimal.ZERO) > 0) {
 									
@@ -206,6 +205,10 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
 									netAmount = netAmount.subtract(garnishmentAmount);
+									
+									// update amount due
+									garnishmentDto.setAmountDue(garnishmentDto.getAmountDue().subtract(garnishmentAmount));
+									
 									
 									GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
 									employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
@@ -371,6 +374,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								// Proceed only if it has garnishment amount
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
 									netAmount = netAmount.subtract(garnishmentAmount);
+									// update amount due
+									garnishmentDto.setAmountDue(garnishmentDto.getAmountDue().subtract(garnishmentAmount));
 									
 									GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
 									employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
