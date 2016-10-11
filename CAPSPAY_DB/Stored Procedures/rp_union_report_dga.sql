@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-CREATE Procedure [CapsPay].[rp_union_report_dga](@pOffice             VARCHAR(50),
+alter Procedure [CapsPay].[rp_union_report_dga](@pOffice             VARCHAR(50),
                                             @pClient_from        VARCHAR(200),
                                             @pClient_to          VARCHAR(200),
                                             @pProject_from       VARCHAR(50),
@@ -45,7 +45,12 @@ AS
       DECLARE @SWGV_DGAname VARCHAR(8000) -- VARBINARY(8000)
       DECLARE @SWGV_DGAaddress VARCHAR(8000) -- VARBINARY(8000)
 	  DECLARE @Sql NVARCHAR(Max);
+/*
 
+exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'731,734,937',NULL,NULL,NULL,NULL,NULL,N'2016-09-25',N'2016-10-01',NULL,NULL,N'Tom Gaida',N'Customer #',N'Invoice',N'1',N'1',N'707'
+
+
+*/
       -- Development
       IF isnull(@peor, '57') = '57'
         BEGIN -- running from CR, not Application
@@ -1104,10 +1109,10 @@ AS
         @pOffice,
         @pClient_from,
         @pProject_from,
-        NULL, -- union local id
-        NULL, -- union local id
-        @pUnion_from,
-        @pUnion_to,
+        @pUnion_from, -- union local id
+        @pUnion_to, -- union local id
+        NULL,
+        NULL,
         NULL, -- contract id
         NULL, -- contract id
         @pContract_from,
@@ -1307,7 +1312,7 @@ AS
         stt_deductions.invoice_num,
         ideor_employee,
         occ_code
-
+	 
       --ORDER BY NULL;
       INSERT INTO #tBillings
                   (aggregate1,
@@ -1833,12 +1838,15 @@ AS
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
 
+--		select * from #stt_fringes
       IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
         DROP TABLE #stt_fringes
-
+		
       IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
-        DROP TABLE #stt_deductions
+       DROP TABLE #stt_deductions
+	  -- SELECT * FROM #stt_deductions
 
+--	  select * from #stt_billings
       IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
         DROP TABLE #stt_billings
 
