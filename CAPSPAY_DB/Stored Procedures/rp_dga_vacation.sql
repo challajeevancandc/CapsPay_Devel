@@ -30,7 +30,64 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	  /*
 
+USE [Caps_Pay_Payroll_Dev_Redesign]
+GO
+
+DECLARE @RC int
+DECLARE @pOffice varchar(50)
+DECLARE @pClient_from varchar(50)
+DECLARE @pClient_to varchar(50)
+DECLARE @pUnion_from varchar(50) = N'731,734,937'
+DECLARE @pUnion_to varchar(50) = N'731,734,937'
+DECLARE @pContract_from varchar(50)
+DECLARE @pContract_to varchar(50)
+DECLARE @pProject_from varchar(50)
+DECLARE @pProject_to varchar(50)
+DECLARE @pInvoice_from varchar(50)
+DECLARE @pInvoice_to varchar(50)
+DECLARE @pBatch_from varchar(50)
+DECLARE @pBatch_to varchar(50)
+DECLARE @pInvoiceDate_from varchar(50)
+DECLARE @pInvoiceDate_to varchar(50)
+DECLARE @pCheckDate_from varchar(50) = '2016-09-25'
+DECLARE @pCheckDate_to varchar(50) = '2016-10-01'
+DECLARE @pLiquidatedDamages decimal(6,2)
+DECLARE @pDepositCheckNumber varchar(50)
+DECLARE @pPreparedBy varchar(50) = 'Tom Gaida'
+DECLARE @pUserId bigint = 707
+DECLARE @peor bigint = 1
+
+-- TODO: Set parameter values here.
+
+EXECUTE @RC = [CapsPay].[rp_dga_vacation] 
+   @pOffice
+  ,@pClient_from
+  ,@pClient_to
+  ,@pUnion_from
+  ,@pUnion_to
+  ,@pContract_from
+  ,@pContract_to
+  ,@pProject_from
+  ,@pProject_to
+  ,@pInvoice_from
+  ,@pInvoice_to
+  ,@pBatch_from
+  ,@pBatch_to
+  ,@pInvoiceDate_from
+  ,@pInvoiceDate_to
+  ,@pCheckDate_from
+  ,@pCheckDate_to
+  ,@pLiquidatedDamages
+  ,@pDepositCheckNumber
+  ,@pPreparedBy
+  ,@pUserId
+  ,@peor
+GO
+
+
+	  */
       --  check parameters/variables
       -- Development
       DECLARE @SWGV_reportTitle Varchar(500)
@@ -100,7 +157,7 @@ AS
 		  SET @pCheckDate_from = NULL;
 	   IF @pCheckDate_to = ''
 		  SET @pCheckDate_to = NULL;
-	   IF @pLiquidatedDamages = ''
+	   IF CONVERT(VARCHAR(MAX), @pLiquidatedDamages) = ''
 		  SET @pLiquidatedDamages = NULL;
 	   IF @pDepositCheckNumber = ''
 		  SET @pDepositCheckNumber = NULL;
