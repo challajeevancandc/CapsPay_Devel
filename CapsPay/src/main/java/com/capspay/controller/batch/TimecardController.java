@@ -98,18 +98,17 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getUnmatchedTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<TimecardDto>> getUnmatchedTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
+	ResponseList<List<TimecardDto>> getUnmatchedTimecardsList(Long batchId, String lastName, Integer eorEmployeeId, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
 		logger.info("TimecardController -> getUnmatchedTimecardsList");
 		Integer totalRecords = 0;
 		try {
-			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
+			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();			
 			TimecardDto timecardDto = new TimecardDto();
 			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize);
 			timecardDto = timecardsList.get(timecardsList.size() - 1);
-			for (TimecardDto timecard : timecardsList) {
-				if (timecard.getEorEmployeeId() > 0) {
-					timecardsList.remove(timecard);					
-				}
+			for (TimecardDto timecard : timecardsList) {				
+				if (timecard.getEorEmployeeId() == 0 || (eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId()))) continue;				
+				timecardsList.remove(timecard);				
 			}
 			timecardsList.remove(timecardsList.size() - 1);
 			totalRecords = timecardDto.getOffsetRecordCount();

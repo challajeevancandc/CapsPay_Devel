@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var batchIdField = controller.lookupReference('tfBatchId');		
 		var unmatchedEmployeeList = controller.lookupReference('unmatchedEmployeeList');
 		var possibleEorEmployeeMatchGrid = controller.lookupReference('possibleEorEmployeeMatchGrid');
-		
+		var eorEmployeeId = controller.lookupReference('tfOldEorEmployeeId');
 		if (eorEmployeeSearchStore) {
 			eorEmployeeSearchStore.getProxy().setExtraParams({
 				'firstName' : firstNameField.getValue(),
@@ -44,10 +44,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			});
 		}
 			
-		/*if (unmatchedEorEmployeeMatchStore) {
+		if (unmatchedEorEmployeeMatchStore) {
 			unmatchedEorEmployeeMatchStore.getProxy().setExtraParams({
 				batchId : batchIdField.getValue(),				
 				isClientUser: 0, 
+				eorEmployeeId: eorEmployeeId.getValue(),
 				page:1,
 				startIndex:0,
 				pageSize:100
@@ -58,7 +59,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 					unmatchedEmployeeList.updateLayout();
 				}
 			});
-		}*/
+		}
 	},
 	
 	onUnmatchedEmployeeSelection: function(view, selectedRecord, item, index, event) {
