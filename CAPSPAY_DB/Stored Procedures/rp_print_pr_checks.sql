@@ -1193,23 +1193,27 @@ AS
         ON #tmp_emp_paysheet_gross(finalized_year);
 
       --All ytd pay sheets of the current pay sheet employees
-      SELECT *
+      SELECT pay_sheet_id,
+                              SUM(gross_amount) AS gross_amount,
+                              SUM(taxable_gross_amount) AS  taxable_gross_amount,
+                              SUM(nontaxable_gross_amount) AS nontaxable_gross_amount,
+                              Is_Void_Check AS is_void_check
       INTO   #tmp_gross_ytd_lines_ps
       FROM   (SELECT          tch.pay_sheet_id,
-                              SUM(tcg.g_gross) AS gross_amount,
-                              SUM(CASE
+                              tcg.g_gross AS gross_amount,
+                              CASE
                                     WHEN pt.is_taxable = 1 THEN
                                       tcg.g_gross
                                     ELSE
                                       0
-                                  END) AS taxable_gross_amount,
-                              SUM(CASE
+                                  END AS taxable_gross_amount,
+                              CASE
                                     WHEN pt.is_taxable = 0 THEN
                                       tcg.g_gross
                                     ELSE
                                       0
-                                  END) AS nontaxable_gross_amount,
-                              IIF(tcha.is_void_check = 1, 1, 0) AS is_void_check
+                                  END AS nontaxable_gross_amount,
+                              tcha.Is_Void_Check AS is_void_check
               FROM            (SELECT DISTINCT ps.pay_sheet_id FROM CapsPay.Ps_Pay_Sheet ps		    
 		    INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
 		    WHERE ps.Is_Deleted=0) ps
@@ -1220,24 +1224,22 @@ AS
               INNER JOIN      Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
-              GROUP           BY
-                tch.pay_sheet_id,IIF(tcha.is_void_check = 1, 1, 0)
               UNION ALL
               SELECT          tch.pay_sheet_id,
-                              SUM(tce.expense_amount) AS gross_amount,
-                              SUM(CASE
+                              tce.expense_amount AS gross_amount,
+                              CASE
                                     WHEN pt.is_taxable = 1 THEN
                                       tce.expense_amount
                                     ELSE
                                       0
-                                  END) AS taxable_gross_amount,
-                              SUM(CASE
+                                  END AS taxable_gross_amount,
+                              CASE
                                     WHEN pt.is_taxable = 0 THEN
                                       tce.expense_amount
                                     ELSE
                                       0
-                                  END) AS nontaxable_gross_amount,
-                              IIF(tcha.is_void_check = 1, 1, 0) AS is_void_check
+                                  END AS nontaxable_gross_amount,
+                              tcha.Is_Void_Check AS is_void_check
               FROM            (SELECT DISTINCT ps.pay_sheet_id FROM CapsPay.Ps_Pay_Sheet ps		    
 		    INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
 		    WHERE ps.Is_Deleted=0) ps
@@ -1248,24 +1250,22 @@ AS
               INNER JOIN      Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tce.pay_type_id
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
-              GROUP           BY
-                tch.pay_sheet_id,IIF(tcha.is_void_check = 1, 1, 0)
               UNION ALL
               SELECT          tch.pay_sheet_id,
-                              SUM(tco.other_pay_total_gross) AS gross_amount,
-                              SUM(CASE
+                              tco.other_pay_total_gross AS gross_amount,
+                              CASE
                                     WHEN pt.is_taxable = 1 THEN
                                       tco.other_pay_total_gross
                                     ELSE
                                       0
-                                  END) AS taxable_gross_amount,
-                              SUM(CASE
+                                  END AS taxable_gross_amount,
+                              CASE
                                     WHEN pt.is_taxable = 0 THEN
                                       tco.other_pay_total_gross
                                     ELSE
                                       0
-                                  END) AS nontaxable_gross_amount,
-                              IIF(tcha.is_void_check = 1, 1, 0) AS is_void_check
+                                  END AS nontaxable_gross_amount,
+                              tcha.Is_Void_Check AS is_void_check
               FROM            (SELECT DISTINCT ps.pay_sheet_id FROM CapsPay.Ps_Pay_Sheet ps		    
 		    INNER JOIN      #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
 		    WHERE ps.Is_Deleted=0) ps
@@ -1275,9 +1275,9 @@ AS
                                                           AND tco.is_deleted = 0
               INNER JOIN      Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tco.pay_type_id
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                            AND tcha.is_deleted = 0
+                                                                            AND tcha.is_deleted = 0) AS a
               GROUP           BY
-                tch.pay_sheet_id,IIF(tcha.is_void_check = 1, 1, 0)) AS a;
+                pay_sheet_id,Is_Void_Check
 
       CREATE INDEX Ix_#tmp_gross_ytd_lines_ps_pay_sheet_id
         ON #tmp_gross_ytd_lines_ps(pay_sheet_id);
@@ -1299,8 +1299,8 @@ AS
                                                    AND emp_ps.finalized_date >= ig.finalized_date
                                                    AND emp_ps.finalized_year = YEAR(ig.finalized_date)
       WHERE      emp_ps.pay_sheet_id <> ps.pay_sheet_id
-                  OR (emp_ps.pay_sheet_id = ps.pay_sheet_id
-                      AND tcg.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
+                  --OR (emp_ps.pay_sheet_id = ps.pay_sheet_id
+                  --    AND tcg.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
       GROUP      BY
         emp_ps.pay_sheet_id,
         emp_ps.finalized_date;
@@ -1743,11 +1743,11 @@ AS
                          ELSE
                            (ISNULL(grs.gross_amount, 0) - ISNULL(tax.tax_amount, 0) - ISNULL(ded.deduction_amount, 0) - ISNULL(garn.garnishment_amount, 0))
                        END) AS net_amount,
-                      (CASE WHEN ps_reprint.pay_sheet_reprint_id IS NOT NULL THEN 0 ELSE ISNULL(grs.taxable_gross_amount, 0) END 
+                      (ISNULL(grs.taxable_gross_amount, 0) 
                        + ISNULL(grs_ytd.taxable_gross_amount, 0)) AS ytd_taxable,
-                      (CASE WHEN ps_reprint.pay_sheet_reprint_id IS NOT NULL THEN 0 ELSE ISNULL(grs.nontaxable_gross_amount, 0) END  
+                      (ISNULL(grs.nontaxable_gross_amount, 0)  
                        + ISNULL(grs_ytd.nontaxable_gross_amount, 0)) AS ytd_nontaxable,
-                      (CASE WHEN ps_reprint.pay_sheet_reprint_id IS NOT NULL THEN 0 ELSE ISNULL(grs.gross_amount, 0) END   
+                      (ISNULL(grs.gross_amount, 0)   
                        + ISNULL(grs_ytd.gross_amount, 0)) AS ytd_earnings,
                       (ISNULL(tax.tax_amount, 0)
                        + ISNULL(ded.deduction_amount, 0)
@@ -1907,7 +1907,7 @@ AS
       LEFT JOIN       Capspay.Ps_Pay_Sheet ps_reprint ON ps_reprint.pay_sheet_id = pp.pay_sheet_id
                                                          AND ps_reprint.is_deleted = 0
                                                          AND pp.is_deleted = 0
-      INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = COALESCE(pp.pay_sheet_id, ps_reprint.pay_sheet_reprint_id)
+      INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = COALESCE(ps_reprint.pay_sheet_reprint_id,pp.pay_sheet_id)
                                                  AND ps.is_deleted = 0
                                                  AND pp.is_deleted = 0
       INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps_reprint.invoice_group_id
@@ -2055,7 +2055,8 @@ AS
                                             AND garn_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
       LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                             AND cont_type.is_deleted = 0
-      WHERE           (ISNULL(@P_Ssn_From, '') = ''
+      WHERE           ps.Pay_Sheet_Reprint_Id IS NULL
+	 and (ISNULL(@P_Ssn_From, '') = ''
                         OR @P_Ssn_From <= emp_m.ssn)
                       AND (ISNULL(@P_Ssn_To, '') = ''
                             OR @P_Ssn_To >= emp_m.ssn)
