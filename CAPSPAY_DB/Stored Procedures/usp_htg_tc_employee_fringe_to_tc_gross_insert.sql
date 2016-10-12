@@ -502,7 +502,7 @@ AS
           --                                              AND Cl_emp.is_deleted = 0
           INNER JOIN      Capspay.Hg_Schedule sched ON Proj_emp.schedule_id = Sched.schedule_id
                                                        AND 0 = Sched.is_deleted
-          LEFT JOIN       Capspay.Su_Location loc ON Tcd.location_id = Loc.location_id
+          LEFT JOIN       Capspay.Su_Location loc ON ISNULL(Tcd.location_id, tch.Location_Id) = Loc.location_id
                                                      AND 0 = Loc.is_deleted
           LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON Tcd.location_id = Proj_loc.location_id
                                                                   AND Proj.project_id = Proj_loc.project_id
