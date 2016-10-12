@@ -224,8 +224,14 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		me.currentGrid = me.lookupReference('usersGrid');
 		var rolesGrid = me.lookupReference('userRolesGrid');
 		var formValues = me.currentForm.getValues();
-		formValues.clientId = (me.lookupReference('cbIsAttachToClient').getValue() == 1) ? headerClientCombo.getValue() : null;
-		formValues.projectId = (me.lookupReference('lockToProjectCheckBox').getValue() == 1) ? headerProjectCombo.getValue() : null;
+		if (formValues.clientId == '0') {
+			formValues.clientId = (me.lookupReference('cbIsAttachToClient').getValue() == 1) ? headerClientCombo.getValue() : null;
+		}
+		if (formValues.projectId == '0') {
+			formValues.projectId = (me.lookupReference('lockToProjectCheckBox').getValue() == 1) ? headerProjectCombo.getValue() : null;
+		}
+		formValues.clientName = me.lookupReference('refClient').getValue();
+		formValues.projectName = me.lookupReference('projectNameDisplayField').getValue();
 		formValues.isResetPassword = isResetPassword;
 		var currentSelectedRoles = rolesGrid.getSelectionModel().getSelection();
 		var currentSelectedRolesCount = currentSelectedRoles.length;

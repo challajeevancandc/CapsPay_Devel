@@ -37,7 +37,7 @@ AS
                       t1.is_client_coordinator AS isClientCoordinator,
                       t1.is_deleted AS deleted,
                       t1.update_count AS updateCount,
-                      t1.user_id AS updatedUserId,
+                      t2.user_id AS updatedUserId,
                       t1.updated_on AS updateDatetime,
                       t1.is_enforce_password_expire AS isEnforcePasswordExpire,
                       t1.updated_by AS updateUser,

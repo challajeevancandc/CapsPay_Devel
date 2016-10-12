@@ -123,6 +123,9 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 					change : 'onClientChecked'
 				}
 			}, {
+				xtype : 'hiddenfield',
+				name : 'clientId'
+			}, {
 				xtype : 'displayfield',
 				fieldLabel : '',
 				labelSeparator : '',
@@ -168,6 +171,9 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				listeners : {
 					change : 'onProjectChecked'
 				}
+			}, {
+				xtype : 'hiddenfield',
+				name : 'projectId'
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : '',
