@@ -75,7 +75,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			achDebitApprovedBtn.disable();
 		}
 		
-		if ((isAchDebitAuth || isAchDebitApprovedAuth) && selectedRecord.isCodAchClient == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
+		if (isAchDebitAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
+			achDebitNoteBtn.enable();
+		} else if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED'){
 			achDebitNoteBtn.enable();
 		} else {
 			achDebitNoteBtn.disable();
