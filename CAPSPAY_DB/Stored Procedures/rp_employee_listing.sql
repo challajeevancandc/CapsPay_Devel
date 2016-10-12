@@ -41,7 +41,7 @@ AS
             SET @pWorkState = NULL
             SET @pResState = NULL
             SET @pOffice = NULL
-            SET @pClient_from = 'AEG LIVE - LOS ANGELES'
+            SET @pClient_from = NULL
             SET @pProject_from = NULL
             SET @pCPJob_from = '1'
             SET @pCPJob_to = '1'
