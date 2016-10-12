@@ -58,6 +58,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
 		var achDebitBtn = me.lookupReference('achDebitBtn');
 		var achDebitApprovedBtn = me.lookupReference('achDebitApprovedBtn');
+		var achDebitNoteBtn = me.lookupReference('achDebitNoteBtn');
 		var approvedUserId = me.lookupReference('approvedUserId');
 		var approvedDate = me.lookupReference('approvedDate');
 		var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit",null);
@@ -72,6 +73,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			achDebitApprovedBtn.enable();
 		} else {
 			achDebitApprovedBtn.disable();
+		}
+		
+		if ((isAchDebitAuth || isAchDebitApprovedAuth) && selectedRecord.isCodAchClient == 1) {
+			achDebitNoteBtn.enable();
+		} else {
+			achDebitNoteBtn.disable();
 		}
 		
 		if (selectedRecord.isAchDebitApproved == 1) {
@@ -112,6 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnClientBatchAuditEntryReport').disable();
 			me.lookupReference('achDebitBtn').disable();
 			me.lookupReference('achDebitApprovedBtn').disable();
+			me.lookupReference('achDebitNoteBtn').disable();
 			me.lookupReference('approvedUserId').hide();
 			me.lookupReference('approvedDate').hide();
 		}
@@ -132,6 +140,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				if (btn === 'yes') {
 					me.updateACHDebit('invoiceController/updateAchDebit', paramsObject);
 					me.lookupReference('achDebitBtn').disable();
+					me.lookupReference('achDebitNoteBtn').disable();
 				} else {
 					return;
 				}
@@ -148,6 +157,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		};
 		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
 		me.lookupReference('achDebitApprovedBtn').disable();
+		me.lookupReference('achDebitNoteBtn').disable();
 	},
 	
 	updateACHDebit : function(serviceUrl, paramsObject) {
@@ -176,6 +186,36 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				}
 			}
 		});
+	},
+	
+	onACHDebitNoteBtnClick : function(btn) {
+		var me = this;
+		var achDebitNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
+		var achDebitNoteController = achDebitNoteWindow.getController();
+
+		var parentKey = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].get('invoiceGroupId');
+		var parentTable = 'ACHINVG';
+		if (me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].get('isAchDebitApproved') == 1) {
+			// hide add note button
+			var noteAddBtn = Ext.ComponentQuery.query('button[text="Add note"]', achDebitNoteWindow)[0];
+			noteAddBtn.hide();
+		}
+		achDebitNoteController.lookupReference('txtParentKey').setValue(parentKey);
+		achDebitNoteController.lookupReference('txtParentTable').setValue(parentTable);
+
+		achDebitNoteController.lookupReference('isShowOnInvoiceColumn').hide();
+		achDebitNoteController.lookupReference('isShowOnInvoiceCb').hide();
+		
+
+		var noteStore = achDebitNoteController.getStore('noteWindowList');
+		noteStore.getProxy().setExtraParams({
+			'parentKey' : parentKey,
+			'parentTable' : parentTable
+		});
+		noteStore.load();
+		
+		// pass parent controller to pop up window
+		achDebitNoteController.parentViewController = me;
 	},
 	
 	onPreInvoiceOfficeSelect : function(combo, record, eOpts) {

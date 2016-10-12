@@ -519,9 +519,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			hidden : true,
 			dataIndex : 'isExecutivePay'
 		}, {
-			text : 'ACHDebit',
+			text : 'ACH Debit',
 			width : 100,
 			dataIndex : 'isAchDebit'
+		}, {
+			text : 'ACH Debit Notes',
+			width : 120,
+			dataIndex : 'achDebitNotes'
 		}],
 		bind : {
 			store : '{invoiceList}'
@@ -620,6 +624,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				text : 'ACH Debit Approved',
 				reference : 'achDebitApprovedBtn',
 				handler : 'onACHDebitApprovedBtnClick'
+			}, {
+				xtype : 'button',
+				text : 'ACH Debit Notes',
+				reference : 'achDebitNoteBtn',
+				handler : 'onACHDebitNoteBtnClick'
 			}
 			]
 		}],

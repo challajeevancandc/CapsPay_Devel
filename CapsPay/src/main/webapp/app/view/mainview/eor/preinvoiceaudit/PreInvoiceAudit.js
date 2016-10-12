@@ -368,9 +368,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			hidden : false,
 			dataIndex : 'warnings'
 		}, {
-			text : 'ACHDebit',
+			text : 'ACH Debit',
 			width : 100,
 			dataIndex : 'isAchDebit'
+		}, {
+			text : 'ACH Debit Notes',
+			width : 120,
+			dataIndex : 'achDebitNotes'
 		}],
 		bind : {
 			store : '{preInvoiceGroupList}'
@@ -459,6 +463,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				text : 'ACH Debit Approved',
 				reference : 'achDebitApprovedBtn',
 				handler : 'onACHDebitApprovedBtnClick'
+			}, {
+				xtype : 'button',
+				text : 'ACH Debit Notes',
+				reference : 'achDebitNoteBtn',
+				handler : 'onACHDebitNoteBtnClick'
 			}
 			]
 		}],
