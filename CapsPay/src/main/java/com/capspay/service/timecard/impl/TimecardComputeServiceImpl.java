@@ -455,8 +455,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							htgDetails.setConsecutiveIdleDays(0);
 						}
 
-						tcd.setGridConsecutiveDay(consecutiveDayNumber);
-						tcd.setGridDayNumber(dayNumber);
+						if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
+							tcd.setGridConsecutiveDay(consecutiveDayNumber);
+							tcd.setGridDayNumber(dayNumber);
+						}
 						// If Down/Idle and contract has set up to break work week for
 						// any Idle days or CD rule has set up to break week for 2 idle
 						// days
