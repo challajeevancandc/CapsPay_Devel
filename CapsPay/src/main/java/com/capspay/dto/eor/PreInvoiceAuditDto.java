@@ -69,6 +69,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private int achDebitApprovedBy;
 	private int isCodAchClient;
 	private String achDebitApprovedByUser;
+	private int achDebitNotes;
 
 	public Integer getOfficeId() {
 		return officeId;
@@ -492,6 +493,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setAchDebitApprovedByUser(String achDebitApprovedByUser) {
 		this.achDebitApprovedByUser = achDebitApprovedByUser;
+	}
+
+	public int getAchDebitNotes() {
+		return achDebitNotes;
+	}
+
+	public void setAchDebitNotes(int achDebitNotes) {
+		this.achDebitNotes = achDebitNotes;
 	}
 
 }

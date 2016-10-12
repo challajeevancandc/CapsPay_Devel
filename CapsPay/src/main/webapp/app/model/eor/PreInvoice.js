@@ -103,5 +103,8 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 	}, {
 		name : 'achDebitApprovedByUser ',
 		type : 'string'
+	}, {
+		name : 'achDebitNotes ',
+		type : 'int'
 	}]
 });
