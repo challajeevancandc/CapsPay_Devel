@@ -1,0 +1,1 @@
+ALTER TABLE CapsPay.Su_Text ALTER COLUMN Parent_Table VARCHAR(7)
