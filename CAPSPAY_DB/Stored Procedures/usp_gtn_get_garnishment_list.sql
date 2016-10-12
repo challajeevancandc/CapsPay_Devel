@@ -1,6 +1,5 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
@@ -28,9 +27,9 @@ AS
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS isSymmetryNra,
                           ps.pay_sheet_id AS paySheetId,
-                          pb.batch_id AS batchId,
-                          tch.start_of_week AS startOfWeek,
-                          tch.timecard_header_id AS timecardHeaderId,
+                          -- pb.batch_id AS batchId,
+                          -- tch.start_of_week AS startOfWeek,
+                          -- tch.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -224,9 +223,9 @@ AS
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS isSymmetryNra,
                           ps.pay_sheet_id AS paySheetId,
-                          pb.batch_id AS batchId,
-                          CONVERT(DATE, NULL) AS startOfWeek,
-                          NULL AS timecardHeaderId,
+                          -- pb.batch_id AS batchId,
+                          -- CONVERT(DATE, NULL) AS startOfWeek,
+                          -- NULL AS timecardHeaderId,
                           NULL AS workPeriod,
                           NULL AS workMonth,
                           NULL AS workQuarter,
@@ -492,8 +491,3 @@ AS
           RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
       END Catch
   END
-
-
-
-
-
