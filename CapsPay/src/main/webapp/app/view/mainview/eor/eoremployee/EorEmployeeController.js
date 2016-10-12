@@ -4986,7 +4986,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'irsVendorName';
 				refVendorId = 'irsVendorId';
 				refVendorNumber = 'irsVendorNumber';
-			} else if (garnishType == 'CHILD_SUPPORT') {
+			} else if (garnishType == 'SUPPORT') {
 				refVendorName = 'childVendorName';
 				refVendorId = 'childVendorId';
 				refVendorNumber = 'childVendorNumber';
@@ -4998,18 +4998,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'stateVendorName';
 				refVendorId = 'stateVendorId';
 				refVendorNumber = 'stateVendorNumber';
-			} else if (garnishType == 'OTHER' || garnishType == 'OTHER_IRS' || garnishType == 'OTHER_STATE') {
+			} else if (garnishType == 'OTHERS') {
 				refVendorName = 'otherVendorName';
 				refVendorId = 'otherVendorId';
 				refVendorNumber = 'otherVendorNumber';
-			} else if (garnishType == 'CREDIT') {
-				refVendorName = 'creditVendorName';
-				refVendorId = 'creditVendorId';
-				refVendorNumber = 'creditVendorNumber';
-			} else if (garnishType == 'SPOUSAL_SUPPORT') {
-				refVendorName = 'spousalVendorName';
-				refVendorId = 'spousalVendorId';
-				refVendorNumber = 'spousalVendorNumber';
 			}
 		}
 
@@ -5035,10 +5027,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.fetchVendorList();
 	},
 
-	onVendorNumberEnterClick : function(button, e, options) {
+	onVendorNumberEnterClick : function(field, e, options) {
 		var me = this;
-		if (e.getKey() == e.ENTER) {
-			me.fetchVendorList();
+		if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
+			if (field.getValue() != "") {
+				me.fetchVendorList();
+			}
 		}
 	},
 
@@ -5048,10 +5042,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.fetchVendorList(2);
 	},
 
-	onVendorNumber2EnterClick : function(button, e, options) {
+	onVendorNumber2EnterClick : function(field, e, options) {
 		var me = this;
-		if (e.getKey() == e.ENTER) {
-			me.fetchVendorList(2);
+		if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
+			if (field.getValue() != "") {
+				me.fetchVendorList(2);
+			}
 		}
 	},
 
@@ -5085,7 +5081,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'irsVendorName';
 				refVendorId = 'irsVendorId';
 				refVendorNumber = 'irsVendorNumber';
-			} else if (garnishType == 'CHILD_SUPPORT') {
+			} else if (garnishType == 'SUPPORT') {
 				refVendorName = 'childVendorName';
 				refVendorId = 'childVendorId';
 				refVendorNumber = 'childVendorNumber';
@@ -5097,18 +5093,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'stateVendorName';
 				refVendorId = 'stateVendorId';
 				refVendorNumber = 'stateVendorNumber';
-			} else if (garnishType == 'OTHER' || garnishType == 'OTHER_IRS' || garnishType == 'OTHER_STATE') {
+			} else if (garnishType == 'OTHERS') {
 				refVendorName = 'otherVendorName';
 				refVendorId = 'otherVendorId';
 				refVendorNumber = 'otherVendorNumber';
-			} else if (garnishType == 'CREDIT') {
-				refVendorName = 'creditVendorName';
-				refVendorId = 'creditVendorId';
-				refVendorNumber = 'creditVendorNumber';
-			} else if (garnishType == 'SPOUSAL_SUPPORT') {
-				refVendorName = 'spousalVendorName';
-				refVendorId = 'spousalVendorId';
-				refVendorNumber = 'spousalVendorNumber';
 			}
 		}
 

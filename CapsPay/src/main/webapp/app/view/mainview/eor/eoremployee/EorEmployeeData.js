@@ -258,7 +258,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						queryMode : 'local',
 						allowBlank : false,
 						bind : {
-							store : '{garnishmentPayCycleList}'
+							store : '{payFrequencyList}'
 						},
 						name : 'payFrequency',
 						tabIndex : 7
