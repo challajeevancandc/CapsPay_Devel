@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 				'batchId' : batchCmb.getValue()
 			});
 			batchFeeListStore.load();
-			me.getBatchStatus();
+			me.getBatchStatus(null);
 		}
 		me.setTrackingKeys();
 		if (!Permission.isUserAuthorized('PaBatchFeeNegative', null)) {
@@ -34,8 +34,13 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 		if (selectedRecord != undefined) {
 			me.currentForm = me.lookupReference(me.getView().formReference);
 			me.currentForm.loadRecord(selectedRecord);
-			me.getBatchStatus();
+			me.getBatchStatus(selectedRecord);
 		}
+	},
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.reloadGrid(this.lookupReference('batchFeeGrid'), this.lookupReference('batchFeeForm'));
+		me.getBatchStatus(null);
 	},
 	onSaveBtnClick : function(btn) {
 		var me = this;
@@ -65,12 +70,23 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 		}
 		return true;
 	},
-	getBatchStatus : function() {
+	getBatchStatus : function(selectedRecord) {
 		var me = this;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
-		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		var batchStatus = Helper.getCurrentBatchData().batchStatus; 
+		if (batchStatus == 'Open' || batchStatus == 'Submitted') {
+			saveBtn.setDisabled(false);
+			if (selectedRecord != null) {
+				deleteBtn.setDisabled(false);
+			}
+		} else {
+			saveBtn.setDisabled(true);
+			deleteBtn.setDisabled(true);
+		}
+		/*var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 
+		
 		Ext.Ajax.request({
 			url : 'batchDeductionController/getBatchStatusById',
 			timeout : 360000,
@@ -82,7 +98,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 			success : function(response) {
 				try {
 					if (response.responseText.length > 0) {
-						if (response.responseText == 'Open') {
+						if (response.responseText == 'Open' || response.responseText == 'Submitted') {
 							saveBtn.setDisabled(false);
 							deleteBtn.setDisabled(false);
 						} else {
@@ -104,7 +120,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 					Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
-		});
+		});*/
 
 	},
 
