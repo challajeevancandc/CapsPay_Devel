@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
                                       @P_Client_Id           VARCHAR(MAX),
                                       @P_Project_Id          VARCHAR(MAX),
                                       @P_Invoice_Group_From  BIGINT,
