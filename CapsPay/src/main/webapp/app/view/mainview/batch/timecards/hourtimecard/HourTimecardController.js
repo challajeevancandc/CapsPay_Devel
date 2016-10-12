@@ -1784,6 +1784,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		});
 		eorEmployeeSearchView.getController().parentViewController = me;
 		eorEmployeeSearchView.getController().lookupReference('empSearchCombo').setValue('SSN');
+		eorEmployeeSearchView.getController().lookupReference('txtSSN').focus();
 		me.keepHourcardGrossList = isKeepExistingRecords;
 	},
 
