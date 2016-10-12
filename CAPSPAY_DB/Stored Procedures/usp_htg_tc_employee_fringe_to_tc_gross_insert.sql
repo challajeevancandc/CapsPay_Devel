@@ -504,7 +504,7 @@ AS
                                                        AND 0 = Sched.is_deleted
           LEFT JOIN       Capspay.Su_Location loc ON ISNULL(Tcd.location_id, tch.Location_Id) = Loc.location_id
                                                      AND 0 = Loc.is_deleted
-          LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON Tcd.location_id = Proj_loc.location_id
+          LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON ISNULL(Tcd.location_id, tch.Location_Id) = Proj_loc.location_id
                                                                   AND Proj.project_id = Proj_loc.project_id
                                                                   AND 0 = Proj_loc.is_deleted
                                                                   AND (COALESCE(Tcd.project_location_id, Tch.project_location_id, '') = ''
