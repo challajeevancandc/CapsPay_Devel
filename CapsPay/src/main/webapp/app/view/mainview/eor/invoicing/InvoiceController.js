@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					achDebitApprovedBtn.disable();
 				}
 				
-				if ((isAchDebitAuth || isAchDebitApprovedAuth) && invoiceGroupData.isCodAchClient == 1) {
+				if ((isAchDebitAuth || isAchDebitApprovedAuth) && invoiceGroupData.isCodAchClient == 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
 					achDebitNoteBtn.enable();
 				} else {
 					achDebitNoteBtn.disable();
