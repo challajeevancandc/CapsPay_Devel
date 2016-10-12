@@ -1,6 +1,7 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -166,6 +167,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 							prevWorkPeriod = grossRow.getWorkPeriod();
+							gtnData.setCalculatedTaxList(new ArrayList<GtnCalculatedTaxData>());
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
 								
 								gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());

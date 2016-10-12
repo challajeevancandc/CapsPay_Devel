@@ -3,6 +3,7 @@ package com.capspay.service.gtn.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
@@ -151,7 +153,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					if (GtnConstants.CORP_EMPLOYEE.equalsIgnoreCase(gtnData.getEmployeeType())) {
 						// CORP
 						gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
-						
+						gtnData.setCalculatedTaxList(new ArrayList<GtnCalculatedTaxData>());
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 							prevPayPeriod = grossRow.getPayPeriod();
 							prevWorkPeriod = grossRow.getWorkPeriod();
