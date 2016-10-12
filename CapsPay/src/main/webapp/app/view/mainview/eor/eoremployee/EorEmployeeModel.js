@@ -79,6 +79,36 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				}
 			}
 		},
+		// For Employee Pay Frequency Combo List
+		payFrequencyList : {
+			fields : ['payFrequencyId', 'payFrequencyValue'],
+			data : [{
+				"payFrequencyId" : "D",
+				"payFrequencyValue" : "Daily"
+			}, {
+				"payFrequencyId" : "W",
+				"payFrequencyValue" : "Weekly"
+			}, {
+				"payFrequencyId" : "BW",
+				"payFrequencyValue" : "Biweekly"
+			}, {
+				"payFrequencyId" : "SM",
+				"payFrequencyValue" : "Semi-Monthly"
+			}, {
+				"payFrequencyId" : "M",
+				"payFrequencyValue" : "Monthly"
+			}, {
+				"payFrequencyId" : "Q",
+				"payFrequencyValue" : "Quarterly"
+			}, {
+				"payFrequencyId" : "SA",
+				"payFrequencyValue" : "Semi-Annual"
+			}, {
+				"payFrequencyId" : "A",
+				"payFrequencyValue" : "Annual"
+			}
+			]
+		},
 		// For Employee Gender Combo List
 		employeeGenderList : {
 			fields : ['genderId', 'genderName'],
@@ -1513,7 +1543,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"payFrequencyId" : "A",
 				"payFrequencyValue" : "Annual"
 			}
-			// ...
 			]
 		},
 
