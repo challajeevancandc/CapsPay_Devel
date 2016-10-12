@@ -127,7 +127,7 @@ AS
         SET @pYear = YEAR(GETDATE())
 
       --  if dates entered, set year and don't allow cross year
-      IF @pCheckDate_from IS NOT NULL
+      IF @pCheckDate_from IS NOT NULL AND @pCheckDate_from != ''
         IF YEAR(@pCheckDate_from) <> YEAR(@pCheckDate_to)
           SET @Swgv_Errorstr = 'Dates must not span years'
         ELSE
@@ -720,7 +720,7 @@ AS
                                                     AND emp_type.is_deleted = 0
             WHERE      (@pTaxState IS NULL
                          OR (eor_tax.state = @pTaxState))
-                       AND (@pCheckDate_from IS NULL
+                       AND (@pCheckDate_from IS NULL OR @pCheckDate_from = ''
                              OR (inv_grp.pay_date >= @pCheckDate_from
                                  AND inv_grp.pay_date <= @pCheckDate_to))
                        AND (@Swgv_Pay_Period_Q IS NULL
@@ -735,7 +735,7 @@ AS
                        AND (@pProject_from IS NULL
                              OR (Proj.project_id IN (SELECT project_id
                                            FROM   #tmp_project_id)))
-                       AND (@pSsn_From IS NULL
+                       AND (@pSsn_From IS NULL OR @pSsn_From = ''
                              OR (ee_mast.ssn >= @pSsn_From
                                  AND ee_mast.ssn <= @pSsn_To))
                        AND (isnull(@pEmployeeTypeRB, 'All') = 'All'
@@ -829,7 +829,7 @@ AS
                                                               AND emp_type.is_deleted = 0
             WHERE      (@pTaxState IS NULL
                          OR (eor_tax.state = @pTaxState))
-                       AND (@pCheckDate_from IS NULL
+                       AND (@pCheckDate_from IS NULL OR @pCheckDate_from = ''
                              OR (inv_grp.pay_date >= @pCheckDate_from
                                  AND inv_grp.pay_date <= @pCheckDate_to))
                        AND (@Swgv_Pay_Period_Q IS NULL
@@ -844,7 +844,7 @@ AS
                        AND (@pProject_from IS NULL
                              OR (proj.proj_name >= @pProject_from
                                  AND proj.proj_name <= @pProject_from))
-                       AND (@pSsn_From IS NULL
+                       AND (@pSsn_From IS NULL OR @pSSN_from = ''
                              OR (ee_mast.ssn >= @pSsn_From
                                  AND ee_mast.ssn <= @pSsn_To))
                        AND (isnull(@pEmployeeTypeRB, 'All') = 'All'
