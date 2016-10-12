@@ -2245,11 +2245,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			
 			// Previous day multiplier
-			HtgPreviousTcDayDetails prevMultipliers = htgCalculationDao.getPreviousDayMultiplier(prevTcd.getTimecardDayId());
-			if (prevMultipliers != null) {
-				htgDetails.setPreviousDayTimeOut(prevMultipliers.getPrevTimeOut());
-				htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
-				htgDetails.setPreviousDayRate(prevMultipliers.getPrevRate());	
+			if (prevTcd.getDayGap() == 0) {
+				HtgPreviousTcDayDetails prevMultipliers = htgCalculationDao.getPreviousDayMultiplier(prevTcd.getTimecardDayId());
+				if (prevMultipliers != null) {
+					htgDetails.setPreviousDayTimeOut(prevMultipliers.getPrevTimeOut());
+					htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
+					htgDetails.setPreviousDayRate(prevMultipliers.getPrevRate());	
+				}
 			}
 			
 			if (tcd.getGridDayNumber() > 0) {
