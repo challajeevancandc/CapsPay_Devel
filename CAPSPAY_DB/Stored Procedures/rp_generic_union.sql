@@ -1,9 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+SET QUOTED_IDENTIFIER ON
+GO
 
-CREATE PROCEDURE [CapsPay].[rp_generic_union] @P_Office              TINYINT,
+CREATE  PROCEDURE [CapsPay].[rp_generic_union] @P_Office              TINYINT,
                                               @P_Client_Id           VARCHAR(MAX),
                                               @P_Project_Id          VARCHAR(MAX),
                                               @P_Invoice_Group_From  BIGINT,
@@ -499,7 +499,7 @@ AS
       -- 	Keys
       --	---------------------------
       -- CREATE TABLE if not exists 
-	PRINT '200'
+
       INSERT INTO #generic_union_keys (
            aggregate_by,
            idinvoice,
@@ -579,11 +579,8 @@ AS
                  MAX(pcGross.Contract_id),
 				 MAX(ct.contract_type) as contract_type,
                  MAX(cont.contract_name),
-                 -- MAX(pcGross.Union_Local_id),
 				 unLocal.Union_Local_id,
                  MIN(isnull(unContBenefit.rate_group, '')) AS rate_group,
-				 -- SPACE(20) AS rate_group,
-                 -- MAX(unLocal.union_id),
 				 unLocal.union_id,
                  MAX(unLocal.description) AS union_name,
                  MAX(unLocal.parent_union),
@@ -745,11 +742,8 @@ AS
                  MAX(pcGross.Contract_Id),
                  MAX(ct.contract_type),
                  MAX(cont.contract_name),
-                 -- MAX(pcGross.Union_Local_Id),
 				 unLocal.Union_Local_Id,
                  MIN(isnull(unContBenefit.rate_group, '')) AS rate_group,
-				 -- SPACE(20) AS rate_group,
-                 -- MAX(unLocal.union_id),
 				 unLocal.union_id,
                  MAX(unLocal.description) AS union_name,
                  MAX(unLocal.parent_union),
@@ -848,8 +842,7 @@ AS
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
                  AND (@P_Rate_Group_From IS NULL
-                       OR (unContBenefit.rate_group >= @P_Rate_Group_From
-                           AND unContBenefit.rate_group <= @P_Rate_Group_To))
+                       OR (unContBenefit.rate_group IN (select rate_group_id FROM #tmp_rate_group_id)))
                  AND (@P_Contract_Id_From IS NULL
                        OR (cont.contract_id  IN (SELECT contract_id
                                            FROM   #tmp_contract_id)))
@@ -875,7 +868,7 @@ AS
         unCont.Contract_Id,
         pcGross.Schedule_Occupation_Id,
         iif(payType.description = 'DGA VACATION', 1, 0);
-PRINT '210'	
+
 -- begin patch 2016-08-30: doubling when multiple rate groups span work dates 
       IF OBJECT_ID('tempdb..#generic_union_keys_patch') IS NOT NULL
         DROP TABLE #generic_union_keys_patch
@@ -899,7 +892,7 @@ PRINT '210'
 
     	 CREATE INDEX idx_generic_union_keys_patch ON #generic_union_keys_patch (idtimecard_header, idtimecard_day, idscheduleoccupation);
 
-PRINT '220'
+
 	  INSERT INTO #generic_union_keys_patch 
 		(ideor_employee, 
 		 idtimecard_header, 
@@ -920,7 +913,7 @@ PRINT '220'
 				 MAX(pcGross.Contract_Id),
 				 pcGross.Schedule_Occupation_Id,
                  MAX(cli.Client_Id),
-                 MAX(isnull(unContBenefit.rate_group, '')) AS rate_group,
+                 MIN(isnull(unContBenefit.rate_group, '')) AS rate_group,
                  iif(payType.description = 'DGA VACATION', 1, 0) AS is_dga_vacation
       FROM       capspay.pr_invoice_group inv_grp
       INNER JOIN capspay.pr_invoice inv ON inv_grp.Invoice_group_id = inv.Invoice_group_id
@@ -1023,7 +1016,7 @@ PRINT '220'
                  MAX(pcGross.Contract_Id),
                  MAX(pcGross.Schedule_Occupation_Id),
                  MAX(cli.Client_Id),
-                 MAX(isnull(unContBenefit.rate_group, '')) AS rate_group,
+                 MIN(isnull(unContBenefit.rate_group, '')) AS rate_group,
                  iif(payType.description = 'DGA VACATION', 1, 0) AS is_dga_vacation
       FROM       CapsPay.pr_invoice_group inv_grp
       INNER JOIN CapsPay.pr_invoice inv ON inv_grp.Invoice_group_id = inv.Invoice_group_id
@@ -1096,8 +1089,7 @@ PRINT '220'
                        OR (pcGross.work_state >=@P_Work_State_From
                            AND pcGross.work_state <=@P_Work_State_To))
                  AND (@P_Rate_Group_From IS NULL
-                       OR (unContBenefit.rate_group >= @P_Rate_Group_From
-                           AND unContBenefit.rate_group <= @P_Rate_Group_To))
+                       OR (unContBenefit.rate_group IN (select rate_group_id FROM #tmp_rate_group_id)))
                  AND (@P_Contract_Id_From IS NULL
                        OR (cont.contract_id IN (SELECT contract_id
                                            FROM   #tmp_contract_id)))
@@ -1312,10 +1304,9 @@ PRINT '220'
                  MAX(unLocal.description) AS union_name,
                  MAX(unLocal.parent_union),
 				 MAX(CONVERT(SMALLINT, unLocal.is_non_union)),
-                 -- MAX(unContBenefit.rate_group),
-				 SPACE(20) AS rate_group,
-                 -- MAX(unContBenefit.union_code) AS benefit_union_code,
-				 SPACE(20) AS benefit_union_code,
+                 MIN(unContBenefit.rate_group),
+				 -- SPACE(20) AS benefit_union_code,
+				 MIN(unContBenefit.union_code) AS benefit_union_code,
                  MAX(iif(frType.is_401K = 1, '401K', frType.fringe_type)) AS fringe_type,
                  MAX(frType.description) AS fringe_description,
                  MAX(CONVERT(SMALLINT, frType.is_holiday)),
@@ -1380,10 +1371,10 @@ PRINT '220'
       LEFT JOIN  CapsPay.cl_client_benefit_grp cbg ON generic_keys.idClient = cbg.Client_Id
                                               AND cbg.benefit_group_Id = @SWGV_idbenefit_group
                                               AND cbg.Is_Deleted = 0
-      --LEFT JOIN  CapsPay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_Id
-      --                                                            AND unContBenefit.Is_Deleted = 0
-      --LEFT JOIN  CapsPay.cc_benefit_group BenefitGroup ON unContBenefit.benefit_group_Id = BenefitGroup.benefit_group_id
-      --                                            AND BenefitGroup.Is_Deleted = 0
+      LEFT JOIN  CapsPay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_Id
+                                                                  AND unContBenefit.Is_Deleted = 0
+      LEFT JOIN  CapsPay.cc_benefit_group BenefitGroup ON unContBenefit.benefit_group_Id = BenefitGroup.benefit_group_id
+                                                  AND BenefitGroup.Is_Deleted = 0
       LEFT JOIN  CapsPay.su_lookup lu ON lu.lookup_name = 'RATE_TYPE'
                                  AND lu.value = billing.calc_by
       LEFT JOIN  CapsPay.su_lookup mlu ON mlu.lookup_name = 'FRINGE_MULTIPLIER_CODE'
@@ -1473,10 +1464,8 @@ PRINT '220'
                  MAX(unLocal.description) AS union_name,
                  MAX(unLocal.parent_union),
                  MAX(CONVERT(SMALLINT, unLocal.is_non_union)),
-                 -- MAX(unContBenefit.rate_group),
-				 SPACE(20) AS rate_group,
-                 -- MAX(unContBenefit.union_code) AS benefit_union_code,
-				 SPACE(20) AS benefit_union_code,
+                 MIN(unContBenefit.rate_group),
+                 MIN(unContBenefit.union_code) AS benefit_union_code,
                  MAX(ded_class.description) AS fringe_type,-- '401K' or 'UNION DUES' or ...
                  MAX(ded_type.description),
                  0 AS is_holiday,
@@ -1500,8 +1489,8 @@ PRINT '220'
                  NULL AS pay_rate,
                  SUM(isnull(deduction.amount_calculated_on, 0)) AS fringe_quantity,
                  SUM(isnull(deduction.amount, 0)) AS fringe_amount,
-                 -- MAX(BenefitGroup.benefit_group),
-				 SPACE(20) AS benefit_group,
+                 MAX(BenefitGroup.benefit_group),
+				 -- SPACE(20) AS benefit_group,
                  MAX(cbg.benefit_grp_id)
       FROM       #generic_keys_union_ded generic_keys_union_ded
       INNER JOIN CapsPay.tc_timecard_header tcHeader ON generic_keys_union_ded.idTimecard_header = tcHeader.Timecard_header_id
@@ -1528,10 +1517,10 @@ PRINT '220'
       LEFT JOIN  CapsPay.cl_client_benefit_grp cbg ON generic_keys_union_ded.idClient = cbg.Client_id
                                               AND cbg.benefit_group_id = @SWGV_idbenefit_group
                                               AND cbg.Is_Deleted = 0
-      --LEFT JOIN  CapsPay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_id = unContBenefit.Union_Contract_id
-      --                                                            AND unContBenefit.Is_Deleted = 0
-      --LEFT JOIN  CapsPay.cc_benefit_group BenefitGroup ON unContBenefit.benefit_group_id = BenefitGroup.benefit_group_id
-      --                                            AND BenefitGroup.Is_Deleted = 0
+      LEFT JOIN  CapsPay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_id = unContBenefit.Union_Contract_id
+                                                                  AND unContBenefit.Is_Deleted = 0
+      LEFT JOIN  CapsPay.cc_benefit_group BenefitGroup ON unContBenefit.benefit_group_id = BenefitGroup.benefit_group_id
+                                                  AND BenefitGroup.Is_Deleted = 0
       LEFT JOIN  CapsPay.su_lookup lu ON lu.lookup_name = 'RATE_TYPE'
                                  AND lu.value = unContDed.calc_by
       GROUP      BY
@@ -1612,10 +1601,8 @@ PRINT '220'
                  MAX(unLocal.description) AS union_name,
                  MAX(unLocal.parent_union),
                  MAX(CONVERT(SMALLINT, unLocal.is_non_union)),
-                 -- MAX(unContBenefit.rate_group),
-				 SPACE(20) AS rate_group,
-                 -- MAX(unContBenefit.union_code) AS benefit_union_code,
-				 SPACE(20) AS benefit_union_code,
+                 MIN(unContBenefit.rate_group),
+                 MIN(unContBenefit.union_code) AS benefit_union_code,
                  MAX(ded_class.description) AS fringe_type,-- '401K' or 'UNION DUES' or ...
                  MAX(ded_type.description),
                  0 AS is_holiday,
@@ -1640,8 +1627,8 @@ PRINT '220'
                  NULL AS pay_rate,
                  SUM(isnull(deduction.amount_calculated_on, 0)) AS fringe_quantity,
                  SUM(isnull(deduction.amount, 0)) AS fringe_amount,
-                 -- MAX(BenefitGroup.benefit_group),
-				 space(20) as benefit_group,
+                 MAX(BenefitGroup.benefit_group),
+				 -- space(20) as benefit_group,
                  MAX(cbg.benefit_grp_id)
       FROM       #generic_keys_ded generic_keys_ded
       INNER JOIN CapsPay.tc_timecard_header tcHeader ON generic_keys_ded.idTimecard_header = tcHeader.Timecard_Header_id
@@ -1670,10 +1657,10 @@ PRINT '220'
       LEFT JOIN  CapsPay.cl_client_benefit_grp cbg ON generic_keys_ded.idClient = cbg.Client_Id
                                               AND cbg.benefit_group_id = @SWGV_idbenefit_group
                                               AND cbg.Is_Deleted = 0
-      --LEFT JOIN  CapsPay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_id = unContBenefit.Union_Contract_id
-      --                                                            AND unContBenefit.Is_Deleted = 0
-      --LEFT JOIN  CapsPay.cc_benefit_group BenefitGroup ON unContBenefit.benefit_group_id = BenefitGroup.benefit_group_id
-      --                                            AND BenefitGroup.Is_Deleted = 0
+      LEFT JOIN  CapsPay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_id = unContBenefit.Union_Contract_id
+                                                                  AND unContBenefit.Is_Deleted = 0
+      LEFT JOIN  CapsPay.cc_benefit_group BenefitGroup ON unContBenefit.benefit_group_id = BenefitGroup.benefit_group_id
+                                                  AND BenefitGroup.Is_Deleted = 0
       LEFT JOIN  CapsPay.su_lookup lu ON lu.lookup_name = 'RATE_TYPE'
                                  AND lu.value = COALESCE(unContDed.calc_by, emp_ded.calc_by)
       GROUP      BY
@@ -1833,7 +1820,7 @@ PRINT '220'
              MAX(generic_union_keys.union_name) AS union_name,
              MAX(generic_union_keys.contract_type) AS contract_type,
              MAX(generic_union_keys.contract_name) AS contract_name,
-             MAX(generic_union_keys.rate_group) AS rate_group,
+             MIN(generic_union_keys.rate_group) AS rate_group,
              MAX(generic_union_keys.occ_code) AS occ_code,
              MAX(generic_union_keys.occ_description) AS occ_description,
              MAX(generic_union_keys.payroll_end_date) AS payroll_end_date,
@@ -2289,8 +2276,8 @@ PRINT '220'
                         MAX(tmpTx.contract_name) contract_name,
                         tmpTx.is_dga_vacation,-- IF(is_dga_vacation = 1, CONCAT(tmpTx.contract_name,' (Vacation)'),tmpTx.contract_name) AS contract_name,
                         tmpTx.fringe_effective_date,
-                        MAX(tmpTx.rate_group) rate_group,
-                        MAX(tmpTx.benefit_union_code) benefit_union_code,
+                        MIN(tmpTx.rate_group) rate_group,
+                        MIN(tmpTx.benefit_union_code) benefit_union_code,
                         MAX(tmpTx.parent_union) parent_union,
                         MAX(tmpTx.non_union) non_union,
                         MAX(tmpTx.TxType) TxType,
@@ -2631,6 +2618,3 @@ PRINT '220'
 
   END 
 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_generic_union] TO [db_executor]
-GO
