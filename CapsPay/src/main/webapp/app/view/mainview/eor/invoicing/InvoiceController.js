@@ -73,7 +73,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					achDebitApprovedBtn.disable();
 				}
 				
-				if ((isAchDebitAuth || isAchDebitApprovedAuth) && invoiceGroupData.isCodAchClient == 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+					achDebitNoteBtn.enable();
+				} else if (isAchDebitApprovedAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit == 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
 					achDebitNoteBtn.enable();
 				} else {
 					achDebitNoteBtn.disable();
