@@ -181,6 +181,21 @@ AS
             ON #tmp_ig_notes(invoice_group_id)
             INCLUDE(Num_of_notes)
 
+          --ACH Invoice Group Notes
+          SELECT     Tig.invoice_group_id,
+                     COUNT(Tx.text_id) AS Num_of_notes
+          INTO       #tmp_ACH_ig_notes
+          FROM       #tmp_ig_list tig
+          INNER JOIN Capspay.Su_Text tx ON Tig.invoice_group_id = Tx.parent_key
+                                           AND Tx.parent_table = 'ACHINVG'
+                                           AND Tx.is_deleted = 0
+          GROUP      BY
+            Tig.invoice_group_id
+
+            CREATE INDEX Ix_tmp_ACH_ig_notes
+            ON #tmp_ACH_ig_notes(invoice_group_id)
+            INCLUDE(Num_of_notes);
+
           --Invoice Group Errors
           SELECT     Tig.invoice_group_id,
                      COUNT(Inv_msg.invoice_messages_id) AS Num_of_errors
@@ -317,7 +332,8 @@ AS
 					 ig.ACH_Debit_Approve_Date AS achDebitApprovedDate,
 					 ig.ACH_Debit_Approve_By AS achDebitApprovedBy,
 					 ach_user.User_Id AS achDebitApprovedByUser,
-					 ISNULL(client_ach.isCodAchClient, 0) AS isCodAchClient
+					 ISNULL(client_ach.isCodAchClient, 0) AS isCodAchClient,
+					 IIF(igachnotes.Num_of_notes>0,1,0) AS achDebitNotes
           FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0
@@ -349,6 +365,7 @@ AS
           LEFT OUTER JOIN #tmp_ig_errors tie ON Tie.invoice_group_id = Ig.invoice_group_id
           LEFT OUTER JOIN #tmp_ig_warnings tiw ON Tiw.invoice_group_id = Ig.invoice_group_id
           LEFT OUTER JOIN #tmp_ig_batch_invoice igbi ON Igbi.invoice_group_id = Tig.invoice_group_id
+		LEFT OUTER JOIN #tmp_ACH_ig_notes igachnotes ON igachnotes.invoice_group_id = ig.Invoice_Group_Id
           WHERE           Ig.is_deleted = 0
           ORDER           BY
             Cl.client_name,
