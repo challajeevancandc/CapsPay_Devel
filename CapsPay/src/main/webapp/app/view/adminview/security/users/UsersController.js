@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			// Getting the current form object
 			me.currentForm = me.lookupReference('usersForm');
+			var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			// calling me mixin function to enable the toolbar
@@ -51,9 +52,15 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 				me.lookupReference('lockToProjectCheckBox').setValue(true);
 				me.lookupReference('lockToProjectCheckBox').enable();
 				me.lookupReference('projectNameDisplayField').setValue(selectedRecord.get('projectName'));
+				me.lookupReference('refProjectId').setValue(selectedRecord.get('projectId'));
+				me.lookupReference('refClient').setValue(selectedRecord.get('clientName'));
+				me.lookupReference('refClientId').setValue(selectedRecord.get('clientId'));
 			} else {
 				me.lookupReference('lockToProjectCheckBox').disable();
 				me.lookupReference('lockToProjectCheckBox').setValue(false);
+				if (selectedRecord.get('clientId') != '' && selectedRecord.get('clientId') != null && projectCmb.getValue() != null) {
+					me.lookupReference('lockToProjectCheckBox').enable();
+				}
 			}
 
 			// load roles list based upon user
@@ -310,6 +317,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		if (newValue) {
 			me.lookupReference('refClient').setValue(clientCmb.getRawValue());
+			me.lookupReference('refClientId').setValue(clientCmb.getValue());
 			if (projectCmb.getValue() != null) {
 				me.lookupReference('lockToProjectCheckBox').setDisabled(false);
 			}
@@ -323,8 +331,12 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	onProjectChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		if (newValue) {
 			me.lookupReference('projectNameDisplayField').setValue(projectCmb.getRawValue());
+			me.lookupReference('refProjectId').setValue(projectCmb.getValue());
+			me.lookupReference('refClient').setValue(clientCmb.getRawValue());
+			me.lookupReference('refClientId').setValue(clientCmb.getValue());
 		} else {
 			me.lookupReference('projectNameDisplayField').setValue('');
 			me.lookupReference('refProjectId').setValue('0');
