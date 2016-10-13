@@ -1,4 +1,9 @@
-CREATE PROCEDURE Capspay.usp_approve_batch (@P_Batch_Id BIGINT)
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [CapsPay].[usp_approve_batch] (@P_Batch_Id BIGINT)
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -10,6 +15,59 @@ AS
            id            INT IDENTITY,
            error_message VARCHAR(Max)
         )
+
+
+      -- Automatic match of timecards if possible
+
+	   IF OBJECT_ID('tempdb..#zz_tch_employees') IS NOT NULL
+		  DROP TABLE #zz_tch_employees;
+
+	   IF OBJECT_ID('tempdb..#zz_tch') IS NOT NULL
+		  DROP TABLE #zz_tch;
+
+
+	   IF OBJECT_ID('tempdb..#zz_eor_employees') IS NOT NULL
+		  DROP TABLE #zz_eor_employees;
+
+	   SELECT tch.Timecard_Header_Id, em.Employee_Id, em.Last_Name, em.First_Name, em.Ssn
+	   INTO #zz_tch
+	   FROM CapsPay.Tc_Timecard_Header tch
+	   INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Project_Employee_Id = tch.Project_Employee_Id
+	   INNER JOIN CapsPay.Em_Employee em ON em.Employee_Id = epe.Employee_Id
+	   WHERE tch.Is_Deleted = 0 AND epe.Is_Deleted = 0 AND em.Is_Deleted = 0
+	   AND tch.Batch_Id = 431014 
+	   AND tch.Eor_Employee_Id IS NULL;
+
+
+	   SELECT DISTINCT Last_Name, First_Name, Ssn
+	   INTO #zz_tch_employees
+	   FROM #zz_tch;
+    
+	   SELECT eo.Eor_Employee_Master_Id, em.First_Name, em.Last_Name, em.SSN, MAX(eo.Eor_Employee_Id) AS  eor_employee_id 
+	   INTO #zz_eor_employees
+	   FROM CapsPay.Eo_Eor_Employee eo 
+	   INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
+	   INNER JOIN #zz_tch_employees t1 ON t1.First_Name = em.First_Name AND t1.Last_Name = em.Last_Name AND t1.Ssn = em.SSN
+	   WHERE eo.Is_Deleted = 0 AND em.Is_Deleted = 0 
+	   GROUP BY eo.Eor_Employee_Master_Id, em.First_Name, em.Last_Name, em.SSN
+	   HAVING COUNT(eo.Eor_Employee_Id) = 1;
+
+	   UPDATE CapsPay.Tc_Timecard_Header
+	   SET eor_employee_id = t2.eor_employee_id
+	   FROM CapsPay.Tc_Timecard_Header tch
+	   INNER JOIN #zz_tch t1 ON t1.Timecard_Header_Id = tch.Timecard_Header_Id
+	   INNER JOIN #zz_eor_employees t2 ON t2.First_Name = t1.First_Name AND t1.Last_Name = t2.Last_Name AND t1.SSN = t2.Ssn
+	   WHERE tch.Is_Deleted = 0;
+
+
+	   UPDATE CapsPay.Em_Employee
+	   SET eor_employee_id = t2.eor_employee_id
+	   FROM CapsPay.Em_Employee em
+	   INNER JOIN #zz_tch t1 ON em.Employee_Id = t1.Employee_Id
+	   INNER JOIN #zz_eor_employees t2 ON t2.First_Name = t1.First_Name AND t1.Last_Name = t2.Last_Name AND t1.SSN = t2.Ssn
+	   WHERE em.Is_Deleted = 0;
+	   
+	 -- 
 
       --Gross lines table for further process
       SELECT *
@@ -159,27 +217,27 @@ AS
             RETURN;
         END;
 
-      SELECT @V_Cpjn_Id = MAX(client_prod_job_num_id)
-      FROM   #tmp_gross_lines
-      WHERE  isnull(client_prod_job_num_id, 0) != 0
+      --SELECT @V_Cpjn_Id = MAX(client_prod_job_num_id)
+      --FROM   #tmp_gross_lines
+      --WHERE  isnull(client_prod_job_num_id, 0) != 0
 
-      INSERT INTO @V_Error_Msg
-      SELECT DISTINCT
-             'Cannot approve batch - timecard header # '
-             + CONVERT(VARCHAR, timecard_header_id)
-             + ' has no CPJN #.'
-      FROM   #tmp_gross_lines
-      WHERE  isnull(client_prod_job_num_id, 0) = 0
-             AND @V_Cpjn_Id IS NOT NULL
+      --INSERT INTO @V_Error_Msg
+      --SELECT DISTINCT
+      --       'Cannot approve batch - timecard header # '
+      --       + CONVERT(VARCHAR, timecard_header_id)
+      --       + ' has no CPJN #.'
+      --FROM   #tmp_gross_lines
+      --WHERE  isnull(client_prod_job_num_id, 0) = 0
+      --       AND @V_Cpjn_Id IS NOT NULL
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg)
-        BEGIN
-            SELECT error_message
-            FROM   @V_Error_Msg
+      --IF EXISTS(SELECT 1
+      --          FROM   @V_Error_Msg)
+      --  BEGIN
+      --      SELECT error_message
+      --      FROM   @V_Error_Msg
 
-            RETURN;
-        END;
+      --      RETURN;
+      --  END;
 
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
@@ -314,6 +372,7 @@ AS
       SELECT          DISTINCT
                       concat('Timecard header # ',CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg
       FROM            #tmp_gross_lines tcg
+	  INNER JOIN CapsPay.Tc_Timecard_Gross tcg1 ON tcg1.Timecard_Header_Id = tcg.Timecard_Header_Id AND tcg1.Is_Deleted = 0 AND tcg1.G_Gross > 0
       LEFT OUTER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                 AND pt.is_deleted = 0
       WHERE           (COALESCE(tcg.pay_type, '') = ''
