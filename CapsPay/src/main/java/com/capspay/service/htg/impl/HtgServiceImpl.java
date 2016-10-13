@@ -470,7 +470,7 @@ public class HtgServiceImpl implements HtgService
 
 		// Check for meal penalties
 		
-		// Calculate Meal penalties only if they satisfy set up @ schedule
+		// Calculate Meal penalties only if they satisfy set up @ schedule 
 		if (mpRule != null && !STR_NONE.equalsIgnoreCase(mpRule.getRuleName())  && mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty() 
 				&& (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayMp() == 1)
 				&& htgDetails.getIsBatchWaiveMp() == 0 
@@ -1803,7 +1803,7 @@ public class HtgServiceImpl implements HtgService
 				&& mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) > 0) {
 			
 			//If employee starts work after NDB - ignore 
-			if (!(tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 
+			if (!(tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getIsNdb() == 1 
 						&& (tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 
 						&& (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) == 0 || tcd.getNdbTimeIn().compareTo(tcd.getSagMakeUpWardToIn()) < 0)))) {
 				//If Non-Deductible Breakfast entered, adjust hours 
