@@ -47,29 +47,36 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
+		var txtSSN = me.lookupReference('txtSSN');
+		var txtEmployee = me.lookupReference('txtEmployee');
+		var txtEmployee1 = me.lookupReference('txtEmployee1');
 		if (empSerch == 'SSN') {
-			me.lookupReference('txtSSN').show();
-			me.lookupReference('txtEmployee').hide();
-			me.lookupReference('txtEmployee1').hide();
-			me.lookupReference('txtSSN').reset();
-		} else if (empSerch == 'SSN4LastName') {
-			me.lookupReference('txtSSN').hide();
-			me.lookupReference('txtEmployee').show();
-			me.lookupReference('txtEmployee1').show();
-			me.lookupReference('txtEmployee').reset();
-			me.lookupReference('txtEmployee1').reset();
-		} else if (empSerch == 'Names') {
-			me.lookupReference('txtSSN').hide();
-			me.lookupReference('txtEmployee').show();
-			me.lookupReference('txtEmployee1').show();
-			me.lookupReference('txtEmployee').reset();
-			me.lookupReference('txtEmployee1').reset();
+			txtSSN.show();
+			txtEmployee.hide();
+			txtEmployee1.hide();
+			txtSSN.reset();
+			me.onFocusAfterEmpSearch(txtSSN);
+		} else if (empSerch == 'SSN4LastName' || empSerch == 'Names') {
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.show();
+			txtEmployee.reset();
+			txtEmployee1.reset();
+			me.onFocusAfterEmpSearch(txtEmployee);
 		} else if (empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
-			me.lookupReference('txtSSN').hide();
-			me.lookupReference('txtEmployee').show();
-			me.lookupReference('txtEmployee1').hide();
-			me.lookupReference('txtEmployee').reset();
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.hide();
+			txtEmployee.reset();
+			me.onFocusAfterEmpSearch(txtEmployee);
 		}
+	},
+	
+	onFocusAfterEmpSearch : function(txtfield) {
+		var me = this;
+		Ext.Function.defer(function(){
+			txtfield.focus();
+		}, 100);
 	},
 
 	onEnterKeyPressed : function(field, e) {
@@ -5632,14 +5639,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
 		Ext.apply(timecardDay.data, copyRow.data);
 		Ext.apply(record.data, timecardDay.data);
-		record.data.timecardDayId = 0;
-		record.data.gridDate = gridDate;
-		record.data.gridIndex = gridIndex;
-		record.data.isHoliday = false;
+		record.set('timecardDayId', 0);
+		record.set('gridDate', gridDate);
+		record.set('gridIndex', gridIndex);
+		record.set('isHoliday', false);
 		record.commit();
-		// record.set('gridDate', gridDate);
-		// record.set('id', dayId);
 	},
+	
 	resizeRow : function(rowIndex) {
 
 	},
