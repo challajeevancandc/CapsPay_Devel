@@ -20,6 +20,14 @@ AS
           IF OBJECT_ID('tempdb..#temp_garn') IS NOT NULL
             DROP TABLE #temp_garn
 
+          IF OBJECT_ID('tempdb..#zz_final_garn') IS NOT NULL
+            DROP TABLE #zz_final_garn
+
+		  IF OBJECT_ID('tempdb..#zz_final_garn_dist') IS NOT NULL
+            DROP TABLE #zz_final_garn_dist
+
+		  
+
           SELECT          DISTINCT
                           emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
@@ -379,6 +387,10 @@ AS
 		  SELECT *
 		  FROM   #temp_garn_irs_support 
 
+	     SELECT DISTINCT
+		  t1.eorEmployeeId, t1.garnishmentTypeId
+	     INTO #zz_final_garn_dist
+		 FROM #zz_final_garn t1
 
           SELECT     garn.*,
                      COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
@@ -473,7 +485,7 @@ AS
           LEFT JOIN  (SELECT t1.eorEmployeeId, t1.garnishmentTypeId,
                              SUM(garn_cred.amount) AS amount
                       FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
-				  INNER JOIN #zz_final_garn t1 ON t1.eorEmployeeId = garn_cred.Eor_Employee_Id AND t1.garnishmentTypeId = garn_cred.garnishment_type_id
+				  INNER JOIN #zz_final_garn_dist t1 ON t1.eorEmployeeId = garn_cred.Eor_Employee_Id AND t1.garnishmentTypeId = garn_cred.garnishment_type_id
 				  WHERE garn_cred.Is_Deleted = 0 
 				  GROUP BY  t1.eorEmployeeId, t1.garnishmentTypeId
 		) emp_garn_credit ON garn.eorEmployeeId = emp_garn_credit.eorEmployeeId AND garn.garnishmentTypeId = emp_garn_credit.garnishmentTypeId
