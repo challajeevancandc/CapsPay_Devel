@@ -1,0 +1,1 @@
+UPDATE CapsPay.Rp_Param SET Filter='su_location.loc_state', Source_Report_Value='loc_state' WHERE Param_Id=59
