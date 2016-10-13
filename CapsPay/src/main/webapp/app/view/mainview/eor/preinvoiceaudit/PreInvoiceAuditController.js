@@ -197,11 +197,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 
 		var parentKey = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].get('invoiceGroupId');
 		var parentTable = 'ACHINVG';
-		if (me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].get('isAchDebitApproved') == 1) {
-			// hide add note button
-			var noteAddBtn = Ext.ComponentQuery.query('button[text="Add note"]', achDebitNoteWindow)[0];
-			noteAddBtn.hide();
-		}
+		
 		achDebitNoteController.lookupReference('txtParentKey').setValue(parentKey);
 		achDebitNoteController.lookupReference('txtParentTable').setValue(parentTable);
 
