@@ -315,6 +315,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			}
 		} else {
 			me.lookupReference('refClient').setValue('');
+			me.lookupReference('refClientId').setValue('0');
 			me.lookupReference('lockToProjectCheckBox').setDisabled(true);
 			me.lookupReference('lockToProjectCheckBox').setValue(false);
 		}
@@ -326,6 +327,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			me.lookupReference('projectNameDisplayField').setValue(projectCmb.getRawValue());
 		} else {
 			me.lookupReference('projectNameDisplayField').setValue('');
+			me.lookupReference('refProjectId').setValue('0');
 		}
 	},
 
