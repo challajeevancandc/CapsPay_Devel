@@ -44,7 +44,7 @@ AS
 	   INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Project_Employee_Id = tch.Project_Employee_Id
 	   INNER JOIN CapsPay.Em_Employee em ON em.Employee_Id = epe.Employee_Id
 	   WHERE tch.Is_Deleted = 0 AND epe.Is_Deleted = 0 AND em.Is_Deleted = 0
-	   AND tch.Batch_Id = 431014 
+	   AND tch.Batch_Id = @P_Batch_Id 
 	   AND tch.Eor_Employee_Id IS NULL;
 
 
