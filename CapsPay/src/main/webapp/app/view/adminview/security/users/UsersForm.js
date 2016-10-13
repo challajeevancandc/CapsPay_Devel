@@ -124,6 +124,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				}
 			}, {
 				xtype : 'hiddenfield',
+				reference : 'refClientId',
 				name : 'clientId'
 			}, {
 				xtype : 'displayfield',
@@ -173,6 +174,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				}
 			}, {
 				xtype : 'hiddenfield',
+				reference : 'refProjectId',
 				name : 'projectId'
 			}, {
 				xtype : 'displayfield',
