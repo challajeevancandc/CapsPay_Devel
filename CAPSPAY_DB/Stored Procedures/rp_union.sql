@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
+ALTER PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
                                       @P_Client_Id           VARCHAR(MAX),
                                       @P_Project_Id          VARCHAR(MAX),
                                       @P_Invoice_Group_From  BIGINT,
@@ -368,6 +368,18 @@ AS
       IF OBJECT_ID('tempdb..#tmpBatches') IS NOT NULL
         DROP TABLE #tmpbatches
 
+      IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
+        DROP TABLE #tmp_contract_id
+
+      IF OBJECT_ID('tempdb..#tmp_work_state_id') IS NOT NULL
+        DROP TABLE #tmp_work_state_id
+
+      IF OBJECT_ID('tempdb..#tmp_rate_group_id') IS NOT NULL
+        DROP TABLE #tmp_rate_group_id
+
+      IF OBJECT_ID('tempdb..#generic_keys') IS NOT NULL
+        DROP TABLE #generic_keys
+
       
         CREATE TABLE #tmp_client_id
         (
@@ -422,7 +434,9 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_work_state_id Select '
-               + REPLACE(@P_Work_State_From, ',', ' UNION ALL Select ')
+                         + ''''
+                         + REPLACE(@P_Work_State_From, ',', ''' UNION ALL SELECT ''')
+                         + ''''
 
       EXEC sp_executesql
         @Sql
@@ -435,7 +449,9 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_rate_group_id Select '
-               + REPLACE(@P_Rate_Group_From, ',', ' UNION ALL Select ')
+                         + ''''
+                         + REPLACE(@P_Rate_Group_From, ',', ''' UNION ALL SELECT ''')
+                         + ''''
 
       EXEC sp_executesql
         @Sql
@@ -462,7 +478,7 @@ AS
            union_name            VARCHAR(150),
            contract_type         VARCHAR(50),
            contract_name         VARCHAR(150),
-           rate_group            VARCHAR(50),
+           rate_group            VARCHAR(MAX),
            is_dga_vacation       SMALLINT,
            fringe_effective_date DATETIME,
            benefit_grp_id        VARCHAR(20),
@@ -1214,8 +1230,6 @@ AS
 		tmpWork.rate_group;
 
 
-	  IF LEN(LTRIM(RTRIM(ISNULL(@P_Rate_Group_From, '')))) > 0
-		DELETE FROM #tResult WHERE rate_group != @P_Rate_Group_From;
 
       --	----------------------------
       --	final, sorted resultset
@@ -1304,16 +1318,8 @@ AS
         occ_description,
         is_negative DESC,
         fringe_description
-
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
-      --	tables created in called SP
-	  -- select * from #generic_union_keys;
--- SELECT * FROM #generic_union_keys order by ssn;
--- SELECT * FROM #generic_union_data order by ssn;
-
-      IF OBJECT_ID('tempdb..#generic_union_keys') IS NOT NULL
---        DROP TABLE #generic_union_keys
 
       IF OBJECT_ID('tempdb..#generic_keys') IS NOT NULL
         DROP TABLE #generic_keys
@@ -1341,7 +1347,3 @@ AS
   END
 
 Go
-
-GRANT EXECUTE ON [CapsPay].[rp_union] TO [db_executor]
-
-Go 
