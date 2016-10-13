@@ -131,7 +131,7 @@ AS
                     project_employee_id,
                     ssn,
                     eor_loan_out_corp_id,
-                    is_pay_to_agent,
+                    emp.Is_Pay_To_Agent AS is_pay_to_agent,
                     agent_id,
                     pay_frequency,
                     last_name,
@@ -153,6 +153,7 @@ AS
                     ps.is_paper_less AS is_paper_less
           FROM      Capspay.Ps_Pay_Sheet ps
           JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
+		INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
           LEFT JOIN Capspay.Eo_Eor_Employee_Address res_address ON res_address.eor_employee_id = ps.eor_employee_id
                                                                    AND res_address.is_deleted = 0
                                                                    AND res_address.is_latest = 1
