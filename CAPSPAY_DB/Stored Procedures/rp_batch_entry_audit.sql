@@ -1,25 +1,26 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+SET Ansi_nulls ON
 
-CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
-                                                  @P_Project_Id             VARCHAR(Max),
-                                                  @P_Client_Prod_Job_Num_Id VARCHAR(Max),
-                                                  @P_Invoice_Group_Id_From  BIGINT,
-                                                  @P_Invoice_Group_Id_To    BIGINT,
-                                                  @P_Invoice_Num_From       BIGINT,
-                                                  @P_Invoice_Num_To         BIGINT,
-                                                  @P_Batch_Id_From          BIGINT,
-                                                  @P_Batch_Id_To            BIGINT,
-                                                  @P_Ssn_From               VARCHAR(10),
-                                                  @P_Ssn_To                 VARCHAR(10),
-                                                  @P_Invoice_Date_From      DATE,
-                                                  @P_Invoice_Date_To        DATE,
-                                                  @P_Aggregate_By           VARCHAR(50),
-                                                  @P_Eor_Id                 TINYINT,
-                                                  @P_User_Id                INT,
-                                                  @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
-                                                  @P_Is_Gtn_Process         BIT
+Go
+
+ALTER PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
+                                                 @P_Project_Id             VARCHAR(Max),
+                                                 @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                                 @P_Invoice_Group_Id_From  BIGINT,
+                                                 @P_Invoice_Group_Id_To    BIGINT,
+                                                 @P_Invoice_Num_From       BIGINT,
+                                                 @P_Invoice_Num_To         BIGINT,
+                                                 @P_Batch_Id_From          BIGINT,
+                                                 @P_Batch_Id_To            BIGINT,
+                                                 @P_Ssn_From               VARCHAR(10),
+                                                 @P_Ssn_To                 VARCHAR(10),
+                                                 @P_Invoice_Date_From      DATE,
+                                                 @P_Invoice_Date_To        DATE,
+                                                 @P_Aggregate_By           VARCHAR(50),
+                                                 @P_Eor_Id                 TINYINT,
+                                                 @P_User_Id                INT,
+                                                 @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
+                                                 @P_Is_Gtn_Process         BIT
 AS
   BEGIN
       SET Nocount ON;
@@ -128,7 +129,7 @@ AS
            am_customer_num     VARCHAR(4000),
            client_type         VARCHAR(4000),
            proj_name           VARCHAR(4000),
-		   project_id		   VARCHAR(4000),
+           project_id          VARCHAR(4000),
            job_number          VARCHAR(4000),
            [description]       VARCHAR(4000),
            am_job_num          VARCHAR(4000),
@@ -141,52 +142,52 @@ AS
 
       CREATE TABLE #beatx
         (
-           table_id              INT IDENTITY,
-           project_employee_id   BIGINT DEFAULT NULL,
-           timecard_header_id    BIGINT DEFAULT NULL,
-           tx_type               INT DEFAULT '0' NOT NULL,
-           union_id              VARCHAR(20) DEFAULT '',
-           work_state            VARCHAR(20) DEFAULT NULL,
-           loc_code              VARCHAR(50) DEFAULT NULL,
-           loc_name              VARCHAR(45) DEFAULT NULL,
-           loc_state             VARCHAR(2) DEFAULT NULL,
-           contract_type         VARCHAR(20),
-           [contract_name]       VARCHAR(128),
-           wcomp_type_code       VARCHAR(15) DEFAULT NULL,
-           sort_order            VARCHAR(20) DEFAULT NULL,
-           occ_code              VARCHAR(20) DEFAULT NULL,
-           occ_description       VARCHAR(255) DEFAULT NULL,
+           table_id               INT IDENTITY,
+           project_employee_id    BIGINT DEFAULT NULL,
+           timecard_header_id     BIGINT DEFAULT NULL,
+           tx_type                INT DEFAULT '0' NOT NULL,
+           union_id               VARCHAR(20) DEFAULT '',
+           work_state             VARCHAR(20) DEFAULT NULL,
+           loc_code               VARCHAR(50) DEFAULT NULL,
+           loc_name               VARCHAR(45) DEFAULT NULL,
+           loc_state              VARCHAR(2) DEFAULT NULL,
+           contract_type          VARCHAR(20),
+           [contract_name]        VARCHAR(128),
+           wcomp_type_code        VARCHAR(15) DEFAULT NULL,
+           sort_order             VARCHAR(20) DEFAULT NULL,
+           occ_code               VARCHAR(20) DEFAULT NULL,
+           occ_description        VARCHAR(255) DEFAULT NULL,
            client_prod_job_num_id INT NULL,
-		 prod_job_num          VARCHAR(15) DEFAULT '' NOT NULL,
-           prod_job_desc         VARCHAR(60) DEFAULT '' NOT NULL,
-           work_start_date       DATETIME DEFAULT NULL,
-           work_end_date         DATETIME DEFAULT NULL,
-           ac_ln1                VARCHAR(Max),
-           ac_ln2                VARCHAR(Max),
-           tk1_val               VARCHAR(20) DEFAULT NULL,
-           tk2_val               VARCHAR(15) DEFAULT NULL,
-           tk3_val               VARCHAR(15) DEFAULT NULL,
-           tk4_val               VARCHAR(15) DEFAULT NULL,
-           tk5_val               VARCHAR(15) DEFAULT NULL,
-           tk6_val               VARCHAR(15) DEFAULT NULL,
-           tk7_val               VARCHAR(15) DEFAULT NULL,
-           tk8_val               VARCHAR(15) DEFAULT NULL,
-           tk9_val               VARCHAR(15) DEFAULT NULL,
-           tk10_val              VARCHAR(15) DEFAULT NULL,
-           cost_code_hdr         VARCHAR(15) DEFAULT '' NOT NULL,
-           cost_code             VARCHAR(50) DEFAULT '' NOT NULL,
-           payment_type          VARCHAR(100) DEFAULT NULL,
-           pay_units             DECIMAL(31, 2) DEFAULT 0,
-           calc_rate             DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
-           pay_amount            DECIMAL(31, 2) DEFAULT 0,
-           pension_hours         DECIMAL(31, 2) DEFAULT NULL,
-           rate_units            VARCHAR(3) DEFAULT NULL,
-           is_hide_rate          TINYINT DEFAULT 0,
-           vac_hol_paid          DECIMAL(31, 2) DEFAULT 0,
-           holiday_accrued       DECIMAL(35, 2) DEFAULT '0.00' NOT NULL,
-           is_billable_deduction INT DEFAULT '0' NOT NULL,
-           hour_units            DECIMAL(31, 2) DEFAULT 0,
-           timecard_type         VARCHAR(5)
+           prod_job_num           VARCHAR(15) DEFAULT '' NOT NULL,
+           prod_job_desc          VARCHAR(60) DEFAULT '' NOT NULL,
+           work_start_date        DATETIME DEFAULT NULL,
+           work_end_date          DATETIME DEFAULT NULL,
+           ac_ln1                 VARCHAR(Max),
+           ac_ln2                 VARCHAR(Max),
+           tk1_val                VARCHAR(20) DEFAULT NULL,
+           tk2_val                VARCHAR(15) DEFAULT NULL,
+           tk3_val                VARCHAR(15) DEFAULT NULL,
+           tk4_val                VARCHAR(15) DEFAULT NULL,
+           tk5_val                VARCHAR(15) DEFAULT NULL,
+           tk6_val                VARCHAR(15) DEFAULT NULL,
+           tk7_val                VARCHAR(15) DEFAULT NULL,
+           tk8_val                VARCHAR(15) DEFAULT NULL,
+           tk9_val                VARCHAR(15) DEFAULT NULL,
+           tk10_val               VARCHAR(15) DEFAULT NULL,
+           cost_code_hdr          VARCHAR(15) DEFAULT '' NOT NULL,
+           cost_code              VARCHAR(50) DEFAULT '' NOT NULL,
+           payment_type           VARCHAR(100) DEFAULT NULL,
+           pay_units              DECIMAL(31, 2) DEFAULT 0,
+           calc_rate              DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
+           pay_amount             DECIMAL(31, 2) DEFAULT 0,
+           pension_hours          DECIMAL(31, 2) DEFAULT NULL,
+           rate_units             VARCHAR(3) DEFAULT NULL,
+           is_hide_rate           TINYINT DEFAULT 0,
+           vac_hol_paid           DECIMAL(31, 2) DEFAULT 0,
+           holiday_accrued        DECIMAL(35, 2) DEFAULT '0.00' NOT NULL,
+           is_billable_deduction  INT DEFAULT '0' NOT NULL,
+           hour_units             DECIMAL(31, 2) DEFAULT 0,
+           timecard_type          VARCHAR(5)
         );
 
       CREATE INDEX Ix_beatx_timecard_header_id
@@ -194,54 +195,54 @@ AS
 
       CREATE TABLE #beatxtemp
         (
-           consecutive_group_id  VARCHAR(10),
-           prev_work_end_date    DATE,
-           table_id              INT,
-           project_employee_id   BIGINT DEFAULT NULL,
-           timecard_header_id    BIGINT DEFAULT NULL,
-           tx_type               INT DEFAULT '0' NOT NULL,
-           union_id              VARCHAR(20) DEFAULT '',
-           work_state            VARCHAR(20) DEFAULT NULL,
-           loc_code              VARCHAR(50) DEFAULT NULL,
-           loc_name              VARCHAR(45) DEFAULT NULL,
-           loc_state             VARCHAR(2) DEFAULT NULL,
-           contract_type         VARCHAR(20),
-           [contract_name]       VARCHAR(128),
-           wcomp_type_code       VARCHAR(15) DEFAULT NULL,
-           sort_order            VARCHAR(20) DEFAULT NULL,
-           occ_code              VARCHAR(20) DEFAULT NULL,
-           occ_description       VARCHAR(255) DEFAULT NULL,
+           consecutive_group_id   VARCHAR(10),
+           prev_work_end_date     DATE,
+           table_id               INT,
+           project_employee_id    BIGINT DEFAULT NULL,
+           timecard_header_id     BIGINT DEFAULT NULL,
+           tx_type                INT DEFAULT '0' NOT NULL,
+           union_id               VARCHAR(20) DEFAULT '',
+           work_state             VARCHAR(20) DEFAULT NULL,
+           loc_code               VARCHAR(50) DEFAULT NULL,
+           loc_name               VARCHAR(45) DEFAULT NULL,
+           loc_state              VARCHAR(2) DEFAULT NULL,
+           contract_type          VARCHAR(20),
+           [contract_name]        VARCHAR(128),
+           wcomp_type_code        VARCHAR(15) DEFAULT NULL,
+           sort_order             VARCHAR(20) DEFAULT NULL,
+           occ_code               VARCHAR(20) DEFAULT NULL,
+           occ_description        VARCHAR(255) DEFAULT NULL,
            client_prod_job_num_id INT NULL,
-		 prod_job_num          VARCHAR(15) DEFAULT '' NOT NULL,
-           prod_job_desc         VARCHAR(60) DEFAULT '' NOT NULL,
-           work_start_date       DATETIME DEFAULT NULL,
-           work_end_date         DATETIME DEFAULT NULL,
-           ac_ln1                VARCHAR(Max),
-           ac_ln2                VARCHAR(Max),
-           tk1_val               VARCHAR(20) DEFAULT NULL,
-           tk2_val               VARCHAR(15) DEFAULT NULL,
-           tk3_val               VARCHAR(15) DEFAULT NULL,
-           tk4_val               VARCHAR(15) DEFAULT NULL,
-           tk5_val               VARCHAR(15) DEFAULT NULL,
-           tk6_val               VARCHAR(15) DEFAULT NULL,
-           tk7_val               VARCHAR(15) DEFAULT NULL,
-           tk8_val               VARCHAR(15) DEFAULT NULL,
-           tk9_val               VARCHAR(15) DEFAULT NULL,
-           tk10_val              VARCHAR(15) DEFAULT NULL,
-           cost_code_hdr         VARCHAR(15) DEFAULT '' NOT NULL,
-           cost_code             VARCHAR(50) DEFAULT '' NOT NULL,
-           payment_type          VARCHAR(63) DEFAULT NULL,
-           pay_units             DECIMAL(31, 2) DEFAULT NULL,
-           calc_rate             DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
-           pay_amount            DECIMAL(31, 2) DEFAULT NULL,
-           pension_hours         DECIMAL(31, 2) DEFAULT NULL,
-           rate_units            VARCHAR(3) DEFAULT NULL,
-           is_hide_rate          TINYINT,
-           vac_hol_paid          DECIMAL(31, 2) DEFAULT NULL,
-           holiday_accrued       DECIMAL(35, 2) DEFAULT '0.00' NOT NULL,
-           is_billable_deduction INT DEFAULT '0' NOT NULL,
-           hour_units            DECIMAL(31, 2) DEFAULT NULL,
-           timecard_type         VARCHAR(5)
+           prod_job_num           VARCHAR(15) DEFAULT '' NOT NULL,
+           prod_job_desc          VARCHAR(60) DEFAULT '' NOT NULL,
+           work_start_date        DATETIME DEFAULT NULL,
+           work_end_date          DATETIME DEFAULT NULL,
+           ac_ln1                 VARCHAR(Max),
+           ac_ln2                 VARCHAR(Max),
+           tk1_val                VARCHAR(20) DEFAULT NULL,
+           tk2_val                VARCHAR(15) DEFAULT NULL,
+           tk3_val                VARCHAR(15) DEFAULT NULL,
+           tk4_val                VARCHAR(15) DEFAULT NULL,
+           tk5_val                VARCHAR(15) DEFAULT NULL,
+           tk6_val                VARCHAR(15) DEFAULT NULL,
+           tk7_val                VARCHAR(15) DEFAULT NULL,
+           tk8_val                VARCHAR(15) DEFAULT NULL,
+           tk9_val                VARCHAR(15) DEFAULT NULL,
+           tk10_val               VARCHAR(15) DEFAULT NULL,
+           cost_code_hdr          VARCHAR(15) DEFAULT '' NOT NULL,
+           cost_code              VARCHAR(50) DEFAULT '' NOT NULL,
+           payment_type           VARCHAR(63) DEFAULT NULL,
+           pay_units              DECIMAL(31, 2) DEFAULT NULL,
+           calc_rate              DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
+           pay_amount             DECIMAL(31, 2) DEFAULT NULL,
+           pension_hours          DECIMAL(31, 2) DEFAULT NULL,
+           rate_units             VARCHAR(3) DEFAULT NULL,
+           is_hide_rate           TINYINT,
+           vac_hol_paid           DECIMAL(31, 2) DEFAULT NULL,
+           holiday_accrued        DECIMAL(35, 2) DEFAULT '0.00' NOT NULL,
+           is_billable_deduction  INT DEFAULT '0' NOT NULL,
+           hour_units             DECIMAL(31, 2) DEFAULT NULL,
+           timecard_type          VARCHAR(5)
         )
 
       CREATE INDEX Ix_beatxtemp_timecard_header_id
@@ -278,17 +279,17 @@ AS
       CREATE NONCLUSTERED INDEX Ix_#working_table_consecutive_sets_id
         ON [dbo].[#working_table] ([consecutive_sets_id])
 
+      CREATE TABLE #tmp_client_prod_job_num_id
+        (
+           client_prod_job_num_id VARCHAR(15)
+        )
 
-            CREATE TABLE #tmp_client_prod_job_num_id
-              (
-                 client_prod_job_num_id VARCHAR(15)
-              )
+      SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
+               + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
 
-            SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
-                     + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+      EXEC sp_executesql
+        @Sql
 
-            EXEC sp_executesql
-              @Sql
       --  -------------------------
       --  Keys
       --  -------------------------
@@ -405,11 +406,11 @@ AS
             IF @P_Client_Id IS NOT NULL
               BEGIN
                   SET @V_Print_Params = concat(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
-                                                                                                   concat(';', icl.Am_Customer_Num)
+                                                                                                   concat(';', icl.am_customer_num)
                                                                                             FROM   Capspay.Cl_Client icl
                                                                                             JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
                                                                                             ORDER  BY
-                                                                                             concat(';', icl.Am_Customer_Num)
+                                                                                             concat(';', icl.am_customer_num)
                                                                                             FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
               END
 
@@ -431,8 +432,7 @@ AS
                                                                                   STUFF((SELECT DISTINCT
                                                                                                 concat(';', icl.prod_job_num)
                                                                                          FROM   Capspay.Cl_Client_Prod_Job_Num icl
-                                                                                         JOIN   #tmp_client_prod_job_num_id ON #tmp_Client_Prod_Job_Num_Id.client_prod_job_num_id =
-                                                                                                                               icl.Prod_Job_Num
+                                                                                         JOIN   #tmp_client_prod_job_num_id ON #tmp_Client_Prod_Job_Num_Id.client_prod_job_num_id = icl.prod_job_num
                                                                                          ORDER  BY
                                                                                           concat(';', icl.prod_job_num)
                                                                                          FOR Xml Path ('')), 1, 1, '') AS Prod_Job_Num), ';    ')
@@ -460,7 +460,6 @@ AS
                     SET @V_Print_Params = concat(@V_Print_Params, ';    ')
               END
 
-			  
             IF @P_Batch_Id_From IS NOT NULL
               BEGIN
                   SET @V_Print_Params = concat(@V_Print_Params, 'Batch : ', CONVERT(VARCHAR, @P_Batch_Id_From))
@@ -591,8 +590,8 @@ AS
                                   OR (Proj.project_id IN (SELECT *
                                                           FROM   #tmp_project_id)))
                             AND (@P_Client_Prod_Job_Num_Id IS NULL
-                                  OR (Cpjn.Prod_Job_Num IN (SELECT *
-                                                                      FROM   #tmp_client_prod_job_num_id)))
+                                  OR (Cpjn.prod_job_num IN (SELECT *
+                                                            FROM   #tmp_client_prod_job_num_id)))
                             AND (@P_Invoice_Date_From IS NULL
                                   OR (Ig.pay_date >= @P_Invoice_Date_From
                                       AND Ig.pay_date <= @P_Invoice_Date_To))
@@ -603,9 +602,9 @@ AS
       --	update is_DD if DD payment exists
       UPDATE #beakeys
       SET    is_dd = 1,
-	 is_paper_less=ps.Is_Paper_Less
+             is_paper_less = ps.is_paper_less
       FROM   #beakeys b_key
-	 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = b_key.pay_sheet_id
+             INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = b_key.pay_sheet_id
              INNER JOIN Capspay.Ps_Payment pp ON B_key.pay_sheet_id = pp.pay_sheet_id
                                                  AND Pp.payment_type = 'D'
                                                  AND Pp.is_deleted = 0;
@@ -697,7 +696,8 @@ AS
                          tcg.is_hide_rate,
                          tcg.is_override_sick_time_hours,
                          tcg.sick_time_hours,
-                         tcg.expense_location
+                         tcg.expense_location,
+                         0 AS tc_expense
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
               INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -801,7 +801,8 @@ AS
                          tcg.is_hide_rate,
                          tcg.is_override_sick_time_hours,
                          tcg.sick_time_hours,
-                         tcg.expense_location
+                         tcg.expense_location,
+                         0 AS tc_expense
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                           AND tcg.is_deleted = 0
@@ -903,7 +904,8 @@ AS
                          0 AS is_hide_rate,
                          0 AS is_override_sick_time_hours,
                          0 AS sick_time_hours,
-                         tce.expense_location
+                         tce.expense_location,
+                         1 AS tc_expense
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                    AND tce.is_deleted = 0
@@ -1007,7 +1009,8 @@ AS
                          0 AS is_hide_rate,
                          0 AS is_override_sick_time_hours,
                          0 AS sick_time_hours,
-                         NULL AS expense_location
+                         NULL AS expense_location,
+                         0 AS tc_expense
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                      AND tco.is_deleted = 0
@@ -1027,6 +1030,52 @@ AS
 
       CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
         ON #tmp_gross_lines(timecard_header_id)
+
+
+	  /* as 1278 update Job title with expense job title */
+      SELECT a.*
+      INTO   #tmp_gross_occ
+      FROM   (SELECT     tch.timecard_header_id,
+                         sched_occ.schedule_occupation_id,
+                         sched_occ.occ_code,
+                         sched_occ.[description] AS occ_desc,
+                         isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date
+              FROM       Capspay.Tc_Timecard_Header tch
+              INNER JOIN #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
+              INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                        AND tcd.is_deleted = 0
+              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                          AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                          AND tcg.is_deleted = 0
+              INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
+              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+                                                                     AND sched_occ.is_deleted = 0
+              WHERE      tch.is_deleted = 0
+              --Hourcard expenses with timecard day is null
+              UNION ALL
+              SELECT     tch.timecard_header_id,
+                         sched_occ.schedule_occupation_id,
+                         sched_occ.occ_code,
+                         sched_occ.[description] AS occ_desc,
+                         tcg.work_start_date AS Work_Start_Date
+              FROM       Capspay.Tc_Timecard_Header tch
+              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                          AND tcg.is_deleted = 0
+              INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
+              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+                                                                     AND sched_occ.is_deleted = 0
+              INNER JOIN #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
+              WHERE      tch.is_deleted = 0
+                         AND tcg.timecard_day_id IS NULL) a
+
+      UPDATE #tmp_gross_lines
+      SET    schedule_occupation_id = g_exp.schedule_occupation_id,
+             occ_code = g_exp.occ_code,
+             occ_desc = g_exp.occ_desc
+      FROM   #tmp_gross_lines g_lines
+             INNER JOIN #tmp_gross_occ g_exp ON g_exp.timecard_header_id = g_lines.timecard_header_id
+                                                AND g_exp.work_start_date = g_lines.work_start_date
+      WHERE  g_lines.tc_expense = 1
 
       --Holiday Amount
       SELECT     #beakeys.timecard_header_id,
@@ -1063,7 +1112,8 @@ AS
                  Un.union_id,
                  Tcg.work_state,
                  iif(@P_Report_Id IN (2, 3)
-                     AND pt.is_show_hours = 1, IIF((tcg.expense_location IS NULL OR tcg.expense_location=''), loc.loc_code,tcg.expense_location), loc.loc_code) AS loc_code,
+                     AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
+                                                     OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), loc.loc_code) AS loc_code,
                  iif(@P_Report_Id IN (2, 3)
                      AND pt.is_show_hours = 1, '', loc.loc_name) AS loc_name,
                  iif(@P_Report_Id IN (2, 3)
@@ -1075,7 +1125,7 @@ AS
                  COALESCE(Sched_occ.occ_code, '') AS Occ_code,
                  COALESCE(Sched_occ.[description], '') AS Occ_description,
                  cpjn.client_prod_job_num_id,
-			  ISNULL(Cpjn.prod_job_num, '') AS Prod_job_num,
+                 isnull(Cpjn.prod_job_num, '') AS Prod_job_num,
                  isnull(Cpjn.[description], '') AS Prod_job_desc,
                  Tcg.work_start_date AS Work_start_date,
                  Tcg.work_end_date AS Work_end_date,
@@ -1225,15 +1275,17 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                         AND Cpjn.is_deleted = 0
       WHERE      (@P_Client_Prod_Job_Num_Id IS NULL
-                   OR Cpjn.Prod_Job_Num IN (SELECT * FROM #tmp_client_prod_job_num_id))
+                   OR Cpjn.prod_job_num IN (SELECT *
+                                            FROM   #tmp_client_prod_job_num_id))
       GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
         #beakeys.timecard_type,
         Un.union_id,
         Tcg.work_state,
-                 iif(@P_Report_Id IN (2, 3)
-                     AND pt.is_show_hours = 1, IIF((tcg.expense_location IS NULL OR tcg.expense_location=''), loc.loc_code,tcg.expense_location), loc.loc_code),
+        iif(@P_Report_Id IN (2, 3)
+            AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
+                                            OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), loc.loc_code),
         iif(@P_Report_Id IN (2, 3)
             AND pt.is_show_hours = 1, '', loc.loc_name),
         iif(@P_Report_Id IN (2, 3)
@@ -1244,7 +1296,7 @@ AS
         COALESCE(Pt.sort_order, Tcg.pay_type),
         COALESCE(Sched_occ.occ_code, ''),
         COALESCE(Sched_occ.[description], ''),
-	   cpjn.Client_Prod_Job_Num_Id,
+        cpjn.client_prod_job_num_id,
         isnull(Cpjn.prod_job_num, ''),
         isnull(Cpjn.[description], ''),
         Tcg.work_start_date,
@@ -1389,11 +1441,11 @@ AS
                                ORDER BY project_employee_id, a.timecard_header_id, tx_type, union_id, work_state, loc_code, loc_name, loc_state, contract_type, [contract_name], wcomp_type_code,
                              sort_order,
                              occ_code,
-                             occ_description, client_prod_job_num_id,prod_job_num, prod_job_desc, ac_ln1, ac_ln2, tk1_val, tk2_val, tk3_val, tk4_val, tk5_val, tk6_val, tk7_val, tk8_val, tk9_val, tk10_val, cost_code_hdr,
-                             cost_code
+                             occ_description, client_prod_job_num_id, prod_job_num, prod_job_desc, ac_ln1, ac_ln2, tk1_val, tk2_val, tk3_val, tk4_val, tk5_val, tk6_val, tk7_val, tk8_val, tk9_val,
+                             tk10_val,
+                             cost_code_hdr
                              ,
-                             payment_type,
-                             calc_rate, rate_units, is_hide_rate, is_billable_deduction, timecard_type) AS Consecutive_group_id,
+                             cost_code, payment_type, calc_rate, rate_units, is_hide_rate, is_billable_deduction, timecard_type) AS Consecutive_group_id,
                            a.prev_work_end_date,
                            a.work_start_date,
                            a.occ_description
@@ -1404,11 +1456,14 @@ AS
                                      ,
                                      sort_order,
                                      occ_code,
-                                     occ_description, client_prod_job_num_id,prod_job_num, prod_job_desc, ac_ln1, ac_ln2, tk1_val, tk2_val, tk3_val, tk4_val, tk5_val, tk6_val, tk7_val, tk8_val, tk9_val, tk10_val,
-                                     cost_code_hdr,
-                                     cost_code,
-                                     payment_type,
-                                     calc_rate, rate_units, is_hide_rate, is_billable_deduction, timecard_type
+                                     occ_description, client_prod_job_num_id, prod_job_num, prod_job_desc, ac_ln1, ac_ln2, tk1_val, tk2_val, tk3_val, tk4_val, tk5_val, tk6_val, tk7_val, tk8_val,
+                                     tk9_val
+                                     ,
+                                     tk10_val
+                                     ,
+                                     cost_code_hdr
+                                     ,
+                                     cost_code, payment_type, calc_rate, rate_units, is_hide_rate, is_billable_deduction, timecard_type
                                        ORDER BY work_start_date, work_end_date, table_id) AS prev_work_end_date,
                                    *
                             FROM   #beatx) AS a) AS temp1;
@@ -1438,7 +1493,7 @@ AS
                    sort_order,
                    occ_code,
                    occ_description,
-			    client_prod_job_num_id,
+                   client_prod_job_num_id,
                    prod_job_num,
                    prod_job_desc,
                    MIN(work_start_date) work_start_date,
@@ -1487,7 +1542,7 @@ AS
               sort_order,
               occ_code,
               occ_description,
-		    client_prod_job_num_id,
+              client_prod_job_num_id,
               prod_job_num,
               prod_job_desc,
               ac_ln1,
@@ -1762,7 +1817,8 @@ AS
                                                                                                                                             END)),
         Ded_type.deduction_type + ' - '
         + Ded_type.[description]
-	   HAVING SUM(isnull(ded.amount, 0))!=0
+      HAVING
+        SUM(isnull(ded.amount, 0)) != 0
 
       --  Garnishments
       INSERT INTO #beatxgartrust
@@ -2028,7 +2084,7 @@ AS
              MAX(am_customer_num) AS Am_customer_num,
              MAX(client_type) AS client_type,
              MAX(proj_name) AS Proj_name,
-			 MAX(project_id) AS project_id,
+             MAX(project_id) AS project_id,
              MAX(job_number) AS Job_number,
              MAX(description) AS Description,
              MAX(am_job_num) AS Am_job_num,
@@ -2096,7 +2152,7 @@ AS
                                               concat(',', Proj1.proj_name)
                                              FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
                          END AS Proj_name,
-						 proj.project_id,
+                         proj.project_id,
                          STUFF((SELECT DISTINCT
                                        concat(',', Proj1.job_number)
                                 FROM   Capspay.Cl_Project proj1
@@ -2283,7 +2339,7 @@ AS
                  #beaagg.am_customer_num AS am_customer_num,
                  #beaagg.client_type AS client_type,
                  #beaagg.proj_name AS Proj_Name,
-				 #beaagg.project_id AS project_id,
+                 #beaagg.project_id AS project_id,
                  #beaagg.job_number AS job_number,
                  #beaagg.[description] AS description,
                  #beaagg.am_job_num AS am_job_num,
@@ -2393,7 +2449,7 @@ AS
                  Ig.invoice_group_id AS idInvoice_group,
                  Inv.invoice_num AS invoice_num,
                  --  transactions
-			  #beatx.client_prod_job_num_id,
+                 #beatx.client_prod_job_num_id,
                  #beatx.prod_job_num,
                  #beatx.prod_job_desc AS prod_job_desc,
                  #beatx.work_start_date AS work_start_date,
@@ -2453,15 +2509,17 @@ AS
                      0
                  END AS is_CPJN_report,
                  CASE
-                   WHEN LEN(ISNULL(tk2_val, '') + ISNULL(tk3_val, '') + ISNULL(tk4_val, '') + ISNULL(tk5_val, '')) > 0
-                         OR #beakeys.is_features = 1 
-					THEN
+                   WHEN LEN(isnull(tk2_val, '') + isnull(tk3_val, '')
+                            + isnull(tk4_val, '') + isnull(tk5_val, '')) > 0
+                         OR #beakeys.is_features = 1 THEN
                      1
                    ELSE
                      0
                  END AS is_print_ln1,
                  CASE
-                   WHEN LEN(ISNULL(tk6_val, '') + ISNULL(tk7_val, '') + ISNULL(tk8_val, '') + ISNULL(tk9_val, '') + ISNULL(tk10_val, '')) > 0 THEN
+                   WHEN LEN(isnull(tk6_val, '') + isnull(tk7_val, '')
+                            + isnull(tk8_val, '') + isnull(tk9_val, '')
+                            + isnull(tk10_val, '')) > 0 THEN
                      1
                    ELSE
                      0
@@ -2562,211 +2620,212 @@ AS
       LEFT JOIN  #state_withholding ON Eor_emp_addr.eor_employee_id = #state_Withholding.eor_employee_id
                                        AND #beakeys.as_of_date = #state_Withholding.as_of_date
 
-    SELECT eor_name,
-           logo_path,
-           process_center_name,
-           addr_line_1,
-           addr_line_2,
-           addr_city,
-           addr_state,
-           addr_zip,
-           addr_country,
-           phone,
-           client_name,
-           am_customer_num,
-           client_type,
-           proj_name,
-           project_id,
-           job_number,
-           description,
-           am_job_num,
-           aggregate_by,
-           aggregate_by_header,
-           batches,
-           batch_notes,
-           pay_date,
-           idproject_employee,
-           ideor_employee,
-           employee_name,
-           ssn,
-           ssn_masked,
-           employee_number,
-           emp_address,
-           agent_name,
-           agent_address,
-           corp_name,
-           fed_id,
-           corp_address,
-           employee_type,
-           filing_status,
-           num_allowances,
-           additional_wh,
-           is_fwt_exempt,
-           exempt_expiry,
-           res_state,
-           pay_frequency,
-           res_statetaxfiling,
-           other_statetaxfiling,
-           sui_state,
-           idinvoice_group,
-           invoice_num,
-		 client_prod_job_num_id,
-           prod_job_num,
-           prod_job_desc,
-           work_start_date,
-           work_end_date,
-           tx_type,
-           union_id,
-           work_state,
-           loc_code,
-           loc_name,
-           loc_state,
-           contract_type,
-           contract_name,
-           wcomp_type_code,
-           sort_order,
-           occ_code,
-           occ_description,
-           ac_ln1,
-           ac_ln2,
-           tk1_val,
-           tk2_val,
-           tk3_val,
-           tk4_val,
-           tk5_val,
-           tk6_val,
-           tk7_val,
-           tk8_val,
-           tk9_val,
-           tk10_val,
-           cost_code_hdr,
-           cost_code,
-           payment_type,
-           SUM(pay_units) AS pay_units,
-           calc_rate,
-           SUM(pay_amount) AS pay_amount,
-           SUM(pension_hours) AS pension_hours,
-           rate_units,
-           is_hide_rate,
-           SUM(vac_hol_paid) AS vac_hol_paid,
-           SUM(holiday_accrued) AS holiday_accrued,
-           is_billable_deduction,
-           is_cpjn_report,
-           is_print_ln1,
-           is_print_ln2,
-           is_dd,
-           is_paper_less,
-           username,
-           hour_units,
-           sort_by_aggregate,
-           start_of_week,
-           @V_Print_Params AS Params
-    FROM   #tmp_results
-    GROUP  BY
-      eor_name,
-      logo_path,
-      process_center_name,
-      addr_line_1,
-      addr_line_2,
-      addr_city,
-      addr_state,
-      addr_zip,
-      addr_country,
-      phone,
-      client_name,
-      am_customer_num,
-      client_type,
-      proj_name,
-      project_id,
-      job_number,
-      description,
-      am_job_num,
-      aggregate_by,
-      aggregate_by_header,
-      batches,
-      batch_notes,
-      pay_date,
-      idproject_employee,
-      ideor_employee,
-      employee_name,
-      ssn,
-      ssn_masked,
-      employee_number,
-      emp_address,
-      agent_name,
-      agent_address,
-      corp_name,
-      fed_id,
-      corp_address,
-      employee_type,
-      filing_status,
-      num_allowances,
-      additional_wh,
-      is_fwt_exempt,
-      exempt_expiry,
-      res_state,
-      pay_frequency,
-      res_statetaxfiling,
-      other_statetaxfiling,
-      sui_state,
-      idinvoice_group,
-      invoice_num,client_prod_job_num_id,
-      prod_job_num,
-      prod_job_desc,
-      work_start_date,
-      work_end_date,
-      tx_type,
-      union_id,
-      work_state,
-      loc_code,
-      loc_name,
-      loc_state,
-      contract_type,
-      contract_name,
-      wcomp_type_code,
-      sort_order,
-      occ_code,
-      occ_description,
-      ac_ln1,
-      ac_ln2,
-      tk1_val,
-      tk2_val,
-      tk3_val,
-      tk4_val,
-      tk5_val,
-      tk6_val,
-      tk7_val,
-      tk8_val,
-      tk9_val,
-      tk10_val,
-      cost_code_hdr,
-      cost_code,
-      payment_type,
-      calc_rate,
-      rate_units,
-      is_hide_rate,
-      is_billable_deduction,
-      is_cpjn_report,
-      is_print_ln1,
-      is_print_ln2,
-      is_dd,
-      is_paper_less,
-      username,
-      hour_units,
-      sort_by_aggregate,
-      start_of_week
-    ORDER  BY
-      sort_by_aggregate,
-      employee_name,
-      ssn,
-      fed_id,
-      start_of_week,
-      aggregate_by,
-      tx_type,
-      work_start_date,
-      sort_order,
-      payment_type,
-      iif(@P_Report_Id = 1, loc_code, NULL);
+      SELECT eor_name,
+             logo_path,
+             process_center_name,
+             addr_line_1,
+             addr_line_2,
+             addr_city,
+             addr_state,
+             addr_zip,
+             addr_country,
+             phone,
+             client_name,
+             am_customer_num,
+             client_type,
+             proj_name,
+             project_id,
+             job_number,
+             description,
+             am_job_num,
+             aggregate_by,
+             aggregate_by_header,
+             batches,
+             batch_notes,
+             pay_date,
+             idproject_employee,
+             ideor_employee,
+             employee_name,
+             ssn,
+             ssn_masked,
+             employee_number,
+             emp_address,
+             agent_name,
+             agent_address,
+             corp_name,
+             fed_id,
+             corp_address,
+             employee_type,
+             filing_status,
+             num_allowances,
+             additional_wh,
+             is_fwt_exempt,
+             exempt_expiry,
+             res_state,
+             pay_frequency,
+             res_statetaxfiling,
+             other_statetaxfiling,
+             sui_state,
+             idinvoice_group,
+             invoice_num,
+             client_prod_job_num_id,
+             prod_job_num,
+             prod_job_desc,
+             work_start_date,
+             work_end_date,
+             tx_type,
+             union_id,
+             work_state,
+             loc_code,
+             loc_name,
+             loc_state,
+             contract_type,
+             contract_name,
+             wcomp_type_code,
+             sort_order,
+             occ_code,
+             occ_description,
+             ac_ln1,
+             ac_ln2,
+             tk1_val,
+             tk2_val,
+             tk3_val,
+             tk4_val,
+             tk5_val,
+             tk6_val,
+             tk7_val,
+             tk8_val,
+             tk9_val,
+             tk10_val,
+             cost_code_hdr,
+             cost_code,
+             payment_type,
+             SUM(pay_units) AS pay_units,
+             calc_rate,
+             SUM(pay_amount) AS pay_amount,
+             SUM(pension_hours) AS pension_hours,
+             rate_units,
+             is_hide_rate,
+             SUM(vac_hol_paid) AS vac_hol_paid,
+             SUM(holiday_accrued) AS holiday_accrued,
+             is_billable_deduction,
+             is_cpjn_report,
+             is_print_ln1,
+             is_print_ln2,
+             is_dd,
+             is_paper_less,
+             username,
+             hour_units,
+             sort_by_aggregate,
+             start_of_week,
+             @V_Print_Params AS Params
+      FROM   #tmp_results
+      GROUP  BY
+        eor_name,
+        logo_path,
+        process_center_name,
+        addr_line_1,
+        addr_line_2,
+        addr_city,
+        addr_state,
+        addr_zip,
+        addr_country,
+        phone,
+        client_name,
+        am_customer_num,
+        client_type,
+        proj_name,
+        project_id,
+        job_number,
+        description,
+        am_job_num,
+        aggregate_by,
+        aggregate_by_header,
+        batches,
+        batch_notes,
+        pay_date,
+        idproject_employee,
+        ideor_employee,
+        employee_name,
+        ssn,
+        ssn_masked,
+        employee_number,
+        emp_address,
+        agent_name,
+        agent_address,
+        corp_name,
+        fed_id,
+        corp_address,
+        employee_type,
+        filing_status,
+        num_allowances,
+        additional_wh,
+        is_fwt_exempt,
+        exempt_expiry,
+        res_state,
+        pay_frequency,
+        res_statetaxfiling,
+        other_statetaxfiling,
+        sui_state,
+        idinvoice_group,
+        invoice_num,
+        client_prod_job_num_id,
+        prod_job_num,
+        prod_job_desc,
+        work_start_date,
+        work_end_date,
+        tx_type,
+        union_id,
+        work_state,
+        loc_code,
+        loc_name,
+        loc_state,
+        contract_type,
+        contract_name,
+        wcomp_type_code,
+        sort_order,
+        occ_code,
+        occ_description,
+        ac_ln1,
+        ac_ln2,
+        tk1_val,
+        tk2_val,
+        tk3_val,
+        tk4_val,
+        tk5_val,
+        tk6_val,
+        tk7_val,
+        tk8_val,
+        tk9_val,
+        tk10_val,
+        cost_code_hdr,
+        cost_code,
+        payment_type,
+        calc_rate,
+        rate_units,
+        is_hide_rate,
+        is_billable_deduction,
+        is_cpjn_report,
+        is_print_ln1,
+        is_print_ln2,
+        is_dd,
+        is_paper_less,
+        username,
+        hour_units,
+        sort_by_aggregate,
+        start_of_week
+      ORDER  BY
+        sort_by_aggregate,
+        employee_name,
+        ssn,
+        fed_id,
+        start_of_week,
+        aggregate_by,
+        tx_type,
+        work_start_date,
+        sort_order,
+        payment_type,
+        iif(@P_Report_Id = 1, loc_code, NULL);
 
       IF OBJECT_ID('tempdb..#BEAKeys') IS NOT NULL
         DROP TABLE #beakeys;
@@ -2796,4 +2855,4 @@ AS
         DROP TABLE #tmp_results;
   END;
 
-GO
+Go 
