@@ -10,6 +10,8 @@ AS
 
   BEGIN
       DECLARE @V_Cpjn_Id INT
+	  DECLARE @V_Eor_Id INT
+	  
       DECLARE @V_Error_Msg TABLE
         (
            id            INT IDENTITY,
@@ -28,6 +30,13 @@ AS
 
 	   IF OBJECT_ID('tempdb..#zz_eor_employees') IS NOT NULL
 		  DROP TABLE #zz_eor_employees;
+
+	   SELECT @V_Eor_Id = cl.Eor_Id FROM CapsPay.Cl_Client cl WITH (NOLOCK)
+	   INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK) ON cp.Client_Id = cl.Client_Id
+	   INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Project_Id = cp.Project_Id
+	   WHERE cl.Is_Deleted = 0 AND cp.Is_Deleted = 0 AND pb.Is_Deleted =  0
+	   AND pb.Batch_Id = @P_Batch_Id;
+
 
 	   SELECT tch.Timecard_Header_Id, em.Employee_Id, em.Last_Name, em.First_Name, em.Ssn
 	   INTO #zz_tch
@@ -49,6 +58,7 @@ AS
 	   INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
 	   INNER JOIN #zz_tch_employees t1 ON t1.First_Name = em.First_Name AND t1.Last_Name = em.Last_Name AND t1.Ssn = em.SSN
 	   WHERE eo.Is_Deleted = 0 AND em.Is_Deleted = 0 
+	   AND eo.Eor_Id = @V_Eor_Id
 	   GROUP BY eo.Eor_Employee_Master_Id, em.First_Name, em.Last_Name, em.SSN
 	   HAVING COUNT(eo.Eor_Employee_Id) = 1;
 
@@ -372,10 +382,11 @@ AS
       SELECT          DISTINCT
                       concat('Timecard header # ',CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg
       FROM            #tmp_gross_lines tcg
-	  INNER JOIN CapsPay.Tc_Timecard_Gross tcg1 ON tcg1.Timecard_Header_Id = tcg.Timecard_Header_Id AND tcg1.Is_Deleted = 0 AND tcg1.G_Gross > 0
+	  INNER JOIN CapsPay.Tc_Timecard_Gross tcg1 ON tcg1.Timecard_Header_Id = tcg.Timecard_Header_Id 
+			AND tcg1.Is_Deleted = 0
       LEFT OUTER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                 AND pt.is_deleted = 0
-      WHERE           (COALESCE(tcg.pay_type, '') = ''
+      WHERE      tcg1.G_Gross > 0 AND (COALESCE(tcg.pay_type, '') = ''
                         OR COALESCE(pt.pay_type_id, 0) = 0
                         OR COALESCE(pt.pay_type, '') = '---')
 
