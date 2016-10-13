@@ -31,9 +31,14 @@ AS
 
       DECLARE @V_Field_Delimiter VARCHAR(50)
 
-	  IF @P_Invoice_Group_To IS NULL SET @P_Invoice_Group_To = @P_Invoice_Group_From
-	  IF @P_Invoice_To IS NULL SET @P_Invoice_To = @P_Invoice_From
-	  IF @P_Batch_To IS NULL SET @P_Batch_To = @P_Batch_From
+      IF @P_Invoice_Group_To IS NULL
+        SET @P_Invoice_Group_To = @P_Invoice_Group_From
+
+      IF @P_Invoice_To IS NULL
+        SET @P_Invoice_To = @P_Invoice_From
+
+      IF @P_Batch_To IS NULL
+        SET @P_Batch_To = @P_Batch_From
 
       IF isnull(@P_Eor, 0) = 0 -- test/dev  
         BEGIN
@@ -131,7 +136,6 @@ AS
       --  --------------------------
       --  temp tables and variables
       --  --------------------------
-
       IF UPPER(@P_Rpt_Fmt) = 'CSV'
         SET @V_Field_Delimiter = '|'
       ELSE
@@ -139,7 +143,6 @@ AS
 
       IF @P_Invoice_State IS NULL
         SET @P_Invoice_State = 0 --  default to 'sent to accounting'
-
       IF @P_Order_By IS NULL
         SET @P_Order_By = 'Invoice'
 
@@ -422,8 +425,15 @@ AS
       INNER JOIN Capspay.Hg_Union_Contract unCont ON hgSchedule.union_contract_id = unCont.union_contract_id
       INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
       INNER JOIN Capspay.Hg_Contract cont ON unCont.contract_id = cont.contract_id
-      LEFT JOIN  Capspay.Hg_Union_Contract_Benefit_Group unContBenefit ON unCont.union_contract_id = unContBenefit.union_contract_id
-                                                                          AND unContBenefit.is_deleted = 0
+      LEFT JOIN  (SELECT DISTINCT
+                         union_contract_id,
+                         benefit_group_id,
+                         MAX(production_code) AS Production_Code
+                  FROM   Capspay.Hg_Union_Contract_Benefit_Group
+                  WHERE  is_deleted = 0			   
+                  GROUP  BY
+                   union_contract_id,
+                   benefit_group_id) unContBenefit ON unCont.union_contract_id = unContBenefit.union_contract_id
       LEFT JOIN  Capspay.Cc_Benefit_Group BenefitGroup ON unContBenefit.benefit_group_id = BenefitGroup.benefit_group_id
                                                           AND BenefitGroup.is_deleted = 0
       LEFT JOIN  Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
@@ -454,9 +464,9 @@ AS
       INSERT #tmpexport
       SELECT 0,
              'aaaaa',
-             concat('Inv #', @V_Field_Delimiter, 'Inv Date', @V_Field_Delimiter, 'Client', @V_Field_Delimiter, 'Batch #', @V_Field_Delimiter, 'Inv Grp #', @V_Field_Delimiter, 'Job Name', @V_Field_Delimiter,
-             'Union #',
-             @V_Field_Delimiter, 'Union Name', @V_Field_Delimiter, 'Amount', @V_Field_Delimiter) AS output_record
+             concat('Inv #', @V_Field_Delimiter, 'Inv Date', @V_Field_Delimiter, 'Client', @V_Field_Delimiter, 'Batch #', @V_Field_Delimiter, 'Inv Grp #', @V_Field_Delimiter, 'Job Name',
+             @V_Field_Delimiter,
+             'Union #', @V_Field_Delimiter, 'Union Name', @V_Field_Delimiter, 'Amount', @V_Field_Delimiter) AS output_record
 
       INSERT #tmpexport
       SELECT     1,
@@ -471,8 +481,8 @@ AS
                             union_id
                         END, concat(MAX(inv.invoice_num), batch.batch_id), union_id) AS ouput_sort,
                  concat(MAX(inv.invoice_num), @V_Field_Delimiter, CAST(MAX(prgroup.pay_date) AS VARCHAR(30)), @V_Field_Delimiter, MAX(cli.client_name), @V_Field_Delimiter, MAX(batch.batch_id),
-                 @V_Field_Delimiter,
-                 MAX(prgroup.invoice_group_id), @V_Field_Delimiter, MAX(proj.proj_name), @V_Field_Delimiter, union_id, @V_Field_Delimiter, union_name, @V_Field_Delimiter, SUM(amount)) AS output_record
+                 @V_Field_Delimiter, MAX(
+                 prgroup.invoice_group_id), @V_Field_Delimiter, MAX(proj.proj_name), @V_Field_Delimiter, union_id, @V_Field_Delimiter, union_name, @V_Field_Delimiter, SUM(amount)) AS output_record
       FROM       #tmpkeys
       INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.batch_id = batch.batch_id
                                            AND batch.is_deleted = 0
