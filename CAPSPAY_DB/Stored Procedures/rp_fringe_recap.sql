@@ -272,10 +272,12 @@ AS
         @Sql
 
       IF @P_Office_Id IS NOT NULL
-        SET @V_Param_String = @V_Param_String + 'Office: '
-                              + (SELECT process_center_name
+	  BEGIN
+        SET @V_Param_String = CONCAT(@V_Param_String,  'Office: ',
+                               (SELECT process_center_name
                                  FROM   Capspay.Ax_Office
-                                 WHERE  office_id = @P_Office_Id)
+                                 WHERE  office_id = @P_Office_Id),';    ')
+								 END
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
@@ -290,14 +292,14 @@ AS
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = CONCAT(@V_Param_String, 'Project : ', (SELECT DISTINCT
+            SET @V_Param_String = CONCAT(@V_Param_String, 'Project : ',  REPLACE((SELECT DISTINCT
                                                                                 STUFF((SELECT DISTINCT
                                                                                               CONCAT(';', icl.proj_name)
                                                                                        FROM   Capspay.Cl_Project icl
                                                                                        JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
                                                                                        ORDER  BY
                                                                                         CONCAT(';', icl.proj_name)
-                                                                                       FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
+                                                                                       FOR XML PATH ('')), 1, 1, '') AS Proj_Name),'&amp;','&'), ';    ')
         END
 
       IF @P_Client_Prod_Job_Num_Id IS NOT NULL
