@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                   @P_Is_Finalize      BIT,
@@ -27,12 +24,21 @@ AS
       DECLARE @V_Missing_Canada_Deductions INT=0
       DECLARE @V_Show_Id_Xxxxx INT=0
 
+	  DECLARE @V_Batch_Type VARCHAR(20)='CREW'
+
       SET @P_Return_Code=0
       SET @P_Error_Message=''
+
+	 
 
       BEGIN Try
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
+	     
+		  SELECT @V_Batch_Type = MAX(pb.Batch_Type)  FROM CapsPay.Pa_Batch pb
+		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id		
+		  WHERE pb.Is_Deleted = 0 AND inv.Is_Deleted = 0
+				AND inv.Invoice_Group_Id = @P_Invoice_Group_Id;
 
           SELECT *
           INTO   #tmp_gross_lines
@@ -711,8 +717,15 @@ AS
                                                                               AND Ps.is_deleted = 0
                           GROUP      BY
                            current_idpay_sheet) void_net ON Pay.pay_sheet_id = Void_net.pay_sheet_id
-          WHERE           ps_net_amount != pp_amount
-                           OR (ps_net_amount != (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) - COALESCE(garn_credit.garn_credit_amount, 0) + COALESCE(ps_orig_net_amount, 0)))
+          WHERE           ps_net_amount != pp_amount OR (
+						  ps_net_amount != 
+							 CASE WHEN @V_Batch_Type = 'Adjustment' THEN 
+								(pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) - COALESCE(garn_credit.garn_credit_amount, 0) + COALESCE(ps_orig_net_amount, 0))
+							 ELSE 
+								(pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) + COALESCE(garn_credit.garn_credit_amount, 0) + COALESCE(ps_orig_net_amount, 0))
+							 END 
+					)
+
 
           SET @V_Incorrect_Net = CASE
                                    WHEN @@ROWCOUNT < 0 THEN
@@ -853,4 +866,4 @@ AS
       END Catch
   END
 
-Go 
+
