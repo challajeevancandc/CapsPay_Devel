@@ -540,6 +540,7 @@ AS
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Fee clientFee ON billing.fee_type_id = clientFee.fee_type_id
+													AND proj.client_id = clientfee.client_id
                                                     AND clientFee.is_deleted = 0
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND batch.is_deleted = 0
