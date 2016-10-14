@@ -12,22 +12,22 @@
 	<parameter name="pProject_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String">
+	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.String">
+	<parameter name="pInvoiceGroup_to" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String">
+	<parameter name="pInvoice_from" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.String">
+	<parameter name="pInvoice_to" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pBatch_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String">
+	<parameter name="pBatch_to" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pUnionRange_from" class="java.lang.String">
@@ -36,22 +36,22 @@
 	<parameter name="pContract_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_from" class="java.lang.String">
+	<parameter name="pInvoiceDate_from" class="java.util.Date">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoiceDate_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_from" class="java.lang.String">
+	<parameter name="pCheckDate_from" class="java.util.Date">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_to" class="java.lang.String">
+	<parameter name="pCheckDate_to" class="java.util.Date">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkDate_from" class="java.lang.String">
+	<parameter name="pWorkDate_from" class="java.util.Date">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkDate_to" class="java.lang.String">
+	<parameter name="pWorkDate_to" class="java.util.Date">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pShowAdjustment" class="java.lang.Byte">
@@ -66,10 +66,10 @@
 	<parameter name="pPrintParams" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="peor" class="java.lang.String">
+	<parameter name="peor" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.String">
+	<parameter name="pUserId" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<queryString>
