@@ -138,21 +138,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 
-		int guaranteeDays = tch.getGuaranteeDays();
-		boolean allowSundayGross = true;
-		boolean allowSaturdayGross = true;
-
-		if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
-			if (totalWorkDays > guaranteeDays) {
-				if (guaranteeDays <= 5) {
-					allowSaturdayGross = false;
-					allowSundayGross = false;
-				} else if (guaranteeDays == 6) {
-					allowSundayGross = false;
-				}
-			}
-
-		}
 		for (CrewTimecardDayDto timecardDay : timecardDayList) {
 			String workStatus = timecardDay.getWorkStatus();
 			if (StringUtils.isBlank(workStatus) && timecardDay.getDeleted() == 1) {
@@ -160,7 +145,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 
 			String dow = EMPTY_STRING;
-			Calendar cal = Calendar.getInstance();
 			try {
 				Date gridDate = sdf.parse(timecardDay.getGridDate());
 				dow = sdfDow.format(gridDate);
@@ -901,6 +885,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						}
  						tcd.getTimecardGrossList().add(tcg);
 					}
+				}
+				
+				// reset weekly hours after 7th day
+				if (tcd.getGridDayNumber() == 7) {
+					htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
+					htgDetails.setPreviousWeekHours(BigDecimal.ZERO);
+					htgDetails.setPrevious1xWeekWorkHours(BigDecimal.ZERO);
+					htgDetails.setPreviousWeekWorkHours(BigDecimal.ZERO);
 				}
 
 			} 
@@ -2312,7 +2304,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			return;
 		}
 
-		BigDecimal prevTimeOut = BigDecimal.ZERO;
 		BigDecimal inTime = tcd.getTimeIn();
 		BigDecimal restTime = HOURS_24.subtract(prevDayTimeout); // 24 - prev
 																	// time out
@@ -2335,7 +2326,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Make any AM/PM adjustments. This is used on some of the DGA contracts
 		if (rvRule.getPmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
 			restTime = restTime.add(rvRule.getPmAdjustmentHours());
-			prevTimeOut = restTime;
 		}
 
 		if (rvRule.getAmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
