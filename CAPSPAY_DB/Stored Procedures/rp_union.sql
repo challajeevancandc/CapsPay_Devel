@@ -430,7 +430,7 @@ AS
 
       CREATE TABLE #tmp_work_state_id
         (
-           work_state_id INT
+           work_state_id VARCHAR(20)
         )
 
       SET @Sql='INSERT INTO #tmp_work_state_id Select '
