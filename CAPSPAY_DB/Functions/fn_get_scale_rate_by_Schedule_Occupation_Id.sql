@@ -31,9 +31,8 @@ AS
                               AND sr.effective_date > @p_work_date
                               AND sr.Is_Deleted = 0)
 
-      SET @return_scale_rate=(SELECT MAX(
+      SET @return_scale_rate=(SELECT TOP 1
 					(CASE WHEN benefit_hourly_scale_rate IS NULL OR benefit_hourly_scale_rate = 0 THEN ISNULL(hourly_scale_rate, 0) ELSE benefit_hourly_scale_rate END ) 
-					)
 
                               FROM   [CapsPay].hg_scale_rate sr WITH (NOLOCK)
                               WHERE  sr.Schedule_Occupation_Id = @p_idScheduleOccupation
