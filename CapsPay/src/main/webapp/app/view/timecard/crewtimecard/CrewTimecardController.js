@@ -3749,7 +3749,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		
 		if (me.retainColumns) return;
 		
-		if (showHalfDay && !retainColumns) {
+		if (showHalfDay && !me.retainColumns) {
 			halfDayColumn.setHidden(false);
 		} else {
 			if (halfDayColumn.isHidden()) {
