@@ -11,7 +11,8 @@ CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
                                                     @P_Order_By       VARCHAR(100),
                                                     @P_Is_Client_User BIT,
                                                     @P_Pageoffset     SMALLINT,
-                                                    @P_Pagelimit      SMALLINT)
+                                                    @P_Pagelimit      SMALLINT,
+										  @P_Filter_Param VARCHAR(200))
 AS
     SET Nocount ON
     SET TRANSACTION Isolation Level READ Uncommitted
@@ -258,7 +259,7 @@ AS
       ALTER TABLE #tmp_results
         ADD id INT IDENTITY
 
-      SET @Sql = 'INSERT INTO #tmp_results Select * From #tc_list ORDER BY '
+      SET @Sql = 'INSERT INTO #tmp_results Select * From #tc_list Where 1=1 '+ @P_Filter_Param+' ORDER BY '
                  + isnull(@P_Order_By, 'timecardHeaderId')
                  + ' OFFSET ' + CONVERT(VARCHAR, @P_Pageoffset)
                  + ' ROWS FETCH NEXT '
