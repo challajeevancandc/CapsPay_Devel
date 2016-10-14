@@ -20,7 +20,7 @@ CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office           VARCHAR(50),
                                    @P_Invoice_Date_To   DATE,
                                    @P_Check_Date_From   DATE,
                                    @P_Check_Date_to     DATE,
-                                   @P_Transmission_Date DATE,
+                                   @P_Transmission_Date VARCHAR(10),
                                    @P_Rpt_Fmt           VARCHAR(50),
                                    @P_User_Id           INT,
                                    @P_Eor              TINYINT
