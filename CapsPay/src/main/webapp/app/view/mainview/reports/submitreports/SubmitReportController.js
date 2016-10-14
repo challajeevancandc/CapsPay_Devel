@@ -662,12 +662,16 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					maxWidth : 100,
 					name : name + '_from',
 					format : Helper.getDefaultDateFormat(),
+					submitFormat : 'Y-m-d',
 					disabled : true,
+					selectOnFocus: true,
 					// value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					reference : 'fromDate' + i,
 					listeners : {
-						change : 'updateFromToValue'
+						blur : 'onDateRangeBlur',
+						focus : 'onDateRangeFocus'
+//						change : 'updateFromToValue'
 					}
 				}]
 			}, {
@@ -683,7 +687,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					margin : '0 0 0 20',
 					maxWidth : 100,
 					format : Helper.getDefaultDateFormat(),
+					submitFormat : 'Y-m-d',
 					name : name + '_to',
+					selectOnFocus: true,
 					disabled : true,
 					// value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -742,6 +748,36 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		} else {
 			me.lookupReference(toDateRef).setValue('');
 //			me.lookupReference('btnSubmitReport').disable();
+		}
+	},
+	
+	onDateRangeBlur : function(field, e) {
+		var me = this;
+		var currentDateRef = field.getReference();
+		var num = currentDateRef.replace('fromDate', '');
+		var fromDateRef = 'fromDate' + num;
+		var toDateRef = 'toDate' + num;
+		var toDateField = me.lookupReference(toDateRef)
+		field.suspendEvents();
+		if (e && e.stopEvent) e.stopEvent();
+		toDateField.suspendEvents();
+		if (fromDateCascade) {
+			toDateField.setValue(field.getValue());			
+		}
+		field.resumeEvents();
+		toDateField.resumeEvents();
+	},
+	onDateRangeFocus : function(field) {
+		var me = this;
+		var currentDateRef = field.getReference();
+		var num = currentDateRef.replace('fromDate', '');
+		var fromDateRef = 'fromDate' + num;
+		var toDateRef = 'toDate' + num;
+		var toDateField = me.lookupReference(toDateRef);
+		if (Ext.isEmpty(toDateField.getValue()) || field.getValue() != toDateField.getValue()) {
+			fromDateCascade = true;
+		} else {
+			fromDateCascade = false;
 		}
 	},
 	
