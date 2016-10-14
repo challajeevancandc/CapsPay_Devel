@@ -617,7 +617,8 @@ AS
               idclient_prod_job_num,
               idunionlocal,
               idscheduleoccupation,
-              billing_state)
+              billing_state,
+		    tax_other)
       SELECT     #tmpkeys.idtimecard_header,
                  COALESCE(Billing.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0) AS Idclient_prod_job_num,
                  #tmpkeys.idunionlocal AS Idunionlocal,
@@ -632,7 +633,8 @@ AS
                         ELSE
                           Billing.state
                       END)
-                 END AS Billing_state
+                 END AS Billing_state,
+			  SUM(ISNULL(billing.amount, 0)) AS tax_other
       FROM       #tmpkeys
       INNER JOIN #tmptcdef ON #tmpkeys.idtimecard_header = #tmptcdef.idtimecard_header
       INNER JOIN Capspay.Tc_Timecard_Billing_Deduction billing ON #tmpkeys.idtimecard_header = Billing.timecard_header_id
