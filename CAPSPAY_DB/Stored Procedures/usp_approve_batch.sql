@@ -3,10 +3,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_approve_batch] (@P_Batch_Id BIGINT)
+ALTER PROCEDURE [CapsPay].[usp_approve_batch] (@P_Batch_Id BIGINT)
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       DECLARE @V_Cpjn_Id INT
@@ -15,7 +15,7 @@ AS
       DECLARE @V_Error_Msg TABLE
         (
            id            INT IDENTITY,
-           error_message VARCHAR(Max)
+           error_message VARCHAR(MAX)
         )
 
 
@@ -30,6 +30,19 @@ AS
 
 	   IF OBJECT_ID('tempdb..#zz_eor_employees') IS NOT NULL
 		  DROP TABLE #zz_eor_employees;
+	  
+	   -- Ticket# 1373  Updating tcg with batch's CPJN# if tcg has no CPJN#
+
+	   UPDATE  tcg
+	   SET     Client_Prod_Job_Num_Id = pb.client_prod_job_num_id
+	   FROM    CapsPay.Tc_Timecard_Gross tcg
+			 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+												 AND tch.is_deleted = 0
+			 INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+										AND pb.is_deleted = 0
+	   WHERE   tch.batch_id = @P_Batch_Id
+			 AND tcg.client_prod_job_num_id IS NULL
+			 AND pb.client_prod_job_num_id IS NOT NULL; 
 
 	   SELECT @V_Eor_Id = cl.Eor_Id FROM CapsPay.Cl_Client cl WITH (NOLOCK)
 	   INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK) ON cp.Client_Id = cl.Client_Id
@@ -89,7 +102,7 @@ AS
                         occ.occupation_id,
                         sched_occ.schedule_occupation_id,
                         sched_occ.occ_code,
-                        isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
+                        ISNULL(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
                         tcg.pay_type,
                         tcg.pay_type_id,
                         tch.eor_employee_id
@@ -146,7 +159,7 @@ AS
              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                     AND sched_occ.is_deleted = 0
              WHERE      tch.is_deleted = 0
-                        AND isnull(tch.timecard_type_id, 0) != 5
+                        AND ISNULL(tch.timecard_type_id, 0) != 5
                         AND tch.batch_id = @P_Batch_Id
               --Other Pay
               UNION ALL
@@ -168,7 +181,7 @@ AS
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                      AND sched_occ.is_deleted = 0
               WHERE      tch.is_deleted = 0
-                         AND isnull(tch.timecard_type_id, 0) != 5
+                         AND ISNULL(tch.timecard_type_id, 0) != 5
                          AND tch.batch_id = @P_Batch_Id) AS a
 
       INSERT INTO @V_Error_Msg
@@ -312,7 +325,7 @@ AS
              AND tch.batch_id = @P_Batch_Id
              AND tch.timecard_header_adjusted_from_id IS NULL
              AND LEN(COALESCE(tch.work_period_w, '')) < 6
-             AND isnull(tch.timecard_type_id, 0) != 5
+             AND ISNULL(tch.timecard_type_id, 0) != 5
 
       -- Check for deleted occupations
       IF EXISTS(SELECT 1
@@ -326,13 +339,13 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      concat(CASE
+                      CONCAT(CASE
                                WHEN COALESCE(eo.is_deleted, 0) != 0 THEN
                                  'Timecard Header # '
                                  + CONVERT(VARCHAR, tcg.timecard_header_id)
                                  + ' - the employee-occ: '
                                ELSE
-                                 concat('Timecard Header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' - the schedule-occ ', COALESCE(sched.schedule_code, ''), ' ')
+                                 CONCAT('Timecard Header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' - the schedule-occ ', COALESCE(sched.schedule_code, ''), ' ')
                              END, tcg.occ_code
                                   + ' has been deleted or is not active') AS Compute_Msg
       FROM            #tmp_gross_lines tcg
@@ -380,7 +393,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      concat('Timecard header # ',CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg
+                      CONCAT('Timecard header # ',CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg
       FROM            #tmp_gross_lines tcg
 	  INNER JOIN CapsPay.Tc_Timecard_Gross tcg1 ON tcg1.Timecard_Header_Id = tcg.Timecard_Header_Id 
 			AND tcg1.Is_Deleted = 0
@@ -431,7 +444,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 concat('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg
+                 CONCAT('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg
       FROM       #tmp_gross_lines tcg
       INNER JOIN Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
                                                        AND occ.is_deleted = 0
