@@ -6,7 +6,7 @@
 
      <select id="getTimecardsList" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardDto">
     
-		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{isClientUser}, #{startIndex}, #{pageSize};
+		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{isClientUser}, #{startIndex}, #{pageSize}, #{filterParams};
     
     </select>
     

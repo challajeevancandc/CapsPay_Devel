@@ -59,6 +59,8 @@ import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.Filter;
+import com.capspay.utils.JsonUtil;
 
 @Service("timecardService")
 @Transactional
@@ -103,16 +105,46 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	EmailService emailService;
 
 	@Override
-	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
+	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
 		logger.info("TimecardServiceImpl -> getTimecardsList");
 		try {
 			List<TimecardDto> tcList = new ArrayList<TimecardDto>();
-			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize);
+			StringBuilder filterParams = getFilterParams(filter);
+			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filterParams.toString());
 			return tcList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	private StringBuilder getFilterParams(String filterParam) {
+
+		StringBuilder filterParams = new StringBuilder();
+
+		if (filterParam != null && !filterParam.isEmpty()) {
+
+			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
+
+			for (Filter filter : filterList) {
+				if ("lastName".equals(filter.getProperty())) {
+					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
+				} else if ("firstName".equals(filter.getProperty())) {
+					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
+				} else if ("ssn".equals(filter.getProperty())) {
+					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
+				} else if ("unions".equals(filter.getProperty())) {
+					filterParams.append(" AND unions LIKE '%" + filter.getValue() + "%'");
+				} else if ("occupationCode".equals(filter.getProperty())) {
+					filterParams.append(" AND occupationCode LIKE '%" + filter.getValue() + "%'");
+				} else if ("jobTitle".equals(filter.getProperty())) {
+					filterParams.append(" AND jobTitle LIKE '%" + filter.getValue() + "%'");
+				}
+			}
+		} else {
+			filterParams.append(EMPTY_STRING);
+		}
+		return filterParams;
 	}
 
 	@Override

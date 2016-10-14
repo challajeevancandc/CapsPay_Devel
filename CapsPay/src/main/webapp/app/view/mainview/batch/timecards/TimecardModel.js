@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 			model : 'CapsPay.model.batch.Timecard',
 			autoLoad : true,
 			autoDestroy : true,
-			remoteSort : false,
+			remoteSort : true,
 			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 				startParam : 'startIndex',
 				limitParam : 'pageSize',
 				sortParam : 'sortColumn',
-				directionParam : 'sortDirection',
+				directionParam : 'sortOrder',
 				actionMethods : {
 					read : 'GET'
 				},
