@@ -272,8 +272,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		}, {
 			text : 'Start of Week',
 			minWidth : 100,
-			dataIndex : 'startOfWeek',
-			filterField : true
+			dataIndex : 'startOfWeek'
 		}, {
 			text : 'Union',
 			minWidth : 100,
@@ -294,16 +293,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 150,
 			align : 'right',
 			dataIndex : 'totalGross',
-			renderer : Ext.util.Format.numberRenderer('0.00'),
-			filterField : true
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Estimated Gross',
 			minWidth : 150,
 			align : 'right',
 			dataIndex : 'estimatedGross',
 			reference : 'estimatedGrossColumn',
-			renderer : Ext.util.Format.numberRenderer('0.00'),
-			filterField : true
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Timecard Type',
 			minWidth : 120,
@@ -314,8 +311,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 120,
 			flex : 1,
 			reference : 'notesColumn',
-			dataIndex : 'notes',
-			filterField : true
+			dataIndex : 'notes'
 		}, {
 			text : 'Check Memo',
 			minWidth : 100,

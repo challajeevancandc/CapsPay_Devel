@@ -2032,7 +2032,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.lookupReference('timecardForm').reset();
 				}
 			}
-			me.lookupReference('timecardGrid').getStore().removeAll();
+			var currentGrid = me.lookupReference('timecardGrid');
+			currentGrid.getStore().removeAll();
+			currentGrid.getStore().clearFilter();
 			me.selectedRecordId = [];
 			me.getTimecardList();
 
@@ -2064,6 +2066,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var isShowErrored = me.lookupReference('cbErrors').getValue();
 		var isShowNotes = me.lookupReference('cbNotes').getValue();
 		var timecardListStore = me.getStore('timecardList');
+		timecardListStore.clearFilter();
 		// load timecards list
 		if (headerBatchId > 0) {
 			timecardListStore.getProxy().setExtraParams({
