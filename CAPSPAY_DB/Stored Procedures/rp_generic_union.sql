@@ -6,7 +6,7 @@ SET Quoted_identifier ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_generic_union] @P_Office              TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_generic_union] @P_Office              TINYINT,
                                               @P_Client_Id           VARCHAR(Max),
                                               @P_Project_Id          VARCHAR(Max),
                                               @P_Invoice_Group_From  BIGINT,
@@ -561,7 +561,7 @@ SELECT     MAX(aggregate_by) AS aggregate_by,
                  MAX(project_id) AS project_id,
                  MAX(project_employee_id) AS project_employee_id,
                  MAX(payroll_end_date) AS payroll_end_date,
-                 MAX(schedule_occupation_id) AS schedule_occupation_id,
+                 schedule_occupation_id AS schedule_occupation_id,
                  MAX(contract_id) AS contract_id,
                  MAX(contract_type) AS contract_type,
                  MAX(contract_name) AS contract_name,
@@ -1079,7 +1079,7 @@ SELECT     CASE @P_Aggregate_By
                  MAX(pcGross.project_employee_id),
                  MAX(iif(COALESCE(pcGross.work_end_date, pcGross.work_start_date) > tcHeader.start_of_week, COALESCE(pcGross.work_end_date, pcGross.work_start_date), tcHeader.start_of_week)) AS
                  payroll_end_date,
-                 MAX(pcGross.schedule_occupation_id),
+                 pcGross.schedule_occupation_id,
                  MAX(pcGross.contract_id),
                  MAX(ct.contract_type),
                  MAX(cont.contract_name),
@@ -1364,7 +1364,7 @@ SELECT     CASE @P_Aggregate_By
                  isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
                  MAX(pcGross.union_local_id),
                  MAX(pcGross.contract_id),
-                 MAX(pcGross.schedule_occupation_id),
+                 pcGross.schedule_occupation_id,
                  MAX(cli.client_id),
                  MIN(isnull(unContBenefit.rate_group, '')) AS rate_group,
                  iif(payType.description = 'DGA VACATION', 1, 0) AS is_dga_vacation
@@ -1489,12 +1489,12 @@ SELECT     CASE @P_Aggregate_By
              MAX(payroll_end_date) AS payroll_end_date,
              MAX(idunionlocal) AS idUnionLocal,
              MAX(idcontract) AS idContract,
-             MAX(idscheduleoccupation) AS idScheduleOccupation
+             idscheduleoccupation AS idScheduleOccupation
       FROM   #generic_union_keys
       GROUP  BY
         aggregate_by,
         idinvoice,
-        ideor_employee,
+        ideor_employee,idscheduleoccupation,
         ssn,
         ideor_loan_out_corp,
         idpay_sheet,
@@ -1519,14 +1519,14 @@ SELECT     CASE @P_Aggregate_By
              isnull(MAX(idtimecard_day), 0) AS idTimecard_day,
              MAX(CONVERT(SMALLINT, is_date_range)) AS is_date_range,
              MAX(payroll_end_date) AS payroll_end_date,
-             MAX(idscheduleoccupation) AS idScheduleOccupation
+             idscheduleoccupation AS idScheduleOccupation
       FROM   #generic_union_keys
       GROUP  BY
         aggregate_by,
         idinvoice,
         ideor_employee,
         ssn,
-        ideor_loan_out_corp,
+        ideor_loan_out_corp,idscheduleoccupation,
         idpay_sheet,
         idclient,
         idtimecard_header,
@@ -1551,14 +1551,14 @@ SELECT     CASE @P_Aggregate_By
              isnull(MAX(idtimecard_day), 0) AS idTimecard_day,
              MAX(is_date_range) AS is_date_range,
              MAX(payroll_end_date) AS payroll_end_date,
-             MAX(idscheduleoccupation) AS idScheduleOccupation
+             idscheduleoccupation AS idScheduleOccupation
       FROM   #generic_keys
       GROUP  BY
         aggregate_by,
         idinvoice,
         ideor_employee,
         ssn,
-        ideor_loan_out_corp,
+        ideor_loan_out_corp,idscheduleoccupation,
         idpay_sheet,
         idclient,
         idtimecard_header,
@@ -1632,7 +1632,7 @@ SELECT     CASE @P_Aggregate_By
                  billing.timecard_day_id,
                  'F' AS TxType,-- Fringe or Union Deduction
                  unCont.contract_id,
-                 MAX(COALESCE(billing.schedule_occupation_id, tcDay.schedule_occupation_id)) AS idScheduleOccupation,
+                 COALESCE(billing.schedule_occupation_id, tcDay.schedule_occupation_id) AS idScheduleOccupation,
                  MAX(frType.fringe_sub_type),
                  MAX([CapsPay].[fn_get_fringe_effective_date](billing.fr_fringe_line_id, tcDay.g_date)) AS fringe_effective_date,
                  -- MAX(billing.fringe_effective_date),
@@ -2956,7 +2956,9 @@ SELECT     CASE @P_Aggregate_By
              JOIN #t_occs t ON gd.idscheduleoccupation = t.schedule_occupation_id
                                AND gd.idcontract = t.contract_id
                                AND gd.idunionlocal = t.union_local_id
-                               AND gd.work_start_date = t.work_date;
+                               AND gd.work_start_date = t.work_date
+						 WHERE (@P_Rate_Group_From IS NULL OR t.rate_group IN (SELECT rate_group_id
+                                                        FROM   #tmp_rate_group_id))
 
       IF OBJECT_ID('tempdb..#t_occs') IS NOT NULL
         DROP TABLE #t_occs
