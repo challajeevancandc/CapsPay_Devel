@@ -519,7 +519,8 @@ AS
              AND (@P_Contract_from IS NULL
                    OR (cont.Contract_Id IN (SELECT contract_id
                                          FROM   #tmp_contract_id)))
-             AND office.Process_Center_Name = isnull(@P_Office, office.Process_Center_Name)
+                          AND (@P_Office IS NULL
+			 OR (office.Office_Id = @P_Office))
              AND (@P_Client_Id IS NULL
                    OR (cli.client_id IN (SELECT client_id
                                          FROM   #tmp_client_id)))
@@ -663,7 +664,8 @@ AS
              AND (@P_Contract_from IS NULL
                    OR (cont.contract_id IN (SELECT contract_id
                                            FROM   #tmp_contract_id)))
-             AND office.Process_Center_Name = isnull(@P_Office, office.Process_Center_Name)
+             AND (@P_Office IS NULL
+			 OR (office.Office_Id = @P_Office))
              AND (@P_Client_Id IS NULL
                    OR (cli.client_id IN (SELECT client_id
                                          FROM   #tmp_client_id)))
