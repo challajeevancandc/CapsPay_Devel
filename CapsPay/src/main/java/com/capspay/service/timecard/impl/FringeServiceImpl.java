@@ -894,6 +894,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setGuaranteeDays(fringeDetails.getGuaranteeDays());
 		previousFringeDetails.setWorkDayNumber(fringeDetails.getWorkDayNumber());
 		previousFringeDetails.setScheduleOccupationId(fringeDetails.getScheduleOccupationId());
+		previousFringeDetails.setOccupationId(fringeDetails.getOccupationId());
 		previousFringeDetails.setPayTypeCode(fringeDetails.getPayTypeCode());
 		previousFringeDetails.setDayProcessed(fringeDetails.isDayProcessed());
 		previousFringeDetails.setWeekProcessed(fringeDetails.isWeekProcessed());

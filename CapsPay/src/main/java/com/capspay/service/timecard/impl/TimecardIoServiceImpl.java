@@ -200,6 +200,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		
 		crewTimecardDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+		crewTimecardDto.setOccupationId(timecardHeader.getOccupationId());
 		
 		if (StringUtils.isNotBlank(crewTimecardDto.getTk1Value())) {
 
@@ -401,7 +402,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 						// tcg.setTimecardDayId(timecardDayDto.getTimecardDayId());
 						tcg.setTimecardHeaderId(timecardDayDto.getTimecardHeaderId());
-						tcg.setOccupationId(timecardDay.getOccupationId());
+						
+						if (timecardDay.getOccupationId() != null && timecardDay.getOccupationId() != 0) {
+							tcg.setOccupationId(timecardDay.getOccupationId());
+						} else {
+							tcg.setOccupationId(crewTimecardDto.getOccupationId());
+						}
 						tcg.setContractId(crewTimecardDto.getContractId());
 						tcg.setUnionId(crewTimecardDto.getUnionId());
 						tcg.setUnionLocalId(crewTimecardDto.getUnionLocalId());
