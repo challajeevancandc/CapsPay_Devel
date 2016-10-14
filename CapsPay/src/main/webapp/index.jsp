@@ -143,7 +143,7 @@ Build Number : <b> <%=buildNumber%> </b>
 </head>
 
 <body style="background-color:rgb(173, 212, 243)">
-	<div> <br/><br/><br/><b style="color:red;font-size:25">Chrome is the only supported browser for the CAPS Pay External Portal. Please login using Chrome for full system functionality. </b> </div>
+	<div> <br/><br/><br/><b style="color:red;font-size:25">Chrome and Safari are the only supported browsers for CAPS Pay External Portal. The recommended browser for the Portal is Chrome. </b> </div>
  	<div id="intialLoadinMask" class="cs-loader">
         <div class="cs-loader-inner">
             <label><ul><li> </li> </ul></label>
