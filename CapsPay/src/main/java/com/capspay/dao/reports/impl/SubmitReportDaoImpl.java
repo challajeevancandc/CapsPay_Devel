@@ -68,7 +68,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql) {
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, int eorId) {
 		List<ParamsComboDto> paramsComboDtos = new ArrayList<ParamsComboDto>();
 		List<ParamsComboDto> detailParamsComboDtos = new ArrayList<ParamsComboDto>();
 		String defaultValue = null; 
@@ -110,6 +110,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				params.put("searchValue", searchValueParam);
 				params.put("orderBy", sourceDisplayValueParam);
 				params.put("sourceTable", "CapsPay." + sourceTable);
+				params.put("eorId", eorId);
 				
 				if (searchValue == null || searchValue.trim().isEmpty()) {
 					if (sourceTable.equals("pr_vendor")) {
