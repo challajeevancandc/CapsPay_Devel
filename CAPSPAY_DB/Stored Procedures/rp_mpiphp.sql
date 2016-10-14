@@ -1828,6 +1828,7 @@ AS
 					on tcHeader.timecard_header_id = tcg.timecard_header_id
 						and tcg.Is_Deleted = 0
                         AND tcHeader.Is_Deleted = 0
+			WHERE tcg.is_pensionable = 1
 			group by tcHeader.timecard_header_id
 
 			UPDATE #mpi_data
