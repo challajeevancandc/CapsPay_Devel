@@ -185,11 +185,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql) throws Exception {
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, int eorId) throws Exception {
 		logger.info("SubmitReportServiceImpl -> populateReportParamCombo");
 		List<ParamsComboDto> paramsComboDtoList = new ArrayList<ParamsComboDto>();
 		try {
-			paramsComboDtoList = this.submitReportDao.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, sourceSql, filter, searchValue, defaultSql);
+			paramsComboDtoList = this.submitReportDao.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, sourceSql, filter, searchValue, defaultSql, eorId);
 		} catch (BeansException e) {
 			e.printStackTrace();
 			throw e;

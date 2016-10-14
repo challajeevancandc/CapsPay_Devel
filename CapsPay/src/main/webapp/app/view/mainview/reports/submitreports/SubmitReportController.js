@@ -393,7 +393,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				sourceReportValue : me.tempParamList[num].get('sourceReportValue'),
 				sourceSql : me.tempParamList[num].get('sourceSql'),
 				filter : me.tempParamList[num].get('filter'),
-				searchValue : fromRange.getRawValue()
+				searchValue : fromRange.getRawValue(),
+				eorId : Helper.getEorId()
 			});
 			fromRange.getStore().load();
 			fromRange.getStore().clearFilter();
@@ -804,7 +805,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			sourceSql : record.get('sourceSql'),
 			filter : record.get('filter'),
 			searchValue : '',
-			defaultSql : record.get('defaultSql')
+			defaultSql : record.get('defaultSql'),
+			eorId : Helper.getEorId() 
 		}, false);
 
 		store.load(function(records, operation, success) {
@@ -1241,7 +1243,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			sourceReportValue : record.get('sourceReportValue'),
 			sourceSql : record.get('sourceSql'),
 			filter : record.get('filter'),
-			searchValue : ''
+			searchValue : '',
+			eorId : Helper.getEorId()
 		}, true);
 		return store;
 	},

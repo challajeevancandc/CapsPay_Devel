@@ -18,7 +18,7 @@ public interface SubmitReportService {
 
 	List<ReportParamsDto> getSubmitReportParams(String reportCode) throws Exception;
 
-	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql) throws Exception;
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, int eorId) throws Exception;
 
 	Map<String, String> buildReport(Map<String, String> parameters) throws Exception;
 
