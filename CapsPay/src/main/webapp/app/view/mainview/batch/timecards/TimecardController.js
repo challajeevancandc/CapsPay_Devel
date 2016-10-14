@@ -2809,7 +2809,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbComputeBatchBtn').show();
 		}
 
-		if (batchStatus == "Approved" && Permission.isUserAuthorized("PcWorkBatch", null) && Permission.isUserAuthorized("PcWorkBatchPreInv", null)) {
+		if (batchStatus == "Approved" && Permission.isUserAuthorized("PcWorkBatch", null) && Permission.isUserAuthorized("PcWorkBatchPreInv", null) && !Helper.isClientUser()) {
 			me.lookupReference('tbPreInvoiceBtn').show();
 		} else {
 			me.lookupReference('tbPreInvoiceBtn').hide();

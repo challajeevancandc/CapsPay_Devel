@@ -932,7 +932,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					iconCls : 'magnifier-icon',
 					tooltip : 'Find Signatory',
 					cls : 'searchButton',
-					margin : '7 0 0 0',
 					listeners : {
 						click : 'onFindSignatoryBtnClick'
 					}
