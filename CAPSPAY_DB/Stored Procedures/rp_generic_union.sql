@@ -1694,7 +1694,8 @@ SELECT     CASE @P_Aggregate_By
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcHeader.timecard_header_id = tcha.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN Capspay.Tc_Fringe billing ON tcHeader.timecard_header_id = billing.timecard_header_id
-                                              AND billing.is_deleted = 0
+                                              AND billing.Schedule_Occupation_Id=generic_keys.idscheduleoccupation
+									 AND billing.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Day tcDay ON billing.timecard_header_id = tcDay.timecard_header_id
                                                   AND billing.timecard_day_id = tcDay.timecard_day_id
                                                   AND tcDay.is_deleted = 0
