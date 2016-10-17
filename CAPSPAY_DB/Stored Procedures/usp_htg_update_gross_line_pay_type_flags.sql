@@ -8,16 +8,14 @@ CREATE  PROCEDURE [CapsPay].[usp_htg_update_gross_line_pay_type_flags] @P_Timeca
 AS
   BEGIN
       SET Nocount ON;
-	 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      IF @P_Timecard_Header_Id IS NULL
-         AND @P_Batch_Id  IS NULL
+      IF @P_Timecard_Header_Id = 0 
+         AND @P_Batch_Id  = 0
         BEGIN
             RETURN;
         END;
 
-      BEGIN TRY
-      BEGIN TRAN
+      BEGIN Try
           --Update pay_type in tc gross table using gross mapping;
           UPDATE Capspay.Tc_Timecard_Gross
           SET    Tc_timecard_gross.pay_type = Pay.sugm_pay_type
@@ -184,7 +182,7 @@ AS
 		    INNER JOIN CapsPay.Su_Location loc ON loc.Location_Id = tch.Location_Id AND loc.Is_Deleted=0
 		    WHERE (@P_Batch_Id = 0  OR tch.batch_id = @P_Batch_Id)
 				  AND (@P_Timecard_Header_Id = 0 OR tch.timecard_header_id = @P_Timecard_Header_Id);
-COMMIT TRAN;
+
 
           EXEC Capspay.usp_htg_update_timecard_header_totals
             @P_Timecard_Header_Id;
@@ -193,8 +191,7 @@ COMMIT TRAN;
 
       END Try
 
-      BEGIN CATCH
-      ROLLBACK TRAN;
+      BEGIN Catch
           THROW;
       END Catch
   END
