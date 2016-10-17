@@ -9,11 +9,14 @@ CREATE PROCEDURE [CapsPay].[usp_htg_tc_employee_fringe_to_tc_gross_insert] @P_Ba
 AS
   BEGIN
       SET Nocount ON;
+	 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       BEGIN Try
           IF @P_Batch_Id IS NULL
               OR @P_User_Id IS NULL
             RETURN;
+
+		  
 
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
@@ -26,7 +29,7 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_timecard_gross_remap') IS NOT NULL
             DROP TABLE #tmp_timecard_gross_remap
-
+BEGIN TRAN
           SELECT *
           INTO   #tmp_gross_lines
           FROM   Capspay.Vw_Gross_Lines gl
@@ -1141,12 +1144,15 @@ AS
                                                      AND T2.is_deleted = 0
           WHERE  SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
 
+		COMMIT TRAN;
+
           EXEC Capspay.[usp_htg_update_gross_line_pay_type_flags]
             @P_Timecard_Header_Id,
-            @P_Batch_Id
+            NULL
       END Try
 
-      BEGIN Catch
+      BEGIN CATCH
+      ROLLBACK TRAN;
           THROW;
       END Catch
 
