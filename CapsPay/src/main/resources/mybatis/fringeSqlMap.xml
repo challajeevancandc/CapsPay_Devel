@@ -499,7 +499,7 @@
 	</select>
 	
 	<select id="insertPayCardGrossForEmployeeFringe" parameterType="java.util.Map">
-		EXEC capspay.usp_htg_tc_employee_fringe_to_tc_gross_insert null, #{timecardHeaderId}, #{updateUser}; 		
+		EXEC capspay.usp_htg_tc_employee_fringe_to_tc_gross_insert #{batchId}, #{timecardHeaderId}, #{updateUser}; 		
 	</select>
 	
 	<select id="checkTimecardIsErrored" parameterType="java.lang.Long" resultType="java.lang.Integer">

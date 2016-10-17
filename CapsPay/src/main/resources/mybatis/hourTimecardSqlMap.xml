@@ -577,7 +577,7 @@
      </update>
     
      <update id="updatePayCodesForFringes" parameterType="java.util.Map">
-     	EXEC CapsPay.usp_htg_update_fringes_pay_type_flags #{timecardHeaderId}, null;
+     	EXEC CapsPay.usp_htg_update_fringes_pay_type_flags #{timecardHeaderId}, #{batchId};
      </update>
      
     
