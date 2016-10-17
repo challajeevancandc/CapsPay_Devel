@@ -175,6 +175,19 @@ AS
     EXEC sp_executesql
       @Sql;
 
+    CREATE TABLE #tmp_work_state_id
+      (
+         work_state_id VARCHAR(20)
+      );
+
+    SET @Sql = 'INSERT INTO #tmp_work_state_id Select '
+                         + ''''
+                         + REPLACE(@P_Work_States, ',', ''' UNION ALL SELECT ''')
+                         + ''''
+
+    EXEC sp_executesql
+      @Sql;
+
     IF @P_Eor_Id IS NULL
       BEGIN
           SELECT *
@@ -352,7 +365,7 @@ AS
                AND (@P_Work_Date_From IS NULL
                      OR (tcg.work_start_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To))
                AND (@P_Work_States IS NULL
-                     OR (tcg.work_state IN (@P_Work_States)))
+                     OR (tcg.work_state IN (SELECT work_state_id FROM #tmp_work_state_id)))
                AND (inv_grp.is_sent_to_accounting = 1)
                AND (@P_Invoice_Date_From IS NULL
                      OR (inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
