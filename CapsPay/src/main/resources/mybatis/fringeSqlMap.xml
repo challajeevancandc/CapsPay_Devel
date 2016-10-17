@@ -439,37 +439,67 @@
 	
 	<select id="refreshTimecardHeader" parameterType="java.util.Map">
 		UPDATE  CapsPay.Tc_Timecard_Header
-		SET     total_Gross = COALESCE(( SELECT SUM(pay_amount)
-		                                 FROM   CapsPay.Vw_Gross_Lines
-		                                 WHERE  Timecard_header_id = #{timecardHeaderId}
-		                                        AND Is_Deleted = 0
+		SET     total_gross = COALESCE(( SELECT SUM(pay_amount)
+		                                 FROM   ( SELECT    g_gross AS pay_amount
+		                                          FROM      Capspay.Tc_Timecard_Gross
+		                                          WHERE     timecard_header_id = #{timecardHeaderId}
+		                                                    AND is_deleted = 0
+		                                          UNION ALL
+		                                          SELECT    expense_amount
+		                                          FROM      Capspay.Tc_Expense
+		                                          WHERE     timecard_header_id = #{timecardHeaderId}
+		                                                    AND is_deleted = 0
+		                                          UNION ALL
+		                                          SELECT    other_pay_total_gross
+		                                          FROM      Capspay.Tc_Other_Pay
+		                                          WHERE     timecard_header_id = #{timecardHeaderId}
+		                                                    AND is_deleted = 0
+		                                        ) AS a
 		                               ), 0),
-		        Start_Of_Week = ( SELECT    CASE WHEN #{previousTypecardTypeId} IS NOT NULL
-		                                         THEN #{startOfWeek}
-		                                         ELSE MIN(work_start_date)
-		                                    END
-		                          FROM      CapsPay.Vw_Gross_Lines
-		                          WHERE     Timecard_header_id = #{timecardHeaderId}
-		                                    AND Is_DELETED = 0
+		        start_of_week = ( SELECT    MIN(work_start_date)
+		                          FROM      ( SELECT    CASE WHEN #{previousTypecardTypeId} IS NOT NULL
+		                                                     THEN #{startOfWeek}
+		                                                     ELSE work_start_date
+		                                                END AS work_start_date
+		                                      FROM      CapsPay.Tc_Timecard_Gross
+		                                      WHERE     timecard_header_id = #{timecardHeaderId}
+		                                                AND is_deleted = 0
+		                                      UNION ALL
+		                                      SELECT    CASE WHEN #{previousTypecardTypeId} IS NOT NULL
+		                                                     THEN #{startOfWeek}
+		                                                     ELSE expense_date
+		                                                END
+		                                      FROM      CapsPay.Tc_Expense
+		                                      WHERE     timecard_header_id = #{timecardHeaderId}
+		                                                AND is_deleted = 0
+		                                      UNION ALL
+		                                      SELECT    CASE WHEN #{previousTypecardTypeId} IS NOT NULL
+		                                                     THEN #{startOfWeek}
+		                                                     ELSE other_pay_date
+		                                                END
+		                                      FROM      CapsPay.Tc_Other_Pay
+		                                      WHERE     timecard_header_id = #{timecardHeaderId}
+		                                                AND is_deleted = 0
+		                                    ) AS a
 		                        ),
-		        Union_Local_Id = ( SELECT   tcg.Union_Local_Id
-		                           FROM     CapsPay.Vw_Gross_Lines tcg
-		                                    INNER JOIN CapsPay.pr_pay_type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+		        union_local_id = ( SELECT   tcg.union_local_id
+		                           FROM     CapsPay.Tc_Timecard_Gross tcg
+		                                    INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
 		                           WHERE    tcg.timecard_header_id = #{timecardHeaderId}
 		                                    AND tcg.is_deleted = 0
 		                           ORDER BY tcg.work_start_date,
 		                                    pt.pay_type,
 		                                    tcg.scale
-		                                    OFFSET 0 ROWS 
-		                FETCH NEXT 1 ROWS ONLY
+		                                    OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
 		                         ),
-		        total_Expenses = 0,
-		        total_OtherPay = 0
-		WHERE   Timecard_header_id = #{timecardHeaderId};
+		        total_expenses = 0,
+		        total_otherpay = 0
+		WHERE   timecard_header_id = #{timecardHeaderId}; 
+
 	</select>
 	
 	<select id="insertPayCardGrossForEmployeeFringe" parameterType="java.util.Map">
-		EXEC capspay.usp_htg_tc_employee_fringe_to_tc_gross_insert #{batchId}, #{timecardHeaderId}, #{updateUser}; 		
+		EXEC capspay.usp_htg_tc_employee_fringe_to_tc_gross_insert null, #{timecardHeaderId}, #{updateUser}; 		
 	</select>
 	
 	<select id="checkTimecardIsErrored" parameterType="java.lang.Long" resultType="java.lang.Integer">

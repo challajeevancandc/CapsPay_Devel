@@ -175,8 +175,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
 						if (timecard.getTimecardTypeId() == 5) {
 							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
-							fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
-							fringeDao.refreshTimecardHeader(timecard);
+							insertPayCardGrossForEmployeeFringe(fringeDetails);
+							refreshTimecardHeader(timecard);
 						} else {
 							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using sp_accept_batch
 							//sqlMapper.insert("TcFringeSqlMap.insertPayCardGross", fringeDetails);
@@ -210,12 +210,23 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	private void refreshTimecardHeader(TimecardHeaderDto timecard) {
+		fringeDao.refreshTimecardHeader(timecard);
+	}
+
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	private void insertPayCardGrossForEmployeeFringe(TimecardFringeDto fringeDetails) {
+		fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
+	}
+
 	private boolean getContractCalculateFringes(long timecardHeaderId) {
 		boolean result;
 		result = fringeDao.getContractCalculateFringes(timecardHeaderId);
 		return result;
 	}
 
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	private boolean deleteEmployerFringeByPrimaryHeaderKey(long timecardHeaderId, int userId) {
 		boolean result = true;
 		try {
@@ -239,6 +250,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	private boolean deleteFringeByPrimaryHeaderKey(long timecardHeaderId, int userId) {
 		boolean result = true;
 		try {
@@ -262,6 +274,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	private boolean deleteTimecardGrossByPrimaryHeaderKey(long timecardHeaderId, int userId) {
 		boolean result = true;
 		try {
