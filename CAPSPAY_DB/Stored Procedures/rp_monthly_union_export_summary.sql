@@ -1,108 +1,106 @@
 SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
+
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_summary] @P_Office               VARCHAR(50),
-                                                        @P_Client_Id                VARCHAR(MAX),
-                                                        @P_Project_Id               VARCHAR(MAX),
-                                                        @P_Invoice_Group_From       BIGINT,
-                                                        @P_Invoice_Group_To         BIGINT,
-                                                        @P_Invoice_Num_From         BIGINT,
-                                                        @P_Invoice_Num_To           BIGINT,
-                                                        @P_Batch_Id_From            BIGINT,
-                                                        @P_Batch_Id_To              BIGINT,
-                                                        @P_Union_From               VARCHAR(50),
-                                                        @P_Union_To                 VARCHAR(50),
-                                                        @P_Contract_From            VARCHAR(50),
-                                                        @P_Contract_To              VARCHAR(50),
-                                                        @P_Work_State_From          VARCHAR(50),
-                                                        @P_Work_State_To            VARCHAR(50),
-                                                        @P_Invoice_Date_From        DATE,
-                                                        @P_Invoice_Date_To          DATE,
-                                                        @P_Check_Date_From          DATE,
-                                                        @P_Check_Date_To            DATE,
-                                                        @P_Work_Date_From           DATE,
-                                                        @P_Work_Date_To             DATE,
-                                                        @P_Transmission_Date        DATE,
-                                                        @P_Rpt_Fmt                  VARCHAR(50),
-                                                        @P_User_Id                  INT,
-                                                        @P_Eor                      TINYINT
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_summary] @P_Office             VARCHAR(50),
+                                                            @P_Client_Id          VARCHAR(MAX),
+                                                            @P_Project_Id         VARCHAR(MAX),
+                                                            @P_Invoice_Group_From BIGINT,
+                                                            @P_Invoice_Group_To   BIGINT,
+                                                            @P_Invoice_Num_From   BIGINT,
+                                                            @P_Invoice_Num_To     BIGINT,
+                                                            @P_Batch_Id_From      BIGINT,
+                                                            @P_Batch_Id_To        BIGINT,
+                                                            @P_Union_From         VARCHAR(MAX),
+                                                            @P_Contract_From      VARCHAR(MAX),
+                                                            @P_Work_State_From    VARCHAR(MAX),
+                                                            @P_Invoice_Date_From  DATE,
+                                                            @P_Invoice_Date_To    DATE,
+                                                            @P_Check_Date_From    DATE,
+                                                            @P_Check_Date_To      DATE,
+                                                            @P_Work_Date_From     DATE,
+                                                            @P_Work_Date_To       DATE,
+                                                            @P_Transmission_Date  DATE,
+                                                            @P_Rpt_Fmt            VARCHAR(50),
+                                                            @P_User_Id            INT,
+                                                            @P_Eor                TINYINT
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-	  /*
 
-
-
-
-EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
-                                                        @P_Client_Id  = NULL,
-                                                        @P_Project_Id  = NULL,
-                                                        @P_Invoice_Group_From  = NULL,
-                                                        @P_Invoice_Group_To  = NULL,
-                                                        @P_Invoice_Num_From =  '1000612880',
-                                                        @P_Invoice_Num_To  =  '1000612880',
-                                                        @P_Batch_Id_From  = NULL,
-                                                        @P_Batch_Id_To   = NULL,
-                                                        @P_Union_From  = NULL,
-                                                        @P_Union_To  = NULL,
-                                                        @P_Contract_From  = NULL,
-                                                        @P_Contract_To  = NULL,
-                                                        @P_Work_State_From  = NULL,
-                                                        @P_Work_State_To   = NULL,
-                                                        @P_Invoice_Date_From  = NULL,
-                                                        @P_Invoice_Date_To  = NULL,
-                                                        @P_Check_Date_From   = NULL,
-                                                        @P_Check_Date_To  = NULL,
-                                                        @P_Work_Date_From   = NULL,
-                                                        @P_Work_Date_To  = NULL,
-                                                        @P_Transmission_Date  = NULL,
-                                                        @P_Rpt_Fmt = 'CSV',
-                                                        @P_User_Id = 707,
-                                                        @P_Eor = 1
-
-
-EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
-                                                        @P_Client_Id  = NULL,
-                                                        @P_Project_Id  = NULL,
-                                                        @P_Invoice_Group_From  = NULL,
-                                                        @P_Invoice_Group_To  = NULL,
-                                                        @P_Invoice_Num_From =   NULL,
-                                                        @P_Invoice_Num_To  =  NULL,
-                                                        @P_Batch_Id_From  = NULL,
-                                                        @P_Batch_Id_To   = NULL,
-                                                        @P_Union_From  = NULL,
-                                                        @P_Union_To  = NULL,
-                                                        @P_Contract_From  = NULL,
-                                                        @P_Contract_To  = NULL,
-                                                        @P_Work_State_From  = NULL,
-                                                        @P_Work_State_To   = NULL,
-                                                        @P_Invoice_Date_From  = NULL,
-                                                        @P_Invoice_Date_To  = NULL,
-                                                        @P_Check_Date_From   = '2016-09-05',
-                                                        @P_Check_Date_To  = '2016-09-11',
-                                                        @P_Work_Date_From   = NULL,
-                                                        @P_Work_Date_To  = NULL,
-                                                        @P_Transmission_Date  = NULL,
-                                                        @P_Rpt_Fmt = 'CSV',
-                                                        @P_User_Id = 707,
-                                                        @P_Eor = 1
-
-
-
-
-
-
-	  */
-
+      /*
+      
+      
+      
+      
+      EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
+                                                           @P_Client_Id  = NULL,
+                                                           @P_Project_Id  = NULL,
+                                                           @P_Invoice_Group_From  = NULL,
+                                                           @P_Invoice_Group_To  = NULL,
+                                                           @P_Invoice_Num_From =  '1000612880',
+                                                           @P_Invoice_Num_To  =  '1000612880',
+                                                           @P_Batch_Id_From  = NULL,
+                                                           @P_Batch_Id_To   = NULL,
+                                                           @P_Union_From  = NULL,
+                                                           @P_Union_To  = NULL,
+                                                           @P_Contract_From  = NULL,
+                                                           @P_Contract_To  = NULL,
+                                                           @P_Work_State_From  = NULL,
+                                                           @P_Invoice_Date_From  = NULL,
+                                                           @P_Invoice_Date_To  = NULL,
+                                                           @P_Check_Date_From   = NULL,
+                                                           @P_Check_Date_To  = NULL,
+                                                           @P_Work_Date_From   = NULL,
+                                                           @P_Work_Date_To  = NULL,
+                                                           @P_Transmission_Date  = NULL,
+                                                           @P_Rpt_Fmt = 'CSV',
+                                                           @P_User_Id = 707,
+                                                           @P_Eor = 1
+      
+      
+      EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
+                                                           @P_Client_Id  = NULL,
+                                                           @P_Project_Id  = NULL,
+                                                           @P_Invoice_Group_From  = NULL,
+                                                           @P_Invoice_Group_To  = NULL,
+                                                           @P_Invoice_Num_From =   NULL,
+                                                           @P_Invoice_Num_To  =  NULL,
+                                                           @P_Batch_Id_From  = NULL,
+                                                           @P_Batch_Id_To   = NULL,
+                                                           @P_Union_From  = NULL,
+                                                           @P_Union_To  = NULL,
+                                                           @P_Contract_From  = NULL,
+                                                           @P_Contract_To  = NULL,
+                                                           @P_Work_State_From  = NULL,
+                                                           @P_Invoice_Date_From  = NULL,
+                                                           @P_Invoice_Date_To  = NULL,
+                                                           @P_Check_Date_From   = '2016-09-05',
+                                                           @P_Check_Date_To  = '2016-09-11',
+                                                           @P_Work_Date_From   = NULL,
+                                                           @P_Work_Date_To  = NULL,
+                                                           @P_Transmission_Date  = NULL,
+                                                           @P_Rpt_Fmt = 'CSV',
+                                                           @P_User_Id = 707,
+                                                           @P_Eor = 1
+      
+      
+      
+      
+      
+      
+      */
       DECLARE @SWGV_username VARCHAR(8000);
       DECLARE @SWGV_field_delimiter VARCHAR(8000);
       DECLARE @SWGV_pTransmissionDate VARCHAR(8000);
       DECLARE @SWGV_paramStr VARCHAR(8000);
       DECLARE @SWGV_rownum VARCHAR(8000);
-	  DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(MAX);
 
       -- IF pSortBy IS NOT NULL THEN SET @paramStr = CONCAT(@paramStr, 'Sort By: ', pSortBy, ';    '); END IF;
       -- IF pAggregateBy IS NOT NULL THEN SET @paramStr = CONCAT(@paramStr, 'Aggregate By: ', pAggregateBy, ';    '); END IF;
@@ -163,9 +161,22 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
         DROP TABLE #tFringeSum
 
       ----------------------------------------------------------------------------------------------------
+      IF @P_Work_State_From IS NOT NULL
+        SET @P_Work_State_From = ''''
+                                 + REPLACE(@P_Work_State_From, ',', ''',''')
 
+      CREATE TABLE #tmp_work_state
+        (
+           work_state VARCHAR(10)
+        )
 
-	  CREATE TABLE #tmp_client_id
+      SET @Sql='INSERT INTO #tmp_work_state Select '
+               + REPLACE(@P_Work_State_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_client_id
         (
            client_id INT
         )
@@ -187,12 +198,32 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
       EXEC sp_executesql
         @Sql
 
-      SET @SWGV_username = (SELECT isnull(CONVERT(VARCHAR, first_Name), '')
-                                   + ' ' + isnull(CONVERT(VARCHAR, last_name), '')
-                            FROM   [CapsPay].sys_security_user
-                            WHERE  Security_user_id = @P_User_Id)
+      CREATE TABLE #tmp_contract_id
+        (
+           contract_id INT
+        )
 
+      SET @Sql='INSERT INTO #tmp_contract_id Select '
+               + REPLACE(@P_Contract_From, ',', ' UNION ALL Select ')
 
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_union_local_id
+        (
+           union_local_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_union_local_id Select '
+               + REPLACE(@P_Union_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      SET @SWGV_username = (SELECT ISNULL(first_name, '') + ' '
+                                   + ISNULL(last_name, '')
+                            FROM   [CapsPay].Sys_Security_User
+                            WHERE  security_user_id = @P_User_Id)
 
       --  ---------------------------------
       --  check parameters/variables
@@ -212,24 +243,28 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = @SWGV_paramStr + 'Client: ' + @P_Client_Id
-
-            --IF @P_Client_Id_To IS NOT NULL
-            --   AND @P_Client_Id_To != @P_Client_Id_from
-            --  SET @SWGV_paramStr = @SWGV_paramStr + @P_Client_Id_To + ';   '
-            --ELSE
-              SET @SWGV_paramStr = @SWGV_paramStr + ';    '
+            SET @SWGV_paramStr = @SWGV_paramStr + 'Client: '
+                                 + (SELECT STUFF((SELECT DISTINCT
+                                                         CONCAT(';', icl.am_customer_num)
+                                                  FROM   Capspay.Cl_Client icl
+                                                  JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                  ORDER  BY
+                                                   CONCAT(';', am_customer_num)
+                                                  FOR XML PATH ('')), 1, 1, '') AS Client_name)
+                                 + ';    '
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = @SWGV_paramStr + 'Project: ' + @P_Project_Id
-
-            --IF @P_Project_Id_To IS NOT NULL
-            --   AND @P_Project_Id_To != @P_Project_Id_from
-            --  SET @SWGV_paramStr = @SWGV_paramStr + @P_Project_Id_To + ';    '
-            --ELSE
-              SET @SWGV_paramStr = @SWGV_paramStr + ';    '
+            SET @SWGV_paramStr = @SWGV_paramStr + 'Project: '
+                                 + (SELECT STUFF((SELECT DISTINCT
+                                                         CONCAT(';', icl.proj_name)
+                                                  FROM   Capspay.Cl_Project icl
+                                                  JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                  ORDER  BY
+                                                   CONCAT(';', proj_name)
+                                                  FOR XML PATH ('')), 1, 1, '') AS Proj_Name)
+                                 + ';    '
         END
 
       IF @P_Invoice_Group_From IS NOT NULL
@@ -239,7 +274,8 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
 
             IF @P_Invoice_Group_To IS NOT NULL
                AND @P_Invoice_Group_To != @P_Invoice_Group_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), ISNULL(@P_Invoice_Group_To, ''))
+              SET @SWGV_paramStr = @SWGV_paramStr + ' to '
+                                   + CONVERT(VARCHAR(MAX), ISNULL(@P_Invoice_Group_To, ''))
                                    + ';    '
             ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
@@ -252,56 +288,57 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
 
             IF @P_Invoice_Num_To IS NOT NULL
                AND @P_Invoice_Num_To != @P_Invoice_Num_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), ISNULL(@P_Invoice_Num_To, '')) + ';    '
+              SET @SWGV_paramStr = @SWGV_paramStr + ' to '
+                                   + CONVERT(VARCHAR(MAX), ISNULL(@P_Invoice_Num_To, ''))
+                                   + ';    '
             ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
       IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = @SWGV_paramStr + 'Batch: ' + CONVERT(VARCHAR(MAX), ISNULL(@P_Batch_Id_From, ''))
+            SET @SWGV_paramStr = @SWGV_paramStr + 'Batch: '
+                                 + CONVERT(VARCHAR(MAX), ISNULL(@P_Batch_Id_From, ''))
 
             IF @P_Batch_Id_To IS NOT NULL
                AND @P_Batch_Id_To != @P_Batch_Id_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + CONVERT(VARCHAR(MAX), ISNULL(@P_Batch_Id_To, '')) + ';    '
+              SET @SWGV_paramStr = @SWGV_paramStr + ' to '
+                                   + CONVERT(VARCHAR(MAX), ISNULL(@P_Batch_Id_To, ''))
+                                   + ';    '
             ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
 
       IF @P_Union_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = @SWGV_paramStr + 'Union: ' + @P_Union_From
-
-            IF @P_Union_To IS NOT NULL
-               AND @P_Union_To != @P_Union_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + @P_Union_To + ';    '
-            ELSE
-              SET @SWGV_paramStr = @SWGV_paramStr + ';    '
+            SET @SWGV_paramStr = @SWGV_paramStr + 'Union: '
+                                 + (SELECT STUFF((SELECT DISTINCT
+                                                         CONCAT(';', icl.union_id)
+                                                  FROM   Capspay.Ax_Union_Local icl
+                                                  JOIN   #tmp_union_local_id ON #tmp_Union_Local_Id.union_local_id = icl.union_local_id
+                                                  ORDER  BY
+                                                   CONCAT(';', union_id)
+                                                  FOR XML PATH ('')), 1, 1, '') AS Union_Id)
+                                 + ';    '
         END
 
       IF @P_Contract_From IS NOT NULL
         BEGIN
             SET @SWGV_paramStr = @SWGV_paramStr + 'Contract: '
-                                 + @P_Contract_From
-
-            IF @P_Contract_To IS NOT NULL
-               AND @P_Contract_To != @P_Contract_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + @P_Contract_To + ';    '
-            ELSE
-              SET @SWGV_paramStr = @SWGV_paramStr + ';    '
+                                 + (SELECT STUFF((SELECT DISTINCT
+                                                         CONCAT(';', icl.contract_name)
+                                                  FROM   Capspay.Hg_Contract icl
+                                                  JOIN   #tmp_contract_id ON #tmp_Contract_Id.contract_id = icl.contract_id
+                                                  ORDER  BY
+                                                   CONCAT(';', contract_name)
+                                                  FOR XML PATH ('')), 1, 1, '') AS ContractName)
+                                 + ';    '
         END
 
       IF @P_Work_State_From IS NOT NULL
         BEGIN
             SET @SWGV_paramStr = @SWGV_paramStr + 'WorkState: '
-                                 + @P_Work_State_From
-
-            IF @P_Work_State_To IS NOT NULL
-               AND @P_Work_State_To != @P_Work_State_From
-              SET @SWGV_paramStr = @SWGV_paramStr + ' to ' + @P_Work_State_To
-                                   + ';    '
-            ELSE
-              SET @SWGV_paramStr = @SWGV_paramStr + ';    '
+                                 + @P_Work_State_From + ';    '
         END
 
       IF @P_Invoice_Date_From IS NOT NULL
@@ -345,9 +382,6 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
             ELSE
               SET @SWGV_paramStr = @SWGV_paramStr + ';    '
         END
-
-
-
 
       CREATE TABLE #tExport
         (
@@ -460,13 +494,13 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
       CREATE TABLE #stt_deductions
         (
            idtimecard_deduction        BIGINT,
-           idTimecard_header           BIGINT,
+           idtimecard_header           BIGINT,
            idpay_sheet                 BIGINT,
            idinvoice_group             BIGINT,
-           idPay_Card                  BIGINT,
-           idBatch                     BIGINT,
-           idInvoice                   BIGINT,
-           Batch_Type                  VARCHAR(15),
+           idpay_card                  BIGINT,
+           idbatch                     BIGINT,
+           idinvoice                   BIGINT,
+           batch_type                  VARCHAR(15),
            invoice_num                 VARCHAR(10),
            iddeduction_type            BIGINT,
            is_dga_ee_pension           SMALLINT,
@@ -502,7 +536,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
            idclient                    BIGINT,
            client_name                 VARCHAR(200),
            idproject                   BIGINT,
-           Proj_Name                   VARCHAR(100),
+           proj_name                   VARCHAR(100),
            job_number                  VARCHAR(20),
            is_checks_printed           SMALLINT,
            is_sent_to_accounting       SMALLINT
@@ -515,7 +549,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
            is_negative_adjustment       SMALLINT,
            idbatch                      BIGINT,
            idinvoice                    BIGINT,
-           Batch_Type                   VARCHAR(15),
+           batch_type                   VARCHAR(15),
            invoice_num                  VARCHAR(10),
            invoice_date                 DATE,
            idinvoice_group              BIGINT,
@@ -615,7 +649,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
         )
 
       CREATE INDEX ix_stt_earnings_idPay_card
-        ON #stt_earnings(idPay_card);
+        ON #stt_earnings(idpay_card);
 
       CREATE INDEX ix_stt_earnings_idpay_sheet
         ON #stt_earnings(idpay_sheet);
@@ -681,67 +715,67 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
            eor_corp_name           VARCHAR(255),
            user_name               VARCHAR(255),
            rate_group              VARCHAR(100),
-		   fringe_effective_date  DATETIME,
-		   group_effective_date   DATETIME
+           fringe_effective_date   DATETIME,
+           group_effective_date    DATETIME
         )
 
       CREATE TABLE #tResult
         (
-           caggregate          VARCHAR(100),
-           idInvoice_group     BIGINT,
-           cinvtrans           VARCHAR(8000),
-           crectype            VARCHAR(25),
-           invoice_number      VARCHAR(100),
-           cjobno              VARCHAR(50),
-           ccompany            VARCHAR(255),
-           cjobname            VARCHAR(255),
-           cjobprod            VARCHAR(30),
-           cunionno            VARCHAR(100),
-           cunionname          VARCHAR(255),
-           csigno              VARCHAR(30),
-           csigname            VARCHAR(255),
-           coffice             VARCHAR(100),
-           ccontno             VARCHAR(128),
-           cconttype           VARCHAR(100),
-           dcheck              DATE,
-           cpono               VARCHAR(20),
-           vendor_name         VARCHAR(300),
-           cempno              VARCHAR(100),
-           cssn                VARCHAR(11),
-           cempname            VARCHAR(255),
-           cfedid              VARCHAR(11),
-           cempyco             VARCHAR(200),
-           cperftype           VARCHAR(4000),
-           cperfdesc           VARCHAR(4000),
-           nunits              DECIMAL(16, 4),
-           ndays               DECIMAL(16, 2),
-           npaid               DECIMAL(16, 2),
-           cdedcode1           VARCHAR(60),
-           cdedcode2           VARCHAR(60),
-           cF001col            VARCHAR(60),
-           ndedcode1           DECIMAL(16, 2),
-           ndedcode2           DECIMAL(16, 2),
-           nF001amt            DECIMAL(16, 2),
-           cfeedesc            VARCHAR(200),
-           cratetype           VARCHAR(60),
-           nwages              DECIMAL(16, 4),
-           nfeeunits           DECIMAL(16, 4),
-           nfeedays            DECIMAL(16, 4),
-           nrate               DECIMAL(18, 6),
-           cgrossdesc          VARCHAR(200),
-           cratedesc           VARCHAR(200),
-           namount             DECIMAL(16, 2),
-           cdatestr            VARCHAR(500),
-           dworkstart          DATETIME,
-           dworkend            DATETIME,
-           sort1               VARCHAR(100),
-           eor_employer_number VARCHAR(100),
-           eor_corp_name       VARCHAR(255),
-           user_name           VARCHAR(100),
-           parameters          VARCHAR(500),
-           rate_group          VARCHAR(25),
-		   fringe_effective_date DATETIME,
-		   group_effective_date DATETIME
+           caggregate            VARCHAR(100),
+           idinvoice_group       BIGINT,
+           cinvtrans             VARCHAR(8000),
+           crectype              VARCHAR(25),
+           invoice_number        VARCHAR(100),
+           cjobno                VARCHAR(50),
+           ccompany              VARCHAR(255),
+           cjobname              VARCHAR(255),
+           cjobprod              VARCHAR(30),
+           cunionno              VARCHAR(100),
+           cunionname            VARCHAR(255),
+           csigno                VARCHAR(30),
+           csigname              VARCHAR(255),
+           coffice               VARCHAR(100),
+           ccontno               VARCHAR(128),
+           cconttype             VARCHAR(100),
+           dcheck                DATE,
+           cpono                 VARCHAR(20),
+           vendor_name           VARCHAR(300),
+           cempno                VARCHAR(100),
+           cssn                  VARCHAR(11),
+           cempname              VARCHAR(255),
+           cfedid                VARCHAR(11),
+           cempyco               VARCHAR(200),
+           cperftype             VARCHAR(4000),
+           cperfdesc             VARCHAR(4000),
+           nunits                DECIMAL(16, 4),
+           ndays                 DECIMAL(16, 2),
+           npaid                 DECIMAL(16, 2),
+           cdedcode1             VARCHAR(60),
+           cdedcode2             VARCHAR(60),
+           cf001col              VARCHAR(60),
+           ndedcode1             DECIMAL(16, 2),
+           ndedcode2             DECIMAL(16, 2),
+           nf001amt              DECIMAL(16, 2),
+           cfeedesc              VARCHAR(200),
+           cratetype             VARCHAR(60),
+           nwages                DECIMAL(16, 4),
+           nfeeunits             DECIMAL(16, 4),
+           nfeedays              DECIMAL(16, 4),
+           nrate                 DECIMAL(18, 6),
+           cgrossdesc            VARCHAR(200),
+           cratedesc             VARCHAR(200),
+           namount               DECIMAL(16, 2),
+           cdatestr              VARCHAR(500),
+           dworkstart            DATETIME,
+           dworkend              DATETIME,
+           sort1                 VARCHAR(100),
+           eor_employer_number   VARCHAR(100),
+           eor_corp_name         VARCHAR(255),
+           user_name             VARCHAR(100),
+           parameters            VARCHAR(MAX),
+           rate_group            VARCHAR(25),
+           fringe_effective_date DATETIME,
+           group_effective_date  DATETIME
         )
 
       CREATE TABLE #tEarnings
@@ -855,10 +889,10 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
            rate_type              VARCHAR(100),
            fringe_amount          DECIMAL(18, 2),
            rate_group             VARCHAR(100),
-		   work_start_date		  DATETIME, 
-		   pay_amount			  DECIMAL(18, 2), 
-		   fringe_effective_date  DATETIME,
-		   group_effective_date   DATETIME
+           work_start_date        DATETIME,
+           pay_amount             DECIMAL(18, 2),
+           fringe_effective_date  DATETIME,
+           group_effective_date   DATETIME
         )
 
       CREATE TABLE #tDate
@@ -893,17 +927,14 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
       INSERT INTO #tFilter_pr_pay_type
                   (idpay_type,
                    is_pension)
-      SELECT pr_pay_type_fee_class.pay_type_id,
-             MAX(CONVERT(SMALLINT, ISNULL(cf_fee_class.is_pension, 0))) AS is_pension
-      FROM   [CapsPay].pr_pay_type_fee_class
-             INNER JOIN [CapsPay].cf_fee_class ON cf_fee_class.fee_class_id = pr_pay_type_fee_class.fee_class_id
+      SELECT     Pr_Pay_Type_Fee_Class.pay_type_id,
+                 MAX(CONVERT(SMALLINT, ISNULL(Cf_Fee_Class.is_pension, 0))) AS is_pension
+      FROM       [CapsPay].Pr_Pay_Type_Fee_Class
+      INNER JOIN [CapsPay].Cf_Fee_Class ON Cf_Fee_Class.fee_class_id = Pr_Pay_Type_Fee_Class.fee_class_id
       --	AND cf_fee_class.is_pension = 1
-      GROUP  BY
-        pr_pay_type_fee_class.pay_type_id
+      GROUP      BY
+        Pr_Pay_Type_Fee_Class.pay_type_id
 
-      -- CALL rp_stt_earnings( peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from, pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL , pUnion_from, pUnion_to, NULL, NULL, pContract_from, pContract_to);
-      -- CALL rp_stt_deductions(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to);
-      -- CALL rp_stt_fringes(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to);
       EXECUTE [CapsPay].rp_stt_earnings_v2
         @P_Eor,
         @P_Invoice_Group_From,
@@ -915,7 +946,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
         @P_Office,
-		@P_Office,
+        @P_Office,
         NULL,
         NULL,
         @P_Client_Id,
@@ -923,11 +954,11 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
         NULL,
         NULL,
         @P_Union_From,
-        @P_Union_To,
-		NULL,
-		NULL,
+        @P_Union_From,
+        NULL,
+        NULL,
         @P_Contract_From,
-        @P_Contract_To,
+        @P_Contract_From,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,
@@ -935,7 +966,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State_From,
-        @P_Work_State_To
+        @P_Work_State_From
 
       EXECUTE [CapsPay].rp_stt_deductions_v2
         @P_Eor,
@@ -956,11 +987,11 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
         NULL,
         NULL,
         @P_Union_From,
-        @P_Union_To,
+        @P_Union_From,
         NULL,
         NULL,
         @P_Contract_From,
-        @P_Contract_To,
+        @P_Contract_From,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,
@@ -985,17 +1016,15 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
         NULL,
         NULL,
         @P_Union_From,
-        @P_Union_To,
+        @P_Union_From,
         NULL,
         NULL,
         @P_Contract_From,
-        @P_Contract_To,
+        @P_Contract_From,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,
         @P_Check_Date_To
-
-
 
       INSERT INTO #tEarnings
                   (aggregate1,
@@ -1047,111 +1076,104 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                    pay_amount_total,
                    eor_employer_number,
                    eor_corp_name)
-      SELECT isnull(CONVERT(VARCHAR(100), e.invoice_num), '') AS aggregate1,
-             isnull(CONVERT(VARCHAR(100), e.union_id), '') AS aggregate2,
-             isnull(CONVERT(VARCHAR(100), e.contract_type), '') AS aggregate3,
-             isnull(CONVERT(VARCHAR(100), e.contract_name), '') AS aggregate4,
-             e.idbatch AS inv_trans,
-             e.eor_employee_ssn AS sort1,
-             e.idtimecard_header,
-             e.idtimecard_day,
-             e.idpay_card_gross,
-             e.idpay_card,
-             e.idbatch,
-             e.idinvoice,
-             e.idinvoice_group,
-             e.ideor_employee,
-             e.invoice_num AS invoice_number,
-             e.client_prod_job_num AS po_number,
-             e.idproject AS job_number,
-             e.client_name AS client_name,
-             e.eor_loan_out_corp_fed_id AS fed_id,
-             e.eor_loan_out_corp_name AS employee_company,
-             e.proj_name AS project_name,
-             e.contract_type AS job_type,
-             e.idunionlocal AS idunionlocal,
-             e.union_id AS union_id,
-             e.union_description,
-             e.signatory_number,
-             e.signatory_name,
-             e.office_process_center_name AS office_name,
-             e.idcontract AS idcontract,
-             e.contract_name AS contract,
-             e.contract_type AS contract_type,
-             e.work_start_date AS work_start_date,
-             e.work_end_date AS work_start_date,
-             ps_pay_sheet.pay_date AS check_date,
-             e.idproject AS projct_number,
-             e.am_employee_num AS employee_number,
-             (CASE
-                WHEN LEN(e.eor_employee_ssn) = 9 THEN
-                  LEFT(e.eor_employee_ssn, 3) + '-'
-                  + SUBSTRING(e.eor_employee_ssn, 4, 2) + '-'
-                  + RIGHT(e.eor_employee_ssn, 4)
-                ELSE
-                  e.eor_employee_ssn
-              END) AS social_security,
-             e.eor_employee_last_name + ', '
-             + e.eor_employee_first_name + ' '
-             + e.eor_employee_middle_initial AS employee_name,
-             e.occ_code,
-             e.occ_description,
-             CASE
-               WHEN isnull(e.is_fringeable, 0) = 1 THEN
-                 e.pay_units
-               ELSE
-                 0
-             END AS pay_units,
-             --	(CASE WHEN IFNULL(tFilter_pr_pay_type.is_pension,0) = 1 AND IFNULL(e.is_fringeable,0) = 1 THEN e.pay_units ELSE 0 END) AS pay_units,
-             NULL AS rounded_pay_units,
-             e.pay_units AS pay_units_total,
-             NULL AS rounded_pay_units_total,
-             e.pay_units AS pay_rate,
-             CASE
-               WHEN isnull(e.is_fringeable, 0) = 1 THEN
-                 e.pay_amount
-               ELSE
-                 0
-             END AS pay_amount,
-             --	(CASE WHEN IFNULL(tFilter_pr_pay_type.is_pension,0) = 1 AND IFNULL(e.is_fringeable,0) = 1 THEN e.pay_amount ELSE 0 END) AS pay_amount,	
-             e.pay_amount AS pay_amount_total,
-             NULL AS eor_employer_number,
-             e.eor_corp_name AS eor_corp_name
-      FROM   #stt_earnings e
-             -- INNER JOIN tFilter_pr_pay_type
-             -- 	ON tFilter_pr_pay_type.idpay_type = e.idpay_type
-             INNER JOIN [CapsPay].ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = e.idpay_sheet
-                                        AND ps_pay_sheet.Is_Deleted = 0
-             --INNER JOIN [CapsPay].pc_pay_card_gross pcGross ON e.idpay_card_gross = pcGross.idpay_card_gross
-             --                                        AND pcGross.Is_Deleted = 0
-             INNER JOIN [CapsPay].tc_timecard_gross pcGross ON e.idpay_card_gross = pcGross.timecard_gross_id
-                                                     AND pcGross.Is_Deleted = 0
-             INNER JOIN [CapsPay].hg_schedule_occupation hgScheduleOcc ON pcGross.Schedule_Occupation_id = hgScheduleOcc.Schedule_Occupation_id
-             INNER JOIN [CapsPay].hg_schedule hgSchedule ON hgScheduleOcc.Schedule_id = hgSchedule.Schedule_id
-             INNER JOIN [CapsPay].hg_union_contract unCont ON hgSchedule.Union_Contract_id = unCont.Union_Contract_id
-             LEFT JOIN [CapsPay].hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_id = unContBenefit.Union_Contract_id
-                                                                        AND unContBenefit.Is_Deleted = 0
-             INNER JOIN [CapsPay].ax_union_local unLocal ON unCont.Union_local_id = unLocal.Union_Local_id
-             INNER JOIN [CapsPay].hg_contract cont ON unCont.Contract_id = cont.Contract_id
+      SELECT     ISNULL(CONVERT(VARCHAR(100), e.invoice_num), '') AS aggregate1,
+                 ISNULL(CONVERT(VARCHAR(100), e.union_id), '') AS aggregate2,
+                 ISNULL(CONVERT(VARCHAR(100), e.contract_type), '') AS aggregate3,
+                 ISNULL(CONVERT(VARCHAR(100), e.contract_name), '') AS aggregate4,
+                 e.idbatch AS inv_trans,
+                 e.eor_employee_ssn AS sort1,
+                 e.idtimecard_header,
+                 e.idtimecard_day,
+                 e.idpay_card_gross,
+                 e.idpay_card,
+                 e.idbatch,
+                 e.idinvoice,
+                 e.idinvoice_group,
+                 e.ideor_employee,
+                 e.invoice_num AS invoice_number,
+                 e.client_prod_job_num AS po_number,
+                 e.idproject AS job_number,
+                 e.client_name AS client_name,
+                 e.eor_loan_out_corp_fed_id AS fed_id,
+                 e.eor_loan_out_corp_name AS employee_company,
+                 e.proj_name AS project_name,
+                 e.contract_type AS job_type,
+                 e.idunionlocal AS idunionlocal,
+                 e.union_id AS union_id,
+                 e.union_description,
+                 e.signatory_number,
+                 e.signatory_name,
+                 e.office_process_center_name AS office_name,
+                 e.idcontract AS idcontract,
+                 e.contract_name AS contract,
+                 e.contract_type AS contract_type,
+                 e.work_start_date AS work_start_date,
+                 e.work_end_date AS work_start_date,
+                 Ps_Pay_Sheet.pay_date AS check_date,
+                 e.idproject AS projct_number,
+                 e.am_employee_num AS employee_number,
+                 (CASE
+                    WHEN LEN(e.eor_employee_ssn) = 9 THEN
+                      LEFT(e.eor_employee_ssn, 3) + '-'
+                      + SUBSTRING(e.eor_employee_ssn, 4, 2) + '-'
+                      + RIGHT(e.eor_employee_ssn, 4)
+                    ELSE
+                      e.eor_employee_ssn
+                  END) AS social_security,
+                 e.eor_employee_last_name + ', '
+                 + e.eor_employee_first_name + ' '
+                 + e.eor_employee_middle_initial AS employee_name,
+                 e.occ_code,
+                 e.occ_description,
+                 CASE
+                   WHEN ISNULL(e.is_fringeable, 0) = 1 THEN
+                     e.pay_units
+                   ELSE
+                     0
+                 END AS pay_units,
+                 --	(CASE WHEN IFNULL(tFilter_pr_pay_type.is_pension,0) = 1 AND IFNULL(e.is_fringeable,0) = 1 THEN e.pay_units ELSE 0 END) AS pay_units,
+                 NULL AS rounded_pay_units,
+                 e.pay_units AS pay_units_total,
+                 NULL AS rounded_pay_units_total,
+                 e.pay_units AS pay_rate,
+                 CASE
+                   WHEN ISNULL(e.is_fringeable, 0) = 1 THEN
+                     e.pay_amount
+                   ELSE
+                     0
+                 END AS pay_amount,
+                 --	(CASE WHEN IFNULL(tFilter_pr_pay_type.is_pension,0) = 1 AND IFNULL(e.is_fringeable,0) = 1 THEN e.pay_amount ELSE 0 END) AS pay_amount,	
+                 e.pay_amount AS pay_amount_total,
+                 NULL AS eor_employer_number,
+                 e.eor_corp_name AS eor_corp_name
+      FROM       #stt_earnings e
+      -- INNER JOIN tFilter_pr_pay_type
+      -- 	ON tFilter_pr_pay_type.idpay_type = e.idpay_type
+      INNER JOIN [CapsPay].Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = e.idpay_sheet
+                                           AND Ps_Pay_Sheet.is_deleted = 0
+      --INNER JOIN [CapsPay].pc_pay_card_gross pcGross ON e.idpay_card_gross = pcGross.idpay_card_gross
+      --                                        AND pcGross.Is_Deleted = 0
+      INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross ON e.idpay_card_gross = pcGross.timecard_gross_id
+                                                        AND pcGross.is_deleted = 0
+      INNER JOIN [CapsPay].Hg_Schedule_Occupation hgScheduleOcc ON pcGross.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id
+      INNER JOIN [CapsPay].Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
+      INNER JOIN [CapsPay].Hg_Union_Contract unCont ON hgSchedule.union_contract_id = unCont.union_contract_id
+      LEFT JOIN  [CapsPay].Hg_Union_Contract_Benefit_Group unContBenefit ON unCont.union_contract_id = unContBenefit.union_contract_id
+                                                                            AND unContBenefit.is_deleted = 0
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Hg_Contract cont ON unCont.contract_id = cont.contract_id
       WHERE
         -- --	(IFNULL(e.pay_type_is_vacation,0) = 0 AND IFNULL(e.pay_type_is_holiday,0) = 0)
         -- 	IFNULL(e.is_fringeable,0) = 1
-        (isnull(CONVERT(VARCHAR, @P_Work_State_From), '') = ''
-          OR @P_Work_State_From <= e.work_state)
-        AND (isnull(CONVERT(VARCHAR, @P_Work_State_To), '') = ''
-              OR @P_Work_State_To >= e.work_state)
-        AND (isnull(CONVERT(VARCHAR, @P_Invoice_Date_From), '') = ''
-              OR @P_Invoice_Date_From <= e.invoice_group_pay_date)
-        AND (isnull(CONVERT(VARCHAR, @P_Invoice_Date_To), '') = ''
-              OR @P_Invoice_Date_To >= e.invoice_group_pay_date)
-        AND (isnull(CONVERT(VARCHAR, @P_Check_Date_From), '') = ''
-              OR @P_Check_Date_From <= ps_pay_sheet.pay_date)
-        AND (isnull(CONVERT(VARCHAR, @P_Check_Date_To), '') = ''
-              OR @P_Check_Date_To >= ps_pay_sheet.pay_date)
-        AND (isnull(CONVERT(VARCHAR, @P_Work_Date_From), '') = ''
-              OR @P_Work_Date_From <= e.work_start_date)
-        AND (isnull(CONVERT(VARCHAR, @P_Work_Date_To), '') = ''
-              OR @P_Work_Date_To >= e.work_start_date)
+        (@P_Work_State_From IS NULL
+          OR e.work_state IN (SELECT work_state
+                              FROM   #tmp_work_state))
+        AND (@P_Invoice_Date_From IS NULL
+              OR e.invoice_group_pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+        AND (@P_Check_Date_From IS NULL
+              OR Ps_Pay_Sheet.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
+        AND (@P_Work_Date_From IS NULL
+              OR e.work_start_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
         -- 	AND e.is_sent_to_accounting = 1
         AND (e.is_sent_to_accounting = 1
               OR (e.is_checks_printed = 1
@@ -1163,7 +1185,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
       UPDATE #tEarnings
       SET    rate_group = stt_fringes.rate_group
       FROM   #tEarnings
-             JOIN #stt_fringes stt_fringes ON #tEarnings.idpay_card = stt_fringes.idpay_card
+             JOIN #stt_fringes stt_fringes ON #tearnings.idpay_card = stt_fringes.idpay_card
 
       --	
       --	idPay_cad keys
@@ -1190,9 +1212,10 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
       INSERT #tIAP_TCD
       SELECT idtimecard_day
       FROM   #tFringe
-      WHERE  #tFringe.fringe_sub_type LIKE '%iap%'
+      WHERE  #tfringe.fringe_sub_type LIKE '%iap%'
       GROUP  BY
         idtimecard_day
+
       --
       --
       --
@@ -1212,41 +1235,41 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                    check_date,
                    dues,
                    [401k])
-      SELECT isnull(CONVERT(VARCHAR(100), d.invoice_num), '') AS aggregate1,
-             isnull(CONVERT(VARCHAR(100), d.union_id), '') AS aggregate2,
-             isnull(CONVERT(VARCHAR(100), d.contract_type), '') AS aggregate3,
-             isnull(CONVERT(VARCHAR(100), d.contract_name), '') AS aggregate4,
-             d.idtimecard_deduction,
-             d.idTimecard_header,
-             d.idpay_sheet,
-             d.idPay_Card,
-             d.idBatch,
-             d.idInvoice,
-             d.idinvoice_group AS idinvoice_group,
-             d.ideor_employee AS ideor_employee,
-             d.pay_sheet_pay_date AS check_date,
-             --	(CASE WHEN deduction_type LIKE '--DUES--' THEN deduction_amount ELSE 0 END)  AS dues
-             (CASE
-                WHEN pr_deduction_class.description = 'Union Dues' THEN
-                  d.deduction_amount
-                ELSE
-                  0
-              END) AS dues,
-             (CASE
-                WHEN pr_deduction_class.description = '401k' THEN
-                  d.deduction_amount
-                ELSE
-                  0
-              END) AS [401k]
-      FROM   #stt_deductions d
-             INNER JOIN [CapsPay].pr_deduction_type ON pr_deduction_type.Deduction_type_id = d.iddeduction_type
-             INNER JOIN [CapsPay].pr_deduction_class ON pr_deduction_class.deduction_class_id = pr_deduction_type.deduction_class_id
+      SELECT     ISNULL(CONVERT(VARCHAR(100), d.invoice_num), '') AS aggregate1,
+                 ISNULL(CONVERT(VARCHAR(100), d.union_id), '') AS aggregate2,
+                 ISNULL(CONVERT(VARCHAR(100), d.contract_type), '') AS aggregate3,
+                 ISNULL(CONVERT(VARCHAR(100), d.contract_name), '') AS aggregate4,
+                 d.idtimecard_deduction,
+                 d.idtimecard_header,
+                 d.idpay_sheet,
+                 d.idpay_card,
+                 d.idbatch,
+                 d.idinvoice,
+                 d.idinvoice_group AS idinvoice_group,
+                 d.ideor_employee AS ideor_employee,
+                 d.pay_sheet_pay_date AS check_date,
+                 --	(CASE WHEN deduction_type LIKE '--DUES--' THEN deduction_amount ELSE 0 END)  AS dues
+                 (CASE
+                    WHEN Pr_Deduction_Class.description = 'Union Dues' THEN
+                      d.deduction_amount
+                    ELSE
+                      0
+                  END) AS dues,
+                 (CASE
+                    WHEN Pr_Deduction_Class.description = '401k' THEN
+                      d.deduction_amount
+                    ELSE
+                      0
+                  END) AS [401k]
+      FROM       #stt_deductions d
+      INNER JOIN [CapsPay].Pr_Deduction_Type ON Pr_Deduction_Type.deduction_type_id = d.iddeduction_type
+      INNER JOIN [CapsPay].Pr_Deduction_Class ON Pr_Deduction_Class.deduction_class_id = Pr_Deduction_Type.deduction_class_id
       -- *D	AND pr_deduction_class.Is_Deleted = 0
-      WHERE  (d.is_sent_to_accounting = 1
-               OR (d.is_checks_printed = 1
-                   AND (@P_Invoice_Group_From IS NOT NULL
-                         OR @P_Invoice_Num_From IS NOT NULL
-                         OR @P_Batch_Id_From IS NOT NULL)))
+      WHERE      (d.is_sent_to_accounting = 1
+                   OR (d.is_checks_printed = 1
+                       AND (@P_Invoice_Group_From IS NOT NULL
+                             OR @P_Invoice_Num_From IS NOT NULL
+                             OR @P_Batch_Id_From IS NOT NULL)))
 
       INSERT INTO #tFringe
                   (aggregate1,
@@ -1282,84 +1305,85 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                    fringe_multiplier_code,
                    rate_type,
                    fringe_amount,
-                   rate_group, 
-				   fringe_effective_date)
-      SELECT isnull(CONVERT(VARCHAR(100), f.invoice_num), '') AS aggregate1,
-             isnull(CONVERT(VARCHAR(100), f.union_id), '') AS aggregate2,
-             isnull(CONVERT(VARCHAR(100), f.contract_type), '') AS aggregate3,
-             isnull(CONVERT(VARCHAR(100), f.contract_name), '') AS aggregate4,
-             f.idbatch AS inv_trans,
-             f.idtc_fringe,
-             f.idfr_fringe_line,
-             f.idtimecard_header,
-             f.idtimecard_day,
-             f.idpay_card,
-             f.idbatch,
-             f.idinvoice,
-             f.idinvoice_group,
-             f.ideor_employee,
-             fv.vendor_name,
-             f.invoice_num AS invoice_number,
-             f.job_number,
-             NULL AS idunionlocal,
-             f.union_id AS union_id,
-             NULL AS union_description,
-             f.idContract,
-             f.contract_name AS contract,
-             f.contract_type,
-             f.eor_corp_name AS eor_corp_name,
-             f.fringe_type,
-             f.fringe_type_is_401k,
-             f.fringe_sub_type,
-             f.fringe_type_description AS fringe_description,
-             f.fringe_quantity,
-             f.fringe_rate,
-             f.fringe_multiplier_code AS fringe_multiplier_code,
-             (CASE
-                WHEN f.fringe_multiplier_code IN('HG', 'HWG') THEN
-                  'Per Unit'
-                WHEN f.fringe_multiplier_code IN('DAY', 'WEEK') THEN
-                  'Per Day'
-                WHEN f.fringe_multiplier_code IN('GROSS', 'GROSSPEN', 'GGROSS', 'WGGROSS',
-                                                 'NGHG', 'NGHWG', 'SHG', 'SCHG',
-                                                 'SCHWG', 'STNGHG', 'STNGHWG', 'STSCHG',
-                                                 'STSCHWG', '1XSC', '1XNGHWG') THEN
-                  'Percent'
-                ELSE
-                  'Amount'
-              END) AS rate_type,
-             f.fringe_amount AS fringe_amount,
-             f.rate_group,
-			 f.effective_date
-      FROM   #stt_fringes f
-             INNER JOIN [CapsPay].fr_fringe_type ON f.idfr_fringe_type = fr_fringe_type.Fr_Fringe_type_id
-                                          AND fr_fringe_type.Is_Deleted = 0
-             INNER JOIN #tEarningsPC ON f.idpay_card = #tEarningsPC.idpay_card
-             LEFT JOIN(SELECT DISTINCT
-                              fr_fringe_line_detail.fr_fringe_line_id,
-                              STUFF((SELECT DISTINCT
-                                            concat(',', ipr_vendor.vendor_name)
-                                     FROM   [CapsPay].pr_vendor ipr_vendor
-                                     WHERE  pr_vendor.pr_vendor_id = ipr_vendor.pr_vendor_id
-                                     FOR XML PATH('')), 1, 1, '') AS vendor_name
-                       --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT pr_vendor.vendor_name)*/ AS vendor_name
-                       FROM   [CapsPay].fr_fringe_line_detail
-                              INNER JOIN [CapsPay].pr_vendor ON pr_vendor.pr_vendor_id = fr_fringe_line_detail.pr_vendor_id
+                   rate_group,
+                   fringe_effective_date)
+      SELECT     ISNULL(CONVERT(VARCHAR(100), f.invoice_num), '') AS aggregate1,
+                 ISNULL(CONVERT(VARCHAR(100), f.union_id), '') AS aggregate2,
+                 ISNULL(CONVERT(VARCHAR(100), f.contract_type), '') AS aggregate3,
+                 ISNULL(CONVERT(VARCHAR(100), f.contract_name), '') AS aggregate4,
+                 f.idbatch AS inv_trans,
+                 f.idtc_fringe,
+                 f.idfr_fringe_line,
+                 f.idtimecard_header,
+                 f.idtimecard_day,
+                 f.idpay_card,
+                 f.idbatch,
+                 f.idinvoice,
+                 f.idinvoice_group,
+                 f.ideor_employee,
+                 fv.vendor_name,
+                 f.invoice_num AS invoice_number,
+                 f.job_number,
+                 NULL AS idunionlocal,
+                 f.union_id AS union_id,
+                 NULL AS union_description,
+                 f.idcontract,
+                 f.contract_name AS contract,
+                 f.contract_type,
+                 f.eor_corp_name AS eor_corp_name,
+                 f.fringe_type,
+                 f.fringe_type_is_401k,
+                 f.fringe_sub_type,
+                 f.fringe_type_description AS fringe_description,
+                 f.fringe_quantity,
+                 f.fringe_rate,
+                 f.fringe_multiplier_code AS fringe_multiplier_code,
+                 (CASE
+                    WHEN f.fringe_multiplier_code IN('HG', 'HWG') THEN
+                      'Per Unit'
+                    WHEN f.fringe_multiplier_code IN('DAY', 'WEEK') THEN
+                      'Per Day'
+                    WHEN f.fringe_multiplier_code IN('GROSS', 'GROSSPEN', 'GGROSS', 'WGGROSS',
+                                                     'NGHG', 'NGHWG', 'SHG', 'SCHG',
+                                                     'SCHWG', 'STNGHG', 'STNGHWG', 'STSCHG',
+                                                     'STSCHWG', '1XSC', '1XNGHWG') THEN
+                      'Percent'
+                    ELSE
+                      'Amount'
+                  END) AS rate_type,
+                 f.fringe_amount AS fringe_amount,
+                 f.rate_group,
+                 f.effective_date
+      FROM       #stt_fringes f
+      INNER JOIN [CapsPay].Fr_Fringe_Type ON f.idfr_fringe_type = Fr_Fringe_Type.fr_fringe_type_id
+                                             AND Fr_Fringe_Type.is_deleted = 0
+      INNER JOIN #tEarningsPC ON f.idpay_card = #tearningspc.idpay_card
+      LEFT JOIN  (SELECT     DISTINCT
+                             Fr_Fringe_Line_Detail.fr_fringe_line_id,
+                             STUFF((SELECT DISTINCT
+                                           CONCAT(',', ipr_vendor.vendor_name)
+                                    FROM   [CapsPay].Pr_Vendor ipr_vendor
+                                    WHERE  Pr_Vendor.pr_vendor_id = ipr_vendor.pr_vendor_id
+                                    FOR XML PATH('')), 1, 1, '') AS vendor_name
+                  --NULL/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT pr_vendor.vendor_name)*/ AS vendor_name
+                  FROM       [CapsPay].Fr_Fringe_Line_Detail
+                  INNER JOIN [CapsPay].Pr_Vendor ON Pr_Vendor.pr_vendor_id = Fr_Fringe_Line_Detail.pr_vendor_id
 -- *D			AND pr_vendor.Is_Deleted = 0
 -- *D			AND fr_fringe_line_detail.Is_Deleted = 0
 --Distinct applied
-                      /*GROUP  BY
-                                      fr_fringe_line_detail.idfr_fringe_line*/) fv ON fv.fr_fringe_line_id = f.idfr_fringe_line
-      WHERE  /* EXISTS
-                                   (SELECT 1 FROM tEarnings
-                                   	WHERE tEarnings.idpay_card = f.idPay_card) AND */
-        (isnull(fr_fringe_type.is_vacation, 0) = 0
-         AND isnull(fr_fringe_type.is_holiday, 0) = 0)
+                 /*GROUP  BY
+                                 fr_fringe_line_detail.idfr_fringe_line*/) fv ON fv.fr_fringe_line_id = f.idfr_fringe_line
+      WHERE      /* EXISTS
+                                                                        (SELECT 1 FROM tEarnings
+                                                                        	WHERE tEarnings.idpay_card = f.idPay_card) AND */
+        (ISNULL(Fr_Fringe_Type.is_vacation, 0) = 0
+         AND ISNULL(Fr_Fringe_Type.is_holiday, 0) = 0)
         AND (f.is_sent_to_accounting = 1
               OR (f.is_checks_printed = 1
                   AND (@P_Invoice_Group_From IS NOT NULL
                         OR @P_Invoice_Num_From IS NOT NULL
                         OR @P_Batch_Id_From IS NOT NULL)))
+
   /* WARNING: THE UPDATE STATEMENT WAS COMMENTED, BECAUSE SYNTAX ERROR OR ACCESS VIOLATION: COLUMN '' FOUND IN MORE THAN ONE TABLE.
   UPDATE TEARNINGS 
   INNER JOIN TIAP_TCD
@@ -1515,32 +1539,29 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
       --	
       --	fringe summary
       --
-	  SELECT f.idtimecard_day, MIN(pcg.work_start_date) AS work_start_date, SUM(ISNULL(pcg.g_gross, 0)) pay_amount
-	  INTO #paid_amounts
-	  FROM
-		[CapsPay].tc_timecard_gross pcg
-	  JOIN
-	  (
-		SELECT DISTINCT idtimecard_day
-	    FROM #tFringe
-	  ) f
-	  ON pcg.timecard_day_id = f.idtimecard_day
-		and pcg.Is_Deleted = 0
-		join [CapsPay].pr_pay_type pt on pcg.pay_type_id = pt.pay_type_id
-			and pt.is_Deleted = 0
-	  WHERE pt.is_fringeable = 1
-	  GROUP BY f.idtimecard_day;
-	  
-	  
+      SELECT f.idtimecard_day,
+             MIN(pcg.work_start_date) AS work_start_date,
+             SUM(ISNULL(pcg.g_gross, 0)) pay_amount
+      INTO   #paid_amounts
+      FROM   [CapsPay].Tc_Timecard_Gross pcg
+      JOIN   (SELECT DISTINCT
+                     idtimecard_day
+              FROM   #tFringe) f ON pcg.timecard_day_id = f.idtimecard_day
+                                    AND pcg.is_deleted = 0
+      JOIN   [CapsPay].Pr_Pay_Type pt ON pcg.pay_type_id = pt.pay_type_id
+                                         AND pt.is_deleted = 0
+      WHERE  pt.is_fringeable = 1
+      GROUP  BY
+        f.idtimecard_day;
 
-	  UPDATE #tFringe
-	  SET #tFringe.work_start_date = #paid_amounts.work_start_date,
-		#tFringe.pay_amount = #paid_amounts.pay_amount
-	  FROM #tFringe
-	  JOIN #paid_amounts ON #tFringe.idtimecard_day = #paid_amounts.idtimecard_day
+      UPDATE #tFringe
+      SET    #tFringe.work_start_date = #paid_Amounts.work_start_date,
+             #tFringe.pay_amount = #paid_Amounts.pay_amount
+      FROM   #tFringe
+             JOIN #paid_amounts ON #tfringe.idtimecard_day = #paid_Amounts.idtimecard_day
 
-	  UPDATE #tFringe SET group_effective_date =  [CapsPay].[fn_get_fringe_effective_date](idfr_fringe_line, work_start_date);
-
+      UPDATE #tFringe
+      SET    group_effective_date = [CapsPay].[fn_get_fringe_effective_date](idfr_fringe_line, work_start_date);
 
       SELECT aggregate1,
              aggregate2,
@@ -1558,7 +1579,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
              SUM(fringe_quantity) AS fee_units,
              SUM(fringe_quantity) AS fee_days,
              fringe_rate AS rate,
-             concat((CASE
+             CONCAT((CASE
                        WHEN rate_type = 'Per Day' THEN
                          'Gross Days of '
                        WHEN rate_type = 'Per Paycheck' THEN
@@ -1568,7 +1589,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                        ELSE
                          'Gross Amount of '
                      END), CONVERT(VARCHAR, SUM(fringe_quantity))) AS gross_description,
-             concat(CONVERT(VARCHAR, (CASE
+             CONCAT(CONVERT(VARCHAR, (CASE
                                         WHEN rate_type = 'Percent' THEN
                                           fringe_rate * 100
                                         ELSE
@@ -1591,7 +1612,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
              eor_corp_name,
              @SWGV_username AS user_name,
              rate_group,
-			 group_effective_date
+             group_effective_date
       INTO   #tFringeSum
       FROM   #tFringe
       GROUP  BY
@@ -1632,7 +1653,8 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
              'Per Paycheck'
          END),
         rate_group,
-		group_effective_date
+        group_effective_date
+
       --
       --	working table
       --			
@@ -1688,219 +1710,219 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                    eor_employer_number,
                    eor_corp_name,
                    user_name)
-      SELECT e.aggregate1,
-             e.aggregate2,
-             e.aggregate3,
-             e.aggregate4,
-             e.idinvoice_group,
-             e.inv_trans,
-             e.sort1,
-             '01-empdtl' AS record_type,
-             e.job_number AS job_number,
-             e.client_name AS company,
-             e.project_name AS job_name,
-             e.contract_type AS job_production,
-             e.union_id AS union_number,
-             e.union_description AS union_name,
-             e.signatory_number AS signatory_number,
-             e.signatory_name AS signatory_name,
-             e.office_name AS office,
-             e.contract AS contract_number,
-             e.contract_type AS contract_type,
-             d.check_date AS check_date,
-             e.po_number AS po_number,
-             f.vendor_name AS vendor_name,
-             e.employee_number AS employee_number,
-             e.social_security AS ssn,
-             e.employee_name,
-             e.fed_id AS fed_id,
-             e.employee_company AS employee_company,
-             e.occ_code AS performance_type,
-             e.occ_description AS performance_description,
-             --	e.pay_units AS units,
-             (CASE
-                WHEN f.aggregate1 IS NULL THEN
-                  e.pay_units_total
-                ELSE
-                  e.pay_units
-              END) AS units,
-             dt.days AS days,
-             --	e.pay_amount AS paid,
-             (CASE
-                WHEN f.aggregate1 IS NULL THEN
-                  e.pay_amount_total
-                ELSE
-                  e.pay_amount
-              END) AS paid,
-             'DUES' AS deduction_code1_label,
-             '401K' AS deduction_code2_label,
-             'IAP' AS deduction_code3_label,
-             d.dues AS deduction_code1_amount,
-             --	f.401k AS deduction_code2_amount,
-             (isnull(f.[401k], 0) + isnull(d.[401k], 0)) AS deduction_code2_amount,
-             f.iap AS deduction_code3_amount,
-             NULL AS fee_description,
-             NULL AS rate_type,
-             NULL AS wages,
-             NULL AS fee_units,
-             NULL AS fee_days,
-             NULL AS rate,
-             NULL AS amount,
-             #tDateConcat.cdatestr AS datestr,
-             e.work_start_date AS work_start_date,
-             e.work_end_date AS work_end_date,
-             e.eor_employer_number,
-             e.eor_corp_name,
-             @SWGV_username
-      FROM   #tEarningsSum e
-             /*
-             (SELECT
-             	aggregate1,
-             	aggregate2,
-             	aggregate3,
-             	aggregate4,	
-             	idinvoice_group,
-             	ideor_employee,
-             --	inv_trans,
-             	GROUP_CONCAT(DISTINCT inv_trans SEPARATOR ';') AS inv_trans,
-             	sort1,
-             	invoice_number,
-             	job_number,
-             	client_name,
-             	po_number,
-             	project_name,
-             	job_type,
-             	union_id,
-             	union_description,
-             	office_name,
-             	contract,
-             	contract_type,
-             	project_number,
-             	employee_number,
-             	social_security,
-             	employee_name,
-             	fed_id,
-             	employee_company,
-             	GROUP_CONCAT(DISTINCT occ_code) AS occ_code,
-             	GROUP_CONCAT(DISTINCT occ_description) AS occ_description,
-             	SUM(pay_units) AS pay_units,
-             	SUM(pay_amount) AS pay_amount,
-             	SUM(pay_units_total) AS pay_units_total,
-             	SUM(pay_amount_total) AS pay_amount_total,	
-             	eor_employer_number,	
-             	eor_corp_name,
-             	signatory_number AS signatory_number,
-             	signatory_name AS signatory_name,
-             	MIN(work_start_date) AS work_start_date,
-             	MAX(work_end_date) AS work_end_date,
-             	check_date
-             FROM tEarnings
-             GROUP BY
-             	aggregate1,
-             	aggregate2,
-             	aggregate3,
-             	aggregate4,
-             	idinvoice_group,
-             	ideor_employee,
-             --	inv_trans,
-             	sort1,
-             	invoice_number,
-             	job_number,
-             	client_name,
-             	po_number,
-             	project_name,
-             	job_type,
-              	union_id,
-              	union_description,
-             	office_name,
-              	contract,
-              	contract_type,
-             	project_number,
-             	employee_number,
-             	social_security,
-             	employee_name,
-             	fed_id,
-             	employee_company,
-             -- 	occ_code,
-             -- 	occ_description,
-             	eor_employer_number,	
-             	eor_corp_name,
-             	check_date
-             ) e
-             */
-             LEFT JOIN(SELECT aggregate1,
-                              aggregate2,
-                              aggregate3,
-                              aggregate4,
-                              ideor_employee,
-                              check_date,
-                              SUM(dues) AS dues,
-                              SUM([401k]) AS [401k]
-                       FROM   #tDeductions
-                       GROUP  BY
-                        aggregate1,
-                        aggregate2,
-                        aggregate3,
-                        aggregate4,
-                        ideor_employee,
-                        check_date) d ON d.aggregate1 = e.aggregate1
-                                         AND d.aggregate2 = e.aggregate2
-                                         AND d.aggregate3 = e.aggregate3
-                                         AND d.aggregate4 = e.aggregate4
-                                         AND d.ideor_employee = e.ideor_employee
-             LEFT JOIN(SELECT aggregate1,
-                              aggregate2,
-                              aggregate3,
-                              aggregate4,
-                              ideor_employee,
-                              vendor_name,
-                              SUM(CASE
-                                    WHEN fringe_sub_type LIKE '%iap%' THEN
-                                      fringe_amount
-                                    ELSE
-                                      0
-                                  END) AS iap,
-                              SUM(CASE
-                                    WHEN fringe_type_is_401k = 1 THEN
-                                      fringe_amount
-                                    ELSE
-                                      0
-                                  END) AS [401k]
-                       FROM   #tFringe
-                       -- WHERE fringe_sub_type LIKE '--iap--'
-                       GROUP  BY
-                        aggregate1,
-                        aggregate2,
-                        aggregate3,
-                        aggregate4,
-                        vendor_name,
-                        ideor_employee) f ON f.aggregate1 = e.aggregate1
-                                             AND f.aggregate2 = e.aggregate2
-                                             AND f.aggregate3 = e.aggregate3
-                                             AND f.aggregate4 = e.aggregate4
-                                             AND f.ideor_employee = e.ideor_employee
-             LEFT JOIN(SELECT aggregate1,
-                              aggregate2,
-                              aggregate3,
-                              aggregate4,
-                              ideor_employee,
-                              COUNT(dworkstart) AS days
-                       FROM   #tDate
-                       GROUP  BY
-                        aggregate1,
-                        aggregate2,
-                        aggregate3,
-                        aggregate4,
-                        ideor_employee) dt ON dt.aggregate1 = e.aggregate1
-                                              AND dt.aggregate2 = e.aggregate2
-                                              AND dt.aggregate3 = e.aggregate3
-                                              AND dt.aggregate4 = e.aggregate4
-                                              AND dt.ideor_employee = e.ideor_employee
-             INNER JOIN #tDateConcat ON #tDateConcat.aggregate1 = e.aggregate1
-                                        AND #tDateConcat.aggregate2 = e.aggregate2
-                                        AND #tDateConcat.aggregate3 = e.aggregate3
-                                        AND #tDateConcat.aggregate4 = e.aggregate4
-                                        AND #tDateConcat.ideor_employee = e.ideor_employee
+      SELECT     e.aggregate1,
+                 e.aggregate2,
+                 e.aggregate3,
+                 e.aggregate4,
+                 e.idinvoice_group,
+                 e.inv_trans,
+                 e.sort1,
+                 '01-empdtl' AS record_type,
+                 e.job_number AS job_number,
+                 e.client_name AS company,
+                 e.project_name AS job_name,
+                 e.contract_type AS job_production,
+                 e.union_id AS union_number,
+                 e.union_description AS union_name,
+                 e.signatory_number AS signatory_number,
+                 e.signatory_name AS signatory_name,
+                 e.office_name AS office,
+                 e.contract AS contract_number,
+                 e.contract_type AS contract_type,
+                 d.check_date AS check_date,
+                 e.po_number AS po_number,
+                 f.vendor_name AS vendor_name,
+                 e.employee_number AS employee_number,
+                 e.social_security AS ssn,
+                 e.employee_name,
+                 e.fed_id AS fed_id,
+                 e.employee_company AS employee_company,
+                 e.occ_code AS performance_type,
+                 e.occ_description AS performance_description,
+                 --	e.pay_units AS units,
+                 (CASE
+                    WHEN f.aggregate1 IS NULL THEN
+                      e.pay_units_total
+                    ELSE
+                      e.pay_units
+                  END) AS units,
+                 dt.days AS days,
+                 --	e.pay_amount AS paid,
+                 (CASE
+                    WHEN f.aggregate1 IS NULL THEN
+                      e.pay_amount_total
+                    ELSE
+                      e.pay_amount
+                  END) AS paid,
+                 'DUES' AS deduction_code1_label,
+                 '401K' AS deduction_code2_label,
+                 'IAP' AS deduction_code3_label,
+                 d.dues AS deduction_code1_amount,
+                 --	f.401k AS deduction_code2_amount,
+                 (ISNULL(f.[401k], 0) + ISNULL(d.[401k], 0)) AS deduction_code2_amount,
+                 f.iap AS deduction_code3_amount,
+                 NULL AS fee_description,
+                 NULL AS rate_type,
+                 NULL AS wages,
+                 NULL AS fee_units,
+                 NULL AS fee_days,
+                 NULL AS rate,
+                 NULL AS amount,
+                 #tdateconcat.cdatestr AS datestr,
+                 e.work_start_date AS work_start_date,
+                 e.work_end_date AS work_end_date,
+                 e.eor_employer_number,
+                 e.eor_corp_name,
+                 @SWGV_username
+      FROM       #tEarningsSum e
+      /*
+      (SELECT
+      	aggregate1,
+      	aggregate2,
+      	aggregate3,
+      	aggregate4,	
+      	idinvoice_group,
+      	ideor_employee,
+      --	inv_trans,
+      	GROUP_CONCAT(DISTINCT inv_trans SEPARATOR ';') AS inv_trans,
+      	sort1,
+      	invoice_number,
+      	job_number,
+      	client_name,
+      	po_number,
+      	project_name,
+      	job_type,
+      	union_id,
+      	union_description,
+      	office_name,
+      	contract,
+      	contract_type,
+      	project_number,
+      	employee_number,
+      	social_security,
+      	employee_name,
+      	fed_id,
+      	employee_company,
+      	GROUP_CONCAT(DISTINCT occ_code) AS occ_code,
+      	GROUP_CONCAT(DISTINCT occ_description) AS occ_description,
+      	SUM(pay_units) AS pay_units,
+      	SUM(pay_amount) AS pay_amount,
+      	SUM(pay_units_total) AS pay_units_total,
+      	SUM(pay_amount_total) AS pay_amount_total,	
+      	eor_employer_number,	
+      	eor_corp_name,
+      	signatory_number AS signatory_number,
+      	signatory_name AS signatory_name,
+      	MIN(work_start_date) AS work_start_date,
+      	MAX(work_end_date) AS work_end_date,
+      	check_date
+      FROM tEarnings
+      GROUP BY
+      	aggregate1,
+      	aggregate2,
+      	aggregate3,
+      	aggregate4,
+      	idinvoice_group,
+      	ideor_employee,
+      --	inv_trans,
+      	sort1,
+      	invoice_number,
+      	job_number,
+      	client_name,
+      	po_number,
+      	project_name,
+      	job_type,
+       	union_id,
+       	union_description,
+      	office_name,
+       	contract,
+       	contract_type,
+      	project_number,
+      	employee_number,
+      	social_security,
+      	employee_name,
+      	fed_id,
+      	employee_company,
+      -- 	occ_code,
+      -- 	occ_description,
+      	eor_employer_number,	
+      	eor_corp_name,
+      	check_date
+      ) e
+      */
+      LEFT JOIN  (SELECT aggregate1,
+                         aggregate2,
+                         aggregate3,
+                         aggregate4,
+                         ideor_employee,
+                         check_date,
+                         SUM(dues) AS dues,
+                         SUM([401k]) AS [401k]
+                  FROM   #tDeductions
+                  GROUP  BY
+                   aggregate1,
+                   aggregate2,
+                   aggregate3,
+                   aggregate4,
+                   ideor_employee,
+                   check_date) d ON d.aggregate1 = e.aggregate1
+                                    AND d.aggregate2 = e.aggregate2
+                                    AND d.aggregate3 = e.aggregate3
+                                    AND d.aggregate4 = e.aggregate4
+                                    AND d.ideor_employee = e.ideor_employee
+      LEFT JOIN  (SELECT aggregate1,
+                         aggregate2,
+                         aggregate3,
+                         aggregate4,
+                         ideor_employee,
+                         vendor_name,
+                         SUM(CASE
+                               WHEN fringe_sub_type LIKE '%iap%' THEN
+                                 fringe_amount
+                               ELSE
+                                 0
+                             END) AS iap,
+                         SUM(CASE
+                               WHEN fringe_type_is_401k = 1 THEN
+                                 fringe_amount
+                               ELSE
+                                 0
+                             END) AS [401k]
+                  FROM   #tFringe
+                  -- WHERE fringe_sub_type LIKE '--iap--'
+                  GROUP  BY
+                   aggregate1,
+                   aggregate2,
+                   aggregate3,
+                   aggregate4,
+                   vendor_name,
+                   ideor_employee) f ON f.aggregate1 = e.aggregate1
+                                        AND f.aggregate2 = e.aggregate2
+                                        AND f.aggregate3 = e.aggregate3
+                                        AND f.aggregate4 = e.aggregate4
+                                        AND f.ideor_employee = e.ideor_employee
+      LEFT JOIN  (SELECT aggregate1,
+                         aggregate2,
+                         aggregate3,
+                         aggregate4,
+                         ideor_employee,
+                         COUNT(dworkstart) AS days
+                  FROM   #tDate
+                  GROUP  BY
+                   aggregate1,
+                   aggregate2,
+                   aggregate3,
+                   aggregate4,
+                   ideor_employee) dt ON dt.aggregate1 = e.aggregate1
+                                         AND dt.aggregate2 = e.aggregate2
+                                         AND dt.aggregate3 = e.aggregate3
+                                         AND dt.aggregate4 = e.aggregate4
+                                         AND dt.ideor_employee = e.ideor_employee
+      INNER JOIN #tDateConcat ON #tdateconcat.aggregate1 = e.aggregate1
+                                 AND #tdateconcat.aggregate2 = e.aggregate2
+                                 AND #tdateconcat.aggregate3 = e.aggregate3
+                                 AND #tdateconcat.aggregate4 = e.aggregate4
+                                 AND #tdateconcat.ideor_employee = e.ideor_employee
 
       -- 	sort1,
       -- 	po_number,
@@ -1943,38 +1965,38 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                    eor_employer_number,
                    eor_corp_name,
                    user_name,
-				   group_effective_date)
-      SELECT f.aggregate1,
-             f.aggregate2,
-             f.aggregate3,
-             f.aggregate4,
-             e.idinvoice_group,
-             f.inv_trans,
-             f.record_type,
-             e.job_number,
-             e.client_name,
-             e.project_name AS job_name,
-             f.union_number,
-             e.signatory_number AS signatory_number,
-             e.office_name AS office,
-             e.check_date AS check_date,
-             f.contract_number,
-             f.contract_type,
-             f.vendor_name,
-             f.fee_description,
-             f.rate_type,
-             f.wages,
-             f.fee_units,
-             f.fee_days,
-             f.rate,
-             f.gross_description,
-             f.rate_description,
-             f.amount,
-             f.sort1,
-             f.eor_employer_number,
-             f.eor_corp_name,
-             f.user_name,
-			 f.group_effective_date
+                   group_effective_date)
+      SELECT    f.aggregate1,
+                f.aggregate2,
+                f.aggregate3,
+                f.aggregate4,
+                e.idinvoice_group,
+                f.inv_trans,
+                f.record_type,
+                e.job_number,
+                e.client_name,
+                e.project_name AS job_name,
+                f.union_number,
+                e.signatory_number AS signatory_number,
+                e.office_name AS office,
+                e.check_date AS check_date,
+                f.contract_number,
+                f.contract_type,
+                f.vendor_name,
+                f.fee_description,
+                f.rate_type,
+                f.wages,
+                f.fee_units,
+                f.fee_days,
+                f.rate,
+                f.gross_description,
+                f.rate_description,
+                f.amount,
+                f.sort1,
+                f.eor_employer_number,
+                f.eor_corp_name,
+                f.user_name,
+                f.group_effective_date
       FROM
       /*(
       SELECT
@@ -2113,10 +2135,6 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                                   AND f.aggregate4 = e.aggregate4
                                   AND f.inv_trans = e.inv_trans
 
-
-
-
-
       -- GROUP BY 
       -- 	aggregate1,
       -- 	aggregate2,
@@ -2131,10 +2149,9 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
       -- 	fringe_rate,
       -- 	eor_employer_number,	
       -- 	eor_corp_name
-
       INSERT INTO #tResult
                   (caggregate,
-                   idInvoice_group,
+                   idinvoice_group,
                    cinvtrans,
                    crectype,
                    invoice_number,
@@ -2164,10 +2181,10 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                    npaid,
                    cdedcode1,
                    cdedcode2,
-                   cF001col,
+                   cf001col,
                    ndedcode1,
                    ndedcode2,
-                   nF001amt,
+                   nf001amt,
                    cfeedesc,
                    cratetype,
                    nwages,
@@ -2185,7 +2202,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                    eor_corp_name,
                    user_name,
                    parameters,
-				   group_effective_date)
+                   group_effective_date)
       SELECT aggregate1 AS invi_num,
              idinvoice_group,
              inv_trans,
@@ -2244,7 +2261,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
              eor_corp_name,
              user_name,
              @SWGV_paramStr,
-			 group_effective_date
+             group_effective_date
       FROM   #tWorking
       WHERE  record_type = '02-feedtot'
 
@@ -2253,59 +2270,69 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
       --  output table
       --  ---------------------------------
       -- filler: rate group ext   
-
       IF OBJECT_ID('tempdb..#tResultAgg') IS NOT NULL
         DROP TABLE #tResultAgg
-		
-             SELECT 
-             #tResult.invoice_number,
-			 #tResult.ccompany,
-             #tResult.cinvtrans,
-             #tResult.idinvoice_group,
-             #tResult.cjobname,
-             #tResult.coffice,
-             #tResult.csigno,
-             #tResult.cunionno,
-             #tResult.cconttype,
-             #tResult.ccontno,
-             #tResult.vendor_name,
-             #tResult.dcheck,
-             #tResult.cfeedesc,
-			 #tResult.cratetype,
-             SPACE(200) AS cgrossdesc,
-             #tResult.cratedesc,
-			 #tResult.nrate,
-			 MAX(nfeedays) AS nfeedays,
-			 SUM(nfeeunits) AS nfeeunits,
-			 SUM(#tResult.nwages) AS nwages,
-             SUM(#tResult.namount) AS namount,
-			 #tResult.group_effective_date
-			 INTO #tResultAgg
-			 FROM #tResult
-			 GROUP BY
-			 #tResult.invoice_number,
-			 #tResult.ccompany,
-             #tResult.cinvtrans,
-             #tResult.idinvoice_group,
-             #tResult.cjobname,
-             #tResult.coffice,
-             #tResult.csigno,
-             #tResult.cunionno,
-             #tResult.cconttype,
-             #tResult.ccontno,
-             #tResult.vendor_name,
-             #tResult.dcheck,
-             #tResult.cfeedesc,
-             -- #tResult.cgrossdesc,
-             #tResult.cratedesc,
-			 #tResult.cratetype,
-			 #tResult.nrate,
-			 #tResult.group_effective_date
-			 ORDER BY #tResult.invoice_number,
-					#tResult.cunionno,
-					#tResult.cfeedesc
-		UPDATE #tResultAgg SET cgrossdesc = CASE cratetype WHEN 'Per Day' THEN 'Gross Days of ' + CONVERT(VARCHAR, FORMAT(ROUND(ISNULL(nfeedays, 0), 16, 2),'################.#0', 'en-us')) WHEN 'Per Unit' THEN 'Gross Hours of ' + CONVERT(VARCHAR, FORMAT(ROUND(ISNULL(nfeeunits, 0), 16, 2), '################.#0', 'en-us')) ELSE 'Gross Amount of ' + CONVERT(VARCHAR, FORMAT(ROUND(ISNULL(nwages, 0), 16, 2), '################.#0', 'en-us')) END
 
+      SELECT #tresult.invoice_number,
+             #tresult.ccompany,
+             #tresult.cinvtrans,
+             #tresult.idinvoice_group,
+             #tresult.cjobname,
+             #tresult.coffice,
+             #tresult.csigno,
+             #tresult.cunionno,
+             #tresult.cconttype,
+             #tresult.ccontno,
+             #tresult.vendor_name,
+             #tresult.dcheck,
+             #tresult.cfeedesc,
+             #tresult.cratetype,
+             SPACE(200) AS cgrossdesc,
+             #tresult.cratedesc,
+             #tresult.nrate,
+             MAX(nfeedays) AS nfeedays,
+             SUM(nfeeunits) AS nfeeunits,
+             SUM(#tresult.nwages) AS nwages,
+             SUM(#tresult.namount) AS namount,
+             #tresult.group_effective_date
+      INTO   #tResultAgg
+      FROM   #tResult
+      GROUP  BY
+        #tresult.invoice_number,
+        #tresult.ccompany,
+        #tresult.cinvtrans,
+        #tresult.idinvoice_group,
+        #tresult.cjobname,
+        #tresult.coffice,
+        #tresult.csigno,
+        #tresult.cunionno,
+        #tresult.cconttype,
+        #tresult.ccontno,
+        #tresult.vendor_name,
+        #tresult.dcheck,
+        #tresult.cfeedesc,
+        -- #tResult.cgrossdesc,
+        #tresult.cratedesc,
+        #tresult.cratetype,
+        #tresult.nrate,
+        #tresult.group_effective_date
+      ORDER  BY
+        #tresult.invoice_number,
+        #tresult.cunionno,
+        #tresult.cfeedesc
+
+      UPDATE #tResultAgg
+      SET    cgrossdesc = CASE cratetype
+                            WHEN 'Per Day' THEN
+                              'Gross Days of '
+                              + CONVERT(VARCHAR, FORMAT(ROUND(ISNULL(nfeedays, 0), 16, 2), '################.#0', 'en-us'))
+                            WHEN 'Per Unit' THEN
+                              'Gross Hours of '
+                              + CONVERT(VARCHAR, FORMAT(ROUND(ISNULL(nfeeunits, 0), 16, 2), '################.#0', 'en-us'))
+                            ELSE
+                              'Gross Amount of '
+                              + CONVERT(VARCHAR, FORMAT(ROUND(ISNULL(nwages, 0), 16, 2), '################.#0', 'en-us'))
+                          END
 
       INSERT #tExport
              (record_order,
@@ -2344,9 +2371,10 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
                     + [CapsPay].rpad('RATE DESC', 50, ' ')
                     + @SWGV_field_delimiter
                     + [CapsPay].rpad('AMOUNT', 10, ' ')
-                    + @SWGV_field_delimiter + [CapsPay].rpad('', 1, ' ')
+                    + @SWGV_field_delimiter
+                    + [CapsPay].rpad('', 1, ' ')
                     + @SWGV_field_delimiter AS data_record
-      FROM #tResultAgg  #tResult
+      FROM   #tResultAgg #tResult
 
       --	'D ',@field_delimiter,
       -- filler: rate group ext
@@ -2362,7 +2390,7 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
              + @SWGV_field_delimiter
              + [CapsPay].rpad(#tResult.cinvtrans, 100, ' ')
              + @SWGV_field_delimiter
-             + [CapsPay].rpad(isnull(CONVERT(VARCHAR(100), #tResult.idinvoice_group), ''), 100, ' ')
+             + [CapsPay].rpad(ISNULL(CONVERT(VARCHAR(100), #tResult.idinvoice_group), ''), 100, ' ')
              + @SWGV_field_delimiter
              +
              --	RPAD(IFNULL(tResult.cjobno,''),10,' '),@field_delimiter,
@@ -2389,7 +2417,8 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
              + [CapsPay].rpad(#tResult.cratedesc, 50, ' ')
              + @SWGV_field_delimiter
              + [CapsPay].rpad(#tResult.namount, 10, ' ')
-             + @SWGV_field_delimiter + [CapsPay].rpad('', 5, ' ')
+             + @SWGV_field_delimiter
+             + [CapsPay].rpad('', 5, ' ')
              + @SWGV_field_delimiter
       FROM   #tResultAgg #tResult,
              (SELECT 0 AS SWA_ColAl) r
@@ -2461,17 +2490,19 @@ EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
       IF OBJECT_ID('tempdb..#tResultAgg') IS NOT NULL
         DROP TABLE #tResultAgg
 
-	  IF OBJECT_ID('tempdb..#paid_amounts') IS NOT NULL
-		DROP TABLE #paid_amounts
+      IF OBJECT_ID('tempdb..#paid_amounts') IS NOT NULL
+        DROP TABLE #paid_amounts
 
-	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-		DROP TABLE #tmp_client_id
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
 
-	  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-		DROP TABLE #tmp_project_id
-
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
   ----------------------------------------------------------------------------------------------------
-  END 
+  END
+
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_monthly_union_export_summary] TO [db_executor]
-GO
+
+GRANT EXECUTE ON [CapsPay].[rp_monthly_union_export_summary] TO [db_executor]
+
+GO 
