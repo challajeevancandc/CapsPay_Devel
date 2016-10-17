@@ -1430,7 +1430,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					Helper.setComputeFlag(false);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.message);
+					}
 				}
 			},
 			failure : function(response) {
@@ -1498,23 +1500,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			params : params,
 			success : function(response) {
 				try {
-					var timecardHeaderId = me.getStore('hourTimecardList').getData().items[0].get('timecardHeaderId');
-					var hourcardDetail = Ext.decode(response.responseText);
-					if (!hourcardDetail) {
-						var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
-						var fringeErrorViewController = fringeErrorWindow.getController();
-
-						var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
-						fringeErrorStore.getProxy().setExtraParams({
-							'timecardHeaderId' : timecardHeaderId
-						});
-						fringeErrorStore.load();
+					var hourcardList = me.getStore('hourTimecardList');
+					if (hourcardList) {
+						var timecardHeaderId = hourcardList.getAt(0).get('timecardHeaderId');
+						var hourcardDetail = Ext.decode(response.responseText);
+						if (!hourcardDetail) {
+							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+							var fringeErrorViewController = fringeErrorWindow.getController();
+	
+							var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+							fringeErrorStore.getProxy().setExtraParams({
+								'timecardHeaderId' : timecardHeaderId
+							});
+							fringeErrorStore.load();
+						}
 					}
 
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.message) { 
+						Ext.Msg.alert('Status', 'Exception: ' + ex.message);
+					}
 				}
 			},
 			failure : function(response) {
