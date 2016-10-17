@@ -166,7 +166,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0);
 					
 					if (result && isFringeWritten) {
-						//hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,new Long(batchId));
+						hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,new Long(batchId));
 						TimecardFringeDto fringeDetails = new TimecardFringeDto();
 						fringeDetails.setBatchId(batchId);
 						fringeDetails.setTimecardHeaderId(timecardHeaderId);
