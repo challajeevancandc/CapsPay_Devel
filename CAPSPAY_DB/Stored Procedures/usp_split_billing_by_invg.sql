@@ -1,7 +1,10 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
                                                        @P_Is_Recalc_Billing BIT,
@@ -692,7 +695,7 @@ AS
                                             b1.eor_employee_id,
                                             b1.work_period_w,
                                             NULL fee_type_id,
-                                            tcb.Tax_Type_Id tax_type_id,
+                                            tcb.tax_type_id tax_type_id,
                                             NULL wc_code_id,
                                             NULL fr_fringe_line_id,
                                             NULL deduction_type_id,
@@ -745,7 +748,8 @@ AS
                             GROUP           BY
                              tax_type.overhead_type,
                              b1.eor_employee_id,
-                             b1.work_period_w,tcb.Tax_Type_Id,
+                             b1.work_period_w,
+                             tcb.tax_type_id,
                              tcb.schedule_occupation_id,
                              tcb.work_date,
                              tcb.work_state,
@@ -818,11 +822,11 @@ AS
                 /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
                 
                   as taxes will be loaded only with one of the timecard*/
-                INNER JOIN (SELECT     DISTINCT
-                                       Tc_Timecard_Billing_Tax.timecard_header_id
-                            FROM       Capspay.Tc_Timecard_Billing_Tax
+                INNER JOIN (SELECT DISTINCT
+                                   Tc_Timecard_Billing_Tax.timecard_header_id
+                            FROM   Capspay.Tc_Timecard_Billing_Tax
                             -- INNER JOIN #tmp_work_billing1 ON #tmp_Work_Billing1.timecard_header_id = Tc_Timecard_Billing_Tax.timecard_header_id
-                            WHERE      is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
+                            WHERE  is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
                 INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
@@ -1039,11 +1043,11 @@ AS
                 /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
                 
                   as taxes will be loaded only with one of the timecard*/
-                INNER JOIN (SELECT     DISTINCT
-                                       Tc_Timecard_Billing_Tax.timecard_header_id
-                            FROM       Capspay.Tc_Timecard_Billing_Tax
+                INNER JOIN (SELECT DISTINCT
+                                   Tc_Timecard_Billing_Tax.timecard_header_id
+                            FROM   Capspay.Tc_Timecard_Billing_Tax
                             -- INNER JOIN #tmp_work_billing1 ON #tmp_Work_Billing1.timecard_header_id = Tc_Timecard_Billing_Tax.timecard_header_id
-                            WHERE      is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
+                            WHERE  is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
                 INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
@@ -2582,48 +2586,48 @@ AS
                        tk9_val,
                        tk10_val,
                        tk_work_state,
-				       Tax_Type,
+                       tax_type,
                        is_deleted,
                        update_count,
                        created_on,
                        updated_on,
                        updated_by)
-          SELECT timecard_header_id,
-                 t1.tax_type_id,
-                 schedule_occupation_id,
-                 work_date,
-                 work_state,
-                 is_flat,
-                 amount_billed_on,
-                 taxable_amount,
-                 tax_rate,
-                 calc_by,
-                 amount,
-                 t1.description,
-                 country,
-                 t1.state,
-                 client_prod_job_num_id,
-                 tk1_val_fringe,
-                 tk1_val,
-                 tk2_val,
-                 tk3_val,
-                 tk4_val,
-                 tk5_val,
-                 tk6_val,
-                 tk7_val,
-                 tk8_val,
-                 tk9_val,
-                 tk10_val,
-                 RIGHT(isnull(tk_work_state, ''), 2) AS tk_work_state,
-			     pt.Tax_Type,
-                 t1.is_deleted,
-                 t1.update_count,
-                 t1.created_on,
-                 t1.updated_on,
-                 t1.updated_by
-          FROM   #tmp_timecard_billing t1
-		  INNER JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t1.tax_type_id
-          WHERE  line_type = 'T'
+          SELECT     timecard_header_id,
+                     t1.tax_type_id,
+                     schedule_occupation_id,
+                     work_date,
+                     work_state,
+                     is_flat,
+                     amount_billed_on,
+                     taxable_amount,
+                     tax_rate,
+                     calc_by,
+                     amount,
+                     t1.description,
+                     country,
+                     t1.state,
+                     client_prod_job_num_id,
+                     tk1_val_fringe,
+                     tk1_val,
+                     tk2_val,
+                     tk3_val,
+                     tk4_val,
+                     tk5_val,
+                     tk6_val,
+                     tk7_val,
+                     tk8_val,
+                     tk9_val,
+                     tk10_val,
+                     RIGHT(isnull(tk_work_state, ''), 2) AS tk_work_state,
+                     pt.tax_type,
+                     t1.is_deleted,
+                     t1.update_count,
+                     t1.created_on,
+                     t1.updated_on,
+                     t1.updated_by
+          FROM       #tmp_timecard_billing t1
+          INNER JOIN Capspay.Pr_Tax_Type pt ON pt.tax_type_id = t1.tax_type_id
+          WHERE      line_type = 'T'
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Fee
                       (timecard_header_id,
@@ -2703,6 +2707,183 @@ AS
           IF OBJECT_ID('tempdb..#tmp_timecard_billing_diffs_1') IS NOT NULL
             DROP TABLE #tmp_timecard_billing_diffs_1
 
+		  SELECT MAX(bill.timecard_billing_id) AS timecard_billing_id,
+                             bill.timecard_header_id,
+                             bill.line_type,
+                             isnull(bill.work_state, '') AS work_state,
+                             bill.description,
+                             SUM(bill.taxable_amount) AS new_taxable,
+                             SUM(bill.amount_billed_on) AS new_billed_on,
+                             SUM(amount) AS new_amount
+					    INTO #tmp_new
+                      FROM   (SELECT          tcbd.Timecard_Billing_Deduction_Id AS timecard_billing_id,
+                                              tcbd.timecard_header_id,
+                                              'D' AS line_type,
+                                              isnull(tcbd.work_state, '') AS work_state,
+                                              tcbd.description,
+                                              tcbd.taxable_amount AS taxable_amount,
+                                              tcbd.amount_billed_on AS amount_billed_on,
+                                              amount AS amount
+                              FROM            Capspay.Tc_Timecard_Billing_Deduction tcbd
+                              INNER JOIN      #tmp_work_billing1 b1 ON tcbd.timecard_header_id = b1.timecard_header_id
+                                                                       AND tcbd.is_deleted = 0
+                              INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcbd.timecard_header_id = tch.timecard_header_id
+                                                                                AND tch.is_deleted = 0
+                              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                                            AND tcha.is_deleted = 0
+                              WHERE           tcbd.is_deleted = 0
+                                              AND isnull(tcha.is_negative_adjustment, 0) = 0
+                              UNION ALL
+                              SELECT          tcbd.Timecard_Billing_Fee_Id AS timecard_billing_id,
+                                              tcbd.timecard_header_id,
+                                              tcbd.line_type,
+                                              isnull(tcbd.work_state, '') AS work_state,
+                                              tcbd.description,
+                                              tcbd.taxable_amount,
+                                              tcbd.amount_billed_on,
+                                              amount
+                              FROM            Capspay.Tc_Timecard_Billing_Fee tcbd
+                              INNER JOIN      #tmp_work_billing1 b1 ON tcbd.timecard_header_id = b1.timecard_header_id
+                                                                       AND tcbd.is_deleted = 0
+                              INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcbd.timecard_header_id = tch.timecard_header_id
+                                                                                AND tch.is_deleted = 0
+                              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                                            AND tcha.is_deleted = 0
+                              WHERE           tcbd.is_deleted = 0
+                                              AND isnull(tcha.is_negative_adjustment, 0) = 0
+                              UNION ALL
+                              SELECT          tcbd.Timecard_Billing_Tax_Id AS timecard_billing_id,
+                                              tcbd.timecard_header_id,
+                                              'T' AS line_type,
+                                              isnull(tcbd.work_state, '') AS work_state,
+                                              tcbd.description,
+                                              tcbd.taxable_amount,
+                                              tcbd.amount_billed_on,
+                                              amount
+                              FROM            Capspay.Tc_Timecard_Billing_Tax tcbd
+                              INNER JOIN      #tmp_work_billing1 b1 ON tcbd.timecard_header_id = b1.timecard_header_id
+                                                                       AND tcbd.is_deleted = 0
+                              INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcbd.timecard_header_id = tch.timecard_header_id
+                                                                                AND tch.is_deleted = 0
+                              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                                            AND tcha.is_deleted = 0
+                              WHERE           tcbd.is_deleted = 0
+                                              AND isnull(tcha.is_negative_adjustment, 0) = 0
+                              UNION ALL
+                              SELECT          tcbd.Timecard_Billing_Workers_Comp_Id AS timecard_billing_id,
+                                              tcbd.timecard_header_id,
+                                              'W' AS line_type,
+                                              isnull(tcbd.work_state, '') AS work_state,
+                                              tcbd.description,
+                                              tcbd.taxable_amount,
+                                              tcbd.amount_billed_on,
+                                              amount
+                              FROM            Capspay.Tc_Timecard_Billing_Workers_Comp tcbd
+                              INNER JOIN      #tmp_work_billing1 b1 ON tcbd.timecard_header_id = b1.timecard_header_id
+                                                                       AND tcbd.is_deleted = 0
+                              INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcbd.timecard_header_id = tch.timecard_header_id
+                                                                                AND tch.is_deleted = 0
+                              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                                            AND tcha.is_deleted = 0
+                              WHERE           tcbd.is_deleted = 0
+                                              AND isnull(tcha.is_negative_adjustment, 0) = 0) AS bill
+                      GROUP  BY
+                       bill.timecard_header_id,
+                       bill.line_type,
+                       bill.work_state,
+                       bill.description
+
+				   --#tmp_old
+				   SELECT bill.timecard_header_id,
+                            bill.line_type,
+                            isnull(bill.work_state, '') AS work_state,
+                            bill.description,
+                            SUM(bill.taxable_amount) AS old_taxable,
+                            SUM(bill.amount_billed_on) AS old_billed_on,
+                            SUM(bill.amount) AS old_amount
+					   INTO #tmp_old
+                     FROM   (SELECT     tcbd.Timecard_Billing_Deduction_Id AS timecard_billing_id,
+                                        tcbd.timecard_header_id,
+                                        'D' AS line_type,
+                                        isnull(tcbd.work_state, '') AS work_state,
+                                        tcbd.description,
+                                        tcbd.taxable_amount,
+                                        tcbd.amount_billed_on,
+                                        amount
+                             FROM       Capspay.Tc_Timecard_Billing_Deduction tcbd
+                             INNER JOIN #tmp_timecard_billing_tax_id_1 zz3 ON tcbd.Timecard_Billing_Deduction_Id = zz3.timecard_billing_id
+                             INNER JOIN Capspay.Tc_Timecard_Header tch ON tcbd.Timecard_header_id = tch.timecard_header_id
+                                                                          AND tch.is_deleted = 0
+                             INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                               AND pb.is_deleted = 0
+                             INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
+                                                                  AND inv.is_deleted = 0
+                                                                  AND inv.invoice_group_id = @P_Invoice_Group_Id
+                             WHERE      tcbd.is_deleted = 3 AND zz3.Line_Type='D'
+                             UNION ALL
+                             SELECT     tcbd.Timecard_Billing_Fee_Id AS timecard_billing_id,
+                                        tcbd.timecard_header_id,
+                                        tcbd.line_type,
+                                        isnull(tcbd.work_state, '') AS work_state,
+                                        tcbd.description,
+                                        tcbd.taxable_amount,
+                                        tcbd.amount_billed_on,
+                                        amount
+                             FROM       Capspay.Tc_Timecard_Billing_Fee tcbd
+                             INNER JOIN #tmp_timecard_billing_tax_id_1 zz3 ON tcbd.Timecard_Billing_Fee_Id = zz3.timecard_billing_id
+					    AND zz3.Line_Type=tcbd.Line_Type
+                             INNER JOIN Capspay.Tc_Timecard_Header tch ON tcbd.Timecard_header_id = tch.timecard_header_id
+                                                                          AND tch.is_deleted = 0
+                             INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                               AND pb.is_deleted = 0
+                             INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
+                                                                  AND inv.is_deleted = 0
+                                                                  AND inv.invoice_group_id = @P_Invoice_Group_Id
+                             WHERE      tcbd.is_deleted = 3
+                             UNION ALL
+                             SELECT     tcbd.Timecard_Billing_Tax_Id AS timecard_billing_id,
+                                        tcbd.timecard_header_id,
+                                        'T' AS line_type,
+                                        isnull(tcbd.work_state, '') AS work_state,
+                                        tcbd.description,
+                                        tcbd.taxable_amount,
+                                        tcbd.amount_billed_on,
+                                        amount
+                             FROM       Capspay.Tc_Timecard_Billing_Tax tcbd
+                             INNER JOIN #tmp_timecard_billing_tax_id_1 zz3 ON tcbd.Timecard_Billing_Tax_Id = zz3.timecard_billing_id
+                             INNER JOIN Capspay.Tc_Timecard_Header tch ON tcbd.Timecard_header_id = tch.timecard_header_id
+                                                                          AND tch.is_deleted = 0
+                             INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                               AND pb.is_deleted = 0
+                             INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
+                                                                  AND inv.is_deleted = 0
+                                                                  AND inv.invoice_group_id = @P_Invoice_Group_Id
+                             WHERE      tcbd.is_deleted = 3 AND zz3.Line_Type='T'
+                             UNION ALL
+                             SELECT     tcbd.Timecard_Billing_Workers_Comp_Id AS timecard_billing_id,
+                                        tcbd.timecard_header_id,
+                                        'W' AS line_type,
+                                        isnull(tcbd.work_state, '') AS work_state,
+                                        tcbd.description,
+                                        tcbd.taxable_amount,
+                                        tcbd.amount_billed_on,
+                                        amount
+                             FROM       Capspay.Tc_Timecard_Billing_Workers_Comp tcbd
+                             INNER JOIN #tmp_timecard_billing_tax_id_1 zz3 ON tcbd.Timecard_Billing_Workers_Comp_Id = zz3.timecard_billing_id
+                             INNER JOIN Capspay.Tc_Timecard_Header tch ON tcbd.Timecard_header_id = tch.timecard_header_id
+                                                                          AND tch.is_deleted = 0
+                             INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                               AND pb.is_deleted = 0
+                             INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
+                                                                  AND inv.is_deleted = 0
+                                                                  AND inv.invoice_group_id = @P_Invoice_Group_Id
+                             WHERE      tcbd.is_deleted = 3 AND zz3.Line_Type='W') AS bill
+                     GROUP  BY
+                      bill.timecard_header_id,
+                      bill.line_type,
+                      bill.work_state,
+                      bill.description
+
           -- INSERT INTO #tmp_timecard_billing_diffs
           SELECT     n.timecard_billing_id,
                      n.line_type,
@@ -2718,50 +2899,8 @@ AS
                      o.old_billed_on,
                      ROUND(o.old_billed_on - n.new_billed_on, 2) AS billed_diff
           INTO       #tmp_timecard_billing_diffs_1
-          FROM       (SELECT          MAX(bill.timecard_billing_id) AS timecard_billing_id,
-                                      bill.timecard_header_id,
-                                      bill.line_type,
-                                      isnull(bill.work_state, '') AS work_state,
-                                      bill.description,
-                                      SUM(bill.taxable_amount) AS new_taxable,
-                                      SUM(bill.amount_billed_on) AS new_billed_on,
-                                      SUM(amount) AS new_amount
-                      FROM            Capspay.Vw_Timecard_Billing bill
-                      INNER JOIN      #tmp_work_billing1 b1 ON bill.timecard_header_id = b1.timecard_header_id
-                                                               AND bill.is_deleted = 0
-                      INNER JOIN      Capspay.Tc_Timecard_Header tch ON bill.timecard_header_id = tch.timecard_header_id
-                                                                        AND tch.is_deleted = 0
-                      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                                    AND tcha.is_deleted = 0
-                      WHERE           bill.is_deleted = 0
-                                      AND isnull(tcha.is_negative_adjustment, 0) = 0
-                      GROUP           BY
-                       bill.timecard_header_id,
-                       bill.line_type,
-                       bill.work_state,
-                       bill.description) n
-          INNER JOIN(SELECT     bill.timecard_header_id,
-                                bill.line_type,
-                                isnull(bill.work_state, '') AS work_state,
-                                bill.description,
-                                SUM(bill.taxable_amount) AS old_taxable,
-                                SUM(bill.amount_billed_on) AS old_billed_on,
-                                SUM(bill.amount) AS old_amount
-                     FROM       Capspay.Vw_Timecard_Billing bill
-                     INNER JOIN #tmp_timecard_billing_tax_id_1 zz3 ON bill.timecard_billing_id = zz3.timecard_billing_id
-                     INNER JOIN Capspay.Tc_Timecard_Header tch ON bill.timecard_header_id = tch.timecard_header_id
-                                                                  AND tch.is_deleted = 0
-                     INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-                                                       AND pb.is_deleted = 0
-                     INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
-                                                          AND inv.is_deleted = 0
-                                                          AND inv.invoice_group_id = @P_Invoice_Group_Id
-                     WHERE      bill.is_deleted = 3
-                     GROUP      BY
-                      bill.timecard_header_id,
-                      bill.line_type,
-                      bill.work_state,
-                      bill.description) o ON n.timecard_header_id = o.timecard_header_id
+          FROM       #tmp_new n
+          INNER JOIN #tmp_old o ON n.timecard_header_id = o.timecard_header_id
                                              AND n.line_type = o.line_type
                                              AND n.work_state = o.work_state
                                              AND n.description = o.description
@@ -3838,7 +3977,7 @@ AS
                                       'D' AS Line_Type
                            FROM       Capspay.Tc_Timecard_Billing_Deduction t1
                            INNER JOIN #tmp_work_billing1 zz ON t1.timecard_header_id = zz.timecard_header_id
-                                                               AND t1.Is_deleted = 0
+                                                               AND t1.is_deleted = 0
                            UNION ALL
                            SELECT     t2.timecard_billing_fee_id AS Timecard_Billing_Id,
                                       t2.timecard_header_id,
@@ -3855,7 +3994,7 @@ AS
                                       t2.line_type AS Line_Type
                            FROM       Capspay.Tc_Timecard_Billing_Fee t2
                            INNER JOIN #tmp_work_billing1 zz ON t2.timecard_header_id = zz.timecard_header_id
-                                                               AND t2.Is_deleted = 0
+                                                               AND t2.is_deleted = 0
                            UNION ALL
                            SELECT     t3.timecard_billing_tax_id AS Timecard_Billing_Id,
                                       t3.timecard_header_id,
@@ -3871,10 +4010,12 @@ AS
                                       t3.tk1_val,
                                       'T' AS Line_Type
                            FROM       Capspay.Tc_Timecard_Billing_Tax t3
-						   INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t3.Timecard_Header_Id AND tch.Is_Deleted = 0
-					       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id AND sheet.Is_Deleted = 0                           
-                                                               AND t3.Is_deleted = 0
-												   AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id
+                           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = t3.timecard_header_id
+                                                                        AND tch.is_deleted = 0
+                           INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
+                                                                    AND sheet.is_deleted = 0
+                                                                    AND t3.is_deleted = 0
+                                                                    AND sheet.invoice_group_id = @P_Invoice_Group_Id
                            UNION ALL
                            SELECT     t4.timecard_billing_workers_comp_id AS Timecard_Billing_Id,
                                       t4.timecard_header_id,
@@ -3891,7 +4032,7 @@ AS
                                       'W' AS Line_Type
                            FROM       Capspay.Tc_Timecard_Billing_Workers_Comp t4
                            INNER JOIN #tmp_work_billing1 zz ON t4.timecard_header_id = zz.timecard_header_id
-                                                               AND t4.Is_deleted = 0) tcb
+                                                               AND t4.is_deleted = 0) tcb
           INNER JOIN      #tmp_work_billing1 zz ON tcb.timecard_header_id = zz.timecard_header_id
           LEFT OUTER JOIN Capspay.Pr_Tax_Type tax_type ON tcb.tax_type_id = tax_type.tax_type_id
           INNER JOIN      Capspay.Cc_Overhead_Type coh ON coh.eor_id = zz.eor_id
