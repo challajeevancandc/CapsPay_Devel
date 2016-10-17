@@ -692,7 +692,7 @@ exec rp_cost_code_fringe
 			NULL, NULL, 
 			@pInvoice_from, @pInvoice_to,
             @pBatch_from, @pBatch_to, 
-			NULL, NULL, @pOffice, @pOffice, 
+			@pOffice, @pOffice, NULL, NULL, 
             @pClient_from, @pProject_from,
             NULL, NULL, NULL, NULL, 
 			NULL, NULL, NULL, NULL,
