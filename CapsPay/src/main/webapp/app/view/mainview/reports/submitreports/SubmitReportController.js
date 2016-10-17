@@ -258,7 +258,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceReportValue : me.tempParamList[num1].get('sourceReportValue'),
 					sourceSql : me.tempParamList[num1].get('sourceSql'),
 					filter : me.tempParamList[num1].get('filter'),
-					searchValue : selectedClients
+					searchValue : selectedClients,
+					eorId : Helper.getEorId()
 				});
 				projectStore.getStore().load();
 			}
@@ -275,7 +276,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceReportValue : me.tempParamList[num2].get('sourceReportValue'),
 					sourceSql : me.tempParamList[num2].get('sourceSql'),
 					filter : me.tempParamList[num2].get('filter'),
-					searchValue : selectedClients
+					searchValue : selectedClients,
+					eorId : Helper.getEorId()
 				});
 				cpjnStore.getStore().load();
 			}
@@ -292,7 +294,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					sourceReportValue : me.tempParamList[num3].get('sourceReportValue'),
 					sourceSql : me.tempParamList[num3].get('sourceSql'),
 					filter : me.tempParamList[num3].get('filter'),
-					searchValue : selectedClients
+					searchValue : selectedClients,
+					eorId : Helper.getEorId()
 				});
 				jobNumberStore.getStore().load();
 			}

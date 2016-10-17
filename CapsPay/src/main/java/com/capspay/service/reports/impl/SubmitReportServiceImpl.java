@@ -185,7 +185,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, int eorId) throws Exception {
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, Integer eorId) throws Exception {
 		logger.info("SubmitReportServiceImpl -> populateReportParamCombo");
 		List<ParamsComboDto> paramsComboDtoList = new ArrayList<ParamsComboDto>();
 		try {
