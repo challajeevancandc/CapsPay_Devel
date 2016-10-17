@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			// calling me mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
-			if (selectedRecord.get('clientId') != '' && selectedRecord.get('clientId') != null) {
+			if (!Ext.isEmpty(selectedRecord.get('clientId'))) {
 				me.lookupReference('cbIsAttachToClient').setValue(true);
 				me.lookupReference('cbIsAttachToClient').enable();
 				me.lookupReference('refClient').setValue(selectedRecord.get('clientName'));
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 				me.lookupReference('cbIsAttachToClient').setValue(false);
 			}
 
-			if (selectedRecord.get('projectId') != '' && selectedRecord.get('projectId') != null) {
+			if (!Ext.isEmpty(selectedRecord.get('projectId'))) {
 				me.lookupReference('lockToProjectCheckBox').setValue(true);
 				me.lookupReference('lockToProjectCheckBox').enable();
 				me.lookupReference('projectNameDisplayField').setValue(selectedRecord.get('projectName'));
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			} else {
 				me.lookupReference('lockToProjectCheckBox').disable();
 				me.lookupReference('lockToProjectCheckBox').setValue(false);
-				if (selectedRecord.get('clientId') != '' && selectedRecord.get('clientId') != null && projectCmb.getValue() != null) {
+				if (!Ext.isEmpty(selectedRecord.get('clientId')) && projectCmb.getValue() != null) {
 					me.lookupReference('lockToProjectCheckBox').enable();
 				}
 			}
