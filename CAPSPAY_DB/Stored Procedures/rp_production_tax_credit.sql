@@ -331,10 +331,6 @@ AS
                                             AND proj.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                          AND cl.is_deleted = 0
-      INNER JOIN Capspay.Em_Project_Employee proj_emp ON tcg.project_employee_id = proj_emp.project_employee_id
-                                                         AND proj_emp.is_deleted = 0
-      INNER JOIN Capspay.Em_Employee emp ON proj_emp.employee_id = emp.employee_id
-                                            AND emp.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON tch.eor_employee_id = eor_emp.eor_employee_id
                                                     AND eor_emp.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON ps.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
@@ -881,8 +877,6 @@ AS
                                             AND ps.is_deleted = 0
       INNER JOIN Capspay.Ax_Office office_inv ON COALESCE(ig.invoice_office_id, ig.office_id) = office_inv.office_id
                                                  AND office_inv.is_deleted = 0
-      INNER JOIN Capspay.Em_Project_Employee proj_emp ON ps.project_employee_id = proj_emp.project_employee_id
-                                                         AND proj_emp.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON ps.eor_employee_id = eor_emp.eor_employee_id
                                                     AND eor_emp.is_deleted = 0
       LEFT JOIN  Capspay.Aa_Employee_Type emp_type ON ps.employee_type_id = emp_type.employee_type_id
