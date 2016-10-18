@@ -148,11 +148,32 @@ AS
                   GROUP           BY
                    Tch.Pay_sheet_id,
                    Tax.Tax_type_id,
+                   isnull(Tcha.Is_void_check, 0)
+			    --Reissue check taxes as per redesign(above query covers old reissuechecks)
+			    UNION		    
+			    SELECT          Tch.Pay_sheet_id,
+                                  isnull(Tcha.Is_void_check, 0) AS Is_void_check,
+                                  Tax.Tax_type_id,
+                                  SUM(Tax.Amount) AS Tax_amount
+                  FROM            Capspay.Tc_timecard_header tch
+                  INNER JOIN      Capspay.Ps_eor_tax tax ON Tch.Timecard_header_id = Tax.Timecard_header_id
+                                                            AND Tch.Is_deleted = 0
+                  INNER JOIN Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id = Tch.Timecard_header_id
+                                                                                AND Tcha.Is_deleted = 0
+                  WHERE           Tax.Is_deleted = 0
+                                  AND (isnull(@P_Pay_Sheet_Id, '') = ''
+                                        OR @P_Pay_Sheet_Id = Tch.Pay_sheet_id)
+                                  AND Tax.Is_employee_tax = 1
+						    AND tcha.Is_Negative_Adjustment=0
+						    AND tcha.Adjustment_Type='REISSUE_CHECK'
+                  GROUP           BY
+                   Tch.Pay_sheet_id,
+                   Tax.Tax_type_id,
                    isnull(Tcha.Is_void_check, 0)) tax ON Tax.Pay_sheet_id = Sheet.Pay_sheet_id
                                                          AND Tax.Tax_type_id = Tax_ytd.Tax_type_id
       WHERE      (@P_Pay_Sheet_Id = Sheet.Pay_sheet_id)
                  AND (@P_Void_Status IS NULL
-                       OR @P_Void_Status = isnull(Tax.Is_void_check, 0))
+                       OR @P_Void_Status = isnull(Tax.Is_void_check, 0))                
 
       -- DEDUCTIONS
       INSERT INTO #tworking
