@@ -1163,7 +1163,7 @@ AS
       --  final	summaraized and sorted resultset
       SELECT    #tmp_Report.ccustno AS ccustno,
                 MAX(#tmp_Report.cjobno) AS cjobno,
-                cjobname,
+                REPLACE(cjobname, '&amp;', '&') AS cjobname,
                 MAX(cpono) AS cpono,
                 MAX(#tmp_Count.nempcount) nempcount,
                 cempno,
