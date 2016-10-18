@@ -433,10 +433,6 @@ AS
                                                              AND pp.is_deleted = 0
                          INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
                                                                 AND office.is_deleted = 0
-                         INNER JOIN Capspay.Em_Project_Employee proj_emp ON ps.project_employee_id = proj_emp.project_employee_id
-                                                                            AND proj_emp.is_deleted = 0
-                         INNER JOIN Capspay.Em_Employee emp ON proj_emp.employee_id = emp.employee_id
-                                                               AND emp.is_deleted = 0
                          INNER JOIN Capspay.Eo_Eor_Employee eorem ON ps.eor_employee_id = eorem.eor_employee_id
                                                                      AND eorem.is_deleted = 0
                          INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = eorem.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
