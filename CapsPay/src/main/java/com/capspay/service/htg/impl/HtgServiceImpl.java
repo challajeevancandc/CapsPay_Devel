@@ -2441,157 +2441,107 @@ public class HtgServiceImpl implements HtgService
 			crewTimeCardHtgDetails.setWorkedHours(punchData.getPunchTime());
 			crewTimeCardHtgDetails.setTotalWeeklyHours(crewTimeCardHtgDetails.getTotalWeeklyHours().add(punchData.getPunchTime()));
 			// return dayPunchDataList;
-		} 
-		
-		// Travel start details
-		if (tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0 || tcd.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
-			if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
-				temp = tcd.getSagMakeUpWardToIn();
-			} else {
-				temp = tempIn;
-			}
-			
-			punchData.setPunchTime(temp.subtract(tcd.getTravelToLeave()));
-			punchData.setPunchType(punchType);
-			punchData.setStartTime(tcd.getTravelToLeave());
-			punchData.setEndTime(temp);
-			
-			punchData.setIsTravel(0);
-			
-			if (otRule.getIsIncludeTravelInWorkTotal() == 1 || !tch.getRateUnit().equals(RATE_UNIT_WEEK)) {
-				punchData.setIsActualWork(1);	
-				punchData.setIsGuaranteedWork(1);
-				runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
-			} else {
-				punchData.setIsActualWork(0);	
-				punchData.setIsGuaranteedWork(0);
-			}
-			
-			
-			if (unpaidTravel.compareTo(BigDecimal.ZERO) > 0) {
-				// Reduce Travel, by any Daily Unpaid Travel allowance
-				if (unpaidTravel.compareTo(punchData.getPunchTime()) >= 0) {
-					temp = punchData.getPunchTime();
-					unpaidTravel = unpaidTravel.subtract(punchData.getPunchTime());
+		} else {
+			// Travel start details
+			if (tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0 || tcd.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
+				if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
+					temp = tcd.getSagMakeUpWardToIn();
 				} else {
-					temp = unpaidTravel;
-					unpaidTravel = BigDecimal.ZERO;
+					temp = tempIn;
 				}
 				
-				punchData.setPunchTime(punchData.getPunchTime().subtract(temp));
+				punchData.setPunchTime(temp.subtract(tcd.getTravelToLeave()));
+				punchData.setPunchType(punchType);
+				punchData.setStartTime(tcd.getTravelToLeave());
+				punchData.setEndTime(temp);
+				
+				punchData.setIsTravel(0);
+				
 				if (otRule.getIsIncludeTravelInWorkTotal() == 1 || !tch.getRateUnit().equals(RATE_UNIT_WEEK)) {
-					runningWorkTime = runningWorkTime.subtract(temp);
-				}
-			}
-			
-			runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-			
-			dayPunchDataList.add(punchData);
-			
-			punchData = new HtgDayPunchData();
-			punchData.setIsActualWork(1);	
-			punchData.setIsGuaranteedWork(1);
-		}
-		
-		// Make up
-		if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getSagMakeUpWardToOut().compareTo(BigDecimal.ZERO) > 0) {
-			
-			punchData.setStartTime(tcd.getSagMakeUpWardToIn());
-			punchData.setEndTime(tempIn);
-			punchData.setPunchTime(tempIn.subtract(tcd.getSagMakeUpWardToIn()));
-			punchData.setPunchType(punchType);
-			
-			punchData.setIsActualWork(1);	
-			punchData.setIsGuaranteedWork(1);
-			
-			runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-			runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
-			dayPunchDataList.add(punchData);
-			
-			punchData = new HtgDayPunchData();
-			punchData.setIsActualWork(1);	
-			punchData.setIsGuaranteedWork(1);
-		}
-		
-		
-		// If Meal 1 is available
-		if (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) > 0) {
-
-			punchData.setIsActualWork(1);	
-			punchData.setIsGuaranteedWork(1);
-			punchData.setStartTime(tempIn);
-			punchData.setEndTime(tcd.getMeal1TimeOut());
-			punchData.setPunchTime(tcd.getMeal1TimeOut().subtract(tempIn));
-			punchData.setPunchType(punchType);
-			
-			runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-			runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
-			dayPunchDataList.add(punchData);
-			
-			punchData = new HtgDayPunchData();
-			punchData.setPunchTime(tcd.getMeal1TimeIn().subtract(tcd.getMeal1TimeOut()));
-			punchData.setStartTime(tcd.getMeal1TimeOut());
-			punchData.setEndTime(tcd.getMeal1TimeIn());
-			runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-			BigDecimal elapsedMinHours = BigDecimal.ZERO;
-			
-			// Get meal 1 elapsed min hours
-			if (mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty()) {
-				elapsedMinHours = mpRule.getMealDetailList().get(0).getElapsedMinHours();
-			}
-		
-			
-			if ((tcd.getMeal1TimeOut().subtract(tempIn)).compareTo(elapsedMinHours) >= 0) {
-				if (mpRule.getMealsNd() == 0  && (!TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType()) || tcd.getIsVenueMealPaid() == 0))  {
-					punchData.setPunchType(PUNCH_TYPE_MEAL);
-					punchData.setIsActualWork(0);	
-					punchData.setIsGuaranteedWork(0);	
-				} else {
-					punchData.setPunchType(PUNCH_TYPE_WORK_MEAL);
 					punchData.setIsActualWork(1);	
 					punchData.setIsGuaranteedWork(1);
 					runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+				} else {
+					punchData.setIsActualWork(0);	
+					punchData.setIsGuaranteedWork(0);
 				}
-				// Get meal 2 meal elapsed min hours
-				if (mpRule.getIsMeal2SameAsMeal1() == 0 && mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty() && mpRule.getMealDetailList().size() > 1) {
-					elapsedMinHours = mpRule.getMealDetailList().get(1).getElapsedMinHours();
+				
+				
+				if (unpaidTravel.compareTo(BigDecimal.ZERO) > 0) {
+					// Reduce Travel, by any Daily Unpaid Travel allowance
+					if (unpaidTravel.compareTo(punchData.getPunchTime()) >= 0) {
+						temp = punchData.getPunchTime();
+						unpaidTravel = unpaidTravel.subtract(punchData.getPunchTime());
+					} else {
+						temp = unpaidTravel;
+						unpaidTravel = BigDecimal.ZERO;
+					}
+					
+					punchData.setPunchTime(punchData.getPunchTime().subtract(temp));
+					if (otRule.getIsIncludeTravelInWorkTotal() == 1 || !tch.getRateUnit().equals(RATE_UNIT_WEEK)) {
+						runningWorkTime = runningWorkTime.subtract(temp);
+					}
 				}
-			} else {
-				tcd.setIsMeal1Ignored(1);
-				tch.getMessageList().add(new MessageDto(0, "Meal 1 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate()));
+				
+				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+				
+				dayPunchDataList.add(punchData);
+				
+				punchData = new HtgDayPunchData();
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
-				punchData.setPunchType(punchType);
-				runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 			}
 			
-			dayPunchDataList.add(punchData);
-			
-			punchData = new HtgDayPunchData();
-			
-			BigDecimal mealInTime = tcd.getMeal1TimeIn(); 
-			// If there is a meal 2
-			if (tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) > 0) {
-				punchData.setPunchTime(tcd.getMeal2TimeOut().subtract(tcd.getMeal1TimeIn()));
+			// Make up
+			if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getSagMakeUpWardToOut().compareTo(BigDecimal.ZERO) > 0) {
+				
+				punchData.setStartTime(tcd.getSagMakeUpWardToIn());
+				punchData.setEndTime(tempIn);
+				punchData.setPunchTime(tempIn.subtract(tcd.getSagMakeUpWardToIn()));
 				punchData.setPunchType(punchType);
-				punchData.setStartTime(tcd.getMeal1TimeIn());
-				punchData.setEndTime(tcd.getMeal2TimeOut());
+				
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
-				punchData.setIsSecondMeal(1);
+				
 				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
 				runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 				dayPunchDataList.add(punchData);
 				
 				punchData = new HtgDayPunchData();
-				punchData.setPunchTime(tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut()));
-				punchData.setStartTime(tcd.getMeal2TimeOut());
-				punchData.setEndTime(tcd.getMeal2TimeIn());
-				dayPunchDataList.add(punchData);
-				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+				punchData.setIsActualWork(1);	
+				punchData.setIsGuaranteedWork(1);
+			}
+			
+			
+			// If Meal 1 is available
+			if (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) > 0) {
+
+				punchData.setIsActualWork(1);	
+				punchData.setIsGuaranteedWork(1);
+				punchData.setStartTime(tempIn);
+				punchData.setEndTime(tcd.getMeal1TimeOut());
+				punchData.setPunchTime(tcd.getMeal1TimeOut().subtract(tempIn));
+				punchData.setPunchType(punchType);
 				
-				if ((tcd.getMeal2TimeOut().subtract(tcd.getMeal1TimeIn())).compareTo(elapsedMinHours) >= 0) {
-					if (mpRule.getMealsNd() == 0 && tcd.getIsVenueMealPaid() == 0) {
+				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+				runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+				dayPunchDataList.add(punchData);
+				
+				punchData = new HtgDayPunchData();
+				punchData.setPunchTime(tcd.getMeal1TimeIn().subtract(tcd.getMeal1TimeOut()));
+				punchData.setStartTime(tcd.getMeal1TimeOut());
+				punchData.setEndTime(tcd.getMeal1TimeIn());
+				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+				BigDecimal elapsedMinHours = BigDecimal.ZERO;
+				
+				// Get meal 1 elapsed min hours
+				if (mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty()) {
+					elapsedMinHours = mpRule.getMealDetailList().get(0).getElapsedMinHours();
+				}
+			
+				
+				if ((tcd.getMeal1TimeOut().subtract(tempIn)).compareTo(elapsedMinHours) >= 0) {
+					if (mpRule.getMealsNd() == 0  && (!TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType()) || tcd.getIsVenueMealPaid() == 0))  {
 						punchData.setPunchType(PUNCH_TYPE_MEAL);
 						punchData.setIsActualWork(0);	
 						punchData.setIsGuaranteedWork(0);	
@@ -2601,136 +2551,184 @@ public class HtgServiceImpl implements HtgService
 						punchData.setIsGuaranteedWork(1);
 						runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 					}
+					// Get meal 2 meal elapsed min hours
+					if (mpRule.getIsMeal2SameAsMeal1() == 0 && mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty() && mpRule.getMealDetailList().size() > 1) {
+						elapsedMinHours = mpRule.getMealDetailList().get(1).getElapsedMinHours();
+					}
 				} else {
-					tch.getMessageList().add( new MessageDto(0, "Meal 2 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate()));
-					tcd.setIsMeal2Ignored(1);
-					punchData.setPunchType(punchType);
+					tcd.setIsMeal1Ignored(1);
+					tch.getMessageList().add(new MessageDto(0, "Meal 1 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate()));
 					punchData.setIsActualWork(1);	
 					punchData.setIsGuaranteedWork(1);
+					punchData.setPunchType(punchType);
 					runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 				}
 				
+				dayPunchDataList.add(punchData);
 				
 				punchData = new HtgDayPunchData();
-				mealInTime = tcd.getMeal2TimeIn(); 
-			}
-			
-			punchData.setStartTime(mealInTime);
-			punchData.setEndTime(tempOut);
-			punchData.setPunchTime(tempOut.subtract(mealInTime));
-			punchData.setPunchType(punchType);
-			punchData.setIsActualWork(1);	
-			punchData.setIsGuaranteedWork(1);
-			runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-			runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
-			dayPunchDataList.add(punchData);
-			
-			crewTimeCardHtgDetails.setTotalHours(runningTotalTime);
-			crewTimeCardHtgDetails.setWorkedHours(runningWorkTime);
-			crewTimeCardHtgDetails.setTotalWeeklyHours(runningWorkTime);
-			// return dayPunchDataList;
-			tcd.setTimeIn(tempIn);
-			tcd.setTimeOut(tempOut);
-		} else {
-			// If no meals and SAG Time card
-			
-			punchData.setIsActualWork(1);	
-			punchData.setIsGuaranteedWork(1);
-			punchData.setStartTime(tempIn);
-			punchData.setEndTime(tempOut);
-			punchData.setPunchType(punchType);
-			punchData.setPunchTime(tempOut.subtract(tempIn));
-			dayPunchDataList.add(punchData);
-			
-			runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-			runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
-		}
-		
-		
-		// Make up out time.
-		if (tcd.getSagMakeUpWardFromOut().compareTo(BigDecimal.ZERO) > 0) {
-			
-			punchData = new HtgDayPunchData();
-			
-			punchData.setIsActualWork(1);	
-			punchData.setIsGuaranteedWork(1);
-			punchData.setStartTime(tempOut);
-			punchData.setEndTime(tcd.getSagMakeUpWardFromOut());
-			punchData.setPunchType(punchType);
-			dayPunchDataList.add(punchData);
-			
-			runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-			runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
-		}
-		
-		// Travel end time
-		
-		if (tcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) > 0) {
-			
-			punchData = new HtgDayPunchData();
-			
-			punchData.setIsActualWork(1);	
-			punchData.setIsGuaranteedWork(1);
-			
-			if (tcd.getSagMakeUpWardFromOut().compareTo(BigDecimal.ZERO) > 0) {
-				temp = tcd.getSagMakeUpWardFromOut();
-			} else {
-				temp = tempOut;
-			}
-			
-			punchData.setStartTime(temp);
-			punchData.setEndTime(tcd.getTravelFromArrive());
-			punchData.setPunchType(punchType);
-			punchData.setPunchTime(tcd.getTravelFromArrive().subtract(temp));
-			
-			if (tch.getTimecardType().equalsIgnoreCase("CREW2")) {
-				punchData.setIsTravel(0);
-				punchData.setIsIaTseTravel(1);
-			} else {
-				punchData.setIsTravel(1);
-				punchData.setIsIaTseTravel(0);
-			}
-			
-			if (otRule.getIsIncludeTravelInWorkTotal() == 1 || !tch.getRateUnit().equals(RATE_UNIT_WEEK)) {
+				
+				BigDecimal mealInTime = tcd.getMeal1TimeIn(); 
+				// If there is a meal 2
+				if (tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) > 0) {
+					punchData.setPunchTime(tcd.getMeal2TimeOut().subtract(tcd.getMeal1TimeIn()));
+					punchData.setPunchType(punchType);
+					punchData.setStartTime(tcd.getMeal1TimeIn());
+					punchData.setEndTime(tcd.getMeal2TimeOut());
+					punchData.setIsActualWork(1);	
+					punchData.setIsGuaranteedWork(1);
+					punchData.setIsSecondMeal(1);
+					runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+					runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+					dayPunchDataList.add(punchData);
+					
+					punchData = new HtgDayPunchData();
+					punchData.setPunchTime(tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut()));
+					punchData.setStartTime(tcd.getMeal2TimeOut());
+					punchData.setEndTime(tcd.getMeal2TimeIn());
+					dayPunchDataList.add(punchData);
+					runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+					
+					if ((tcd.getMeal2TimeOut().subtract(tcd.getMeal1TimeIn())).compareTo(elapsedMinHours) >= 0) {
+						if (mpRule.getMealsNd() == 0 && tcd.getIsVenueMealPaid() == 0) {
+							punchData.setPunchType(PUNCH_TYPE_MEAL);
+							punchData.setIsActualWork(0);	
+							punchData.setIsGuaranteedWork(0);	
+						} else {
+							punchData.setPunchType(PUNCH_TYPE_WORK_MEAL);
+							punchData.setIsActualWork(1);	
+							punchData.setIsGuaranteedWork(1);
+							runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+						}
+					} else {
+						tch.getMessageList().add( new MessageDto(0, "Meal 2 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate()));
+						tcd.setIsMeal2Ignored(1);
+						punchData.setPunchType(punchType);
+						punchData.setIsActualWork(1);	
+						punchData.setIsGuaranteedWork(1);
+						runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+					}
+					
+					
+					punchData = new HtgDayPunchData();
+					mealInTime = tcd.getMeal2TimeIn(); 
+				}
+				
+				punchData.setStartTime(mealInTime);
+				punchData.setEndTime(tempOut);
+				punchData.setPunchTime(tempOut.subtract(mealInTime));
+				punchData.setPunchType(punchType);
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
+				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
 				runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+				dayPunchDataList.add(punchData);
+				
+				crewTimeCardHtgDetails.setTotalHours(runningTotalTime);
+				crewTimeCardHtgDetails.setWorkedHours(runningWorkTime);
+				crewTimeCardHtgDetails.setTotalWeeklyHours(runningWorkTime);
+				// return dayPunchDataList;
+				tcd.setTimeIn(tempIn);
+				tcd.setTimeOut(tempOut);
 			} else {
-				punchData.setIsActualWork(0);	
-				punchData.setIsGuaranteedWork(0);
+				// If no meals and SAG Time card
+				
+				punchData.setIsActualWork(1);	
+				punchData.setIsGuaranteedWork(1);
+				punchData.setStartTime(tempIn);
+				punchData.setEndTime(tempOut);
+				punchData.setPunchType(punchType);
+				punchData.setPunchTime(tempOut.subtract(tempIn));
+				dayPunchDataList.add(punchData);
+				
+				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+				runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 			}
 			
 			
-			if (unpaidTravel.compareTo(BigDecimal.ZERO) > 0) {
-				// Reduce Travel, by any Daily Unpaid Travel allowance
-				if (unpaidTravel.compareTo(punchData.getPunchTime()) >= 0) {
-					temp = punchData.getPunchTime();
-					unpaidTravel = unpaidTravel.subtract(punchData.getPunchTime());
+			// Make up out time.
+			if (tcd.getSagMakeUpWardFromOut().compareTo(BigDecimal.ZERO) > 0) {
+				
+				punchData = new HtgDayPunchData();
+				
+				punchData.setIsActualWork(1);	
+				punchData.setIsGuaranteedWork(1);
+				punchData.setStartTime(tempOut);
+				punchData.setEndTime(tcd.getSagMakeUpWardFromOut());
+				punchData.setPunchType(punchType);
+				dayPunchDataList.add(punchData);
+				
+				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+				runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+			}
+			
+			// Travel end time
+			
+			if (tcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) > 0) {
+				
+				punchData = new HtgDayPunchData();
+				
+				punchData.setIsActualWork(1);	
+				punchData.setIsGuaranteedWork(1);
+				
+				if (tcd.getSagMakeUpWardFromOut().compareTo(BigDecimal.ZERO) > 0) {
+					temp = tcd.getSagMakeUpWardFromOut();
 				} else {
-					temp = unpaidTravel;
-					unpaidTravel = BigDecimal.ZERO;
+					temp = tempOut;
 				}
 				
-				punchData.setPunchTime(punchData.getPunchTime().subtract(temp));
+				punchData.setStartTime(temp);
+				punchData.setEndTime(tcd.getTravelFromArrive());
+				punchData.setPunchType(punchType);
+				punchData.setPunchTime(tcd.getTravelFromArrive().subtract(temp));
+				
+				if (tch.getTimecardType().equalsIgnoreCase("CREW2")) {
+					punchData.setIsTravel(0);
+					punchData.setIsIaTseTravel(1);
+				} else {
+					punchData.setIsTravel(1);
+					punchData.setIsIaTseTravel(0);
+				}
 				
 				if (otRule.getIsIncludeTravelInWorkTotal() == 1 || !tch.getRateUnit().equals(RATE_UNIT_WEEK)) {
-					runningWorkTime = runningWorkTime.subtract(temp);
+					punchData.setIsActualWork(1);	
+					punchData.setIsGuaranteedWork(1);
+					runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+				} else {
+					punchData.setIsActualWork(0);	
+					punchData.setIsGuaranteedWork(0);
 				}
+				
+				
+				if (unpaidTravel.compareTo(BigDecimal.ZERO) > 0) {
+					// Reduce Travel, by any Daily Unpaid Travel allowance
+					if (unpaidTravel.compareTo(punchData.getPunchTime()) >= 0) {
+						temp = punchData.getPunchTime();
+						unpaidTravel = unpaidTravel.subtract(punchData.getPunchTime());
+					} else {
+						temp = unpaidTravel;
+						unpaidTravel = BigDecimal.ZERO;
+					}
+					
+					punchData.setPunchTime(punchData.getPunchTime().subtract(temp));
+					
+					if (otRule.getIsIncludeTravelInWorkTotal() == 1 || !tch.getRateUnit().equals(RATE_UNIT_WEEK)) {
+						runningWorkTime = runningWorkTime.subtract(temp);
+					}
+				}
+				
+				dayPunchDataList.add(punchData);
+				
+				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+				runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 			}
-			
-			dayPunchDataList.add(punchData);
-			
-			runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-			runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 		}
 		
 		// check for COD Rule, adjust punch time accordingly
-		
 		int firstOutGridChange = 1;
 		int firstInGridChange = 1;
 		
 		//Current Day - check for "Change Out"  
-		
 		if (codRule != null && StringUtils.isNotBlank(codRule.getProcessOption())) {
 			
 			if (codRule.getCodCurrent() >= 0 && !StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
