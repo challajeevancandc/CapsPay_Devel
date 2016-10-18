@@ -392,10 +392,6 @@ AS
                                                AND ofc.is_deleted = 0
       INNER JOIN      #tmp_gross_lines tcg ON ps.pay_sheet_id = tcg.pay_sheet_id
       INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcg.timecard_header_id = tch.timecard_header_id
-      INNER JOIN      Capspay.Em_Project_Employee proj_emp ON ps.project_employee_id = proj_emp.project_employee_id
-                                                              AND proj_emp.is_deleted = 0
-      INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
-                                                    AND cl_emp.is_deleted = 0
       INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
                                                      AND emp.is_deleted = 0
       INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
