@@ -2330,10 +2330,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	
 	toggleVenueColumnsAndButtons: function(timecardHeaderRecord) {
 		var me = this,
-			isVenue = timecardHeaderRecord.get('clientType') == "VENUE",
+			isVenueClient = timecardHeaderRecord.get('clientType') == "VENUE",
+			isVenue = Helper.isVenue(Helper.getClientType(), Helper.getTimecardType()),
 			isFeatureClient = Helper.getCurrentClientData().clientType == "FEATURE",
 			isClientUser = Helper.isClientUser();
-		if (isVenue) {
+		if (isVenueClient) {
 			var isVenueMaintCostcodeTime = timecardHeaderRecord.get('isVenueMaintCostcodeTime') == 1,
 				venueMaintenanceButton = me.lookupReference('venueMaintenanceButton'),
 				venueLoadingButton = me.lookupReference('venueLoadingButton'),
@@ -2362,40 +2363,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			venueMaintenanceButton.setHidden(!(isVenueMaintCostcodeTime && isUseShowMaint));
 			venueLoadingButton.setHidden(isVenueLoadingTime !== 1);
 			daySplitButton.setHidden(isVenueJobTitleDaySplit !== 1);
-			/*if (timecardHeaderRecord.get('isVenueMaintCostcodeTime') == 1) {
-				me.lookupReference('venueMaintenanceButton').setText(timecardHeaderRecord.get('venueMaintCostcodeValue'));
-				me.lookupReference('venueHighMaintenanceColumn').setText("High " + timecardHeaderRecord.get('venueMaintCostcodeValue') + " Hours");
-				me.lookupReference('venueConstructMaintenanceColumn').setText("Construction " + timecardHeaderRecord.get('venueMaintCostcodeValue'));
-				me.lookupReference('venueRiggingMaintenanceColumn').setText("Rigging " + timecardHeaderRecord.get('venueMaintCostcodeValue'));
-				me.lookupReference('venueBaseMaintenance100Column').setText("Base " + timecardHeaderRecord.get('venueMaintCostcodeValue') + "1X Hours");
-				me.lookupReference('venueBaseMaintenance150Column').setText("Base " + timecardHeaderRecord.get('venueMaintCostcodeValue') + "1.5X Hours");
-				me.lookupReference('venueBaseMaintenance200Column').setText("Base " + timecardHeaderRecord.get('venueMaintCostcodeValue') + "2X Hours");
-				if (Helper.getCurrentClientData().isUseShowMaint == 1) {
-					me.lookupReference('venueMaintenanceButton').show();
-				}
-	
-			} else {
-				if (Helper.getCurrentClientData().isUseShowMaint == 1) {
-					me.lookupReference('venueMaintenanceButton').hide();
-				}
-			}
-	
-			if (timecardHeaderRecord.get('isVenueLoadingTime') == 1) {
-				me.lookupReference('venueLoadingButton').show();
-	
-			} else {
-				me.lookupReference('venueLoadingButton').hide();
-			}
-			
-			if (timecardHeaderRecord.get('isVenueJobTitleDaySplit') == 1) {
-				me.lookupReference('daySplitButton').show();
-			} else {
-				me.lookupReference('daySplitButton').hide();
-			}
-			*/
 		}
 		// check halfday allowed or not
-		if (!Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
+		if (!isVenue) {
 			var halfdayButton = me.lookupReference('halfdayButton'),
 				isHalfDayAllowed = timecardHeaderRecord.get('isHalfDayAllowed'),
 				hideHalfDayBtn = (isHalfDayAllowed == 1) ? false : (!isClientUser || (isClientUser && isFeatureClient));
@@ -2410,7 +2380,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		try {
 			Ext.MessageBox.hide();
 			me.isRetainColumnsChecked();
-			console.log('Is Retain Column Checked?', me.retainColumns);
+
 			var isCommercialClient = Helper.getClientType() == "COMMERCIAL";
 			
 			var ssnField = me.lookupReference('ssnField'),
@@ -2682,7 +2652,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (Helper.isCommercialClient()) {
 				me.lookupReference('hideDriveTimeButton').setHidden(timecardHeaderRecord.get('isHideDriveTime') == 1);				
 			}
-			//TODO
+			
 			// hide client production job number button/column
 			me.showHideClientProdJobNumColumns(false);
 		}
@@ -2700,6 +2670,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var isVenueHighTime = timecardHeaderRecord.get('isVenueHighTime');
 		var isVenueConstructTime = timecardHeaderRecord.get('isVenueConstructTime');
 		var isVenueRiggingTime = timecardHeaderRecord.get('isVenueRiggingTime');
+		var venueConstructMaintenanceColumn = me.lookupReference('venueConstructMaintenanceColumn');
+		var venueRiggingMaintenanceColumn = me.lookupReference('venueRiggingMaintenanceColumn');		
+		var venueBaseMaintenance100Column = me.lookupReference('venueBaseMaintenance100Column');		
+		var venueBaseMaintenance150Column = me.lookupReference('venueBaseMaintenance150Column');
+		var venueBaseMaintenance200Column = me.lookupReference('venueBaseMaintenance200Column');
+		var isMaintFound=timecardHeaderRecord.get('isMaintFound');
+		var venueLoading100Column = me.lookupReference('venueLoading100Column');
+		var venueLoading150Column = me.lookupReference('venueLoading150Column');
+		var venueLoading200Column = me.lookupReference('venueLoading200Column');		
+		var isLoadingFound = timecardHeaderRecord.get('isLoadingFound');		
+		var job100Column = me.lookupReference('job100Column');
+		var job150Column = me.lookupReference('job150Column');
+		var job200Column = me.lookupReference('job200Column');
+		var jobTitleColumn = me.lookupReference('jobTitleColumn');
+		var scaleRateColumn = me.lookupReference('scaleRateColumn');
+		var negotiateRateColumn = me.lookupReference('negotiateRateColumn');
+		var guaranteeHoursColumn = me.lookupReference('guaranteeHoursColumn');		
+		var isDaySplitFound = timecardHeaderRecord.get('isDaySplitFound');
+		
+		var isJobColumnsHidden = job100Column.isHidden() && job150Column.isHidden() && job200Column.isHidden();
+		var isOccupationalColumnsHidden = scaleRateColumn.isHidden() && jobTitleColumn.isHidden() && negotiateRateColumn.isHidden() && guaranteeHoursColumn.isHidden();		
+		var isVenueBaseMaintenanceColsHidden = venueBaseMaintenance100Column.isHidden() && venueBaseMaintenance150Column.isHidden() && venueBaseMaintenance200Column.isHidden();
+		var isVenueLoadingColumnsHidden = venueLoading100Column.isHidden() && venueLoading150Column.isHidden() && venueLoading200Column.isHidden();
 		
 		if (isVenueHighTime == 0 && !venueHoursColumn.isHidden()) {
 			venueHoursColumn.setHidden(true);			
@@ -2724,13 +2717,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			venueRiggingHoursColumn.setHidden(hideVenueRigging);			
 		}
 		
-		var venueConstructMaintenanceColumn = me.lookupReference('venueConstructMaintenanceColumn');
-		var venueRiggingMaintenanceColumn = me.lookupReference('venueRiggingMaintenanceColumn');		
-		var venueBaseMaintenance100Column = me.lookupReference('venueBaseMaintenance100Column');		
-		var venueBaseMaintenance150Column = me.lookupReference('venueBaseMaintenance150Column');
-		var venueBaseMaintenance200Column = me.lookupReference('venueBaseMaintenance200Column');
-		var isMaintFound=timecardHeaderRecord.get('isMaintFound');
-		var isVenueBaseMaintenanceColsHidden = venueBaseMaintenance100Column.isHidden() && venueBaseMaintenance150Column.isHidden() && venueBaseMaintenance200Column.isHidden();
 		if (isMaintFound == 1) {
 			if (isVenueHighTime == 1 && venueHighMaintenanceColumn.isHidden()) {
 				venueHighMaintenanceColumn.setHidden(false);
@@ -2761,28 +2747,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 
 		// check loading found or not
-		var venueLoading100Column = me.lookupReference('venueLoading100Column');
-		var venueLoading150Column = me.lookupReference('venueLoading150Column');
-		var venueLoading200Column = me.lookupReference('venueLoading200Column');		
-		var isLoadingFound = timecardHeaderRecord.get('isLoadingFound');
-		var isVenueLoadingColumnsHidden = venueLoading100Column.isHidden() && venueLoading150Column.isHidden() && venueLoading200Column.isHidden();
 		if (isLoadingFound == 1 && isVenueLoadingColumnsHidden) {
 			me.showHideVenueLoadingColumns(true);
 		} else if (!isVenueLoadingColumnsHidden) {
 			me.showHideVenueLoadingColumns(false);
 		}
 		// check day split found or not
-		var job100Column=me.lookupReference('job100Column');
-		var job150Column=me.lookupReference('job150Column');
-		var job200Column=me.lookupReference('job200Column');
-		var jobTitleColumn=me.lookupReference('jobTitleColumn');
-		var scaleRateColumn=me.lookupReference('scaleRateColumn');
-		var negotiateRateColumn=me.lookupReference('negotiateRateColumn');
-		var guaranteeHoursColumn=me.lookupReference('guaranteeHoursColumn');
-		
-		var isDaySplitFound=timecardHeaderRecord.get('isDaySplitFound');
-		var isJobColumnsHidden = job100Column.isHidden() && job150Column.isHidden() && job200Column.isHidden();
-		var isOccupationalColumnsHidden = scaleRateColumn.isHidden() && jobTitleColumn.isHidden() && negotiateRateColumn.isHidden() && guaranteeHoursColumn.isHidden();
 		if (isDaySplitFound == 1) {			
 			if (isJobColumnsHidden) {
 				me.showHideDaySplitColumns(true);				
@@ -2802,15 +2772,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var workStatusColumn = me.lookupReference('workStatusColumn'),
 			workZoneColumn = me.lookupReference('workZoneColumn'),
 			ndbColumn = me.lookupReference('ndbColumn'),
-			isNdbFound = timecardHeaderRecord.get('isNdbFound') == 1,
-			toggleWorkStatusColumn,
-			toggleWorkZoneColumn,
-			toggleNDBColumn;
-		
-			//toggleWorkZoneColumn = isVenueClient ? false : (timecardHeaderRecord.get('isWorkZoneFound') == 1 && workZoneColumn.isHidden()),
-			//toggleNDBColumn = isVenueClient || (!isNdbFound && !isCommercialClient) ? false : isNdbFound;
-			//toggleWorkStatusColumn = isVenueClient && !workStatusColumn.isHidden() ? false : (timecardHeaderRecord.get('isWorkStatusFound') == 1 && workStatusColumn.isHidden());
-		
+			isNdbFound = timecardHeaderRecord.get('isNdbFound') == 1;	
+			
 		if (isVenueClient) {
 			// Never show Work Status for Venues
 			if (!workStatusColumn.isHidden()) {
@@ -2963,7 +2926,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// If any Walking Meal details found in Grid, then un-hide columns
 		if (timecardHeaderRecord.get('isWalkingFound') == 1) {
 			if (isCommercialClient) {
-				if (meal2WalkingColumn.isHidden()) {
+				if (meal2WalkingColumn.isHidden()) { //(!meal2TimeOutColumn.isHidden() || !meal2TimeInColumn.isHidden()) && 
 					meal2WalkingColumn.setHidden(false);
 				}
 			} else {
@@ -3229,12 +3192,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		var holidayFound = false;
 		var timecardDayList = timecardHeaderRecord.get('timecardDayList');
-		for (var i = 0; i < timecardDayList.length; i++ ) {
-			if (timecardDayList[i].isContractUnionHoliday == 1) {
-				holidayFound = true;
-				break;
+		if (timecardDayList) {
+			for (var i = 0; i < timecardDayList.length; i++ ) {
+				if (timecardDayList[i].isContractUnionHoliday == 1) {
+					holidayFound = true;
+					break;
+				}
 			}
 		}
+		
 		// If any Holidays found in Grid, then un-hide columns
 		if (holidayFound) {
 			me.lookupReference('holidayColumn').show();
@@ -3598,8 +3564,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 
 	showHideMeal2Columns : function(showDed2ndMeal, skipRetainCheck) {
-		var me = this;
-		console.log('M2');
+		var me = this;		
 		if (!skipRetainCheck && me.retainColumns) {
 			return;
 		}
@@ -3729,7 +3694,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (showProd) {
 			onProductionColumn.setHidden(false);
 		} else {
-			showProd = !onProductionColumn.isHidde();
+			showProd = !onProductionColumn.isHidden();
 			onProductionColumn.setHidden(showProd);
 		}
 	},
@@ -3777,7 +3742,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (!skipRetainCheck && me.retainColumns) {
 			return;
 		}
-		console.log('M1');
+		
 		var meal2TimeOutColumn = me.lookupReference('meal2TimeOutColumn'),
 			meal2TimeInColumn = me.lookupReference('meal2TimeInColumn'),
 			meal1GraceColumn = me.lookupReference('meal1GraceColumn'),
@@ -3806,25 +3771,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 				
 		var meal2WalkingColumn = me.lookupReference('meal2WalkingColumn'),
-			walkingMeal1Column = me.lookupReference('walkingMeal1Column');
+			walkingMeal1Column = me.lookupReference('walkingMeal1Column'),
+			isCommercial = me.crewTimecardData.clientType == "COMMERCIAL";
 		
 		if (showMeal1Walking) {
 			// Ignore clicks if Walking Meals not allowed
 			if (me.crewTimecardData.isAllowWalkingMeals == 1) {
 				meal2WalkingColumn.setHidden(false);				
-				if (me.crewTimecardData && me.crewTimecardData.clientType !== "COMMERCIAL") {					
+				if (!isCommercial) {					
 					walkingMeal1Column.setHidden(false);					
 				}
 			}
 		} else {
 			if (meal2WalkingColumn.isHidden()) {
 				meal2WalkingColumn.setHidden(false);
-				if (me.crewTimecardData && me.crewTimecardData.clientType !== "COMMERCIAL") {					
+				if (!isCommercial) { //TODO Check this condition.					
 					walkingMeal1Column.setHidden(false);					
 				}				
 			} else {
 				meal2WalkingColumn.setHidden(true);
-				if (me.crewTimecardData && me.crewTimecardData.clientType !== "COMMERCIAL") {					
+				if (!isCommercial) {					
 					walkingMeal1Column.setHidden(true);					
 				}
 			}		
@@ -4537,7 +4503,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				crewTimecardData.timecardDayList = timecardDayList;
-				console.log(timecardDayList);
+				
 				var change = false;
 				for (var i = 0; i < timecardDayList.length; i++ ) {
 					// if (timecardDayList[i].gridDayNumber != timecardDayList[i].gridConsecutiveDay) {
@@ -5210,23 +5176,48 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.timecardHeaderId = null;
 		me.lookupReference('timecardHeaderId').setValue(null);
 		me.requestType = "NewTimesSameEmployee";
-		// Increment Start Date by 1 Week
-		me.lookupReference('startofWeekField').getRawValue();
-		
+
 		if (me.crewTimecardData) {
 			me.crewTimecardData.timecardHeaderId = null;
 		}
+		// Increment Start Date by 1 Week
+		var followingStartDate = me.getFollowingStartDate();
+		if (Ext.isDate(followingStartDate)) {
+			var startOfWeekField = me.lookupReference('startofWeekField');
+			startOfWeekField.setValue(followingStartDate);
+			me.setGridDates(startOfWeekField);
+			me.clearGrid();
+			me.lookupReference('notesField').setValue('');
+			me.lookupReference('estimatedGrossField').setValue('0.00');
+			me.lookupReference('employeeGrossField').setValue('0.00');
+			me.lookupReference('computedByInfoLbl').setValue('');
+		}		
+	},
+	
+	getFollowingStartDate: function() {
+		var me = this;
+		var startofWeekField = me.lookupReference('startofWeekField');
 		
-		var startDate = Ext.Date.parse(me.lookupReference('startofWeekField').getRawValue(), 'm/d/Y');
-		startDate = Ext.Date.add(startDate, Ext.Date.DAY, 7);
-		var startOfWeekField = me.lookupReference('startofWeekField');
-		startOfWeekField.setValue(startDate);
-		me.setGridDates(startOfWeekField);
-		me.clearGrid();
-		me.lookupReference('notesField').setValue('');
-		me.lookupReference('estimatedGrossField').setValue('0.00');
-		me.lookupReference('employeeGrossField').setValue('0.00');
-		me.lookupReference('computedByInfoLbl').setValue('');
+		if (startofWeekField) {							
+			var startDate = Ext.Date.parse(startofWeekField.getRawValue(), 'm/d/Y');
+			startDate = Ext.isDate(startDate) ? startDate : Ext.Date.parse(me.crewTimecardData.startOfWeek, 'Y-m-d');				
+			if (Ext.isDate(startDate)) {	
+				startDate = Ext.Date.add(startDate, Ext.Date.DAY, 7);
+				return startDate;
+			} else {
+				Ext.Msg.show({
+					title : 'Invalid Start of Week',
+					msg : "Invalid start of week, please enter a valid date to continue ",
+					buttons : Ext.Msg.OK,
+					icon : Ext.Msg.WARNING,
+					fn : function(btn) {
+						if (btn == 'ok' && startofWeekField) {
+							startofWeekField.focus(true);							
+						}
+					}
+				});
+			} 
+		}		
 	},
 	
 	onInputNextTimecardBtnClick : function(btn) {
@@ -5268,13 +5259,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.crewTimecardData.timecardHeaderId = null;
 		}
 		
-		me.requestType = "CopyTimesSameEmployee";
+		me.requestType = "CopyTimesSameEmployee";		
+		
 		// Increment Start Date by 1 Week
-		var startOfWeekField = me.lookupReference('startofWeekField');		
-		var startDate = Ext.Date.parse(startOfWeekField.getRawValue(), 'm/d/Y');
-		startDate = Ext.Date.add(startDate, Ext.Date.DAY, 7);
-		if (Ext.isDate(startDate)) {
-			startOfWeekField.setValue(startDate);
+		var startOfWeekField = me.lookupReference('startofWeekField');
+		var followingStartDate = me.getFollowingStartDate();
+			
+		if (Ext.isDate(followingStartDate)) {
+			startOfWeekField.setValue(followingStartDate);
 			me.setGridDates(startOfWeekField);
 			var timecardDayListStore = me.getStore('timecardDayList');
 			for (var i = 0; i < timecardDayListStore.getCount(); i++ ) {
@@ -5285,7 +5277,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('notesField').setValue('');
 			me.lookupReference('estimatedGrossField').setValue('0.00');
 			me.lookupReference('employeeGrossField').setValue('0.00');
-			me.lookupReference('computedByInfoLbl').setValue('');
+			me.lookupReference('computedByInfoLbl').setValue('');		
 		}
 		
 	},
