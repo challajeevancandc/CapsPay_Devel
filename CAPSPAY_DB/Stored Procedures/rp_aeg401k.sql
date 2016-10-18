@@ -314,10 +314,6 @@ AS
                                                                AND clcpjn.is_deleted = 0
       INNER JOIN      Capspay.Ps_Pay_Sheet pps ON prig.invoice_group_id = pps.invoice_group_id
                                                   AND pps.is_deleted = 0
-      INNER JOIN      Capspay.Em_Project_Employee proj_emp ON pps.project_employee_id = proj_emp.project_employee_id
-                                                              AND proj_emp.is_deleted = 0
-      INNER JOIN      Capspay.Em_Employee em ON proj_emp.employee_id = em.employee_id
-                                                AND em.is_deleted = 0
       INNER JOIN      Capspay.Eo_Eor_Employee eorem ON pps.eor_employee_id = eorem.eor_employee_id
                                                        AND eorem.is_deleted = 0
       INNER JOIN      Capspay.Eo_Eor_Employee_Master eorempmaster ON eorempmaster.eor_employee_master_id = eorem.eor_employee_master_id
