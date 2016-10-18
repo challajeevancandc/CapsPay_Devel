@@ -2055,8 +2055,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						labelWidth : 90,
 						width : 120,
 						labelSeparator : '',
-						reference : 'retainColumnCheckBox',
-						fieldLabel : 'Retain Columns'
+						reference : 'retainColumnCheckBox',						
+						fieldLabel : 'Retain Columns',
+						listeners: {
+							change: 'onRetainColumnsCheck'
+						}
 					}, {
 						xtype : 'button',
 						text : 'No TC >',

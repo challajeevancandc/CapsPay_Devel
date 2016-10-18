@@ -541,6 +541,15 @@ Ext.define('CapsPay.util.Helper', {
 			me.lookupReference(fieldReference).setValue('');
 		}
 	},
+	
+	getFormattedNumericValue: function (val, format) {
+		if (format === undefined) {
+			format = '0.00';
+		}
+		
+		return (Ext.isNumeric(val) && val != 0) ? Ext.util.Format.number(val, format) : "";
+	},
+	
 	setTrackingKeys : function(currentController) {
 		var me = currentController;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
