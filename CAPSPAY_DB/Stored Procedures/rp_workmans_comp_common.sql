@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-ALTER  PROCEDURE [capspay].[rp_workmans_comp_common] @P_Work_State        VARCHAR(50),
+CREATE  PROCEDURE [capspay].[rp_workmans_comp_common] @P_Work_State        VARCHAR(50),
                                                 @P_Res_State         VARCHAR(50),
                                                 @P_Client_From      VARCHAR(50),
                                                 @P_Client_To        VARCHAR(50),
@@ -60,8 +60,8 @@ AS
       IF OBJECT_ID('tempdb..#tmpGross') IS NOT NULL
         DROP TABLE #tmpGross
 		
-      IF OBJECT_ID('tempdb..#tmpRes') IS NOT NULL
-        DROP TABLE #tmpRes
+      --IF OBJECT_ID('tempdb..#tmpRes') IS NOT NULL
+      --  DROP TABLE #tmpRes
 		      IF OBJECT_ID('tempdb..#tmpWC') IS NOT NULL
         DROP TABLE #tmpWC
       IF OBJECT_ID('tempdb..#wc_State_effective') IS NOT NULL
@@ -251,7 +251,7 @@ AS
              tch.batch_id AS idBatch,
              tch.Timecard_Header_Id AS idTimecard_header,
              tcg.work_state,
-             MAX(st.state_name) AS state,
+             MAX(st.state_code) AS state,
              isnull(MAX(tcg.Schedule_Occupation_Id), 0) AS idScheduleOccupation,
              MIN(CASE
                    WHEN tch_adj.is_negative_adjustment = 1 THEN
@@ -401,7 +401,7 @@ AS
              INNER JOIN CapsPay.aa_employee_type etype ON ps.Employee_Type_Id = etype.Employee_Type_Id
                                                   AND etype.Is_Deleted = 0
 			 INNER JOIN CapsPay.Tc_Timecard_Type tchType ON tchType.Timecard_Type_Id = tch.Timecard_Type_Id
-             INNER JOIN CapsPay.pr_tax_states st ON st.State_Name = CASE
+             INNER JOIN CapsPay.pr_tax_states st ON st.State_Code = CASE
                                                          WHEN tcg.Work_State = 'WA' THEN
                                                            'WA'
                                                          WHEN cli.is_force_wc_on_res = 1
@@ -432,7 +432,7 @@ AS
                                                  AND occ.wcomp_type_code = wcdef.work_comp_type
                                                  AND wcdef.Is_Deleted = 0
              LEFT JOIN CapsPay.ax_work_comp_mapping wcmap ON wcdef.Ax_Work_Comp_Def_Id = wcmap.Ax_Work_Comp_Def_Id
-                                                     AND st.State_Name = wcmap.state
+                                                     AND st.State_Code = wcmap.state
                                                      AND wcmap.Is_Deleted = 0
              LEFT JOIN CapsPay.cf_wc_group wcGroup ON wcGroup.Wc_Group_Id = COALESCE(ig.Wc_Group_Id, proj.Wc_Group_Id, cli.Wc_Group_Id)
                                               AND (etype.employee_type != 'CORP'
@@ -441,7 +441,7 @@ AS
                                               AND wcGroup.Is_Deleted = 0
              LEFT JOIN #wc_State_effective ON wcGroup.Wc_Group_Id = #wc_State_effective.Wc_Group_Id
                                               AND wcmap.am_wcomp_code = #wc_State_effective.wc_code
-                                              AND st.State_Name = #wc_State_effective.State
+                                              AND st.State_Code = #wc_State_effective.State
              LEFT JOIN CapsPay.cf_wc_state wcState ON #wc_State_effective.Wc_Group_Id = wcState.Wc_Group_Id
                                               AND #wc_State_effective.Wc_Code_Id = wcState.Wc_Code_Id
                                               AND #wc_State_effective.state = wcState.state
@@ -675,43 +675,43 @@ AS
       --
       --	pull results together
       --
-      INSERT INTO #tmpRes
-                  (ideor_employee,
-                   idTimecardHeader,
-                   wc_group,
-                   wc_grp_descript,
-                   isExcludeOtPremium,
-                   exp_acct,
-                   liab_acct,
-                   wc_code,
-                   wc_code_descript,
-                   wcRate,
-                   state,
-                   emp_no,
-                   emp_name,
-                   total_hours,
-                   total_wages,
-                   excluded_ot,
-                   CompableHours,
-                   CompableAmount,
-                   wc_billed_on,
-                   wc_amount,
-                   fedid,
-                   empyco,
-                   nunits,
-                   col1_label,
-                   col2_label,
-                   col3_label,
-                   col4_label,
-                   col5_label,
-                   reg_pay,
-                   ot15_pay,
-                   ot20_pay,
-                   ot30_pay,
-                   other_pay,
-                   eor_corp_name,
-                   parameters,
-                   user_name)
+      --INSERT INTO #tmpRes
+      --            (ideor_employee,
+      --             idTimecardHeader,
+      --             wc_group,
+      --             wc_grp_descript,
+      --             isExcludeOtPremium,
+      --             exp_acct,
+      --             liab_acct,
+      --             wc_code,
+      --             wc_code_descript,
+      --             wcRate,
+      --             state,
+      --             emp_no,
+      --             emp_name,
+      --             total_hours,
+      --             total_wages,
+      --             excluded_ot,
+      --             CompableHours,
+      --             CompableAmount,
+      --             wc_billed_on,
+      --             wc_amount,
+      --             fedid,
+      --             empyco,
+      --             nunits,
+      --             col1_label,
+      --             col2_label,
+      --             col3_label,
+      --             col4_label,
+      --             col5_label,
+      --             reg_pay,
+      --             ot15_pay,
+      --             ot20_pay,
+      --             ot30_pay,
+      --             other_pay,
+      --             eor_corp_name,
+      --             parameters,
+      --             user_name)
       SELECT DISTINCT
              t1.Eor_Employee_Id AS ideor_employee,
              t1.idTimecard_header,
@@ -755,6 +755,7 @@ AS
              @V_Corp_Name  AS eor_corp_name,
              @V_Param_Str  AS parameters,
              @V_User_Name  AS user_name
+		INTO #tmpRes
       FROM   #tmpGross_final t1
              LEFT JOIN #tmpWC_final t2 ON t1.idTimecard_header = t2.Timecard_Header_Id
                                           AND t1.work_state = t2.work_state
