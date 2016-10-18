@@ -432,10 +432,6 @@ AS
       INNER JOIN      CapsPay.Hg_contract_type contType ON clp.contract_type_id = contType.contract_type_id
       INNER JOIN      CapsPay.Ps_pay_sheet pps ON prig.invoice_group_id = pps.invoice_group_id
                                                   AND pps.is_deleted = 0
-      INNER JOIN      CapsPay.Em_project_employee proj_emp ON pps.project_employee_id = proj_emp.project_employee_id
-                                                              AND proj_emp.is_deleted = 0
-      INNER JOIN      CapsPay.Em_employee em ON proj_emp.employee_id = em.employee_id
-                                                AND em.is_deleted = 0
       INNER JOIN      CapsPay.Eo_eor_employee eorem ON pps.eor_employee_id = eorem.eor_employee_id
                                                        AND eorem.is_deleted = 0
       INNER JOIN      CapsPay.Eo_eor_employee_master mast ON eorem.eor_employee_master_id = mast.eor_employee_master_id
