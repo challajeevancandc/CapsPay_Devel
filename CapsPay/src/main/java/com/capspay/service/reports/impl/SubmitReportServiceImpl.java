@@ -1526,13 +1526,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 						// Iterate through all reports
 						for (ReportGroupAutomationDetailDto report : automationDetail) {
-
-							System.out.println(report.getReportName());
-							// If the invoice group is_check_reissue and the report is not a check - continue;
-							/*if ((isEdit ? report.isEditCopies() : report.getInvoiceCopies() == 0) !report.isEditCopies() || (!report.isCheck() && preInvoiceAudit.getIsCheckReissue() == 1)) {
-								continue;
-							}*/
-							
 							if (StringUtils.isNotBlank(report.getDiskFormat())) {
 								clientDiskFromat = report.getDiskFormat();
 							}
@@ -1544,7 +1537,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							// If report is not for EDIT & IG status is pre-invoiced
 							// IF report is not for INVOICE & IT status is INVOICE 
 							// IF report is for CHECK PRINTING and checks are not assigned
-							
 							if ((invoiceGroup.getIsFinalized() == 0 && report.getIsEditCopies() == 1) 
 									|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 1)
 									|| (report.getIsCheck() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1)) {
@@ -1590,12 +1582,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 						try {
 
-							/***
-							 * 
-							 * Then do InvoiceGrp reports, but if group is
-							 * run-by-cpjn, skip the run-by-cpjn reports
-							 * 
-							 */
+							// Then do InvoiceGrp reports, but if group is run-by-cpjn, skip the run-by-cpjn reports
 							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
 								String fileName = "";
 
@@ -1629,30 +1616,21 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 
-							/***
-							 * If the report group is run-by-CPJN, and there is
-							 * a list of CPJNs from the gross, then do the
-							 * run-by-CPJN reports. Copy params for same reason
-							 * as by-invoice.
-							 * 
+							/* If the report group is run-by-CPJN, and there is a list of CPJNs from the gross, then do the run-by-CPJN reports. 
+							 * Copy params for same reason as by-invoice.  
 							 */
+							
 							Map<String, String> cpjnParams = ReportUtil.cloneParams(parameters);
 							if (splitReportsByCPJN && cpjnList != null && cpjnList.size() > 0) {
 								for (String cpjn : cpjnList) {
-
 									for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
 										report = invoiceGroupReport;
 										String fileName = "";
 
-										//
-										// for run-by-cpjn, loop around the
-										// reports, setting the cpjn param for
-										// each.
+										// for run-by-cpjn, loop around the reports, setting the cpjn param for each.
 										if (report.getIsCheck() == 0 && report.getIsRunByCPJN() == 1) {
 											try {
-												
 												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated);
-
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
 												e.printStackTrace();
@@ -1660,18 +1638,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												continue;
 											}
 											reportOrder++;
-
 										}
 									}
 
 								}
 							}
 
-							/***
-							 * 
-							 * Do check reports last
-							 * 
-							 */
+							// Do check reports last
 							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
 								report = invoiceGroupReport;
 								String fileName = "";
@@ -1686,16 +1659,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										continue;
 									}
 									reportOrder++;
-
 								}
 							}
 						} catch (Exception e) {
 							String msg = e.getMessage().isEmpty() ? e.toString() : e.getMessage();
-							// All or nothing successful completion of all
-							// reports
-
+							// All or nothing successful completion of all reports
 							logger.error(msg, e);
-
 							throw new RuntimeException(msg);
 						} finally {
 							buildReportsEvent.setEndTime();
