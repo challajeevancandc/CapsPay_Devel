@@ -5785,6 +5785,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var gridDateVal = record.get('gridDate').replace(/-/g, "/");
 				var dayOfWeek = Ext.Date.format(new Date(gridDateVal), 'D');
 				var gridDate = Ext.Date.format(new Date(gridDateVal), 'm/d/y');
+				var gridJobTitle = record.get('jobTitle').trim().toUpperCase();
+				var headerJobTitle = me.lookupReference('jobTitleCombo').getRawValue().toUpperCase();
+				var isExempt = (gridJobTitle != null && !Ext.isEmpty(gridJobTitle)) ? (gridJobTitle.indexOf('EXEMPT') != -1) : (headerJobTitle.indexOf('EXEMPT') != -1);
 
 				if (record.get('workStatusDescription') == null || record.get('workStatusDescription') == ""
 						|| (Helper.getClientType() == "VENUE" && record.get('workStatusDescription').toUpperCase() == "HOLIDAY" && record.get('timeOut') != undefined && me.getFloatValue(record.get('timeOut')) != 0)) {
@@ -5914,11 +5917,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						if (record.get('sickOrVacation').trim().length > 0 && me.getFloatValue(record.get('sickOrVacationHours')) <= 0) {
 							errorList.push("Please enter valid sick/vacation hours " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
-						} else if (record.get('sickOrVacationHours').trim().length > 0
+						} else if (record.get('sickOrVacation') != 'B' && record.get('sickOrVacationHours').trim().length > 0
 								&& (me.getFloatValue(record.get('sickOrVacationHours')) + (me.getFloatValue(record.get('timeOut')) - me.getFloatValue(record.get('timeIn'))) - ((me.getFloatValue(record.get('meal2TimeIn')) - me.getFloatValue(record.get('meal2TimeOut'))) + (me
 										.getFloatValue(record.get('meal1TimeIn')) - me.getFloatValue(record.get('meal1TimeOut'))))) > 8) {
 							errorList.push("Sum Of hours cannot be greater than 8 if it has sicktime/vacation " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
+						}
+					}
+					// For BEREAVEMENT
+					if (record.get('sickOrVacation') == 'B' && !isExempt) {
+						if (me.getFloatValue(record.get('timeOut')) == 0 && me.getFloatValue(record.get('timeIn')) == 0 && workStatus) {
+							record.set('timeIn', '08');
+							record.set('timeOut', '16');
+						} else {
+							if (me.getFloatValue(record.get('timeOut')) - me.getFloatValue(record.get('timeIn')) > 8) {
+								errorList.push("Sum Of hours cannot be greater than 8 if it has BEREAVEMENT " + dayOfWeek + " " + gridDate);
+							}
 						}
 					}
 				}
@@ -6246,7 +6260,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					}
 				}
-
+				
 				if (workStatus.toUpperCase() == "TRVD") {
 					if (Helper.getClientType() == "COMMERCIAL") {
 						if (me.getFloatValue(record.get('timeOut')) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
