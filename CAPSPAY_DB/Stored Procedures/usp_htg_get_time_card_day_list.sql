@@ -6,10 +6,10 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_htg_get_time_card_day_list] @P_Tch_Id VARCHAR(255)
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Tch_Id = 0
             RETURN;
 
@@ -160,7 +160,7 @@ AS
                           COALESCE(tcd.tk8_val, '') AS tk8Value,
                           COALESCE(tcd.tk9_val, '') AS tk9Value,
                           COALESCE(tcd.tk10_val, '') AS tk10Value,
-                          COALESCE(tcd.client_prod_job_num_id, pb.client_prod_job_num_id, '') AS clientProductionJobNumberId,
+                          COALESCE(tcd.client_prod_job_num_id, '') AS clientProductionJobNumberId,
                           tcd.is_deleted AS deleted,
                           tcd.update_count AS updateCount,
                           tcd.updated_on AS updateDatetime,
@@ -184,7 +184,7 @@ AS
           LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = tcd.location_id
                                                      AND loc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_id = proj.project_id
-                                                                  AND proj_loc.project_location_id = isnull(tcd.project_location_id, tch.project_location_id)
+                                                                  AND proj_loc.project_location_id = ISNULL(tcd.project_location_id, tch.project_location_id)
                                                                   AND proj_loc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Su_Work_Status ws ON tcd.work_status = ws.work_status_desc
                                                        AND proj.contract_type_id = ws.contract_type_id
@@ -220,11 +220,11 @@ AS
           ORDER           BY
 		  tcd.Updated_On,
             tcd.timecard_day_id
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
 GO
