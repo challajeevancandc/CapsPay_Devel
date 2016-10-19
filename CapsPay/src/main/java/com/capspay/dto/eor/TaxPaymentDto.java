@@ -30,8 +30,8 @@ public class TaxPaymentDto implements Serializable {
 	private Integer paymentYearMonth;
 	private String checkType;
 	private String checkNumber;
-	private Date settlementDate;
-	private Date liabilityDate;
+	private String settlementDate;
+	private String liabilityDate;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date createDatetime;
@@ -206,19 +206,19 @@ public class TaxPaymentDto implements Serializable {
 		this.checkNumber = checkNumber;
 	}
 
-	public Date getSettlementDate() {
+	public String getSettlementDate() {
 		return settlementDate;
 	}
 
-	public void setSettlementDate(Date settlementDate) {
+	public void setSettlementDate(String settlementDate) {
 		this.settlementDate = settlementDate;
 	}
 
-	public Date getLiabilityDate() {
+	public String getLiabilityDate() {
 		return liabilityDate;
 	}
 
-	public void setLiabilityDate(Date liabilityDate) {
+	public void setLiabilityDate(String liabilityDate) {
 		this.liabilityDate = liabilityDate;
 	}
 

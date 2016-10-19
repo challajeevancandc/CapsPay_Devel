@@ -47,10 +47,10 @@ public class TaxPayment implements Serializable {
 	private String checkNumber;
 
 	@Column(name = "Check_Date")
-	private Date settlementDate;
+	private String settlementDate;
 
 	@Column(name = "Liability_Date")
-	private Date liabilityDate;
+	private String liabilityDate;
 
 	@Column(name = "Payment_Comment")
 	private String paymentComment;
@@ -137,19 +137,19 @@ public class TaxPayment implements Serializable {
 		this.checkNumber = checkNumber;
 	}
 
-	public Date getSettlementDate() {
+	public String getSettlementDate() {
 		return settlementDate;
 	}
 
-	public void setSettlementDate(Date settlementDate) {
+	public void setSettlementDate(String settlementDate) {
 		this.settlementDate = settlementDate;
 	}
 
-	public Date getLiabilityDate() {
+	public String getLiabilityDate() {
 		return liabilityDate;
 	}
 
-	public void setLiabilityDate(Date liabilityDate) {
+	public void setLiabilityDate(String liabilityDate) {
 		this.liabilityDate = liabilityDate;
 	}
 
