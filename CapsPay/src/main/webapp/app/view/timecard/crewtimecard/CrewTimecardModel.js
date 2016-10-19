@@ -162,6 +162,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 			}, {
 				'sickOrVacation' : 'V',
 				'description' : 'Vacation'
+			}, {
+				'sickOrVacation' : 'B',
+				'description' : 'Bereavement'
 			}]
 		},
 
