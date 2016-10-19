@@ -2149,6 +2149,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			negotiatedRateDspField = me.lookupReference('negotiatedRateDspField'),
 			rateUnitComboDspField = me.lookupReference('rateUnitComboDspField'),
 			guaranteedHoursDspField = me.lookupReference('guaranteedHoursDspField'),
+			guaranteedDaysDspField = me.lookupReference('guaranteedDaysDspField'),
 			scaleOTRateDspField = me.lookupReference('scaleOTRateDspField');	
 
 		var rateUnitVal = timecardHeaderRecord.get('rateUnit'),
@@ -2526,6 +2527,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	
 	toggleSAGColumnsAndButtons: function(timeCardType, timecardHeaderRecord) {
+		var me = this;
 		var isSAGTimeCard = timeCardType === "7DSAG",
 			isCrew2TimeCard = timeCardType === "CREW2";
 		var sagCheckBoxButton = me.lookupReference('sagCheckBoxButton'),
