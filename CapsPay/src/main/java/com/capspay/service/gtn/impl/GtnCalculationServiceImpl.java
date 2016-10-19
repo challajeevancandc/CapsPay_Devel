@@ -151,6 +151,11 @@ import com.symmetry.ste.FederalFilingStatus;
 		
 		List<GtnAddressDto> addressList = gtnCalculationDao.getEmployeeAddress(eorEmployeeId, originalPayDate);
 		
+		if ((addressList == null || addressList.isEmpty()) && !originalPayDate.equals(gtnData.getPayDate())) {
+			// try to get current address  by pay dates
+			addressList = gtnCalculationDao.getEmployeeAddress(eorEmployeeId, gtnData.getPayDate());
+		}
+		
 		boolean permanentAddressFound = false;
 		boolean mailingAddressFound = false;
 		GtnAddressDto addressDto = null;
