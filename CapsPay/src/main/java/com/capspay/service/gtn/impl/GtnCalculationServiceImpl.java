@@ -128,14 +128,16 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("loadEmployeeAddress - Started");
 		String originalPayDate = effectiveDate;
 		
+		if (gtnData.getIsAdjustOrigFedStateW4() == 1 || gtnData.getIsAdjustOrigGeocode() == 1) {
+			gtnData.setOrigW4PayDate(gtnCalculationDao.getOriginalPayDate(gtnData.getInvoiceGroupId()));
+		}
+		
 		// During adjustment implementation, get original batch pay date
 		if (gtnData.getIsAdjustOrigGeocode() == 1) {
-			
 			//Loading Employee Address rows based on Original Pay Date
-			originalPayDate = gtnCalculationDao.getOriginalPayDate(gtnData.getInvoiceGroupId());
+			originalPayDate = gtnData.getOrigW4PayDate();
 			
 		} else {
-			
 			//Loading Employee Address rows based on current Pay Date
 			originalPayDate = gtnData.getPayDate();
 			gtnData.setOrigAddressPayDate(originalPayDate);
@@ -316,7 +318,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (stateHasSwt(stateCode)) {
 			List<GtnStateW4Dto> stateW4List = null;
 			
-			if (gtnData.getIsAdjustOrigFedStateW4() == 1) {
+			if (gtnData.getIsAdjustOrigFedStateW4() == 1 && StringUtils.isNotBlank(gtnData.getOrigW4PayDate())) {
 				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getOrigW4PayDate());
 			} else {
 				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getPayDate());
