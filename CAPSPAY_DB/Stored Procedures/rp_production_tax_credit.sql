@@ -863,17 +863,18 @@ AS
                  SUM(#tmp_Nswt.nswt) AS nswt,
                  SUM(ISNULL(#tmp_Gross_Lines.days_worked, 0)) AS ndays
       INTO       #tmppreresults
-      FROM       #tmp_keys_st
-      INNER JOIN Capspay.Pr_Invoice_Group ig ON #tmp_Keys_St.invoice_group_id = ig.invoice_group_id
+      FROM       #tmp_keys_ps
+      INNER JOIN  #tmp_gross_lines ON #tmp_keys_ps.pay_sheet_id = #tmp_Gross_Lines.pay_sheet_id
+      INNER JOIN Capspay.Pr_Invoice_Group ig ON #tmp_Gross_Lines.invoice_group_id = ig.invoice_group_id
                                                 AND 0 = ig.is_deleted
-      INNER JOIN Capspay.Cl_Client cl ON #tmp_Keys_St.client_id = cl.client_id
+      INNER JOIN Capspay.Cl_Client cl ON #tmp_Gross_Lines.client_id = cl.client_id
                                          AND cl.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Billing_Contact cl_addr ON cl.client_id = cl_addr.client_id
                                                               AND cl_addr.addr_type = 'P'
                                                               AND cl_addr.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project proj ON #tmp_Keys_St.project_id = proj.project_id
+      INNER JOIN Capspay.Cl_Project proj ON #tmp_Gross_Lines.project_id = proj.project_id
                                             AND proj.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmp_Keys_St.pay_sheet_id = ps.pay_sheet_id
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmp_keys_ps.pay_sheet_id = ps.pay_sheet_id
                                             AND ps.is_deleted = 0
       INNER JOIN Capspay.Ax_Office office_inv ON COALESCE(ig.invoice_office_id, ig.office_id) = office_inv.office_id
                                                  AND office_inv.is_deleted = 0
@@ -883,8 +884,6 @@ AS
                                                       AND emp_type.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON ps.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
                                                           AND loan_out.is_deleted = 0
-      LEFT JOIN  #tmp_gross_lines ON ps.pay_sheet_id = #tmp_Gross_Lines.pay_sheet_id
-                                     AND #tmp_Gross_Lines.eor_employee_id = ps.eor_employee_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON ps.eor_employee_w4_fed_id = w4_fed.eor_employee_w4_fed_id
                                                           AND w4_fed.is_deleted = 0
       LEFT JOIN  Capspay.Su_Lookup w4lu ON w4lu.lookup_name = 'FED_FILING_STATUS'
