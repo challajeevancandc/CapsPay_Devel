@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id INT,
@@ -18,6 +18,7 @@ AS
       DECLARE @V_Pmt_Num INT
       DECLARE @V_Pay_Date DATE
       DECLARE @V_Bad_Rows INT;
+	  DECLARE @V_Adjustment_Type NVARCHAR(20);
 
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
@@ -915,38 +916,51 @@ AS
           WHERE      tax.is_deleted = 0
                      AND sel.is_adjust_eor = 1
 
-          --
-          -- now set the net on pay-sheets for wrong-employee voids
-          --
-          IF OBJECT_ID('tempdb..#zz_wrong_employee_net') IS NOT NULL
-            DROP TABLE #zz_wrong_employee_net;
+        
+	     
+		
+	     SET @V_Adjustment_Type = (
+		    SELECT  TOP(1) tcha.adjustment_type  
+		    FROM CapsPay.Tc_Timecard_Header tch
+		    INNER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+		    INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
+		    WHERE tch.Is_Deleted = 0 AND tcha.Is_Deleted = 0 AND sheet.Is_Deleted = 0
+			 AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id
+		  );
 
-          SELECT     ps.pay_sheet_id,
-                     ps.net_amount,
-                     SUM(pp.amount) AS amount
-          INTO       #zz_wrong_employee_net
-          FROM       Capspay.Ps_Pay_Sheet ps
-          INNER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
-                                              AND ps.net_amount = 0
-                                              AND COALESCE(ps.check_number, 0) = 0
-                                              AND ps.is_deleted = 0
-                                              AND pp.is_deleted = 0
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND tch.is_deleted = 0
-          INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                   AND tcha.is_deleted = 0
-                                                                   AND tcha.adjustment_type = 'WRONG_EMPLOYEE'
-          WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
-          GROUP      BY
-            ps.pay_sheet_id,
-            ps.net_amount
 
-          --
-          UPDATE Capspay.Ps_Pay_Sheet
-          SET    net_amount = zz.amount
-          FROM   Capspay.Ps_Pay_Sheet ps
-                 INNER JOIN #zz_wrong_employee_net zz ON ps.pay_sheet_id = zz.pay_sheet_id
-          WHERE  zz.amount != 0
+	     IF @V_Adjustment_Type = 'WRONG_EMPLOYEE' 
+		BEGIN
+		  
+		    --
+		    -- now set the net on pay-sheets for wrong-employee voids
+		    --
+		    IF OBJECT_ID('tempdb..#zz_wrong_employee_net') IS NOT NULL
+			 DROP TABLE #zz_wrong_employee_net;
+
+		    SELECT     ps.pay_sheet_id,
+					ps.net_amount,
+					SUM(pp.amount) AS amount
+		    INTO       #zz_wrong_employee_net
+		    FROM       Capspay.Ps_Pay_Sheet ps
+		    INNER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
+										AND ps.net_amount = 0
+										AND COALESCE(ps.check_number, 0) = 0
+										AND ps.is_deleted = 0
+										AND pp.is_deleted = 0
+		    WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+		    GROUP      BY
+			 ps.pay_sheet_id,
+			 ps.net_amount
+
+			-- update net amount
+		    UPDATE Capspay.Ps_Pay_Sheet
+		    SET    net_amount = zz.amount
+		    FROM   Capspay.Ps_Pay_Sheet ps
+				 INNER JOIN #zz_wrong_employee_net zz ON ps.pay_sheet_id = zz.pay_sheet_id
+		    WHERE  zz.amount != 0
+		END 
+		         
 
           IF OBJECT_ID('tempdb..#zz_wrong_employee_net') IS NOT NULL
             DROP TABLE #zz_wrong_employee_net;
@@ -1034,4 +1048,8 @@ AS
         DROP TABLE #zz_wrong_employee_net;
   END
 
-GO
+
+
+
+
+
