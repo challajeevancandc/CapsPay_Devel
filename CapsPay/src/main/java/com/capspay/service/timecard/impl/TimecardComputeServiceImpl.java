@@ -792,14 +792,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							// days in week x guaranteed daily hours e.g. 4 x 8
 
 							// Already counted the work days
-
 							if (tch.getGuaranteeDays() > 0 && tch.getGuaranteeDays() < htgDetails.getNumberOfDaysWorked()) {
 								htgDetails.setDaysInWeek(htgDetails.getNumberOfDaysWorked());
+								tch.setGuaranteeDays(htgDetails.getNumberOfDaysWorked());
 								htgDetails.setWorkWeekHours(tch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays())).multiply(new BigDecimal(htgDetails.getNumberOfDaysWorked())));
 
 								tch.setNegotiationRate(tch.getNegotiationRate().multiply(new BigDecimal(htgDetails.getNumberOfDaysWorked())).divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
 
-								tch.setGuaranteeDays(htgDetails.getNumberOfDaysWorked());
 								tch.setGuaranteeHours(htgDetails.getWorkWeekHours());
 							} else if (tch.getGuaranteeHours().compareTo(HtgConstants.HOURS_24) == 0) {
 								tch.setGuaranteeDays(3);
