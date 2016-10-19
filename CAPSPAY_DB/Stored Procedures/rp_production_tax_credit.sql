@@ -646,7 +646,7 @@ AS
         ON #tmp_keys_st(pay_sheet_id)
 
       --  taxes and fees
-      SELECT     #tmp_Keys_St.pay_sheet_id,
+      SELECT     #tmp_keys_ps.pay_sheet_id,
                  ps.eor_employee_id,
                  CASE
                    WHEN ISNULL((billing.tk_work_state), '') != '' THEN
@@ -679,12 +679,12 @@ AS
                          0
                      END) AS handling_fee
       INTO       #tmp_fees
-      FROM       #tmp_keys_st
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Keys_St.pay_sheet_id = tch.pay_sheet_id
+      FROM       #tmp_keys_ps
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_keys_ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND 0 = tch.is_deleted
       INNER JOIN Capspay.Vw_Timecard_Billing billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND 0 = billing.is_deleted
-      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = #tmp_Keys_St. pay_sheet_id
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = #tmp_keys_ps. pay_sheet_id
                                             AND ps.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Address addr ON ps.eor_employee_address_res_id = addr.eor_employee_address_id
       WHERE      (@P_Res_State IS NULL
@@ -704,7 +704,7 @@ AS
                            END IN (SELECT work_state
                                    FROM   #tmp_work_state)))
       GROUP      BY
-        #tmp_Keys_St.pay_sheet_id,
+        #tmp_keys_ps.pay_sheet_id,
         ps.eor_employee_id,
         CASE
           WHEN ISNULL((billing.tk_work_state), '') != '' THEN
