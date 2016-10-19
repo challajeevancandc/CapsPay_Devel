@@ -526,6 +526,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (otRule == null) {
 					tch.setIsSucces(0);
 					tch.getMessageList().add(new MessageDto(1, "Overtime rule is not set up. Please contact system support"));
+					return;
 				}
 				htgDetails.getOtRules().put(tcd.getGridDate(), otRule);
 				
