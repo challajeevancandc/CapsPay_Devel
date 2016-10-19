@@ -497,7 +497,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         			
         			
         			if (prevIsAdjustment == 1 && ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && row1Net.compareTo(BigDecimal.ZERO) < 0) {
-        				// TODO: Adjustment logic
+        				// skip update for negative pay-sheet of wrong-employee pair
         			} else {
         				// Update Pay Sheet with Net
         				updatePaySheetNet(prevPaySheetId, expenseNet.add(net), updateUser);
