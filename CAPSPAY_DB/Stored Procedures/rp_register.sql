@@ -489,7 +489,8 @@ AS
                                      OR (Ig.Pay_date >= @P_Invoice_Date_From
                                          AND Ig.Pay_date <= @P_Invoice_Date_To))
 	                          AND (@P_Work_Date_From IS NULL
-						 OR Tcg.Work_start_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
+							   OR (Tcg.Work_start_date >= @P_Work_Date_From
+                                         AND Tcg.Work_start_date <= @P_Work_Date_To))
 						 AND (@P_Client_Prod_Job_Num_Id IS NULL
 						 OR Cpjn.Prod_job_num IN (SELECT *
                                                                          FROM   #tmp_client_prod_job_num_id))
@@ -547,7 +548,8 @@ SELECT     Ps.Pay_sheet_id
                                      OR (Ig.Pay_date >= @P_Invoice_Date_From
                                          AND Ig.Pay_date <= @P_Invoice_Date_To))
 	                          AND (@P_Work_Date_From IS NULL
-						 OR Tcg.Expense_Date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
+							  OR (Tcg.Expense_Date >= @P_Work_Date_From
+                                         AND Tcg.Expense_Date <= @P_Work_Date_To))
 						 AND (@P_Client_Prod_Job_Num_Id IS NULL
 						 OR Cpjn.Prod_job_num IN (SELECT *
                                                                          FROM   #tmp_client_prod_job_num_id))
@@ -606,7 +608,8 @@ SELECT     Ps.Pay_sheet_id
                                      OR (Ig.Pay_date >= @P_Invoice_Date_From
                                          AND Ig.Pay_date <= @P_Invoice_Date_To))
 	                          AND (@P_Work_Date_From IS NULL
-						 OR Tcg.Other_Pay_Date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
+							                 OR (Tcg.Other_Pay_Date >= @P_Work_Date_From
+                                         AND Tcg.Other_Pay_Date <= @P_Work_Date_To))
 						 AND (@P_Client_Prod_Job_Num_Id IS NULL
 						 OR Cpjn.Prod_job_num IN (SELECT *
                                                                          FROM   #tmp_client_prod_job_num_id))
