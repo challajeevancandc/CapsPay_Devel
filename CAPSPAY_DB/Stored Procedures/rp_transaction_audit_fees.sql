@@ -468,8 +468,9 @@ AS
         category_order,
         sort_order,
         item_description,
-        calc_rate,
-        rate_type
+        calc_rate
+		--,
+  --      rate_type
 
       --  final resultset
       SELECT *
@@ -480,8 +481,8 @@ AS
         sort_order,
         item_description,
         state,
-        calc_rate,
-        rate_type
+        calc_rate
+        --rate_type
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
