@@ -62,6 +62,12 @@ AS
       EXEC sp_executesql
         @Sql
 
+
+	IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NULL
+	 CREATE TABLE #tmp_union_local_id 
+	 (
+		union_local_id INT
+	 )
 	  IF @P_Invoice_Group_Id_To IS NULL SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From;
 	  IF @P_Invoice_Number_To IS NULL SET @P_Invoice_Number_To = @P_Invoice_Number_From;
 	  IF @P_Batch_Id_To IS NULL SET @P_Batch_Id_To = @P_Batch_Id_From;
