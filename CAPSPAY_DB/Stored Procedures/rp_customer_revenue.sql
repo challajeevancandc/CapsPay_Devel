@@ -675,7 +675,6 @@ AS
                          tcg.g_gross AS pay_amount,
                          tcg.pay_type_id
               FROM    CapsPay.Tc_Timecard_Gross tcg
-		    --INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.Timecard_Day_Id = tcg.Timecard_Day_Id AND tcd.Is_Deleted = 0
 		    INNER JOIN  Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                  AND proj_loc.is_deleted = 0
