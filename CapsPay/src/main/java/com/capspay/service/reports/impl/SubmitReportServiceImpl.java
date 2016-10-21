@@ -157,7 +157,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	EmailService emailService;
 
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
-
+	private  static String crystalSchema;
 	@Override
 	public List<ReportComboDto> getSubmitReportComboList() throws Exception {
 		logger.info("SubmitReportServiceImpl -> getSubmitReportComboList");
@@ -1593,7 +1593,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									// buildCrystalPDF(report,params,null,null);
 									// }
 									try	{
-										fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated);
+										if (invoiceGroupReport.getIsCrystal() == 1) {
+											fileName = buildCrystalPDF(invoiceGroupReport, parameters, null, isAutomated);
+										} else {
+											fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated);
+										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
 										e.printStackTrace();
@@ -1938,7 +1942,152 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		return uniqFilename + ".pdf";
 	}
-	
+
+	private String buildCrystalPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated) throws Exception {
+
+		String fileName = report.getFileName(); 
+		String uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
+		parameters.put("uniqFilename", uniqFilename);
+		String reportName = report.getReportName(); // name of the report
+
+		Deque<ReportEvent> crystalEvents = new ArrayDeque<ReportEvent>();
+		ReportEvent buildStart = new ReportEvent("'" + reportName + "' Build Start");
+		crystalEvents.add(buildStart);
+
+		if (cpjNum != null) {
+			parameters.put("pCPJob_from", cpjNum);
+			parameters.put("pCPJob_to", cpjNum);
+		}
+
+		parameters.put("reportName", reportName);
+		parameters.put("reportId", report.getReportId() + EMPTY_STRING);
+		parameters.put("pIsGtnProcess", "true");
+		parameters.put("idCrystal", "1");
+		parameters.put("fileExt", "pdf");
+		ReportAuditDto auditRowDto = AuditReportUtil.buildInitialAuditRow(parameters);
+		// This is an intermediate file not visible to the user so override the
+		// default setting
+		auditRowDto.setUserViewable(false);
+		auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
+		parameters.put("reportAuditId", auditRowDto.getReportAuditId()+ EMPTY_STRING);
+
+		File sourceFile = new File(environment.getProperty("FILESERVER_RPTPATH"), fileName);
+		if (!sourceFile.exists()) {
+			String msg = "Report " + reportName + " cannot be found on the server. " + "Please be sure it has been compiled and placed on the server.";
+			throw new FileNotFoundException(msg);
+		}
+
+		logger.info("Report Generation started for " + reportName);
+		Connection con = null;
+		InputStream is = null;
+		ReportClientDocument reportClientDocument = null;
+		FileOutputStream fos = null;
+		try {
+			ReportEvent fileRead = new ReportEvent("'" + reportName + "' file load and build to JasperReport - JRLoader.loadObject("+ fileName + ")");
+			crystalEvents.add(fileRead);
+
+			if (crystalSchema == null) {
+				Context context = new InitialContext();
+				DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
+				con = dataSource.getConnection();
+				con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+				con.setReadOnly(true);
+				crystalSchema = con.getMetaData().getURL();
+			}
+			reportClientDocument = new ReportClientDocument();
+			reportClientDocument.setReportAppServer(ReportClientDocument.inprocConnectionString);
+			reportClientDocument.open(sourceFile.getAbsolutePath(), OpenReportOptions._openAsReadOnly);
+			ReportEvent paramFill = new ReportEvent("'" + reportName + "' read and build params");
+			crystalEvents.add(paramFill);
+			DatabaseController databaseController = reportClientDocument.getDatabaseController();
+			Tables tables = databaseController.getDatabase().getTables();
+			
+			for (int i = 0; i < tables.size(); i++) {
+				ITable originalTable = tables.getTable(i);
+				IConnectionInfo tInfo = originalTable.getConnectionInfo();
+				originalTable.setName(originalTable.getName());
+				originalTable.setAlias(originalTable.getAlias());
+
+				PropertyBag nuBag = new PropertyBag();
+				nuBag.put("JNDI Datasource Name", "capspaySubmitReport");
+				nuBag.put("JNDI Initial Context", "java:/comp/env/jdbc");
+				nuBag.put("Trusted_Connection", "b(true)");
+				nuBag.put("Integrated Security", false);
+				nuBag.put("URI", "net.sourceforge.jtds.jdbc.Driver");
+				nuBag.put("Database Class Name", "net.sourceforge.jtds.jdbc.Driver");
+				nuBag.put("Use JDBC", "false");
+				nuBag.put("Server Type", "JDBC (JNDI)");
+				nuBag.put("Database DLL", "crdb_jdbc.dll");
+
+				tInfo.setKind(ConnectionInfoKind.SQL);
+				tInfo.setAttributes(nuBag);
+
+				String qName = originalTable.getQualifiedName();
+				qName = crystalSchema.substring(crystalSchema.lastIndexOf("=") + 1, crystalSchema.length()) + qName.substring(qName.indexOf("."), qName.length());
+
+				// replace dbo schema to .CapsPay. schema
+				if (qName.contains(".dbo.")) {
+					qName = qName.replace(".dbo.", ".CapsPay.");
+				} else {
+					qName = qName.substring(0, qName.indexOf(".")) + ".CapsPay" + qName.substring(qName.indexOf("."));
+				}
+
+				originalTable.setQualifiedName(qName);
+
+				originalTable.setConnectionInfo(tInfo);
+				databaseController.setTableLocation(originalTable,
+						tables.getTable(i));
+			}
+			reportClientDocument.verifyDatabase();
+
+			ParameterFieldController parameterFieldController = reportClientDocument.getDataDefController().getParameterFieldController();
+			ITable table = reportClientDocument.getDatabase().getTables().get(0);
+			for (IParameterField param : ((IProcedure) table).getParameters()) {
+				String pName = param.getName();
+				// All params are String at the moment... no need to coerce.
+				String val = parameters.get(pName);
+				if (pName.startsWith("@")) {
+					val = parameters.get(pName.substring(1));
+				} else {
+					val = parameters.get(pName);
+				}
+				if (val != null)
+					val = val.equalsIgnoreCase("true") ? "1" : val.equalsIgnoreCase("false") ? "0" : val;
+
+				parameterFieldController.setCurrentValue("", pName, val);
+			}
+			paramFill.setEndTime();
+			try {
+				ReportEvent buildPdf = new ReportEvent("'" + reportName+ "' build PDF image to memory");
+				crystalEvents.add(buildPdf);
+				is = new BufferedInputStream(reportClientDocument.getPrintOutputController().export(ReportExportFormat.PDF), 2048);
+				reportClientDocument.close();
+				buildPdf.setEndTime();
+
+				ReportEvent outputPdf = new ReportEvent("'" + reportName+ "' output PDF image to file");
+				crystalEvents.add(outputPdf);
+				String printFile = uniqFilename + ".pdf";
+				fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH")+ printFile);
+				byte[] bytes = new byte[1024];
+				int bytesRead;
+				while ((bytesRead = is.read(bytes)) != -1) {
+					fos.write(bytes, 0, bytesRead);
+				}
+				fos.flush();
+				outputPdf.setEndTime();
+
+			} catch (Exception e) {
+				e.printStackTrace();
+			} finally {
+				IOUtils.closeQuietly(fos);
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return uniqFilename + ".pdf";
+	}
 	@Override
 	@Transactional(readOnly = true)
 	public File pointZeroReport(int batchId, HttpServletResponse response) {

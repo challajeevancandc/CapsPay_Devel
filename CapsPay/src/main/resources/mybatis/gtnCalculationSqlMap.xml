@@ -270,6 +270,7 @@
 		SELECT     
 			report.report_id AS reportId,
 			report.report_name AS reportName,
+			report.Is_Crystal AS isCrystal,
 			report.file_name AS fileName,
 			report.is_check AS isCheck,
 			report.child_report_code AS childReportCode,
