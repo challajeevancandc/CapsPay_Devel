@@ -453,13 +453,17 @@ AS
                                                          AND Inv.Is_deleted = 0
                     INNER JOIN Capspay.Pa_batch pb ON Inv.Invoice_id = Pb.Invoice_id
                                                       AND Pb.Is_deleted = 0
+		            INNER JOIN Capspay.Pr_invoice inv2 ON Ig.Invoice_group_id = Inv2.Invoice_group_id
+                                                         AND Inv2.Is_deleted = 0
+                    INNER JOIN Capspay.Pa_batch pb2 ON Inv2.Invoice_id = Pb2.Invoice_id
+                                                      AND Pb2.Is_deleted = 0
                     INNER JOIN Capspay.Ps_pay_sheet ps ON Ps.Invoice_group_id = Ig.Invoice_group_id
                                                           AND Ig.Is_deleted = 0
-                    INNER JOIN Capspay.Cl_project proj ON Pb.Project_id = Proj.Project_id
+                    INNER JOIN Capspay.Cl_project proj ON Pb2.Project_id = Proj.Project_id
                                                           AND Proj.Is_deleted = 0
                     INNER JOIN Capspay.Cl_client cl ON Proj.Client_id = Cl.Client_id
                                                        AND Cl.Is_deleted = 0
-                    INNER JOIN Capspay.Ax_office ofc ON Pb.Office_id = Ofc.Office_id
+                    INNER JOIN Capspay.Ax_office ofc ON Pb2.Office_id = Ofc.Office_id
                                                         AND Ofc.Is_deleted = 0
                     INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Pay_sheet_id = Ps.Pay_sheet_id AND Tch.Is_deleted=0
 				INNER JOIN Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = Tch.Timecard_header_id AND Tcg.Is_deleted=0
@@ -512,13 +516,17 @@ SELECT     Ps.Pay_sheet_id
                                                          AND Inv.Is_deleted = 0
                     INNER JOIN Capspay.Pa_batch pb ON Inv.Invoice_id = Pb.Invoice_id
                                                       AND Pb.Is_deleted = 0
+		            INNER JOIN Capspay.Pr_invoice inv2 ON Ig.Invoice_group_id = Inv2.Invoice_group_id
+                                                         AND Inv2.Is_deleted = 0
+                    INNER JOIN Capspay.Pa_batch pb2 ON Inv2.Invoice_id = Pb2.Invoice_id
+                                                      AND Pb2.Is_deleted = 0
                     INNER JOIN Capspay.Ps_pay_sheet ps ON Ps.Invoice_group_id = Ig.Invoice_group_id
                                                           AND Ig.Is_deleted = 0
-                    INNER JOIN Capspay.Cl_project proj ON Pb.Project_id = Proj.Project_id
+                    INNER JOIN Capspay.Cl_project proj ON Pb2.Project_id = Proj.Project_id
                                                           AND Proj.Is_deleted = 0
                     INNER JOIN Capspay.Cl_client cl ON Proj.Client_id = Cl.Client_id
                                                        AND Cl.Is_deleted = 0
-                    INNER JOIN Capspay.Ax_office ofc ON Pb.Office_id = Ofc.Office_id
+                    INNER JOIN Capspay.Ax_office ofc ON Pb2.Office_id = Ofc.Office_id
                                                         AND Ofc.Is_deleted = 0
                     INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Pay_sheet_id = Ps.Pay_sheet_id AND Tch.Is_deleted=0
 				INNER JOIN Capspay.Tc_Expense tcg ON Tcg.Timecard_header_id = Tch.Timecard_header_id AND Tcg.Is_deleted=0
@@ -571,13 +579,17 @@ SELECT     Ps.Pay_sheet_id
                                                          AND Inv.Is_deleted = 0
                     INNER JOIN Capspay.Pa_batch pb ON Inv.Invoice_id = Pb.Invoice_id
                                                       AND Pb.Is_deleted = 0
+		            INNER JOIN Capspay.Pr_invoice inv2 ON Ig.Invoice_group_id = Inv2.Invoice_group_id
+                                                         AND Inv2.Is_deleted = 0
+                    INNER JOIN Capspay.Pa_batch pb2 ON Inv2.Invoice_id = Pb2.Invoice_id
+                                                      AND Pb2.Is_deleted = 0
                     INNER JOIN Capspay.Ps_pay_sheet ps ON Ps.Invoice_group_id = Ig.Invoice_group_id
                                                           AND Ig.Is_deleted = 0
-                    INNER JOIN Capspay.Cl_project proj ON Pb.Project_id = Proj.Project_id
+                    INNER JOIN Capspay.Cl_project proj ON Pb2.Project_id = Proj.Project_id
                                                           AND Proj.Is_deleted = 0
                     INNER JOIN Capspay.Cl_client cl ON Proj.Client_id = Cl.Client_id
                                                        AND Cl.Is_deleted = 0
-                    INNER JOIN Capspay.Ax_office ofc ON Pb.Office_id = Ofc.Office_id
+                    INNER JOIN Capspay.Ax_office ofc ON Pb2.Office_id = Ofc.Office_id
                                                         AND Ofc.Is_deleted = 0
                     INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Pay_sheet_id = Ps.Pay_sheet_id AND Tch.Is_deleted=0
 				
