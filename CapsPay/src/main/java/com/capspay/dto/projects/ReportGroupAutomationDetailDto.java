@@ -11,6 +11,7 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 	private Long projectId;
 	private String reportName;
 	private String fileName;
+	private int isCrystal;
 
 	private int isGenericDiskExport;
 
@@ -177,4 +178,12 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 		this.diskFormat = diskFormat;
 	}
 
+	public int getIsCrystal() {
+		return isCrystal;
+	}
+
+	public void setIsCrystal(int isCrystal) {
+		this.isCrystal = isCrystal;
+	}
+	
 }
