@@ -1976,8 +1976,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         } else {
         	computeAndSaveButton.disable();
         }
-        	        
-        printButton.setDisabled(isDisabled);
+        
+        if (me.isOpen) {
+        	if (timecardHeaderId > 0) {
+        		printButton.enable();
+        	} else {
+        		printButton.disable();
+        	}
+        }
+        
         refreshButton.setDisabled(isDisabled);
         duplicateEmployeeToFollowingWeekButton.setDisabled(isDisabled);	        
         duplicateEmployeeAndTimesToFollowingWeek.setDisabled(isDisabled);
@@ -2077,7 +2084,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		unionLocalComboDspField.setHidden(isCommercial);
 		unionLocalComboDspField.setValue(unionLocalCombo.getRawValue());
 		
-		hideDriveTimeButton.setHidden(hideDriveTimeBtn);
+		if (hideDriveTimeButton) {
+			hideDriveTimeButton.setHidden(hideDriveTimeBtn);
+		}		
 		
 		jobTitleCombo.setHidden(!isCommercial);
 		jobTitleCombo.setReadOnly(!isCommercial);
@@ -2364,9 +2373,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				venueBaseMaintenance100Column.setText("Base " + venueMaintCostcodeValue + "1X  Hours");
 				venueBaseMaintenance150Column.setText("Base " + venueMaintCostcodeValue + "1.5X  Hours");
 				venueBaseMaintenance200Column.setText("Base " + venueMaintCostcodeValue + "2X  Hours");
+				
+				if (isUseShowMaint) {
+					venueMaintenanceButton.show();
+				}
+			} else if (isUseShowMaint) {
+				venueMaintenanceButton.hide();
 			}
-		
-			venueMaintenanceButton.setHidden(!(isVenueMaintCostcodeTime && isUseShowMaint));
+					
 			venueLoadingButton.setHidden(isVenueLoadingTime !== 1);
 			daySplitButton.setHidden(isVenueJobTitleDaySplit !== 1);
 		}
@@ -2386,7 +2400,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		try {
 			Ext.MessageBox.hide();
 			me.isRetainColumnsChecked();
-
 			var isCommercialClient = Helper.getClientType() == "COMMERCIAL";
 			
 			var ssnField = me.lookupReference('ssnField'),
@@ -2599,7 +2612,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// check walking meal allow or not
 			me.toggleWalkingColumns(timecardHeaderRecord, isCommercialClient, isVenueClient);
 			
-			if (trackingKeysButton) {				
+			if (trackingKeysButton && trackingKeysButton.isHidden()) {				
 				me.showHideTrackingKeysColumns(false); // Don't show Tracking Keys in Grid
 			} else if (timecardHeaderRecord.get('isTrackingKeyFound') == 1) {
 				me.showHideTrackingKeysColumns(true);
@@ -2620,9 +2633,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// If any Half Days found in Grid, then un-hide columns
 			var halfDayColumn = me.lookupReference('halfDayColumn');			
 			if (timecardHeaderRecord.get('isHalfDayFound') == 1) {					
-				me.showHideHalfdayColumns(true);				
+				if (me.lookupReference('halfDayColumn').isHidden()) {
+					me.showHideHalfdayColumns(true);				
+				}
 			} else if (timecardHeaderRecord.get('isHalfDayAllowed') == 0) {					
-				me.showHideHalfdayColumns(false);
+				if (!me.lookupReference('halfDayColumn').isHidden()) { 
+					me.showHideHalfdayColumns(false);
+				}
 			}
 			
 			var isOverrideConsecutiveDay = timecardHeaderRecord.get('isOverrideConsecutiveDay'),
