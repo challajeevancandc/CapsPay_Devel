@@ -7,9 +7,14 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_detail_to_am] (@P_Invoice_Id BIGINT)
 AS
   BEGIN
   /*
-  select * from capspay.pr_invoice where invoice_num in (1000623341)
-	exec capspay.rp_invoice_detail_to_am 280328
-	exec capspay.rp_invoice_detail_to_am 286969
+  select * from capspay.pr_invoice where invoice_group_id in (286950);
+
+  select * from capspay.pr_invoice where invoice_num in (1000629074)
+  select invoice_id from capspay.pr_invoice where invoice_group_id = 103570;
+
+  293852
+  293853
+	exec capspay.rp_invoice_detail_to_am 293853
 
 
   */
@@ -747,22 +752,20 @@ AS
                 frType.lia_gl_acct AS lia_gl_acct,
                 '0000-00-00' AS rev_gl_acct,
                 '0000-00-00' AS exp_gl_acct,
-                ig.invoice_group_id,
+                inv.invoice_group_id,
                 NULL AS acct_id,
                 NULL AS distribution
-      FROM      [CapsPay].Pr_Invoice_Group ig (Nolock)
-      JOIN      [CapsPay].Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
-                                                     AND ig.is_deleted = 0
-                                                     AND inv.is_deleted = 0
-      --JOIN      [CapsPay].Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
-      --                                            AND ba.is_deleted = 0
-      --JOIN      [CapsPay].Cl_Project proj (Nolock) ON proj.project_id = ba.project_id
-      --                                                AND proj.is_deleted = 0
-      JOIN      [CapsPay].Cl_Client cli (Nolock) ON ig.client_id = cli.client_id
+      FROM      -- [CapsPay].Pr_Invoice_Group ig (Nolock)  JOIN      
+	  [CapsPay].Pr_Invoice inv (Nolock) -- ON ig.invoice_group_id = inv.invoice_group_id                                                      AND ig.is_deleted = 0                                                      AND inv.is_deleted = 0
+	  JOIN      [CapsPay].pa_batch ba (NOLOCK) on inv.invoice_id = ba.invoice_id
+						AND ba.is_deleted = 0
+	  JOIN      [CapsPay].cl_project proj (NOLOCK) on ba.project_id = proj.project_id
+						AND proj.is_deleted = 0
+      JOIN      [CapsPay].Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
                                                     AND cli.is_deleted = 0
-      JOIN      [CapsPay].Ps_Pay_Sheet ps (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
-                                                      AND ps.is_deleted = 0
-      JOIN      [CapsPay].Tc_Timecard_Header tch (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
+   --   JOIN      [CapsPay].Ps_Pay_Sheet ps (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
+   --                                                   AND ps.is_deleted = 0
+      JOIN      [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
                                                              AND tch.is_deleted = 0
       JOIN      [CapsPay].Tc_Fringe tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
                                                     AND tcb.is_deleted = 0
@@ -771,29 +774,30 @@ AS
                                                             AND tcb.is_deleted = 0
       JOIN      [Capspay].Fr_Fringe_Type frType (Nolock) ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
                                                             AND frType.is_deleted = 0
-      JOIN      [CapsPay].Eo_Eor_Employee ee (Nolock) ON ps.eor_employee_id = ee.eor_employee_id
-                                                         AND ee.is_deleted = 0
-      JOIN      [CapsPay].Eo_Eor_Employee_Master emast (Nolock) ON ee.eor_employee_master_id = emast.eor_employee_master_id
-                                                                   AND emast.is_deleted = 0
+      --JOIN      [CapsPay].Eo_Eor_Employee ee (Nolock) ON ps.eor_employee_id = ee.eor_employee_id
+      --                                                   AND ee.is_deleted = 0
+      --JOIN      [CapsPay].Eo_Eor_Employee_Master emast (Nolock) ON ee.eor_employee_master_id = emast.eor_employee_master_id
+      --                                                             AND emast.is_deleted = 0
       LEFT JOIN [CapsPay].Hg_Schedule_Occupation hgSchOcc (Nolock) ON tcb.schedule_occupation_id = hgSchOcc.schedule_occupation_id
       LEFT JOIN [CapsPay].Hg_Schedule hgSch (Nolock) ON hgSchOcc.schedule_id = hgSch.schedule_id
                                                         AND hgSch.is_deleted = 0
       LEFT JOIN [CapsPay].Hg_Union_Contract hgUnCon (Nolock) ON hgSch.union_contract_id = hgUnCon.union_contract_id
                                                                 AND hgUnCon.is_deleted = 0
       LEFT JOIN [CapsPay].Ax_Union_Local uloc (Nolock) ON hgUnCon.union_local_id = uloc.union_local_id
-                                                          AND uloc.is_deleted = 0
-      LEFT JOIN [CapsPay].Cl_Client_Type clt (Nolock) ON cli.client_type_id = clt.client_type_id
-                                                         AND clt.is_deleted = 0
-      LEFT JOIN [CapsPay].Aa_Employee_Type emt (Nolock) ON ee.employee_type_id = emt.employee_type_id
-                                                           AND emt.is_deleted = 0
-      LEFT JOIN [CapsPay].Eo_Eor_Loan_Out_Corp corp (Nolock) ON ee.eor_loan_out_corp_id = corp.eor_loan_out_corp_id
-                                                                AND corp.is_deleted = 0
+      --                                                    AND uloc.is_deleted = 0
+      --LEFT JOIN [CapsPay].Cl_Client_Type clt (Nolock) ON cli.client_type_id = clt.client_type_id
+      --                                                   AND clt.is_deleted = 0
+      --LEFT JOIN [CapsPay].Aa_Employee_Type emt (Nolock) ON ee.employee_type_id = emt.employee_type_id
+      --                                                     AND emt.is_deleted = 0
+      --LEFT JOIN [CapsPay].Eo_Eor_Loan_Out_Corp corp (Nolock) ON ee.eor_loan_out_corp_id = corp.eor_loan_out_corp_id
+      --                                                          AND corp.is_deleted = 0
+
       WHERE     inv.invoice_id = @P_Invoice_Id
       -- ig.is_sent_to_accounting = 1 AND ig.invoice_group_id = 217864 -- 204470
       GROUP     BY
         inv.invoice_id,
 --        ba.batch_id,
-        ig.invoice_group_id,
+        inv.invoice_group_id,
         --	frType.fringe_sub_type,
         --	frType.Fr_Fringe_type_id,
         uloc.description,
