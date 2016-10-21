@@ -906,9 +906,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				width : '30%',
 				maxWidth : 300,
 				margin : '0 0 0 10',
-				valueField : 'creditTerms',
-				displayField : 'creditTermsDescription',
+				valueField : 'value',
+				displayField : 'description',
 				queryMode : 'local',
+				listConfig : {
+					minWidth : 500
+				},
 				bind : {
 					store : '{creditTermsList}'
 				},

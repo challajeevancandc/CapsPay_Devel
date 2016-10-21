@@ -300,6 +300,21 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 		},
 
 		creditTermsList : {
+			//fields : ['creditTerms', 'creditTermsDescription'],
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'CLIENT_PAYMENT_TERMS'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		/*
 			fields : ['creditTerms', 'creditTermsDescription'],
 			data : [{
 				"creditTerms" : "COD ACH",
@@ -313,7 +328,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 			}
 			// ...
 			]
-		},
+		*/},
 		// For Employee Citizen Status Combo List
 		garnishmentWorkWeekComboList : {
 			fields : ['garnishmentWorkWeek', 'garnishmentWorkWeekDesc'],
