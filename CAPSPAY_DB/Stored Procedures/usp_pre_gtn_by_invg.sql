@@ -492,14 +492,14 @@ AS
                  eor_loan_out_corp_id = x1.eor_loan_out_corp_id,
                  pay_frequency = x1.pay_frequency,
                  eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id,
-                 eor_employee_address_res_id = COALESCE(x1.eor_employee_address_res_id, eor_employee_address_res_id),
+                 eor_employee_address_res_id = COALESCE(x1.eor_employee_address_res_id, ps2.eor_employee_address_res_id),
                  state_w4_effective_date = CASE
                                              WHEN x1.origw4paydate < ps2.pay_date THEN
                                                x1.origw4paydate
                                              ELSE
                                                NULL
                                            END,
-                 eor_employee_address_mail_id = COALESCE(x1.eor_employee_address_mail_id, eor_employee_address_mail_id)
+                 eor_employee_address_mail_id = COALESCE(x1.eor_employee_address_mail_id, ps2.eor_employee_address_mail_id)
           FROM   Capspay.Ps_Pay_Sheet ps2,
                  #zz_invg_paysheets x1
           WHERE  ps2.pay_sheet_id = x1.pay_sheet_id
