@@ -1604,7 +1604,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			isNegativeAdjustment = me.hourcardHeaderDetail.isNegativeAdjustment == 1 ? true : false;
 		}
 
-		if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isClientUser() && ((isEtcBatch == false && status.toLowerCase() == 'submitted') || status.toLowerCase() == 'inreview'))) && (!isNegativeAdjustment)) {
+		if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isClientUser() && ((isEtcBatch == true && status.toLowerCase() == 'submitted') || status.toLowerCase() == 'inreview'))) && (!isNegativeAdjustment)) {
 			isOpen = true;
 		}
 		return isOpen;
