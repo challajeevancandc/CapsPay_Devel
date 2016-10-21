@@ -394,7 +394,7 @@ AS
 
           SELECT     garn.*,
                      COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
-                     (grs.totalgross - tax.totaltax- COALESCE(canadaTax, 0)) AS disposibleIncome,
+                     (grs.totalgross - COALESCE(tax.totaltax, 0) - COALESCE(canadaTax, 0)) AS disposibleIncome,
                      COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount,
 				 ISNULL(emp_garn_credit.amount,0) AS garnishmentCreditAmount
           FROM       #zz_final_garn garn
@@ -413,7 +413,7 @@ AS
                                  AND tcg.is_taxable = 1
                       GROUP      BY
                        sheet.eor_employee_id) grs ON grs.eor_employee_id = garn.eoremployeeid
-          INNER JOIN (SELECT     sheet.eor_employee_id,
+          LEFT JOIN (SELECT     sheet.eor_employee_id,
                                  SUM(tax.amount) AS totalTax
                       FROM       Capspay.Ps_Eor_Tax tax
                       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
@@ -503,3 +503,4 @@ AS
           RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
       END Catch
   END
+GO
