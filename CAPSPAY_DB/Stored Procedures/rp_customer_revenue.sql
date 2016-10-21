@@ -678,7 +678,7 @@ AS
 		    INNER JOIN  Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                  AND proj_loc.is_deleted = 0
-              INNER JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcg.location_id)
+              LEFT JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcg.location_id)
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tch.is_deleted = 0
@@ -696,7 +696,7 @@ AS
                                                           AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tcg.project_location_id, tch.project_location_id)
                                                                  AND proj_loc.is_deleted = 0
-              INNER JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
+              LEFT JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tcg.is_deleted = 0
@@ -715,7 +715,7 @@ AS
                                                    AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tce.project_location_id, tch.project_location_id)
                                                                  AND proj_loc.is_deleted = 0
-              INNER JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
+              LEFT JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tce.is_deleted = 0
@@ -733,7 +733,7 @@ AS
                                                      AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id
                                                                  AND proj_loc.is_deleted = 0
-              INNER JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
+              LEFT JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tco.is_deleted = 0
