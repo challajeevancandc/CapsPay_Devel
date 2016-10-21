@@ -6,7 +6,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-invoice-viewctrl',
 	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage', 'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow', 'CapsPay.view.mainview.eor.invoicing.CheckNumberWindow',
-			'CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow'],
+			'CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow', 'CapsPay.view.mainview.eor.invoicing.printreport.PrintReportWindow'],
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
@@ -887,21 +887,20 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onPrintReportsBtnClick : function(btn) {
 		// write print report code here
 		var me = this;
-		
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var selectedId = '';
+		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
+		var printJobs = [];
+		if (me.lookupReference('cmbReportPrinter').getValue() == null) {
+			Helper.showMessage('Alert', 'A Report Printer must be selected.', null, Ext.MessageBox.ALERT);
+			me.lookupReference('cmbReportPrinter').focus();
+			return;
+		}
 		for (var i = 0; i < selectedRecord.length; i++ ) {
-
 			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))) {
 				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print reports.', null, Ext.MessageBox.ALERT);
 				return;
 			}
-			if (me.lookupReference('cmbReportPrinter').getValue() == null) {
-				Helper.showMessage('Alert', 'A Report Printer must be selected.', null, Ext.MessageBox.ALERT);
-				me.lookupReference('cmbReportPrinter').focus();
-				return;
-			}
-		
 			if (selectedRecord[i].get('isCheckNumbersAssigned') == '0') {
 				if (selectedRecord[i].get('invoiceGroupId')) {
 					if (selectedId.length > 0)
@@ -909,6 +908,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					selectedId += selectedRecord[i].get('invoiceGroupId');
 				}
 			}
+			
+			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
+			currentForm.userId = Helper.getLoginUserId();
+			currentForm.officeId = officeId;
+			var printCmb = me.lookupReference('cmbReportPrinter');
+			var printer = {
+				printerId : printCmb.getValue(),
+				printerName : printCmb.getRawValue()
+			};
+			delete currentForm.reportPrinterId;
+			delete currentForm.printerId;
+
+			currentForm.printer = printer;
+
+			var jobs = {};
+			jobs = currentForm;
+			jobs.eorId = Helper.getEorId();
+			jobs.clientId = selectedRecord[i].get('clientId');
+			jobs.projectId = selectedRecord[i].get('projectId');
+			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			jobs.batchType = selectedRecord[i].get('batchType');
+			printJobs.push(jobs);
 		}
 		
 		if (selectedId.length > 0) {
@@ -920,7 +941,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn) {
 					if (btn === 'yes') {
-						me.onPrintBtnClick();
+						/*me.onPrintBtnClick();*/
+						me.printReportWindow(printJobs);
 					} else {
 						return;
 					}
@@ -928,11 +950,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	
 			});
 		} else {
-			me.onPrintBtnClick();
+			/*me.onPrintBtnClick();*/
+			me.printReportWindow(printJobs);
 		}
 	},
-	
-	onPrintBtnClick : function() {
+	printReportWindow : function(printJobs) {
+		var me = this;
+		var printReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.printreport.PrintReportWindow');
+		var printReportController = printReportWindow.getController();
+		printReportController.printJobs = printJobs;
+		printReportController.parentViewController = me;
+	},
+	/*onPrintBtnClick : function() {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
@@ -998,7 +1027,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 		});
-	},
+	},*/
 	onExportReportsBtnClick : function(btn) {
 		// write export report code here
 		var me = this;
