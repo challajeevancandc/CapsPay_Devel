@@ -457,7 +457,7 @@ AS
                           LEFT OUTER JOIN #tmp_invg_paysheets_adjust_1 ps_adjust2 ON ps.pay_sheet_id = ps_adjust2.pay_sheet_id
                           INNER JOIN      Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
                                                                                       AND ps.is_deleted = 0
-                                                                                      AND emp_addr.is_deleted = 0
+                                                                                      AND emp_addr.is_deleted = 0																	
                                                                                       AND emp_addr.addr_type = 'P'
                           WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
                                           AND COALESCE(ps_adjust2.origaddresspaydate, emp_addr.effective_date) >= CAST(emp_addr.effective_date AS DATE)
@@ -492,14 +492,14 @@ AS
                  eor_loan_out_corp_id = x1.eor_loan_out_corp_id,
                  pay_frequency = x1.pay_frequency,
                  eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id,
-                 eor_employee_address_res_id = x1.eor_employee_address_res_id,
+                 eor_employee_address_res_id = COALESCE(x1.eor_employee_address_res_id, eor_employee_address_res_id),
                  state_w4_effective_date = CASE
                                              WHEN x1.origw4paydate < ps2.pay_date THEN
                                                x1.origw4paydate
                                              ELSE
                                                NULL
                                            END,
-                 eor_employee_address_mail_id = x1.eor_employee_address_mail_id
+                 eor_employee_address_mail_id = COALESCE(x1.eor_employee_address_mail_id, eor_employee_address_mail_id)
           FROM   Capspay.Ps_Pay_Sheet ps2,
                  #zz_invg_paysheets x1
           WHERE  ps2.pay_sheet_id = x1.pay_sheet_id
@@ -2047,7 +2047,7 @@ AS
                                                          AND @V_Ig_Eor = emp.eor_id
                                                          AND emp.is_deleted = 0
           WHERE           ig.is_deleted = 0
-                          AND ig.invoice_group_id = @P_Invoice_Group_Id
+                          AND ig.invoice_group_id = @P_Invoice_Group_Id						  
                           AND tc_type.timecard_type != '1DSAG'
                           AND tc_type.timecard_type != 'HRC'
                           AND scaler.scale_rate_id = (SELECT TOP(1) t2.scale_rate_id
@@ -2603,3 +2603,7 @@ AS
           THROW;
       END Catch
   END
+
+
+
+
