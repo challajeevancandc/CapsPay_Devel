@@ -16,7 +16,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Billing_Contact]
 [Phone2] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Fax] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Email] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Production_Company] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Production_Company] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
