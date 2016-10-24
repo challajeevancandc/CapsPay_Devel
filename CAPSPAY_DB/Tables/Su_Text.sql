@@ -1,7 +1,7 @@
 CREATE TABLE [CapsPay].[Su_Text]
 (
 [Text_Id] [int] NOT NULL IDENTITY(498852, 1) NOT FOR REPLICATION,
-[Parent_Table] [varchar] (5) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Parent_Table] [varchar] (7) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Parent_Key] [bigint] NULL,
 [Updated_On] [datetime] NULL,
 [Comment] [varchar] (max) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
