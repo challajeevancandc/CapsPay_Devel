@@ -1206,8 +1206,9 @@ AS
              tax_sui,
              fee_wcomp,
              fee_phw,
-             0 AS nF035amt,-- can't find any values in AM for Hol/Vac fees
+             --0 AS nF035amt,-- can't find any values in AM for Hol/Vac fees
              fee_vac,
+		   0,
              fee_other,
              fee_handling,
              @V_User_Name AS AM_cReportUser,
