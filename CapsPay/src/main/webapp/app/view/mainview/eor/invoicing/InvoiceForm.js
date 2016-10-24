@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 				displayField : 'description',
 				queryMode : 'local',
 				// forceSelection : true,
-				value : 'Last, First',
+				value : 'LastFirst',
 				reference : 'cmbCheckSortOrder',
 				bind : {
 					store : '{checkSortOrderList}'
