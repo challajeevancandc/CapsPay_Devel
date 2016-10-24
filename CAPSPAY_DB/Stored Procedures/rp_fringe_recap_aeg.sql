@@ -74,7 +74,7 @@ AS
 
       CREATE TABLE #tmp_cpjn_id
         (
-           cpjn_id BIGINT
+           cpjn_id VARCHAR(15)
         )
 
       SET @V_Sql='INSERT INTO #tmp_cpjn_id Select '
@@ -702,7 +702,7 @@ AS
       SELECT     CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
                      inv.invoice_num
-                   WHEN @P_Aggregate_By = 'Prod/Job' THEN
+                   WHEN @P_Aggregate_By = 'Job' THEN
                      MAX(cliProd.prod_job_num)
                    ELSE
                      inv.invoice_num
@@ -800,7 +800,7 @@ AS
       SELECT     CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
                      inv.invoice_num
-                   WHEN @P_Aggregate_By = 'Prod/Job' THEN
+                   WHEN @P_Aggregate_By = 'Job' THEN
                      cliProd.prod_job_num
                    ELSE
                      ''
@@ -832,35 +832,35 @@ AS
                  END AS a_invoice_date,
                  CASE
                    WHEN(@P_Aggregate_By = 'Invoice'
-                         OR @P_Aggregate_By = 'Prod/Job') THEN
+                         OR @P_Aggregate_By = 'Job') THEN
                      #tmpbatch.job_number
                    ELSE
                      ''
                  END AS a_job_number,
                  CASE
                    WHEN(@P_Aggregate_By = 'Invoice'
-                         OR @P_Aggregate_By = 'Prod/Job') THEN
+                         OR @P_Aggregate_By = 'Job') THEN
                      cli.client_name
                    ELSE
                      ''
                  END AS a_client_name,
                  CASE
                    WHEN(@P_Aggregate_By = 'Invoice'
-                         OR @P_Aggregate_By = 'Prod/Job') THEN
+                         OR @P_Aggregate_By = 'Job') THEN
                      #tmpbatch.proj_name
                    ELSE
                      ''
                  END AS a_project_name,
                  CASE
                    WHEN(@P_Aggregate_By = 'Invoice'
-                         OR @P_Aggregate_By = 'Prod/Job') THEN
+                         OR @P_Aggregate_By = 'Job') THEN
                      cliProd.prod_job_num
                    ELSE
                      ''
                  END AS a_prod_job_num,
                  CASE
                    WHEN(@P_Aggregate_By = 'Invoice'
-                         OR @P_Aggregate_By = 'Prod/Job') THEN
+                         OR @P_Aggregate_By = 'Job') THEN
                      cliProd.description
                    ELSE
                      ''
@@ -898,7 +898,7 @@ AS
                  CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
                      MAX(inv.invoice_num)
-                   WHEN @P_Aggregate_By = 'Prod/Job' THEN
+                   WHEN @P_Aggregate_By = 'Job' THEN
                      MAX(cliProd.prod_job_num)
                    WHEN @P_Aggregate_By = 'Employee' THEN
                      #tmpkeys.ssn
@@ -961,7 +961,7 @@ AS
         CASE
           WHEN @P_Aggregate_By = 'Invoice' THEN
             inv.invoice_num
-          WHEN @P_Aggregate_By = 'Prod/Job' THEN
+          WHEN @P_Aggregate_By = 'Job' THEN
             cliProd.prod_job_num
           ELSE
             ''
@@ -992,35 +992,35 @@ AS
         END,
         CASE
           WHEN(@P_Aggregate_By = 'Invoice'
-                OR @P_Aggregate_By = 'Prod/Job') THEN
+                OR @P_Aggregate_By = 'Job') THEN
             #tmpbatch.job_number
           ELSE
             ''
         END,
         CASE
           WHEN(@P_Aggregate_By = 'Invoice'
-                OR @P_Aggregate_By = 'Prod/Job') THEN
+                OR @P_Aggregate_By = 'Job') THEN
             cli.client_name
           ELSE
             ''
         END,
         CASE
           WHEN(@P_Aggregate_By = 'Invoice'
-                OR @P_Aggregate_By = 'Prod/Job') THEN
+                OR @P_Aggregate_By = 'Job') THEN
             #tmpbatch.proj_name
           ELSE
             ''
         END,
         CASE
           WHEN(@P_Aggregate_By = 'Invoice'
-                OR @P_Aggregate_By = 'Prod/Job') THEN
+                OR @P_Aggregate_By = 'Job') THEN
             cliProd.prod_job_num
           ELSE
             ''
         END,
         CASE
           WHEN(@P_Aggregate_By = 'Invoice'
-                OR @P_Aggregate_By = 'Prod/Job') THEN
+                OR @P_Aggregate_By = 'Job') THEN
             cliProd.description
           ELSE
             ''
@@ -1028,7 +1028,7 @@ AS
         --CASE
         --  WHEN @P_Aggregate_By = 'Invoice' THEN
         --    inv.invoice_num
-        --  WHEN @P_Aggregate_By = 'Prod/Job' THEN
+        --  WHEN @P_Aggregate_By = 'Job' THEN
         --    cliProd.prod_job_num
         --  WHEN @P_Aggregate_By = 'Employee' THEN
         --    #tmpkeys.ssn
@@ -1243,14 +1243,14 @@ AS
                 a_invoice_num,
                 CASE
                   WHEN(@P_Aggregate_By = 'Invoice'
-                        OR @P_Aggregate_By = 'Prod/Job') THEN
+                        OR @P_Aggregate_By = 'Job') THEN
                     MAX(cliProd.prod_job_num)
                   ELSE
                     ''
                 END AS a_prod_job_num,
                 CASE
                   WHEN(@P_Aggregate_By = 'Invoice'
-                        OR @P_Aggregate_By = 'Prod/Job') THEN
+                        OR @P_Aggregate_By = 'Job') THEN
                     MAX(cliProd.description)
                   ELSE
                     ''
