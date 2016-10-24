@@ -704,7 +704,7 @@ exec rp_cost_code_fringe
 			NULL, NULL, 
 			@pInvoice_from, @pInvoice_to,
             @pBatch_from, @pBatch_to, 
-			NULL, NULL, @pOffice, @pOffice, 
+			 @pOffice, @pOffice, NULL, NULL,
 			@pClient_from, @pProject_from,
             NULL, NULL, NULL, NULL, 
 			NULL, NULL, NULL, NULL,
@@ -716,7 +716,7 @@ exec rp_cost_code_fringe
 			NULL, NULL, 
 			@pInvoice_from, @pInvoice_to,
             @pBatch_from, @pBatch_to, 
-			NULL, NULL, @pOffice, @pOffice, 
+			 @pOffice, @pOffice, NULL, NULL,
             @pClient_from, 
    		    @pProject_from,
 			@pInvoiceDate_from, @pInvoiceDate_to;
@@ -1425,9 +1425,9 @@ exec rp_cost_code_fringe
                         ax_union_local.description AS union_name,
                         b.pay_card_is_corp AS is_corp,
                         b.ideor_employee AS ideor_employee,
-                        b.eor_employee_last_name + ', '
-                        + b.eor_employee_first_name + ' '
-                        + b.eor_employee_middle_initial AS employee_name,
+                        CONCAT(b.eor_employee_last_name ,', '
+                        , b.eor_employee_first_name , ' '
+                        , b.eor_employee_middle_initial) AS employee_name,
                         ( CASE WHEN LEN(b.eor_employee_ssn) = 9
                                THEN 'xxx-xx-' + RIGHT(b.eor_employee_ssn, 4)
                                ELSE b.eor_employee_ssn

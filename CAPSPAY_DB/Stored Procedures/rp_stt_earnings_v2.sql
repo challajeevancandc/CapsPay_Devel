@@ -454,8 +454,8 @@ AS
                            OR (inv_grp.pay_date >= @P_Invoice_Date_From
                                AND inv_grp.pay_date <= @P_Invoice_Date_To))
                      AND (@P_Office_Id_From IS NULL
-                           OR (inv_grp.office_id >= @P_Office_Id_From
-                               AND inv_grp.office_id <= @P_Office_Id_To))
+                           OR (inv_grp.Invoice_Office_Id >= @P_Office_Id_From
+                               AND inv_grp.Invoice_Office_Id <= @P_Office_Id_To))
                      AND (@P_Process_Center_Name_From IS NULL
                            OR (office.process_center_name >= @P_Process_Center_Name_From
                                AND office.process_center_name <= @P_Process_Center_Name_To))
@@ -818,8 +818,8 @@ AS
                            OR (inv_grp.pay_date >= @P_Invoice_Date_From
                                AND inv_grp.pay_date <= @P_Invoice_Date_To))
                      AND (@P_Office_Id_From IS NULL
-                           OR (inv_grp.office_id >= @P_Office_Id_From
-                               AND inv_grp.office_id <= @P_Office_Id_To))
+                           OR (inv_grp.Invoice_Office_Id >= @P_Office_Id_From
+                               AND inv_grp.Invoice_Office_Id <= @P_Office_Id_To))
                      AND (@P_Process_Center_Name_From IS NULL
                            OR (office.process_center_name >= @P_Process_Center_Name_From
                                AND office.process_center_name <= @P_Process_Center_Name_To))
@@ -1180,8 +1180,8 @@ AS
                            OR (inv_grp.pay_date >= @P_Invoice_Date_From
                                AND inv_grp.pay_date <= @P_Invoice_Date_To))
                      AND (@P_Office_Id_From IS NULL
-                           OR (inv_grp.office_id >= @P_Office_Id_From
-                               AND inv_grp.office_id <= @P_Office_Id_To))
+                           OR (inv_grp.Invoice_Office_Id >= @P_Office_Id_From
+                               AND inv_grp.Invoice_Office_Id <= @P_Office_Id_To))
                      AND (@P_Process_Center_Name_From IS NULL
                            OR (office.process_center_name >= @P_Process_Center_Name_From
                                AND office.process_center_name <= @P_Process_Center_Name_To))

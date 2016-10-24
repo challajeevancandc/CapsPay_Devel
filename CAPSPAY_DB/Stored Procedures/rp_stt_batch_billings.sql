@@ -170,8 +170,8 @@ AS
                        OR (Pr_Invoice_Group.pay_date >= @P_Invoice_Date_From
                            AND Pr_Invoice_Group.pay_date <= @P_Invoice_Date_To))
                  AND (@P_Office_Id_From IS NULL
-                       OR (Pr_Invoice_Group.office_id >= @P_Office_Id_From
-                           AND Pr_Invoice_Group.office_id <= @P_Office_Id_To))
+                       OR (Pr_Invoice_Group.Invoice_Office_Id >= @P_Office_Id_From
+                           AND Pr_Invoice_Group.Invoice_Office_Id <= @P_Office_Id_To))
                  AND (@P_Process_Center_Name_From IS NULL
                        OR (Ax_Office.process_center_name >= @P_Process_Center_Name_From
                            AND Ax_Office.process_center_name <= @P_Process_Center_Name_To))
