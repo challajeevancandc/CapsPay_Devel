@@ -12,14 +12,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-invoice-adjusttaxes-eortaxes-viewctrl',
 	requires : ['CapsPay.model.eor.EorTaxes'],
-
+	isAdjustmentBatch : null,
+	
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
 		var me = this;
 		me.currentRowIndex = ctx.rowIdx;
 		me.currentColIndex = ctx.colIdx;
-		if (ctx.record.getData().isOkToUpdate == 0) {
-			return false;
-		}
+		var eorTaxData = ctx.record.getData(); 
+		if (eorTaxData.isOkToUpdate == 0 || eorTaxData.amount < 0) return false;
 	},
 
 	onEmployeeSelect : function() {
@@ -58,13 +58,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		if (!me.netAmount) {
 			me.netAmount = eorTaxListStore.getCount() > 0 ? eorTaxListStore.getAt(0).get('netAmount') : 0;
 		}
+		if (!me.recoupAmount) {
+			me.recoupAmount = eorTaxListStore.getCount() > 0 ? eorTaxListStore.getAt(0).get('recoupAmount') : 0;
+		}
 		var netAmount = me.netAmount;
+		var recoupAmount = me.recoupAmount;
 		//console.log('netAmount Before Calc', netAmount);
 		if (field && newVal >= 0) {
 			if (me.isRecouped && currentRecoup && currentRecoup.length > 0) {
 				var calcNetAmount = currentRecoup.split('$').length > 1 ? currentRecoup.split('$')[1] : "X";
 				if (Ext.isNumeric(calcNetAmount)) {
-					netAmount =  Number.parseFloat(calcNetAmount);
+					recoupAmount =  Number.parseFloat(calcNetAmount);
 					netAmount = -1 * netAmount;
 				}
 			} else if (currentVal && currentVal.length > 0) {
@@ -73,18 +77,24 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 					netAmount =  Number.parseFloat(calcNetAmount);
 				}
 			}
+			if (me.isRecouped) {
+				oldVal = oldVal ? oldVal : 0;			
+				recoupAmount = recoupAmount + (oldVal - newVal);
+				me.recoupAmount = recoupAmount;
+			} else {
+				oldVal = oldVal ? oldVal : 0;			
+				netAmount = netAmount + (oldVal - newVal);
+				me.netAmount = netAmount;
+			}
 			
-			oldVal = oldVal ? oldVal : 0;			
-			netAmount = netAmount + (oldVal - newVal);
-			me.netAmount = netAmount;
 		}
 		
-		//console.log('netAmount After Calc', netAmount);		
-		if (netAmount < 0) {
+		//console.log('netAmount After Calc', netAmount);
+		if (me.isAdjustmentBatch == 1) {
 			netAmount = -1 * netAmount;	
 			me.isRecouped = true;
 			netTotalField.setValue('US$' + '0.00');
-			recoupField.setValue('US$' + Ext.util.Format.number(netAmount, '0.00'));
+			recoupField.setValue('US$' + Ext.util.Format.number(recoupAmount, '0.00'));
 		} else {	
 			me.isRecouped = false;
 			netTotalField.setValue('US$' + Ext.util.Format.number(netAmount, '0.00'));
