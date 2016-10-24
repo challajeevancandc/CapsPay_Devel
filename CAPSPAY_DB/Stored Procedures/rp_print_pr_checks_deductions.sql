@@ -216,7 +216,8 @@ AS
                   INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Ps.Invoice_group_id
                                                             AND Ig.Is_deleted = 0
                   WHERE      (@P_Pay_Sheet_Id = Ps.Pay_sheet_id
-                               OR COALESCE(@V_Pay_Sheet_Id_Reprint, 0) = Ps.Pay_sheet_id)
+                               --OR COALESCE(@V_Pay_Sheet_Id_Reprint, 0) = Ps.Pay_sheet_id
+						 )
                              AND ((Ps.Pay_sheet_id <> Sheet.Pay_sheet_id
                                    AND Sheet_ig.Is_finalized = 1
                                    AND Ig.Finalized_date >= Sheet_ig.Finalized_date

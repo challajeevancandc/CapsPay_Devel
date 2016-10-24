@@ -2055,8 +2055,7 @@ AS
                                             AND garn_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
       LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                             AND cont_type.is_deleted = 0
-      WHERE           ps.Pay_Sheet_Reprint_Id IS NULL
-	 and (ISNULL(@P_Ssn_From, '') = ''
+      WHERE           (ISNULL(@P_Ssn_From, '') = ''
                         OR @P_Ssn_From <= emp_m.ssn)
                       AND (ISNULL(@P_Ssn_To, '') = ''
                             OR @P_Ssn_To >= emp_m.ssn)
