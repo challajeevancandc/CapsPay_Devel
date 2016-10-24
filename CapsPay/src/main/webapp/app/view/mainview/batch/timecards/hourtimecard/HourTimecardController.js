@@ -2257,7 +2257,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				 */
 				me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'), hourcardGrossRecord.get('contractUnionScheduleOccupationId'),
 						hourcardGrossRecord.get('projectLocationId'), hourcardGrossRecord.get('clientProductionJobNumberId'), hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'), hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
-				if (batchStatus == 'Open' || batchStatus == 'Submitted') {
+				if (batchStatus == 'Open' || batchStatus == 'Submitted' || batchStatus.toLowerCase() == 'inreview') {
 					if (me.isNegativeTimeCard == false) {
 						me.lookupReference('updateButton').enable();
 						me.lookupReference('deleteButton').enable();
