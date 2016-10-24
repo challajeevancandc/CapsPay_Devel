@@ -646,6 +646,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var eorTaxesView = Ext.ComponentQuery.query('main-eor-invoice-adjusttaxes-eortaxes')[0];
 		var eorTaxesViewController = eorTaxesView.getController();
 		eorTaxesViewController.lookupReference('eorTaxesInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
+		eorTaxesViewController.isAdjustmentBatch = selectedRecord.isAdjustment;
+		eorTaxesViewController.resetNetTotal('0.00', '0.00', selectedRecord.isAdjustment);
 
 		var eorTaxesStore = eorTaxesViewController.getStore('eorTaxEmployeeComboList');
 		eorTaxesStore.getProxy().setExtraParams({
