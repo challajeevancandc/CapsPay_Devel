@@ -7,27 +7,27 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_summary] @P_Office             VARCHAR(50),
-                                                            @P_Client_Id          VARCHAR(MAX),
-                                                            @P_Project_Id         VARCHAR(MAX),
-                                                            @P_Invoice_Group_From BIGINT,
-                                                            @P_Invoice_Group_To   BIGINT,
-                                                            @P_Invoice_Num_From   BIGINT,
-                                                            @P_Invoice_Num_To     BIGINT,
-                                                            @P_Batch_Id_From      BIGINT,
-                                                            @P_Batch_Id_To        BIGINT,
-                                                            @P_Union_From         VARCHAR(MAX),
-                                                            @P_Contract_From      VARCHAR(MAX),
-                                                            @P_Work_State_From    VARCHAR(MAX),
-                                                            @P_Invoice_Date_From  DATE,
-                                                            @P_Invoice_Date_To    DATE,
-                                                            @P_Check_Date_From    DATE,
-                                                            @P_Check_Date_To      DATE,
-                                                            @P_Work_Date_From     DATE,
-                                                            @P_Work_Date_To       DATE,
-                                                            @P_Transmission_Date  DATE,
-                                                            @P_Rpt_Fmt            VARCHAR(50),
-                                                            @P_User_Id            INT,
-                                                            @P_Eor                TINYINT
+                                                             @P_Client_Id          VARCHAR(MAX),
+                                                             @P_Project_Id         VARCHAR(MAX),
+                                                             @P_Invoice_Group_From BIGINT,
+                                                             @P_Invoice_Group_To   BIGINT,
+                                                             @P_Invoice_Num_From   BIGINT,
+                                                             @P_Invoice_Num_To     BIGINT,
+                                                             @P_Batch_Id_From      BIGINT,
+                                                             @P_Batch_Id_To        BIGINT,
+                                                             @P_Union_From         VARCHAR(MAX),
+                                                             @P_Contract_From      VARCHAR(MAX),
+                                                             @P_Work_State_From    VARCHAR(MAX),
+                                                             @P_Invoice_Date_From  DATE,
+                                                             @P_Invoice_Date_To    DATE,
+                                                             @P_Check_Date_From    DATE,
+                                                             @P_Check_Date_To      DATE,
+                                                             @P_Work_Date_From     DATE,
+                                                             @P_Work_Date_To       DATE,
+                                                             @P_Transmission_Date  DATE,
+                                                             @P_Rpt_Fmt            VARCHAR(50),
+                                                             @P_User_Id            INT,
+                                                             @P_Eor                TINYINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -939,26 +939,26 @@ AS
         @P_Eor,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
-        NULL,
-        NULL,
+        NULL,--@P_Invoice_Id_From 
+        NULL,--@P_Invoice_Id_To
         @P_Invoice_Num_From,
         @P_Invoice_Num_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
         @P_Office,
         @P_Office,
-        NULL,
-        NULL,
+        NULL,-- @P_Process_Center_Name_From
+        NULL,-- @P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
-        NULL,
-        NULL,
         @P_Union_From,
         @P_Union_From,
-        NULL,
-        NULL,
+        NULL,-- @P_Union_Id_From 
+        NULL,-- @P_Union_Id_To
         @P_Contract_From,
         @P_Contract_From,
+        NULL,-- @P_Contract_Name_From
+        NULL,-- @P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,
@@ -972,26 +972,26 @@ AS
         @P_Eor,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
-        NULL,
-        NULL,
+        NULL,-- @P_Invoice_Id_From
+        NULL,--@P_Invoice_Id_To
         @P_Invoice_Num_From,
         @P_Invoice_Num_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
         @P_Office,
         @P_Office,
-        NULL,
-        NULL,
+        NULL,-- P_Process_Center_Name_From
+        NULL,-- @P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
-        NULL,
-        NULL,
         @P_Union_From,
         @P_Union_From,
-        NULL,
-        NULL,
+        NULL,-- @P_Union_Id_From
+        NULL,--@P_Union_Id_To
         @P_Contract_From,
         @P_Contract_From,
+        NULL,--@P_Contract_Name_From
+        NULL,--@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,
@@ -1001,26 +1001,26 @@ AS
         @P_Eor,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
-        NULL,
-        NULL,
+        NULL,-- @P_Invoice_Id_From
+        NULL,-- @P_Invoice_Id_To
         @P_Invoice_Num_From,
         @P_Invoice_Num_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
         @P_Office,
         @P_Office,
-        NULL,
-        NULL,
+        NULL,--@P_Process_Center_Name_From
+        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
-        NULL,
-        NULL,
         @P_Union_From,
         @P_Union_From,
-        NULL,
-        NULL,
+        NULL,-- @P_Union_Id_From
+        NULL,-- @P_Union_Id_To
         @P_Contract_From,
         @P_Contract_From,
+        NULL,--@P_Contract_Name_From
+        NULL,--@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,
@@ -1374,8 +1374,8 @@ AS
                  /*GROUP  BY
                                  fr_fringe_line_detail.idfr_fringe_line*/) fv ON fv.fr_fringe_line_id = f.idfr_fringe_line
       WHERE      /* EXISTS
-                                                                        (SELECT 1 FROM tEarnings
-                                                                        	WHERE tEarnings.idpay_card = f.idPay_card) AND */
+                                                                                   (SELECT 1 FROM tEarnings
+                                                                                   	WHERE tEarnings.idpay_card = f.idPay_card) AND */
         (ISNULL(Fr_Fringe_Type.is_vacation, 0) = 0
          AND ISNULL(Fr_Fringe_Type.is_holiday, 0) = 0)
         AND (f.is_sent_to_accounting = 1
