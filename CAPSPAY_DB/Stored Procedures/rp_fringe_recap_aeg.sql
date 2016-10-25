@@ -48,8 +48,6 @@ BEGIN
     IF OBJECT_ID('tempdb..#tmp_cpjn_id') IS NOT NULL
       DROP TABLE #tmp_cpjn_id;
 
-	 IF @P_Aggregate_By IS NULL
-	 SET @P_Aggregate_By='Invoice'; 
 
     CREATE TABLE #tmp_client_id
       (
@@ -89,7 +87,7 @@ BEGIN
     --  ---------------------------
     --  default to 'Invoice'
     IF @P_Aggregate_By IS NULL
-      SET @P_Aggregate_By = 'Invoice';
+      SET @P_Aggregate_By = 'Job';
 
     --
     --  Parameter/criteria string
