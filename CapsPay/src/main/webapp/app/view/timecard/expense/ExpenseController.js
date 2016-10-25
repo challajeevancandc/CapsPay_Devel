@@ -199,6 +199,15 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 	},
 
+	prefixTrackingKeySet : function(formFieldValues) {
+		var me = this;
+		if (formFieldValues.tk1Value.length == 1 && formFieldValues.tk1Value.charAt(0) != '0') {
+			formFieldValues.tk1Value = '00' + formFieldValues.tk1Value;
+		} else if (formFieldValues.tk1Value.length == 2 && formFieldValues.tk1Value.charAt(0) != '0') {
+			formFieldValues.tk1Value = '0' + formFieldValues.tk1Value;
+		}
+		return formFieldValues;
+	},
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('timecardExpenseForm');
@@ -213,6 +222,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var trackingKeyData = Helper.getCurrentTrackingKeyData();
 		if (trackingKeyData.tk1Allow == 1) {
 			formFieldValues.tk1Allow = 1;
+			formFieldValues = me.prefixTrackingKeySet(formFieldValues);
 		} else {
 			formFieldValues.tk1Allow = 0;
 		}
@@ -224,6 +234,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			formFieldValues.expenseCode = me.lookupReference('expenseCombo').getSelectedRecord().get('expenseCode');
 		}
 
+		
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
 
