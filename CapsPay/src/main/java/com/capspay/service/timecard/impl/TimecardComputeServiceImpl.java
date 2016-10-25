@@ -796,7 +796,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							if (tch.getGuaranteeDays() > 0 && tch.getGuaranteeDays() < htgDetails.getNumberOfDaysWorked()) {
 								htgDetails.setDaysInWeek(htgDetails.getNumberOfDaysWorked());
 								tch.setGuaranteeDays(htgDetails.getNumberOfDaysWorked());
-								htgDetails.setWorkWeekHours(tch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays())).multiply(new BigDecimal(htgDetails.getNumberOfDaysWorked())));
+								htgDetails.setWorkWeekHours(tch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP).multiply(new BigDecimal(htgDetails.getNumberOfDaysWorked())));
 
 								tch.setNegotiationRate(tch.getNegotiationRate().multiply(new BigDecimal(htgDetails.getNumberOfDaysWorked())).divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
 
@@ -1235,7 +1235,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 
 			if ((timecardDay.getHourlyPayRate().compareTo(scaleRate) < 0) 
-					  && (originalTch.getIsAllowPayBelowScale() == 0)
+					  && (htgDetails.getIsAllowBelowScaleRate() == 0)
 					  && (((timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK)) 
 						  || (timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA)))		//Work or HOA
 						  || (((originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_COMMERCIAL)) || (originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_FEATURE)))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
@@ -1994,20 +1994,23 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		String dayType = EMPTY_STRING;
 
-		if (htgDetails.getFirstDayToCount() == i) {
-			if (htgDetails.getIsFirstWeek() == 1) {
-				dayType = "1";
-			} else {
-				dayType = "2";
-			}
+		if (htgDetails.getIsFirstWeek() == 1) {
+			dayType = "1";
 		} else {
-			if (day == 1 && !TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
-				dayType = "4";
+			if (htgDetails.getFirstDayToCount() == i) {
+				if (htgDetails.getIsFirstWeek() == 1) {
+					dayType = "1";
+				} else {
+					dayType = "2";
+				}
 			} else {
-				dayType = "3";
+				if (day == 1 && !TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
+					dayType = "4";
+				} else {
+					dayType = "3";
+				}
 			}
 		}
-
 		params.put("dayType", dayType);
 
 		params.put("contractId", crewTimecardDto.getContractId());
