@@ -15,7 +15,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.system.LookupDao;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.system.LookupDto;
+import com.capspay.model.system.AMDepartment;
+import com.capspay.model.system.BenefitProject;
+import com.capspay.model.system.BenefitSubProject;
+import com.capspay.model.system.Budget;
+import com.capspay.model.system.ClientType;
+import com.capspay.model.system.ContractType;
 import com.capspay.model.system.Lookup;
+import com.capspay.model.system.ProjectCategory;
+import com.capspay.model.system.ProjectSpecialRule;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.LookupService;
 
@@ -53,10 +61,10 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 		logger.info("LookupServiceImpl -> saveOrUpdateLookupTable");
 		try {
 			Lookup lookup = new Lookup();
-			if (lookupDto.getLookupId() != null && lookupDto.getLookupId() > 0) {
+			/*if (lookupDto.getLookupId() != null && lookupDto.getLookupId() > 0) {
 				lookup = getEntityById(Lookup.class, lookupDto.getLookupId());
 				checkConcurrencyControl(lookup.getUpdateCount(), lookupDto.getUpdateCount());
-			}
+			}*/
 			BeanUtils.copyProperties(lookupDto, lookup);
 			if (lookup.getLookupId() == null || lookup.getLookupId() <= 0) {
 				lookup.setLookupId(null);
@@ -66,8 +74,52 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 				lookup.setUpdateCount(lookupDto.getUpdateCount() + 1);
 			}
 			lookup.setUpdateDatetime(new Date());
-			lookup = this.lookupDao.addLookupForm(lookup);
-			BeanUtils.copyProperties(lookup, lookupDto);
+			
+			if (lookup.getLookupName().equals("AM-DEPARTMENT")) {	//AM-DEPARTMENT
+				AMDepartment amDepartment = new AMDepartment();
+				BeanUtils.copyProperties(lookup, amDepartment);
+				amDepartment = this.lookupDao.saveOrUpdateAMDepartment(amDepartment);
+				BeanUtils.copyProperties(amDepartment, lookupDto);
+			} else if (lookup.getLookupName().equals("BENEFIT_PROJ")) {		//BENEFIT_PROJ
+				BenefitProject benefitProject = new BenefitProject();
+				BeanUtils.copyProperties(lookup, benefitProject);
+				benefitProject = this.lookupDao.saveOrUpdateBenefitProject(benefitProject);
+				BeanUtils.copyProperties(benefitProject, lookupDto);
+			} else if (lookup.getLookupName().equals("BENEFIT_SUB_PROJ")) {		//BENEFIT_SUB_PROJ
+				BenefitSubProject benefitSubProject = new BenefitSubProject();
+				BeanUtils.copyProperties(lookup, benefitSubProject);
+				benefitSubProject = this.lookupDao.saveOrUpdateBenefitSubProject(benefitSubProject);
+				BeanUtils.copyProperties(benefitSubProject, lookupDto);
+			} else if (lookup.getLookupName().equals("BUDGET")) {		//BUDGET
+				Budget budget = new Budget();
+				BeanUtils.copyProperties(lookup, budget);
+				budget = this.lookupDao.saveOrUpdateBudget(budget);
+				BeanUtils.copyProperties(budget, lookupDto);
+			} else if (lookup.getLookupName().equals("CLIENT-TYPE")) {		//CLIENT-TYPE
+				ClientType clientType = new ClientType();
+				BeanUtils.copyProperties(lookup, clientType);
+				clientType = this.lookupDao.saveOrUpdateClientType(clientType);
+				BeanUtils.copyProperties(clientType, lookupDto);
+			} else if (lookup.getLookupName().equals("CONTRACT-TYPE")) {		//CONTRACT-TYPE
+				ContractType contractType = new ContractType();
+				BeanUtils.copyProperties(lookup, contractType);
+				contractType = this.lookupDao.saveOrUpdateContractType(contractType);
+				BeanUtils.copyProperties(contractType, lookupDto);
+			} else if (lookup.getLookupName().equals("PROJECT-CATEGORY")) {		//PROJECT-CATEGORY
+				ProjectCategory projectCategory = new ProjectCategory();
+				BeanUtils.copyProperties(lookup, projectCategory);
+				projectCategory = this.lookupDao.saveOrUpdateProjectCategory(projectCategory);
+				BeanUtils.copyProperties(projectCategory, lookupDto);
+			} else if (lookup.getLookupName().equals("PROJECT-SPECIAL-RULE")) {		//PROJECT-SPECIAL-RULE
+				ProjectSpecialRule projectSpecialRule = new ProjectSpecialRule();
+				BeanUtils.copyProperties(lookup, projectSpecialRule);
+				projectSpecialRule = this.lookupDao.saveOrUpdateProjectSpecialRule(projectSpecialRule);
+				BeanUtils.copyProperties(projectSpecialRule, lookupDto);
+			} else {
+				lookup = this.lookupDao.addLookupForm(lookup);
+				BeanUtils.copyProperties(lookup, lookupDto);
+			}
+			
 			return lookupDto;
 		} catch (Exception e) {
 			e.printStackTrace();
