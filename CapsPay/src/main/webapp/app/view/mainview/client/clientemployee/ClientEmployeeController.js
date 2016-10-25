@@ -36,41 +36,46 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		 */
 	},
 	// Save Button
-	/*onSaveBtnClick : function(btn) {
-	var me = this;
-	me.currentForm = me.lookupReference('clientEmployeeForm');
-	me.currentGrid = me.lookupReference('clientEmployeeGrid');
-	var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-	var formFieldValues = me.currentForm.getValues();
-	// Need to be Changed
-	var txtSsn = me.lookupReference('txtSsn').getValue();
-	var txtSsn1 = txtSsn.replace("-", "");
-	formFieldValues.ssn = txtSsn1.replace("-", "");
-	formFieldValues.clientId = clientHeaderCmb.getValue();
-	
-	// Mixin - function to save the form/update the record
-	if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
-		me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-	} else { // new record saving
-		me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
-	}
-	},*/
+	onSaveBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('clientEmployeeForm');
+		me.currentGrid = me.lookupReference('clientEmployeeGrid');
+		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var formFieldValues = me.currentForm.getValues();
+		// Need to be Changed
+		var txtSsn = me.lookupReference('txtSsn').getValue();
+		var txtSsn1 = txtSsn.replace("-", "");
+		formFieldValues.ssn = txtSsn1.replace("-", "");
+		formFieldValues.clientId = clientHeaderCmb.getValue();
+		formFieldValues.userId = Helper.getLoginData().userId;
+
+		// Mixin - function to save the form/update the record
+		if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+		} else { // new record saving
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+		}
+	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
+		var currentForm = me.lookupReference('clientEmployeeForm');
 		if (selectedRecord != undefined) {
 			eorEmployeeBn.enable();
-			me.lookupReference('clientEmployeeForm').loadRecord(selectedRecord);
+			currentForm.loadRecord(selectedRecord);
 		} else {
 			eorEmployeeBn.disable();
 		}
+		// calling this mixin function to enable the toolbar
+		// buttons like save/delete/duplicate
+		me.enableButtonsOnRecordSelection(currentForm);
 	},
 	onClearBtnClick : function(btn) {
 		var me = this;
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
 		eorEmployeeBn.disable();
-		me.lookupReference('clientEmployeeForm').reset();
+		me.resetFormFields(me.lookupReference('clientEmployeeForm'));
 	},
 
 	// EOR - Employee Button

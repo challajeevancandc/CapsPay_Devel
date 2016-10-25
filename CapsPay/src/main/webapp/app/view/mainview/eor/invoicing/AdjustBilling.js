@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 				labelWidth : 50,
 				minWidth : 250,
 				listeners : {
-					change : 'onBillingTypeSelect'
+					select : 'onBillingTypeSelect'
 				}
 			}]
 		}],

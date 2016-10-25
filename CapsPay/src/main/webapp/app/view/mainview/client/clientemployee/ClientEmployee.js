@@ -95,8 +95,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		split : true
 	}, {
 		xtype : 'client-clientemployeeform',
-		url : '',
-		// url : 'clientEmployeeController/saveOrUpdateClientEmployee',
+		url : 'clientEmployeeController/saveOrUpdateClientEmployee',
 		region : 'south',
 		flex : 1,
 		split : true,
@@ -104,8 +103,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		hideCollapseTool : true,
 		header : false,
 		isEOREmpBtn : true,
-		isSaveBtn : false,
-		isDeleteBtn : false,
+		permissionType : 'EmEmployee',
 		reference : 'clientEmployeeForm'
 	}],
 	listeners : {
