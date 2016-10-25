@@ -37,8 +37,6 @@ BEGIN
     DECLARE @V_User_Name VARCHAR(8000);
     DECLARE @V_Eor VARCHAR(8000);
     DECLARE @V_Report_Title VARCHAR(8000);
-    --DECLARE @V_Timecard_Header_Id AS Capspay.UTP_TBL_ID;
-    --DECLARE @V_Gross_Lines AS Capspay.UTP_TBL_GROSS_LINES;
     DECLARE @V_Sql NVARCHAR(Max);
 
     IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
@@ -49,6 +47,9 @@ BEGIN
 
     IF OBJECT_ID('tempdb..#tmp_cpjn_id') IS NOT NULL
       DROP TABLE #tmp_cpjn_id;
+
+	 IF @P_Aggregate_By IS NULL
+	 SET @P_Aggregate_By='Invoice'; 
 
     CREATE TABLE #tmp_client_id
       (
