@@ -16,7 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.AdjustTaxesDao;
+import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
+import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorNetRecoupDto;
 import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.eor.PaySheetDto;
@@ -24,7 +26,12 @@ import com.capspay.dto.eor.PaymentDto;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.Payment;
 import com.capspay.service.eor.AdjustTaxesService;
+import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.timecard.DeductionService;
+import com.capspay.utils.DateUtil;
+
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.GtnConstants.FLAT_CALCULATION;
 
 @Service(value = "adjustTaxesService")
 @Transactional
@@ -34,6 +41,12 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
     @Autowired
     AdjustTaxesDao adjustTaxesDao;
+    
+    @Autowired
+	EorEmployeeService eorEmployeeService;
+    
+    @Autowired
+	DeductionService deductionService;	
 
     @Override
 	public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
@@ -166,7 +179,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						 adjustTaxesDao.updateRecoupOffsettingDeduction(paySheetNetRecoup);
 
 					} else if (paySheetNetRecoup.getIsAdjustmentBatch() == 1 && paySheetNetRecoup.getTimecardHeaderId() != 0) {
-							adjustTaxesDao.insertRecoupAndOffsettingDeductions(invoiceGroupId, updateUser, paySheet.getEorEmployeeId(), paySheet.getSsn(), paySheet.getPayee(), paySheetNetRecoup.getTimecardHeaderId(), paySheetId, recoupAmount.abs().toString());
+						insertRecoupAndOffsettingDeductions(invoiceGroupId, paySheet.getEorEmployeeId(), recoupAmount, updateUser, paySheetNetRecoup.getTimecardHeaderId());							
 					}
 				}
 
@@ -217,6 +230,58 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 		}
 		return eorTaxResultList;
 	}
+    
+    private void insertRecoupAndOffsettingDeductions(final Long invoiceGroupId, final Long eorEmployeeId, final BigDecimal recoupAmount, final Integer updateUser, final Long timecardHeaderId) throws Exception {
+    	Integer recoupDeductionTypeId = 897;
+		Integer deductionTypeId = 1139;
+		
+		EorEmployeeDeductionDto recoupDeduction = new EorEmployeeDeductionDto();
+		
+		recoupDeduction.setDeductionTypeId(recoupDeductionTypeId);
+		recoupDeduction.setDescription("System Generated Recoup Deduction for Invoice Group - " + invoiceGroupId);
+		recoupDeduction.setEorEmployeeId(eorEmployeeId.intValue());
+		recoupDeduction.setCreateDatetime(DateUtil.getFullDate());
+		recoupDeduction.setCapLifetimeAmount(recoupAmount);
+		recoupDeduction.setCalculateRate(recoupAmount);
+		recoupDeduction.setCalculateBy(FLAT_CALCULATION);
+		recoupDeduction.setCalculateOn(FLAT_CALCULATION);
+		recoupDeduction.setPriority(1);
+		
+		recoupDeduction.setBankAccount(EMPTY_STRING);
+		recoupDeduction.setBankRoute(EMPTY_STRING);
+		recoupDeduction.setDeleted(0);
+		recoupDeduction.setUpdateCount(0);
+		recoupDeduction.setIsActive(1);
+				
+		recoupDeduction.setCreateDatetime(DateUtil.getFullDate());
+		recoupDeduction.setUpdateDatetime(DateUtil.getFullDate());
+		recoupDeduction.setUpdateUser(updateUser);
+		recoupDeduction.setInvoiceGroupId(invoiceGroupId);
+		
+		eorEmployeeService.saveOrUpdateEorEmployeeDeduction(recoupDeduction);
+		
+		TimecardDeductionDto tcd = new TimecardDeductionDto();
+		tcd.setDeductionTypeId(deductionTypeId);
+		tcd.setNote("System Generated 1-Time Offsetting Deduction for Invoice Group - " + invoiceGroupId);
+		tcd.setTimecardHeaderId(timecardHeaderId);
+		tcd.setCreateDatetime(DateUtil.getFullDate());
+		tcd.setAmount(recoupAmount.negate());
+		tcd.setAmountCalculatedOn(recoupAmount.negate());
+		tcd.setCalculateRate(recoupAmount.negate());
+		tcd.setCalculateBy(FLAT_CALCULATION);
+		tcd.setCalculatedOn(FLAT_CALCULATION);
+		tcd.setIsNotTaken(0);
+		tcd.setIsOneTimeDeduction(1);
+		tcd.setIsZeroNetCheck(0);
+		tcd.setDeleted(0);
+		tcd.setUpdateCount(0);
+		tcd.setCreateDatetime(DateUtil.getFullDate());
+		tcd.setUpdateDatetime(DateUtil.getFullDate());
+		tcd.setUpdateUser(updateUser);
+		
+		deductionService.saveOrUpdateTimecardDeduction(tcd);
+		
+    }
 
     public void setAdjustTaxesDao(AdjustTaxesDao adjustTaxesDao) {
         this.adjustTaxesDao = adjustTaxesDao;
