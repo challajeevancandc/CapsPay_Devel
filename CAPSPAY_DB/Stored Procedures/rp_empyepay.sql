@@ -29,6 +29,8 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
+/*Continua build Test*/
+
       IF @pStateCode_from = ''
         SET @pStateCode_from = NULL;
 
