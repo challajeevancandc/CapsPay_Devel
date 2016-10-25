@@ -1994,7 +1994,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		String dayType = EMPTY_STRING;
 
-		if (htgDetails.getIsFirstWeek() == 1) {
+		if (htgDetails.getIsFirstWeek() == 1 && i == 0) {
 			dayType = "1";
 		} else {
 			if (htgDetails.getFirstDayToCount() == i) {
@@ -2249,7 +2249,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 			}
 			
-			if (tcd.getGridDayNumber() > 0) {
+			if (tcd.getGridDayNumber() > 0 && tcd.getGridDayNumber() != 7) {
 				// Get previous week total worked hours 
 				HtgPreviousTcDayDetails prevTotalHours = htgCalculationDao.getPreviousTotalHours(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getTimecardHeaderId(), tcd.getGridDayNumber(), tcd.getGridDate());
 				
