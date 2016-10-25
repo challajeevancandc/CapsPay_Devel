@@ -261,7 +261,7 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client Cl ON proj.client_id = Cl.client_id
                                                   AND Cl.is_deleted = 0
-          INNER JOIN      Capspay.Su_Tracking_Key_Set Tks ON proj.tracking_key_set_id = Tks.tracking_key_set_id
+          LEFT OUTER JOIN      Capspay.Su_Tracking_Key_Set Tks ON proj.tracking_key_set_id = Tks.tracking_key_set_id
                                                              AND Tks.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule sched ON sched_occ.schedule_id = sched.schedule_id
                                                        AND COALESCE(sched.is_deleted, 0) = 0
