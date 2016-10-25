@@ -15,7 +15,15 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.system.LookupDao;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.system.LookupDto;
+import com.capspay.model.system.AMDepartment;
+import com.capspay.model.system.BenefitProject;
+import com.capspay.model.system.BenefitSubProject;
+import com.capspay.model.system.Budget;
+import com.capspay.model.system.ClientType;
+import com.capspay.model.system.ContractType;
 import com.capspay.model.system.Lookup;
+import com.capspay.model.system.ProjectCategory;
+import com.capspay.model.system.ProjectSpecialRule;
 
 /**
  * DB layer for the su_lookup table
@@ -47,7 +55,63 @@ public class LookupDaoImpl implements LookupDao {
 		lookup = entityManager.merge(lookup);
 		return lookup;
 	}
+	
+	@Override
+	public AMDepartment saveOrUpdateAMDepartment(AMDepartment amDepartment) {
+		logger.info("LookupDaoImpl -> saveOrUpdateAMDepartment");
+		amDepartment = entityManager.merge(amDepartment);
+		return amDepartment;
+	}
 
+	@Override
+	public BenefitProject saveOrUpdateBenefitProject(BenefitProject benefitProject) {
+		logger.info("LookupDaoImpl -> saveOrUpdateBenefitProject");
+		benefitProject = entityManager.merge(benefitProject);
+		return benefitProject;
+	}
+	
+	@Override
+	public BenefitSubProject saveOrUpdateBenefitSubProject(BenefitSubProject benefitSubProject) {
+		logger.info("LookupDaoImpl -> saveOrUpdateBenefitSubProject");
+		benefitSubProject = entityManager.merge(benefitSubProject);
+		return benefitSubProject;
+	}
+	
+	@Override
+	public Budget saveOrUpdateBudget(Budget budget) {
+		logger.info("LookupDaoImpl -> saveOrUpdateBudget");
+		budget = entityManager.merge(budget);
+		return budget;
+	}
+	
+	@Override
+	public ClientType saveOrUpdateClientType(ClientType clientType) {
+		logger.info("LookupDaoImpl -> saveOrUpdateClientType");
+		clientType = entityManager.merge(clientType);
+		return clientType;
+	}
+	
+	@Override
+	public ContractType saveOrUpdateContractType(ContractType contractType) {
+		logger.info("LookupDaoImpl -> saveOrUpdateContractType");
+		contractType = entityManager.merge(contractType);
+		return contractType;
+	}
+	
+	@Override
+	public ProjectCategory saveOrUpdateProjectCategory(ProjectCategory projectCategory) {
+		logger.info("LookupDaoImpl -> saveOrUpdateProjectCategory");
+		projectCategory = entityManager.merge(projectCategory);
+		return projectCategory;
+	}
+	
+	@Override
+	public ProjectSpecialRule saveOrUpdateProjectSpecialRule(ProjectSpecialRule projectSpecialRule) {
+		logger.info("LookupDaoImpl -> saveOrUpdateProjectSpecialRule");
+		projectSpecialRule = entityManager.merge(projectSpecialRule);
+		return projectSpecialRule;
+	}
+	
 	@Override
 	public List<LookupComboDto> getLookupComboList(String lookupName) {
 		logger.info("LookupDaoImpl -> getLookupComboList");
