@@ -34,6 +34,9 @@ AS
       IF @pStateCode_from = ''
         SET @pStateCode_from = NULL;
 
+      IF @pStateCode_from = ''
+        SET @pStateCode_from = NULL;
+
       IF @pStateCode_to = ''
         SET @pStateCode_to = NULL;
 
