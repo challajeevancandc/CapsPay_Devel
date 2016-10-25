@@ -1,6 +1,6 @@
-CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe] @P_Office_Id             VARCHAR(Max),
-                                                 @P_Client_Id             VARCHAR(Max),
-                                                 @P_Project_Id            VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe] @P_Office_Id             VARCHAR(MAX),
+                                                 @P_Client_Id             VARCHAR(MAX),
+                                                 @P_Project_Id            VARCHAR(MAX),
                                                  @P_Invoice_Group_Id_From INT,
                                                  @P_Invoice_Group_Id_To   INT,
                                                  @P_Invoice_Id_From       INT,
@@ -20,14 +20,14 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe] @P_Office_Id             VARCHA
                                                  @P_Report_Type           VARCHAR(1)
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @Paramstr VARCHAR(500)
       DECLARE @Username VARCHAR(50)
       DECLARE @Logopath VARCHAR(200)
       DECLARE @Eor_Name VARCHAR(50)
-      DECLARE @Sql NVARCHAR(Max)
+      DECLARE @Sql NVARCHAR(MAX)
 
       IF COALESCE(@P_Eor, '') = ''
         SET @P_Eor = '57'
@@ -119,92 +119,92 @@ AS
       SET @Paramstr = ''
 
       IF @P_Office_Id IS NOT NULL
-        SET @Paramstr = concat(@Paramstr, 'Office: ', (SELECT (SELECT     CONVERT(VARCHAR(Max), axo.process_center_name)
+        SET @Paramstr = CONCAT(@Paramstr, 'Office: ', (SELECT (SELECT     CONVERT(VARCHAR(MAX), axo.process_center_name)
                                                                           + ', '
                                                                FROM       Capspay.Ax_Office axo
                                                                INNER JOIN #tmp_office_id ON axo.office_id = #tmp_Office_Id.office_id
-                                                               FOR Xml Path('')) AS office_name))
+                                                               FOR XML PATH('')) AS office_name))
 
       IF @P_Client_Id IS NOT NULL
-        SET @Paramstr = concat(@Paramstr, 'Client #: ', (SELECT     CONVERT(VARCHAR(Max), clc.am_customer_num)
+        SET @Paramstr = CONCAT(@Paramstr, 'Client #: ', (SELECT     CONVERT(VARCHAR(MAX), clc.am_customer_num)
                                                                     + ', '
                                                          FROM       Capspay.Cl_Client clc
                                                          INNER JOIN #tmp_client_id ON clc.client_id = #tmp_Client_Id.client_id
-                                                         FOR Xml Path('')))
+                                                         FOR XML PATH('')))
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Job #: ', (SELECT (SELECT     CONVERT(VARCHAR(Max), clp.job_number) + ', '
+            SET @Paramstr = CONCAT(@Paramstr, 'Job #: ', (SELECT (SELECT     CONVERT(VARCHAR(MAX), clp.job_number) + ', '
                                                                   FROM       Capspay.Cl_Project clp
                                                                   INNER JOIN #tmp_project_id ON clp.project_id = #tmp_Project_Id.project_id
-                                                                  FOR Xml Path('')) AS proj_name))
+                                                                  FOR XML PATH('')) AS proj_name))
         END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Invoice Group: ', @P_Invoice_Group_Id_From)
+            SET @Paramstr = CONCAT(@Paramstr, 'Invoice Group: ', @P_Invoice_Group_Id_From)
 
             IF @P_Invoice_Group_Id_To IS NOT NULL
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @Paramstr = concat(@Paramstr, ' to ', @P_Invoice_Group_Id_To, ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ' to ', @P_Invoice_Group_Id_To, ';    ')
             ELSE
-              SET @Paramstr = concat(@Paramstr, ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ';    ')
         END
 
       IF @P_Invoice_Id_From IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Invoice Number: ', @P_Invoice_Id_From)
+            SET @Paramstr = CONCAT(@Paramstr, 'Invoice Number: ', @P_Invoice_Id_From)
 
             IF @P_Invoice_Id_To IS NOT NULL
                AND @P_Invoice_Id_To != @P_Invoice_Id_From
-              SET @Paramstr = concat(@Paramstr, ' to ', @P_Invoice_Id_To, ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ' to ', @P_Invoice_Id_To, ';    ')
             ELSE
-              SET @Paramstr = concat(@Paramstr, ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ';    ')
         END
 
       IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Batch: ', @P_Batch_Id_From)
+            SET @Paramstr = CONCAT(@Paramstr, 'Batch: ', @P_Batch_Id_From)
 
             IF @P_Batch_Id_To IS NOT NULL
                AND @P_Batch_Id_To != @P_Batch_Id_From
-              SET @Paramstr = concat(@Paramstr, ' to ', @P_Batch_Id_To, ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ' to ', @P_Batch_Id_To, ';    ')
             ELSE
-              SET @Paramstr = concat(@Paramstr, ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ';    ')
         END
 
       IF @P_Work_State IS NOT NULL
-        SET @Paramstr = concat(@Paramstr, 'Work State: ', @P_Work_State, ';    ')
+        SET @Paramstr = CONCAT(@Paramstr, 'Work State: ', @P_Work_State, ';    ')
 
       IF @P_Res_State IS NOT NULL
-        SET @Paramstr = concat(@Paramstr, 'Resident State: ', @P_Res_State, ';    ')
+        SET @Paramstr = CONCAT(@Paramstr, 'Resident State: ', @P_Res_State, ';    ')
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            SET @Paramstr = CONCAT(@Paramstr, 'Invoice Date: ', FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
 
             IF @P_Invoice_Date_To IS NOT NULL
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @Paramstr = concat(@Paramstr, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ' to ', FORMAT(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Paramstr = concat(@Paramstr, ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ';    ')
         END
 
       IF @P_Work_Start_Date_From IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Work Date: ', format(CONVERT(DATE, @P_Work_Start_Date_From), 'MM/dd/yyyy'))
+            SET @Paramstr = CONCAT(@Paramstr, 'Work Date: ', FORMAT(CONVERT(DATE, @P_Work_Start_Date_From), 'MM/dd/yyyy'))
 
             IF @P_Work_Start_Date_To IS NOT NULL
                AND @P_Work_Start_Date_To != @P_Work_Start_Date_From
-              SET @Paramstr = concat(@Paramstr, ' to ', format(CONVERT(DATE, @P_Work_Start_Date_To), 'MM/dd/yyyy'), ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ' to ', FORMAT(CONVERT(DATE, @P_Work_Start_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Paramstr = concat(@Paramstr, ';    ')
+              SET @Paramstr = CONCAT(@Paramstr, ';    ')
         END
 
       IF @P_Aggregate_By IS NOT NULL
-        SET @Paramstr = concat(@Paramstr, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+        SET @Paramstr = CONCAT(@Paramstr, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
-      SET @Username = (SELECT concat(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))
+      SET @Username = (SELECT CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))
                        FROM   Capspay.Sys_Security_User
                        WHERE  is_deleted = 0
                               AND security_user_id = @P_User_Id)
@@ -1205,10 +1205,10 @@ AS
                 e.union_description AS union_name,
                 e.pay_card_is_corp AS is_corp,
                 e.ideor_employee AS ideor_employee,
-                concat(isnull(e.eor_employee_last_name, ''), ', ', isnull(e.eor_employee_first_name, ''), ' ', isnull(e.eor_employee_middle_initial, '')) AS employee_name,
+                CONCAT(ISNULL(e.eor_employee_last_name, ''), ', ', ISNULL(e.eor_employee_first_name, ''), ' ', ISNULL(e.eor_employee_middle_initial, '')) AS employee_name,
                 (CASE
                    WHEN LEN(e.eor_employee_ssn) = 9 THEN
-                     concat('xxx-xx-', RIGHT(e.eor_employee_ssn, 4))
+                     CONCAT('xxx-xx-', RIGHT(e.eor_employee_ssn, 4))
                    ELSE
                      e.eor_employee_ssn
                  END) AS social_security,
@@ -1656,9 +1656,9 @@ AS
                 Ax_Union_Local.description AS union_name,
                 b.pay_card_is_corp AS is_corp,
                 b.ideor_employee AS ideor_employee,
-                isnull(b.eor_employee_last_name, '') + ', '
-                + isnull(b.eor_employee_first_name, '') + ' '
-                + isnull(b.eor_employee_middle_initial, '') AS employee_name,
+                ISNULL(b.eor_employee_last_name, '') + ', '
+                + ISNULL(b.eor_employee_first_name, '') + ' '
+                + ISNULL(b.eor_employee_middle_initial, '') AS employee_name,
                 (CASE
                    WHEN LEN(b.eor_employee_ssn) = 9 THEN
                      'xxx-xx-' + RIGHT(b.eor_employee_ssn, 4)
@@ -2055,7 +2055,7 @@ AS
                 Ax_Union_Local.description AS union_name,
                 f.pay_card_is_corp AS is_corp,
                 f.ideor_employee AS ideor_employee,
-                concat(isnull(f.eor_employee_last_name, ''), ', ', isnull(f.eor_employee_first_name, ''), ' ', isnull(f.eor_employee_middle_initial, '')) AS employee_name,
+                CONCAT(ISNULL(f.eor_employee_last_name, ''), ', ', ISNULL(f.eor_employee_first_name, ''), ' ', ISNULL(f.eor_employee_middle_initial, '')) AS employee_name,
                 (CASE
                    WHEN LEN(f.eor_employee_ssn) = 9 THEN
                      'xxx-xx-' + RIGHT(f.eor_employee_ssn, 4)

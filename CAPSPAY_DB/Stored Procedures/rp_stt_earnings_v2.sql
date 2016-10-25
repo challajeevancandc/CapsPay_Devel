@@ -1,10 +1,7 @@
-SET Quoted_identifier OFF
+SET QUOTED_IDENTIFIER OFF
+SET ANSI_NULLS ON
 
-Go
-
-SET Ansi_nulls ON
-
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_earnings_v2] @P_Eor_Id                   TINYINT,
                                                 @P_Invoice_Group_Id_From    INT,
@@ -19,8 +16,8 @@ CREATE PROCEDURE [CapsPay].[rp_stt_earnings_v2] @P_Eor_Id                   TINY
                                                 @P_Office_Id_To             INT,
                                                 @P_Process_Center_Name_From VARCHAR(45),
                                                 @P_Process_Center_Name_To   VARCHAR(45),
-                                                @P_Client_Id                VARCHAR(Max),
-                                                @P_Project_Id               VARCHAR(Max),
+                                                @P_Client_Id                VARCHAR(MAX),
+                                                @P_Project_Id               VARCHAR(MAX),
                                                 @P_Union_Local_Id_From      VARCHAR(MAX),
                                                 @P_Union_Local_Id_To        VARCHAR(MAX),
                                                 @P_Union_Id_From            VARCHAR(MAX),
@@ -39,8 +36,8 @@ CREATE PROCEDURE [CapsPay].[rp_stt_earnings_v2] @P_Eor_Id                   TINY
                                                 @P_Work_State_To            VARCHAR(MAX)
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       -- PRINT 'STARTED EARNINGS'
       -- --------------------------------------------------------------------------------
@@ -55,8 +52,8 @@ AS
       	'2014-01-01','2014-03-20',NULL,NULL,NULL,NULL,
       	NULL,NULL);
       */
-      BEGIN Try
-          DECLARE @Sql NVARCHAR(Max);
+      BEGIN TRY
+          DECLARE @Sql NVARCHAR(MAX);
 
           CREATE TABLE #tmp_client_id
             (
@@ -80,52 +77,52 @@ AS
           EXEC sp_executesql
             @Sql
 
+          IF OBJECT_ID('tempdb..#tmp_work_state_id') IS NULL
+            BEGIN
+                IF @P_Work_State_from IS NOT NULL
+                  SET @P_Work_State_from = ''''
+                                           + REPLACE(@P_Work_State_from, ',', ''',''')
+                                           + ''''
 
-	 IF OBJECT_ID('tempdb..#tmp_work_state_id') IS NULL 
-	 BEGIN
+                CREATE TABLE #tmp_work_state_id
+                  (
+                     work_state_id VARCHAR(5)
+                  )
 
-          CREATE TABLE #tmp_work_state_id
-            (
-               work_state_id INT
-            )
+                SET @Sql='INSERT INTO #tmp_work_state_id Select '
+                         + REPLACE(@P_Work_State_from, ',', ' UNION ALL Select ')
 
-          SET @Sql='INSERT INTO #tmp_work_state_id Select '
-                   + REPLACE(@P_Work_State_from, ',', ' UNION ALL Select ')
-	  EXEC sp_executesql
-	    @Sql
+                EXEC sp_executesql
+                  @Sql
+            END
 
-	end
+          IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NULL
+            BEGIN
+                CREATE TABLE #tmp_union_local_id
+                  (
+                     union_local_id INT
+                  )
 
-		 IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NULL 
-		 BEGIN
+                SET @Sql='INSERT INTO #tmp_union_local_id Select '
+                         + REPLACE(@P_Union_Local_Id_From, ',', ' UNION ALL Select ')
 
-			  CREATE TABLE #tmp_union_local_id
-				(
-				   union_local_id INT
-				)
+                EXEC sp_executesql
+                  @Sql
+            END
 
-			  SET @Sql='INSERT INTO #tmp_union_local_id Select '
-					   + REPLACE(@P_Union_Local_Id_From, ',', ' UNION ALL Select ')
-		  EXEC sp_executesql
-			@Sql
+          IF OBJECT_ID('tempdb..#tmp_contract_id') IS NULL
+            BEGIN
+                CREATE TABLE #tmp_contract_id
+                  (
+                     contract_id INT
+                  )
 
-		end
+                SET @Sql='INSERT INTO #tmp_contract_id Select '
+                         + REPLACE(@P_Contract_Id_from, ',', ' UNION ALL Select ')
 
-	 IF OBJECT_ID('tempdb..#tmp_contract_id') IS NULL 
-	 BEGIN
-
-          CREATE TABLE #tmp_contract_id
-            (
-               contract_id INT
-            )
-
-          SET @Sql='INSERT INTO #tmp_contract_id Select '
-                   + REPLACE(@P_Contract_Id_from, ',', ' UNION ALL Select ')
-	  EXEC sp_executesql
-	    @Sql
-
-	end
-
+                EXEC sp_executesql
+                  @Sql
+            END
 
           IF @P_Invoice_Group_Id_To IS NULL
             SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From;
@@ -244,7 +241,7 @@ AS
                        invoice_group_finalized_date)
           SELECT     gross.timecard_gross_id AS idpay_card_gross,
                      tcHed.timecard_header_id AS idpay_card,
-                     isnull(tcAdj.is_negative_adjustment, 0) AS is_negative_adjustment,
+                     ISNULL(tcAdj.is_negative_adjustment, 0) AS is_negative_adjustment,
                      batch.batch_id AS idbatch,
                      inv.invoice_id AS idinvoice,
                      batch.batch_type,
@@ -272,32 +269,32 @@ AS
                      gross.g_gross AS pay_amount,
                      (CASE
                         WHEN payType.is_regular_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           gross.g_hours
                         ELSE
                           0
                       END) AS regular_hours,
                      (CASE
                         WHEN payType.is_regular_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           gross.g_gross
                         ELSE
                           0
                       END) AS regular_earnings,
                      (CASE
                         WHEN payType.is_overtime_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           gross.g_hours
                         ELSE
                           0
                       END) AS overtime_hours,
                      (CASE
                         WHEN payType.is_overtime_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           gross.g_gross
                         ELSE
                           0
@@ -368,10 +365,10 @@ AS
                      loan.fed_id AS eor_loan_out_corp_fed_id,
                      mast.ssn AS am_employee_num,
                      (CASE
-                        WHEN eor_emp.employee_type_id <> 2 THEN
+                        WHEN eor_emp.employee_type_id = 2 THEN
                           1
                         ELSE
-                          2
+                          0
                       END) AS pay_card_is_corp,
                      inv_grp.eor_id AS ideor,
                      eor.corp_code AS eor_corp_code,
@@ -424,9 +421,9 @@ AS
           LEFT JOIN  Capspay.Em_Occupation em_occ ON tcHed.occupation_id = em_occ.occupation_id
           LEFT JOIN  Capspay.Hg_Schedule_Occupation occ ON em_occ.schedule_occupation_id = occ.schedule_occupation_id
           LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliprod ON
-          iif(isnull(gross.client_prod_job_num_id, 0) <> 0, gross.client_prod_job_num_id,
-          iif(isnull(batch.client_prod_job_num_id, 0) <> 0, batch.client_prod_job_num_id, iif(
-          isnull(Proj.client_prod_job_num_id, 0) <> 0, Proj.client_prod_job_num_id, NULL))) = cliprod.client_prod_job_num_id
+          IIF(ISNULL(gross.client_prod_job_num_id, 0) <> 0, gross.client_prod_job_num_id,
+          IIF(ISNULL(batch.client_prod_job_num_id, 0) <> 0, batch.client_prod_job_num_id, IIF(
+          ISNULL(Proj.client_prod_job_num_id, 0) <> 0, Proj.client_prod_job_num_id, NULL))) = cliprod.client_prod_job_num_id
           LEFT JOIN  Capspay.Aa_Signatory sig ON proj.signatory_number = sig.signatory_number
                                                  AND inv_grp.eor_id = sig.eor_id
                                                  AND sig.is_deleted = 0
@@ -454,8 +451,8 @@ AS
                            OR (inv_grp.pay_date >= @P_Invoice_Date_From
                                AND inv_grp.pay_date <= @P_Invoice_Date_To))
                      AND (@P_Office_Id_From IS NULL
-                           OR (inv_grp.Invoice_Office_Id >= @P_Office_Id_From
-                               AND inv_grp.Invoice_Office_Id <= @P_Office_Id_To))
+                           OR (inv_grp.invoice_office_id >= @P_Office_Id_From
+                               AND inv_grp.invoice_office_id <= @P_Office_Id_To))
                      AND (@P_Process_Center_Name_From IS NULL
                            OR (office.process_center_name >= @P_Process_Center_Name_From
                                AND office.process_center_name <= @P_Process_Center_Name_To))
@@ -466,17 +463,14 @@ AS
                            OR (proj.project_id IN (SELECT *
                                                    FROM   #tmp_project_id)))
                      AND (@P_Union_Local_Id_From IS NULL
-						  OR (unLoc.Union_Local_Id IN (SELECT union_local_id
-							 FROM   #tmp_union_local_id))
-						   )
+                           OR (unLoc.union_local_id IN (SELECT union_local_id
+                                                        FROM   #tmp_union_local_id)))
                      AND (@P_Union_Id_From IS NULL
-						  OR (unLoc.Union_Local_Id IN (SELECT union_local_id
-							 FROM   #tmp_union_local_id))
-							   )
+                           OR (unLoc.union_local_id IN (SELECT union_local_id
+                                                        FROM   #tmp_union_local_id)))
                      AND (@P_Contract_Id_From IS NULL
-						  OR (tcHed.Contract_Id IN (SELECT contract_id
-							 FROM   #tmp_contract_id))
-						   )
+                           OR (tcHed.contract_id IN (SELECT contract_id
+                                                     FROM   #tmp_contract_id)))
                      AND (@P_Contract_Name_From IS NULL
                            OR (Cont.contract_name >= @P_Contract_Name_From
                                AND Cont.contract_name <= @P_Contract_Name_To))
@@ -487,9 +481,8 @@ AS
                            OR (gross.work_start_date >= @P_Work_Start_Date_From
                                AND gross.work_start_date <= @P_Work_Start_Date_To))
                      AND (@P_Work_State_From IS NULL
-                          OR (gross.work_state IN (SELECT work_state_id
-                                                          FROM   #tmp_work_state_id))
-				      )
+                           OR (gross.work_state IN (SELECT work_state_id
+                                                    FROM   #tmp_work_state_id)))
                      AND (inv_grp.is_sent_to_accounting = 1
                            OR ((@P_Invoice_Group_Id_From IS NOT NULL
                                 AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
@@ -606,7 +599,7 @@ AS
                        invoice_group_finalized_date)
           SELECT     expense.timecard_expense_id AS idpay_card_gross,
                      tcHed.timecard_header_id AS idpay_card,
-                     isnull(tcAdj.is_negative_adjustment, 0) AS is_negative_adjustment,
+                     ISNULL(tcAdj.is_negative_adjustment, 0) AS is_negative_adjustment,
                      batch.batch_id AS idbatch,
                      inv.invoice_id AS idinvoice,
                      batch.batch_type,
@@ -634,32 +627,32 @@ AS
                      Expense.expense_amount AS pay_amount,
                      (CASE
                         WHEN payType.is_regular_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           1
                         ELSE
                           0
                       END) AS regular_hours,
                      (CASE
                         WHEN payType.is_regular_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           expense.expense_amount
                         ELSE
                           0
                       END) AS regular_earnings,
                      (CASE
                         WHEN payType.is_overtime_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           1
                         ELSE
                           0
                       END) AS overtime_hours,
                      (CASE
                         WHEN payType.is_overtime_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           expense.expense_amount
                         ELSE
                           0
@@ -730,10 +723,10 @@ AS
                      loan.fed_id AS eor_loan_out_corp_fed_id,
                      mast.ssn AS am_employee_num,
                      (CASE
-                        WHEN eor_emp.employee_type_id <> 2 THEN
+                        WHEN eor_emp.employee_type_id = 2 THEN
                           1
                         ELSE
-                          2
+                          0
                       END) AS pay_card_is_corp,
                      inv_grp.eor_id AS ideor,
                      eor.corp_code AS eor_corp_code,
@@ -785,10 +778,9 @@ AS
           LEFT JOIN  Capspay.Ax_Office office ON inv_grp.office_id = office.office_id
           LEFT JOIN  Capspay.Em_Occupation em_occ ON tcHed.occupation_id = em_occ.occupation_id
           LEFT JOIN  Capspay.Hg_Schedule_Occupation occ ON em_occ.schedule_occupation_id = occ.schedule_occupation_id
-          LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliprod ON iif(isnull(expense.client_prod_job_num_id, 0) <> 0, expense.client_prod_job_num_id,
-                                                               iif(isnull(batch.client_prod_job_num_id, 0) <> 0, batch.client_prod_job_num_id,
-                                                               iif(
-                                                               isnull(Proj.client_prod_job_num_id, 0) <> 0, Proj.client_prod_job_num_id, NULL))) = cliprod.client_prod_job_num_id
+          LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliprod ON IIF(ISNULL(expense.client_prod_job_num_id, 0) <> 0, expense.client_prod_job_num_id,
+                                                               IIF(ISNULL(batch.client_prod_job_num_id, 0) <> 0, batch.client_prod_job_num_id, IIF(
+                                                               ISNULL(Proj.client_prod_job_num_id, 0) <> 0, Proj.client_prod_job_num_id, NULL))) = cliprod.client_prod_job_num_id
           LEFT JOIN  Capspay.Aa_Signatory sig ON proj.signatory_number = sig.signatory_number
                                                  AND inv_grp.eor_id = sig.eor_id
                                                  AND sig.is_deleted = 0
@@ -798,7 +790,7 @@ AS
           LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan ON eor_emp.eor_loan_out_corp_id = loan.eor_loan_out_corp_id
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcadj ON tcHed.timecard_header_id = tcadj.timecard_header_id
           LEFT JOIN  Capspay.Hg_Contract_Type contType ON cont.contract_type_id = contType.contract_type_id
-          LEFT JOIN  Capspay.Su_Location loc ON Loc.location_id = isnull(expense.location_id, tcHed.location_id)
+          LEFT JOIN  Capspay.Su_Location loc ON Loc.location_id = ISNULL(expense.location_id, tcHed.location_id)
                                                 AND Loc.is_deleted = 0
           WHERE      tched.is_deleted = 0
                      AND (Eor.eor_id = @P_Eor_Id)
@@ -818,8 +810,8 @@ AS
                            OR (inv_grp.pay_date >= @P_Invoice_Date_From
                                AND inv_grp.pay_date <= @P_Invoice_Date_To))
                      AND (@P_Office_Id_From IS NULL
-                           OR (inv_grp.Invoice_Office_Id >= @P_Office_Id_From
-                               AND inv_grp.Invoice_Office_Id <= @P_Office_Id_To))
+                           OR (inv_grp.invoice_office_id >= @P_Office_Id_From
+                               AND inv_grp.invoice_office_id <= @P_Office_Id_To))
                      AND (@P_Process_Center_Name_From IS NULL
                            OR (office.process_center_name >= @P_Process_Center_Name_From
                                AND office.process_center_name <= @P_Process_Center_Name_To))
@@ -830,17 +822,14 @@ AS
                            OR (proj.project_id IN (SELECT *
                                                    FROM   #tmp_project_id)))
                      AND (@P_Union_Local_Id_From IS NULL
-						  OR (tched.Union_Local_Id IN (SELECT union_local_id
-							 FROM   #tmp_union_local_id))
-						)
+                           OR (tched.union_local_id IN (SELECT union_local_id
+                                                        FROM   #tmp_union_local_id)))
                      AND (@P_Union_Id_From IS NULL
-						  OR (unLoc.Union_Local_Id IN (SELECT union_local_id
-							 FROM   #tmp_union_local_id))
-							 )
+                           OR (unLoc.union_local_id IN (SELECT union_local_id
+                                                        FROM   #tmp_union_local_id)))
                      AND (@P_Contract_Id_From IS NULL
-						  OR (tcHed.Contract_Id IN (SELECT contract_id
-							 FROM   #tmp_contract_id))
-							 )
+                           OR (tcHed.contract_id IN (SELECT contract_id
+                                                     FROM   #tmp_contract_id)))
                      AND (@P_Contract_Name_From IS NULL
                            OR (Cont.contract_name >= @P_Contract_Name_From
                                AND Cont.contract_name <= @P_Contract_Name_To))
@@ -851,10 +840,8 @@ AS
                            OR (expense.expense_date >= @P_Work_Start_Date_From
                                AND expense.expense_date <= @P_Work_Start_Date_To))
                      AND (@P_Work_State_From IS NULL
-                          OR (loc.loc_state IN (SELECT work_state_id
-                                                          FROM   #tmp_work_state_id))
-
-							   )
+                           OR (loc.loc_state IN (SELECT work_state_id
+                                                 FROM   #tmp_work_state_id)))
                      AND (inv_grp.is_sent_to_accounting = 1
                            OR ((@P_Invoice_Group_Id_From IS NOT NULL
                                 AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
@@ -968,7 +955,7 @@ AS
                        invoice_group_finalized_date)
           SELECT     other.timecard_other_pay_id AS idpay_card_gross,
                      tcHed.timecard_header_id AS idpay_card,
-                     isnull(tcAdj.is_negative_adjustment, 0) AS is_negative_adjustment,
+                     ISNULL(tcAdj.is_negative_adjustment, 0) AS is_negative_adjustment,
                      batch.batch_id AS idbatch,
                      inv.invoice_id AS idinvoice,
                      batch.batch_type,
@@ -996,32 +983,32 @@ AS
                      other.other_pay_total_gross AS pay_amount,
                      (CASE
                         WHEN payType.is_regular_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           1
                         ELSE
                           0
                       END) AS regular_hours,
                      (CASE
                         WHEN payType.is_regular_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           other.other_pay_total_gross
                         ELSE
                           0
                       END) AS regular_earnings,
                      (CASE
                         WHEN payType.is_overtime_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           1
                         ELSE
                           0
                       END) AS overtime_hours,
                      (CASE
                         WHEN payType.is_overtime_pay = 1
-                             AND isnull(payType.is_vacation, 0) <> 1
-                             AND isnull(payType.is_holiday, 0) <> 1 THEN
+                             AND ISNULL(payType.is_vacation, 0) <> 1
+                             AND ISNULL(payType.is_holiday, 0) <> 1 THEN
                           other.other_pay_total_gross
                         ELSE
                           0
@@ -1092,10 +1079,10 @@ AS
                      loan.fed_id AS eor_loan_out_corp_fed_id,
                      mast.ssn AS am_employee_num,
                      (CASE
-                        WHEN eor_emp.employee_type_id <> 2 THEN
+                        WHEN eor_emp.employee_type_id = 2 THEN
                           1
                         ELSE
-                          2
+                          0
                       END) AS pay_card_is_corp,
                      inv_grp.eor_id AS ideor,
                      eor.corp_code AS eor_corp_code,
@@ -1148,9 +1135,9 @@ AS
           LEFT JOIN  Capspay.Em_Occupation em_occ ON tcHed.occupation_id = em_occ.occupation_id
           LEFT JOIN  Capspay.Hg_Schedule_Occupation occ ON em_occ.schedule_occupation_id = occ.schedule_occupation_id
           LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliprod ON
-          iif(isnull(tched.client_prod_job_num_id, 0) <> 0, tched.client_prod_job_num_id,
-          iif(isnull(batch.client_prod_job_num_id, 0) <> 0, batch.client_prod_job_num_id, iif(
-          isnull(Proj.client_prod_job_num_id, 0) <> 0, Proj.client_prod_job_num_id, NULL))) = cliprod.client_prod_job_num_id
+          IIF(ISNULL(tched.client_prod_job_num_id, 0) <> 0, tched.client_prod_job_num_id,
+          IIF(ISNULL(batch.client_prod_job_num_id, 0) <> 0, batch.client_prod_job_num_id, IIF(
+          ISNULL(Proj.client_prod_job_num_id, 0) <> 0, Proj.client_prod_job_num_id, NULL))) = cliprod.client_prod_job_num_id
           LEFT JOIN  Capspay.Aa_Signatory sig ON proj.signatory_number = sig.signatory_number
                                                  AND inv_grp.eor_id = sig.eor_id
                                                  AND sig.is_deleted = 0
@@ -1180,8 +1167,8 @@ AS
                            OR (inv_grp.pay_date >= @P_Invoice_Date_From
                                AND inv_grp.pay_date <= @P_Invoice_Date_To))
                      AND (@P_Office_Id_From IS NULL
-                           OR (inv_grp.Invoice_Office_Id >= @P_Office_Id_From
-                               AND inv_grp.Invoice_Office_Id <= @P_Office_Id_To))
+                           OR (inv_grp.invoice_office_id >= @P_Office_Id_From
+                               AND inv_grp.invoice_office_id <= @P_Office_Id_To))
                      AND (@P_Process_Center_Name_From IS NULL
                            OR (office.process_center_name >= @P_Process_Center_Name_From
                                AND office.process_center_name <= @P_Process_Center_Name_To))
@@ -1192,17 +1179,14 @@ AS
                            OR (proj.project_id IN (SELECT *
                                                    FROM   #tmp_project_id)))
                      AND (@P_Union_Local_Id_From IS NULL
-						  OR (tched.Union_Local_Id IN (SELECT union_local_id
-							 FROM   #tmp_union_local_id))
-						)
+                           OR (tched.union_local_id IN (SELECT union_local_id
+                                                        FROM   #tmp_union_local_id)))
                      AND (@P_Union_Id_From IS NULL
-						  OR (unLoc.Union_Local_Id IN (SELECT union_local_id
-							 FROM   #tmp_union_local_id))
-							 )
+                           OR (unLoc.union_local_id IN (SELECT union_local_id
+                                                        FROM   #tmp_union_local_id)))
                      AND (@P_Contract_Id_From IS NULL
-						  OR (tcHed.Contract_Id IN (SELECT contract_id
-							 FROM   #tmp_contract_id))
-						)
+                           OR (tcHed.contract_id IN (SELECT contract_id
+                                                     FROM   #tmp_contract_id)))
                      AND (@P_Contract_Name_From IS NULL
                            OR (Cont.contract_name >= @P_Contract_Name_From
                                AND Cont.contract_name <= @P_Contract_Name_To))
@@ -1213,10 +1197,8 @@ AS
                            OR (other.other_pay_date >= @P_Work_Start_Date_From
                                AND other.other_pay_date <= @P_Work_Start_Date_To))
                      AND (@P_Work_State_From IS NULL
-                          OR (loc.loc_state IN (SELECT work_state_id
-                                                          FROM   #tmp_work_state_id))
-
-							   )
+                           OR (loc.loc_state IN (SELECT work_state_id
+                                                 FROM   #tmp_work_state_id)))
                      AND (inv_grp.is_sent_to_accounting = 1
                            OR ((@P_Invoice_Group_Id_From IS NOT NULL
                                 AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
@@ -1224,16 +1206,16 @@ AS
                                     AND @P_Invoice_Number_From = @P_Invoice_Number_To)
                                 OR (@P_Batch_Id_From IS NOT NULL
                                     AND @P_Batch_Id_From = @P_Batch_Id_To)))
-      END Try
+      END TRY
 
-      BEGIN Catch
-          SELECT error_number() AS ErrorNumber,
-                 error_severity() AS ErrorSeverity,
-                 error_state() AS ErrorState,
-                 error_procedure() AS ErrorProcedure,
-                 error_line() AS ErrorLine,
-                 error_message() AS ErrorMessage;
-      END Catch
+      BEGIN CATCH
+          SELECT ERROR_NUMBER() AS ErrorNumber,
+                 ERROR_SEVERITY() AS ErrorSeverity,
+                 ERROR_STATE() AS ErrorState,
+                 ERROR_PROCEDURE() AS ErrorProcedure,
+                 ERROR_LINE() AS ErrorLine,
+                 ERROR_MESSAGE() AS ErrorMessage;
+      END CATCH
   END
 
-Go 
+GO 
