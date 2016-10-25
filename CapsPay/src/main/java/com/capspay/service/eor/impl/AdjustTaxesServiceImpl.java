@@ -251,7 +251,8 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 		recoupDeduction.setBankRoute(EMPTY_STRING);
 		recoupDeduction.setDeleted(0);
 		recoupDeduction.setUpdateCount(0);
-		recoupDeduction.setIsActive(1);
+		recoupDeduction.setIsActive(0);
+		recoupDeduction.setInActiveReason("AWAITING");
 				
 		recoupDeduction.setCreateDatetime(DateUtil.getFullDate());
 		recoupDeduction.setUpdateDatetime(DateUtil.getFullDate());
