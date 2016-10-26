@@ -50,13 +50,26 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		formFieldValues.userId = Helper.getLoginData().userId;
 
 		// Mixin - function to save the form/update the record
-		if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-		} else { // new record saving
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+		if (me.clientEmployeeValid()) {
+			if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+			}
 		}
 	},
-
+	clientEmployeeValid : function() {
+		var me = this;
+		var ssn = me.lookupReference('txtSsn').getValue();
+		ssn = ssn.replace(/-/g, "");
+		var regExp = /^\d{9}$/;
+		if (!regExp.test(ssn)) {
+			Helper.showMessage('Error', "You must enter a 9-digit SSN", null, Ext.MessageBox.INFO);
+			me.lookupReference('txtSsn').focus();
+			return false;
+		}
+		return true;
+	},
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];

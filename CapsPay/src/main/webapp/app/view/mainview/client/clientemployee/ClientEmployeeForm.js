@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 		fieldLabel : 'Last Name',
 		maxWidth : 500,
 		width : '100%',
-		// allowBlank : false,
+		allowBlank : false,
 		reference : 'txtLastName',
 		name : 'lastName',
 		maxLength : 30
@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 		fieldLabel : 'First Name',
 		maxWidth : 500,
 		width : '100%',
-		// allowBlank : false,
+		allowBlank : false,
 		name : 'firstName',
 		maxLength : 30
 	}, {
@@ -87,6 +87,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 			minWidth : 300
 		},
 		valueField : 'state',
+		allowBlank : false,
 		maxWidth : 250,
 		width : '100%',
 		displayField : 'name',
