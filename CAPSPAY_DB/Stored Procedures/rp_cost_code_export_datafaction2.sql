@@ -12,24 +12,6 @@ CREATE  PROCEDURE [CapsPay].[rp_cost_code_export_datafaction2]  @P_Invoice_Numbe
 AS sproc:
 BEGIN
 
-/*
- 
-
-
-
-	EXEC [CapsPay].[rp_cost_code_export_datafaction2] @P_Invoice_Number_From = '1000482199',
-	@P_Invoice_Number_To  = '1000482199',
-	@P_Rpt_Format = 'TXT',
-	@P_User_Id = 707,
-	@P_Eor_Id = 1; 
-
-	EXEC [CapsPay].[rp_cost_code_export_datafaction2] @P_Invoice_Number_From = '1000572428',
-	@P_Invoice_Number_To  = '1000572428',
-	@P_Rpt_Format = 'TXT',
-	@P_User_Id = 707,
-	@P_Eor_Id= 1; 
-
-*/
 -- --------------------------------------------------------------------------------
 
 	SET NOCOUNT ON;
@@ -56,7 +38,7 @@ BEGIN
       record_type  VARCHAR(50),
       idpay_card_gross_related  BIGINT,
       po_number  VARCHAR(20),
-      tk1_val  VARCHAR(15),
+      tk1_val  VARCHAR(20),
       tk1_val_fringe  VARCHAR(20),
       cost_code  VARCHAR(100),
       employee_name  VARCHAR(100),
@@ -122,16 +104,16 @@ BEGIN
                  idcat_type                BIGINT,
                  idfee_type                BIGINT,
                  cost_code                 VARCHAR(100),
-                 tk1_val                   VARCHAR(15),
-                 tk2_val                   VARCHAR(15),
-                 tk3_val                   VARCHAR(15),
-                 tk4_val                   VARCHAR(15),
-                 tk5_val                   VARCHAR(15),
-                 tk6_val                   VARCHAR(15),
-                 tk7_val                   VARCHAR(15),
-                 tk8_val                   VARCHAR(15),
-                 tk9_val                   VARCHAR(15),
-                 tk10_val                  VARCHAR(15),
+                 tk1_val                   VARCHAR(20),
+                 tk2_val                   VARCHAR(20),
+                 tk3_val                   VARCHAR(20),
+                 tk4_val                   VARCHAR(20),
+                 tk5_val                   VARCHAR(20),
+                 tk6_val                   VARCHAR(20),
+                 tk7_val                   VARCHAR(20),
+                 tk8_val                   VARCHAR(20),
+                 tk9_val                   VARCHAR(20),
+                 tk10_val                  VARCHAR(20),
                  tk1_val_fringe            VARCHAR(20),
                  idscheduleoccupation      VARCHAR(15),
                  occupation                VARCHAR(50),
@@ -406,45 +388,6 @@ BEGIN
       po_number,invoice_number,check_date;
 	
 
-/* DEBUG code ***************************************************************************** 
-   SELECT
-    1 AS record_order,
-	ISNULL(tk1,' ') AS tk1,
-	ISNULL(po_number,'') AS po_number,
-	ISNULL(employee_name,'') AS employee_name,
- 	check_date,
-	formatted_social_security,
-	social_security,
-	SUM(ISNULL(transaction_amount, 0)) AS transaction_amount,
-	CONVERT(VARCHAR, SUM(ISNULL(transaction_amount, 0))) AS line_amount,
-	SUBSTRING(CONVERT(VARCHAR, check_number) + SPACE(10), 1, 10) AS check_number,
-	SUBSTRING(CONVERT(VARCHAR,invoice_number) + SPACE(10), 1, 10) AS invoice_number,
-	SUBSTRING(hg_schedule_occupation_description + SPACE(30), 1, 30) AS hg_schedule_occupation_description,
-	SUBSTRING(employee_address1 + SPACE(25), 1, 25) AS employee_address1,
-	SUBSTRING(employee_address2 + SPACE(25), 1, 25) AS employee_address2,
-	SUBSTRING(employee_city + SPACE(20), 1, 20) AS employee_city,
-	SUBSTRING(employee_state + SPACE(2), 1, 2) AS employee_state,
-	SUBSTRING(employee_zip + SPACE(5), 1, 5) AS employee_zip
-   INTO #tResultAggregate
-   FROM #tResultFinal
-   GROUP BY tk1, po_number,
- 	employee_name, check_date,
- 	formatted_social_security,
-	social_security,
- 	check_number,
- 	invoice_number,
- 	hg_schedule_occupation_description,
- 	employee_address1,
- 	employee_address2,
- 	employee_city,
- 	employee_state,
- 	employee_zip
-   ORDER BY 
-	invoice_number,
-	social_security,
-	-- idpay_card_gross_related,
-	tk1;
-***************************************************************************** */
    INSERT #tExport(record_order, data_record, line_amount)
    SELECT
    1 AS record_order,
@@ -496,30 +439,6 @@ BEGIN
 		
    SELECT   data_record FROM #tExport ORDER BY record_order,rec_id;
 
--- ------------------------------
--- debug for testing
--- select * from #tResultAggregate;
--- drop table zzz_tResultAggregate
--- select * into zzz_tResultAggregate from #tResultAggregate;
--- select * into zzz_tExport from #tExport;
--- select * from #tResultFinal;
--- select * from zzz_tExport;
--- ------------------------------
-/*
-         IF EXISTS(SELECT *
-                    FROM   dbo.sysobjects
-                    WHERE  id = OBJECT_ID(N'zzz_tResultFinal')
-                           AND objectproperty(id, N'ISUSERTABLE') = 1)
-        BEGIN
-			DROP TABLE zzz_tResultFinal;
-		END; 
-
-		SELECT * into zzz_tResultFinal FROM #tResultFinal;
-	*/	
-		/*
-			select * from zzz_tResultFinal;
-
-		*/
 
    IF object_id('tempdb..#tResult') IS NOT NULL
       DROP TABLE   #tResult
