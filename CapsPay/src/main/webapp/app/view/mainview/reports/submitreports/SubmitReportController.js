@@ -1348,10 +1348,17 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			currentForm.reportSubmitType = 'UserSubmitted';
 			currentForm.exportDirectory = '/var/export_dir';
 	
+			if (currentForm.isCrystal == 1) {
+				if (currentForm.pWorkState_from || currentForm.pWorkState_from == null) {
+					var workState = currentForm.pWorkState_from;
+					delete currentForm.pWorkState_from;
+					currentForm.pWorkState = workState;
+				}
+			}
 			var params = {
 				params : Ext.encode(currentForm)
 			};
-		
+			
 			me.myMask = new Ext.LoadMask({
 				msg : 'Working, Please wait...',
 				target : Ext.ComponentQuery.query('main-reports-submitreport')[0]
