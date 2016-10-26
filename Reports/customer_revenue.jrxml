@@ -12,7 +12,7 @@
 	<parameter name="pInvoice_to" class="java.lang.String"/>
 	<parameter name="pInvoiceDate_from" class="java.lang.String"/>
 	<parameter name="pInvoiceDate_to" class="java.lang.String"/>
-	<parameter name="pWorkState" class="java.lang.String"/>
+	<parameter name="pWorkState_from" class="java.lang.String"/>
 	<parameter name="pWCpercent" class="java.lang.String"/>
 	<parameter name="pAggregateBy" class="java.lang.String"/>
 	<parameter name="pBreakBy" class="java.lang.String"/>
@@ -29,7 +29,7 @@ $P{pInvoice_from},
 $P{pInvoice_to},
 $P{pInvoiceDate_from},
 $P{pInvoiceDate_to},
-$P{pWorkState},
+$P{pWorkState_from},
 $P{pWCpercent},
 $P{pAggregateBy},
 $P{pBreakBy},
@@ -226,7 +226,7 @@ $P{pUserId}]]>
 	<group name="Eor Name" isStartNewPage="true" keepTogether="true">
 		<groupExpression><![CDATA[$F{eor_name}]]></groupExpression>
 		<groupHeader>
-			<band height="11">
+			<band height="12">
 				<textField>
 					<reportElement uuid="d269164a-7127-442d-b786-2b53b6d6fc71" x="0" y="0" width="110" height="10"/>
 					<textElement>
