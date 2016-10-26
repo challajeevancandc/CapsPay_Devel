@@ -1217,12 +1217,7 @@ AS
                     pay_multiplier,
                     calc_rate,
                     hourly_scale_rate,
-                    CASE
-                      WHEN payType.is_show_hours = 0 THEN
-                        COALESCE(tcga.split_hours, e.pay_units, 0)
-                      ELSE
-                        0
-                    END AS pay_units,
+					COALESCE(tcga.split_hours, e.pay_units, 0) AS pay_units,
                     COALESCE(tcga.split_gross, e.pay_amount, 0) AS pay_amount,
                     CASE
                       WHEN pay_type_is_regular_pay = 1 THEN
