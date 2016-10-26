@@ -71,7 +71,7 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pAggregateBy" class="java.lang.String">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA[new String("Job")]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pPrintParams" class="java.lang.Boolean">
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
