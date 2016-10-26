@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Fringe Recap Report" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="2f3875dd-3e8c-42bc-af08-990854e300e3">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="1.6934217901613329"/>
+	<property name="ireport.zoom" value="1.771561000000001"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -139,6 +139,7 @@ $P{pUserId}]]>
 	<field name="am_creportuser" class="java.lang.String"/>
 	<field name="am_ccompany" class="java.lang.String"/>
 	<field name="paramstr" class="java.lang.String"/>
+	<field name="aggregate_by" class="java.lang.String"/>
 	<variable name="aggregate_count" class="java.lang.Integer" resetType="Group" resetGroup="Report" calculation="DistinctCount">
 		<variableExpression><![CDATA[$F{caggregate}]]></variableExpression>
 	</variable>
@@ -167,14 +168,14 @@ $P{pUserId}]]>
 (new SimpleDateFormat("MM/dd/yy")).format($F{dworkend})]]></variableExpression>
 	</variable>
 	<variable name="aggregate_by_header" class="java.lang.String" resetType="Group" resetGroup="Aggregate By">
-		<variableExpression><![CDATA[($P{pAggregateBy}.compareTo("Job") == 0 ?
-    ("CLIENT PROD./JOB #" + ": " + ($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null  && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : (($P{pAggregateBy}.compareTo("Invoice") == 0 ? ("Invoice: " + $F{cinvno}) : ($P{pAggregateBy} + " : " + $F{caggregate}))+
+		<variableExpression><![CDATA[($F{aggregate_by}.compareTo("Job") == 0 ?
+    ("CLIENT PROD./JOB #" + ": " + ($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null  && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : (($F{aggregate_by}.compareTo("Invoice") == 0 ? ("Invoice: " + $F{cinvno}) : ($F{aggregate_by} + " : " + $F{caggregate}))+
     ($F{cinvtrans} != null && !$F{cinvtrans}.trim().isEmpty() ? "     Batch: " + $F{cinvtrans} : "")     + "     Pay Date: " + (new SimpleDateFormat("yyyy-MM-dd")).format($F{dinvoice}) + "     "))
 + ($V{dworkstart} != null ?
     "    Work Dates: " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkstart}) + " - " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkend})
     :
     "")]]></variableExpression>
-		<initialValueExpression><![CDATA[($P{pAggregateBy}.compareTo("Job") == 0 ?     ("CLIENT PROD./JOB #" + ": " + ($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null  && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : (($P{pAggregateBy}.compareTo("Invoice") == 0 ? ("Invoice: " + $F{cinvno}) : ($P{pAggregateBy} + " : " + $F{caggregate}))+     ($F{cinvtrans} != null && !$F{cinvtrans}.trim().isEmpty() ? "     Batch: " + $F{cinvtrans} : "")     + "     Pay Date: " + (new SimpleDateFormat("yyyy-MM-dd")).format($F{dinvoice}) + "     ")) + ($V{dworkstart} != null ?     "    Work Dates: " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkstart}) + " - " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkend})     :     "")]]></initialValueExpression>
+		<initialValueExpression><![CDATA[($F{aggregate_by}.compareTo("Job") == 0 ?     ("CLIENT PROD./JOB #" + ": " + ($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null  && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : (($F{aggregate_by}.compareTo("Invoice") == 0 ? ("Invoice: " + $F{cinvno}) : ($F{aggregate_by} + " : " + $F{caggregate}))+     ($F{cinvtrans} != null && !$F{cinvtrans}.trim().isEmpty() ? "     Batch: " + $F{cinvtrans} : "")     + "     Pay Date: " + (new SimpleDateFormat("yyyy-MM-dd")).format($F{dinvoice}) + "     ")) + ($V{dworkstart} != null ?     "    Work Dates: " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkstart}) + " - " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkend})     :     "")]]></initialValueExpression>
 	</variable>
 	<variable name="subTotal1" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
 		<variableExpression><![CDATA[$F{np001paid}]]></variableExpression>
@@ -217,13 +218,13 @@ $P{pUserId}]]>
 	</variable>
 	<variable name="aggregate_by_footer" class="java.lang.String" resetType="Group" resetGroup="Aggregate By">
 		<variableExpression><![CDATA["Totals: " + (
-    $P{pAggregateBy}.compareTo("Invoice") == 0 ?
+    $F{aggregate_by}.compareTo("Invoice") == 0 ?
         "Invoice"
         :
-        ($P{pAggregateBy}.compareTo("Job") == 0 ? "CLIENT PROD./JOB #" : $P{pAggregateBy})
+        ($F{aggregate_by}.compareTo("Job") == 0 ? "CLIENT PROD./JOB #" : $F{aggregate_by})
 )
-+ ($P{pAggregateBy}.compareTo("Job") == 0 ? (($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : $F{caggregate})]]></variableExpression>
-		<initialValueExpression><![CDATA["Totals: " + (     $P{pAggregateBy}.compareTo("Invoice") == 0 ?         "Invoice"         :         ($P{pAggregateBy}.compareTo("Job") == 0 ? "CLIENT PROD./JOB #" : $P{pAggregateBy}) ) + ($P{pAggregateBy}.compareTo("Job") == 0 ? (($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : $F{caggregate})]]></initialValueExpression>
++ ($F{aggregate_by}.compareTo("Job") == 0 ? (($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : $F{caggregate})]]></variableExpression>
+		<initialValueExpression><![CDATA["Totals: " + (     $F{aggregate_by}.compareTo("Invoice") == 0 ?         "Invoice"         :         ($F{aggregate_by}.compareTo("Job") == 0 ? "CLIENT PROD./JOB #" : $F{aggregate_by}) ) + ($F{aggregate_by}.compareTo("Job") == 0 ? (($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : $F{caggregate})]]></initialValueExpression>
 	</variable>
 	<variable name="Total1" class="java.math.BigDecimal" resetType="Group" resetGroup="Report" calculation="Sum">
 		<variableExpression><![CDATA[$F{np001paid}]]></variableExpression>
@@ -413,7 +414,7 @@ $P{pUserId}]]>
 		<groupExpression><![CDATA[$F{caggregate}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<printWhenExpression><![CDATA[($P{pAggregateBy}.compareTo(new String("Job")) == 0)]]></printWhenExpression>
+				<printWhenExpression><![CDATA[($F{aggregate_by}.compareTo(new String("Job")) == 0)]]></printWhenExpression>
 				<elementGroup/>
 				<elementGroup/>
 				<elementGroup/>
@@ -441,7 +442,7 @@ $P{pUserId}]]>
 				</textField>
 			</band>
 			<band height="15">
-				<printWhenExpression><![CDATA[($V{aggregate_by_header} != null && ($P{pAggregateBy} == null || (!($P{pAggregateBy}.equals("Employee")))))? true:false]]></printWhenExpression>
+				<printWhenExpression><![CDATA[($V{aggregate_by_header} != null && ($F{aggregate_by} == null || (!($F{aggregate_by}.equals("Employee")))))? true:false]]></printWhenExpression>
 				<textField isStretchWithOverflow="true">
 					<reportElement uuid="283dc0a6-5e75-4027-8eed-1b5423b55f5d" mode="Opaque" x="3" y="0" width="746" height="13" forecolor="#FFFFFF" backcolor="#000000"/>
 					<textElement verticalAlignment="Middle">
@@ -454,8 +455,8 @@ $P{pUserId}]]>
 		</groupHeader>
 		<groupFooter>
 			<band height="30">
-				<printWhenExpression><![CDATA[$V{subTotal13} != null && ($P{pAggregateBy} == null ? true :
-    ($P{pAggregateBy}.compareTo("Employee") == 0 ? false:true))]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$V{subTotal13} != null && ($F{aggregate_by} == null ? true :
+    ($F{aggregate_by}.compareTo("Employee") == 0 ? false:true))]]></printWhenExpression>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="false">
 					<reportElement uuid="31d423a9-eb25-40db-b06c-31732e2d8120" key="textField" mode="Opaque" x="640" y="2" width="67" height="10"/>
 					<box rightPadding="2"/>
