@@ -2139,7 +2139,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	private int determineStartOfWeek(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, int dayInd) throws ParseException {
 		// Get previous time cards gross amount
-		CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(0);
+		CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(dayInd);
 		Map<String, Object> params = new HashMap<String, Object>();
 		
 		int timecardDayCount = 0;
@@ -2200,9 +2200,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 			HtgPreviousTcDayDetails prevTcd = previousTimecardDetails.get(0);
 
-			htgDetails.setConsecutiveIdleDays(prevTcd.getDayGap() * -1);
-			htgDetails.setIdleDays(prevTcd.getDayGap() * -1);
-
 			// Idle Day counts across TCs
 			if (prevTcd.getDayGap() == -1) {
 				// One day Gap
@@ -2232,6 +2229,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// Two day gap - Always break the week
 				tcd.setGridDayNumber(0);
 				tcd.setGridConsecutiveDay(0);
+				htgDetails.setConsecutiveIdleDays(prevTcd.getDayGap() * -1);
+				htgDetails.setIdleDays(prevTcd.getDayGap() * -1);
 			}
 			
 			
