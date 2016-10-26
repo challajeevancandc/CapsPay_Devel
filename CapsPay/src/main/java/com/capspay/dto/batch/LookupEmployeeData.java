@@ -1,6 +1,7 @@
 package com.capspay.dto.batch;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 public class LookupEmployeeData implements Serializable {
 
@@ -27,6 +28,10 @@ public class LookupEmployeeData implements Serializable {
 	private Integer eorEmployeeId;
 	private int updateCount;
 	private Integer timecardTypeId;
+	
+	// #1519: Show Project Employee Occupation Pay Rate and Rate Units in Project Employee Lookup search
+	private BigDecimal payRate;
+	private String rateUnits;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -196,4 +201,20 @@ public class LookupEmployeeData implements Serializable {
 		this.timecardTypeId = timecardTypeId;
 	}
 
+	
+	public BigDecimal getPayrate() {
+		return payRate;
+	}
+
+	public void setPayrate(BigDecimal payRate) {
+		this.payRate = payRate;
+	}
+	
+	public String getRateUnits() {
+		return rateUnits;
+	}
+
+	public void setRateUnits(String rateUnits) {
+		this.rateUnits = rateUnits;
+	}
 }
