@@ -8,13 +8,8 @@ AS
   BEGIN
   /*
   select * from capspay.pr_invoice where invoice_group_id in (286950);
-
-  select * from capspay.pr_invoice where invoice_num in (1000629074)
-  select invoice_id from capspay.pr_invoice where invoice_group_id = 103570;
-
-  293852
-  293853
-	exec capspay.rp_invoice_detail_to_am 293853
+	exec capspay.rp_invoice_to_am2 286950
+	exec capspay.rp_invoice_detail_to_am 288259
 
 
   */
