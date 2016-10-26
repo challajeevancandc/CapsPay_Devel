@@ -251,6 +251,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.onClearBtnClick();
 
 			} else {
+				if (formFieldValues.updateCount == undefined || formFieldValues.updateCount == "") {
+					formFieldValues.updateCount = 0;
+				}
 				if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
 					me.showProgressWindow('Updating, please wait...', 'Updating...');
 					me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
@@ -460,10 +463,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							var uniqueFieldNameToSearch = modelObj.getIdProperty();
 							var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 							me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
-							me.resetToDefaults();
 							if (record.timecardHeaderId != null) {
 								me.reloadGrid(currentGrid, currentForm);
 							}
+							me.resetToDefaults();
 							me.lookupReference('deleteButton').disable();
 							if (record.timecardHeaderId != 0) {
 								if (me.isOneDaySag == null) {
