@@ -48,6 +48,8 @@ BEGIN
     IF OBJECT_ID('tempdb..#tmp_cpjn_id') IS NOT NULL
       DROP TABLE #tmp_cpjn_id;
 
+    IF @P_Aggregate_By IS NULL
+      SET @P_Aggregate_By ='Job';
 
     CREATE TABLE #tmp_client_id
       (
@@ -86,8 +88,7 @@ BEGIN
     --  check parameters
     --  ---------------------------
     --  default to 'Invoice'
-    IF @P_Aggregate_By IS NULL
-      SET @P_Aggregate_By = 'Job';
+
 
     --
     --  Parameter/criteria string
@@ -1493,7 +1494,7 @@ BEGIN
     --  --------------------------
     --  final, sorted resultset
     --  --------------------------
-    SELECT *
+    SELECT *,@P_Aggregate_By AS aggregate_by
     FROM   #treport
     ORDER  BY
       cjobname,
