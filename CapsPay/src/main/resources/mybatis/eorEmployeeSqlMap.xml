@@ -200,6 +200,7 @@
 		           <if test="eorEmployeeId != null">
 		           		AND emp.Eor_Employee_Id != #{eorEmployeeId}
 		           </if>
+		           AND emp.Status = 'A'
 		           AND emp.is_deleted = 0;
     </select>
     
