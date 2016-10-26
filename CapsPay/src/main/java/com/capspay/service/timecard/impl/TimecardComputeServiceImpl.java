@@ -2139,7 +2139,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	private int determineStartOfWeek(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, int dayInd) throws ParseException {
 		// Get previous time cards gross amount
-		CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(dayInd);
+		CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(0);
 		Map<String, Object> params = new HashMap<String, Object>();
 		
 		int timecardDayCount = 0;
