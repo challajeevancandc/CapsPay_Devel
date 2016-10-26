@@ -1520,7 +1520,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();
 						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new LinkedList<ReportGroupAutomationDetailDto>();
 						
-						int groupCopies = 1;
+						int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
 						
 						String clientDiskFromat= null;
 
