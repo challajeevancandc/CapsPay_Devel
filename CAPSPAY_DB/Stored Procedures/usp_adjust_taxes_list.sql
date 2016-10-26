@@ -91,7 +91,7 @@ AS
                       FROM       Capspay.Ps_Pay_Sheet ps
                       INNER JOIN Capspay.Eo_Eor_Employee_Deduction emp_ded ON ps.eor_employee_id = emp_ded.eor_employee_id
                                                                               AND emp_ded.is_deleted = 0
-                                                                              AND emp_ded.is_active = 0
+                                                                              AND ISNULL(emp_ded.is_active, 0) = 0
                                                                               AND emp_ded.invoice_group_id = ps.invoice_group_id
                       INNER JOIN Capspay.Pr_Deduction_Type emp_ded_type ON emp_ded.deduction_type_id = emp_ded_type.deduction_type_id
                                                                            AND emp_ded_type.is_deleted = 0
