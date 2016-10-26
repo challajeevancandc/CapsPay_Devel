@@ -1,5 +1,8 @@
 package com.capspay.service.eor.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.GtnConstants.FLAT_CALCULATION;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -29,9 +32,6 @@ import com.capspay.service.eor.AdjustTaxesService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.DeductionService;
 import com.capspay.utils.DateUtil;
-
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.GtnConstants.FLAT_CALCULATION;
 
 @Service(value = "adjustTaxesService")
 @Transactional
@@ -166,20 +166,18 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						throw new Exception("Unable to update PsPaySheet " + paySheetId);
 					}
 				}
-
+				
+				
 				if (deltaRecoup.compareTo(BigDecimal.ZERO) != 0) {
 					if (startingRecoupAmount.compareTo(BigDecimal.ZERO) != 0) {
 						// if there already was a recoup, update the
 						// eor-employee deduction and the offsetting
-						// timecard-deduction
-						paySheetNetRecoup.setAmount(recoupAmount);
-						// paySheetNetRecoup.setUpdateUser(updateUser);
-						 adjustTaxesDao.updateEorEmployeeDeduction(paySheetNetRecoup);
-
-						 adjustTaxesDao.updateRecoupOffsettingDeduction(paySheetNetRecoup);
-
+						// timecard-deduction						
+						saveOrUpdateEmployeeDeduction(invoiceGroupId, paySheet.getEorEmployeeId(), recoupAmount, updateUser, paySheetNetRecoup.getEorEmployeeDeductionId());						
+						saveOrUpdateRecoupOffsetDeduction(invoiceGroupId, recoupAmount, updateUser, paySheetNetRecoup.getTimecardHeaderId(), paySheetNetRecoup.getTimecardDeductionId());
 					} else if (paySheetNetRecoup.getIsAdjustmentBatch() == 1 && paySheetNetRecoup.getTimecardHeaderId() != 0) {
-						insertRecoupAndOffsettingDeductions(invoiceGroupId, paySheet.getEorEmployeeId(), recoupAmount, updateUser, paySheetNetRecoup.getTimecardHeaderId());							
+						saveOrUpdateEmployeeDeduction(invoiceGroupId, paySheet.getEorEmployeeId(), recoupAmount, updateUser, null);						
+						saveOrUpdateRecoupOffsetDeduction(invoiceGroupId, recoupAmount, updateUser, paySheetNetRecoup.getTimecardHeaderId(), null);												
 					}
 				}
 
@@ -230,59 +228,81 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 		}
 		return eorTaxResultList;
 	}
-    
-    private void insertRecoupAndOffsettingDeductions(final Long invoiceGroupId, final Long eorEmployeeId, final BigDecimal recoupAmount, final Integer updateUser, final Long timecardHeaderId) throws Exception {
-    	Integer recoupDeductionTypeId = 897;
+
+	private void saveOrUpdateRecoupOffsetDeduction(final Long invoiceGroupId, final BigDecimal recoupAmount,
+			final Integer updateUser, final Long timecardHeaderId, final Long timecardDeductionId) throws Exception {
+		
 		Integer deductionTypeId = 1139;
+		TimecardDeductionDto timecardDeductionDto = new TimecardDeductionDto();
+		
+		timecardDeductionDto.setAmountCalculatedOn(recoupAmount.negate());
+		timecardDeductionDto.setCalculateRate(recoupAmount.negate());
+		
+		timecardDeductionDto.setUpdateDatetime(DateUtil.getFullDate());
+		timecardDeductionDto.setUpdateUser(updateUser);
+		
+		if (timecardDeductionId != null && timecardDeductionId.longValue() > 0) {
+			timecardDeductionDto.setTimecardDeductionId(timecardDeductionId);				
+		} else {
+			timecardDeductionDto.setUpdateCount(0);
+		}
+		
+		timecardDeductionDto.setDeductionTypeId(deductionTypeId);
+		timecardDeductionDto.setNote("System Generated 1-Time Offsetting Deduction for Invoice Group - " + invoiceGroupId);
+		timecardDeductionDto.setTimecardHeaderId(timecardHeaderId);
+		timecardDeductionDto.setCreateDatetime(DateUtil.getFullDate());
+		timecardDeductionDto.setAmount(recoupAmount.negate());
+		
+		timecardDeductionDto.setCalculateBy(FLAT_CALCULATION);
+		timecardDeductionDto.setCalculatedOn(FLAT_CALCULATION);
+		timecardDeductionDto.setIsNotTaken(0);
+		timecardDeductionDto.setIsOneTimeDeduction(1);
+		timecardDeductionDto.setIsZeroNetCheck(0);
+		timecardDeductionDto.setDeleted(0);
+		
+		timecardDeductionDto.setCreateDatetime(DateUtil.getFullDate());
+		
+		deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto, true);		
+	}
+
+	private void saveOrUpdateEmployeeDeduction(final Long invoiceGroupId, final Long eorEmployeeId,
+			final BigDecimal recoupAmount, final Integer updateUser, final Integer eorEmployeeDeductionId) throws Exception {
+		Integer recoupDeductionTypeId = 897;
 		
 		EorEmployeeDeductionDto recoupDeduction = new EorEmployeeDeductionDto();
+		
+		recoupDeduction.setCapLifetimeAmount(recoupAmount);
+		recoupDeduction.setCalculateRate(recoupAmount);
+		
+		recoupDeduction.setUpdateDatetime(DateUtil.getFullDate());
+		recoupDeduction.setUpdateUser(updateUser);
+		
+		if (eorEmployeeDeductionId != null && eorEmployeeDeductionId.intValue() > 0) {
+			recoupDeduction.setEorEmployeeDeductionId(eorEmployeeDeductionId);						
+		} else {
+			recoupDeduction.setUpdateCount(0);			
+		}		
 		
 		recoupDeduction.setDeductionTypeId(recoupDeductionTypeId);
 		recoupDeduction.setDescription("System Generated Recoup Deduction for Invoice Group - " + invoiceGroupId);
 		recoupDeduction.setEorEmployeeId(eorEmployeeId.intValue());
 		recoupDeduction.setCreateDatetime(DateUtil.getFullDate());
-		recoupDeduction.setCapLifetimeAmount(recoupAmount);
-		recoupDeduction.setCalculateRate(recoupAmount);
+		
 		recoupDeduction.setCalculateBy(FLAT_CALCULATION);
 		recoupDeduction.setCalculateOn(FLAT_CALCULATION);
 		recoupDeduction.setPriority(1);
 		
 		recoupDeduction.setBankAccount(EMPTY_STRING);
 		recoupDeduction.setBankRoute(EMPTY_STRING);
-		recoupDeduction.setDeleted(0);
-		recoupDeduction.setUpdateCount(0);
+		recoupDeduction.setDeleted(0);		
 		recoupDeduction.setIsActive(0);
-		recoupDeduction.setInActiveReason("AWAITING");
-				
-		recoupDeduction.setCreateDatetime(DateUtil.getFullDate());
-		recoupDeduction.setUpdateDatetime(DateUtil.getFullDate());
-		recoupDeduction.setUpdateUser(updateUser);
+		recoupDeduction.setInActiveReason("AWAITING");					
+		recoupDeduction.setCreateDatetime(DateUtil.getFullDate());			
 		recoupDeduction.setInvoiceGroupId(invoiceGroupId);
 		
-		eorEmployeeService.saveOrUpdateEorEmployeeDeduction(recoupDeduction);
+		eorEmployeeService.saveOrUpdateEorEmployeeDeduction(recoupDeduction, true);
 		
-		TimecardDeductionDto tcd = new TimecardDeductionDto();
-		tcd.setDeductionTypeId(deductionTypeId);
-		tcd.setNote("System Generated 1-Time Offsetting Deduction for Invoice Group - " + invoiceGroupId);
-		tcd.setTimecardHeaderId(timecardHeaderId);
-		tcd.setCreateDatetime(DateUtil.getFullDate());
-		tcd.setAmount(recoupAmount.negate());
-		tcd.setAmountCalculatedOn(recoupAmount.negate());
-		tcd.setCalculateRate(recoupAmount.negate());
-		tcd.setCalculateBy(FLAT_CALCULATION);
-		tcd.setCalculatedOn(FLAT_CALCULATION);
-		tcd.setIsNotTaken(0);
-		tcd.setIsOneTimeDeduction(1);
-		tcd.setIsZeroNetCheck(0);
-		tcd.setDeleted(0);
-		tcd.setUpdateCount(0);
-		tcd.setCreateDatetime(DateUtil.getFullDate());
-		tcd.setUpdateDatetime(DateUtil.getFullDate());
-		tcd.setUpdateUser(updateUser);
-		
-		deductionService.saveOrUpdateTimecardDeduction(tcd);
-		
-    }
+	}
 
     public void setAdjustTaxesDao(AdjustTaxesDao adjustTaxesDao) {
         this.adjustTaxesDao = adjustTaxesDao;

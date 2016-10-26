@@ -775,15 +775,25 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
+	public EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {					
+		return saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto, false);		
+	}
+
+	@Override
+	public EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(EorEmployeeDeductionDto eorEmployeeDeductionDto, boolean skipConcurrencyCheck) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeDeduction");
 		try {
 			EorEmployeeDeduction eorEmployeeDeduction = new EorEmployeeDeduction();
 			// check for Concurrency Control
 			if (eorEmployeeDeductionDto.getEorEmployeeDeductionId() != null && eorEmployeeDeductionDto.getEorEmployeeDeductionId() > 0) {
 				eorEmployeeDeduction = getEntityById(EorEmployeeDeduction.class, eorEmployeeDeductionDto.getEorEmployeeDeductionId());
-				checkConcurrencyControl(eorEmployeeDeduction.getUpdateCount(), eorEmployeeDeductionDto.getUpdateCount());
+				if (!skipConcurrencyCheck) {
+					checkConcurrencyControl(eorEmployeeDeduction.getUpdateCount(), eorEmployeeDeductionDto.getUpdateCount());
+				} else {
+					eorEmployeeDeductionDto.setUpdateCount(eorEmployeeDeduction.getUpdateCount());
+				}
 			}
+			
 			BeanUtils.copyProperties(eorEmployeeDeductionDto, eorEmployeeDeduction);
 			if (eorEmployeeDeduction.getEorEmployeeDeductionId() == null || eorEmployeeDeduction.getEorEmployeeDeductionId() <= 0) {
 				eorEmployeeDeduction.setEorEmployeeDeductionId(null);
@@ -817,7 +827,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			eorEmployeeDeduction = this.eorEmployeeDao.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeduction);
 			BeanUtils.copyProperties(eorEmployeeDeduction, eorEmployeeDeductionDto);
-
+	
 			return eorEmployeeDeductionDto;
 		} catch (Exception e) {
 			e.printStackTrace();

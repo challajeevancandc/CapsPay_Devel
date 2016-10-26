@@ -8,12 +8,14 @@ import com.capspay.model.eor.BillingDeduction;
 
 public interface DeductionService {
 
-	public List<TimecardDeductionDto> getTimecardDeductionList( Long timecardHeaderId ) throws Exception;
+	public List<TimecardDeductionDto> getTimecardDeductionList( Long timecardHeaderId ) throws Exception;	
 	
 	public List<DeductionTypeComboDto> getTimecardDeductionTypeComboList(String deductionTypeSearch, Integer isBillableDeduction) throws Exception;
 	
 	public TimecardDeductionDto saveOrUpdateTimecardDeduction(TimecardDeductionDto timecardDeductionDto) throws Exception;
 
 	void saveOrUpdateBillingDeduction(BillingDeduction billingDeduction);
+
+	public TimecardDeductionDto saveOrUpdateTimecardDeduction(TimecardDeductionDto timecardDeductionDto, boolean skipConcurrencyCheck) throws Exception;
 	
 }

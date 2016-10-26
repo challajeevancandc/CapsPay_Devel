@@ -56,14 +56,34 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 	}
 	
 	@Override
-	public TimecardDeductionDto saveOrUpdateTimecardDeduction(TimecardDeductionDto timecardDeductionDto) throws Exception {
+	public TimecardDeductionDto saveOrUpdateTimecardDeduction(TimecardDeductionDto timecardDeductionDto) throws Exception {				
+		return saveOrUpdateTimecardDeduction(timecardDeductionDto, false);
+	}
+	
+	@Override
+	public void saveOrUpdateBillingDeduction(BillingDeduction billingDeduction) {
+		logger.info("DeductionServiceImpl -> saveOrUpdateBillingDeduction");
+		deductionDao.saveOrUpdateBillingDeduction(billingDeduction);
+	}
+	
+	public void setDeductionDao(DeductionDao deductionDao) {
+		this.deductionDao = deductionDao;
+	}
+
+	@Override
+	public TimecardDeductionDto saveOrUpdateTimecardDeduction(TimecardDeductionDto timecardDeductionDto,
+			boolean skipConcurrencyCheck) throws Exception {
 		logger.info("DeductionServiceImpl -> saveOrUpdateTimecardDeduction");
 		
 		TimecardDeduction timecardDeduction = new TimecardDeduction();
 		//Concurrency check
 		if (timecardDeductionDto.getTimecardDeductionId() != null && timecardDeductionDto.getTimecardDeductionId() > 0) {
 			timecardDeduction = getEntityById(TimecardDeduction.class, timecardDeductionDto.getTimecardDeductionId());
-			checkConcurrencyControl(timecardDeduction.getUpdateCount(), timecardDeductionDto.getUpdateCount());
+			if (!skipConcurrencyCheck) {
+				checkConcurrencyControl(timecardDeduction.getUpdateCount(), timecardDeductionDto.getUpdateCount());
+			} else {
+				timecardDeductionDto.setUpdateCount(timecardDeduction.getUpdateCount());
+			}
 		}
 		
 		// Save or Update deduction
@@ -122,15 +142,5 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		
 		BeanUtils.copyProperties(timecardDeduction, timecardDeductionDto);
 		return timecardDeductionDto;
-	}
-	
-	@Override
-	public void saveOrUpdateBillingDeduction(BillingDeduction billingDeduction) {
-		logger.info("DeductionServiceImpl -> saveOrUpdateBillingDeduction");
-		deductionDao.saveOrUpdateBillingDeduction(billingDeduction);
-	}
-	
-	public void setDeductionDao(DeductionDao deductionDao) {
-		this.deductionDao = deductionDao;
 	}
 }
