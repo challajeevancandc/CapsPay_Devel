@@ -177,17 +177,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			me.lookupReference('deleteButton').disable();
 		}
 	},
-	
-	prefixTrackingKeySet : function(formFieldValues) {
-		var me = this;
-		if (formFieldValues.tk1Value.length == 1 && formFieldValues.tk1Value.charAt(0) != '0') {
-			formFieldValues.tk1Value = '00' + formFieldValues.tk1Value;
-		} else if (formFieldValues.tk1Value.length == 2 && formFieldValues.tk1Value.charAt(0) != '0') {
-			formFieldValues.tk1Value = '0' + formFieldValues.tk1Value;
-		}
-		return formFieldValues;
-	},
-	
+		
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('timecardDeductionForm');
@@ -210,13 +200,13 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			formFieldValues.calculateBy = "F";
 		}
 		formFieldValues.description = me.lookupReference('deductionTypeCombo').getRawValue();
-		formFieldValues = me.prefixTrackingKeySet(formFieldValues);
 		
 		if (formFieldValues.isNotTaken == 1 && (formFieldValues.note == undefined || formFieldValues.note == "" || formFieldValues.note.length < 1)) {
 			Helper.showMessage('Error', "You must enter a Note when Deduction is not taken", null, Ext.MessageBox.ERROR);
 
 		} else if (me.currentForm.isValid() && me.isRateValid()) {
-
+			formFieldValues = Helper.prefixTrackingKeySet(formFieldValues);
+			
 			if (formFieldValues.timecardHeaderId == null || formFieldValues.timecardHeaderId == 0) {
 				var timecardDeduction = Ext.create('CapsPay.model.timecard.Deduction');
 				Ext.apply(timecardDeduction.data, formFieldValues);
