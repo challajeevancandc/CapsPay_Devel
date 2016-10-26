@@ -3421,9 +3421,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	 */
 
 	isOpen : function() {
-		var me = this, batchInformation = Helper.getCurrentBatchData(), batchType = batchInformation.batchType, batchStatus = batchInformation.batchStatus;
-		if (me.crewTimecardData.isNegativeAdjustment == 0 && (batchStatus.toLowerCase() == 'open' 
-				|| (!Helper.isClientUser() && ((batchInformation.isEtcBatch == false && batchStatus.toLowerCase() == 'submitted') || batchStatus.toLowerCase() == 'inreview')))) {
+		var me = this, batchInformation = Helper.getCurrentBatchData(), batchType = batchInformation.batchType, batchStatus = batchInformation.batchStatus, batchType = batchInformation.batchType;
+		if (me.crewTimecardData.isNegativeAdjustment == 0 
+				&& batchType != "Reissue-Checks"
+				&& (batchStatus.toLowerCase() == 'open' 
+						|| (!Helper.isClientUser() 
+								&& ((batchInformation.isEtcBatch == false 
+										&& batchStatus.toLowerCase() == 'submitted') 
+									|| batchStatus.toLowerCase() == 'inreview')))) {
 			return true;
 		}
 		
