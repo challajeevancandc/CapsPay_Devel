@@ -408,7 +408,9 @@
 			    temp.unionLocalId,
 			    temp.eorEmployeeId,
 			    temp.updateCount,
-			    temp.timecardTypeId
+			    temp.timecardTypeId,
+			    temp.payRate,
+			    temp.rateUnits
 		FROM    ( SELECT DISTINCT
 		                    projem.project_id AS projectId,
 		                    CASE WHEN projem.project_id = #{projectId} THEN 1
@@ -426,6 +428,8 @@
 		                    projem.schedule_id AS contractUnionScheduleId,
 		                    hso.occ_code + ' - ' + hso.Description AS occupationCode,
 		                    eo.occupation_id AS occupationId,
+		                    eo.Pay_Rate as payRate,
+		                    eo.Rate_Units as rateUnits,
 		                    projem.updated_on AS updateDatetime,
 		                    con.contract_id AS contractId,
 		                    hso.schedule_occupation_id AS contractUnionScheduleOccupationId,
@@ -478,6 +482,8 @@
 		        projem.schedule_id AS contractUnionScheduleId,
 		        hso.occ_code + ' - ' + hso.Description AS occupationCode,
 		        eo.occupation_id AS occupationId,
+		        eo.Pay_Rate as payRate,
+		        eo.Rate_Units as rateUnits,
 		        con.contract_id AS contractId,
 		        hso.schedule_occupation_id AS contractUnionScheduleOccupationId,
 			    unloc.union_local_id AS unionLocalId,

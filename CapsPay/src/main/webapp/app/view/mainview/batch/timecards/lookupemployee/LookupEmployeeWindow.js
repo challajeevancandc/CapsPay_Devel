@@ -154,6 +154,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 			dataIndex : 'occupationId',
 			hidden : true,
 			minWidth : 150
+		}, {
+			text : 'Pay Rate',
+			dataIndex : 'payrate',
+			flex : 1,
+			minWidth : 100
+		}, {
+			text : 'Rate Units',
+			dataIndex : 'rateUnits',
+			flex : 1,
+			minWidth : 100
 		}],
 		bind : {
 			store : '{lookupEmployeeList}'
