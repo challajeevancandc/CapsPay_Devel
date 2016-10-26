@@ -3,7 +3,7 @@
 	<property name="ireport.zoom" value="1.6528925619834718"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pWorkState" class="java.lang.String">
+	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pResState" class="java.lang.String">
@@ -65,7 +65,7 @@
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_production_tax_credit
-                              $P{pWorkState},
+                              $P{pWorkState_from},
                               $P{pResState},
                               $P{pOffice},
                               $P{pClient_from},
