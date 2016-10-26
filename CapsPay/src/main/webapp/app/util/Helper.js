@@ -549,7 +549,17 @@ Ext.define('CapsPay.util.Helper', {
 		
 		return (Ext.isNumeric(val) && val != 0) ? Ext.util.Format.number(val, format) : "";
 	},
-	
+	prefixTrackingKeySet : function(trackingKeyRecord) {
+		var me = this;
+		if (Helper.isCommercialClient()) {
+			if (trackingKeyRecord.tk1Value.length == 1 && trackingKeyRecord.tk1Value.charAt(0) != '0') {
+				trackingKeyRecord.tk1Value = '00' + trackingKeyRecord.tk1Value;
+			} else if (trackingKeyRecord.tk1Value.length == 2 && trackingKeyRecord.tk1Value.charAt(0) != '0') {
+				trackingKeyRecord.tk1Value = '0' + trackingKeyRecord.tk1Value;
+			}
+		}
+		return trackingKeyRecord;
+	},
 	setTrackingKeys : function(currentController) {
 		var me = currentController;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
