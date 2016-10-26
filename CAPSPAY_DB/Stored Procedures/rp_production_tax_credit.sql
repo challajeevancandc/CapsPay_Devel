@@ -311,68 +311,194 @@ AS
         @Sql
 
       --	keys
-      SELECT     DISTINCT
-                 ps.pay_sheet_id AS pay_sheet_id,
-                 proj.project_id AS project_id,
-                 cl.client_id AS client_id
-      INTO       #tmp_keys_ps
-      FROM       Capspay.Pr_Invoice_Group ig
-      INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                           AND inv.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
-                                        AND pb.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
-                                                   AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                  AND tcg.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                            AND ps.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
-                                            AND proj.is_deleted = 0
-      INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
-                                         AND cl.is_deleted = 0
-      INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON tch.eor_employee_id = eor_emp.eor_employee_id
-                                                    AND eor_emp.is_deleted = 0
-      LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON ps.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
-      WHERE      ig.eor_id = @P_Eor_Id
-                 AND (@P_Client_Id IS NULL
-                       OR (cl.client_id IN (SELECT client_id
-                                            FROM   #tmp_client_id)))
-                 AND (@P_Project_Id IS NULL
-                       OR (proj.project_id IN (SELECT project_id
-                                               FROM   #tmp_project_id)))
-                 AND (@P_Job_Number IS NULL
-                       OR (proj.job_number IN (SELECT job_number
-                                               FROM   #tmp_job_number)))
-                 AND (@P_Invoice_Date_From IS NULL
-                       OR (ig.pay_date >= @P_Invoice_Date_From
-                           AND ig.pay_date <= @P_Invoice_Date_To))
-                 AND (@P_Work_Date_From IS NULL
-                       OR (tcg.work_start_date >= @P_Work_Date_From
-                           AND tcg.work_start_date <= @P_Work_Date_To))
-                 AND (@P_Check_Date_From IS NULL
-                       OR (ig.pay_date >= @P_Check_Date_From
-                           AND ig.pay_date <= @P_Check_Date_To))
-                 AND (@P_Work_State IS NULL
-                       OR (tcg.work_state IN (SELECT work_state
-                                              FROM   #tmp_work_state)))
-                 AND (@P_Res_State IS NULL
-                       OR (eor_emp_addr.state IN (SELECT res_state
-                                                  FROM   #tmp_res_state)))
-                 AND (@P_Invoice_Group_Id_From IS NULL
-                       OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
-                           AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
-                 AND (@P_Invoice_Id_From IS NULL
-                       OR (inv.invoice_num >= @P_Invoice_Id_From
-                           AND inv.invoice_num <= @P_Invoice_Id_To))
-                 AND (@P_Batch_Id_From IS NULL
-                       OR (pb.batch_id >= @P_Batch_Id_From
-                           AND pb.batch_id <= @P_Batch_Id_To))
-                 AND (@P_Office_Id IS NULL
-                       OR (COALESCE(ig.invoice_office_id, ig.office_id) IN (SELECT office_id
-                                                                            FROM   #tmp_office_id)))
-                 AND ig.is_sent_to_accounting = 1
-                 AND ig.is_deleted = 0
+SELECT *
+INTO       #tmp_keys_ps
+FROM (
+SELECT     DISTINCT
+           ps.pay_sheet_id AS pay_sheet_id,
+           proj.project_id AS project_id,
+           cl.client_id AS client_id
+FROM       Capspay.Pr_Invoice_Group ig
+INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                     AND inv.is_deleted = 0
+INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
+                                  AND pb.is_deleted = 0
+INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
+                                             AND tch.is_deleted = 0
+INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                            AND tcg.is_deleted = 0
+INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                      AND ps.is_deleted = 0
+INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                      AND proj.is_deleted = 0
+INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
+                                   AND cl.is_deleted = 0
+INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON tch.eor_employee_id = eor_emp.eor_employee_id
+                                              AND eor_emp.is_deleted = 0
+LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON ps.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
+WHERE      ig.eor_id = @P_Eor_Id
+           AND (@P_Client_Id IS NULL
+                 OR (cl.client_id IN (SELECT client_id
+                                      FROM   #tmp_client_id)))
+           AND (@P_Project_Id IS NULL
+                 OR (proj.project_id IN (SELECT project_id
+                                         FROM   #tmp_project_id)))
+           AND (@P_Job_Number IS NULL
+                 OR (proj.job_number IN (SELECT job_number
+                                         FROM   #tmp_job_number)))
+           AND (@P_Invoice_Date_From IS NULL
+                 OR (ig.pay_date >= @P_Invoice_Date_From
+                     AND ig.pay_date <= @P_Invoice_Date_To))
+           AND (@P_Work_Date_From IS NULL
+                 OR (tcg.work_start_date >= @P_Work_Date_From
+                     AND tcg.work_start_date <= @P_Work_Date_To))
+           AND (@P_Check_Date_From IS NULL
+                 OR (ig.pay_date >= @P_Check_Date_From
+                     AND ig.pay_date <= @P_Check_Date_To))
+           AND (@P_Work_State IS NULL
+                 OR (tcg.work_state IN (SELECT work_state
+                                        FROM   #tmp_work_state)))
+           AND (@P_Res_State IS NULL
+                 OR (eor_emp_addr.state IN (SELECT res_state
+                                            FROM   #tmp_res_state)))
+           AND (@P_Invoice_Group_Id_From IS NULL
+                 OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
+                     AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
+           AND (@P_Invoice_Id_From IS NULL
+                 OR (inv.invoice_num >= @P_Invoice_Id_From
+                     AND inv.invoice_num <= @P_Invoice_Id_To))
+           AND (@P_Batch_Id_From IS NULL
+                 OR (pb.batch_id >= @P_Batch_Id_From
+                     AND pb.batch_id <= @P_Batch_Id_To))
+           AND (@P_Office_Id IS NULL
+                 OR (COALESCE(ig.invoice_office_id, ig.office_id) IN (SELECT office_id
+                                                                      FROM   #tmp_office_id)))
+           AND ig.is_sent_to_accounting = 1
+           AND ig.is_deleted = 0
+UNION
+SELECT     DISTINCT
+           ps.pay_sheet_id AS pay_sheet_id,
+           proj.project_id AS project_id,
+           cl.client_id AS client_id
+FROM       Capspay.Pr_Invoice_Group ig
+INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                     AND inv.is_deleted = 0
+INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
+                                  AND pb.is_deleted = 0
+INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
+                                             AND tch.is_deleted = 0
+INNER JOIN Capspay.Tc_Expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                     AND tcg.is_deleted = 0
+INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                      AND ps.is_deleted = 0
+INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                      AND proj.is_deleted = 0
+INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
+                                   AND cl.is_deleted = 0
+INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON tch.eor_employee_id = eor_emp.eor_employee_id
+                                              AND eor_emp.is_deleted = 0
+LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON ps.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
+WHERE      ig.eor_id = @P_Eor_Id
+           AND (@P_Client_Id IS NULL
+                 OR (cl.client_id IN (SELECT client_id
+                                      FROM   #tmp_client_id)))
+           AND (@P_Project_Id IS NULL
+                 OR (proj.project_id IN (SELECT project_id
+                                         FROM   #tmp_project_id)))
+           AND (@P_Job_Number IS NULL
+                 OR (proj.job_number IN (SELECT job_number
+                                         FROM   #tmp_job_number)))
+           AND (@P_Invoice_Date_From IS NULL
+                 OR (ig.pay_date >= @P_Invoice_Date_From
+                     AND ig.pay_date <= @P_Invoice_Date_To))
+           AND (@P_Work_Date_From IS NULL
+                 OR (tcg.Expense_Date >= @P_Work_Date_From
+                     AND tcg.Expense_Date <= @P_Work_Date_To))
+           AND (@P_Check_Date_From IS NULL
+                 OR (ig.pay_date >= @P_Check_Date_From
+                     AND ig.pay_date <= @P_Check_Date_To))
+           AND (@P_Work_State IS NULL
+                 OR (tcg.work_state IN (SELECT work_state
+                                        FROM   #tmp_work_state)))
+           AND (@P_Res_State IS NULL
+                 OR (eor_emp_addr.state IN (SELECT res_state
+                                            FROM   #tmp_res_state)))
+           AND (@P_Invoice_Group_Id_From IS NULL
+                 OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
+                     AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
+           AND (@P_Invoice_Id_From IS NULL
+                 OR (inv.invoice_num >= @P_Invoice_Id_From
+                     AND inv.invoice_num <= @P_Invoice_Id_To))
+           AND (@P_Batch_Id_From IS NULL
+                 OR (pb.batch_id >= @P_Batch_Id_From
+                     AND pb.batch_id <= @P_Batch_Id_To))
+           AND (@P_Office_Id IS NULL
+                 OR (COALESCE(ig.invoice_office_id, ig.office_id) IN (SELECT office_id
+                                                                      FROM   #tmp_office_id)))
+           AND ig.is_sent_to_accounting = 1
+           AND ig.is_deleted = 0
+UNION
+SELECT     DISTINCT
+           ps.pay_sheet_id AS pay_sheet_id,
+           proj.project_id AS project_id,
+           cl.client_id AS client_id
+FROM       Capspay.Pr_Invoice_Group ig
+INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                     AND inv.is_deleted = 0
+INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
+                                  AND pb.is_deleted = 0
+INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
+                                             AND tch.is_deleted = 0
+INNER JOIN Capspay.Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                       AND tcg.is_deleted = 0
+INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                      AND ps.is_deleted = 0
+INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                      AND proj.is_deleted = 0
+INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
+                                   AND cl.is_deleted = 0
+INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON tch.eor_employee_id = eor_emp.eor_employee_id
+                                              AND eor_emp.is_deleted = 0
+LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON ps.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
+WHERE      ig.eor_id = @P_Eor_Id
+           AND (@P_Client_Id IS NULL
+                 OR (cl.client_id IN (SELECT client_id
+                                      FROM   #tmp_client_id)))
+           AND (@P_Project_Id IS NULL
+                 OR (proj.project_id IN (SELECT project_id
+                                         FROM   #tmp_project_id)))
+           AND (@P_Job_Number IS NULL
+                 OR (proj.job_number IN (SELECT job_number
+                                         FROM   #tmp_job_number)))
+           AND (@P_Invoice_Date_From IS NULL
+                 OR (ig.pay_date >= @P_Invoice_Date_From
+                     AND ig.pay_date <= @P_Invoice_Date_To))
+           AND (@P_Work_Date_From IS NULL
+                 OR (tcg.Other_Pay_Date >= @P_Work_Date_From
+                     AND tcg.Other_Pay_Date <= @P_Work_Date_To))
+           AND (@P_Check_Date_From IS NULL
+                 OR (ig.pay_date >= @P_Check_Date_From
+                     AND ig.pay_date <= @P_Check_Date_To))
+           AND (@P_Work_State IS NULL
+                 OR (tcg.work_state IN (SELECT work_state
+                                        FROM   #tmp_work_state)))
+           AND (@P_Res_State IS NULL
+                 OR (eor_emp_addr.state IN (SELECT res_state
+                                            FROM   #tmp_res_state)))
+           AND (@P_Invoice_Group_Id_From IS NULL
+                 OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
+                     AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
+           AND (@P_Invoice_Id_From IS NULL
+                 OR (inv.invoice_num >= @P_Invoice_Id_From
+                     AND inv.invoice_num <= @P_Invoice_Id_To))
+           AND (@P_Batch_Id_From IS NULL
+                 OR (pb.batch_id >= @P_Batch_Id_From
+                     AND pb.batch_id <= @P_Batch_Id_To))
+           AND (@P_Office_Id IS NULL
+                 OR (COALESCE(ig.invoice_office_id, ig.office_id) IN (SELECT office_id
+                                                                      FROM   #tmp_office_id)))
+           AND ig.is_sent_to_accounting = 1
+           AND ig.is_deleted = 0) AS a
 
       CREATE INDEX Ix_tmpkeysps_pay_sheet_id
         ON #tmp_keys_ps(pay_sheet_id)
