@@ -16,13 +16,9 @@ CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State        
                                                             @P_Check_Date_To      DATE,
                                                             @P_Work_Date_From     DATE,
                                                             @P_Work_Date_To       DATE,
-
-                                                            --    pPrintParams TINYINT,
                                                             @P_Eor                TINYINT,
                                                             @P_User_Id            INT
 AS
-    SPROC:
-
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -815,6 +811,7 @@ AS
                      END) AS Fee_phw,
                  0
       FROM       #tmpkeys
+	 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id=#tmpkeys.idtimecard_header AND tch.Is_Deleted=0
       INNER JOIN Capspay.Tc_Timecard_Day tcDay ON #tmpkeys.idtimecard_header = Tcday.timecard_header_id
                                                   AND Tcday.is_deleted = 0
       INNER JOIN Capspay.Tc_Fringe billing ON Tcday.timecard_day_id = Billing.timecard_day_id
@@ -825,7 +822,7 @@ AS
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON Billing.fr_fringe_line_id = Frline.fr_fringe_line_id
                                                   AND Frline.is_bill_to_client = 1
       INNER JOIN Capspay.Fr_Fringe_Type frType ON Frline.fr_fringe_type_id = Frtype.fr_fringe_type_id
-      INNER JOIN Capspay.Su_Location loc ON Tcday.location_id = Loc.location_id
+      INNER JOIN Capspay.Su_Location loc ON ISNULL(Tcday.location_id,tch.Location_Id) = Loc.location_id
                                             AND Loc.is_deleted = 0
       WHERE      (@P_Work_State IS NULL
                    OR (Loc.loc_state = @P_Work_State))
