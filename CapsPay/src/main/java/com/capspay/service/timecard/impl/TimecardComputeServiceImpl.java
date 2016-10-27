@@ -2215,11 +2215,23 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					e.printStackTrace();
 				}
 				
-				HtgCdRule downCdRule = getCdRule(crewTimecardDto, htgDetails, tcd, dayInd, prevTcd.getConsecutiveDayNum(), prevTcd.getWorkDayNum(), dayInd, true, gridDate);
+				// If first day, previous time cards last day is down or idle, check cd rule whether to count number or not
+				if (dayInd == 0) {
+					HtgCdRule downCdRule = getCdRule(crewTimecardDto, htgDetails, tcd, dayInd, prevTcd.getConsecutiveDayNum(), prevTcd.getWorkDayNum(), dayInd, true, gridDate);
+					if (downCdRule.getIsCountsToConsec() == 1) {
+						tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum() + 1);
+					}
+					
+					if (downCdRule.getIsCountsToWorkWeek() == 1) {
+						tcd.setGridDayNumber(prevTcd.getWorkDayNum() + 1);
+					}
+				} else {
+					tcd.setGridDayNumber(prevTcd.getWorkDayNum());
+					tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
+				}
 				
-				tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
 				
-				tcd.setGridDayNumber(prevTcd.getWorkDayNum());
+				
 				
 			} else if (prevTcd.getDayGap() == 0) {
 				// No Gap between days
