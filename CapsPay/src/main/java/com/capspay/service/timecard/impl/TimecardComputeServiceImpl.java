@@ -453,13 +453,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						}
 					}
 	
+					// If previous day idle, reset counter
 					if (htgDetails.getConsecutiveIdleDays() >= 2 || htgDetails.getIsPreviousDayIdle() == 1) {
 						consecutiveDayNumber = 0;
 						dayNumber = 0;
 						htgDetails.setConsecutiveIdleDays(1);
 					}
 					
-					if ((StringUtils.isBlank(tcd.getWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus())) && cdRule.getIsCountsToConsecIdle() == 1) {
+					if (StringUtils.isBlank(tcd.getWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus())) {
 						htgDetails.setIsPreviousDayIdle(1);	
 					}
 					
@@ -2082,11 +2083,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				cdRule.setPayCode(EMPTY_STRING);
 				cdRule.setIsAnyIdleDayBreakWeek(1);
 
-				if (i > 0) {
-					cdRule.setIsCountsToWorkWeek(1);
-				} else {
-					cdRule.setIsCountsToWorkWeek(0);
-				}
+				cdRule.setIsCountsToWorkWeek(1);
 
 				if (!TC_STATUS_DOWN.equalsIgnoreCase(workStatus)) {
 					// Display Error if not Down Day
