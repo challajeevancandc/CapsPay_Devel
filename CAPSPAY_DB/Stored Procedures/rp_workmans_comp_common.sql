@@ -481,6 +481,7 @@ AS
         wcGroup.wc_group,
         wcCode.wc_code
 
+
       SELECT t1.*,
              cwg.wc_group AS wc_group,
              cwg.description AS wc_grp_descript,
@@ -533,7 +534,7 @@ AS
              AND cwc.Is_Deleted = 0
              AND eo.Is_Deleted = 0
              AND ps.Is_Deleted = 0
-
+	
       --	
       --	keys
       --	
@@ -627,6 +628,7 @@ AS
         wcGroup.Wc_Group,
         wcCode.Wc_Code
 
+		
       SELECT t1.*,
              isnull(wcGroup.wc_group, 'N/A') AS wc_group,
              wcGroup.description AS wc_grp_descript,
@@ -675,43 +677,43 @@ AS
       --
       --	pull results together
       --
-      --INSERT INTO #tmpRes
-      --            (ideor_employee,
-      --             idTimecardHeader,
-      --             wc_group,
-      --             wc_grp_descript,
-      --             isExcludeOtPremium,
-      --             exp_acct,
-      --             liab_acct,
-      --             wc_code,
-      --             wc_code_descript,
-      --             wcRate,
-      --             state,
-      --             emp_no,
-      --             emp_name,
-      --             total_hours,
-      --             total_wages,
-      --             excluded_ot,
-      --             CompableHours,
-      --             CompableAmount,
-      --             wc_billed_on,
-      --             wc_amount,
-      --             fedid,
-      --             empyco,
-      --             nunits,
-      --             col1_label,
-      --             col2_label,
-      --             col3_label,
-      --             col4_label,
-      --             col5_label,
-      --             reg_pay,
-      --             ot15_pay,
-      --             ot20_pay,
-      --             ot30_pay,
-      --             other_pay,
-      --             eor_corp_name,
-      --             parameters,
-      --             user_name)
+      INSERT INTO #tmpRes
+                 (ideor_employee,
+                  idPay_card,
+                  wc_group,
+                  wc_grp_descript,
+                   isExcludeOtPremium,
+                   exp_acct,
+                   liab_acct,
+                   wc_code,
+                   wc_code_descript,
+                   wcRate,
+                   state,
+                   emp_no,
+                   emp_name,
+                   total_hours,
+                   total_wages,
+                   excluded_ot,
+                   CompableHours,
+                   CompableAmount,
+                   wc_billed_on,
+                   wc_amount,
+                   fedid,
+                   empyco,
+                   nunits,
+                   col1_label,
+                   col2_label,
+                   col3_label,
+                   col4_label,
+                   col5_label,
+                   reg_pay,
+                   ot15_pay,
+                   ot20_pay,
+                   ot30_pay,
+                   other_pay,
+                   eor_corp_name,
+                   parameters,
+                   user_name)
       SELECT DISTINCT
              t1.Eor_Employee_Id AS ideor_employee,
              t1.idTimecard_header,
@@ -755,7 +757,7 @@ AS
              @V_Corp_Name  AS eor_corp_name,
              @V_Param_Str  AS parameters,
              @V_User_Name  AS user_name
-		INTO #tmpRes
+--		INTO #tmpRes
       FROM   #tmpGross_final t1
              LEFT JOIN #tmpWC_final t2 ON t1.idTimecard_header = t2.Timecard_Header_Id
                                           AND t1.work_state = t2.work_state
@@ -763,7 +765,6 @@ AS
                                           AND t1.wc_code = t2.wc_code
       ORDER  BY
         t1.Eor_Employee_Id
-
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
