@@ -2230,9 +2230,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
 				}
 				
-				
-				
-				
 			} else if (prevTcd.getDayGap() == 0) {
 				// No Gap between days
 				tcd.setGridDayNumber(prevTcd.getWorkDayNum());
