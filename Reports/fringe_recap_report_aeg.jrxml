@@ -414,7 +414,6 @@ $P{pUserId}]]>
 		<groupExpression><![CDATA[$F{caggregate}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<printWhenExpression><![CDATA[($F{aggregate_by}.compareTo(new String("Job")) == 0)]]></printWhenExpression>
 				<elementGroup/>
 				<elementGroup/>
 				<elementGroup/>
