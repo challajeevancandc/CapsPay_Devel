@@ -67,7 +67,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 					BigDecimal totalSupportGarnishment = BigDecimal.ZERO;
 					
 					while (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId())) {
-						
+						eorEmployeeId =  garnishmentDto.getEorEmployeeId();
 						// reset garnishment credit amount if garnishment type changed
 						if (prevGarnishmentTypeId != garnishmentDto.getGarnishmentTypeId()) {
 							prevGarnishmentTypeId = garnishmentDto.getGarnishmentTypeId();
@@ -416,7 +416,6 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 					
 						if (iterator.hasNext()) {
 							garnishmentDto = iterator.next();
-							eorEmployeeId =  garnishmentDto.getEorEmployeeId();
 						} else {
 							garnishmentDto = null;
 							break;
