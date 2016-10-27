@@ -1,37 +1,29 @@
-USE [Caps_Pay_Payroll_Dev_Redesign]
-GO
-/****** Object:  StoredProcedure [CapsPay].[rp_monthly_union_export_600]    Script Date: 26-10-2016 18:12:31 ******/
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_600] @P_Office              TINYINT,
-                                                        @P_Client_Id           VARCHAR(Max),
-                                                        @P_Project_Id          VARCHAR(Max),
-                                                        @P_Invoice_Group_From  BIGINT,
-                                                        @P_Invoice_Group_To    BIGINT,
-                                                        @P_Invoice_From        BIGINT,
-                                                        @P_Invoice_To          BIGINT,
-                                                        @P_Batch_From          BIGINT,
-                                                        @P_Batch_To            BIGINT,
-                                                        @P_Union_Local_Id_From VARCHAR(Max),
-                                                        @P_Contract_Id_From    VARCHAR(Max),
-                                                        @P_Work_State_From     VARCHAR(Max),
-                                                        @P_Rate_Group_From     VARCHAR(Max),
-                                                        @P_Invoice_Date_From   VARCHAR(50),
-                                                        @P_Invoice_Date_To     VARCHAR(50),
-                                                        @P_Check_Date_From     VARCHAR(50),
-                                                        @P_Check_Date_To       VARCHAR(50),
-                                                        @P_Work_Date_From      VARCHAR(50),
-                                                        @P_Work_Date_To        VARCHAR(50),
-                                                        @P_Sort_By             VARCHAR(50),
-                                                        @P_Aggregate_By        VARCHAR(50),
-                                                        @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
-                                                        @P_Print_Params        BIT,
-                                                        @P_Rpt_Fmt             VARCHAR(50),
-                                                        @P_User_Id             INT,
-                                                        @P_Eor_Id              TINYINT
+                                                         @P_Client_Id           VARCHAR(Max),
+                                                         @P_Project_Id          VARCHAR(Max),
+                                                         @P_Invoice_Group_From  BIGINT,
+                                                         @P_Invoice_Group_To    BIGINT,
+                                                         @P_Invoice_From        BIGINT,
+                                                         @P_Invoice_To          BIGINT,
+                                                         @P_Batch_From          BIGINT,
+                                                         @P_Batch_To            BIGINT,
+                                                         @P_Union_Local_Id_From VARCHAR(Max),
+                                                         @P_Contract_Id_From    VARCHAR(Max),
+                                                         @P_Work_State_From     VARCHAR(Max),
+                                                         @P_Rate_Group_From     VARCHAR(Max),
+                                                         @P_Invoice_Date_From   VARCHAR(50),
+                                                         @P_Invoice_Date_To     VARCHAR(50),
+                                                         @P_Check_Date_From     VARCHAR(50),
+                                                         @P_Check_Date_To       VARCHAR(50),
+                                                         @P_Work_Date_From      VARCHAR(50),
+                                                         @P_Work_Date_To        VARCHAR(50),
+                                                         @P_Sort_By             VARCHAR(50),
+                                                         @P_Aggregate_By        VARCHAR(50),
+                                                         @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
+                                                         @P_Print_Params        BIT,
+                                                         @P_Rpt_Fmt             VARCHAR(50),
+                                                         @P_User_Id             INT,
+                                                         @P_Eor_Id              TINYINT
 AS
   BEGIN
       SET Nocount ON;
@@ -92,7 +84,6 @@ AS
 
       IF @P_Show_Adjustment IS NULL
         SET @P_Show_Adjustment = 0 -- include
-
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
@@ -469,6 +460,7 @@ AS
 
       CREATE TABLE #texport
         (
+           sort_id        INT IDENTITY,
            record_order   INT NOT NULL,
            detail_order   INT,
            data_record    VARCHAR(2000) DEFAULT '' NOT NULL,
@@ -919,17 +911,17 @@ AS
                  END AS batch,
                  cl.client_name AS client_name,
                  proj.proj_name AS proj_name,
-                 cont_type.contract_type AS product_line,
-                 proj.job_number AS job_number,
+                 MAX(cont_type.contract_type) AS product_line,
+                 MAX(proj.job_number) AS job_number,
                  tmpWork.union_id,
-                 tmpWork.union_name AS union_name,
+                 MAX(tmpWork.union_name) AS union_name,
                  tmpWork.contract_type AS contract_type,
                  tmpWork.contract_name AS contract_name,
-                 tmpWork.rate_group AS rate_group,
+                 MAX(tmpWork.rate_group) AS rate_group,
                  tmpWork.is_dga_vacation,
                  tmpWork.fringe_effective_date,
-                 tmpWork.benefit_grp_id AS benefit_grp_id,
-                 tmpWork.benefit_group AS benefit_group,
+                 MAX(tmpWork.benefit_grp_id) AS benefit_grp_id,
+                 MAX(tmpWork.benefit_group) AS benefit_group,
                  #tmpbatches.process_center_name AS Process_Center_Name,
                  CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -967,12 +959,12 @@ AS
                  tmpWork.work_days AS work_days,
                  tmpWork.occ_code AS occ_code,
                  tmpWork.occ_description AS occ_description,
-                 tmpWork.fringe_sub_type AS fringe_sub_type,
-                 tmpWork.fringe_type AS fringe_type,-- '401K' or 'UNION DUES' or ...
-                 tmpWork.fringe_description AS fringe_description,
-                 tmpWork.fringe_rate AS fringe_rate,
-                 tmpWork.display_rate AS display_rate,
-                 tmpWork.display_rate_type AS display_rate_type,
+                 MAX(tmpWork.fringe_sub_type) AS fringe_sub_type,
+                 MAX(tmpWork.fringe_type) AS fringe_type,-- '401K' or 'UNION DUES' or ...
+                 MAX(tmpWork.fringe_description) AS fringe_description,
+                 MAX(tmpWork.fringe_rate) AS fringe_rate,
+                 MAX(tmpWork.display_rate) AS display_rate,
+                 MAX(tmpWork.display_rate_type) AS display_rate_type,
                  SUM(isnull(tmpWork.fringe_amount, 0)) AS fringe_amount,
                  SUM(CASE
                        WHEN tmpWork.rownumber = 1 THEN
@@ -1102,17 +1094,17 @@ AS
         END,
         cl.client_name,
         proj.proj_name,
-        cont_type.contract_type,
-        proj.job_number,
+        --cont_type.contract_type,
+        --proj.job_number,
         tmpWork.union_id,
-        tmpWork.union_name,
+        --tmpWork.union_name,
         tmpWork.contract_type,
         tmpWork.contract_name,
-        tmpWork.rate_group,
+        --tmpWork.rate_group,
         tmpWork.is_dga_vacation,
         tmpWork.fringe_effective_date,
-        tmpWork.benefit_grp_id,
-        tmpWork.benefit_group,
+        --tmpWork.benefit_grp_id,
+        --tmpWork.benefit_group,
         #tmpbatches.process_center_name,
         CASE
           WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -1149,12 +1141,12 @@ AS
         tmpWork.work_days,
         tmpWork.occ_code,
         tmpWork.occ_description,
-        tmpWork.fringe_sub_type,
-        tmpWork.fringe_type,
-        tmpWork.fringe_description,
-        tmpWork.fringe_rate,
-        tmpWork.display_rate,
-        tmpWork.display_rate_type,
+        --tmpWork.fringe_sub_type,
+        --tmpWork.fringe_type,
+        --tmpWork.fringe_description,
+        --tmpWork.fringe_rate,
+        --tmpWork.display_rate,
+        --tmpWork.display_rate_type,
         tmpWork.idtimecard_header,
         tmpWork.idscheduleoccupation,
         proj.project_id
@@ -2086,9 +2078,8 @@ AS
              invoice_number
       FROM   #tresult
       ORDER  BY
-        #tresult.invoice_number,
+        iif(@P_Sort_By = 'SSN', #tresult.ssn, iif(@P_Sort_By = 'Employee Name', #tresult.employee_name, #tresult.invoice_number)),
         #tresult.union_id,
-        #tresult.ssn,
         #tresult.contract_type,
         #tresult.contract_name
 
@@ -2096,6 +2087,7 @@ AS
       --	data_record
       FROM   #texport
       ORDER  BY
+        sort_id,
         record_order,
         detail_order,
         invoice_number,
@@ -2172,5 +2164,4 @@ AS
       IF OBJECT_ID('tempdb..#t_hourly_pay') IS NOT NULL
         DROP TABLE #t_hourly_pay;
   ----------------------------------------------------------------------------------------------------
-  END
-
+  END 
