@@ -890,12 +890,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 				} else if (batchType == 'Reissue-Checks') {
 					// Reissue checks batch cannot have total time card gross greater than 0.
-					var totalBatchGross = 0;
+					var totalBatchTcGross = 0;
 					me.lookupReference('timecardGrid').getStore().each(function(record,id){
-						totalBatchGross += record.data.totalGross;
+						totalBatchTcGross += record.data.totalGross;
 					});
 					
-					if (totalBatchGross != 0){
+					if (totalBatchTcGross != 0){
 						Helper.showMessage("Error", "Cannot approve Batch because Total Gross is not equal to 0 (zero).", btn, Ext.MessageBox.ERROR);
 					}
 				} else {
