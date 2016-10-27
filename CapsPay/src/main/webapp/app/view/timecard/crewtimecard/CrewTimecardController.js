@@ -4384,7 +4384,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	},
 	onAllocationPrintBtnClick : function(btn) {
-
+		var me = this;
+		var batchInformation = Helper.getCurrentBatchData();
+		if (batchInformation != null) {
+			var batchType = batchInformation.batchType;
+			var reportName = "caps_tc_batch_Alloc";
+			var timecardHeaderId = null;
+			var hideGross = Helper.isHideGross() ? 1 : 0;
+			if (me.crewTimecardData != undefined && me.crewTimecardData.timecardHeaderId != 0) {
+				timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+			}
+			me.showAllocationReport(reportName, Helper.getBatchId(), hideGross, timecardHeaderId);
+		}
+	},
+	showAllocationReport: function(reportName, batchId, hideGross, timecardHeaderId) {
+		var me = this;
+		var paramsObject = {
+			reportName : reportName,
+			batch_key : batchId,
+			header_key : timecardHeaderId,
+			only_flagged : 0,
+			only_having_notes : 0,
+			hide_gross : hideGross
+		};
+		var params = {
+			params : Ext.encode(paramsObject)
+		};
+		me.sendAjaxRequestForReport('timecardController/generateAllocationTcReport', params);
 	},
 
 	// feature buttons handler
