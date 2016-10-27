@@ -1994,9 +1994,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		int day = cal.get(Calendar.DAY_OF_WEEK);
 
 		String dayType = EMPTY_STRING;
-
-		if (htgDetails.getIsFirstWeek() == 1 && i == 0) {
-			dayType = "1";
+		
+		if (i == 0) {
+			if (htgDetails.getIsFirstWeek() == 1) {
+				dayType = "1";
+			} else {
+				dayType = "2";
+			}
 		} else {
 			if (htgDetails.getFirstDayToCount() == i) {
 				if (htgDetails.getIsFirstWeek() == 1) {
