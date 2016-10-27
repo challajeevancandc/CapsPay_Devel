@@ -690,188 +690,7 @@ AS
       INNER JOIN [CapsPay].Cf_fee_class ON Cf_fee_class.fee_class_id = Pr_pay_type_fee_class.fee_class_id
                                            AND Cf_fee_class.is_pension = 1
 
-      --INSERT INTO #tMax_ps_payment(idps_payment)
-      --SELECT
-      --MAX(ps_payment.idps_payment) AS idps_payment
-      --FROM ps_payment
-      --INNER JOIN ps_pay_sheet
-      --ON ps_pay_sheet.idpay_sheet = ps_payment.idPay_sheet
-      --AND ps_pay_sheet.deleted = 0
-      --AND ps_payment.Deleted = 0
-      --GROUP BY
-      --ps_pay_sheet.idpay_sheet
-      /*
-      INSERT INTO tEarnings
-      (
-      	aggregate1,
-      	aggregate2,
-      	aggregate3,
-      	aggregate4,
-      	inv_trans,
-      	sort1,
-      	idpay_card_gross,
-      	idpay_card,
-      	idbatch,
-      	idinvoice,
-      	idinvoice_group,
-      	idproject_employee,
-      	invoice_number,
-      	po_number,
-      	job_number,
-      	client_name,
-      	fed_id,
-      	employee_company,	
-      	project_name,
-      	job_type,
-      	idunionlocal,
-      	union_id,
-      	union_description,
-      	office_name,
-      	idcontract,
-      	contract,
-      	contract_type,
-      	work_start_date,
-      	work_end_date,
-      	check_date,
-      	project_number,
-      	employee_number,
-      	social_security,
-      	employee_name,
-      	occ_code,
-      	occ_description,
-      	pay_units,
-      	pay_rate,
-      	pay_amount,
-      	eor_employer_number,	
-      	eor_corp_name
-      )
-      SELECT
-      	(CASE WHEN pAggregateBy = 'Invoice' THEN IFNULL(pr_invoice.invoice_num,'')
-      		WHEN pAggregateBy = 'Job' THEN IFNULL(cl_project.job_number,'')
-      		ELSE IFNULL(pr_invoice.invoice_num,'') END) AS aggregate1,
-      	IFNULL(ax_union_local.union_id,'') AS aggregate2,
-      	IFNULL(hg_contract.contract_type,'') AS aggregate3,
-      	IFNULL(hg_contract.contract_name,'') AS aggregate4,	
-      	(CASE WHEN pAggregateBy = 'Invoice' THEN IFNULL(pa_batch.idbatch,'')
-      		WHEN pAggregateBy = 'Job' THEN ''
-      		ELSE IFNULL(pa_batch.idbatch,'') END) AS inv_trans,
-      	(CASE WHEN pSortBy = 'SSN' THEN eo_eor_employee.ssn
-      		WHEN pSortBy = 'Employee Name' THEN CONCAT(eo_eor_employee.last_name, ', ', eo_eor_employee.first_name, ' ', eo_eor_employee.middle_initial)
-      		WHEN pSortBy = 'Invoice Number' THEN pr_invoice.invoice_num
-      		ELSE eo_eor_employee.ssn END) AS sort1,	
-      	pc_pay_card_gross.idPay_card_gross,
-      	pc_pay_card.idPay_Card,
-      	pa_batch.idBatch AS idbatch,
-      	pr_invoice.idinvoice AS idinvoice,
-      	pr_invoice_group.idinvoice_group,
-      	pc_pay_card.idproject_employee AS idproject_employee,
-      	pr_invoice.invoice_num AS invoice_number,
-      	'po_number' AS po_number,
-      	cl_project.idproject AS job_number,
-      	cl_client.client_name AS client_name,
-      	eo_eor_loan_out_corp.fed_id AS fed_id,
-      	eo_eor_loan_out_corp.corp_name AS employee_company,
-      	cl_project.proj_name AS project_name,
-      	cl_project.contract_type AS job_type,
-      	pc_pay_card_gross.idunionlocal AS idunionlocal,
-      	ax_union_local.union_id AS union_id,
-      	ax_union_local.description AS union_description,
-      	ax_office.process_center_name AS office_name,
-      	pc_pay_card_gross.idcontract AS idcontract,
-      	hg_contract.contract_name AS contract,
-      	hg_contract.contract_type AS contract_type,
-      	pc_pay_card_gross.work_start_date AS work_start_date,
-      	pc_pay_card_gross.work_end_date AS work_start_date,	
-      	pr_invoice_group.pay_date AS check_date,
-      	cl_project.idProject AS projct_number,
-      	em_employee.am_employee_num AS employee_number,
-      	(CASE WHEN LENGTH(eo_eor_employee.ssn)=9
-      		THEN CONCAT(LEFT(eo_eor_employee.ssn,3),'-',SUBSTRING(eo_eor_employee.ssn,4,2),'-',RIGHT(eo_eor_employee.ssn,4))
-      		ELSE eo_eor_employee.ssn END) AS social_security,
-      	CONCAT(eo_eor_employee.last_name, ', ', eo_eor_employee.first_name, ' ', eo_eor_employee.middle_initial) AS employee_name,
-      	pc_pay_card_gross.occ_code occ_code,
-      	pc_pay_card_gross.occ_description occ_description,
-      	pc_pay_card_gross.pay_units AS pay_units,
-      	pc_pay_card_gross.pay_units AS pay_rate,
-      	pc_pay_card_gross.pay_amount AS pay_amount,
-      	NULL AS eor_employer_number,
-      	aa_eor.corp_name AS eor_corp_name
-      FROM pc_pay_card_gross
-      INNER JOIN pc_pay_card
-      	ON pc_pay_card.idpay_card = pc_pay_card_gross.idpay_card
-      	AND pc_pay_card.deleted = 0
-      	AND pc_pay_card_gross.deleted = 0
-      INNER JOIN pa_batch
-      	ON pa_batch.idbatch = pc_pay_card.idbatch
-      	AND pa_batch.deleted = 0
-      INNER JOIN pr_invoice
-      	ON pr_invoice.idinvoice = pa_batch.idinvoice
-      	AND pr_invoice.deleted = 0
-      INNER JOIN pr_invoice_group
-      	ON pr_invoice_group.idinvoice_group = pr_invoice.idinvoice_group
-      	AND pr_invoice_group.deleted = 0
-      INNER JOIN pr_pay_type
-      	ON pr_pay_type.idpay_type = pc_pay_card_gross.idpay_type
-      	AND pr_pay_type.deleted = 0
-      INNER JOIN tFilter_pr_pay_type
-      	ON tFilter_pr_pay_type.idpay_type = pr_pay_type.idpay_type
-      INNER JOIN aa_eor
-      	ON aa_eor.ideor = pr_invoice_group.ideor
-      	AND aa_eor.deleted = 0	
-      LEFT JOIN ax_office
-      	ON ax_office.idoffice = pr_invoice_group.idoffice
-      	AND ax_office.deleted = 0
-      LEFT JOIN cl_client
-      	ON cl_client.idclient = pr_invoice_group.idclient
-      	AND cl_client.deleted = 0
-      LEFT JOIN cl_project
-      	ON cl_project.idproject = pr_invoice_group.idproject
-      	AND cl_project.deleted = 0
-      LEFT JOIN ax_union_local
-      	ON ax_union_local.idunionlocal = pc_pay_card_gross.idunionlocal
-      	AND ax_union_local.deleted = 0
-      LEFT JOIN hg_contract
-      	ON hg_contract.idcontract = pc_pay_card_gross.idcontract
-      	AND hg_contract.deleted = 0
-      LEFT JOIN em_project_employee
-      	ON em_project_employee.idproject_employee = pc_pay_card.idproject_employee
-      	AND em_project_employee.deleted = 0
-      LEFT JOIN em_employee
-      	ON em_employee.idemployee = em_project_employee.idemployee
-      	AND em_employee.deleted = 0
-      LEFT JOIN eo_eor_employee
-      	ON eo_eor_employee.ideor_employee = em_employee.ideor_employee
-      	AND eo_eor_employee.Deleted = 0
-      LEFT JOIN eo_eor_loan_out_corp
-      	ON eo_eor_loan_out_corp.ideor_loan_out_corp = eo_eor_employee.ideor_loan_out_corp
-      	AND eo_eor_loan_out_corp.deleted = 0
-      WHERE
-      	(IFNULL(pOffice,'') = '' OR pOffice = ax_office.process_center_name)
-        	AND (IFNULL(pClient_from,'') = '' OR pClient_from <= cl_client.am_customer_num)
-      	AND (IFNULL(pClient_to,'') = '' OR pClient_to >= cl_client.am_customer_num)
-      	AND (IFNULL(pProject_from,'') = '' OR pProject_from <= cl_project.Proj_Name)
-      	AND (IFNULL(pProject_to,'') = '' OR pProject_to >= cl_project.Proj_Name)
-      	AND (IFNULL(pInvoiceGroup_from,'') = '' OR pInvoiceGroup_from <= pr_invoice.idinvoice_group)
-      	AND (IFNULL(pInvoiceGroup_to,'') = '' OR pInvoiceGroup_to >= pr_invoice.idinvoice_group)		
-       	AND (IFNULL(pInvoice_from,'') = '' OR pInvoice_from <= pr_invoice.invoice_num)
-       	AND (IFNULL(pInvoice_to,'') = '' OR pInvoice_to >= pr_invoice.invoice_num)
-       	AND (IFNULL(pBatch_from,'') = '' OR pBatch_from <= pa_batch.idBatch)
-       	AND (IFNULL(pBatch_to,'') = '' OR pBatch_to >= pa_batch.idBatch)
-        	AND (IFNULL(pUnion_from,'') = '' OR pUnion_from <= ax_union_local.union_id)
-      	AND (IFNULL(pUnion_to,'') = '' OR pUnion_to >= ax_union_local.union_id)
-        	AND (IFNULL(pContract_from,'') = '' OR pContract_from <= pc_pay_card_gross.idcontract)
-      	AND (IFNULL(pContract_to,'') = '' OR pContract_to >= pc_pay_card_gross.idcontract)
-      	AND (IFNULL(pWorkState_from,'') = '' OR pWorkState_from <= pc_pay_card_gross.work_state)
-      	AND (IFNULL(pWorkState_to,'') = '' OR pWorkState_to >= pc_pay_card_gross.work_state)
-      	AND (IFNULL(pInvoiceDate_from,'') = '' OR pInvoiceDate_from <= pr_invoice_group.pay_date)
-      	AND (IFNULL(pInvoiceDate_to,'') = '' OR pInvoiceDate_to >= pr_invoice_group.pay_date)
-      -- 	AND (IFNULL(pCheckDate_from,'') = '' OR pCheckDate_from <= ps_pay_sheet.pay_date)
-      -- 	AND (IFNULL(pCheckDate_to,'') = '' OR pCheckDate_to >= ps_pay_sheet.pay_date)	
-      	AND (IFNULL(pWorkDate_from,'') = '' OR pWorkDate_from <= pc_pay_card_gross.work_start_date)
-      	AND (IFNULL(pWorkDate_to,'') = '' OR pWorkDate_to >= pc_pay_card_gross.work_start_date)	
-       	AND (IFNULL(peor,'') = '' OR peor = aa_eor.ideor)
-      ;
-      */
+
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
 
@@ -981,9 +800,7 @@ AS
            invoice_group_finalized_date DATETIME
         )
 
-      --Create INDEX ix_stt_earnings_idPay_card ON #stt_earnings(idPay_card);
-      --Create INDEX ix_stt_earnings_idpay_sheet  ON #stt_earnings(idpay_sheet);
-      --Create INDEX ix_stt_earnings_idx1  ON #stt_earnings(ideor, idcost_group);
+
       EXECUTE CapsPay.rp_stt_earnings_v2
         @peor,
         @pInvoiceGroup_from,
@@ -1017,8 +834,7 @@ AS
         @pWorkState_from,
         @pWorkState_to
 
-      -- CALL rp_stt_earnings(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to)
-      -- ;
+
       INSERT INTO #tEarnings
                   (aggregate1,
                    aggregate2,
@@ -1086,9 +902,9 @@ AS
                     WHEN @pSortBy = 'SSN' THEN
                       e.eor_employee_ssn
                     WHEN @pSortBy = 'Employee Name' THEN
-                      e.eor_employee_last_name + ', '
-                      + e.eor_employee_first_name + ' '
-                      + e.eor_employee_middle_initial
+                      ISNULL(e.eor_employee_last_name,'') + ', '
+                      + ISNULL(e.eor_employee_first_name,'') + ' '
+                      + ISNULL(e.eor_employee_middle_initial,'')
                     WHEN @pSortBy = 'Invoice Number' THEN
                       e.invoice_num
                     ELSE
@@ -1130,9 +946,9 @@ AS
                     ELSE
                       e.eor_employee_ssn
                   END) AS social_security,
-                 e.eor_employee_last_name + ', '
-                 + e.eor_employee_first_name + ' '
-                 + e.eor_employee_middle_initial AS employee_name,
+                 ISNULL(e.eor_employee_last_name,'') + ', '
+                 + ISNULL(e.eor_employee_first_name,'') + ' '
+                 + ISNULL(e.eor_employee_middle_initial,'') AS employee_name,
                  e.occ_code,
                  e.occ_description,
                  e.pay_units AS pay_units,
@@ -1199,110 +1015,7 @@ AS
         NULL,-- work state
         NULL
 
-      --select idpay_card_gross,
-      --        idpay_card,
-      --        is_negative_adjustment,
-      --        idbatch,
-      --        idinvoice,
-      --        Batch_Type,
-      --        invoice_num,
-      --        invoice_date,
-      --        idinvoice_group,
-      --        idtimecard_header,
-      --        idtimecard_day,
-      --        idpay_sheet,
-      --        pay_sheet_pay_date,
-      --        tk1_val,
-      --        tk2_val,
-      --        tk3_val,
-      --        tk4_val,
-      --        tk5_val,
-      --        tk6_val,
-      --        tk7_val,
-      --        tk8_val,
-      --        tk9_val,
-      --        tk10_val,
-      --        pay_multiplier,
-      --        calc_rate,
-      --        hourly_scale_rate,
-      --        pay_units,
-      --        pay_amount,
-      --        regular_hours,
-      --        regular_earnings,
-      --        overtime_hours,
-      --        overtime_earnings,
-      --        vacation_hours,
-      --        vacation_earnings,
-      --        holiday_hours,
-      --        holiday_earnings,
-      --        pension_hours,
-      --        invoice_group_pay_date,
-      --        work_start_date,
-      --        work_end_date,
-      --        work_state,
-      --        idscheduleoccupation,
-      --        occ_code,
-      --        occ_description,
-      --        idpay_type,
-      --        pay_type,
-      --        pay_type_description,
-      --        pay_type_scale,
-      --        pay_type_is_taxable,
-      --        pay_type_is_fringeable,
-      --        pay_type_is_regular_pay,
-      --        pay_type_is_overtime_pay,
-      --        pay_type_is_vacation,
-      --        pay_type_is_holiday,
-      --        pay_type_is_expense,
-      --        pay_type_is_session,
-      --        idunionlocal,
-      --        union_id,
-      --        union_description,
-      --        idcontract,
-      --        contract_name,
-      --        contract_description,
-      --        contract_type,
-      --        idproject_employee,
-      --        ideor_employee,
-      --        eor_employee_last_name,
-      --        eor_employee_first_name,
-      --        eor_employee_middle_initial,
-      --        eor_employee_ssn,
-      --        eor_loan_out_corp_name,
-      --        eor_loan_out_corp_fed_id,
-      --        am_employee_num,
-      --        pay_card_is_corp,
-      --        ideor,
-      --        eor_corp_code,
-      --        eor_corp_name,
-      --        idoffice,
-      --        idoffice_invoice,
-      --        office_process_center_name,
-      --        office_addr_line_1,
-      --        office_addr_line_2,
-      --        office_addr_city,
-      --        office_addr_state,
-      --        office_addr_zip,
-      --        office_addr_country,
-      --        office_phone,
-      --        idclient,
-      --        client_name,
-      --        idcost_group,
-      --        idproject,
-      --        proj_name,
-      --        job_number,
-      --        idclient_prod_job_num,
-      --        client_prod_job_num,
-      --        client_prod_job_description,
-      --        idsignatory,
-      --        signatory_number,
-      --        signatory_name,
-      --        is_fringeable,
-      --        is_checks_printed,
-      --        is_sent_to_accounting,
-      --        FORMAT(invoice_group_finalized_date, 'yyyy-MM-dd HH:mm:ss') from #stt_earnings;
-      -- CALL rp_stt_earnings(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL)
-      -- ;
+
       INSERT INTO #tEarningsAllGross
                   (aggregate1,
                    aggregate2,
@@ -1350,79 +1063,6 @@ AS
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
 
-      /*
-      INSERT INTO tDeductions
-      (
-      	aggregate1,
-      	aggregate2,
-      	aggregate3,
-      	aggregate4,
-      	idtimecard_deduction,
-      	idTimecard_header,
-      	idpay_sheet,
-      	idpay_card,
-      	idbatch,
-      	idinvoice,
-      	idinvoice_group,
-      	idproject_employee,
-      	check_date,
-      	dues,
-      	401k,
-      	iap
-      )
-      SELECT
-      	(CASE WHEN pAggregateBy = 'Invoice' THEN IFNULL(pr_invoice.invoice_num,'')
-      		WHEN pAggregateBy = 'Job' THEN IFNULL(cl_project.job_number,'')
-      		ELSE IFNULL(pr_invoice.invoice_num,'') END) AS aggregate1,
-      	IFNULL(tc_timecard_header.union_id,'') AS aggregate2,
-      	IFNULL(hg_contract.contract_type,'') AS aggregate3,
-      	IFNULL(hg_contract.contract_name,'') AS aggregate4,	
-      	tc_timecard_deduction.idtimecard_deduction,
-      	tc_timecard_header.idTimecard_header,
-      	ps_pay_sheet.idpay_sheet,
-      	pc_pay_card.idPay_Card,
-      	pa_batch.idBatch,
-      	pr_invoice.idInvoice,
-      	pr_invoice_group.idinvoice_group AS idinvoice_group,
-      	ps_pay_sheet.idproject_employee AS idproject_employee,
-      	ps_pay_sheet.pay_date AS check_date,
-      	(CASE WHEN pr_deduction_type.deduction_type LIKE '%DUES%' THEN tc_timecard_deduction.amount ELSE 0 END)  AS dues,
-      	(CASE WHEN pr_deduction_type.deduction_type LIKE '%401K%' THEN tc_timecard_deduction.amount ELSE 0 END) AS 401k,
-      	(CASE WHEN pr_deduction_type.deduction_type LIKE '%IAP%' THEN tc_timecard_deduction.amount ELSE 0 END) AS iap	
-      FROM tc_timecard_deduction
-      INNER JOIN tc_timecard_header
-      	ON tc_timecard_header.idtimecard_header = tc_timecard_deduction.idtimecard_header
-      	AND tc_timecard_header.deleted = 0
-      	AND tc_timecard_deduction.deleted = 0
-      INNER JOIN ps_pay_sheet
-      	ON ps_pay_sheet.idpay_sheet = tc_timecard_header.idpay_sheet
-      	AND ps_pay_sheet.Deleted = 0
-      INNER JOIN pc_pay_card
-      	ON pc_pay_card.idTimecard_header = tc_timecard_header.idTimecard_header
-      	AND pc_pay_card.Deleted = 0
-      INNER JOIN pa_batch
-      	ON pa_batch.idBatch = pc_pay_card.idBatch
-      	AND pa_batch.Deleted = 0
-      INNER JOIN pr_invoice
-      	ON pr_invoice.idInvoice = pa_batch.idInvoice
-      	AND pr_invoice.Deleted = 0
-      INNER JOIN pr_invoice_group
-      	ON pr_invoice_group.idinvoice_group = ps_pay_sheet.idinvoice_group
-      	AND pr_invoice_group.deleted = 0
-      LEFT JOIN cl_project
-      	ON cl_project.idproject = pr_invoice_group.idproject
-      	AND cl_project.deleted = 0
-      LEFT JOIN pr_deduction_type
-      	ON pr_deduction_type.iddeduction_type = tc_timecard_deduction.iddeduction_type
-      	AND pr_deduction_type.deleted = 0	
-      -- LEFT JOIN ax_union_local
-      -- 	ON ax_union_local.idunionlocal = pc_pay_card_gross.idunionlocal
-      -- 	AND ax_union_local.deleted = 0
-      LEFT JOIN hg_contract
-      	ON hg_contract.idcontract = tc_timecard_header.idcontract
-      	AND hg_contract.deleted = 0
-      ;
-      */
       IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
         DROP TABLE #stt_deductions
 
@@ -1506,8 +1146,6 @@ AS
         @pCheckDate_from,
         @pCheckDate_to
 
-      -- CALL rp_stt_deductions(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to)
-      -- ;
       INSERT INTO #tDeductions
                   (aggregate1,
                    aggregate2,
@@ -1955,126 +1593,7 @@ AS
                                  AND #tdateconcat.aggregate4 = e.aggregate4
                                  AND #tdateconcat.idproject_employee = e.idproject_employee
 
-  /*
-  INSERT INTO tFringe
-  (
-  	aggregate1,
-  	aggregate2,
-  	aggregate3,
-  	aggregate4,
-  	inv_trans,
-  	idtc_fringe,
-  	idfr_fringe_line,
-  	idtimecard_header,
-  	idpay_card,
-  	idbatch,
-  	idinvoice,
-  	idinvoice_group,
-  	idproject_employee,
-  	invoice_number,
-  	job_number,
-  	idunionlocal,
-  	union_id,
-  	union_description,
-  	idcontract,
-  	contract,
-  	contract_type,
-  	eor_corp_name,
-  	fringe_description,
-  	fringe_quantity,
-  	fringe_rate,
-  	fringe_multiplier_code,
-  	rate_type,
-  	fringe_amount
-  )
-  SELECT
-  	(CASE WHEN pAggregateBy = 'Invoice' THEN IFNULL(pr_invoice.invoice_num,'')
-  		WHEN pAggregateBy = 'Job' THEN IFNULL(cl_project.job_number,'')
-  		ELSE IFNULL(pr_invoice.invoice_num,'') END) AS aggregate1,		
-  	IFNULL(tc_timecard_header.union_id,'') AS aggregate2,
-  	IFNULL(hg_contract.contract_type,'') AS aggregate3,
-  	IFNULL(hg_contract.contract_name,'') AS aggregate4,				
-  	(CASE WHEN pAggregateBy = 'Invoice' THEN IFNULL(pa_batch.idbatch,'')
-  		WHEN pAggregateBy = 'Job' THEN ''
-  		ELSE IFNULL(pa_batch.idbatch,'') END) AS inv_trans,	
-  	tc_fringe.idtc_fringe,
-  	fr_fringe_line.idfr_fringe_line,
-  	tc_timecard_header.idTimecard_header,
-  	pc_pay_card.idPay_Card,
-  	pa_batch.idBatch,
-  	pr_invoice.idInvoice,
-  	pr_invoice_group.idInvoice_group,
-  	em_project_employee.idProject_employee,
-  	pr_invoice.invoice_num AS invoice_number,
-  	cl_project.job_number,			
-  	NULL AS idunionlocal,
-  	tc_timecard_header.union_id AS union_id,
-  	NULL AS union_description,
-  	tc_timecard_header.idContract,
-  	hg_contract.contract_name AS contract,
-  	hg_contract.contract_type,
-  	aa_eor.corp_name AS eor_corp_name,
-  	fr_fringe_type.description AS fringe_description,
-  	tc_fringe.fringe_quantity,
-  	tc_fringe.fringe_rate,
-  	tc_fringe.multiplier_code AS fringe_multiplier_code,
-  	(CASE
-  		WHEN tc_fringe.multiplier_code IN ('HG', 'HWG') THEN 'Per Unit'
-  		WHEN tc_fringe.multiplier_code IN ('DAY', 'WEEK') THEN 'Per Day'
-  		WHEN tc_fringe.multiplier_code IN ('GROSS', 'GGROSS', 'WGGROSS', 'NGHG', 'NGHWG', 'SHG', 'SCHWG', 'STNGHG', 'STSCHG', 'STSCHWG') THEN 'Percent'
-  		ELSE 'Amount' END) AS rate_type,
-  	tc_fringe.fringe_amount AS fringe_amount
-  FROM tc_fringe	
-  INNER JOIN tc_timecard_header
-  	ON tc_timecard_header.idTimecard_header = tc_fringe.idTimecard_header
-  	AND tc_timecard_header.Deleted = 0
-  	AND tc_fringe.Deleted = 0
-  INNER JOIN pc_pay_card
-  	ON pc_pay_card.idTimecard_header = tc_timecard_header.idTimecard_header
-  	AND pc_pay_card.Deleted = 0
-  INNER JOIN pa_batch
-  	ON pa_batch.idBatch = pc_pay_card.idBatch
-  	AND pa_batch.Deleted = 0
-  INNER JOIN pr_invoice
-  	ON pr_invoice.idInvoice = pa_batch.idInvoice
-  	AND pr_invoice.Deleted = 0
-  INNER JOIN pr_invoice_group
-  	ON pr_invoice_group.idinvoice_group = pr_invoice.idinvoice_group
-  	AND pr_invoice_group.deleted = 0
-  INNER JOIN fr_fringe_line
-  	ON fr_fringe_line.idFr_fringe_line = tc_fringe.idFr_fringe_line
-  	AND fr_fringe_line.Deleted = 0
-  INNER JOIN fr_fringe_type
-  	ON fr_fringe_type.idFr_Fringe_type = fr_fringe_line.idFr_Fringe_type
-  	AND fr_fringe_type.Deleted = 0		
-  	AND fr_fringe_type.is_holiday = 0 
-  	AND fr_fringe_type.is_vacation = 0
-  LEFT JOIN em_project_employee
-  	ON em_project_employee.idproject_employee = pc_pay_card.idproject_employee
-  	AND em_project_employee.deleted = 0
-  LEFT JOIN em_employee
-  	ON em_employee.idemployee = em_project_employee.idemployee
-  	AND em_employee.deleted = 0
-  LEFT JOIN eo_eor_employee
-  	ON eo_eor_employee.ideor_employee = em_employee.ideor_employee
-  	AND eo_eor_employee.Deleted = 0
-  LEFT JOIN cl_project
-  	ON cl_project.idProject = pr_invoice_group.idProject
-  	AND cl_project.Deleted = 0
-  LEFT JOIN hg_contract
-  	ON hg_contract.idcontract = tc_timecard_header.idcontract
-  	AND hg_contract.deleted = 0
-  INNER JOIN aa_eor
-  	ON aa_eor.ideor = pr_invoice_group.ideor
-  	AND aa_eor.deleted = 0	
-  WHERE EXISTS
-  	(SELECT 1 FROM tEarnings
-  		WHERE tEarnings.idpay_card = pc_pay_card.idPay_card)
-  ;
-  */
-      -- select * from tFringe
-      -- order by idtc_fringe, idfr_fringe_line
-      -- ;
+
       IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
         DROP TABLE #stt_fringes;
 
@@ -2196,8 +1715,7 @@ AS
         @pCheckDate_from,
         @pCheckDate_to
 
-      -- CALL rp_stt_fringes(peor,pInvoiceGroup_from,pInvoiceGroup_to,NULL,NULL,pInvoice_from,pInvoice_to,pBatch_from,pBatch_to,NULL,NULL,pOffice,pOffice,NULL,NULL,pClient_from,pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to)
-      -- ;
+
       INSERT INTO #tFringe
                   (aggregate1,
                    aggregate2,
@@ -2331,7 +1849,7 @@ AS
              eor_corp_name,
              @SWGV_username AS user_name
       FROM   #tFringe
-      WHERE  fringe_description != "vacation pay"
+      WHERE  fringe_description != 'vacation pay'
       GROUP  BY
         aggregate1,
         aggregate2,
@@ -2535,9 +2053,3 @@ AS
         DROP TABLE #tMax_ps_payment
   ----------------------------------------------------------------------------------------------------
   END
-
-GO
-
-GRANT EXECUTE ON [CapsPay].[rp_monthly_union_720] TO [db_executor]
-
-GO 
