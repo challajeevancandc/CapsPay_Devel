@@ -418,7 +418,7 @@ AS
           LEFT JOIN  Capspay.Ax_Union_Local unLoc ON tcHed.union_local_id = unLoc.union_local_id
           LEFT JOIN  Capspay.Hg_Contract cont ON tcHed.contract_id = cont.contract_id
           LEFT JOIN  Capspay.Ax_Office office ON inv_grp.office_id = office.office_id
-          LEFT JOIN  Capspay.Em_Occupation em_occ ON tcHed.occupation_id = em_occ.occupation_id
+          LEFT JOIN  Capspay.Em_Occupation em_occ ON ISNULL(gross.Occupation_Id,tcHed.occupation_id) = em_occ.occupation_id
           LEFT JOIN  Capspay.Hg_Schedule_Occupation occ ON em_occ.schedule_occupation_id = occ.schedule_occupation_id
           LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliprod ON
           IIF(ISNULL(gross.client_prod_job_num_id, 0) <> 0, gross.client_prod_job_num_id,
