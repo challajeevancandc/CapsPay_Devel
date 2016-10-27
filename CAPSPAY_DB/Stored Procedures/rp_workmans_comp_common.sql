@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE  PROCEDURE [capspay].[rp_workmans_comp_common] @P_Work_State        VARCHAR(50),
+CREATE  PROCEDURE [CapsPay].[rp_workmans_comp_common] @P_Work_State        VARCHAR(50),
                                                 @P_Res_State         VARCHAR(50),
                                                 @P_Client_From      VARCHAR(50),
                                                 @P_Client_To        VARCHAR(50),

@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-ALTER  PROCEDURE [CapsPay].[rp_workmans_comp] @pWorkState      VARCHAR(50),
+CREATE  PROCEDURE [CapsPay].[rp_workmans_comp] @pWorkState      VARCHAR(50),
                                          @pWCCode_from    VARCHAR(50),
                                          @pWCCode_to      VARCHAR(50),
                                          @pCheckDate_from VARCHAR(50),
@@ -17,7 +17,31 @@ AS
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @V_Report_Title VARCHAR(8000)
+	  /*
 
+DECLARE @RC int
+DECLARE @pWorkState varchar(50) = 'WA'
+DECLARE @pWCCode_from varchar(50)
+DECLARE @pWCCode_to varchar(50)
+DECLARE @pCheckDate_from varchar(50) = '2016-07-01'
+DECLARE @pCheckDate_to varchar(50) = '2016-09-30'
+DECLARE @pPrintParams varchar(1) = '1'
+DECLARE @peor varchar(50) = '1'
+DECLARE @pUserId varchar(50) = '707'
+
+EXECUTE @RC = [DBO].[rp_workmans_comp] 
+   @pWorkState
+  ,@pWCCode_from
+  ,@pWCCode_to
+  ,@pCheckDate_from
+  ,@pCheckDate_to
+  ,@pPrintParams
+  ,@peor
+  ,@pUserId
+GO
+
+
+	  */
       IF isnull(@peor, '') = '57' -- running from CR (dev mode)
         BEGIN
             SET @pWorkState = 'WA'
