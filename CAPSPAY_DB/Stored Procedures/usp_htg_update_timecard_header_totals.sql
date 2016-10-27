@@ -1,25 +1,25 @@
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_update_timecard_header_totals] @P_Timecard_Header_Id BIGINT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      BEGIN Try
+      BEGIN TRY
           DECLARE @Total_Gross DECIMAL(20, 2);
           DECLARE @Expense_Gross DECIMAL(20, 2);
           DECLARE @Otherpay_Gross DECIMAL(20, 2);
 
-          SELECT @Total_Gross = SUM(iif(timecard_gross_id IS NOT NULL, pay_amount, 0)),
-                 @Expense_Gross = SUM(iif(timecard_expense_id IS NOT NULL, pay_amount, 0)),
-                 @Otherpay_Gross = SUM(iif(timecard_other_pay_id IS NOT NULL, pay_amount, 0))
+          SELECT @Total_Gross = SUM(IIF(timecard_gross_id IS NOT NULL, pay_amount, 0)),
+                 @Expense_Gross = SUM(IIF(timecard_expense_id IS NOT NULL, pay_amount, 0)),
+                 @Otherpay_Gross = SUM(IIF(timecard_other_pay_id IS NOT NULL, pay_amount, 0))
           FROM   (--Gross
                  SELECT     tch.timecard_header_id,
                             tcg.timecard_gross_id,
@@ -30,7 +30,8 @@ AS
                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
                  WHERE      tch.is_deleted = 0
-                            AND isnull(tcg.pay_type_code, '') NOT LIKE 'FR%'
+			  -- Including Fringe Amounts as per ticket #1033
+                           -- AND (ISNULL(tcg.pay_type_code, '') NOT LIKE 'FR%' OR ISNULL(tch.timecard_type_id, 0) = 5)
                             AND tch.timecard_header_id = @P_Timecard_Header_Id
                  --Expenses
                  UNION ALL
@@ -45,8 +46,8 @@ AS
                  INNER JOIN Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
                                                                      AND exp_def.is_deleted = 0
                  WHERE      tch.is_deleted = 0
-                            AND isnull(exp_def.expense_code, '') NOT LIKE 'FR%'
-                            AND isnull(tch.timecard_type_id, 0) != 5
+                            --AND ISNULL(exp_def.expense_code, '') NOT LIKE 'FR%' -- Including Fringe Amounts as per ticket #1033
+                            AND ISNULL(tch.timecard_type_id, 0) != 5
                             AND tch.timecard_header_id = @P_Timecard_Header_Id
                   --Other Pay
                   UNION ALL
@@ -61,8 +62,8 @@ AS
                   INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
                                                                               AND other_pay_def.is_deleted = 0
                   WHERE      tch.is_deleted = 0
-                             AND isnull(tch.timecard_type_id, 0) != 5
-                             AND isnull(other_pay_def.other_pay_code, '') NOT LIKE 'FR%'
+                             AND ISNULL(tch.timecard_type_id, 0) != 5
+                            -- AND ISNULL(other_pay_def.other_pay_code, '') NOT LIKE 'FR%' -- Including Fringe Amounts as per ticket #1033
                              AND tch.timecard_header_id = @P_Timecard_Header_Id) AS a
 
           BEGIN TRAN
@@ -82,13 +83,13 @@ AS
           WHERE  timecard_header_id = @P_Timecard_Header_Id
 
           COMMIT TRAN;
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           ROLLBACK TRAN;
 
           THROW;
-      END Catch
+      END CATCH
   END
 
-Go 
+GO 
