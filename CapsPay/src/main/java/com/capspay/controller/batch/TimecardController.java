@@ -223,6 +223,25 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 	
+	
+	@RequestMapping(value = "/timecardController/generateAllocationTcReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Map<String, String> generateAllocationTcReport(String params) throws Exception {
+		logger.info("TimecardController -> generateAllocationTcReport");
+		try {
+			Map<String, String> parameter = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
+			Map<String, String> results = timecardService.generateTcReport(parameter);
+			
+			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
+				results.put("fileName", (String) parameter.get("reportName"));
+			}
+			return results;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	@RequestMapping(produces = "application/pdf", value = "/timecardController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displayReport(String reportName, Integer userId, HttpServletResponse response) throws Exception {
