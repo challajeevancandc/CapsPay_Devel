@@ -1,11 +1,3 @@
-SET ANSI_NULLS ON;
-
-GO
-
-SET QUOTED_IDENTIFIER ON;
-
-GO
-
 CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
                                               @P_Invoice_Group_Id BIGINT,
                                               @P_Invoice_Num      BIGINT,
@@ -24,7 +16,7 @@ CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; 
-
+	
 
     BEGIN
       /*Usage: Invoicing Screen in the Main App*/
@@ -489,8 +481,8 @@ AS
                     Ig.invoice_group_id AS Invoicegroupid,
                     Igbi.invoicelist AS Invoicelist,
                     Igbi.batchlist AS Batchlist,
-                    IIF(Ig.is_sent_to_accounting = 1, 'Sent to GL', IIF(Ig.is_checks_printed = 1, IIF(Ig.is_on_hold = 1, Ig.status
-                    + '-cp(H)', Ig.status + '-cp'), Ig.status)) AS Invoicegroupstatus,
+                    IIF(Ig.is_sent_to_accounting = 1 AND ig.STATUS='Processed', 'Sent to GL',IIF(Ig.is_sent_to_accounting = 1 AND ig.STATUS='Running', ig.STATUS, IIF(Ig.is_checks_printed = 1, IIF(Ig.is_on_hold = 1, Ig.status
+                    + '-cp(H)', Ig.status + '-cp'), Ig.status))) AS Invoicegroupstatus,
                     FORMAT(Ig.due_date, 'yyyy-MM-dd') AS Duedate,
                     FORMAT(Ig.pay_date, 'yyyy-MM-dd') AS Paydate,
                     ISNULL(Tinvc.num_of_invoices, 0) AS Numberofinvoices,
