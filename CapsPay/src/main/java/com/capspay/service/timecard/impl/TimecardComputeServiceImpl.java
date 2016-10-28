@@ -1995,11 +1995,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		String dayType = EMPTY_STRING;
 		
-		if (i == 0) {
+		if (i == 0 && !isDownDay) {
 			if (htgDetails.getIsFirstWeek() == 1) {
 				dayType = "1";
 			} else {
 				dayType = "2";
+			}
+		} else if (isDownDay) {
+			if (day == 1 && !TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
+				dayType = "4";
+			} else {
+				dayType = "3";
 			}
 		} else {
 			if (htgDetails.getFirstDayToCount() == i) {
