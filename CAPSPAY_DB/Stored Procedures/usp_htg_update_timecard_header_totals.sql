@@ -31,7 +31,8 @@ AS
                                                              AND tcg.is_deleted = 0
                  WHERE      tch.is_deleted = 0
 			  -- Including Fringe Amounts as per ticket #1033
-                           -- AND (ISNULL(tcg.pay_type_code, '') NOT LIKE 'FR%' OR ISNULL(tch.timecard_type_id, 0) = 5)
+                            AND (((ISNULL(tcg.pay_type_code, '') NOT LIKE 'FR%' AND ISNULL(tch.timecard_type_id, 0) != 5)
+							OR ISNULL(tch.timecard_type_id, 0) = 5))
                             AND tch.timecard_header_id = @P_Timecard_Header_Id
                  --Expenses
                  UNION ALL
@@ -46,7 +47,7 @@ AS
                  INNER JOIN Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
                                                                      AND exp_def.is_deleted = 0
                  WHERE      tch.is_deleted = 0
-                            --AND ISNULL(exp_def.expense_code, '') NOT LIKE 'FR%' -- Including Fringe Amounts as per ticket #1033
+                            AND ISNULL(exp_def.expense_code, '') NOT LIKE 'FR%' -- Including Fringe Amounts as per ticket #1033
                             AND ISNULL(tch.timecard_type_id, 0) != 5
                             AND tch.timecard_header_id = @P_Timecard_Header_Id
                   --Other Pay
@@ -63,7 +64,7 @@ AS
                                                                               AND other_pay_def.is_deleted = 0
                   WHERE      tch.is_deleted = 0
                              AND ISNULL(tch.timecard_type_id, 0) != 5
-                            -- AND ISNULL(other_pay_def.other_pay_code, '') NOT LIKE 'FR%' -- Including Fringe Amounts as per ticket #1033
+                             AND ISNULL(other_pay_def.other_pay_code, '') NOT LIKE 'FR%' -- Including Fringe Amounts as per ticket #1033
                              AND tch.timecard_header_id = @P_Timecard_Header_Id) AS a
 
           BEGIN TRAN
