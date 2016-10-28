@@ -520,18 +520,6 @@ public class HtgServiceImpl implements HtgService
 			
 		}
 		
-		// Check weekly OT Limit
-		if (otRule.getWeekOtAfter().compareTo(NINTY_NINE) < 0 && cdRule.getIsIncludeInWeeklyOt() == 1) {
-			if (ALL.equalsIgnoreCase(otRule.getWorkTotalDaysToCount())
-					|| (STR_DAY1_TO_6.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && timecardDay.getGridConsecutiveDay() <= 6)
-					|| (STR_DAY1_TO_5.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && timecardDay.getGridConsecutiveDay() <= 5)
-					|| (ALL_WORKING_DAY.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) 
-							&& (TC_STATUS_HOA.equalsIgnoreCase(timecardDay.getWorkStatus()) 
-									|| TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus())))) {
-				modifiedPunchList = checkForWeeklyOt(htgDetails, timecardDay, otRule, mpRule, codRule, modifiedPunchList);	
-			}
-		}
-		
 		if (StringUtils.isNotBlank(cdRule.getPensionCode()) && PENSION_CODE_PAID.equalsIgnoreCase(cdRule.getPensionCode())) {
 			timecardDay.setPensionHours(BigDecimal.ZERO);
 		} else if (PUNCH_TYPE_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()) && StringUtils.isNotBlank(cdRule.getPensionCode()) && !STR_NONE.equalsIgnoreCase(cdRule.getPensionCode())) { 
@@ -1071,8 +1059,7 @@ public class HtgServiceImpl implements HtgService
 						tcg.setPayTypeCode("HOL");
 					} else if ("CANC".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 						tcg.setPayTypeCode("CANC");
-					} else if ("HWDAY".equalsIgnoreCase(timecardDay.getWorkStatus()) 
-							|| ("WORK".equalsIgnoreCase(timecardDay.getWorkStatus()) && timecardDay.getIsHoliday() == 1)) {
+					} else if ("HWDAY".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 						tcg.setPayTypeCode("HWDAY");
 					} else if ("DOWN".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 						tcg.setPayTypeCode("DOWN");
@@ -3324,6 +3311,16 @@ public class HtgServiceImpl implements HtgService
 			htgDayPunchData2.setIsCalculated(0);
 		}
 		
+		// Check weekly OT Limit
+		if (otRule.getWeekOtAfter().compareTo(NINTY_NINE) < 0 && cdRule.getIsIncludeInWeeklyOt() == 1) {
+			if (ALL.equalsIgnoreCase(otRule.getWorkTotalDaysToCount())
+					|| (STR_DAY1_TO_6.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && tcd.getGridConsecutiveDay() <= 6)
+					|| (STR_DAY1_TO_5.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && tcd.getGridConsecutiveDay() <= 5)
+					|| (ALL_WORKING_DAY.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())))) {
+				correctPunchList = checkForWeeklyOt(crewTimeCardHtgDetails, tcd, otRule, mpRule, codRule, correctPunchList);	
+			}
+			
+		}
 		return correctPunchList;
 	}
 	
@@ -3792,6 +3789,7 @@ public class HtgServiceImpl implements HtgService
 		if (htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
 			hoursPerDay = htgDetails.getDailyGuaranteeHours();
 		}
+		
 		
 		if (timecardDay.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
 			htgDetails.setDailyMinCall(timecardDay.getMinimumCallHours());
