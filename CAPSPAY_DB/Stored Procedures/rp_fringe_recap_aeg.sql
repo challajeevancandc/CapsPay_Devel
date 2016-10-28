@@ -466,6 +466,9 @@ AS
                                    AND inv.invoice_num <= @P_Invoice_To)
                                OR (batch.batch_id >= @P_Batch_From
                                    AND batch.batch_id <= @P_Batch_To))
+                         AND (@P_Cpjob_Ids IS NULL
+                               OR (cliProd.prod_job_num IN (SELECT cpjn_id
+                                                            FROM   #tmp_cpjn_id)))
                          AND inv_grp.is_deleted = 0) AS a
 
       --INSERT INTO @V_Timecard_Header_Id
