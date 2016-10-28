@@ -112,6 +112,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Batch Status',
 				hidden : true,
 				reference : 'hiddenBatchStatus'
+			}, {
+				fieldLabel : 'Batch Total Gross',
+				hidden : true,
+				reference : 'batchTotalGross'
+			}, {
+				fieldLabel : 'Batch Total Estimated Gross',
+				hidden : true,
+				reference : 'batchTotalEstimatedGross'
 			}]
 		}
 

@@ -888,16 +888,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.enableOrDisableAllButtons(true);
 						me.batchStatusUpdateFeeOnly(process);
 					}
-				} else if (batchType == 'Reissue-Checks') {
+				} else if (batchType == 'Reissue-Checks' 
+					&& parseFloat(me.lookupReference('batchTotalEstimatedGross').getValue()) != parseFloat(me.lookupReference('batchTotalGross').getValue())) {
 					// Reissue checks batch cannot have total time card gross greater than 0.
-					var totalBatchTcGross = 0;
-					me.lookupReference('timecardGrid').getStore().each(function(record,id){
-						totalBatchTcGross += record.data.totalGross;
-					});
-					
-					if (totalBatchTcGross != 0){
-						Helper.showMessage("Error", "Cannot approve Batch because Total Gross is not equal to 0 (zero).", btn, Ext.MessageBox.ERROR);
-					}
+					Helper.showMessage("Error", "Cannot approve Batch because Total Gross is not equal to 0 (zero).", btn, Ext.MessageBox.ERROR);
 				} else {
 					if (timecardscount == 0) {
 						Helper.showMessage("Error", "There are no timecards in this Batch and the Batch Type is not Fee Only.", btn, Ext.MessageBox.ERROR);
@@ -2110,7 +2104,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
 					}
 					var totalGross = "";
+					me.lookupReference('batchTotalGross').setValue(0);
+					me.lookupReference('batchTotalEstimatedGross').setValue(0);
 					if (timecardDetail.batchTotalGross != null && timecardDetail.batchTotalEstimatedGross != null) {
+						me.lookupReference('batchTotalGross').setValue(parseFloat(timecardDetail.batchTotalGross));
+						me.lookupReference('batchTotalEstimatedGross').setValue(parseFloat(timecardDetail.batchTotalEstimatedGross));
 						if (parseFloat(timecardDetail.batchTotalGross) == parseFloat(timecardDetail.batchTotalEstimatedGross)) {
 							totalGross = Ext.util.Format.number(timecardDetail.batchTotalGross, '0,000.00') + "     " + "=";
 						} else {
