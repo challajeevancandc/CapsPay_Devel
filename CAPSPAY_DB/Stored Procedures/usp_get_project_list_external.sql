@@ -179,7 +179,7 @@ AS
                       '01-details' AS Detail_type
       INTO            #project_list
       FROM            Capspay.Cl_Project proj
-      LEFT JOIN      Capspay.Sys_Security_User proj_usr ON proj_usr.security_user_id = proj.updated_by
+      INNER JOIN      Capspay.Sys_Security_User proj_usr ON proj_usr.security_user_id = proj.updated_by
                                                             AND proj_usr.is_deleted = 0
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Proj.project_special_rule_id = Psr.project_special_rule_id
                                                              AND Psr.is_deleted = 0
@@ -242,7 +242,7 @@ AS
       LEFT JOIN       Capspay.Cl_Client_Billing_Contact cbc ON Cbc.client_billing_contact_id = Proj.client_billing_contact_id
                                                                AND Cbc.is_deleted = 0
       WHERE           Proj.is_deleted = 0
-                      -- AND isnull(max_batch_work_date.batch_work_date, proj.updated_on) >= DATEADD(Month, -6, format(GETDATE(), 'yyyy-MM-dd'))
+                      AND isnull(max_batch_work_date.batch_work_date, proj.updated_on) >= DATEADD(Month, -6, format(GETDATE(), 'yyyy-MM-dd'))
                       AND Proj.client_id = @P_Client_Id
                       AND (@P_Project_Id IS NULL
                             OR Proj.project_id = @P_Project_Id)
