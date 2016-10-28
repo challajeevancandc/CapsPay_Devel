@@ -321,12 +321,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 
+		int startIndex = 0;
 		// if producer start of week not applied. Determine start of week
 		if (!isProdStartWeekApplied && tch.getDayOverride() == 0) {
 			determineStartOfWeek(tch, htgDetails, firstDataEntryDay);
 		} else if (tch.getDayOverride() != 0) {
 			tcd.setGridConsecutiveDay(tch.getDayOverride() - 1);
 			tcd.setGridDayNumber(tch.getDayOverride() - 1);
+			startIndex = firstDataEntryDay;
 		}
 
 		dayNumber = tcd.getGridDayNumber();
@@ -335,7 +337,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Iterate all day data, determine day numbering
 		htgDetails.setIsPreviousDayIdle(0);
 		
-		for (int i = 0; i < timecardDayCount; i++) {
+		for (int i = startIndex; i < timecardDayCount; i++) {
 
 			tcd = timecardDayList.get(i);
 			tcd.setGridIndex(i);
