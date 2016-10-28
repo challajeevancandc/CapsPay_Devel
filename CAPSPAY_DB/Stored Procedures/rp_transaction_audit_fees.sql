@@ -168,7 +168,7 @@ AS
                  CAST(NULL AS CHAR(255)) AS union_id,
                  CAST(NULL AS CHAR(50)) AS schedule_code,
                  CAST(NULL AS CHAR(50)) AS contract_type,
-                 CAST(NULL AS CHAR(50)) AS contract_name,
+                 CAST(NULL AS CHAR(128)) AS contract_name,
                  CAST(NULL AS CHAR(50)) AS wcomp_type_code,
                  --    dedType.sort_order,
                  dedType.deduction_type_id AS sort_order,
