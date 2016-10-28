@@ -87,7 +87,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 			minWidth : 300
 		},
 		valueField : 'state',
-		allowBlank : false,
 		maxWidth : 250,
 		width : '100%',
 		displayField : 'name',
