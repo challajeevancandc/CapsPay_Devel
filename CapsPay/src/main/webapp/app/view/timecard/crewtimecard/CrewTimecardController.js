@@ -5425,6 +5425,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		me.timecardHeaderId = null;
 		me.lookupReference('timecardHeaderId').setValue(null);
+		me.lookupReference('textIdReference').setValue(null);
 		me.requestType = "NewTimesSameEmployee";
 		// Increment Start Date by 1 Week
 		me.lookupReference('startofWeekField').getRawValue();
@@ -5475,6 +5476,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	onInputNextTimecardBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('timecardHeaderPanel').reset();
+		me.lookupReference('textIdReference').setValue(null);
 		if (me.crewTimecardData) {
 			me.crewTimecardData.timecardHeaderId = null;
 		}
@@ -5506,7 +5508,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		me.timecardHeaderId = null;
 		me.lookupReference('timecardHeaderId').setValue(null);
-		
+		me.lookupReference('textIdReference').setValue(null);
 		if (me.crewTimecardData) {
 			me.crewTimecardData.timecardHeaderId = null;
 		}
@@ -5537,6 +5539,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	onRetainTimesForNextTimecardBtnClick : function(btn) {
 		var me = this;
 		me.timecardHeaderId = null;
+		me.lookupReference('textIdReference').setValue(null);
 		if (me.crewTimecardData) {
 			me.crewTimecardData.timecardHeaderId = null;
 		}
