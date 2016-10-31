@@ -5094,7 +5094,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// set default expense date
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
 			expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.projectLocationId);
-
+			
+			if (Helper.getClientType() != 'COMMERCIAL') {
+				var trackingkeyValue = {
+					tk1Name : me.lookupReference('tk1Name').getValue(),
+					tk2Name : me.lookupReference('tk2Name').getValue(),
+					tk3Name : me.lookupReference('tk3Name').getValue(),
+					tk4Name : me.lookupReference('tk4Name').getValue(),
+					tk5Name : me.lookupReference('tk5Name').getValue(),
+					tk6Name : me.lookupReference('tk6Name').getValue(),
+					tk7Name : me.lookupReference('tk7Name').getValue(),
+					tk8Name : me.lookupReference('tk8Name').getValue(),
+					tk9Name : me.lookupReference('tk9Name').getValue(),
+					tk10Name : me.lookupReference('tk10Name').getValue()
+				};
+				expenseViewController.setDefaultTrackingKeyValues = trackingkeyValue;
+				expenseViewController.lookupReference('tk1Name').setValue(trackingkeyValue.tk1Name);
+				expenseViewController.lookupReference('tk2Name').setValue(trackingkeyValue.tk2Name);
+				expenseViewController.lookupReference('tk3Name').setValue(trackingkeyValue.tk3Name);
+				expenseViewController.lookupReference('tk4Name').setValue(trackingkeyValue.tk4Name);
+				expenseViewController.lookupReference('tk5Name').setValue(trackingkeyValue.tk5Name);
+				expenseViewController.lookupReference('tk6Name').setValue(trackingkeyValue.tk6Name);
+				expenseViewController.lookupReference('tk7Name').setValue(trackingkeyValue.tk7Name);
+				expenseViewController.lookupReference('tk8Name').setValue(trackingkeyValue.tk8Name);
+				expenseViewController.lookupReference('tk9Name').setValue(trackingkeyValue.tk9Name);
+				expenseViewController.lookupReference('tk10Name').setValue(trackingkeyValue.tk10Name);
+			}
+			
 			if (me.crewTimecardData.timecardHeaderId == null || me.crewTimecardData.timecardHeaderId == 0) {
 				if (me.expenseList.length > 0) {
 					expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
@@ -5121,6 +5147,25 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			throw e;
 		}
 
+	},
+	
+	setDefaultTrackingKeyValues : function() {
+		var me = this;
+		if (Helper.getClientType() != 'COMMERCIAL') {
+			var trackingkeyValues = {
+				tk1Name : me.lookupReference('tk1Name').getValue(),
+				tk2Name : me.lookupReference('tk2Name').getValue(),
+				tk3Name : me.lookupReference('tk3Name').getValue(),
+				tk4Name : me.lookupReference('tk4Name').getValue(),
+				tk5Name : me.lookupReference('tk5Name').getValue(),
+				tk6Name : me.lookupReference('tk6Name').getValue(),
+				tk7Name : me.lookupReference('tk7Name').getValue(),
+				tk8Name : me.lookupReference('tk8Name').getValue(),
+				tk9Name : me.lookupReference('tk9Name').getValue(),
+				tk10Name : me.lookupReference('tk10Name').getValue()
+			};
+			
+		}
 	},
 	getLastWorkedDate : function() {
 		var me = this;
