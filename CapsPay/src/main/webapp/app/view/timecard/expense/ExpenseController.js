@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	employeeGross : null,
 	isOneDaySag : null,
 	isNegativeTimeCard : false,
+	setDefaultTrackingKeyValues : null,
 	onExpenseViewRender : function() {
 		var me = this;
 		if (!Helper.isInternalUser()) {
@@ -185,6 +186,19 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 		// set default expense date
 		me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
+		
+		if (Helper.getClientType() != 'COMMERCIAL' && me.setDefaultTrackingKeyValues) {
+			me.lookupReference('tk1Name').setValue(me.setDefaultTrackingKeyValues.tk1Name);
+			me.lookupReference('tk2Name').setValue(me.setDefaultTrackingKeyValues.tk2Name);
+			me.lookupReference('tk3Name').setValue(me.setDefaultTrackingKeyValues.tk3Name);
+			me.lookupReference('tk4Name').setValue(me.setDefaultTrackingKeyValues.tk4Name);
+			me.lookupReference('tk5Name').setValue(me.setDefaultTrackingKeyValues.tk5Name);
+			me.lookupReference('tk6Name').setValue(me.setDefaultTrackingKeyValues.tk6Name);
+			me.lookupReference('tk7Name').setValue(me.setDefaultTrackingKeyValues.tk7Name);
+			me.lookupReference('tk8Name').setValue(me.setDefaultTrackingKeyValues.tk8Name);
+			me.lookupReference('tk9Name').setValue(me.setDefaultTrackingKeyValues.tk9Name);
+			me.lookupReference('tk10Name').setValue(me.setDefaultTrackingKeyValues.tk10Name);
+		}
 
 		if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null)) {
 			me.lookupReference('saveButton').enable();
