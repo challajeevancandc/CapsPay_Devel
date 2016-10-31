@@ -251,6 +251,8 @@ AS
                       AND (@P_Is_Client_User = 0
                             OR @P_Is_Client_User IS NULL
                             OR pb.is_internal_use <> @P_Is_Client_User)
+					  AND (@P_Is_Client_User = 0 
+							OR (@P_Is_Client_User = 1 AND (tc_type.Timecard_Type_Id != 5)))
 
       SELECT TOP 0 *
       INTO   #tmp_results
