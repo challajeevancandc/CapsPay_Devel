@@ -1807,7 +1807,7 @@ SELECT     CASE @P_Aggregate_By
                  MAX(generic_keys_union_ded.idtimecard_day),
                  'D' AS TxType,-- Fringe or Union Deduction
                  cont.contract_id,
-                 generic_keys_union_ded.idscheduleoccupation,
+                 generic_keys_union_ded.idscheduleoccupation AS idscheduleoccupation,
                  ded_type.deduction_type AS fringe_sub_type,
                  isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
                  MAX(iif(tcHeader.start_of_week > generic_keys_union_ded.payroll_end_date, tcHeader.start_of_week, generic_keys_union_ded.payroll_end_date)) AS payroll_end_date,
@@ -1844,7 +1844,9 @@ SELECT     CASE @P_Aggregate_By
                  MAX(BenefitGroup.benefit_group),
                  -- SPACE(20) AS benefit_group,
                  MAX(cbg.benefit_grp_id)
-      FROM       #generic_keys_union_ded generic_keys_union_ded
+      FROM       (SELECT aggregate_by,idinvoice,ideor_employee,ssn,ideor_loan_out_corp,idpay_sheet,idclient,idtimecard_header,idunionlocal,idcontract,MAX(idtimecard_day) AS idtimecard_day,is_date_range,MAX(payroll_end_date) AS payroll_end_date,MAX(idscheduleoccupation) AS idscheduleoccupation FROM #generic_keys_union_ded
+	 GROUP BY aggregate_by,idinvoice,ideor_employee,ssn,ideor_loan_out_corp,idpay_sheet,idclient,idtimecard_header,idunionlocal,idcontract,is_date_range
+	 ) generic_keys_union_ded 
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON generic_keys_union_ded.idtimecard_header = tcHeader.timecard_header_id
                                                         AND tcHeader.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Type tt ON tcHeader.timecard_type_id = tt.timecard_type_id
@@ -1953,7 +1955,7 @@ SELECT     CASE @P_Aggregate_By
                  MAX(generic_keys_ded.idtimecard_day),
                  'D' AS TxType,-- Fringe or Union Deduction
                  cont.contract_id,
-                 generic_keys_ded.idscheduleoccupation,
+                 generic_keys_ded.idscheduleoccupation AS idscheduleoccupation,
                  ded_type.deduction_type AS fringe_sub_type,
                  isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
                  MAX(iif(tcHeader.start_of_week > generic_keys_ded.payroll_end_date, tcHeader.start_of_week, generic_keys_ded.payroll_end_date)) AS payroll_end_date,
@@ -1991,7 +1993,9 @@ SELECT     CASE @P_Aggregate_By
                  MAX(BenefitGroup.benefit_group),
                  -- space(20) as benefit_group,
                  MAX(cbg.benefit_grp_id)
-      FROM       #generic_keys_ded generic_keys_ded
+      FROM       (SELECT aggregate_by,idinvoice,ideor_employee,ssn,ideor_loan_out_corp,idpay_sheet,idclient,idtimecard_header,idunionlocal,idcontract,MAX(idtimecard_day) AS idtimecard_day,is_date_range,MAX(payroll_end_date) AS payroll_end_date,MAX(idscheduleoccupation) AS idscheduleoccupation FROM #generic_keys_union_ded
+	 GROUP BY aggregate_by,idinvoice,ideor_employee,ssn,ideor_loan_out_corp,idpay_sheet,idclient,idtimecard_header,idunionlocal,idcontract,is_date_range
+	 ) generic_keys_ded
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON generic_keys_ded.idtimecard_header = tcHeader.timecard_header_id
                                                         AND tcHeader.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Type tt ON tcHeader.timecard_type_id = tt.timecard_type_id
