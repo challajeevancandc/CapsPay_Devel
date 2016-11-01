@@ -6,6 +6,8 @@ SET ANSI_NULLS ON
 
 GO
 
+
+
 CREATE PROCEDURE [CapsPay].[rp_monthly_union_720] @pOffice            VARCHAR(50),
                                                   @pClient_from       VARCHAR(50),
                                                   @pClient_to         VARCHAR(50),
@@ -1549,9 +1551,9 @@ AS
                          idproject_employee,
                          occ_description,
                          check_date,
-                         MIN(dues) AS dues,
-                         MAX([401k]) AS [401k],
-                         MAX(iap) AS iap
+                         sum(dues) AS dues,
+                         sum([401k]) AS [401k],
+                         sum(iap) AS iap
                   FROM   #tDeductions
                   GROUP  BY
                    aggregate1,
