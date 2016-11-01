@@ -1497,6 +1497,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// record.set("e_waive_150", false);
 		record.set("rvHours", "");
 		record.set("rvHoursOverride", "");
+		record.set("projectLocationId", "");
 		record.set("locationId", "");
 		record.set("locationCode", "");
 		record.set("workState", "");
@@ -1875,6 +1876,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			record.set("rvHours", "");
 			record.set("rvHoursOverride", "");
 			record.set("locationId", "");
+			record.set("projectLocationId", "");
 			record.set("locationCode", "");
 			record.set("workState", "");
 			record.set("jobTitle", "");
@@ -5487,7 +5489,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('estimatedGrossField').setValue('0.00');
 			me.lookupReference('employeeGrossField').setValue('0.00');
 			me.lookupReference('computedByInfoLbl').setValue('');
-		}	
+		}
 	},
 	
 	getFollowingStartDate: function() {
