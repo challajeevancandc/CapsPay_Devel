@@ -248,7 +248,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (timecardDayDto.getLocationId() == null || timecardDayDto.getLocationId() == 0) {
 					timecardDay.setLocationId(null);
 					timecardDay.setProjectLocationId(null);
+				} else if (timecardDayDto.getLocationId() == crewTimecardDto.getLocationId()) {
+					timecardDay.setLocationId(null);
+					timecardDay.setProjectLocationId(null);
 				}
+				
 				timecardDay.setIsNdb(timecardDayDto.getIsNdb() == 0 ? 0 : 1);
 				if (crewTimecardDto.getIsNdbAllowed() == 0) {
 					timecardDay.setNdbTimeIn(BigDecimal.ZERO);
@@ -268,7 +272,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						timecardDay.setOccupationId(timecardDayDto.getOccupationId());
 					}
 				}
-
+				
 				timecardDay.setGridIndex(timecardDayDto.getGridIndex());
 				timecardDay.setGridDayOfWeek(timecardDayDto.getGridDayNumber());
 				timecardDay.setGridWorkDayNumber(timecardDayDto.getGridConsecutiveDay());
