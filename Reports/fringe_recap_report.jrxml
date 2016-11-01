@@ -2,8 +2,8 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Fringe Recap Report" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="3016aa95-b818-4e14-901e-8929152de606">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="3.6300000000000017"/>
-	<property name="ireport.x" value="343"/>
+	<property name="ireport.zoom" value="1.8627639691774662"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -70,11 +70,11 @@
 		<parameterDescription><![CDATA[Due Date]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkDate_from" class="java.util.Date" isForPrompting="false">
+	<parameter name="pWorkDate_from" class="java.util.Date">
 		<parameterDescription><![CDATA[Work Date]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkDate_to" class="java.util.Date" isForPrompting="false">
+	<parameter name="pWorkDate_to" class="java.util.Date">
 		<parameterDescription><![CDATA[Work Date]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -805,7 +805,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<font fontName="Arial" size="7" isBold="true" isItalic="false" isUnderline="false"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{clientCount} >= 1 ? $F{Client_Name} : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{clientCount} == 1 ? $F{Client_Name} : ""]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" evaluationTime="Report">
 				<reportElement uuid="d2605b8a-22ce-48b1-b85d-aa92e8430201" mode="Opaque" x="437" y="19" width="312" height="14" forecolor="#333300" backcolor="#FFFFCC"/>
