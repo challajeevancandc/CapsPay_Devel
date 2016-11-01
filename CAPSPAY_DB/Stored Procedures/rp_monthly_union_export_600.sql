@@ -89,6 +89,12 @@ AS
       --  -----------------------------------
       SET @V_Param_String = ''
 
+	   IF @P_Invoice_Group_To IS NULL SET @P_Invoice_Group_To=@P_Invoice_Group_From
+
+	   IF @P_Invoice_To IS NULL SET @P_Invoice_To=@P_Invoice_From
+
+	   IF @P_Batch_To IS NULL SET @P_Batch_To=@P_Batch_From
+
       IF @P_Office IS NOT NULL
         BEGIN
             SET @V_Param_String = concat(@V_Param_String, 'Office: ', @P_Office, ';    ')
