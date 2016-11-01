@@ -1556,17 +1556,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 			columns : [{
 				text : 'Comment',
 				dataIndex : 'note',
-				flex : 1,
-				minWidth : 350
+				flex : 0.5,
+				minWidth : 300,
+				cellWrap : true
 			}, {
 				text : 'By',
 				dataIndex : 'userId',
-				// flex : 1,
 				minWidth : 120
 			}, {
 				text : 'Date',
 				dataIndex : 'updateDatetime',
-				// flex : 1,
 				minWidth : 120
 			}],
 			bind : {
@@ -1626,7 +1625,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				labelAlign : 'top',
 				// margin : '5 0 0 0',
 				allowBlank : false,
-				width : '70%',
+				width : '50%',
 				height : '20',
 				name : 'note'
 			}, {
