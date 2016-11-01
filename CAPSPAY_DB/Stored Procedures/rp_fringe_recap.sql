@@ -705,6 +705,7 @@ AS
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
       INNER JOIN Capspay.Cl_Client clc ON inv_grp.client_id = clc.client_id
+	  LEFT JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = batch.Batch_Id AND tch.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0) = cliProd.client_prod_job_num_id
       WHERE      (inv_grp.eor_id = @P_Eor
                   AND (@P_Invoice_Group_Id_From IS NULL
@@ -737,6 +738,7 @@ AS
                                  AND @P_Invoice_Num_From = @P_Invoice_Num_To)
                              OR (@P_Batch_From IS NOT NULL
                                  AND @P_Batch_From = @P_Batch_To)))
+				  AND tch.Timecard_Header_Id IS NULL
                   AND (@P_Ssn_From IS NULL
                        AND @P_Work_State IS NULL
                        AND @P_Res_State IS NULL)
