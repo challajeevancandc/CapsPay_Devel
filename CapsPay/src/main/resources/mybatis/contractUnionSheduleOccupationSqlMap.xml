@@ -70,6 +70,7 @@
 		        AND ( srmax.effective_date IS NULL
 		              OR t2.effective_date = srmax.effective_date
 		            )
+		        AND t1.is_active = 1
 		        AND t1.is_deleted = 0
 		 ORDER BY t1.OCC_CODE ,
 		        t1.DESCRIPTION;
