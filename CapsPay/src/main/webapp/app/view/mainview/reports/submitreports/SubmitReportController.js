@@ -55,7 +55,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				 * 
 				 */
 				case 'LOOKUPCOMBO':
-					fields = this.createCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+					
+					if (paramsList[i].get('parameterName') == 'pStatus' || paramsList[i].get('parameterName') == 'pSortBy') {
+						fields = this.createStatusCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+					} else {
+						fields = this.createCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+					}
 					break;
 				case 'DATERANGE':
 					fields = this.createDateRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
@@ -585,6 +590,59 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		return cmb;
 	},
 	
+	createStatusCombo : function(record, i, defaultValues, name) {
+		var me = this;
+		var cmb = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			margin : '5 0 0 0',
+			items : [{
+				columnWidth : 0.20,
+				maxWidth : 100,
+				xtype : 'displayfield',
+				labelSeparator : '',
+				fieldLabel : record.get('parameterPrompt')
+			}, {
+				columnWidth : 0.10,
+				maxWidth : 15,
+				xtype : 'checkbox',
+				margin : '1 0 0 10',
+				inputValue : 1,
+				uncheckedValue : 0,
+				// checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+				reference : 'cbLookup' + i,
+				listeners : {
+					change : 'onLookupStatusComboCheckBoxClick'
+				}
+			}, {
+				columnWidth : 0.35,
+				maxWidth : 350,
+				xtype : 'container',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [{
+					xtype : 'combo',
+					selectOnFocus : true,
+					name : name,
+					margin : '0 0 0 10',
+					valueField : 'sourceReportValue',
+					displayField : 'sourceDisplayValue',
+					queryMode : 'local',
+					disabled : true,
+					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+					store : me.populateStore(record),
+					reference : 'cmbLookup' + i
+				}]
+			}]
+		});
+
+		return cmb;
+	},
+	
 	onChangeCombo : function(cmb, field) {
 		var me = this;
 		var comboRef = cmb.getReference();
@@ -619,7 +677,23 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 		}
 	},
-	
+	onLookupStatusComboCheckBoxClick : function(field, newValue, oldValue, eOpts) {
+		var me = this;
+		var currentChkBoxRef = field.getReference();
+		if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
+			var num = currentChkBoxRef.replace('cbLookup', '');
+			var cmbLookup = 'cmbLookup' + num;
+			if (field.getValue()) {
+				me.lookupReference(cmbLookup).enable();
+				me.lookupReference(cmbLookup).focus();
+			} else {
+				if (me.lookupReference(cmbLookup).getValue()) {
+					me.lookupReference(cmbLookup).setValue('');
+				}
+				me.lookupReference(cmbLookup).disable();
+			}
+		}
+	},
 	createDateRange : function(record, i, defaultValues, name) {
 		var me = this;
 		defaultValues = {};
@@ -1137,9 +1211,17 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			if (me.lookupReference('cmbLookup' + i) != null) {
 				if (me.lookupReference('cmbLookup' + i).getValue() != null && me.lookupReference('cbLookup' + i).getValue()) {
 					me.lookupReference('btnSubmitReport').enable();
+					if (me.tempParamList[i].get('parameterName') == 'pStatus' || me.tempParamList[i].get('parameterName') == 'pSortBy') {
+						me.lookupReference('btnSubmitReport').disable();
+					}
 					break;
 				} else if (me.lookupReference('cbLookup' + i).getValue()) {
-					me.lookupReference('btnSubmitReport').enable();
+					if (me.tempParamList[i].get('parameterName') == 'pStatus' || me.tempParamList[i].get('parameterName') == 'pSortBy') {
+						me.lookupReference('btnSubmitReport').disable();
+						break;
+					} else {
+						me.lookupReference('btnSubmitReport').enable();
+					}
 				}
 			}
 			//Lookup Range Combo
@@ -1208,7 +1290,13 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			//Lookup Range Date
 			if (me.lookupReference('fromDate' + i) != null) {
 				if (me.lookupReference('fromDate' + i).getValue() != null && me.lookupReference('cbdateRange' + i).getValue()) {
-					isValid = true;
+					if (me.lookupReference('toDate' + i).getValue() != null && (me.lookupReference('fromDate' + i).getValue() > me.lookupReference('toDate' + i).getValue())) {
+						isValid = false;
+						Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'From date is more recent than the To date.', null, Ext.MessageBox.ALERT);
+						break;
+					} else {
+						isValid = true;
+					}
 				} else if (me.lookupReference('cbdateRange' + i).getValue()) {
 					isValid = false;
 					Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'The From value cannot be blank.', null, Ext.MessageBox.ALERT);
