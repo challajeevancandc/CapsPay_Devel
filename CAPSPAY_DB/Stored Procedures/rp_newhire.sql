@@ -11,9 +11,8 @@ CREATE PROCEDURE Capspay.rp_newhire @Pstatecoderange_From VARCHAR(2),
                                     @Puserid              BIGINT,
                                     @Peor                 BIGINT
 AS
-  BEGIN -- this starts the stored procedure
-      SET Nocount ON; -- does not display informative messages
-      SET TRANSACTION Isolation Level READ Uncommitted; -- read data thats not committed to database
+  BEGIN 
+
       IF isnull(CONVERT(VARCHAR, @Peor), '') = ''
         BEGIN
             SET @Peor = '57'
@@ -28,23 +27,44 @@ AS
             SET @Pprintparams = 0
         END
 
-	   --Handling empty string and zeoroes
-        IF @Pstatecoderange_From = ''
-            SET @Pstatecoderange_From = NULL;
-        IF @Pstatecoderange_To = ''
-            SET @Pstatecoderange_To = NULL;
-        IF @Pemployeetype_From = ''
-            SET @Pemployeetype_From = NULL;
-        IF @Pemployeetype_To = ''
-            SET @Pemployeetype_To = NULL;
-        IF @Phiredate_From = ''
-            SET @Phiredate_From = NULL;
-        IF @Phiredate_To = ''
-            SET @Phiredate_To = NULL;
-        IF @Pstatus = ''
-            SET @Pstatus = NULL;
+      --Handling empty string and zeoroes
+      IF @Pstatecoderange_From = ''
+        SET @Pstatecoderange_From = NULL;
 
-      DECLARE @Paramstr VARCHAR(Max)
+      IF @Pstatecoderange_To = ''
+        SET @Pstatecoderange_To = NULL;
+
+      IF @Pemployeetype_From = ''
+        SET @Pemployeetype_From = NULL;
+
+      IF @Pemployeetype_To = ''
+        SET @Pemployeetype_To = NULL;
+
+      IF @Phiredate_From = ''
+        SET @Phiredate_From = NULL;
+
+      IF @Phiredate_To = ''
+        SET @Phiredate_To = NULL;
+
+      IF @Pstatus = ''
+        SET @Pstatus = NULL;
+
+      DECLARE @Paramstr VARCHAR(Max);
+      DECLARE @Sql NVARCHAR(Max);
+
+      IF OBJECT_ID('tempdb..#tmp_employee_type_id') IS NOT NULL
+        DROP TABLE #tmp_employee_type_id
+
+      CREATE TABLE #tmp_employee_type_id
+        (
+           employee_type_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_employee_type_id Select '
+               + REPLACE(@Pemployeetype_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
 
       SET @Paramstr = ''
 
@@ -66,13 +86,13 @@ AS
 
       IF @Pemployeetype_From IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Employee Type: ', @Pemployeetype_From)
-
-            IF @Pemployeetype_To IS NOT NULL
-               AND @Pemployeetype_To != @Pemployeetype_From
-              SET @Paramstr = concat(@Paramstr, ' to ', @Pemployeetype_To, ';   ')
-            ELSE
-              SET @Paramstr = concat(@Paramstr, ';    ')
+            SET @Paramstr = concat(@Paramstr, 'Employee Type: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                       concat(';', etype.employee_type)
+                                                                                FROM   Capspay.Aa_Employee_Type etype
+                                                                                JOIN   #tmp_employee_type_id ON #tmp_Employee_Type_Id.employee_type_id = etype.employee_type_id
+                                                                                ORDER  BY
+                                                                                 concat(';', etype.employee_type)
+                                                                                FOR Xml Path ('')), 1, 1, '') AS employee_type), ';    ')
         END
 
       IF @Phiredate_From IS NOT NULL
@@ -134,7 +154,8 @@ AS
                  AND (isnull(@Pstatus, 'X') = 'X'
                        OR @Pstatus = eor.status)
                  AND (isnull(@Pemployeetype_From, '') = ''
-                       OR @Pemployeetype_From = etype.Employee_Type_Id)
+                       OR etype.employee_type_id IN (SELECT *
+                                                     FROM   #tmp_employee_type_id))
                  AND (isnull(@Pstatecoderange_From, '') = ''
                        OR @Pstatecoderange_From = eoa.state)
 
@@ -145,7 +166,7 @@ AS
                  psheet.eor_employee_id
       INTO       #nhiregrossemployees
       FROM       Capspay.Ps_Pay_Sheet psheet
-      INNER JOIN #nhire ON #nhire.eor_employee_id = psheet.pay_sheet_id
+      INNER JOIN #nhire ON #nhire.eor_employee_id = psheet.eor_employee_id
                            AND psheet.is_deleted = 0
       ORDER      BY
         psheet.eor_employee_id;
@@ -214,7 +235,7 @@ AS
                  eoradd.zip,
                  eoree.status,
                  concat(ssuser.first_name, ' ', ssuser.last_name) AS AM_cReportUser,
-                 aaeor.corp_code AS AM_cCompany,
+                 aaeor.corp_name AS AM_cCompany,
                  'New Hire Report' AS AM_cTitle,
                  CASE @Pprintparams
                    WHEN 1 THEN
