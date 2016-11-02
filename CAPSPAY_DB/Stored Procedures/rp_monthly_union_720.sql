@@ -813,20 +813,20 @@ AS
         @pInvoice_to,
         @pBatch_from,
         @pBatch_to,
-        NULL,
-        NULL,
         @pOffice,
         @pOffice,
+        NULL,
+        NULL,
         @pClient_from,
         @pProject_from,
-        NULL,
-        NULL,
         @pUnion_from,
         @pUnion_to,
         NULL,
         NULL,
         @pContract_from,
         @pContract_to,
+        NULL,
+        NULL,
         @pInvoiceDate_from,
         @pInvoiceDate_to,
         @pCheckDate_from,
@@ -994,10 +994,10 @@ AS
         @pInvoice_to,
         @pBatch_from,
         @pBatch_to,
-        NULL,
-        NULL,
         @pOffice,
         @pOffice,
+        NULL,
+        NULL,
         @pClient_from,
         @pProject_from,
         NULL,-- union local
@@ -1008,14 +1008,14 @@ AS
         NULL,
         NULL,-- contract name
         NULL,
-        NULL,-- invoice_date
-        NULL,
-        NULL,-- check date
-        NULL,
-        NULL,-- work start date
-        NULL,
-        NULL,-- work state
-        NULL
+        @pInvoiceDate_from,-- invoice_date
+        @pInvoiceDate_to,
+        @pCheckDate_from,-- check date
+        @pCheckDate_to,
+        @pWorkDate_from,-- work start date
+        @pWorkDate_to,
+        @pWorkState_from,-- work state
+        @pWorkState_to
 
 
       INSERT INTO #tEarningsAllGross
@@ -1041,26 +1041,6 @@ AS
                 e.occ_description,
                 e.pay_amount AS pay_amount
       FROM      #stt_earnings e
-      LEFT JOIN [CapsPay].Ps_pay_sheet ON Ps_pay_sheet.pay_sheet_id = e.idpay_sheet
-                                          AND Ps_pay_sheet.is_deleted = 0
-      WHERE
-        -- (ISNULL(e.pay_type_is_vacation,0) = 0 AND ISNULL(e.pay_type_is_holiday,0) = 0)
-        (isnull(@pWorkState_from, '') = ''
-          OR @pWorkState_from <= e.work_state)
-        AND (isnull(@pWorkState_to, '') = ''
-              OR @pWorkState_to >= e.work_state)
-        AND (isnull(@pInvoiceDate_from, '') = ''
-              OR @pInvoiceDate_from <= e.invoice_group_pay_date)
-        AND (isnull(@pInvoiceDate_to, '') = ''
-              OR @pInvoiceDate_to >= e.invoice_group_pay_date)
-        AND (isnull(@pCheckDate_from, '') = ''
-              OR @pCheckDate_from <= Ps_pay_sheet.pay_date)
-        AND (isnull(@pCheckDate_to, '') = ''
-              OR @pCheckDate_to >= Ps_pay_sheet.pay_date)
-        AND (isnull(@pWorkDate_from, '') = ''
-              OR @pWorkDate_from <= e.work_start_date)
-        AND (isnull(@pWorkDate_to, '') = ''
-              OR @pWorkDate_to >= e.work_start_date)
 
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
@@ -1129,20 +1109,20 @@ AS
         @pInvoice_to,
         @pBatch_from,
         @pBatch_to,
-        NULL,
-        NULL,
         @pOffice,
         @pOffice,
+        NULL,
+        NULL,
         @pClient_from,
         @pProject_from,
-        NULL,
-        NULL,
         @pUnion_from,
         @pUnion_to,
         NULL,
         NULL,
         @pContract_from,
         @pContract_to,
+        NULL,
+        NULL,
         @pInvoiceDate_from,
         @pInvoiceDate_to,
         @pCheckDate_from,
@@ -1174,7 +1154,7 @@ AS
                ELSE
                  isnull(invoice_num, '')
              END) AS aggregate1,
-            isnull(CONVERT(VARCHAR, union_id), '') AS aggregate2,
+            isnull(CONVERT(VARCHAR, #stt_deductions.union_id), '') AS aggregate2,
             isnull(contract_type, '') AS aggregate3,
             isnull(contract_name, '') AS aggregate4,
             idtimecard_deduction,
@@ -1185,7 +1165,7 @@ AS
             idinvoice,
             idinvoice_group AS idinvoice_group,
             idproject_employee AS idproject_employee,
-            occ_description,
+            sched_occ.Description AS occ_description,
             pay_sheet_pay_date AS check_date,
             (CASE
                WHEN deduction_type LIKE '%DUES%' THEN
@@ -1206,6 +1186,15 @@ AS
                  0
              END) AS iap
       FROM   #stt_deductions
+	 INNER JOIN
+	 (SELECT tch.Timecard_Header_Id,MAX(tcg.Timecard_Gross_Id) AS max_Timecard_Gross_Id
+	 FROM #stt_deductions
+	 INNER JOIN CapsPay.Tc_Timecard_Header tch ON #stt_deductions.idtimecard_header=tch.Timecard_Header_Id AND tch.Is_Deleted=0
+	 INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+	 GROUP BY tch.Timecard_Header_Id) max_tcg_id ON max_tcg_id.Timecard_Header_Id=#stt_deductions.idtimecard_header
+	 INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Gross_Id = max_tcg_id.max_Timecard_Gross_Id AND tcg.Is_Deleted=0
+	 INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = tcg.Occupation_Id AND occ.Is_Deleted=0
+	 INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id AND sched_occ.Is_Deleted=0
 
       IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
         DROP TABLE #stt_deductions
@@ -1698,20 +1687,20 @@ AS
         @pInvoice_to,
         @pBatch_from,
         @pBatch_to,
-        NULL,
-        NULL,
         @pOffice,
         @pOffice,
+        NULL,
+        NULL,
         @pClient_from,
         @pProject_from,
-        NULL,
-        NULL,
         @pUnion_from,
         @pUnion_to,
         NULL,
         NULL,
         @pContract_from,
         @pContract_to,
+        NULL,
+        NULL,
         @pInvoiceDate_from,
         @pInvoiceDate_to,
         @pCheckDate_from,
@@ -2054,4 +2043,5 @@ AS
       IF OBJECT_ID('tempdb..#tMax_ps_payment') IS NOT NULL
         DROP TABLE #tMax_ps_payment
   ----------------------------------------------------------------------------------------------------
+  
   END
