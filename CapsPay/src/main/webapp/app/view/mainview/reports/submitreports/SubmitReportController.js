@@ -1316,7 +1316,21 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			//Generic Text Range
 			if (me.lookupReference('searchFrom' + i) != null) {
 				if (me.lookupReference('searchFrom' + i).getValue() != '' && me.lookupReference('cbTextFieldRange' + i).getValue()) {
-					isValid = true;
+					if (me.lookupReference('searchTo' + i).getValue() != null && (me.lookupReference('searchFrom' + i).getValue() > me.lookupReference('searchTo' + i).getValue())) {
+						isValid = false;
+						Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'The From value cannot be less than the To value.', null, Ext.MessageBox.ALERT);
+						break;
+					} else if(isNaN(me.lookupReference('searchFrom' + i).getValue())) {
+						isValid = false;
+						Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'For input string: "' + me.lookupReference('searchFrom' + i).getValue() + '"', null, Ext.MessageBox.ALERT);
+						break;
+					} else if(me.lookupReference('searchTo' + i).getValue() != '' && isNaN(me.lookupReference('searchTo' + i).getValue())) {
+						isValid = false;
+						Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'For input string: "' + me.lookupReference('searchTo' + i).getValue() + '"', null, Ext.MessageBox.ALERT);
+						break;
+					} else {
+						isValid = true;
+					}
 				} else if (me.lookupReference('cbTextFieldRange' + i).getValue()) {
 					isValid = false;
 					Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'The From value cannot be blank.', null, Ext.MessageBox.ALERT);
