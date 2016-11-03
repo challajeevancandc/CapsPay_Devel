@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.6500000000000066"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="16"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -174,6 +174,7 @@
 	<field name="micr_line" class="java.lang.String"/>
 	<field name="is_features" class="java.lang.Boolean"/>
 	<field name="is_paperless" class="java.lang.Boolean"/>
+	<field name="controlling_employer_address" class="java.lang.String"/>
 	<variable name="pay_to" class="java.lang.String">
 		<variableExpression><![CDATA[$F{employee_name} + "\n"
 + ( ($F{is_pay_to_agent}==1) ? ($F{agent_name} + "\n") : "" )
@@ -223,7 +224,7 @@
 				<textElement verticalAlignment="Top">
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Employer is " + $F{employer_name} + " " + $F{employer_address1} + ($F{employer_address2}==null || $F{employer_address2}.equals("")?"":" ")  + $F{employer_address2} + ", " + $F{employer_city} + ", " + $F{employer_state} + " " + $F{employer_zip} + " FEIN # " + $F{employer_fed_id}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Payroll Employer is " + $F{employer_name} + " " + $F{employer_address1} + ($F{employer_address2}==null || $F{employer_address2}.equals("")?"":" ")  + $F{employer_address2} + ", " + $F{employer_city} + ", " + $F{employer_state} + " " + $F{employer_zip} + " FEIN # " + $F{employer_fed_id}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="2d56a35f-918f-41b1-9fac-0557443df773" x="0" y="22" width="216" height="22"/>
@@ -900,12 +901,12 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="280">
 			<textField>
 				<reportElement uuid="ab260436-95d3-4555-810c-c43758d0a395" x="0" y="269" width="78" height="11">
-					<printWhenExpression><![CDATA[($F{production_company_memo} != null && !$F{production_company_memo}.equals(""))]]></printWhenExpression>
+					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Production company is:"]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Controlling Employer is:"]]></textFieldExpression>
 			</textField>
 			<subreport>
 				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="572" height="269"/>
@@ -928,11 +929,13 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings.jasper"]]></subreportExpression>
 			</subreport>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="cf3f9ecd-bc8b-4671-b181-c30d05ad10f7" x="78" y="269" width="498" height="11"/>
+				<reportElement uuid="cf3f9ecd-bc8b-4671-b181-c30d05ad10f7" x="78" y="269" width="498" height="11">
+					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
+				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{production_company_memo}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{customer_name}+" "+$F{controlling_employer_address}]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="13">
