@@ -1164,7 +1164,7 @@ AS
             idbatch,
             idinvoice,
             idinvoice_group AS idinvoice_group,
-            idproject_employee AS idproject_employee,
+            tcg.Project_Employee_Id AS idproject_employee,
             sched_occ.Description AS occ_description,
             pay_sheet_pay_date AS check_date,
             (CASE
