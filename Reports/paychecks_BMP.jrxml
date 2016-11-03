@@ -904,7 +904,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Controlling Employer is:"]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Controlling Employer:"]]></textFieldExpression>
 			</textField>
 			<subreport>
 				<reportElement uuid="30fcbb40-131f-4f34-b398-e1ecf3f82a98" x="0" y="0" width="572" height="247"/>
@@ -933,7 +933,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{customer_name}+" "+$F{controlling_employer_address}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{customer_name}+", "+$F{controlling_employer_address}]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="14">
