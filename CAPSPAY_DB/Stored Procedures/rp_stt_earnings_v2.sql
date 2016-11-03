@@ -355,7 +355,7 @@ AS
                      cont.contract_name,
                      cont.description AS contract_description,
                      contType.contract_type,
-                     tcHed.project_employee_id AS idProject_employee,
+                     gross.project_employee_id AS idProject_employee,
                      tcHed.eor_employee_id AS ideor_employee,
                      mast.last_name AS eor_employee_last_name,
                      mast.first_name AS eor_employee_first_name,
