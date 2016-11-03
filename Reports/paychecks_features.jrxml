@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.996500000000009"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="528"/>
+	<property name="ireport.y" value="432"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -735,7 +735,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA["*Your Federal Taxable Wages this period are $" + $V{current_taxable_string}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="40">
+		<band height="39">
 			<staticText>
 				<reportElement uuid="12021eae-b1d0-40a3-8c3b-bf676d3ba920" x="0" y="3" width="44" height="9"/>
 				<textElement>
@@ -758,7 +758,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Job Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b7591129-6d79-444a-a8a7-deb6578ad7c0" x="0" y="31" width="48" height="9"/>
+				<reportElement uuid="b7591129-6d79-444a-a8a7-deb6578ad7c0" x="0" y="30" width="48" height="9"/>
 				<textElement>
 					<font size="7" isBold="true"/>
 				</textElement>
@@ -884,28 +884,28 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{state_allowance}]]></textFieldExpression>
 			</textField>
 			<textField pattern="dd/MM">
-				<reportElement uuid="ba66f052-3edf-49a9-8810-0e81d4ef1026" x="51" y="31" width="69" height="9"/>
+				<reportElement uuid="ba66f052-3edf-49a9-8810-0e81d4ef1026" x="51" y="30" width="69" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd")).format($P{REPORT_SCRIPTLET}.getEndOfWeek($F{pay_period_end}))]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="8">
+		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
-		<band height="258">
+		<band height="280">
 			<textField>
-				<reportElement uuid="9139ad15-77b7-4c63-a1f9-446345a70dd9" x="0" y="247" width="78" height="11">
+				<reportElement uuid="9139ad15-77b7-4c63-a1f9-446345a70dd9" x="0" y="269" width="78" height="11">
 					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Controlling Employer:"]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Controlling Employer :"]]></textFieldExpression>
 			</textField>
 			<subreport isUsingCache="true">
-				<reportElement uuid="125a8f5b-1d4b-45ab-b7a1-b4e94ec6695a" x="0" y="0" width="572" height="247"/>
+				<reportElement uuid="125a8f5b-1d4b-45ab-b7a1-b4e94ec6695a" x="0" y="0" width="572" height="269"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -925,7 +925,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "pay_checks_earnings_features.jasper"]]></subreportExpression>
 			</subreport>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="9244f5ca-d8c1-4409-bcaa-47d611dadcb8" x="78" y="247" width="498" height="11">
+				<reportElement uuid="9244f5ca-d8c1-4409-bcaa-47d611dadcb8" x="78" y="269" width="498" height="11">
 					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
@@ -994,7 +994,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{payment_memo_line}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="25">
+		<band height="36">
 			<line>
 				<reportElement uuid="9a19f0cb-ce5f-4094-ba36-666e1c943f87" x="0" y="1" width="572" height="1"/>
 				<graphicElement>
