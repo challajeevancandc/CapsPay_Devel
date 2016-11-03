@@ -2964,7 +2964,8 @@ AS
                          direct_deposit_memo_amount,
                          note_vacation_paid,
                          note_holiday_paid,
-                         is_features)
+                         is_features,
+						 controlling_employer_address)
             SELECT idclient,
                    invoice_group_id,
                    finalized_date,
@@ -3075,7 +3076,8 @@ AS
                    direct_deposit_memo_amount,
                    note_vacation_paid,
                    note_holiday_paid,
-                   is_features
+                   is_features,
+				   controlling_employer_address
             FROM   #tworkingclone
             WHERE  check_pages_total >= @V_Counter;
 
