@@ -1833,12 +1833,7 @@ AS
                                                               ''
                                                             ELSE
                                                               concat(' ', cl_billing_contact.zip)
-                                                          END, CASE
-                                                                 WHEN isnull(cl_billing_contact.phone1, '') = '' THEN
-                                                                   ''
-                                                                 ELSE
-                                                                   concat(', Phone: ', cl_billing_contact.phone1)
-                                                               END)
+                                                          END)
                       END AS production_company_memo,
                       concat('DIV. ', isnull(emp_m.home_division, ''), ' - DEPT. ', isnull(emp_m.home_department, ''), ' - ', (CASE
                                                                                                                                  WHEN pp.payment_type = 'D' THEN
@@ -2958,7 +2953,10 @@ AS
                          direct_deposit_memo_amount,
                          note_vacation_paid,
                          note_holiday_paid,
-                         is_features)
+                         is_features,  
+						 work_site_employer_address,
+						 productioncompany,
+						 controlling_employer_address)
             SELECT idclient,
                    invoice_group_id,
                    finalized_date,
@@ -3069,7 +3067,10 @@ AS
                    direct_deposit_memo_amount,
                    note_vacation_paid,
                    note_holiday_paid,
-                   is_features
+                   is_features,
+				   work_site_employer_address,
+				   productioncompany,
+				   controlling_employer_address
             FROM   #tworkingclone
             WHERE  check_pages_total >= @V_Counter;
 
