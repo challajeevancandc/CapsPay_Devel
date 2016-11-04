@@ -95,6 +95,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			
 			if (netAmount < 0) {
 				me.recoupAmount = -1 * netAmount;
+			} else {
+				me.recoupAmount = 0;
 			}
 		}		
 				
@@ -103,8 +105,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			netTotalField.setValue('US$' + '0.00');
 			recoupField.setValue('US$' + Ext.util.Format.number(me.recoupAmount, '0.00'));
 		} else {	
-			me.isRecouped = false;
-			me.recoupAmount = eorTaxListStore.getCount() > 0 ? eorTaxListStore.getAt(0).get('recoupAmount') : 0;
+			me.isRecouped = false;			
 			netTotalField.setValue('US$' + Ext.util.Format.number(netAmount, '0.00'));
 			recoupField.setValue('US$' + Ext.util.Format.number(me.recoupAmount, '0.00'));			
 		}	
@@ -195,7 +196,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			return;
 		} else {
 			var netTotal = me.netAmount;
-			console.log('NetTotal Before save', netTotal);
+			//console.log('NetTotal Before save', netTotal);
 			if (netTotal < 0 && !me.isRecouped) {
 				Ext.MessageBox.show({
 					title : 'Error',

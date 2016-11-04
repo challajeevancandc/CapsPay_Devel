@@ -139,11 +139,12 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						if (recoupAmount.compareTo(BigDecimal.ZERO) != 0) {
 							deltaRecoup = deltaAmount.add(BigDecimal.ZERO);
 							recoupAmount = recoupAmount.add(deltaRecoup); 
+							deltaAmount = BigDecimal.ZERO; 
 						} else {
 							deltaRecoup = deltaAmount.subtract(netAmount); 
 							recoupAmount = recoupAmount.add(deltaRecoup);
-						}
-						deltaAmount = deltaAmount.add(BigDecimal.ZERO); 
+							deltaAmount = deltaAmount.add(BigDecimal.ZERO); 
+						}						
 						netAmount = BigDecimal.ZERO;
 					}
 
