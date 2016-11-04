@@ -37,6 +37,7 @@ import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.CountyTax;
@@ -68,7 +69,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	public List<GtnCalculatedTaxData> calculateTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
-		
+		BigDecimal totalWages = BigDecimal.ZERO;
 		try {
 			ste.clearPayrollCalculations();							//Clear employee level fields
 			
@@ -219,9 +220,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				calculatedTaxes.addAll(retrievePopAndHeadTaxes(ste, gtnData));
 			}
 			
+			totalWages = gtnData.getYtdMediWages().add(gtnData.getFedWages());
 			
 			// Calculate MEDICARE 2 taxes.
-			if (gtnData.getIsExemptMedi() == 0 && gtnData.getYtdMediWages().compareTo(new BigDecimal(200000)) >= 0 
+			if (gtnData.getIsExemptMedi() == 0 && totalWages.compareTo(new BigDecimal(200000)) >= 0 
 					&& gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0 && gtnData.getIsBilling() == 0) {
 				// Calculated MEDICARE and MEDICARE 2 taxes separately
 				// ste.clearPayrollCalculations();
