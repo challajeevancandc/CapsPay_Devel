@@ -236,18 +236,18 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 					ssn = ssn.replace(/-/g, "");
 					if (selectedRecord.get('ssn') != ssn) {
 						me.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
-					}
-
-					if (me.parentViewController.type == 'batch-hourtimecard-viewctrl') { // Hour Timecard
-						// close the window
-						try {
-							me.parentViewController.onEmployeeSelect(selectedRecord);
-							me.getView().hide();
-						} catch (e) {
-							// do nothing
+					} else {
+						if (me.parentViewController.type == 'batch-hourtimecard-viewctrl') { // Hour Timecard
+							// close the window
+							try {
+								me.parentViewController.onEmployeeSelect(selectedRecord);
+								me.getView().hide();
+							} catch (e) {
+								// do nothing
+							}
+						} else if (me.parentViewController.type == 'crewtimecard-viewctrl') { // Crew timecard
+							me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
 						}
-					} else if (me.parentViewController.type == 'crewtimecard-viewctrl') { // Crew timecard
-						me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
 					}
 					/*
 					 * else { var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName'); me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn')); me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
