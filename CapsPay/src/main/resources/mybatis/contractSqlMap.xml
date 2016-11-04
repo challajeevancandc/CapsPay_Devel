@@ -54,7 +54,8 @@
                 t1.updated_by AS updateUser,
                 su.user_id AS userId,
                 t1.is_non_union isNonUnion,
-                t1.updated_on AS updateDatetime
+                t1.updated_on AS updateDatetime,
+                t1.Is_Sick_Time_Accrual AS isSickTimeAccrual
         FROM capspay.hg_contract t1
         	LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
             LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by AND su.is_deleted = 0
