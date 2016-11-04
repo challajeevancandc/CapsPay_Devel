@@ -220,7 +220,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				calculatedTaxes.addAll(retrievePopAndHeadTaxes(ste, gtnData));
 			}
 			
-			totalWages = gtnData.getYtdMediWages().add(gtnData.getFedWages());
+			totalWages = gtnData.getYtdMediWages().add(gtnData.getFedWages()).add(gtnData.getFedSupplementalWages());
 			
 			// Calculate MEDICARE 2 taxes.
 			if (gtnData.getIsExemptMedi() == 0 && totalWages.compareTo(new BigDecimal(200000)) >= 0 
