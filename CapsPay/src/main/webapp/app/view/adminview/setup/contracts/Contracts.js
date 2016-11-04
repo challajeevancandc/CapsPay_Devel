@@ -172,6 +172,12 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'isNonUnion'
+		}, {
+			text : 'is Sick Time Accrual',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'isSickTimeAccrual'
 		}
 
 		],

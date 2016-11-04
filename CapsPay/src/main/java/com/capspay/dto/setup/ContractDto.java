@@ -46,6 +46,7 @@ public class ContractDto implements Serializable {
 	private Integer fromContractId;
 	private String userId;
 	private Integer contractTypeId;
+	private Integer isSickTimeAccrual;
 	
 		
 	public Integer getContractId() {
@@ -286,6 +287,14 @@ public class ContractDto implements Serializable {
 
 	public void setContractTypeId(Integer contractTypeId) {
 		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getIsSickTimeAccrual() {
+		return isSickTimeAccrual;
+	}
+
+	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
+		this.isSickTimeAccrual = isSickTimeAccrual;
 	}
 	
 }

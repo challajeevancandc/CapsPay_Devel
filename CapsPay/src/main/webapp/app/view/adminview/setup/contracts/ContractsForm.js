@@ -153,6 +153,10 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				fieldLabel : 'AM Contract Type',
 				maxLength : 20,
 				name : 'amContractType'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Sick Time Accrual',
+				name : 'isSickTimeAccrual'
 			}]
 		}, {
 			columnWidth : 0.5,
