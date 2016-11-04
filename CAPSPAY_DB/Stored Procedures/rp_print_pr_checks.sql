@@ -1,8 +1,3 @@
-SET Quoted_identifier ON
-SET Ansi_nulls ON
-
-Go
-
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(Max),
@@ -271,7 +266,7 @@ AS
            billing_client_name           VARCHAR(100),
            work_site_employer_address    VARCHAR(255),
            productioncompany             VARCHAR(150),
-           controlling_employer_address  VARCHAR(255),
+           controlling_employer_address VARCHAR(255)
         );
 
       CREATE INDEX Idx_tworking_pay_sheet_id
@@ -292,6 +287,7 @@ AS
         @Sql;
 
       /*We need this here because when running report, crystal does a database verify
+      
       with all NULL parameters and it takes a long time if this code isn't here*/
       IF @P_Eor_Id IS NULL
         BEGIN
@@ -601,8 +597,6 @@ AS
 
             SET @V_Is_Pay_Sheet_Reprint_Id = @@ROWCOUNT;
         END;
-
-	   SET Nocount ON;
 
       INSERT #temp_filter_eor_employee
       SELECT     DISTINCT
@@ -1122,7 +1116,6 @@ AS
       GROUP      BY
         ded.pay_sheet_id,
         iif(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0); --	YTD tables
-
       CREATE TABLE #ytd_grs
         (
            pay_sheet_id            BIGINT,
@@ -1310,8 +1303,8 @@ AS
                                                    AND emp_ps.finalized_date >= ig.finalized_date
                                                    AND emp_ps.finalized_year = YEAR(ig.finalized_date)
       WHERE      emp_ps.pay_sheet_id <> ps.pay_sheet_id
-      OR (emp_ps.pay_sheet_id = ps.pay_sheet_id
-          AND tcg.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
+      --OR (emp_ps.pay_sheet_id = ps.pay_sheet_id
+      --    AND tcg.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
       GROUP      BY
         emp_ps.pay_sheet_id,
         emp_ps.finalized_date;
@@ -1915,7 +1908,7 @@ AS
                         ELSE
                           NULL
                       END AS productionCompany,
-                      concat(isnull(cl_billing_contact.addr_line_1, ''), iif(isnull(cl_billing_contact.addr_line_1, '')!='', ', ', ''), 
+				  concat(isnull(cl_billing_contact.addr_line_1, ''), iif(isnull(cl_billing_contact.addr_line_1, '')!='', ', ', ''), 
 				  ISNULL(cl_billing_contact.addr_line_2, ''),iif(ISNULL(cl_billing_contact.addr_line_2, '')!='', ', ', ''), 
 				  ISNULL(cl_billing_contact.city, ''), iif(ISNULL(cl_billing_contact.city, '')!='', ', ', ''),
                       isnull(cl_billing_contact.state, ''), iif(isnull(cl_billing_contact.state, '')!='', ', ', ''),
@@ -2072,8 +2065,9 @@ AS
                                             AND garn_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
       LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                             AND cont_type.is_deleted = 0
-      WHERE           (isnull(@P_Ssn_From, '') = ''
-                        OR @P_Ssn_From <= emp_m.ssn)
+      WHERE           ps.pay_sheet_reprint_id IS NULL
+                      AND (isnull(@P_Ssn_From, '') = ''
+                            OR @P_Ssn_From <= emp_m.ssn)
                       AND (isnull(@P_Ssn_To, '') = ''
                             OR @P_Ssn_To >= emp_m.ssn)
                       AND (isnull(@P_Check_Number_From, '') = ''
@@ -2964,8 +2958,7 @@ AS
                          direct_deposit_memo_amount,
                          note_vacation_paid,
                          note_holiday_paid,
-                         is_features,
-						 controlling_employer_address)
+                         is_features)
             SELECT idclient,
                    invoice_group_id,
                    finalized_date,
@@ -3076,8 +3069,7 @@ AS
                    direct_deposit_memo_amount,
                    note_vacation_paid,
                    note_holiday_paid,
-                   is_features,
-				   controlling_employer_address
+                   is_features
             FROM   #tworkingclone
             WHERE  check_pages_total >= @V_Counter;
 
@@ -3340,7 +3332,7 @@ AS
              billing_client_name,
              work_site_employer_address,
              productioncompany,
-             controlling_employer_address
+		   controlling_employer_address
       FROM   #tworking
       WHERE  isnull(dont_print, 0) = 0
       ORDER  BY
@@ -3470,6 +3462,4 @@ AS
       IF OBJECT_ID('tempdb..tmp_client_id') IS NOT NULL
         DROP TABLE Tmp_Client_Id;
   ----------------------------------------------------------------------------------------------------
-  END;
-
-Go 
+  END; 
