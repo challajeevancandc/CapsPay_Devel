@@ -1461,7 +1461,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				params : Ext.encode(currentForm)
 			};
 			
-			/*me.myMask = new Ext.LoadMask({
+			me.myMask = new Ext.LoadMask({
 				msg : 'Working, Please wait...',
 				target : Ext.ComponentQuery.query('main-reports-submitreport')[0]
 			});
@@ -1477,7 +1477,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
 				}
 			}, 30000);
-			me.sendAjaxRequest('submitReportController/submitReport', params);*/
+			me.sendAjaxRequest('submitReportController/submitReport', params);
 		}
 	},
 
