@@ -176,6 +176,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	private int daysInWeek = 7;
 	private int numberOfDaysWorked = 0;
+	private int isSickTimeAccrual;
 
 	private BigDecimal workWeekHours;
 
@@ -1168,6 +1169,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setHasPriorTcHours(int hasPriorTcHours) {
 		this.hasPriorTcHours = hasPriorTcHours;
+	}
+
+	public int getIsSickTimeAccrual() {
+		return isSickTimeAccrual;
+	}
+
+	public void setIsSickTimeAccrual(int isSickTimeAccrual) {
+		this.isSickTimeAccrual = isSickTimeAccrual;
 	}
 
 }
