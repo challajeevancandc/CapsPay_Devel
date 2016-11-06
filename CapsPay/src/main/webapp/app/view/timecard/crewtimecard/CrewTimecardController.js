@@ -2036,7 +2036,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			overrideButton.enable();
 			var printButton = me.lookupReference('printButton');
-			if (timecardHeaderRecord.get('timecardHeaderId') > 0) {
+			if (timecardHeaderRecord.get('timecardHeaderId') > 0 || me.requestType == "NewTimesSameEmployee") {
 				printButton.enable();
 				refreshButton.enable();
 	
@@ -3297,6 +3297,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.showHideClientProdJobNumColumns(false);
 			// me.lookupReference('cpjnButton').toggle(false);//.setPressed(false);
 			// Enf of Day Grid buttons
+		}
+		if (me.requestType == 'NewTimesSameEmployee') {
+			me.timecardHeaderId = null;
+			me.lookupReference('timecardHeaderId').setValue(null);
+			me.lookupReference('textIdReference').setValue(null);
+			// Increment Start Date by 1 Week
+			me.lookupReference('startofWeekField').getRawValue();
+			
+			if (me.crewTimecardData) {
+				me.crewTimecardData.timecardHeaderId = null;
+			}
+			// Increment Start Date by 1 Week
+			var followingStartDate = me.getFollowingStartDate();
+			if (Ext.isDate(followingStartDate)) {
+				var startOfWeekField = me.lookupReference('startofWeekField');
+				startOfWeekField.setValue(followingStartDate);
+				me.setGridDates(startOfWeekField);
+				me.clearGrid();
+				me.lookupReference('notesField').setValue('');
+				me.lookupReference('estimatedGrossField').setValue('0.00');
+				me.lookupReference('employeeGrossField').setValue('0.00');
+				me.lookupReference('computedByInfoLbl').setValue('');
+			}
 		}
 	},
 
@@ -5661,27 +5684,44 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	onDuplicateEmployeeToFollowingWeekBtnClick : function(btn) {
 		var me = this;
-		me.timecardHeaderId = null;
-		me.lookupReference('timecardHeaderId').setValue(null);
-		me.lookupReference('textIdReference').setValue(null);
 		me.requestType = "NewTimesSameEmployee";
-		// Increment Start Date by 1 Week
-		me.lookupReference('startofWeekField').getRawValue();
-		
-		if (me.crewTimecardData) {
-			me.crewTimecardData.timecardHeaderId = null;
-		}
-		// Increment Start Date by 1 Week
-		var followingStartDate = me.getFollowingStartDate();
-		if (Ext.isDate(followingStartDate)) {
-			var startOfWeekField = me.lookupReference('startofWeekField');
-			startOfWeekField.setValue(followingStartDate);
-			me.setGridDates(startOfWeekField);
-			me.clearGrid();
-			me.lookupReference('notesField').setValue('');
-			me.lookupReference('estimatedGrossField').setValue('0.00');
-			me.lookupReference('employeeGrossField').setValue('0.00');
-			me.lookupReference('computedByInfoLbl').setValue('');
+		me.getNewTimecardSameEmployeeToFollowingWeek();
+	},
+	
+	getNewTimecardSameEmployeeToFollowingWeek : function() {
+		var me = this;
+		try {
+			Helper.showProgressWin('Loading...', 'Please wait...');
+			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			var extraParams = {
+				'eorId' : eorId.getValue(),
+				'clientId' : Helper.getCurrentClientData().clientId,
+				'projectId' : Helper.getCurrentProjectData().projectId,
+				'batchId' : Helper.getBatchId(),
+				'ssn' : me.lookupReference('txtSSN').getValue(),// selectedRecord.get('ssn'),
+				'eorEmployeeId' : me.lookupReference('eorEmployeeIdField').getValue(), //selectedRecord.get('eorEmployeeId'),
+				'timecardHeaderId' : null,
+				'timecardType' : Helper.getTimecardType()
+			};
+			var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
+			storeObject.load(function(records, operation, success) {
+				if (success) {
+					if (operation._response.responseText != "") {
+						
+						var crewTimecardData = Ext.decode(operation._response.responseText);
+						me.crewTimecardData = crewTimecardData;
+						var timecardHeaderData = me.lookupReference('timecardHeaderPanel').getValues();
+						Ext.apply(me.crewTimecardData, timecardHeaderData);
+						// load crew timecard
+						me.loadHeaderDetail(me.crewTimecardData, 'Read');
+					}
+
+				}
+			});
+		} catch (e) {
+			Ext.MessageBox.hide();
+			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
 		}
 	},
 	
