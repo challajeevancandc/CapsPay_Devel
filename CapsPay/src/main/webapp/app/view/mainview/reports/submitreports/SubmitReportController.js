@@ -1316,7 +1316,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			//Generic Text Range
 			if (me.lookupReference('searchFrom' + i) != null) {
 				if (me.lookupReference('searchFrom' + i).getValue() != '' && me.lookupReference('cbTextFieldRange' + i).getValue()) {
-					if (me.lookupReference('searchTo' + i).getValue() != null && (me.lookupReference('searchFrom' + i).getValue() > me.lookupReference('searchTo' + i).getValue())) {
+					if (me.lookupReference('searchTo' + i).getValue() != '' && (me.lookupReference('searchFrom' + i).getValue() > me.lookupReference('searchTo' + i).getValue())) {
 						isValid = false;
 						Helper.showMessage(me.tempParamList[i].get('parameterPrompt') + ' Error', 'The From value cannot be less than the To value.', null, Ext.MessageBox.ALERT);
 						break;
@@ -1461,7 +1461,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				params : Ext.encode(currentForm)
 			};
 			
-			me.myMask = new Ext.LoadMask({
+			/*me.myMask = new Ext.LoadMask({
 				msg : 'Working, Please wait...',
 				target : Ext.ComponentQuery.query('main-reports-submitreport')[0]
 			});
@@ -1477,7 +1477,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
 				}
 			}, 30000);
-			me.sendAjaxRequest('submitReportController/submitReport', params);
+			me.sendAjaxRequest('submitReportController/submitReport', params);*/
 		}
 	},
 
