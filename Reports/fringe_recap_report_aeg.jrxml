@@ -217,7 +217,7 @@ $P{pUserId}]]>
 		<variableExpression><![CDATA[$V{lineSubTotal}]]></variableExpression>
 	</variable>
 	<variable name="aggregate_by_footer" class="java.lang.String" resetType="Group" resetGroup="Report">
-		<variableExpression><![CDATA["TOTAL CLIENT PROD./JOB #: "+($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ?  " : "  + $F{cprddesc} : "")]]></variableExpression>
+		<variableExpression><![CDATA["TOTAL CLIENT PROD./JOB #: "+($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ?  " - "  + $F{cprddesc} : "")]]></variableExpression>
 		<initialValueExpression><![CDATA["TOTAL CLIENT PROD./JOB #: "+($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ?  " : "  + $F{cprddesc} : "")]]></initialValueExpression>
 	</variable>
 	<variable name="Total1" class="java.math.BigDecimal" resetType="Group" resetGroup="Report" calculation="Sum">
