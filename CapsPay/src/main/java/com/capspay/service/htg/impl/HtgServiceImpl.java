@@ -494,6 +494,18 @@ public class HtgServiceImpl implements HtgService
 			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList);
 		}
 		
+		// Check weekly OT Limit
+		if (otRule.getWeekOtAfter().compareTo(NINTY_NINE) < 0 && cdRule.getIsIncludeInWeeklyOt() == 1) {
+			if (ALL.equalsIgnoreCase(otRule.getWorkTotalDaysToCount())
+					|| (STR_DAY1_TO_6.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && timecardDay.getGridConsecutiveDay() <= 6)
+					|| (STR_DAY1_TO_5.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && timecardDay.getGridConsecutiveDay() <= 5)
+					|| (ALL_WORKING_DAY.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) 
+							&& (TC_STATUS_HOA.equalsIgnoreCase(timecardDay.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus())))) {
+				modifiedPunchList = checkForWeeklyOt(htgDetails, timecardDay, otRule, mpRule, codRule, modifiedPunchList);	
+			}
+			
+		}
+		
 		// check for OREG
 		if ((timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) 
 				&& ((timecardDay.getIsHalfDay() == 0 && cdRule.getPayCode().startsWith("WG")) || (cdRule.getPayCode().startsWith(PAY_CODE_GUAR) && cdRule.getCdRuleId() <= 0))) {
@@ -3311,16 +3323,6 @@ public class HtgServiceImpl implements HtgService
 			htgDayPunchData2.setIsCalculated(0);
 		}
 		
-		// Check weekly OT Limit
-		if (otRule.getWeekOtAfter().compareTo(NINTY_NINE) < 0 && cdRule.getIsIncludeInWeeklyOt() == 1) {
-			if (ALL.equalsIgnoreCase(otRule.getWorkTotalDaysToCount())
-					|| (STR_DAY1_TO_6.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && tcd.getGridConsecutiveDay() <= 6)
-					|| (STR_DAY1_TO_5.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && tcd.getGridConsecutiveDay() <= 5)
-					|| (ALL_WORKING_DAY.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())))) {
-				correctPunchList = checkForWeeklyOt(crewTimeCardHtgDetails, tcd, otRule, mpRule, codRule, correctPunchList);	
-			}
-			
-		}
 		return correctPunchList;
 	}
 	
