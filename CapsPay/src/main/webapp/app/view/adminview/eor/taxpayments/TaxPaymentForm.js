@@ -5,8 +5,8 @@
  */
 
 Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
-	extend : 'Ext.form.Panel',
-	requires : ['Ext.form.Panel', 'Ext.button.Button', 'CapsPay.view.common.CustomTextField', 'Ext.grid.plugin.RowEditing'],
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : ['CapsPay.view.common.CustomForm', 'Ext.button.Button', 'CapsPay.view.common.CustomTextField', 'Ext.grid.plugin.RowEditing'],
 	xtype : 'eor-taxpaymentform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
