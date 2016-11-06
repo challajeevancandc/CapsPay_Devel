@@ -216,15 +216,9 @@ $P{pUserId}]]>
 	<variable name="subTotal13" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
 		<variableExpression><![CDATA[$V{lineSubTotal}]]></variableExpression>
 	</variable>
-	<variable name="aggregate_by_footer" class="java.lang.String" resetType="Group" resetGroup="Aggregate By">
-		<variableExpression><![CDATA["Totals: " + (
-    $F{aggregate_by}.compareTo("Invoice") == 0 ?
-        "Invoice"
-        :
-        ($F{aggregate_by}.compareTo("Job") == 0 ? "CLIENT PROD./JOB #" : $F{aggregate_by})
-)
-+ ($F{aggregate_by}.compareTo("Job") == 0 ? (($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : $F{caggregate})]]></variableExpression>
-		<initialValueExpression><![CDATA["Totals: " + (     $F{aggregate_by}.compareTo("Invoice") == 0 ?         "Invoice"         :         ($F{aggregate_by}.compareTo("Job") == 0 ? "CLIENT PROD./JOB #" : $F{aggregate_by}) ) + ($F{aggregate_by}.compareTo("Job") == 0 ? (($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ? " : " + $F{cprddesc} : "")) : $F{caggregate})]]></initialValueExpression>
+	<variable name="aggregate_by_footer" class="java.lang.String" resetType="Group" resetGroup="Report">
+		<variableExpression><![CDATA["TOTAL CLIENT PROD./JOB #: "+($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ?  " : "  + $F{cprddesc} : "")]]></variableExpression>
+		<initialValueExpression><![CDATA["TOTAL CLIENT PROD./JOB #: "+($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ?  " : "  + $F{cprddesc} : "")]]></initialValueExpression>
 	</variable>
 	<variable name="Total1" class="java.math.BigDecimal" resetType="Group" resetGroup="Report" calculation="Sum">
 		<variableExpression><![CDATA[$F{np001paid}]]></variableExpression>
@@ -411,7 +405,7 @@ $P{pUserId}]]>
 		</groupFooter>
 	</group>
 	<group name="Aggregate By" isReprintHeaderOnEachPage="true">
-		<groupExpression><![CDATA[$F{caggregate}]]></groupExpression>
+		<groupExpression><![CDATA[($F{ccustprdno} != null ? $F{ccustprdno} : "") + ($F{cprddesc} != null && !$F{cprddesc}.trim().isEmpty() ?  " - "  + $F{cprddesc} : "")]]></groupExpression>
 		<groupHeader>
 			<band height="13">
 				<elementGroup/>
@@ -454,8 +448,6 @@ $P{pUserId}]]>
 		</groupHeader>
 		<groupFooter>
 			<band height="30">
-				<printWhenExpression><![CDATA[$V{subTotal13} != null && ($F{aggregate_by} == null ? true :
-    ($F{aggregate_by}.compareTo("Employee") == 0 ? false:true))]]></printWhenExpression>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="false">
 					<reportElement uuid="31d423a9-eb25-40db-b06c-31732e2d8120" key="textField" mode="Opaque" x="640" y="2" width="67" height="10"/>
 					<box rightPadding="2"/>
