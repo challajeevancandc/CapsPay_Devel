@@ -1033,11 +1033,22 @@ public class HtgServiceImpl implements HtgService
 		TimecardGrossDto tcg = null;
 		
 		BigDecimal pensionHours = cdRule.getPensionHours();
+		 
+		
 		
 		if (timecardDay.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
 			pensionHours = timecardDay.getPensionHours();
 		}
+		BigDecimal sickTimeHours = BigDecimal.ZERO;
 		
+		if (timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0) {
+			BigDecimal meal1Hours = timecardDay.getMeal1TimeIn().subtract(timecardDay.getMeal1TimeOut());
+			BigDecimal meal2Hours = timecardDay.getMeal2TimeIn().subtract(timecardDay.getMeal2TimeOut());
+			sickTimeHours = timecardDay.getTimeOut().subtract(timecardDay.getTimeIn()).subtract(meal1Hours).subtract(meal2Hours);
+		} else {
+			sickTimeHours = timecardDay.getGuaranteeHours();
+		}
+		 
 		// Normal hours
 		for (HtgDayPunchData punchData : modifiedPunchList) {
 			if (PUNCH_TYPE_WORK.equals(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(punchData.getPunchType())) {
@@ -1115,8 +1126,8 @@ public class HtgServiceImpl implements HtgService
 						tcg.setPensionHours(tcg.getPensionHours().add(pensionHours));
 						pensionHours = BigDecimal.ZERO;
 					}
-					
 				}
+				
 				
 				if (tcg.getMultiplier().compareTo(new BigDecimal(100)) == 0) {
 					timecardDay.setPaid1xHours(timecardDay.getPaid1xHours().add(punchData.getPunchTime()));
@@ -1125,6 +1136,17 @@ public class HtgServiceImpl implements HtgService
 				}
 				prevMultiplier = punchData.getMultiplier();
 				
+				if (htgDetails.getIsSickTimeAccrual() == 1 && sickTimeHours.compareTo(BigDecimal.ZERO) > 0) {
+					if (punchData.getPunchTime().compareTo(sickTimeHours) <= 0) {
+						// assign partial sick time
+						tcg.setSickTimeHours(tcg.getSickTimeHours().add(punchData.getPunchTime()));
+						sickTimeHours = sickTimeHours.subtract(punchData.getPunchTime());
+					} else {
+						// assign full sick time
+						tcg.setSickTimeHours(tcg.getSickTimeHours().add(sickTimeHours));
+						sickTimeHours = BigDecimal.ZERO;
+					}
+				}
 			}
 		}
 		
