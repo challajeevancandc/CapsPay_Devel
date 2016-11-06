@@ -179,6 +179,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_Client_Prod_Job_Num_Id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id
 
+	  IF OBJECT_ID('tempdb..#tmp_Work_States') IS NOT NULL
+        DROP TABLE #tmp_work_states
+
       CREATE TABLE #tmpkeys
         (
            idclient              BIGINT,
@@ -271,6 +274,23 @@ AS
       EXEC sp_executesql
         @Sql
 
+
+	  --  WorkState can be comma-separated list
+      --  Convert to temp table
+      CREATE TABLE #tmp_work_states
+        (
+           paramvalue VARCHAR(50)
+        )
+
+      IF @P_Work_State IS NOT NULL
+        BEGIN
+            SET @Sql = 'INSERT INTO #tmp_Work_States Select '
+                         + ''''
+                         + REPLACE(@P_Work_State, ',', ''' UNION ALL SELECT ''')
+                         + ''''
+
+            EXECUTE (@Sql)
+        END
       IF @P_Office_Id IS NOT NULL
 	  BEGIN
         SET @V_Param_String = CONCAT(@V_Param_String,  'Office: ',
@@ -470,7 +490,7 @@ AS
                                 OR (sheet.ssn >= @P_Ssn_From
                                     AND sheet.ssn <= @P_Ssn_To))
                           AND (@P_Work_State IS NULL
-                                OR (gross.work_state = @P_Work_State))
+                                OR (gross.work_state IN (SELECT * FROM #tmp_work_states)))
                           AND (@P_Res_State IS NULL
                                 OR (eor_emp.state = @P_Res_State))
                           AND (inv_grp.is_sent_to_accounting = 1
@@ -559,7 +579,7 @@ AS
                                 OR (sheet.ssn >= @P_Ssn_From
                                     AND sheet.ssn <= @P_Ssn_To))
                           AND (@P_Work_State IS NULL
-                                OR (expense.work_state = @P_Work_State))
+                                OR (expense.work_state IN (SELECT * FROM #tmp_work_states)))
                           AND (@P_Res_State IS NULL
                                 OR (eor_emp.state = @P_Res_State))
                           AND (inv_grp.is_sent_to_accounting = 1
@@ -646,7 +666,7 @@ AS
                                 OR (sheet.ssn >= @P_Ssn_From
                                     AND sheet.ssn <= @P_Ssn_To))
                           AND (@P_Work_State IS NULL
-                                OR (other.work_state = @P_Work_State))
+                                OR (other.work_state IN (SELECT * FROM #tmp_work_states)))
                           AND (@P_Res_State IS NULL
                                 OR (eor_emp.state = @P_Res_State))
                           AND (inv_grp.is_sent_to_accounting = 1
@@ -821,7 +841,7 @@ AS
                                                         AND eor.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
               WHERE      (@P_Work_State IS NULL
-                           OR tcgross.work_state = @P_Work_State)
+                           OR tcgross.work_state IN (SELECT * FROM #tmp_work_states))
               GROUP      BY
                 #tmpkeys.idinvoice,
                 #tmpkeys.idtimecard_header,
@@ -857,7 +877,7 @@ AS
               INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
               WHERE      (@P_Work_State IS NULL
-                           OR tce.work_state = @P_Work_State)
+                           OR tce.work_state IN (SELECT * FROM #tmp_work_states))
               GROUP      BY
                 #tmpkeys.idinvoice,
                 #tmpkeys.idtimecard_header,
@@ -893,7 +913,7 @@ AS
               INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
               WHERE      (@P_Work_State IS NULL
-                           OR tco.work_state = @P_Work_State)
+                           OR tco.work_state IN (SELECT * FROM #tmp_work_states))
               GROUP      BY
                 #tmpkeys.idinvoice,
                 #tmpkeys.idtimecard_header,
@@ -1000,7 +1020,7 @@ AS
                               ELSE
                                 taxes.state
                             END)
-                       END = @P_Work_State))
+                       END IN (SELECT * FROM #tmp_work_states)))
       GROUP      BY
         #tmpkeys.idtimecard_header,
         COALESCE(taxes.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0),
@@ -1056,7 +1076,7 @@ AS
                              ELSE
                                wc.state
                            END)
-                      END = @P_Work_State)
+                      END IN (SELECT * FROM #tmp_work_states))
       GROUP      BY
         #tmpkeys.idtimecard_header,
         COALESCE(wc.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0),
@@ -1112,7 +1132,7 @@ AS
                              ELSE
                                ded.state
                            END)
-                      END = @P_Work_State)
+                      END IN (SELECT * FROM #tmp_work_states))
       GROUP      BY
         #tmpkeys.idtimecard_header,
         COALESCE(ded.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0),
@@ -1201,7 +1221,7 @@ AS
                              ELSE
                                fee.state
                            END)
-                      END = @P_Work_State)
+                      END IN (SELECT * FROM #tmp_work_states))
       GROUP      BY
         #tmpkeys.idtimecard_header,
         COALESCE(fee.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0),
@@ -1254,7 +1274,7 @@ AS
       INNER JOIN Capspay.Su_Location loc ON ISNULL(tcDay.location_id, tcHed.location_id) = loc.location_id
                                             AND loc.is_deleted = 0
       WHERE      (@P_Work_State IS NULL
-                   OR (loc.loc_state = @P_Work_State))
+                   OR (loc.loc_state IN (SELECT * FROM #tmp_work_states)))
       GROUP      BY
         #tmpkeys.idtimecard_header,
         COALESCE(fringe.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0),
