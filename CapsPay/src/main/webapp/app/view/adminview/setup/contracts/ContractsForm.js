@@ -156,6 +156,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Sick Time Accrual',
+				checked : true,
 				name : 'isSickTimeAccrual'
 			}]
 		}, {

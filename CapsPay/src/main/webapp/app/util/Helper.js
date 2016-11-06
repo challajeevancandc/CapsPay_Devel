@@ -433,7 +433,7 @@ Ext.define('CapsPay.util.Helper', {
 				// get the tabitem and remove it from tabpanel after eor change
 				var currentTabItem = Ext.ComponentQuery.query(itemSelector, tabPanel)[0];
 				if (currentTabItem != undefined) {
-					if (currentTabItem.xtype = 'batch-timecard') {
+					if (currentTabItem.xtype == 'batch-timecard') {
 						if (currentTabItem.getController().myMask != null) {
 							currentTabItem.getController().myMask.hide();
 							currentTabItem.getController().myMask = null;
