@@ -98,7 +98,6 @@ AS
                         WHERE      Proj_emp.is_deleted = 0
                                    AND proj_emp_old.project_employee_id IS NULL)
             BEGIN
-		  PRINT 1
                 SET @V_Client_Employee_Id =(SELECT TOP 1 Em_Employee.employee_id
                                             FROM   Capspay.Em_Employee
                                             WHERE  Em_Employee.eor_employee_id = @P_Eor_Employee_Id_To
@@ -296,7 +295,6 @@ AS
                                AND Em_Employee.client_id = @V_Client_Id
                                AND Em_Employee.eor_employee_id = @P_Eor_Employee_Id_To)
             BEGIN
-		  PRINT 2
                 INSERT INTO Capspay.Em_Employee
                             (client_id,
                              last_name,
@@ -584,7 +582,6 @@ AS
                     WHERE      occ.is_deleted = 0
                                AND occ_new.occupation_id IS NULL)
             BEGIN
-		  PRINT 3
                 INSERT INTO Capspay.Em_Occupation
                             (project_employee_id,
                              schedule_occupation_id,
