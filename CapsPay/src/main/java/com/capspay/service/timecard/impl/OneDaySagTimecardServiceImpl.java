@@ -489,7 +489,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				BigDecimal newRate = oneDaySagHeaderDto.getNegotiationRate().add(totalOtBump).divide(oneDaySagHeaderDto.getGuaranteeHours()).setScale(6, RoundingMode.HALF_UP);
 				
 				for (TimecardGrossDto tcg : crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList()) {
-					if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0) {
+					if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0 && (tcg.getPayTypeCode().equalsIgnoreCase("REG") || tcg.getPayTypeCode().equalsIgnoreCase("OREG"))) {
 						tcg.setHourlyOtRate(newRate);
 						tcg.setHourlyPayRate(newRate);
 						crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().subtract(tcg.getGross()));
