@@ -30,7 +30,9 @@ AS
              exp_mask_corp = Pt.exp_mask_corp,
              rev_mask = Pt.rev_mask,
              rev_mask_corp = Pt.rev_mask_corp,
-             pay_type_id = pt.pay_type_id
+             pay_type_id = pt.pay_type_id,
+		   Sort_Order=pt.Sort_Order,
+		   Scale=pt.Scale
       FROM   Capspay.Tc_Timecard_Header tch
              INNER JOIN Capspay.Tc_Expense tce ON Tch.timecard_header_id = Tce.timecard_header_id
                                                   AND Tce.is_deleted = 0
