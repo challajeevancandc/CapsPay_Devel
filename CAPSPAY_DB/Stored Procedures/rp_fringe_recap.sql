@@ -28,7 +28,6 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHA
                                             @P_Eor                    BIGINT,
                                             @P_User_Id                BIGINT
 AS
-    SPROC:
 
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -545,7 +544,7 @@ AS
                                                                            AND tcAdjust.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                        AND sheet.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp ON sheet.eor_employee_address_res_id = eor_emp.eor_employee_address_id
+		    LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp ON sheet.eor_employee_address_res_id = eor_emp.eor_employee_address_id
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(expense.client_prod_job_num_id, batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0) =
                                                                    cliProd.client_prod_job_num_id
               WHERE      (inv_grp.eor_id = @P_Eor
@@ -876,8 +875,14 @@ AS
                                                    AND tce.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
+<<<<<<< .mine
+              LEFT JOIN CapsPay.Su_Location loc ON loc.Location_Id = tce.Location_Id AND loc.Is_Deleted=0
+		    WHERE      (@P_Work_State IS NULL
+                           OR ISNULL(tce.work_state,loc.Loc_State) = @P_Work_State)
+=======
               WHERE      (@P_Work_State IS NULL
                            OR tce.work_state IN (SELECT * FROM #tmp_work_states))
+>>>>>>> .r8316
               GROUP      BY
                 #tmpkeys.idinvoice,
                 #tmpkeys.idtimecard_header,
@@ -912,7 +917,7 @@ AS
                                                      AND tco.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
-              WHERE      (@P_Work_State IS NULL
+		    WHERE      (@P_Work_State IS NULL
                            OR tco.work_state IN (SELECT * FROM #tmp_work_states))
               GROUP      BY
                 #tmpkeys.idinvoice,
@@ -1572,14 +1577,14 @@ AS
       INSERT #tresult
       SELECT     @P_Aggregate_By AS aggregate_by,
                  #fragg.aggregate_by_value,
-                 office.process_center_name,
-                 ISNULL(CONVERT(VARCHAR, office.addr_line_1), '') AS Addr_Line_1,
-                 ISNULL(CONVERT(VARCHAR, office.addr_line_2), '') AS Addr_Line_2,
-                 ISNULL((MAX(office.addr_city)), '') AS Addr_City,
-                 ISNULL(office.addr_state, '') AS Addr_State,
-                 ISNULL(office.addr_zip, '') AS Addr_Zip,
-                 ISNULL(office.addr_country, '') AS Addr_Country,
-                 ISNULL(CONVERT(VARCHAR, office.phone), '') AS phone,
+                 MAX(office.process_center_name) AS process_center_name,
+                 MAX(ISNULL(CONVERT(VARCHAR, office.addr_line_1), '')) AS Addr_Line_1,
+                 MAX(ISNULL(CONVERT(VARCHAR, office.addr_line_2), '')) AS Addr_Line_2,
+                 MAX(ISNULL((office.addr_city), '')) AS Addr_City,
+                 MAX(ISNULL(office.addr_state, '')) AS Addr_State,
+                 MAX(ISNULL(office.addr_zip, '')) AS Addr_Zip,
+                 MAX(ISNULL(office.addr_country, '')) AS Addr_Country,
+                 MAX(ISNULL(CONVERT(VARCHAR, office.phone), '')) AS phone,
                  #fragg.idclient,
                  #fragg.am_customer_num,
                  #fragg.client_name,
@@ -1787,14 +1792,6 @@ AS
                                  END) = #fragg.aggregate_by_value)
       GROUP      BY
         #fragg.aggregate_by_value,
-        office.process_center_name,
-        ISNULL(CONVERT(VARCHAR, office.addr_line_1), ''),
-        ISNULL(CONVERT(VARCHAR, office.addr_line_2), ''),
-        --isnull((MAX(office.Addr_City)), ''),
-        ISNULL(office.addr_state, ''),
-        ISNULL(office.addr_zip, ''),
-        ISNULL(office.addr_country, ''),
-        ISNULL(CONVERT(VARCHAR, office.phone), ''),
         #fragg.idclient,
         #fragg.am_customer_num,
         #fragg.client_name,
@@ -1815,14 +1812,14 @@ AS
       INSERT #tresult
       SELECT     billing.aggregate_by AS aggregate_by,
                  billing.aggregate_by_value,
-                 office.process_center_name,
-                 ISNULL(office.addr_line_1, '') AS Addr_Line_1,
-                 ISNULL(office.addr_line_2, '') AS Addr_Line_2,
-                 ISNULL(office.addr_city, '') AS Addr_City,
-                 ISNULL(office.addr_state, '') AS Addr_State,
-                 ISNULL(office.addr_zip, '') AS Addr_Zip,
-                 ISNULL(office.addr_country, '') AS Addr_Country,
-                 ISNULL(office.phone, '') AS phone,
+                 MAX(office.process_center_name) AS process_center_name,
+                 MAX(ISNULL(office.addr_line_1, '')) AS Addr_Line_1,
+                 MAX(ISNULL(office.addr_line_2, '')) AS Addr_Line_2,
+                 MAX(ISNULL(office.addr_city, '')) AS Addr_City,
+                 MAX(ISNULL(office.addr_state, '')) AS Addr_State,
+                 MAX(ISNULL(office.addr_zip, '')) AS Addr_Zip,
+                 MAX(ISNULL(office.addr_country, '')) AS Addr_Country,
+                 MAX(ISNULL(office.phone, '')) AS phone,
                  #fragg.idclient,
                  #fragg.am_customer_num,
                  #fragg.client_name,
