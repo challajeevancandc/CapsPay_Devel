@@ -1135,7 +1135,6 @@ public class HtgServiceImpl implements HtgService
 					timecardDay.setPaidAllHours(timecardDay.getPaidAllHours().add(punchData.getPunchTime()));
 				}
 				prevMultiplier = punchData.getMultiplier();
-				
 				if (htgDetails.getIsSickTimeAccrual() == 1 && sickTimeHours.compareTo(BigDecimal.ZERO) > 0) {
 					if (punchData.getPunchTime().compareTo(sickTimeHours) <= 0) {
 						// assign partial sick time
@@ -1164,7 +1163,6 @@ public class HtgServiceImpl implements HtgService
 		timecardDay.setLastUsedRate(tcg.getCalcPayRate());
 		
 		// check for contract rounding.
-		
 		if (!timecardGrossList.isEmpty() && htgDetails.getOtRoundingMinutes() > 0) {
 			checkForOtRoundings(timecardDay, timecardGrossList, htgDetails.getOtRoundingMinutes());
 		}
@@ -1213,7 +1211,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setActualWorkHours(BigDecimal.ZERO);
 			tcg.setMultiplier(new BigDecimal(88888));
 			tcg.setCalcPayRate(timecardDay.getMpAmount());
-			tcg.setGross(timecardDay.getMpAmount());
+			tcg.setGross(timecardDay.getMpAmount().setScale(2, RoundingMode.HALF_UP));
 			tcg.setPensionHours(BigDecimal.ZERO);
 			tcg.setHourlyPayRate(timecardDay.getMpAmount());
 			tcg.setPayRate(timecardDay.getMpAmount());
@@ -1232,14 +1230,13 @@ public class HtgServiceImpl implements HtgService
 			tcg.setActualWorkHours(BigDecimal.ZERO);
 			tcg.setMultiplier(new BigDecimal(100));
 			tcg.setCalcPayRate(timecardDay.getNpAmount());
-			tcg.setGross(timecardDay.getNpAmount());
+			tcg.setGross(timecardDay.getNpAmount().setScale(2, RoundingMode.HALF_UP));
 			tcg.setHourlyPayRate(timecardDay.getNpAmount());
 			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
 			timecardGrossList.add(tcg);	
 		}
 	
 		// Long Day amount
-		
 		if (timecardDay.getLongDayAmount().compareTo(BigDecimal.ZERO) > 0) {
 			tcg = new TimecardGrossDto();
 			
@@ -1250,7 +1247,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setActualWorkHours(BigDecimal.ZERO);
 			tcg.setMultiplier(new BigDecimal(100));
 			tcg.setCalcPayRate(timecardDay.getLongDayAmount());
-			tcg.setGross(timecardDay.getLongDayAmount());
+			tcg.setGross(timecardDay.getLongDayAmount().setScale(2, RoundingMode.HALF_UP));
 			tcg.setHourlyPayRate(timecardDay.getLongDayAmount());
 			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
 			timecardGrossList.add(tcg);	
@@ -1262,7 +1259,7 @@ public class HtgServiceImpl implements HtgService
 			
 			tcg.setMultiplier(new BigDecimal(100));
 			tcg.setHours(timecardDay.getSickOrVacationHours());
-			tcg.setGross(timecardDay.getSickOrVacationHours().multiply(timecardDay.getHourlyPayRate()));
+			tcg.setGross(timecardDay.getSickOrVacationHours().multiply(timecardDay.getHourlyPayRate()).setScale(2, RoundingMode.HALF_UP));
 			tcg.setSickTimeHours(timecardDay.getSickOrVacationHours());
 			
 			if (timecardDay.getSickOrVacation().equalsIgnoreCase("S")) {
