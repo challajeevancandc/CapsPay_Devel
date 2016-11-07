@@ -301,6 +301,7 @@
 		          t1.deduction_type_id AS deductionTypeId,
 		          t1.description AS description,
 		          t1.union_local_id AS unionLocalId,
+		          ul.Union_Id AS unionId,
 		          t1.is_billable_deduction AS isBillableDeduction,
 		          t1.client_id AS clientId,
 		          t1.tk1_val AS tk1Value,
@@ -354,6 +355,7 @@
 		LEFT JOIN Capspay.Pr_Deduction_Type t4 ON t4.deduction_type_id = t1.deduction_type_id
 		LEFT JOIN Capspay.Hg_Union_Contract t5 ON t5.union_contract_id = t1.union_contract_id
 		LEFT JOIN Capspay.Cl_Client cl ON cl.client_id = t1.client_id
+		LEFT JOIN CapsPay.Ax_Union_Local ul ON ul.union_local_id = t1.union_local_id
 		WHERE     t1.is_deleted = 0
 		          AND t1.eor_employee_id = #{eorEmployeeId}
 		ORDER     BY

@@ -2903,9 +2903,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		});
 		clientStore.load(function(records, operation, success) {
 			if (success) {
+				var clientCombo = me.lookupReference('clientCombo');
 				if (isBillable) {
 					var clientSelected = clientStore.getAt(0);
-					var clientCombo = me.lookupReference('clientCombo');
 					if (records.length == 1) {
 						clientCombo.select(clientSelected);
 					}
@@ -2918,13 +2918,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					if (records.length == 1) {
 						// if only one record is there then select the client automatically
 						var selectedRecord = clientStore.getAt(0);
-						var clientCombo = me.lookupReference('clientCombo');
 						clientCombo.select(selectedRecord);
 						clientCombo.fireEvent('select', clientCombo, selectedRecord);
 					} else if (records.length == 0) {
 						Helper.showMessage('Information', 'The client you entered does not exist.', null, Ext.MessageBox.INFO);
 						// if client is not there then load default client list
 						me.getClientList(eorId, '', 0);
+					} else {
+	 					clientCombo.getStore().clearFilter();
+	 					clientCombo.expand();
 					}
 				}
 			}
@@ -2936,6 +2938,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		if (e.getKey() == e.ENTER) {
 			var unionCombo = me.lookupReference('unionLocalCombo');
+			me.unoinSearch = true;
 			this.getUnionList(unionCombo.getRawValue(), null);
 		}
 	},
@@ -2948,16 +2951,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		});
 		unionStore.load(function(records, operation, success) {
 			if (success) {
+				var unionCombo = me.lookupReference('unionLocalCombo');
 				if (records.length == 1) {
 					// if only one record is there then select the client automatically
 					var selectedRecord = unionStore.getAt(0);
-					var unionCombo = me.lookupReference('unionLocalCombo');
 					unionCombo.select(selectedRecord);
 					unionCombo.fireEvent('select', unionCombo, selectedRecord);
 				} else if (records.length == 0) {
 					Helper.showMessage('Information', 'The union you entered does not exist.', null, Ext.MessageBox.INFO);
 					// if client is not there then load default client list
 					me.getUnionList('', 0);
+				} else {
+					if (me.unoinSearch == true) {
+						unionCombo.getStore().clearFilter();
+						unionCombo.expand();
+					}
 				}
 			}
 
@@ -2992,8 +3000,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.setTKValues(selectedRecord);
 				}
 			}
-			if (me.lookupReference('unionLocalCombo').getRawValue() == '') {
-				this.getUnionList('', null);
+			if (selectedRecord.get('unionId') != '') {
+				me.unoinSearch = false;
+				this.getUnionList(selectedRecord.get('unionId'), null);
 				me.lookupReference('unionLocalCombo').setValue(selectedRecord.get('unionLocalId'));
 			}
 			if (Permission.isUserAuthorized('EorEmployeeDeduction_RW', null)) {

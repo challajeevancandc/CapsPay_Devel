@@ -108,9 +108,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			bind : {
 				store : '{eorEmployeeDeductionListTab}'
 			},
-			listeners : {
+			/*listeners : {
 				itemclick : 'onGridRecordSelect'
-			},
+			},*/
 			flex : 0.5,
 			split : true
 		}, {
