@@ -129,19 +129,19 @@ AS
                                                             2
                                                         END AS pay_period_sa,
                     project_employee_id,
-                    ssn,
+                    emp_m.SSN,
                     ps.eor_loan_out_corp_id,
                     emp.Is_Pay_To_Agent AS is_pay_to_agent,
                     ps.agent_id,
                     ps.pay_frequency,
-                    last_name,
-                    first_name,
-                    middle_initial,
-                    payee,
+                    emp_m.Last_Name,
+                    emp_m.First_Name,
+                    emp_m.Middle_Initial,
+                    ps.Payee,
                     res_address.eor_employee_address_id AS eor_employee_address_res_id,
                     mail_address.eor_employee_address_id AS eor_employee_address_mail_id,
-                    eor_employee_w4_fed_id,
-                    net_amount,
+                    ps.eor_employee_w4_fed_id,
+                    ps.net_amount,
                     NULL AS expense_check_number,
                     NULL AS check_number,
                     0 AS is_error,
@@ -154,7 +154,8 @@ AS
           FROM      Capspay.Ps_Pay_Sheet ps
           JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
 		INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
-          LEFT JOIN Capspay.Eo_Eor_Employee_Address res_address ON res_address.eor_employee_id = ps.eor_employee_id
+          INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
+		LEFT JOIN Capspay.Eo_Eor_Employee_Address res_address ON res_address.eor_employee_id = ps.eor_employee_id
                                                                    AND res_address.is_deleted = 0
                                                                    AND res_address.is_latest = 1
                                                                    AND res_address.addr_type = 'P'
