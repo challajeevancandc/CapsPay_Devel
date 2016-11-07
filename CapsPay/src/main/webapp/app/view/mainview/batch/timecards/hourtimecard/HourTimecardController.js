@@ -930,7 +930,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					} else {
 						hourcardGross.set('actualWorkHours', me.lookupReference('payUnitsField').getValue());
 					}
-					hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
+					var contractComboDetail = me.lookupReference('contractCombo').getSelectedRecord();
+					if (contractComboDetail && contractComboDetail.get('isSickTimeAccrual') == 0) {
+						hourcardGross.set('sickTimeHours', '0.00');
+					} else {
+						hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
+					}
 					/*
 					 * if(me.lookupReference('sickTimeAccrualCheckBox') != undefined) { if(me.lookupReference('sickTimeAccrualCheckBox').getValue()) { hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue()); } else { hourcardGross.set('sickTimeHours', "0.00"); } }
 					 */

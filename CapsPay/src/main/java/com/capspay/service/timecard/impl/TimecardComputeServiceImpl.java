@@ -247,6 +247,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setDayNumber(1);
 			timecardDay.setGridDayNumber(1);
 			timecardDay.setGridConsecutiveDay(1);
+			timecardGross.setSickTimeHours(new BigDecimal(8));
 
 			ArrayList<TimecardGrossDto> timeCardGrossList = new ArrayList<TimecardGrossDto>();
 			timeCardGrossList.add(timecardGross);
