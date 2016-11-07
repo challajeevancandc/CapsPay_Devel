@@ -826,7 +826,7 @@ AS
                      tch.start_of_week,
                      tch.contract_id,
                      tch.is_no_pension,
-                     Occ.occupation_id,
+                     tch_project_employee_id.occupation_id_new,
                      tch.pay_rate,
                      tch.rate_units,
                      tch.hourly_pay_rate,
@@ -886,19 +886,7 @@ AS
           INNER JOIN Capspay.#tmp_New_Eor_Project_Employee_Id ON #tmp_New_Eor_Project_Employee_Id.pay_sheet_id = Tch.pay_sheet_id
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
-          INNER JOIN (SELECT #tmp_New_Eor_Project_Employee_Id.pay_sheet_id,
-                             MAX(#tmp_New_Eor_Project_Employee_Id.project_employee_id) AS Project_Employee_Id
-                      FROM   Capspay.#tmp_New_Eor_Project_Employee_Id
-                      GROUP  BY
-                       #tmp_New_Eor_Project_Employee_Id.pay_sheet_id) AS tch_project_employee_id ON #tmp_New_Eor_Project_Employee_Id.pay_sheet_id = tch_project_employee_id.pay_sheet_id
-          LEFT JOIN  (SELECT     #tmp_New_Eor_Project_Employee_Id.pay_sheet_id,
-                                 MAX(occ.project_employee_id)AS Project_Employee_Id,
-                                 MAX(occ.occupation_id) AS Occupation_Id
-                      FROM       Capspay.#tmp_New_Eor_Project_Employee_Id
-                      INNER JOIN Capspay.Em_Occupation occ ON occ.project_employee_id = #tmp_New_Eor_Project_Employee_Id.project_employee_id
-                                                              AND occ.is_deleted = 0
-                      GROUP      BY
-                       #tmp_New_Eor_Project_Employee_Id.pay_sheet_id) AS occ ON Occ.project_employee_id = tch_project_employee_id.project_employee_id
+          LEFT JOIN #tmp_tch_occupation_id AS tch_project_employee_id ON tch_project_employee_id.project_employee_id_Old = tch.Project_Employee_Id AND tch.Occupation_Id=tch_project_employee_id.Occupation_Id_old
           WHERE      Tch.is_deleted = 0
                      AND isnull(Tcha.is_negative_adjustment, 0) = 0
 
