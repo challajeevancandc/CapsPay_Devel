@@ -62,9 +62,8 @@ AS
                                        OR (COALESCE(tcg.work_start_date, '') >= @P_Work_Start_Date
                                            AND COALESCE(tcg.work_end_date, '') <= @P_Work_End_Date))
                  UNION ALL
-                 --TC Expenses
-                 SELECT          iif(loc.[loc_state] IS NULL
-                                      OR loc.[loc_state] = ' ', '[NO STATE]', loc.[loc_state]) AS workState,
+                 --TC Expenses			  
+                 SELECT          iif(COALESCE(tce.Work_State,loc.[loc_state]) = ' ', '[NO STATE]', COALESCE(tce.Work_State,loc.[loc_state],'[NO STATE]')) AS workState,
                                  format(tce.expense_amount, '0.00') AS monthToDateGross,
                                  1 AS monthToDateCount
                  FROM            #tmp_batches pb
@@ -76,14 +75,14 @@ AS
                                                             AND loc.is_deleted = 0
                  WHERE           tce.is_deleted = 0
                                  AND (@P_Work_State IS NULL
-                                       OR iif(loc.[loc_state] IS NULL, '[NO STATE]', loc.[loc_state]) = @P_Work_State)
+                                       OR iif(COALESCE(tce.Work_State,loc.[loc_state]) = ' ', '[NO STATE]', COALESCE(tce.Work_State,loc.[loc_state],'[NO STATE]')) = @P_Work_State)
                                  AND (@P_All_Work_Dates = 1
                                        OR (COALESCE(tce.expense_date, '') >= @P_Work_Start_Date
                                            AND COALESCE(tce.expense_date, '') <= @P_Work_End_Date))
                   UNION ALL
                   --TC Other Pay
-                  SELECT          iif(loc.[loc_state] IS NULL
-                                       OR loc.[loc_state] = ' ', '[NO STATE]', loc.[loc_state]) AS workState,
+                  SELECT          
+			   iif(COALESCE(tco.Work_State,loc.[loc_state]) = ' ', '[NO STATE]', COALESCE(tco.Work_State,loc.[loc_state],'[NO STATE]')) AS workState,
                                   format(tco.other_pay_total_gross, '0.00') AS monthToDateGross,
                                   1 AS monthToDateCount
                   FROM            #tmp_batches pb
@@ -95,7 +94,7 @@ AS
                                                              AND loc.is_deleted = 0
                   WHERE           tco.is_deleted = 0
                                   AND (@P_Work_State IS NULL
-                                        OR iif(loc.[loc_state] IS NULL, '[NO STATE]', loc.[loc_state]) = @P_Work_State)
+                                        OR iif(COALESCE(tco.Work_State,loc.[loc_state]) = ' ', '[NO STATE]', COALESCE(tco.Work_State,loc.[loc_state],'[NO STATE]')) = @P_Work_State)
                                   AND (@P_All_Work_Dates = 1
                                         OR (COALESCE(tco.other_pay_date, '') >= @P_Work_Start_Date
                                             AND COALESCE(tco.other_pay_date, '') <= @P_Work_End_Date))) AS a
