@@ -631,13 +631,13 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			 * cbBilling.disable(); cbBilling.setValue(false); cbEOR.disable(); cbEOR.setValue(false);
 			 */
 
-			cbOrigFedStateW4.enable();
+			cbOrigFedStateW4.disable();
 			cbOrigFedStateW4.setValue(false);
 
 			cbRefundOrigFees.disable();
 			cbRefundOrigFees.setValue(false);
 
-			cbOrigResidentAddress.enable();
+			cbOrigResidentAddress.disable();
 			cbOrigResidentAddress.setValue(false);
 
 			rdVoidCheck.disable();
@@ -647,15 +647,15 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			rdCheckCashedWrong.setValue(false);
 			rdCheckCashedWrong.hide();
 
-			cbReduceFwtToAvoidRecoup.enable();
-			cbReduceFwtToAvoidRecoup.setValue(true);
-			cbReduceSwtToAvoidRecoup.enable();
-			cbReduceSwtToAvoidRecoup.setValue(true);
+			cbReduceFwtToAvoidRecoup.disable();
+			cbReduceFwtToAvoidRecoup.setValue(false);
+			cbReduceSwtToAvoidRecoup.disable();
+			cbReduceSwtToAvoidRecoup.setValue(false);
 			cbForceMTFRefund.disable();
 			cbForceMTFRefund.setValue(false);
 			cbForceGarnishmentsRefund.disable();
 			cbForceGarnishmentsRefund.setValue(false);
-			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
+			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
 		} else if (adjustmentType == 'WRONG_EMPLOYEE') {
 			/*
 			 * cbBilling.enable(); cbBilling.setValue(true); cbEOR.enable(); cbEOR.setValue(true);
@@ -686,7 +686,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			cbForceMTFRefund.setValue(false);
 			cbForceGarnishmentsRefund.enable();
 			cbForceGarnishmentsRefund.setValue(false);
-			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
+			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
 		} else if (adjustmentType == 'WAGE_MOVE') {
 			/*
 			 * cbBilling.disable(); cbBilling.setValue(false); cbEOR.disable(); cbEOR.setValue(true);
@@ -707,8 +707,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			rdCheckCashedCorrect.setValue(true);
 			rdCheckCashedWrong.setValue(false);
 			rdCheckCashedWrong.hide();
-			isNetReturned.hide();
-			dspBlank.show();
+//			isNetReturned.hide();
+//			dspBlank.show();
 			targetSSNAllowed.show();
 
 			cbReduceFwtToAvoidRecoup.enable();
