@@ -112,7 +112,7 @@ AS
                               tcg.work_start_date AS workStartDate,
                               tcg.work_end_date AS workEndDate,
                               1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)) AS workDays,
-                              loc.loc_state AS workState,
+                              ISNULL(tcg.Work_State,loc.loc_state) AS workState,
                               SUM(CASE
                                     WHEN tcg.is_expense = 0 THEN
                                       tcg.g_hours
@@ -145,9 +145,10 @@ AS
                                                                AND tch.is_deleted = 0
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
+										   
               INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                       AND proj_loc.is_deleted = 0
-              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
+              LEFT JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                              AND emp.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
@@ -161,7 +162,7 @@ AS
               WHERE           tcg.is_deleted = 0
                               AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
-                                    OR @P_Work_State = loc.loc_state)
+                                    OR @P_Work_State = ISNULL(tcg.Work_State,loc.loc_state))
                               AND (@P_Office_Id IS NULL
                                     OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
                               AND (@P_All_Work_Dates = 1
@@ -176,7 +177,7 @@ AS
                 tcg.work_start_date,
                 Tcg.work_end_date,
                 1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)),
-                loc.loc_state,
+                ISNULL(tcg.Work_State,loc.loc_state),
                 COALESCE(ig.is_check_numbers_assigned, 0),
                 CASE
                   WHEN pb.batch_type = 'Adjustment'
@@ -203,7 +204,7 @@ AS
                               tce.expense_date AS workStartDate,
                               tce.expense_date AS workEndDate,
                               1 AS workDays,
-                              loc.loc_state AS workState,
+                              ISNULL(tce.Work_State,loc.loc_state) AS workState,
                               SUM(IIF(tce.is_expense=0,tce.expense_quantity,0)) AS payUnits,
                               SUM(tce.expense_amount) AS grossAmount,
                               SUM(CASE
@@ -231,7 +232,7 @@ AS
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
-              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = isnull(tce.location_id, tch.location_id)
+              LEFT JOIN      Capspay.Su_Location loc ON loc.location_id = isnull(tce.location_id, tch.location_id)
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                              AND emp.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
@@ -245,7 +246,7 @@ AS
               WHERE           tce.is_deleted = 0
                               AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
-                                    OR @P_Work_State = loc.loc_state)
+                                    OR @P_Work_State = ISNULL(tce.Work_State,loc.loc_state))
                               AND (@P_Office_Id IS NULL
                                     OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
                               AND (@P_All_Work_Dates = 1
@@ -257,7 +258,7 @@ AS
               GROUP           BY
                 COALESCE(emp_m.ssn, 0),
                 tce.expense_date,
-                loc.loc_state,
+                ISNULL(tce.Work_State,loc.loc_state),
                 COALESCE(ig.is_check_numbers_assigned, 0),
                 CASE
                   WHEN pb.batch_type = 'Adjustment'
@@ -284,7 +285,7 @@ AS
                               tco.other_pay_date AS workStartDate,
                               tco.other_pay_date AS workEndDate,
                               1 AS workDays,
-                              loc.loc_state AS workState,
+                              ISNULL(tco.Work_State,loc.loc_state) AS workState,
                               SUM(IIF(tco.is_expense=0,tco.other_pay_quantity,0)) AS payUnits,
                               SUM(tco.other_pay_total_gross) AS grossAmount,
                               SUM(CASE
@@ -326,7 +327,7 @@ AS
               WHERE           tco.is_deleted = 0
                               AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
-                                    OR @P_Work_State = loc.loc_state)
+                                    OR @P_Work_State = ISNULL(tco.Work_State,loc.loc_state))
                               AND (@P_Office_Id IS NULL
                                     OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
                               AND (@P_All_Work_Dates = 1
@@ -338,7 +339,7 @@ AS
               GROUP           BY
                 COALESCE(emp_m.ssn, 0),
                 tco.other_pay_date,
-                loc.loc_state,
+                ISNULL(tco.Work_State,loc.loc_state),
                 COALESCE(ig.is_check_numbers_assigned, 0),
                 CASE
                   WHEN pb.batch_type = 'Adjustment'
