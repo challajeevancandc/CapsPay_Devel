@@ -2191,7 +2191,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			distantScaleOtRateField.setValue("");
 		}
 	
-		var negotiatedRateField=me.lookupReference('negotiatedRateField');
+		var negotiatedRateField=me.lookupReference('negotiatedRateField');		
 		negotiatedRateField.setValue(timecardHeaderRecord.get('negotiationRate'));
 		var hourlyRateField=me.lookupReference('hourlyRateField');
 		hourlyRateField.setValue(timecardHeaderRecord.get('hourlyPayRate'));
@@ -2267,7 +2267,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (isCommercial) {
 			// load pay line info for commercials
 			me.setPayLineInfoForCommercial(timecardHeaderRecord);
-		} else {
+		} else {			
 			negotiatedRateField.setValue(timecardHeaderRecord.get('negotiationRate'));
 			if (rateUnit == "W") {
 				rateUnitCombo.setValue(rateUnit);
@@ -3257,7 +3257,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 	
 			// If any Location overrides, then un-hide columns
-			var workLocationColumn=me.lookupReference('workLocationColumn');
+			var workLocationColumn=me.lookupReference('workLocationColumn');			
 			if (timecardHeaderRecord.get('isLocationFound') == 1) {
 				if (workLocationColumn.isHidden()) {
 					// me.showHideLocationColumns(null, true);
@@ -3373,7 +3373,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
 			if (timecardHeaderRecord.get('negotiationRate') > 0) {
 				timecardHeaderRecord.set('isPayPremiumOt', me.crewTimecardData.isPayPremiumOt);
-				timecardHeaderRecord.set('payPremiumOTBasedOn', me.crewTimecardData.payPremiumOTBasedOn);
+				timecardHeaderRecord.set('payPremiumOTBasedOn', me.crewTimecardData.payPremiumOTBasedOn);				
 				me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
 				if (me.getFloatValue(me.crewTimecardData.guaranteeHours) > 0) {
 					me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);
@@ -3389,8 +3389,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('rateUnitCombo').setValue("H");
 					}
 				}
-
-			} else {
+			// For adjustment batch, there can be a case where negotiation rate will be negative.
+			} else if (timecardHeaderRecord.get('batchType') !== "Adjustment") {
 				me.lookupReference('negotiatedRateField').reset();
 				me.lookupReference('rateUnitCombo').reset();
 				me.lookupReference('guaranteedHoursField').reset();
@@ -4126,7 +4126,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideMeal1GraceColumns : function(showGrace, skipRetainCheck) {
 		var me = this;
-		console.log('showHideMeal1GraceColumns', skipRetainCheck, me.retainColumns);
+		//console.log('showHideMeal1GraceColumns', skipRetainCheck, me.retainColumns);
 		if (!skipRetainCheck && me.retainColumns) {
 			return;
 		}
@@ -4294,7 +4294,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (!Helper.isInternalUser() || (!skipRetainCheck && me.retainColumns)) {
 			return;
 		}
-		console.log('showHideClientProdJobNumColumns', me.retainColumns, isToggleBtnClick);				
+		//console.log('showHideClientProdJobNumColumns', me.retainColumns, isToggleBtnClick);				
 		var cpjnColumn = me.lookupReference('cpjnColumn');
 		var cpjnButton = me.lookupReference('cpjnButton');
 		if (!isToggleBtnClick) {
@@ -4968,7 +4968,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				crewTimecardData.timecardDayList = timecardDayList;
-				console.log(timecardDayList);
+				//console.log(timecardDayList);
 				var change = false;
 				for (var i = 0; i < timecardDayList.length; i++ ) {
 					// if (timecardDayList[i].gridDayNumber != timecardDayList[i].gridConsecutiveDay) {
