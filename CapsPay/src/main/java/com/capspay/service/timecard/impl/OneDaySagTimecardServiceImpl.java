@@ -493,7 +493,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						tcg.setHourlyOtRate(newRate);
 						tcg.setHourlyPayRate(newRate);
 						crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().subtract(tcg.getGross()));
-						tcg.setGross(newRate.multiply(tcg.getHours()).setScale(2, RoundingMode.HALF_UP));
+						tcg.setGross((tcg.getMultiplier().divide(new BigDecimal(100), 2)).multiply(newRate.multiply(tcg.getHours()).setScale(2, RoundingMode.HALF_UP)));
 						crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().add(tcg.getGross()));
 					}
 				}
