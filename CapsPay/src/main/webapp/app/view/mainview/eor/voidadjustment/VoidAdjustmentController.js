@@ -56,6 +56,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		me.lookupReference('northVoidAdjustmentForm').reset();
 		me.lookupReference('southVoidAdjustmentForm').reset();
 		me.lookupReference('voidAdjustmentGrid').getStore().removeAll();
+		var performVoidAdjustmentBtn = me.lookupReference('performVoidAdjustmentBtn');
+		if (performVoidAdjustmentBtn)
+			performVoidAdjustmentBtn.enable();
 	},
 
 	onsSearchBtnClick : function(btn) {
@@ -126,6 +129,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('voidAdjustmentGrid').getStore().load();// Page(1);
+		var performVoidAdjustmentBtn = me.lookupReference('performVoidAdjustmentBtn');
+		if (performVoidAdjustmentBtn)
+			performVoidAdjustmentBtn.enable();
 	},
 
 	onPerformVoidAdjustmentBtnClick : function() {
@@ -371,6 +377,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			};
 			me.sendPerformVoidAdjustAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), newBatchId);
 		}
+		me.lookupReference('performVoidAdjustmentBtn').disable();
 	},
 
 	isValidVoidAdjust : function() {
@@ -487,9 +494,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 	},
 	
 	reloadGrid : function(grid, form) {
+		var me = this;
 		grid.getStore().loadPage(1);
 		// me.lookupReference('voidAdjustmentGrid').getStore().load();
+		me.lookupReference('performVoidAdjustmentBtn').enable();
 		form.reset();
+		
 	},
 	
 	sendAjaxRequest : function(serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid) {
