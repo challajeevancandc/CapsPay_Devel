@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_stt_deductions_class] @P_Eor_Id                TINYINT,
                                                     @P_Invoice_Group_Id_From BIGINT,
                                                     @P_Invoice_Group_Id_To   BIGINT,
@@ -127,8 +123,8 @@ AS
                  Hg_Schedule_Occupation.description AS occ_description,
                  Ps_Pay_Sheet.project_employee_id AS idproject_employee,
                  Ps_Pay_Sheet.eor_employee_id AS ideor_employee,
-                 Ps_Pay_Sheet.last_name AS eor_employee_last_name,
-                 Ps_Pay_Sheet.first_name AS eor_employee_first_name,
+                 Eo_Eor_Employee_Master.last_name AS eor_employee_last_name,
+                 Eo_Eor_Employee_Master.first_name AS eor_employee_first_name,
                  Ps_Pay_Sheet.middle_initial AS eor_employee_middle_initial,
                  Ps_Pay_Sheet.ssn AS eor_employee_ssn,
                  Em_Employee.am_employee_num,
@@ -175,6 +171,7 @@ AS
                                            AND Ax_Union_Local.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Employee ON Eo_Eor_Employee.eor_employee_id = Ps_Pay_Sheet.eor_employee_id
       -- *D	AND eo_eor_employee.Deleted = 0
+	  LEFT JOIN CapsPay.Eo_Eor_Employee_Master ON Eo_Eor_Employee_Master.Eor_Employee_Master_Id = Eo_Eor_Employee.Eor_Employee_Master_Id
       LEFT JOIN  Capspay.Em_Project_Employee ON Em_Project_Employee.project_employee_id = Ps_Pay_Sheet.project_employee_id
       -- *D	AND em_project_employee.Deleted = 0
       LEFT JOIN  Capspay.Em_Employee ON Em_Employee.employee_id = Em_Project_Employee.employee_id
