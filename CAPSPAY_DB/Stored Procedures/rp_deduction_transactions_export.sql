@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_deduction_transactions_export] @pOffice                  VARCHAR(50),
                                                          @pProject_from            VARCHAR(50),
                                                          @pProject_to              VARCHAR(50),
@@ -106,12 +102,12 @@ AS
 
       IF @pOffice IS NOT NULL
         SET @ParamStr = CONCAT(@ParamStr
-                             , 'Office: ',@pOffice, ';    ')
+                             , 'Office: ',(SELECT Process_Center_Name FROM CapsPay.Ax_Office WHERE Office_Id=@pOffice), ';    ')
 
       IF @pProject_from IS NOT NULL
         BEGIN
             SET @ParamStr = CONCAT(@ParamStr
-                                 , 'Project: ',@pProject_from,';    ')
+                                 , 'Project: ',(SELECT Proj_Name FROM CapsPay.Cl_Project WHERE Project_Id = @pProject_from),';    ')
         END
 
       IF @pInvoiceGroup_from IS NOT NULL
@@ -441,7 +437,7 @@ AS
              LEFT JOIN CapsPay.Aa_Eor ON aa_eor.Eor_Id = #stt_deductions.ideor
                                  AND aa_eor.Is_Deleted = 0
       WHERE  (isnull((@pOffice), '') = ''
-               OR @pOffice = #stt_deductions.process_center_name)
+               OR @pOffice = #stt_deductions.idoffice)
              AND (isnull((@pProject_from), '') = ''
                    OR (#stt_deductions.idproject IN (SELECT project_id FROM #tmp_project_id)))
              AND (isnull((@pInvoiceGroup_from), '') = ''
@@ -457,9 +453,9 @@ AS
              AND (isnull((@pBatch_to), '') = ''
                    OR @pBatch_to >= #stt_deductions.idBatch)
              AND (isnull((@pDeductionCodeRange_from), '') = ''
-                   OR @pDeductionCodeRange_from <= #stt_deductions.deduction_type)
+                   OR @pDeductionCodeRange_from = #stt_deductions.deduction_type)
              AND (isnull((@pDeductionCodeRange_to), '') = ''
-                   OR @pDeductionCodeRange_to >= #stt_deductions.deduction_type)
+                   OR @pDeductionCodeRange_to = #stt_deductions.deduction_type)
              AND (isnull((@pSSN_from), '') = ''
                    OR @pSSN_from <= #stt_deductions.eor_employee_ssn)
              AND (isnull((@pSSN_to), '') = ''
@@ -549,7 +545,7 @@ AS
              LEFT JOIN CapsPay.Aa_Eor ON aa_eor.Eor_Id = #stt_garnishments.ideor
                                  AND aa_eor.Is_deleted = 0
       WHERE  (isnull((@pOffice), '') = ''
-               OR @pOffice = #stt_garnishments.process_center_name)
+               OR @pOffice = #stt_garnishments.idoffice)
              AND (isnull((@pProject_from), '') = ''
                    OR (#stt_garnishments.idproject IN (SELECT project_id FROM #tmp_project_id)))
              AND (isnull((@pInvoiceGroup_from), '') = ''
@@ -557,9 +553,9 @@ AS
              AND (isnull((@pInvoiceGroup_to), '') = ''
                    OR @pInvoiceGroup_to >= #stt_garnishments.idinvoice_group)
              AND (isnull((@pDeductionCodeRange_from), '') = ''
-                   OR @pDeductionCodeRange_from <= #stt_garnishments.garnishment_type)
+                   OR @pDeductionCodeRange_from = #stt_garnishments.garnishment_type)
              AND (isnull((@pDeductionCodeRange_to), '') = ''
-                   OR @pDeductionCodeRange_to >= #stt_garnishments.garnishment_type)
+                   OR @pDeductionCodeRange_to = #stt_garnishments.garnishment_type)
              AND (isnull((@pSSN_from), '') = ''
                    OR @pSSN_from <= #stt_garnishments.eor_employee_ssn)
              AND (isnull((@pSSN_to), '') = ''
