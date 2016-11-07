@@ -56,6 +56,7 @@ public class EorEmployeeDeductionDto implements Serializable {
 	
 	private Integer isRestrictToClient;
 	private String clientName;
+	private String unionId;
 	private String deductionType;
 	private String deductionDescription;
 	private String userId;
@@ -433,6 +434,14 @@ public class EorEmployeeDeductionDto implements Serializable {
 
 	public void setClientName(String clientName) {
 		this.clientName = clientName;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
 	}
 
 	public String getDeductionType() {

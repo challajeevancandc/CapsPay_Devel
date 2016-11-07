@@ -155,6 +155,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeDeduction', {
 		name : 'clientName',
 		type : 'string'
 	}, {
+		name : 'unionId',
+		type : 'string'
+	}, {
 		name : 'deductionType',
 		type : 'string'
 	}, {
