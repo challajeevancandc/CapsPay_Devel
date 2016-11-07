@@ -1,12 +1,9 @@
 SET ANSI_NULLS ON
-
 GO
-
 SET QUOTED_IDENTIFIER ON
-
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+CREATE  PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalize      BIT,
                                                  @P_User_Id          INT,
                                                  @P_Return_Code      INT OUTPUT,
@@ -721,14 +718,14 @@ AS
                           GROUP      BY
                            current_idpay_sheet) void_net ON Pay.pay_sheet_id = Void_net.pay_sheet_id
           WHERE           ps_net_amount != pp_amount
-                           OR (ps_net_amount != CASE
-                                                  WHEN @V_Batch_Type = 'Adjustment' THEN
-                                                    (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) - COALESCE(garn_credit.garn_credit_amount, 0) + COALESCE(ps_orig_net_amount, 0)
-                                                    )
-                                                  ELSE
-                                                    (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) + COALESCE(garn_credit.garn_credit_amount, 0) + COALESCE(ps_orig_net_amount, 0)
-                                                    )
-                                                END)
+                           --OR (ps_net_amount != CASE
+                           --                       WHEN @V_Batch_Type = 'Adjustment' THEN
+                           --                         (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) - COALESCE(garn_credit.garn_credit_amount, 0) -- + COALESCE(ps_orig_net_amount, 0)
+                           --                         )
+                           --                       ELSE
+                           --                         (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) + COALESCE(garn_credit.garn_credit_amount, 0) + COALESCE(ps_orig_net_amount, 0)
+                           --                         )
+                           --                     END)
 
           SET @V_Incorrect_Net = CASE
                                    WHEN @@ROWCOUNT < 0 THEN
