@@ -74,12 +74,13 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 						change : 'populateTaxPayment'
 					}
 				}, {
-					xtype : 'fieldcontainer',
+					xtype : 'radiogroup',
 					defaultType : 'radiofield',
-					width : '60%',
+					reference : 'taxCalPeriodGroup',
+					width : '100%',
 					defaults : {
 						// flex : 1,
-						maxWidth : 40,
+						maxWidth : 50,
 						margin : '0 0 0 10'
 					},
 					layout : 'hbox',
@@ -89,10 +90,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 						checked : true,
 						inputValue : 1,
 						// id : 'ytdCalculation',
-						reference : 'ytdCalculation',
-						listeners : {
-							change : 'populateTaxPayment'
-						}
+						reference : 'ytdCalculation'
 					}, {
 						xtype : 'displayfield',
 						width : null,
@@ -103,40 +101,27 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 						boxLabel : '1st',
 						name : 'taxCalPeriod',
 						inputValue : 2,
-						reference : 'firstQtr',
-						// id : 'firstQtr',
-						listeners : {
-							change : 'populateTaxPayment'
-						}
+						reference : 'firstQtr'
 					}, {
 						boxLabel : '2nd',
 						name : 'taxCalPeriod',
 						inputValue : 3,
 						margin : '0 0 0 10',
-						reference : 'secondQtr',
-						// id : 'secondQtr',
-						listeners : {
-							change : 'populateTaxPayment'
-						}
+						reference : 'secondQtr'
 					}, {
 						boxLabel : '3rd',
 						name : 'taxCalPeriod',
 						inputValue : 4,
-						reference : 'thirdQtr',
-						// id : 'thirdQtr',
-						listeners : {
-							change : 'populateTaxPayment'
-						}
+						reference : 'thirdQtr'
 					}, {
 						boxLabel : '4th',
 						name : 'taxCalPeriod',
 						inputValue : 5,
-						reference : 'fourthQtr',
-						// id : 'fourthQtr',
-						listeners : {
-							change : 'populateTaxPayment'
-						}
-					}]
+						reference : 'fourthQtr'
+					}],
+					listeners : {
+						change : 'populateTaxPayment'
+					}
 				}]}
 			        ],
 			plugins : {
@@ -237,6 +222,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			flex : 3,
 			split : true,
 			collapsible : true,
+			isDeleteBtn : false,
 			hideCollapseTool : true,
 			header : false,
 			permissionType : 'PrTaxPayment',
@@ -245,7 +231,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 
 		],
 		listeners : {
-			afterrender : 'populateTaxPayment'
+			afterrender : 'taxPaymentAfterRender'
 		}
 
 });
