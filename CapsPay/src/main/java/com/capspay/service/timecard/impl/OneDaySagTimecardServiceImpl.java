@@ -488,13 +488,17 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				
 				BigDecimal newRate = oneDaySagHeaderDto.getNegotiationRate().add(totalOtBump).divide(oneDaySagHeaderDto.getGuaranteeHours()).setScale(6, RoundingMode.HALF_UP);
 				
-				for (TimecardGrossDto tcg : crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList()) {
-					if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0 && (tcg.getPayTypeCode().equalsIgnoreCase("REG") || tcg.getPayTypeCode().equalsIgnoreCase("OREG"))) {
-						tcg.setHourlyOtRate(newRate);
-						tcg.setHourlyPayRate(newRate);
-						crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().subtract(tcg.getGross()));
-						tcg.setGross((tcg.getMultiplier().divide(new BigDecimal(100), 2)).multiply(newRate.multiply(tcg.getHours()).setScale(2, RoundingMode.HALF_UP)));
-						crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().add(tcg.getGross()));
+				CrewTimecardDayDto tcdDto = new CrewTimecardDayDto();
+				tcdDto = crewTimecardDto.getTimecardDayList().get(0);
+				if (tcdDto != null) {
+					for (TimecardGrossDto tcg : tcdDto.getTimecardGrossList()) {
+						if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0 && ((tcg.getPayTypeCode().equalsIgnoreCase("REG") && htgResultDetails.getIsSundayDay7() == 0) || tcg.getPayTypeCode().equalsIgnoreCase("OREG")) && tcdDto.getIsHoliday() == 0) {
+							tcg.setHourlyOtRate(newRate);
+							tcg.setHourlyPayRate(newRate);
+							crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().subtract(tcg.getGross()));
+							tcg.setGross((tcg.getMultiplier().divide(new BigDecimal(100), 2)).multiply(newRate.multiply(tcg.getHours()).setScale(2, RoundingMode.HALF_UP)));
+							crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().add(tcg.getGross()));
+						}
 					}
 				}
 			}
