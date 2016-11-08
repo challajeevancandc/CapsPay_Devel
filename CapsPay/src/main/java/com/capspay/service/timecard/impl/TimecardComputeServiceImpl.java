@@ -2269,7 +2269,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			if (tcd.getGridDayNumber() > 0 && tcd.getGridDayNumber() != 7) {
 				// Get previous week total worked hours 
-				HtgPreviousTcDayDetails prevTotalHours = htgCalculationDao.getPreviousTotalHours(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getTimecardHeaderId(), tcd.getGridDayNumber(), tcd.getGridDate());
+				HtgPreviousTcDayDetails prevTotalHours = htgCalculationDao.getPreviousTotalHours(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getTimecardHeaderId(),
+						tcd.getGridDayNumber(), crewTimecardDto.getTimecardDayList().get(0).getGridDate());
 				
 				if (prevTotalHours != null) {
 					htgDetails.setPreviousWeekHours(prevTotalHours.getTotalHours());
