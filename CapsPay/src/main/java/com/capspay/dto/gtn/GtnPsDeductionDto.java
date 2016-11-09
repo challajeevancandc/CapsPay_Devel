@@ -37,7 +37,13 @@ public class GtnPsDeductionDto implements Serializable {
 	private Integer updatedBy;
 	
 	private Integer workPeriod;
+	
+	private BigDecimal remainingAmount = BigDecimal.ZERO;
+	
+	private int garnishmentTypeId;
 
+	private Integer eorEmployeeId;
+	
 	public Long getPsDeductionId() {
 		return psDeductionId;
 	}
@@ -156,6 +162,30 @@ public class GtnPsDeductionDto implements Serializable {
 
 	public void setWorkPeriod(Integer workPeriod) {
 		this.workPeriod = workPeriod;
+	}
+
+	public BigDecimal getRemainingAmount() {
+		return remainingAmount;
+	}
+
+	public void setRemainingAmount(BigDecimal remainingAmount) {
+		this.remainingAmount = remainingAmount;
+	}
+
+	public int getGarnishmentTypeId() {
+		return garnishmentTypeId;
+	}
+
+	public void setGarnishmentTypeId(int garnishmentTypeId) {
+		this.garnishmentTypeId = garnishmentTypeId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
 	}
 
 }
