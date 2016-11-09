@@ -26,15 +26,11 @@
 	</parameter>
 	<parameter name="peor" class="java.lang.Long"/>
 	<parameter name="pUserId" class="java.lang.Long"/>
-	<parameter name="pClient_to" class="java.lang.String" isForPrompting="false"/>
-	<parameter name="pProject_to" class="java.lang.String" isForPrompting="false"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_casting_audit
 $P{pOffice},
 $P{pClient_from},
-$P{pClient_to},
 $P{pProject_from},
-$P{pProject_to},
 $P{pBatch_from},
 $P{pBatch_to},
 $P{pInvoice_from},
@@ -83,7 +79,7 @@ $P{pUserId}]]>
 	<variable name="enP005Paid" class="java.math.BigDecimal" resetType="Group" resetGroup="cssn" calculation="Sum">
 		<variableExpression><![CDATA[$F{nP005paid}]]></variableExpression>
 	</variable>
-	<variable name="inovicenP005Paid" class="java.math.BigDecimal">
+	<variable name="inovicenP005Paid" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{nP005paid}]]></variableExpression>
 	</variable>
 	<group name="cinvo">
