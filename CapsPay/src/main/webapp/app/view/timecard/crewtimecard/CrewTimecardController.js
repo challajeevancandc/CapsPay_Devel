@@ -5698,7 +5698,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				'clientId' : Helper.getCurrentClientData().clientId,
 				'projectId' : Helper.getCurrentProjectData().projectId,
 				'batchId' : Helper.getBatchId(),
-				'ssn' : me.lookupReference('txtSSN').getValue(),// selectedRecord.get('ssn'),
+				'ssn' : me.lookupReference('ssnField').getValue(),// selectedRecord.get('ssn'),
 				'eorEmployeeId' : me.lookupReference('eorEmployeeIdField').getValue(), //selectedRecord.get('eorEmployeeId'),
 				'timecardHeaderId' : null,
 				'timecardType' : Helper.getTimecardType()
@@ -5711,6 +5711,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var crewTimecardData = Ext.decode(operation._response.responseText);
 						me.crewTimecardData = crewTimecardData;
 						var timecardHeaderData = me.lookupReference('timecardHeaderPanel').getValues();
+						delete timecardHeaderData.lastName;
+						delete timecardHeaderData.firstName;
 						Ext.apply(me.crewTimecardData, timecardHeaderData);
 						// load crew timecard
 						me.loadHeaderDetail(me.crewTimecardData, 'Read');
