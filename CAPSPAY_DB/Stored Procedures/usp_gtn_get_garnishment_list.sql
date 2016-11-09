@@ -396,7 +396,9 @@ AS
                      COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
                      (grs.totalgross - COALESCE(tax.totaltax, 0) - COALESCE(canadaTax, 0)) AS disposibleIncome,
                      COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount,
-				 ISNULL(emp_garn_credit.amount,0) AS garnishmentCreditAmount
+				 ISNULL(emp_garn_credit.amount,0) AS garnishmentCreditAmount,
+				 emp_garn_max.maximumGarnishmentPercent
+
           FROM       #zz_final_garn garn
           INNER JOIN (SELECT     sheet.eor_employee_id,
                                  SUM(tcg.g_gross) AS totalGross
@@ -489,6 +491,11 @@ AS
 				  WHERE garn_cred.Is_Deleted = 0 
 				  GROUP BY  t1.eorEmployeeId, t1.garnishmentTypeId
 		) emp_garn_credit ON garn.eorEmployeeId = emp_garn_credit.eorEmployeeId AND garn.garnishmentTypeId = emp_garn_credit.garnishmentTypeId
+		INNER JOIN (SELECT t1.eorEmployeeId, t1.garnishmentTypeId,
+                             MAX(t1.ccpaMax) AS maximumGarnishmentPercent
+                      FROM #zz_final_garn t1 				  
+				  GROUP BY  t1.eorEmployeeId, t1.garnishmentTypeId
+	     ) emp_garn_max  ON emp_garn_max.eorEmployeeId = garn.eorEmployeeId AND emp_garn_max.garnishmentTypeId = garn.garnishmentTypeId
           ORDER      BY
             garn.eoremployeeid,
             -- garn.garnishmenttype,
