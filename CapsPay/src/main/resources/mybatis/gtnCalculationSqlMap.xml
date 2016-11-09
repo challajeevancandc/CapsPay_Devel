@@ -441,7 +441,7 @@
 	 	<foreach collection="list" item="sheet"  separator=";">
 			UPDATE CapsPay.Ps_Pay_Sheet
 			SET Net_Amount = Net_Amount - #{sheet.deductionAmount}
-			WHERE Pay_Sheet_Id = #{sheet.paySheetId} AND Net_Amount - #{sheet.deductionAmount} > 0
+			WHERE Pay_Sheet_Id = #{sheet.paySheetId} AND (Net_Amount - #{sheet.deductionAmount}) >= 0
 		</foreach>
 	 </update>
 	 
@@ -465,7 +465,7 @@
 	 	<foreach collection="list" item="sheet"  separator=";">
 			UPDATE CapsPay.Ps_Pay_Sheet
 			SET Net_Amount = Net_Amount + #{sheet.amount}
-			WHERE Pay_Sheet_Id = #{sheet.paySheetId} AND Net_Amount + #{sheet.amount} > 0
+			WHERE Pay_Sheet_Id = #{sheet.paySheetId} AND (Net_Amount + #{sheet.amount}) >= 0
 		</foreach>
 	 </update>
 	 
