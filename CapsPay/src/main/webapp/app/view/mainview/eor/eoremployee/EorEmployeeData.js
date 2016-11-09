@@ -127,6 +127,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							listeners : {
 								change : 'onCheckedUnlockSSN'
 							}
+						},{
+							xtype : 'checkbox',
+							fieldLabel : 'Lock',
+							labelWidth : 40,
+							maxWidth : 90,
+							hidden : true,
+							inputValue : 1,
+							uncheckedValue : 0,
+							margin : '0 0 0 40',
+							name : 'lockSSN',
+							reference : 'lockSSN',
+							listeners : {
+								change : 'onCheckedLockSSN'
+							}
 						}]
 					}, {
 						xtype : 'customtextfield',
