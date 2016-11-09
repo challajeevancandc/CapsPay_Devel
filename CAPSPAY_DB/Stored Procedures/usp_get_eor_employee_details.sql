@@ -109,7 +109,9 @@ AS
                       Emp_w4_fed.update_count AS w4FederalUpdateCount,
                       Emp_w4_fed_usr.[user_id] AS w4FederalUserId,
                       Emp_w4_fed.updated_on AS w4FederalUpdateDatetime,
-				  COALESCE(emp.Is_Direct_Deposit,0) AS isDirectDeposit
+				  COALESCE(emp.Is_Direct_Deposit,0) AS isDirectDeposit,
+				  IIF(ps.Pay_Sheet_Id IS NOT NULL,1,0) AS isEmployeePaid
+
       FROM            Capspay.Eo_Eor_Employee_Master Emp_m
       INNER JOIN      Capspay.Eo_Eor_Employee Emp ON Emp.eor_employee_master_id = Emp_m.eor_employee_master_id
                                                      AND Emp.is_deleted = 0
@@ -140,6 +142,7 @@ AS
                                                                    AND Emp_w4_fed.is_latest = 1
       LEFT OUTER JOIN Capspay.Sys_Security_User Emp_w4_fed_usr ON Emp_w4_fed_usr.security_user_id = Emp_w4_fed.updated_by
                                                                   AND Emp_w4_fed_usr.is_deleted = 0
+	  LEFT JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = Emp.Eor_Employee_Id AND ps.Is_Deleted = 0  AND ps.Eor_Employee_Id = @P_Eor_Employee_Id
       WHERE           emp.eor_id = @P_Eor_Id
                       AND emp.eor_employee_id = @P_Eor_Employee_Id
                       AND Emp_m.is_deleted = 0

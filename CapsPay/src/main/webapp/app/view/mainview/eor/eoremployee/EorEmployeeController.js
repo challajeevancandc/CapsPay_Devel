@@ -167,6 +167,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		delete eorEmployeeDataList.updateCount;
 		delete eorEmployeeDataList.isSsnVerified;
 		delete eorEmployeeDataList.unlockSSN;
+		delete eorEmployeeDataList.lockSSN;
 		delete eorEmployeeDataList.isDirectDeposit;
 		return eorEmployeeDataList;
 	},
@@ -478,7 +479,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var txtLastName = me.lookupReference('txtLastName');
 		var txtFirstName = me.lookupReference('txtFirstName');
-		if (isEmployeePaid == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('AllowEorEmployeeFirstLastName', null)) {
+		if (isEmployeePaid == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('EorEmployeeAllowFirstLastName', null)) {
 			txtLastName.disable();
 			txtFirstName.disable();
 		} else {
@@ -848,30 +849,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
 					var stateStore = me.getStore('stateComboList');
 					var mailingCountry = me.lookupReference('mailingCountry');
-					stateStore.filter('iso', eorEmployeeDataRecord.data.pCountry);
-					if (eorEmployeeDataRecord.data.mailingCountry != null || eorEmployeeDataRecord.data.mailingCountry != "") {
+					stateStore.filter('iso', eorEmployeeDataRecord.get('pCountry'));
+					if (eorEmployeeDataRecord.get('mailingCountry') != null || eorEmployeeDataRecord.get('mailingCountry') != "") {
 						var stateMailingStore = me.getStore('stateComboMailingList');
-						stateMailingStore.filter('iso', eorEmployeeDataRecord.data.mailingCountry);
+						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
 					me.lookupReference('eorEmployeeDataForm').loadRecord(eorEmployeeDataRecord);
-					if (eorEmployeeDataRecord.data.mailingCountry == null || eorEmployeeDataRecord.data.mailingCountry == "") {
+					if (eorEmployeeDataRecord.get('mailingCountry') == null || eorEmployeeDataRecord.get('mailingCountry') == "") {
 						mailingCountry.setValue('US');
 						var stateMailingStore = me.getStore('stateComboMailingList');
 						stateMailingStore.filter('iso', 'US');
 					}
-					if (eorEmployeeDataRecord.data.mailingEorEmployeeAddressId != null) {
+					if (eorEmployeeDataRecord.get('mailingEorEmployeeAddressId') != null) {
 						me.lookupReference('mailingAddressPanel').expand();
 					} else {
 						me.lookupReference('mailingAddressPanel').collapse();
 					}
+					me.loadEorEmployeeI9(eorEmployeeDataRecord.get('eorEmployeeId'));
 					me.setEorEmployeeData(eorEmployeeDataRecord.data);
 					me.lookupReference('unlockSSN').setValue(0);
+					me.lookupReference('lockSSN').setValue(0);
 					me.unlockSSNVerified(eorEmployeeDataRecord.get('isSsnVerified'));
 					
 					if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
 						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
 					}
-					me.loadEorEmployeeI9(eorEmployeeDataRecord.get('eorEmployeeId'));
+					
 					var currentEmployee = eorEmployeeDataRecord.get('lastName') + ', ' + eorEmployeeDataRecord.get('firstName') + ' : ' + eorEmployeeDataRecord.get('ssn').substring(0, 3) + '-' + eorEmployeeDataRecord.get('ssn').substring(3, 5) + '-'
 							+ eorEmployeeDataRecord.get('ssn').substring(5, 9);
 					me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
@@ -979,42 +982,54 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	unlockSSNVerified : function(isSsnVerified) {
 		var me = this;
+		var txtEmployeeDataSSN = me.lookupReference('txtEmployeeDataSSN');
+		var txtLastName = me.lookupReference('txtLastName');
+		var	cmbGender = me.lookupReference('cmbGender');
+		var txtFirstName = me.lookupReference('txtFirstName');
+		var dspEmployeeDataSSN = me.lookupReference('dspEmployeeDataSSN');
+		var dspLastName = me.lookupReference('dspLastName');
+		var dspGender = me.lookupReference('dspGender');
+		var dspFirstName = me.lookupReference('dspFirstName');
+		var unlockSSN = me.lookupReference('unlockSSN');
+		var lockSSN = me.lookupReference('lockSSN');
 		if (isSsnVerified == 1) {
-			me.lookupReference('txtEmployeeDataSSN').hide();
-			me.lookupReference('txtLastName').hide();
-			me.lookupReference('cmbGender').hide();
-			me.lookupReference('txtFirstName').hide();
+			txtEmployeeDataSSN.hide();
+			txtLastName.hide();
+			cmbGender.hide();
+			txtFirstName.hide();
 
-			me.lookupReference('dspEmployeeDataSSN').show();
-			me.lookupReference('dspLastName').show();
-			me.lookupReference('dspGender').show();
-			me.lookupReference('dspFirstName').show();
-			me.lookupReference('dspEmployeeDataSSN').setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
-			me.lookupReference('dspLastName').setValue(me.lookupReference('txtLastName').getValue());
-			me.lookupReference('dspGender').setValue(me.lookupReference('cmbGender').getRawValue());
-			me.lookupReference('dspFirstName').setValue(me.lookupReference('txtFirstName').getValue());
+			dspEmployeeDataSSN.show();
+			dspLastName.show();
+			dspGender.show();
+			dspFirstName.show();
+			dspEmployeeDataSSN.setValue(txtEmployeeDataSSN.getValue());
+			dspLastName.setValue(txtLastName.getValue());
+			dspGender.setValue(cmbGender.getRawValue());
+			dspFirstName.setValue(txtFirstName.getValue());
 
-			me.lookupReference('unlockSSN').show();
+			unlockSSN.show();
+			lockSSN.hide();
 		} else {
-			me.lookupReference('txtEmployeeDataSSN').show();
-			me.lookupReference('txtLastName').show();
-			me.lookupReference('cmbGender').show();
-			me.lookupReference('txtFirstName').show();
+			txtEmployeeDataSSN.show();
+			txtLastName.show();
+			cmbGender.show();
+			txtFirstName.show();
 
-			me.lookupReference('dspEmployeeDataSSN').hide();
-			me.lookupReference('dspLastName').hide();
-			me.lookupReference('dspGender').hide();
-			me.lookupReference('dspFirstName').hide();
-			me.lookupReference('dspEmployeeDataSSN').setValue();
-			me.lookupReference('dspLastName').setValue();
-			me.lookupReference('dspGender').setValue();
-			me.lookupReference('dspFirstName').setValue();
+			dspEmployeeDataSSN.hide();
+			dspLastName.hide();
+			dspGender.hide();
+			dspFirstName.hide();
+			dspEmployeeDataSSN.setValue();
+			dspLastName.setValue();
+			dspGender.setValue();
+			dspFirstName.setValue();
 
-			me.lookupReference('unlockSSN').hide();
+			unlockSSN.hide();
+			lockSSN.hide();
 		}
-		
 		if (!Permission.isUserAuthorized('SSNVerfiedOverride', null)) {
-			me.lookupReference('unlockSSN').hide();
+			unlockSSN.hide();
+			lockSSN.hide();
 		}
 	},
 
@@ -1035,6 +1050,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('dspFirstName').setValue();
 
 		me.lookupReference('unlockSSN').hide();
+		me.lookupReference('lockSSN').hide();
 	},
 
 	onCheckedUnlockSSN : function(checkbox, newValue, oldValue, eOpts) {
@@ -1049,6 +1065,27 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('dspFirstName').hide();
 
 			me.lookupReference('unlockSSN').hide();
+			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('SSNVerfiedOverride', null)) {
+				me.lookupReference('unlockSSN').setValue(false);
+				me.lookupReference('lockSSN').show();
+			}
+		}
+	},
+	
+	onCheckedLockSSN : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('dspLastName').show();
+			me.lookupReference('dspGender').show();
+			me.lookupReference('dspFirstName').show();
+			
+			me.lookupReference('txtLastName').hide();
+			me.lookupReference('cmbGender').hide();
+			me.lookupReference('txtFirstName').hide();
+
+			me.lookupReference('unlockSSN').show();
+			me.lookupReference('lockSSN').hide();
+			me.lookupReference('lockSSN').setValue(false);
 		}
 	},
 
@@ -1070,7 +1107,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			success : function(response) {
 				try {
 					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
-					Ext.MessageBox.hide();
 					if (response.responseText != "") {
 						var result = Ext.decode(response.responseText);
 						result.updateDatetime = Ext.util.Format.date(new Date(result.updateDatetime), Helper.getDefaultDateTimeFormat());
@@ -1081,6 +1117,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						me.setEorEmployeeI9(eorEmployeeI9Record.data);
 						me.checkCDocument(eorEmployeeI9Record.data);
 					}
+					Ext.MessageBox.hide();
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -1291,6 +1328,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
 		delete currentForm.unlockSSN;
+		delete currentForm.lockSSN;
 
 		// Corporation Tab data
 		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
@@ -1762,6 +1800,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
 		delete currentForm.unlockSSN;
+		delete currentForm.lockSSN;
 
 		// Corporation Tab data
 		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
