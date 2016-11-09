@@ -96,9 +96,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 			},
 			flex : 1,
 			split : true
-		}, /*
-			 * { xtype : 'form', border : false, reference : 'eorEmployeeGarnishmentForm', url : 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment', items : [
-			 */{
+		}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',
 			layout : {
@@ -1624,8 +1622,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				fieldLabel : 'Note',
 				labelAlign : 'top',
 				// margin : '5 0 0 0',
+				minWidth : 900,
+				maxWidth : 900,
 				allowBlank : false,
-				width : '50%',
 				height : '20',
 				name : 'note'
 			}, {

@@ -756,7 +756,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				text : 'Comment',
 				dataIndex : 'note',
 				flex : 1,
-				minWidth : 350
+				minWidth : 350,
+				cellWrap : true
 			}, {
 				text : 'By',
 				dataIndex : 'userId',
