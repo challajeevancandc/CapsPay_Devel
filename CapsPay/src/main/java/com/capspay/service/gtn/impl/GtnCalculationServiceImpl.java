@@ -374,7 +374,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			for (GtnFederalWhCertificateDto federalWhCertificateDto : certificateList) {
 				
 				gtnData.setEorEmployeeW4FedId(federalWhCertificateDto.getEorEmployeeW4FedId());
-				gtnData.setIsExemptFwt(federalWhCertificateDto.getIsFwtExempt());
+				gtnData.setIsExemptW4Fwt(federalWhCertificateDto.getIsFwtExempt());
 				gtnData.setIsExemptW4FwtExpired(federalWhCertificateDto.getIsFwtExemptExpired());
 				
 				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {

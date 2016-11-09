@@ -156,6 +156,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				if (locationStateCode.equals("26")) {
 					// TODO: add muni code
+					// ste.setStateMiscellaneousParameters(locationGrossDetail.getLocationCode(), "PREDOMINANT_CITY", locationGrossDetail.getLocationCode().substring(locationGrossDetail.getLocationCode().lastIndexOf("-") + 1));
 				} else if (locationStateCode.equals("53")) {
 					// TODO: Check washigton insrurrace
 				} else if (locationStateCode.equals("54")) {
@@ -929,7 +930,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ste.setCalculationMethod(TAX_CODE_FEDERAL, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 		} 
 		
-		ste.setFederalParameters(gtnData.getIsExemptFwt() == 1, 
+		ste.setFederalParameters(gtnData.getIsExemptFwt() == 1 || gtnData.getIsExemptW4Fwt() == 1, 
 				gtnData.getFilingStatus() == null ? FederalFilingStatus.SINGLE: gtnData.getFilingStatus(), 
 						gtnData.getNumberExemptions(), gtnData.getIsRoundFwt() == 1, getMoney(gtnData.getAdditionalWh()), getMoney(gtnData.getYtdFitTaxes()), Money.zero());
 		
@@ -995,7 +996,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						hasStateNonResCertificate(gtnData, gtnData.getResLocationCode().substring(0, 2))); //Has Non Res Certificate
 				
 				ste.setCalculationMethod(gtnData.getResLocationCode().substring(0, 2) + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
-				//ste.setWages(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, WageType.REGULAR, new Hours(0.00), new Money(0.00), Money.zero(), Money.zero(), Money.zero());
+				// ste.setWages(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, WageType.REGULAR, new Hours(0.00), new Money(0.00), Money.zero(), Money.zero(), Money.zero());
 				
 				loadStateMiscellaneousParams(ste, gtnData, gtnData.getResLocationCode().substring(0, 2));
 			}
