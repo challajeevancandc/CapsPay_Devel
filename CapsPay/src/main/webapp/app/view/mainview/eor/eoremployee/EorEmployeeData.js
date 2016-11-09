@@ -1032,7 +1032,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				text : 'Comment',
 				dataIndex : 'note',
 				flex : 1,
-				minWidth : 350
+				minWidth : 350,
+				cellWrap : true
 			}, {
 				text : 'By',
 				dataIndex : 'userId',
@@ -1098,7 +1099,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				labelAlign : 'top',
 				allowBlank : false,
 				// margin : '5 0 0 0',
-				width : '70%',
+				minWidth : 1000,
+				maxWidth : 1000,
 				height : '20',
 				name : 'note',
 				tabIndex : 18
