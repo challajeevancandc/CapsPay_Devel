@@ -97,6 +97,10 @@ public class GtnGarnishmentDto implements Serializable {
 	
 	private BigDecimal garnishmentCreditAmount = BigDecimal.ZERO;
 	
+	private BigDecimal maximumGarnishmentPercent = BigDecimal.ZERO;
+	
+	private BigDecimal remainingGarnishmentAmount = BigDecimal.ZERO;
+	
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
@@ -455,6 +459,22 @@ public class GtnGarnishmentDto implements Serializable {
 
 	public void setGarnishmentTypeId(int garnishmentTypeId) {
 		this.garnishmentTypeId = garnishmentTypeId;
+	}
+
+	public BigDecimal getMaximumGarnishmentPercent() {
+		return maximumGarnishmentPercent;
+	}
+
+	public void setMaximumGarnishmentPercent(BigDecimal maximumGarnishmentPercent) {
+		this.maximumGarnishmentPercent = maximumGarnishmentPercent;
+	}
+
+	public BigDecimal getRemainingGarnishmentAmount() {
+		return remainingGarnishmentAmount;
+	}
+
+	public void setRemainingGarnishmentAmount(BigDecimal remainingGarnishmentAmount) {
+		this.remainingGarnishmentAmount = remainingGarnishmentAmount;
 	}
 
 }

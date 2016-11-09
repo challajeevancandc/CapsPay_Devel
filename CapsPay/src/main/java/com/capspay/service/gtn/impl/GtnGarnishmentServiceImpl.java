@@ -66,6 +66,14 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 					BigDecimal totalOtherGarnishment = BigDecimal.ZERO;
 					BigDecimal totalSupportGarnishment = BigDecimal.ZERO;
 					
+					BigDecimal totalMaxStateGarnishment = BigDecimal.ZERO;
+					BigDecimal totalMaxOtherGarnishment = BigDecimal.ZERO;
+					BigDecimal totalMaxSupportGarnishment = BigDecimal.ZERO;
+					
+					BigDecimal totalRemainingStateGarnishment = BigDecimal.ZERO;
+					BigDecimal totalRemainingOtherGarnishment = BigDecimal.ZERO;
+					BigDecimal totalRemainingSupportGarnishment = BigDecimal.ZERO;
+					
 					while (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId())) {
 						eorEmployeeId =  garnishmentDto.getEorEmployeeId();
 						// reset garnishment credit amount if garnishment type changed
@@ -236,6 +244,10 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
 									employeeGarnishment.setWorkPeriod(garnishmentDto.getWorkPeriod());
 									
+									employeeGarnishment.setRemainingAmount(garnishmentDto.getRemainingGarnishmentAmount());
+									employeeGarnishment.setGarnishmentTypeId(garnishmentDto.getGarnishmentTypeId());
+									employeeGarnishment.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
+									
 									employeeGarnishments.add(employeeGarnishment);
 								}
 								
@@ -276,10 +288,16 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									}
 									
 								} else {
+									// Support
 									// Find garnishment amount for this period
 									garnishmentAmount = garnishmentDto.getDisposibleIncome()
 											.multiply(garnishmentDto.getCcpaMax()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
 											.setScale(2, RoundingMode.HALF_UP);
+									
+									totalMaxSupportGarnishment = garnishmentDto.getDisposibleIncome()
+											.multiply(garnishmentDto.getMaximumGarnishmentPercent()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
+											.setScale(2, RoundingMode.HALF_UP);
+									
 									BigDecimal garnishmentMaxAmount = garnishmentAmount;
 									
 									if (garnishmentAmount.compareTo(garnishmentDto.getPayPeriodAmount()) > 0) {
@@ -301,6 +319,11 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 										}
 										 
 										totalSupportGarnishment = totalSupportGarnishment.add(garnishmentAmount);
+									 }
+									 
+									 if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0 && garnishmentAmount.compareTo(garnishmentDto.getPayPeriodAmount()) < 0) { 
+										 garnishmentDto.setRemainingGarnishmentAmount(garnishmentDto.getPayPeriodAmount().subtract(garnishmentAmount));
+										 totalRemainingSupportGarnishment = totalRemainingSupportGarnishment.add(garnishmentDto.getRemainingGarnishmentAmount());
 									 }
 								}
 
@@ -404,6 +427,11 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
 									employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
 									employeeGarnishment.setWorkPeriod(gtnGarnishmentWorkPeriod.getWorkPeriod());
+									
+									employeeGarnishment.setRemainingAmount(garnishmentDto.getRemainingGarnishmentAmount());
+									employeeGarnishment.setGarnishmentTypeId(garnishmentDto.getGarnishmentTypeId());
+									employeeGarnishment.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
+									
 									employeeGarnishments.add(employeeGarnishment);
 								}
 								
@@ -418,9 +446,51 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							garnishmentDto = iterator.next();
 						} else {
 							garnishmentDto = null;
+							// break;
+						}
+						
+						if (garnishmentDto == null || !eorEmployeeId.equals(garnishmentDto.getEorEmployeeId()) 
+								|| (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId()) && prevGarnishmentTypeId != garnishmentDto.getGarnishmentTypeId())) {
+							// Check for remaining garnishment
+							if (prevGarnishmentTypeId == 5 && totalRemainingSupportGarnishment.compareTo(BigDecimal.ZERO) > 0) {
+								
+								if (totalRemainingSupportGarnishment.add(totalSupportGarnishment).compareTo(totalMaxSupportGarnishment) > 0) {
+									totalRemainingSupportGarnishment = totalMaxSupportGarnishment.subtract(totalSupportGarnishment);
+								}
+								// Support
+								// Iterate calculated garnishment and reassign garnishment amount
+								for (GtnPsDeductionDto employeeGarnishment : employeeGarnishments) { 
+									if (employeeGarnishment.getGarnishmentTypeId() == prevGarnishmentTypeId											
+											&& eorEmployeeId.equals(employeeGarnishment.getEorEmployeeId())
+											&& employeeGarnishment.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0) {
+										
+										if (totalRemainingSupportGarnishment.compareTo(employeeGarnishment.getRemainingAmount()) >= 0) {
+											// add remaining garnishment 
+											employeeGarnishment.setDeductionAmount(employeeGarnishment.getDeductionAmount().add(employeeGarnishment.getRemainingAmount()));
+											totalRemainingSupportGarnishment = totalRemainingSupportGarnishment.subtract(employeeGarnishment.getRemainingAmount());
+											employeeGarnishment.setRemainingAmount(BigDecimal.ZERO);
+										} else {
+											// Partial
+											employeeGarnishment.setDeductionAmount(employeeGarnishment.getDeductionAmount().add(totalRemainingSupportGarnishment));
+											employeeGarnishment.setRemainingAmount(employeeGarnishment.getRemainingAmount().subtract(totalRemainingSupportGarnishment));
+											totalRemainingSupportGarnishment = BigDecimal.ZERO;
+											break;
+										}
+									}
+								}
+							} else if (prevGarnishmentTypeId == 4 && totalRemainingStateGarnishment.compareTo(BigDecimal.ZERO) > 0) {
+								// State
+							} else if (prevGarnishmentTypeId == 3 && totalRemainingOtherGarnishment.compareTo(BigDecimal.ZERO) > 0) {
+								// Other
+							}							
+						}
+						
+						if (garnishmentDto == null) {
 							break;
 						}
 					}
+					
+					
 					
 				}
 			}
