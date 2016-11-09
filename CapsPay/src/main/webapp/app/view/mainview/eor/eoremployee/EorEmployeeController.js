@@ -95,6 +95,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var eorEmployeeDataList = me.lookupReference('eorEmployeeDataDetails').getValues();
 		eorEmployeeDataList.eorEmployeeMasterId = parseInt(eorEmployeeDataList.eorEmployeeMasterId);
 		eorEmployeeDataList.eorEmployeeId = parseInt(eorEmployeeDataList.eorEmployeeId);
+		eorEmployeeDataList.lastName = me.lookupReference('txtLastName').getValue();
+		eorEmployeeDataList.firstName = me.lookupReference('txtFirstName').getValue();		
 		eorEmployeeDataList.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
 		eorEmployeeDataList.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 		eorEmployeeDataList.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
@@ -469,6 +471,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				me.lookupReference('rfLookIRSStatus').enable();
 			}
 		}
+		
+	},
+	
+	checkIsEmployeePaidOrNot : function(isEmployeePaid) {
+		var me = this;
+		var txtLastName = me.lookupReference('txtLastName');
+		var txtFirstName = me.lookupReference('txtFirstName');
+		if (isEmployeePaid == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('AllowEorEmployeeFirstLastName', null)) {
+			txtLastName.disable();
+			txtFirstName.disable();
+		} else {
+			txtLastName.enable();
+			txtFirstName.enable();
+		}
 	},
 	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
@@ -744,6 +760,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeDataForm').reset();
 		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
+		me.lookupReference('txtLastName').enable();
+		me.lookupReference('txtFirstName').enable();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
 		me.prevW4Federal = null;
@@ -860,7 +878,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 					me.lookupReference('tbDeleteBtn').setDisabled(false);
 					me.checkIsUserAuthorizedEorEmployeeData();
-
+					me.checkIsEmployeePaidOrNot(eorEmployeeDataRecord.get('isEmployeePaid'));
 					if (me.lookupReference('isDirectDepositCb')) {
 						me.lookupReference('isDirectDepositCb').setValue(eorEmployeeDataRecord.get('isDirectDeposit'));
 					}
@@ -1331,6 +1349,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			}
 			currentForm.eorId = eorId;
+			currentForm.lastName = me.lookupReference('txtLastName').getValue();
+			currentForm.firstName = me.lookupReference('txtFirstName').getValue();
 			currentForm.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
 			currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 			currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
@@ -1347,6 +1367,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.employeeDeleted = 0;
 			if (currentForm.isSsnVerified == "") {
 				currentForm.isSsnVerified = 0;
+			}
+			if (currentForm.isPayToAgent == 0) {
+				currentForm.agentId = '';
 			}
 			currentForm.permanentAddressIsLatest = permanentAddressIsLatest ? 1 : 0;
 			currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
@@ -1795,6 +1818,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			}
 			currentForm.eorId = eorId;
+			currentForm.lastName = me.lookupReference('txtLastName').getValue();
+			currentForm.firstName = me.lookupReference('txtFirstName').getValue();
 			currentForm.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
 			currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 			currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
@@ -1809,6 +1834,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.w4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 			currentForm.deleted = 0;
 			currentForm.employeeDeleted = 0;
+			if (currentForm.isPayToAgent == 0) {
+				currentForm.agentId = '';
+			}
 			if (currentForm.isSsnVerified == "") {
 				currentForm.isSsnVerified = 0;
 			}
@@ -2489,6 +2517,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeDataForm').reset();
 		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
+		me.lookupReference('txtLastName').enable();
+		me.lookupReference('txtFirstName').enable();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
 		me.prevW4Federal = null;
