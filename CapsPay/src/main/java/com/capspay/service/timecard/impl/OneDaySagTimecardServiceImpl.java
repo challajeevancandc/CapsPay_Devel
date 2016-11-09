@@ -492,7 +492,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				tcdDto = crewTimecardDto.getTimecardDayList().get(0);
 				if (tcdDto != null) {
 					for (TimecardGrossDto tcg : tcdDto.getTimecardGrossList()) {
-						if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0 && ((tcg.getPayTypeCode().equalsIgnoreCase("REG") && htgResultDetails.getIsSundayDay7() == 0) || tcg.getPayTypeCode().equalsIgnoreCase("OREG")) && tcdDto.getIsHoliday() == 0) {
+						if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0 && ((tcg.getPayTypeCode().equalsIgnoreCase("REG") && htgResultDetails.getIsSundayDay7() == 0) || tcg.getPayTypeCode().equalsIgnoreCase("OREG")) 
+								&& !(tcdDto.getIsHoliday() == 1 && tcg.getPayTypeCode().equalsIgnoreCase("REG"))) {
 							tcg.setHourlyOtRate(newRate);
 							tcg.setHourlyPayRate(newRate);
 							crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().subtract(tcg.getGross()));
@@ -720,7 +721,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				timecardDay.setMeal2TimeOut(oneDaySagHeaderDto.getMeal2Start());
 				timecardDay.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
 				timecardDay.setOtherAdjustment(oneDaySagHeaderDto.getAdjustment());
-				timecardDay.setGridWorkDayNumber(1);
+				timecardDay.setGridWorkDayNumber(htgResultDetails.getIsSundayDay7() == 0 ? 1 : 7);
 				timecardDay.setIsPhotoDouble(oneDaySagHeaderDto.getIsPhotoDouble());
 				
 				if (timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0) {
