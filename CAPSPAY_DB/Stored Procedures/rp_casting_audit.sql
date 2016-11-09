@@ -1,8 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-
 CREATE PROCEDURE CapsPay.rp_casting_audit  @pOffice            VARCHAR(50),
                                          @pClient_from       VARCHAR(50),
                                          @pClient_to         VARCHAR(50),
@@ -219,7 +214,7 @@ AS
       --  --------------------------
       SET @IdOffice = (SELECT Office_Id
                             FROM   CapsPay.Ax_Office
-                            WHERE  Process_Center_Name = @pOffice
+                            WHERE  Office_Id = @pOffice
                                    AND Is_Deleted = 0)
       SET @Username = (SELECT CONCAT(ISNULL(usr.first_Name, ''), ' ', ISNULL(usr.last_name, ''))
                             FROM   CapsPay.sys_security_user usr
@@ -330,7 +325,7 @@ AS
 					   OR (tcgross.work_start_date >= @pWorkDate_from
 						   AND tcgross.work_start_date <= @pWorkDate_to))
 				 AND (@pOffice IS NULL
-					   OR (prgroup.Office_Id = @SWGV_idodffice))
+					   OR (prgroup.Office_Id = @pOffice))
 				 AND (@pClient_from IS NULL
 					   OR (clc.Client_Id IN (SELECT *
                                                        FROM   #tmp_client_id)))
@@ -389,7 +384,7 @@ AS
 					   OR (Expense.expense_date >= @pWorkDate_from
 						   AND Expense.expense_date <= @pWorkDate_to))
 				 AND (@pOffice IS NULL
-					   OR (prgroup.Office_Id = @SWGV_idodffice))
+					   OR (prgroup.Office_Id = @pOffice))
 				 AND (@pClient_from IS NULL
 					   OR (clc.Client_Id IN (SELECT *
                                                        FROM   #tmp_client_id)))
@@ -448,7 +443,7 @@ AS
 					   OR (other.Other_Pay_Date >= @pWorkDate_from
 						   AND other.Other_Pay_Date <= @pWorkDate_to))
 				 AND (@pOffice IS NULL
-					   OR (prgroup.Office_Id = @SWGV_idodffice))
+					   OR (prgroup.Office_Id = @pOffice))
 				 AND (@pClient_from IS NULL
 					   OR (clc.Client_Id IN (SELECT *
                                                        FROM   #tmp_client_id)))
