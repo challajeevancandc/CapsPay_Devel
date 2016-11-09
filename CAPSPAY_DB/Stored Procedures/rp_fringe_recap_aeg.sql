@@ -49,7 +49,7 @@ AS
         DROP TABLE #tmp_cpjn_id;
 
       IF @P_Aggregate_By IS NULL
-        SET @P_Aggregate_By ='Job';
+        SET @P_Aggregate_By ='Invoice';
 
       CREATE TABLE #tmp_client_id
         (
@@ -1007,7 +1007,8 @@ AS
                    WHEN @P_Aggregate_By = 'Invoice' THEN
                      inv.invoice_num
                    WHEN @P_Aggregate_By = 'Job' THEN
-                     #tmpbatch.job_number
+					   cliProd.Prod_Job_Num 
+                     --#tmpbatch.job_number
                    ELSE
                      ''
                  END AS aggregate_by,
@@ -1157,7 +1158,8 @@ AS
           WHEN @P_Aggregate_By = 'Invoice' THEN
             inv.invoice_num
           WHEN @P_Aggregate_By = 'Job' THEN
-            #tmpbatch.job_number
+		  cliProd.Prod_Job_Num 
+            --#tmpbatch.job_number
           ELSE
             ''
         END,
@@ -1408,7 +1410,13 @@ AS
                    paramstr)
       SELECT    client_name,
                 proj_name,
-                aggregate_by,
+				        CASE
+          WHEN @P_Aggregate_By = 'Job'
+                THEN
+            0
+          ELSE
+            aggregate_by
+        END,
                 a_invoice_num,
                 MAX(cliProd.prod_job_num) AS a_prod_job_num,
                 MAX(cliProd.description) AS a_prod_description,
