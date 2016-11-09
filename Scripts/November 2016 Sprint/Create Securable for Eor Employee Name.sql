@@ -6,7 +6,7 @@ INSERT INTO CapsPay.Sys_Security_Securable
           Updated_On ,
           Updated_By
         )
-VALUES  ( 'AllowEorEmployeeFirstLastName' , -- Securable_Name - varchar(45)
+VALUES  ( 'EorEmployeeAllowFirstLastName' , -- Securable_Name - varchar(45)
           'Changing Eor Employee Firstname and Lastname' , -- Description - varchar(255)
           0 , -- Is_Deleted - bit
           0 , -- Update_Count - int
