@@ -764,10 +764,6 @@ input[role=combobox] + div.saki-gms-clear {
 	
 }
 
-#headerPanel_header {
-	background-image: linear-gradient(24deg, rgb(96, 125, 139) 0%, rgb(52, 73, 94) 100%, rgb(96, 125, 139) 10%);
-}
-
 #headerPanel_header .x-btn-default-medium {
 	background-color: inherit;
 	border: none;
@@ -839,3 +835,35 @@ input[role=combobox] + div.saki-gms-clear {
 .x-btn-icon-right > .x-btn-inner-plain-toolbar-small, .x-btn-icon-left > .x-btn-inner-plain-toolbar-small {
     max-width: none !important;
 }
+
+.capsPayHeaderTest,
+.capsPayHeader
+{         
+    background-size: cover;
+    filter: progid:DXImageTransform.Microsoft.gradient(GradientType=1, startColorStr='#FF008D95', endColorStr='#FF003B66');
+    zoom: 1;
+}
+.capsPayHeader
+{
+	background-image: linear-gradient(24deg, rgb(96, 125, 139) 0%, rgb(52, 73, 94) 100%, rgb(96, 125, 139) 10%);
+}
+
+.capsPayHeaderTest {		
+	background: linear-gradient(30deg, #7986CB, #7E57C2, #1565C0) !important;
+}
+
+.capsPayHeaderTest .x-title-text-default {
+    background: #ffa000;
+    color: #fafafa;
+    font-weight: 400;
+    font-size: 16px;
+    padding: 5px;
+    text-align: center;
+    border-radius: 5px;
+    display: block;
+    margin-top: 3px;
+    width: 10%;
+    min-width: 80px;    
+}
+   
+

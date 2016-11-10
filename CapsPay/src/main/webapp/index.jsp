@@ -2,7 +2,7 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<!DOCTYPE HTML>
 <html>
 
 <%@ page language="java" import="java.util.*" %> 
@@ -20,22 +20,21 @@
 		buildNumber = "0";
 	}
 %>
-Enivronment  : <b> <%=serverEnvironment %> </b>
-Build Number : <b> <%=buildNumber%> </b>
-
 <c:set var="serverEnvironment" scope="session" value="<%=serverEnvironment %>" />
 <c:set var="buildNumber" scope="session" value="<%=buildNumber %>"/>
 
 
 <head>
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">    
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">    
+	<meta charset="UTF-8">
     <title>CapsPay</title>
 
 	<style type="text/css">
-			/*****This is the initial loading css file do not write any css class in this file*****/
+		body {
+			margin: 2;
+		}
+		/*****This is the initial loading css file do not write any css class in this file*****/
 		.cs-loader {
 		  position: absolute;
 		  top: 0;
@@ -48,7 +47,7 @@ Build Number : <b> <%=buildNumber%> </b>
 		  transform: translateY(-50%);
 		  top: 50%;
 		  position: absolute;
-		    width: 100%;
+	    	width: 100%;
 		  color: #FFF;
 		  padding: 0;
 		  text-align: center;
@@ -127,6 +126,27 @@ Build Number : <b> <%=buildNumber%> </b>
 		  -webkit-animation: lol 3s 500ms infinite ease-in-out;
 		  animation: lol 3s 500ms infinite ease-in-out;
 		}
+		.environmentBanner
+		{
+			color: #757575;
+			font-weight: 500;
+			font-size: 13px;
+			font-family: sans-serif;	
+			margin: 20px;		
+		}
+				
+		.browserWarningMsg {			
+			font-weight: bold;
+			float: left;
+			color: #F44336 !important;	
+		}
+		
+		span.serverEnvBanner {
+			float: right;			
+		}
+		.serverEnvBanner b {
+			padding: 5px;						
+		}		
 	</style>
 	<c:choose>
 		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
@@ -143,7 +163,13 @@ Build Number : <b> <%=buildNumber%> </b>
 </head>
 
 <body style="background-color:rgb(173, 212, 243)">
-	<div> <br/><br/><br/><b style="color:red;font-size:25">Chrome and Safari are the only supported browsers for CAPS Pay External Portal. The recommended browser for the Portal is Chrome. </b> </div>
+	<div class="environmentBanner">
+		<div class="browserWarningMsg">
+			Chrome and Safari are the only supported browsers for CAPS Pay External Portal. The recommended browser for the Portal is Chrome.
+		</div>
+		<span class="serverEnvBanner">Build Number: <b><%=buildNumber%></b></span>
+		<span class="serverEnvBanner">Environment: <b><%=serverEnvironment %></b></span>							
+	</div>	
  	<div id="intialLoadinMask" class="cs-loader">
         <div class="cs-loader-inner">
             <label><ul><li> </li> </ul></label>
@@ -192,7 +218,7 @@ Build Number : <b> <%=buildNumber%> </b>
                 // peek at / modify the manifest object
             //};
         };       
-       
+       	var serverEnv = "${serverEnvironment}";
     </script>
 	<c:choose>
 		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
@@ -219,5 +245,7 @@ Build Number : <b> <%=buildNumber%> </b>
 			<script id="microloader" data-app="69555b59-c06e-4c3c-a9f7-971f5931242f" type="text/javascript" src="bootstrap.js"></script>	 	
 		</c:otherwise>
 	</c:choose>
+	
+	
 </body>
 </html>
