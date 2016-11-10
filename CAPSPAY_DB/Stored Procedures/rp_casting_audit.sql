@@ -294,7 +294,7 @@ AS
                  payType.pay_type,
                  payType.description,
                  hg.description AS occupation,
-                 tcgross.Is_Other_Pay AS is_session
+                 tcgross.Is_Expense AS is_session
       FROM       Capspay.Pr_Invoice_Group prgroup
       INNER JOIN Capspay.Pr_Invoice inv ON prgroup.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
