@@ -18,6 +18,10 @@ Ext.define('CapsPay.view.header.Header', {
 	// cls: 'headerPort',
 	// bodyBorder: 1,
 	iconCls : 'capsLogo',
+	header: {
+		cls: serverEnv == 'PROD' ? 'capsPayHeader' : 'capsPayHeaderTest',
+		title: serverEnv == 'PROD' ? '' : serverEnv		
+	},
 	bodyPadding : 2,
 	tools : [{
 		xtype : 'label',
