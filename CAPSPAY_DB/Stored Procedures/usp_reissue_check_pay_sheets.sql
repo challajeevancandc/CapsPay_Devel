@@ -132,7 +132,7 @@ AS
                     emp_m.SSN,
                     ps.eor_loan_out_corp_id,
                     emp.Is_Pay_To_Agent AS is_pay_to_agent,
-                    ps.agent_id,
+                    emp.agent_id,
                     ps.pay_frequency,
                     emp_m.Last_Name,
                     emp_m.First_Name,
