@@ -392,8 +392,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtSSN').focus(false, 10);
 		var stateStore = me.getStore('stateComboList');
 		stateStore.filter('iso', 'US');
-		if (!Permission.isUserAuthorized('EorEmployee', null) && me.lookupReference('tbEorEmployeeTab')) {
-			me.lookupReference('tbEorEmployeeTab').hide();
+		var tbEorEmployeeTab = me.lookupReference('tbEorEmployeeTab');
+		if (!Permission.isUserAuthorized('EorEmployee', null) && tbEorEmployeeTab) {
+			tbEorEmployeeTab.hide();
 			me.lookupReference('addEorEmployeeW4State').disable();
 			me.lookupReference('deleteEorEmployeeW4State').disable();
 		}
@@ -407,18 +408,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('cbSpecifySuiState').disable();
 			me.lookupReference('cmbSuiState').disable();
 		}
+		var rfLookIRSStatus = me.lookupReference('rfLookIRSStatus');
 		if (!Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && !Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
-			me.lookupReference('rfLookIRSStatus').disable();
+			rfLookIRSStatus.disable();
 		}
 		if (Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
-			me.lookupReference('rfLookIRSStatus').disable();
+			rfLookIRSStatus.disable();
 		}
 		
 		if (!Permission.isUserAuthorized('EorEmployeeDeduction_RW', null) && !Permission.isUserAuthorized('EorEmployeeDeduction_RO', null)) {
 			me.lookupReference('deductionsTab').tab.hide();
 		}
-		if (!Permission.isUserAuthorized('EorEmployeeDeduction_RW', null) && me.lookupReference('addEorEmployeeDeduction')) {
-			me.lookupReference('addEorEmployeeDeduction').disable();
+		var addEorEmployeeDeduction = me.lookupReference('addEorEmployeeDeduction');
+		if (!Permission.isUserAuthorized('EorEmployeeDeduction_RW', null) && addEorEmployeeDeduction) {
+			addEorEmployeeDeduction.disable();
 			me.lookupReference('deleteEorEmployeeDeduction').disable();
 			me.lookupReference('addEorEmployeeDeductionNote').disable();
 			me.lookupReference('deleteEorEmployeeDeductionNote').disable();
@@ -427,8 +430,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) && !Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
 			me.lookupReference('garnishmentsTab').tab.hide();
 		}
-		if (!Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) && me.lookupReference('addEorEmployeeGarnishment')) {
-			me.lookupReference('addEorEmployeeGarnishment').disable();
+		var addEorEmployeeGarnishment = me.lookupReference('addEorEmployeeGarnishment');
+		if (!Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) && addEorEmployeeGarnishment) {
+			addEorEmployeeGarnishment.disable();
 			me.lookupReference('deleteEorEmployeeGarnishment').disable();
 			me.lookupReference('addEorEmployeeGarnishmentNote').disable();
 			me.lookupReference('deleteEorEmployeeGarnishmentNote').disable();
@@ -437,8 +441,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && !Permission.isUserAuthorized('EorEmployeePayment_RO', null)) {
 			me.lookupReference('directDepositTab').tab.hide();
 		}
-		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && me.lookupReference('addEorEmployeeDirectDeposit')) {
-			me.lookupReference('addEorEmployeeDirectDeposit').disable();
+		var addEorEmployeeDirectDeposit = me.lookupReference('addEorEmployeeDirectDeposit');
+		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit) {
+			addEorEmployeeDirectDeposit.disable();
 			me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
@@ -456,20 +461,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployeeHireDate_RW', null)) {
 			me.lookupReference('dtEorHireDate').disable();
 		}
-		
+		var rfLookIRSStatus = me.lookupReference('rfLookIRSStatus');
 		if (!Permission.getIsMasterAdmin()) {
 			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null)) {
-				if (me.lookupReference('rfLookIRSStatus').getValue() == false && me.lookupReference('eorEmployeeId').getValue() != '') {
-					me.lookupReference('rfLookIRSStatus').enable();
+				if (rfLookIRSStatus.getValue() == false && me.lookupReference('eorEmployeeId').getValue() != '') {
+					rfLookIRSStatus.enable();
 				}
 			}
 			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
-				if (me.lookupReference('rfLookIRSStatus').getValue() && me.lookupReference('eorEmployeeId').getValue() != '') {
-					me.lookupReference('rfLookIRSStatus').enable();
+				if (rfLookIRSStatus.getValue() && me.lookupReference('eorEmployeeId').getValue() != '') {
+					rfLookIRSStatus.enable();
 				}
 			}
 			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
-				me.lookupReference('rfLookIRSStatus').enable();
+				rfLookIRSStatus.enable();
 			}
 		}
 		
@@ -491,28 +496,31 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
+		var txtSSN = me.lookupReference('txtSSN');
+		var txtEmployee = me.lookupReference('txtEmployee');
+		var txtEmployee1 = me.lookupReference('txtEmployee1');
 		if (empSerch == 'SSN') {
-			me.lookupReference('txtSSN').show();
-			me.lookupReference('txtEmployee').hide();
-			me.lookupReference('txtEmployee1').hide();
-			me.lookupReference('txtSSN').reset();
+			txtSSN.show();
+			txtEmployee.hide();
+			txtEmployee1.hide();
+			txtSSN.reset();
 		} else if (empSerch == 'SSN4LastName') {
-			me.lookupReference('txtSSN').hide();
-			me.lookupReference('txtEmployee').show();
-			me.lookupReference('txtEmployee1').show();
-			me.lookupReference('txtEmployee').reset();
-			me.lookupReference('txtEmployee1').reset();
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.show();
+			txtEmployee.reset();
+			txtEmployee1.reset();
 		} else if (empSerch == 'Names') {
-			me.lookupReference('txtSSN').hide();
-			me.lookupReference('txtEmployee').show();
-			me.lookupReference('txtEmployee1').show();
-			me.lookupReference('txtEmployee').reset();
-			me.lookupReference('txtEmployee1').reset();
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.show();
+			txtEmployee.reset();
+			txtEmployee1.reset();
 		} else if (empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
-			me.lookupReference('txtSSN').hide();
-			me.lookupReference('txtEmployee').show();
-			me.lookupReference('txtEmployee1').hide();
-			me.lookupReference('txtEmployee').reset();
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.hide();
+			txtEmployee.reset();
 		}
 	},
 
@@ -530,6 +538,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			var employeeSearchCombo = me.lookupReference('empSearchCombo');
 			var searchType = employeeSearchCombo.getValue();
+			var txtEmployee = me.lookupReference('txtEmployee');
+			var txtEmployee1 = me.lookupReference('txtEmployee1');
 			var params = {
 				'eorId' : eorId,
 				'searchType' : searchType,
@@ -552,8 +562,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				ssnField.focus();
 				me.getEorEmployeeList(params);
 			} else if (searchType == "SSN4LastName") {
-				var ssn = me.lookupReference('txtEmployee').getValue();
-				var lastName = me.lookupReference('txtEmployee1').getValue();
+				var ssn = txtEmployee.getValue();
+				var lastName = txtEmployee1.getValue();
 				ssn = ssn.replace(/-/g, "");
 				var regExp = /^\d{4}$/;
 				if (!regExp.test(ssn)) {
@@ -563,20 +573,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				params.searchBy = ssn + '' + lastName;
 				me.getEorEmployeeList(params);// ssn n lastname
 			} else if (searchType == "Phone") {
-				var phone = me.lookupReference('txtEmployee').getValue();
+				var phone = txtEmployee.getValue();
 				params.searchBy = phone;
 				me.getEorEmployeeList(params);
 			} else if (searchType == "Corp") {
-				var corporation = me.lookupReference('txtEmployee').getValue();
+				var corporation = txtEmployee.getValue();
 				params.searchBy = corporation;
 				me.getEorEmployeeList(params);
 			} else if (searchType == "CorpFedId") {
-				var corporationFedId = me.lookupReference('txtEmployee').getValue();
+				var corporationFedId = txtEmployee.getValue();
 				params.searchBy = corporationFedId;
 				me.getEorEmployeeList(params);
 			} else {
-				var lastName = me.lookupReference('txtEmployee').getValue();
-				var firstName = me.lookupReference('txtEmployee1').getValue();
+				var lastName = txtEmployee.getValue();
+				var firstName = txtEmployee1.getValue();
 				lastName = lastName.replace(/'/g, "''");
 				firstName = firstName.replace(/'/g, "''");
 				params.searchBy = lastName + '#' + firstName;
@@ -613,25 +623,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			eorEmployeeSearchStore.getProxy().setExtraParams(params);
 			eorEmployeeSearchStore.load(function(records, operation, success) {
 				if (success) {
+					var txtSSN = me.lookupReference('txtSSN');
+					var txtEmployee = me.lookupReference('txtEmployee');
+					var txtEmployee1 = me.lookupReference('txtEmployee1');
 					Ext.MessageBox.hide();
 					var selectedRecord = eorEmployeeSearchStore.getAt(0);
-					var ssn = me.lookupReference('txtSSN').getValue();
+					var ssn = txtSSN.getValue();
 					ssn = ssn.replace(/-/g, "");
 					if (eorEmployeeSearchStore.getCount() == 0) {
 						eorEmployeeSearchWindow.destroy();
 						// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
 						if (searchType == "SSN") {
-							Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
+							Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "SSN4LastName") {
-							Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+							Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtEmployee.getValue() + ' and Last Name with ' + txtEmployee1.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "Names") {
-							Helper.showMessage('No Employee', 'No Employee with this Last Name ' + me.lookupReference('txtEmployee').getValue() + ', First Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+							Helper.showMessage('No Employee', 'No Employee with this Last Name ' + txtEmployee.getValue() + ', First Name with ' + txtEmployee1.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "Phone") {
-							Helper.showMessage('No Employee', 'No Employee with phone1 like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+							Helper.showMessage('No Employee', 'No Employee with phone1 like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "Corp") {
-							Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+							Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "CorpFedId") {
-							Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+							Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 						}
 					} else if (eorEmployeeSearchStore.getCount() == 1) {
 						if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
@@ -640,7 +653,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						} else {
 
 							var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' : ' + selectedRecord.get('ssn').substring(0, 3) + '-' + selectedRecord.get('ssn').substring(3, 5) + '-' + selectedRecord.get('ssn').substring(5, 9);
-							me.lookupReference('txtSSN').setValue('');
+							txtSSN.setValue('');
 							me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 							me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 							if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
@@ -651,20 +664,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 							// close the window
 							me.loadEorEmployeeData(selectedRecord);
 							me.loadEorEmployeeDataNoteTabList(selectedRecord);
-							me.lookupReference('txtSSN').focus(false, 10);
+							txtSSN.focus(false, 10);
 						}
 					} else {
 						if (params.searchType == "SSN4LastName") {
-							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
-							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(txtEmployee.getValue());
+							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(txtEmployee1.getValue());
 						} else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 						} else if (params.searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 							eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
 						} else {
-							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
-							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(txtEmployee.getValue());
+							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(txtEmployee1.getValue());
 						}
 					}
 				}
@@ -784,16 +797,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('cmbEmployeeStatus').enable();
 		me.lookupReference('cmbEorDataEmployeeType').enable();
 		me.lookupReference('dtEorHireDate').enable();
-
-		if (me.lookupReference('eorEmployeeCorporation') != undefined) {
+		
+		var eorEmployeeCorporation = me.lookupReference('eorEmployeeCorporation');
+		var eorEmployeeTabPanel = me.lookupReference('eorEmployeeTabPanel');
+		if (eorEmployeeCorporation != undefined) {
 			me.lookupReference('eorEmployeeCorporationForm').reset();
-			me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeCorporation'), true);
+			eorEmployeeTabPanel.remove(eorEmployeeCorporation, true);
 		}
 		if (me.lookupReference('eorEmployeeTrustFundTab') != undefined) {
 			me.lookupReference('eorEmployeeTrustFundForm').reset();
 			me.lookupReference('eorEmployeeTrustFundTab').tab.hide();
 		}
-		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
+		eorEmployeeTabPanel.setActiveTab(me.lookupReference('eorEmployeeData'), true);
 		me.lookupReference('txtSSN').focus();
 		me.getStore('stateComboList').filter('iso', 'US');
 		me.getStore('stateComboMailingList').filter('iso', 'US');
@@ -803,15 +818,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var eorEmployeeClientRehireStore = me.getStore('eorEmployeeClientRehireComboList');
+		var txtEorEmployeeId =  me.lookupReference('txtEorEmployeeId');
 		eorEmployeeClientRehireStore.getProxy().setExtraParams({
 			'eorId' : eorId,
-			'eorEmployeeId' : me.lookupReference('txtEorEmployeeId').getValue(),
+			'eorEmployeeId' : txtEorEmployeeId.getValue(),
 			'clientId' : 0
 		});
 		eorEmployeeClientRehireStore.load();
 		var paramsObject = {
 			eorId : eorId,
-			eorEmployeeId : me.lookupReference('txtEorEmployeeId').getValue()
+			eorEmployeeId : txtEorEmployeeId.getValue()
 		};
 		me.sendAjaxRequestForEorEmployeeData('eorEmployeeController/getEorEmployeeDataDetails', paramsObject);
 	},
@@ -844,26 +860,29 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 					var eorEmployeeDataRecord = Ext.create('CapsPay.model.eor.EorEmployeeData', {});
 					Ext.apply(eorEmployeeDataRecord.data, result[0]);
-					me.lookupReference('eorEmployeeDataForm').reset();
+					var eorEmployeeDataForm = me.lookupReference('eorEmployeeDataForm');
+					eorEmployeeDataForm.reset();
 					me.lookupReference('eorEmployeeI9Form').reset();
+					me.lookupReference('eorEmployeeDataNoteForm').reset();
 					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
 					var stateStore = me.getStore('stateComboList');
 					var mailingCountry = me.lookupReference('mailingCountry');
+					var mailingAddressPanel = me.lookupReference('mailingAddressPanel');
 					stateStore.filter('iso', eorEmployeeDataRecord.get('pCountry'));
 					if (eorEmployeeDataRecord.get('mailingCountry') != null || eorEmployeeDataRecord.get('mailingCountry') != "") {
 						var stateMailingStore = me.getStore('stateComboMailingList');
 						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
-					me.lookupReference('eorEmployeeDataForm').loadRecord(eorEmployeeDataRecord);
+					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
 					if (eorEmployeeDataRecord.get('mailingCountry') == null || eorEmployeeDataRecord.get('mailingCountry') == "") {
 						mailingCountry.setValue('US');
 						var stateMailingStore = me.getStore('stateComboMailingList');
 						stateMailingStore.filter('iso', 'US');
 					}
 					if (eorEmployeeDataRecord.get('mailingEorEmployeeAddressId') != null) {
-						me.lookupReference('mailingAddressPanel').expand();
+						mailingAddressPanel.expand();
 					} else {
-						me.lookupReference('mailingAddressPanel').collapse();
+						mailingAddressPanel.collapse();
 					}
 					me.loadEorEmployeeI9(eorEmployeeDataRecord.get('eorEmployeeId'));
 					me.setEorEmployeeData(eorEmployeeDataRecord.data);
@@ -882,8 +901,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('tbDeleteBtn').setDisabled(false);
 					me.checkIsUserAuthorizedEorEmployeeData();
 					me.checkIsEmployeePaidOrNot(eorEmployeeDataRecord.get('isEmployeePaid'));
-					if (me.lookupReference('isDirectDepositCb')) {
-						me.lookupReference('isDirectDepositCb').setValue(eorEmployeeDataRecord.get('isDirectDeposit'));
+					var isDirectDepositCb = me.lookupReference('isDirectDepositCb');
+					if (isDirectDepositCb) {
+						isDirectDepositCb.setValue(eorEmployeeDataRecord.get('isDirectDeposit'));
 					}
 //					Ext.MessageBox.hide();
 				} catch (ex) {
@@ -1039,15 +1059,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtLastName').show();
 		me.lookupReference('cmbGender').show();
 		me.lookupReference('txtFirstName').show();
-
-		me.lookupReference('dspEmployeeDataSSN').hide();
-		me.lookupReference('dspLastName').hide();
-		me.lookupReference('dspGender').hide();
-		me.lookupReference('dspFirstName').hide();
-		me.lookupReference('dspEmployeeDataSSN').setValue();
-		me.lookupReference('dspLastName').setValue();
-		me.lookupReference('dspGender').setValue();
-		me.lookupReference('dspFirstName').setValue();
+		var dspEmployeeDataSSN = me.lookupReference('dspEmployeeDataSSN');
+		var dspLastName = me.lookupReference('dspLastName');
+		var dspGender = me.lookupReference('dspGender');
+		var dspFirstName = me.lookupReference('dspFirstName');
+		
+		dspEmployeeDataSSN.hide();
+		dspLastName.hide();
+		dspGender.hide();
+		dspFirstName.hide();
+		dspEmployeeDataSSN.setValue();
+		dspLastName.setValue();
+		dspGender.setValue();
+		dspFirstName.setValue();
 
 		me.lookupReference('unlockSSN').hide();
 		me.lookupReference('lockSSN').hide();
@@ -1136,22 +1160,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	
 	checkCDocument : function(record) {
 		var me = this;
+		var listCIssuingAuthorityDspField = me.lookupReference('listCIssuingAuthorityDspField');
+		var listCDocumentNumberDspField = me.lookupReference('listCDocumentNumberDspField');
 		if (record.documentC == 'C01') {
 			me.lookupReference('listCIssuingAuthority').hide();
 			me.lookupReference('listCDocumentNumber').hide();
 			
-			me.lookupReference('listCIssuingAuthorityDspField').setValue(record.issuingAuthorityC);
-			me.lookupReference('listCDocumentNumberDspField').setValue(record.documentNumberC);
-			me.lookupReference('listCIssuingAuthorityDspField').show();
-			me.lookupReference('listCDocumentNumberDspField').show();
+			listCIssuingAuthorityDspField.setValue(record.issuingAuthorityC);
+			listCDocumentNumberDspField.setValue(record.documentNumberC);
+			listCIssuingAuthorityDspField.show();
+			listCDocumentNumberDspField.show();
 		} else {
 			me.lookupReference('listCIssuingAuthority').show();
 			me.lookupReference('listCDocumentNumber').show();
 			
-			me.lookupReference('listCIssuingAuthorityDspField').setValue('');
-			me.lookupReference('listCDocumentNumberDspField').setValue('');
-			me.lookupReference('listCIssuingAuthorityDspField').hide();
-			me.lookupReference('listCDocumentNumberDspField').hide();
+			listCIssuingAuthorityDspField.setValue('');
+			listCDocumentNumberDspField.setValue('');
+			listCIssuingAuthorityDspField.hide();
+			listCDocumentNumberDspField.hide();
 		}
 	},
 	
@@ -1458,9 +1484,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeDeductionGrid').getStore().clearFilter();
 		var eorEmployeeDeductionStore = me.getStore('eorEmployeeDeductionListTab');
-		if (me.lookupReference('eorEmployeeId').getValue()) {
+		var eorEmployeeId = me.lookupReference('eorEmployeeId');
+		if (eorEmployeeId.getValue()) {
 			eorEmployeeDeductionStore.getProxy().setExtraParams({
-				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
+				'eorEmployeeId' : eorEmployeeId.getValue()
 			});
 			eorEmployeeDeductionStore.load();
 		}
@@ -1469,9 +1496,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	loadEorEmployeeI9TabList : function() {
 		var me = this;
 		var eorEmployeeI9Store = me.getStore('eorEmployeeI9ListTab');
-		if (me.lookupReference('eorEmployeeId').getValue()) {
+		var eorEmployeeId = me.lookupReference('eorEmployeeId');
+		if (eorEmployeeId.getValue()) {
 			eorEmployeeI9Store.getProxy().setExtraParams({
-				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
+				'eorEmployeeId' : eorEmployeeId.getValue()
 			});
 			eorEmployeeI9Store.load();
 		}
@@ -2288,26 +2316,31 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	
 	onEorI9ListCDocumentComboSelect : function(cmb, record, eOpts) {
 		var me = this;
+		var listCIssuingAuthority = me.lookupReference('listCIssuingAuthority');
+		var listCDocumentNumber = me.lookupReference('listCDocumentNumber');
+		var listCIssuingAuthorityDspField = me.lookupReference('listCIssuingAuthorityDspField');
+		var listCDocumentNumberDspField = me.lookupReference('listCDocumentNumberDspField');
+		
 		if (me.lookupReference('listCDocumentCombo').getValue() == 'C01') {
-			me.lookupReference('listCIssuingAuthority').setValue('SSA');
-			me.lookupReference('listCDocumentNumber').setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
-			me.lookupReference('listCIssuingAuthority').hide();
-			me.lookupReference('listCDocumentNumber').hide();
+			listCIssuingAuthority.setValue('SSA');
+			listCDocumentNumber.setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
+			listCIssuingAuthority.hide();
+			listCDocumentNumber.hide();
 			
-			me.lookupReference('listCIssuingAuthorityDspField').setValue('SSA');
-			me.lookupReference('listCDocumentNumberDspField').setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
-			me.lookupReference('listCIssuingAuthorityDspField').show();
-			me.lookupReference('listCDocumentNumberDspField').show();
+			listCIssuingAuthorityDspField.setValue('SSA');
+			listCDocumentNumberDspField.setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
+			listCIssuingAuthorityDspField.show();
+			listCDocumentNumberDspField.show();
 		} else {
-			me.lookupReference('listCIssuingAuthority').setValue('');
-			me.lookupReference('listCDocumentNumber').setValue('');
-			me.lookupReference('listCIssuingAuthority').show();
-			me.lookupReference('listCDocumentNumber').show();
+			listCIssuingAuthority.setValue('');
+			listCDocumentNumber.setValue('');
+			listCIssuingAuthority.show();
+			listCDocumentNumber.show();
 			
-			me.lookupReference('listCIssuingAuthorityDspField').setValue('');
-			me.lookupReference('listCDocumentNumberDspField').setValue('');
-			me.lookupReference('listCIssuingAuthorityDspField').hide();
-			me.lookupReference('listCDocumentNumberDspField').hide();
+			listCIssuingAuthorityDspField.setValue('');
+			listCDocumentNumberDspField.setValue('');
+			listCIssuingAuthorityDspField.hide();
+			listCDocumentNumberDspField.hide();
 		}
 	},
 	
@@ -2554,6 +2587,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	
 	clearFormData: function(me, isClearHeader) {
 		me.lookupReference('eorEmployeeDataForm').reset();
+		me.lookupReference('eorEmployeeDataNoteForm').reset();
 		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
 		me.lookupReference('txtLastName').enable();
@@ -2584,11 +2618,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('cmbEorDataEmployeeType').enable();
 		me.lookupReference('dtEorHireDate').enable();
 
-		if (me.lookupReference('eorEmployeeCorporation') != undefined) {
+		var eorEmployeeCorporation = me.lookupReference('eorEmployeeCorporation');
+		var eorEmployeeTabPanel = me.lookupReference('eorEmployeeTabPanel');
+		if (eorEmployeeCorporation != undefined) {
 			me.lookupReference('eorEmployeeCorporationForm').reset();
-			me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeCorporation'), true);
+			eorEmployeeTabPanel.remove(eorEmployeeCorporation, true);
 		}
-		if (me.lookupReference('eorEmployeeTrustFundTab') != undefined) {
+		if (eorEmployeeTabPanel != undefined) {
 			me.lookupReference('eorEmployeeTrustFundForm').reset();
 			me.lookupReference('eorEmployeeTrustFundTab').tab.hide();
 		}
@@ -2596,7 +2632,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('eorEmployeeHeaderForm').reset();
 			me.lookupReference('txtSSN').focus();
 		}
-		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
+		eorEmployeeTabPanel.setActiveTab(me.lookupReference('eorEmployeeData'), true);
 		
 		me.getStore('stateComboList').filter('iso', 'US');
 		me.getStore('stateComboMailingList').filter('iso', 'US');
@@ -2642,12 +2678,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			dayCount++;
 			past.setDate(past.getDate() + 1);
 		}
-
-		if (me.lookupReference('dtEmployeeBirthDate').getRawValue().length >= 10) {
+		var dtEmployeeBirthDate = me.lookupReference('dtEmployeeBirthDate');
+		var eorEmployeeTrustFundTab = me.lookupReference('eorEmployeeTrustFundTab');
+		if (dtEmployeeBirthDate.getRawValue().length >= 10) {
 			if (age <= 18 && dayCount < 6575) {
 				Helper.showMessage('Info', 'This person is a minor!', null, null);
 				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
-					me.lookupReference('eorEmployeeTrustFundTab').tab.show();
+					eorEmployeeTrustFundTab.tab.show();
 					
 					if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
 						me.lookupReference('addEorEmployeeMinorTrustFund').disable();
@@ -2657,16 +2694,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 				}
 			} else {
-				if (me.lookupReference('eorEmployeeTrustFundTab') != undefined) {
-					me.lookupReference('eorEmployeeTrustFundTab').tab.hide();
+				if (eorEmployeeTrustFundTab != undefined) {
+					eorEmployeeTrustFundTab.tab.hide();
 				}
 			}
-		} else if (re.test(me.lookupReference('dtEmployeeBirthDate').getRawValue()) && me.lookupReference('dtEmployeeBirthDate').getRawValue().length == 8) {
+		} else if (re.test(dtEmployeeBirthDate.getRawValue()) && dtEmployeeBirthDate.getRawValue().length == 8) {
 			if (age <= 18 && dayCount < 6575) {
-				me.lookupReference('dtEmployeeBirthDate').focus();
+				dtEmployeeBirthDate.focus();
 				Helper.showMessage('Info', 'This person is a minor!', null, null);
 				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
-					me.lookupReference('eorEmployeeTrustFundTab').tab.show();
+					eorEmployeeTrustFundTab.tab.show();
 						
 					if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
 						me.lookupReference('addEorEmployeeMinorTrustFund').disable();
@@ -2676,8 +2713,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 				}
 			} else {
-				if (me.lookupReference('eorEmployeeTrustFundTab') != undefined) {
-					me.lookupReference('eorEmployeeTrustFundTab').tab.hide();
+				if (eorEmployeeTrustFundTab != undefined) {
+					eorEmployeeTrustFundTab.tab.hide();
 				}
 			}
 		}
@@ -2706,13 +2743,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			dayCount++;
 			past.setDate(past.getDate() + 1);
 		}
-
-		if (me.lookupReference('dtEmployeeBirthDate').getRawValue().length == 6) {
+		var dtEmployeeBirthDate = me.lookupReference('dtEmployeeBirthDate');
+		var eorEmployeeTrustFundTab = me.lookupReference('eorEmployeeTrustFundTab');
+		if (dtEmployeeBirthDate.getRawValue().length == 6) {
 			if (age <= 18 && dayCount < 6575) {
-				me.lookupReference('dtEmployeeBirthDate').focus();
+				dtEmployeeBirthDate.focus();
 				Helper.showMessage('Info', 'This person is a minor!', null, null);
 				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
-					me.lookupReference('eorEmployeeTrustFundTab').tab.show();
+					eorEmployeeTrustFundTab.tab.show();
 					
 					if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
 						me.lookupReference('addEorEmployeeMinorTrustFund').disable();
@@ -2722,8 +2760,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 				}
 			} else {
-				if (me.lookupReference('eorEmployeeTrustFundTab') != undefined) {
-					me.lookupReference('eorEmployeeTrustFundTab').tab.hide();
+				if (eorEmployeeTrustFundTab != undefined) {
+					eorEmployeeTrustFundTab.tab.hide();
 				}
 			}
 		}
@@ -2899,11 +2937,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					dtExemptExpiry.disable();
 				}
 			}
+			var dfNraExpiryDate = me.lookupReference('dfNraExpiryDate');
 			if (cmb.getRawValue().startsWith("NRA")) {
-				me.lookupReference('dfNraExpiryDate').show();
+				dfNraExpiryDate.show();
 			} else {
-				me.lookupReference('dfNraExpiryDate').hide();
-				me.lookupReference('dfNraExpiryDate').setValue(null);
+				dfNraExpiryDate.hide();
+				dfNraExpiryDate.setValue(null);
 			}
 		}
 	},
