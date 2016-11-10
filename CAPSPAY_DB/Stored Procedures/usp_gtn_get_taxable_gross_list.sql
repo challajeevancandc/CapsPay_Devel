@@ -93,7 +93,7 @@ AS
                           emp_type.is_symmetry_nra AS symmetryNra,
                           ps.pay_sheet_id AS paySheetId,
                           ps.pay_year_month AS payYearMonth,
-                          ivs.invoice_sheet_id AS invoiceSheetId,
+                          0 AS invoiceSheetId,
                           pb.batch_id AS batchId,
                           tch.start_of_week AS startOfWeek,
                           tch.timecard_header_id AS timecardHeaderId,
@@ -168,11 +168,11 @@ AS
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                                     AND Inv.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON Inv.invoice_id = ivs.invoice_id
-                                                          AND ps.eor_employee_id = ivs.eor_employee_id
-                                                          AND ivs.is_deleted = 0
+          --INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON Inv.invoice_id = ivs.invoice_id
+          --                                                AND ps.eor_employee_id = ivs.eor_employee_id
+          --                                                AND ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                            AND tch.is_deleted = 0 AND tch.Project_Employee_Id = ivs.Project_Employee_Id
+                                                            AND tch.is_deleted = 0 -- AND tch.Project_Employee_Id = ivs.Project_Employee_Id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
                                                                        
                                                                         AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
@@ -257,7 +257,7 @@ AS
             emp_type.is_symmetry_nra,
             ps.pay_sheet_id,
             ps.pay_year_month,
-            ivs.invoice_sheet_id,
+            -- ivs.invoice_sheet_id,
             pb.batch_id,
             tch.start_of_week,
             tch.timecard_header_id,
@@ -322,7 +322,7 @@ AS
             payfrequency,
             emp_type.employee_type,
             ps.pay_sheet_id,
-            ivs.invoice_sheet_id,
+            -- ivs.invoice_sheet_id,
             pb.batch_id,
             tch.start_of_week,
             workperiod,
