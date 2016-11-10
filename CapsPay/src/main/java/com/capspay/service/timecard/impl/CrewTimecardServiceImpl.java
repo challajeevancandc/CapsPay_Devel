@@ -307,7 +307,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tempDate = new Date(newDate.getTime());
 		String endOfWeek = sdf.format(tempDate);
 		//update holiday flags
-		if(crewTimecardHeader.getBatchStatus().equalsIgnoreCase("Open")) {
+		final boolean isBatchOpen = crewTimecardHeader.getBatchStatus().equalsIgnoreCase("Open") 
+										|| crewTimecardHeader.getBatchStatus().equalsIgnoreCase("Submitted") 
+										|| crewTimecardHeader.getBatchStatus().equalsIgnoreCase("InReview");		
+		if (isBatchOpen) {
 			if("COMMERCIAL".equalsIgnoreCase(crewTimecardHeader.getClientType()) || ("1DSAG".equalsIgnoreCase(crewTimecardHeader.getTimecardType())) ) {
 				 holidayList = crewTimecardDao.getWorkWeeksHolidayListForContractUnion(crewTimecardHeader.getContractId(), crewTimecardHeader.getUnionId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
 			} else {
