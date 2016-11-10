@@ -306,17 +306,22 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Date newDate = new Date(tempDate.getTime() + (7*24*3600000));
 		tempDate = new Date(newDate.getTime());
 		String endOfWeek = sdf.format(tempDate);
-		//update holiday flags
-		final boolean isBatchOpen = crewTimecardHeader.getBatchStatus().equalsIgnoreCase("Open") 
+		// update holiday flags
+		// Removed the Open Batch check, as the other fields are set only here in this function and we need the holiday list to set them.
+		// Assuming that the users will not be able to Compute time card again in cases of non Open statuses. 
+		// If we need to put that Open Batch check back, add the below condition again.
+		/*
+		 final boolean isBatchOpen = crewTimecardHeader.getBatchStatus().equalsIgnoreCase("Open") 
 										|| crewTimecardHeader.getBatchStatus().equalsIgnoreCase("Submitted") 
 										|| crewTimecardHeader.getBatchStatus().equalsIgnoreCase("InReview");		
-		if (isBatchOpen) {
-			if("COMMERCIAL".equalsIgnoreCase(crewTimecardHeader.getClientType()) || ("1DSAG".equalsIgnoreCase(crewTimecardHeader.getTimecardType())) ) {
-				 holidayList = crewTimecardDao.getWorkWeeksHolidayListForContractUnion(crewTimecardHeader.getContractId(), crewTimecardHeader.getUnionId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
-			} else {
-				 holidayList = crewTimecardDao.getWorkWeeksHolidayList(crewTimecardHeader.getTimecardHeaderId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
-			}
+		 */
+		//if (isBatchOpen) {
+		if("COMMERCIAL".equalsIgnoreCase(crewTimecardHeader.getClientType()) || ("1DSAG".equalsIgnoreCase(crewTimecardHeader.getTimecardType())) ) {
+			 holidayList = crewTimecardDao.getWorkWeeksHolidayListForContractUnion(crewTimecardHeader.getContractId(), crewTimecardHeader.getUnionId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
+		} else {
+			 holidayList = crewTimecardDao.getWorkWeeksHolidayList(crewTimecardHeader.getTimecardHeaderId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
 		}
+		
 		//Update Holiday Ind in Grid
 		for(HolidayDateDto holidayDateDto : holidayList) {
 			for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
@@ -334,7 +339,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardDayDto.setIsHoliday(0);
 				}
 			}
-		}
+		}		
+		//}
+		
 		return crewTimecardHeader;
 	}
 
