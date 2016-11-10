@@ -448,7 +448,7 @@ AS
                       GROUP      BY
                        sheet.eor_employee_id) can_tax ON can_tax.eor_employee_id = garn.eoremployeeid
 
-          LEFT JOIN  (SELECT     sheet.eor_employee_id,
+          LEFT JOIN  (SELECT     sheet.eor_employee_id,t1.eorEmployeeGarnishmentId, 
                                  SUM(pd.amount) AS ytdGarnishmentAmount
                       FROM       Capspay.Ps_Deduction pd
                       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
@@ -460,7 +460,7 @@ AS
                                  AND ig.is_deleted = 0
                                  AND ig.is_sent_to_accounting = 1
                       GROUP      BY
-                       sheet.eor_employee_id) ytd ON ytd.eor_employee_id = garn.eoremployeeid
+                       sheet.eor_employee_id, t1.eorEmployeeGarnishmentId) ytd ON ytd.eor_employee_id = garn.eoremployeeid AND ytd.eorEmployeeGarnishmentId = garn.eorEmployeeGarnishmentId
           LEFT JOIN  (SELECT     sheet.eor_employee_id,
                                  SUM(sheet.net_amount) AS periodNetAmount
                       FROM       Capspay.Ps_Pay_Sheet sheet
