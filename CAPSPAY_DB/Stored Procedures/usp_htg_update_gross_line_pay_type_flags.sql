@@ -114,7 +114,8 @@ AS
                  Exp_mask_corp = isnull(Pt.Exp_mask_corp, 0),
                  Rev_mask = isnull(Pt.Rev_mask, 0),
                  Rev_mask_corp = isnull(Pt.Rev_mask_corp, 0),
-                 Pay_type_id = Pt.Pay_type_id
+                 Pay_type_id = Pt.Pay_type_id,
+		 G_Pension_Hours = CASE WHEN isnull(pt.is_fringeable, 0) = 0 THEN 0 ELSE G_Pension_Hours END 
           FROM   Capspay.Tc_timecard_gross tcg
                  INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Tcg.Timecard_header_id
                                                               AND Tch.Is_deleted = 0
