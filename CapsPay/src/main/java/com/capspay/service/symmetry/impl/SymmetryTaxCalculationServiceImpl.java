@@ -809,7 +809,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
 										|| taxCalculation.getUniqueTaxID().contains("ER_SDI")
 										|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
-										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
+										|| taxCalculation.getUniqueTaxID().contains("FLI-")))
+						|| ((gtnData.getIsExemptFwt() == 1 || gtnData.getIsExemptW4Fwt() == 1) && taxCalculation.getUniqueTaxID().contains("FIT"))) {
 					continue;
 			    }
 				
