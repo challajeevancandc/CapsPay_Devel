@@ -378,7 +378,7 @@ AS
                               AND (@P_Occ_Code IS NULL
                                     OR sched_occ.occ_code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
-                                    OR exp_def.expense_definition_id = @P_Pay_Type)
+                                    OR tce.Pay_Type_Id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
                                     OR Pb.batch_id = @P_Batch_Id)
                               AND (@P_Voucher_Num IS NULL
@@ -486,7 +486,7 @@ AS
                               AND (@P_Occ_Code IS NULL
                                     OR sched_occ.occ_code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
-                                    OR other_pay_def.other_pay_definition_id = @P_Pay_Type)
+                                    OR tco.Pay_Type_Id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
                                     OR Pb.batch_id = @P_Batch_Id)
                               AND (@P_Voucher_Num IS NULL
@@ -601,5 +601,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL
         DROP TABLE #tmp_pre_result;
   END
-
 GO
