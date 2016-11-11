@@ -141,8 +141,9 @@
 			color: #F44336 !important;	
 		}
 		
-		span.serverEnvBanner {
-			float: right;			
+		.serverEnvBanner {
+			float: right;
+			display: block;			
 		}
 		.serverEnvBanner b {
 			padding: 5px;						
@@ -157,7 +158,7 @@
 		</c:when>
 	</c:choose>
 	
-    <link rel="stylesheet" type="text/css" 	href="resources/css/CapsPay.css"> 
+    <link rel="stylesheet" type="text/css" 	href="resources/css/CapsPay.css?buildNumber=<%= buildNumber %>"> 
     <script type="text/javascript" src="jquery-2.2.1.min.js"></script>
 	<script type="text/javascript" src="jquery.mask.min.js"></script>
 </head>
@@ -167,8 +168,10 @@
 		<div class="browserWarningMsg">
 			Chrome and Safari are the only supported browsers for CAPS Pay External Portal. The recommended browser for the Portal is Chrome.
 		</div>
-		<span class="serverEnvBanner">Build Number: <b><%=buildNumber%></b></span>
-		<span class="serverEnvBanner">Environment: <b><%=serverEnvironment %></b></span>							
+		<div class="serverEnvBanner">
+			<span>Environment: <b><%=serverEnvironment %></b></span>
+			<span>Build Number: <b><%=buildNumber%></b></span>			
+		</div>									
 	</div>	
  	<div id="intialLoadinMask" class="cs-loader">
         <div class="cs-loader-inner">
