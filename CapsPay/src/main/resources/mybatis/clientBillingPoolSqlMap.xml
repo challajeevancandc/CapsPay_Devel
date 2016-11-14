@@ -39,8 +39,8 @@
     
     <select id="getSubscribedClientList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientComboDto">
 		SELECT client_id AS clientId,
-		       Client_Name AS clientName,
-		       am_customer_num AS amCustomerNum,
+		       CONCAT(COALESCE(client_name, ''), ' - ',
+		               COALESCE(am_customer_num, '')) AS clientName,
 		       tracking_key_set_id AS trackingKeySetId
 		FROM   capspay.cl_client
 		WHERE  is_deleted = 0
@@ -50,8 +50,8 @@
     
     <select id="getUnSubscribedClientList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientComboDto">
 		SELECT client_id AS clientId,
-		       client_name AS clientName,
-		       am_customer_num AS amCustomerNum,
+		       CONCAT(COALESCE(client_name, ''), ' - ',
+		               COALESCE(am_customer_num, '')) AS clientName,
 		       tracking_key_set_id AS trackingKeySetId
 		FROM   capspay.cl_client
 		WHERE  is_deleted = 0
