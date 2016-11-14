@@ -271,17 +271,17 @@ AS
                                                                                FROM   Capspay.Ax_Office iofc
                                                                                WHERE  ofc.office_id = iofc.office_id
                                                                                FOR Xml Path('')), 1, 1, '') AS office
-                                                                 FROM   #tmp_office_id ofc))
+                                                                 FROM   #tmp_office_id ofc),';   ')
         END
 
       IF @pProductLine_from IS NOT NULL
         BEGIN
             SET @V_Param_Str = concat(@V_Param_Str, 'Product Line: ', (SELECT STUFF((SELECT DISTINCT
-                                                                                            concat(',', iofc.product_line)
+                                                                                            concat(',', iofc.Description)
                                                                                      FROM   Capspay.Ax_Product_Line iofc
                                                                                      WHERE  ofc.product_line_id = iofc.product_line_id
                                                                                      FOR Xml Path('')), 1, 1, '') AS office
-                                                                       FROM   #tmp_product_line_id ofc))
+                                                                       FROM   #tmp_product_line_id ofc),';   ')
         END
 
       IF @pClient_from IS NOT NULL
@@ -291,7 +291,7 @@ AS
                                                                                FROM   Capspay.Cl_Client iofc
                                                                                WHERE  ofc.client_id = iofc.client_id
                                                                                FOR Xml Path('')), 1, 1, '') AS office
-                                                                 FROM   #tmp_client_id ofc))
+                                                                 FROM   #tmp_client_id ofc),';   ')
         END
 
       IF @pLastName_from IS NOT NULL
@@ -847,7 +847,7 @@ AS
 		  '' AS eor_name,
 		  ''AS logo_path,
 		  ''AS UserName,
-		  '' AS parameters
+		  @V_Param_Str AS parameters
       INTO       #tresult
       FROM       #tmpkeys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmpkeys.pay_sheet_id = ps.pay_sheet_id
