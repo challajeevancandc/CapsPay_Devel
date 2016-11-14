@@ -209,16 +209,20 @@ AS
         @Sql
 
 
-      CREATE TABLE #tmp_work_state_id
-        (
-           work_state_id INT
-        )
+	  CREATE TABLE #tmp_work_state_id
+	   (
+	      work_state_id VARCHAR(50)
+	   )
+	 
+	  SET @Sql = 'INSERT INTO #tmp_work_state_id Select '
+	            + ''''
+	            + REPLACE(@P_Work_State_From, ',', ''' UNION ALL SELECT ''')
+	            + ''''
+	 
+	  EXECUTE (@Sql) 
 
-      SET @Sql='INSERT INTO #tmp_work_state_id Select '
-               + REPLACE(@P_Work_State_From, ',', ' UNION ALL Select ')
 
-      EXEC sp_executesql
-        @Sql
+        
 
 
       CREATE TABLE #tmp_rate_group_id
