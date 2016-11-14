@@ -672,7 +672,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			/*
 			 * cbBilling.enable(); cbBilling.setValue(true); cbEOR.enable(); cbEOR.setValue(true);
 			 */
+			var selectedRecord = null;
 
+			try
+			{
+				selectedRecord = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
+			} catch(e){}
 			cbOrigFedStateW4.enable();
 			cbOrigFedStateW4.setValue(true);
 
@@ -681,15 +686,31 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 
 			cbOrigResidentAddress.enable();
 			cbOrigResidentAddress.setValue(true);
-
+			
 			rdVoidCheck.enable();
-			rdVoidCheck.setValue(false);
-			rdCheckCashedCorrect.enable();
-			rdCheckCashedCorrect.setValue(true);
-			rdCheckCashedWrong.setValue(false);
+			
+			if (selectedRecord != null 
+					&& (selectedRecord.paymentStatus == null 
+							|| selectedRecord.paymentStatus == undefined 
+							|| selectedRecord.paymentStatus.trim() == '')) 
+			{
+				rdCheckCashedCorrect.disable();
+				rdCheckCashedWrong.disable();
+				rdVoidCheck.setValue(true);
+				rdCheckCashedCorrect.setValue(false);
+				rdCheckCashedWrong.setValue(false);
+				
+				targetSSNAllowed.hide();
+			} else {
+				rdCheckCashedCorrect.enable();
+				rdCheckCashedWrong.enable();
+				rdVoidCheck.setValue(false);
+				rdCheckCashedCorrect.setValue(true);
+				rdCheckCashedWrong.setValue(false);
+				targetSSNAllowed.show();
+			}
 			rdCheckCashedWrong.show();
-			targetSSNAllowed.show();
-
+			
 			cbReduceFwtToAvoidRecoup.disable();
 			cbReduceFwtToAvoidRecoup.setValue(false);
 			cbReduceSwtToAvoidRecoup.disable();
