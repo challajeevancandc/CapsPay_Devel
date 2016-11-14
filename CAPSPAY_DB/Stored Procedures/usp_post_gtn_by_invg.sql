@@ -808,6 +808,7 @@ AS
 										AND ig.is_deleted = 0
 	   WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
 			    AND ps.is_deleted = 0
+			    AND ISNULL(ps.Check_Number,0) !=0
 
 	   CREATE INDEX Ix_#tmp_ig_check_numbers
 		ON #tmp_ig_check_numbers(check_number, bank_id)
