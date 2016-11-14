@@ -3082,6 +3082,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					if (me.unoinSearch == true) {
 						unionCombo.getStore().clearFilter();
 						unionCombo.expand();
+					} else {
+						me.lookupReference('unionLocalCombo').setValue(me.unionLocalId);
 					}
 				}
 			}
@@ -3119,8 +3121,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			if (selectedRecord.get('unionId') != '') {
 				me.unoinSearch = false;
+				me.unionLocalId = selectedRecord.get('unionLocalId');
 				this.getUnionList(selectedRecord.get('unionId'), null);
-				me.lookupReference('unionLocalCombo').setValue(selectedRecord.get('unionLocalId'));
+//				me.lookupReference('unionLocalCombo').setValue(selectedRecord.get('unionLocalId'));
 			}
 			if (Permission.isUserAuthorized('EorEmployeeDeduction_RW', null)) {
 				me.lookupReference('deleteEorEmployeeDeduction').enable();
