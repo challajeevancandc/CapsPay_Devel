@@ -1864,7 +1864,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	// Gets minimum call set up for the day
 	private void getMinCallHours(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
 		String dayType = EMPTY_STRING;
-		dayType = tcd.getWorkStatus().toUpperCase();
+		
+		if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
+			dayType = tcd.getWorkStatus().toUpperCase();	
+		}
+		
 		if (!(TC_STATUS_WORK.equals(dayType) || TC_STATUS_IDLE.equals(dayType))) {
 			if (TC_STATUS_HOL.equals(dayType) || TC_STATUS_HOL_NO_PAY.equals(dayType) || TC_STATUS_HOL_PAY.equals(dayType)) {
 				dayType = TC_STATUS_HOL;
