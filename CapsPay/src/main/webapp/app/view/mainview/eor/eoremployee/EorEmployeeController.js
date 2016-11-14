@@ -1079,6 +1079,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onCheckedUnlockSSN : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
+		var unlockSSN = me.lookupReference('unlockSSN');
+		var lockSSN = me.lookupReference('lockSSN');
 		if (newValue) {
 			me.lookupReference('txtLastName').show();
 			me.lookupReference('cmbGender').show();
@@ -1088,16 +1090,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('dspGender').hide();
 			me.lookupReference('dspFirstName').hide();
 
-			me.lookupReference('unlockSSN').hide();
+			unlockSSN.hide();
 			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('SSNVerfiedOverride', null)) {
-				me.lookupReference('unlockSSN').setValue(false);
-				me.lookupReference('lockSSN').show();
+				unlockSSN.setValue(false);
+				lockSSN.show();
 			}
 		}
 	},
 	
 	onCheckedLockSSN : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
+		var unlockSSN = me.lookupReference('unlockSSN');
+		var lockSSN = me.lookupReference('lockSSN');
 		if (newValue) {
 			me.lookupReference('dspLastName').show();
 			me.lookupReference('dspGender').show();
@@ -1107,9 +1111,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('cmbGender').hide();
 			me.lookupReference('txtFirstName').hide();
 
-			me.lookupReference('unlockSSN').show();
-			me.lookupReference('lockSSN').hide();
-			me.lookupReference('lockSSN').setValue(false);
+			unlockSSN.show();
+			lockSSN.hide();
+			lockSSN.setValue(false);
 		}
 	},
 
@@ -1941,7 +1945,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 								fn : function(btn) {
 									if (btn === 'ok') {
 										me.onReloadEmployeeBtnClick();
-										Ext.MessageBox.hide();
 										var currentEmployee = record.lastName + ', ' + record.firstName + ' : ' + record.ssn.substring(0, 3) + '-' + record.ssn.substring(3, 5) + '-' + record.ssn.substring(5, 9);
 										me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
 										me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
@@ -1968,7 +1971,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 									fn : function(btn) {
 										if (btn === 'ok') {
 											me.onReloadEmployeeBtnClick();
-											Ext.MessageBox.hide();
 										}
 									}
 								});
@@ -2949,22 +2951,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onLookIRSStatusChange : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
+		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
+		var nfNumAllowances = me.lookupReference('nfNumAllowances');
+		var rfLookIRSStatus = me.lookupReference('rfLookIRSStatus');
 		if (newValue) {
-			me.lookupReference('cmbFilingStatus').setDisabled(true);
-			me.lookupReference('nfNumAllowances').setDisabled(true);
+			cmbFilingStatus.setDisabled(true);
+			nfNumAllowances.setDisabled(true);
 		} else {
-			me.lookupReference('cmbFilingStatus').setDisabled(false);
-			me.lookupReference('nfNumAllowances').setDisabled(false);
+			cmbFilingStatus.setDisabled(false);
+			nfNumAllowances.setDisabled(false);
 		}
 		if (!Permission.getIsMasterAdmin()) {
 			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null)) {
-				me.lookupReference('rfLookIRSStatus').disable();
+				rfLookIRSStatus.disable();
 			}
 			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
-				me.lookupReference('rfLookIRSStatus').disable();
+				rfLookIRSStatus.disable();
 			}
 			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
-				me.lookupReference('rfLookIRSStatus').enable();
+				rfLookIRSStatus.enable();
 			}
 		}
 	},
@@ -2973,6 +2978,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClientEnter : function(field, e) {
 		if (e.getKey() == e.ENTER) {
 			Helper.setClientId(0);
+			me.clientSearch = true;
 			this.refreshClientList();
 		}
 	},
@@ -3033,8 +3039,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						// if client is not there then load default client list
 						me.getClientList(eorId, '', 0);
 					} else {
-	 					clientCombo.getStore().clearFilter();
-	 					clientCombo.expand();
+						if (me.clientSearch == true) {
+							me.clientSearch = true;
+		 					clientCombo.getStore().clearFilter();
+		 					clientCombo.expand();
+						}
 					}
 				}
 			}
@@ -3133,18 +3142,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		// me.getStore('clientTKComboList').reset();
 		var deductionType = cmb.getSelectedRecord();
+		var calculateOnCmb = me.lookupReference('calculateOnCmb');
+		var calculateByCmb = me.lookupReference('calculateByCmb');
+		var clientCombo = me.lookupReference('clientCombo');
 		if (deductionType) {
 			me.lookupReference('payCycleCmb').setValue('AP');
 			me.lookupReference('deductionDescriptionDsp').setValue(deductionType.get('description'));
-			me.lookupReference('calculateOnCmb').setValue(deductionType.get('calculateOn'));
-			if (me.lookupReference('calculateOnCmb').getValue() == 'F') {
-				me.lookupReference('calculateByCmb').setValue('F');
-				me.lookupReference('calculateByCmb').setDisabled(true);
+			calculateOnCmb.setValue(deductionType.get('calculateOn'));
+			if (calculateOnCmb.getValue() == 'F') {
+				calculateByCmb.setValue('F');
+				calculateByCmb.setDisabled(true);
 			} else {
-				me.lookupReference('calculateByCmb').setDisabled(false);
-				me.lookupReference('calculateByCmb').setValue(deductionType.get('calculateBy'));
+				calculateByCmb.setDisabled(false);
+				calculateByCmb.setValue(deductionType.get('calculateBy'));
 			}
-			me.lookupReference('calculateByCmb').setValue(deductionType.get('calculateBy'));
+			calculateByCmb.setValue(deductionType.get('calculateBy'));
 			me.lookupReference('nfCalculateRate').setValue(deductionType.get('calculateRate'));
 			me.lookupReference('nfCapLifetimeAmount').setValue(deductionType.get('capLifeTimeAmount'));
 			me.lookupReference('nfCapYtdAmount').setValue(deductionType.get('capYtdAmount'));
@@ -3155,41 +3167,43 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var isRestrictToClient = deductionType.get('isRestrictToClient');
 		}
 		if (me.isBillableDeduction) {
-			me.lookupReference('clientCombo').show();
+			clientCombo.show();
 			me.lookupReference('lblBillableDeduction').show();
 			me.displayRestrictToClient(false, isRestrictToClient);
 		} else {
-			me.lookupReference('clientCombo').hide();
+			clientCombo.hide();
 			me.lookupReference('lblBillableDeduction').hide();
 			me.hideTKFields();
 			me.displayRestrictToClient(true, isRestrictToClient);
 		}
 		if (isRestrictToClient == '1') {
-			me.lookupReference('clientCombo').show();
+			clientCombo.show();
 			me.displayRestrictToClient(true, isRestrictToClient);
 		}
 	},
 
 	displayRestrictToClient : function(disp, isRestrictToClient) {
 		var me = this;
+		var rfRestrictToClient = me.lookupReference('rfRestrictToClient');
 		if (disp) {
-			me.lookupReference('rfRestrictToClient').show();
+			rfRestrictToClient.show();
 			if (isRestrictToClient == '1') {
-				me.lookupReference('rfRestrictToClient').setValue(true);
+				rfRestrictToClient.setValue(true);
 			} else {
-				me.lookupReference('rfRestrictToClient').setValue(false);
+				rfRestrictToClient.setValue(false);
 			}
 		} else {
-			me.lookupReference('rfRestrictToClient').hide();
-			me.lookupReference('rfRestrictToClient').setValue(false);
+			rfRestrictToClient.hide();
+			rfRestrictToClient.setValue(false);
 		}
 	},
 	isRestrictToClientChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
+		var clientCombo = me.lookupReference('clientCombo');
 		if (newValue) {
-			me.lookupReference('clientCombo').show();
+			clientCombo.show();
 		} else {
-			me.lookupReference('clientCombo').hide();
+			clientCombo.hide();
 		}
 	},
 
@@ -3211,122 +3225,143 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	hideTKFields : function() {
 		var me = this;
-		me.lookupReference('tk1').hide();
-		me.lookupReference('tk1').setValue('');
-		me.lookupReference('tk2').hide();
-		me.lookupReference('tk2').setValue('');
-		me.lookupReference('tk3').hide();
-		me.lookupReference('tk3').setValue('');
-		me.lookupReference('tk4').hide();
-		me.lookupReference('tk4').setValue('');
-		me.lookupReference('tk5').hide();
-		me.lookupReference('tk5').setValue('');
-		me.lookupReference('tk6').hide();
-		me.lookupReference('tk6').setValue('');
-		me.lookupReference('tk7').hide();
-		me.lookupReference('tk7').setValue('');
-		me.lookupReference('tk8').hide();
-		me.lookupReference('tk8').setValue('');
-		me.lookupReference('tk9').hide();
-		me.lookupReference('tk9').setValue('');
-
-		me.lookupReference('tk10').hide();
-		me.lookupReference('tk10').setValue('');
+		var tk1 = me.lookupReference('tk1');
+		var tk2 = me.lookupReference('tk2');
+		var tk3 = me.lookupReference('tk3');
+		var tk4 = me.lookupReference('tk4');
+		var tk5 = me.lookupReference('tk5');
+		var tk6 = me.lookupReference('tk6');
+		var tk7 = me.lookupReference('tk7');
+		var tk8 = me.lookupReference('tk8');
+		var tk9 = me.lookupReference('tk9');
+		var tk10 = me.lookupReference('tk10');
+		tk1.hide();
+		tk1.setValue('');
+		tk2.hide();
+		tk2.setValue('');
+		tk3.hide();
+		tk3.setValue('');
+		tk4.hide();
+		tk4.setValue('');
+		tk5.hide();
+		tk5.setValue('');
+		tk6.hide();
+		tk6.setValue('');
+		tk7.hide();
+		tk7.setValue('');
+		tk8.hide();
+		tk8.setValue('');
+		tk9.hide();
+		tk9.setValue('');
+		tk10.hide();
+		tk10.setValue('');
 	},
 
 	loadClientTkComboFields : function() {
 		var me = this;
 		var client = me.lookupReference('clientCombo').getSelectedRecord();
+		var tk1 = me.lookupReference('tk1');
+		var tk2 = me.lookupReference('tk2');
+		var tk3 = me.lookupReference('tk3');
+		var tk4 = me.lookupReference('tk4');
+		var tk5 = me.lookupReference('tk5');
+		var tk6 = me.lookupReference('tk6');
+		var tk7 = me.lookupReference('tk7');
+		var tk8 = me.lookupReference('tk8');
+		var tk9 = me.lookupReference('tk9');
+		var tk10 = me.lookupReference('tk10');
 		if (client) {
-			me.lookupReference('tk1').setFieldLabel(client.get('tk1Name'));
+			tk1.setFieldLabel(client.get('tk1Name'));
 			if (client.get('tk1Allow') == '1') {
-				me.lookupReference('tk1').show();
+				tk1.show();
 			} else {
-				me.lookupReference('tk1').setValue('');
-				me.lookupReference('tk1').hide();
+				tk1.setValue('');
+				tk1.hide();
 			}
 
-			me.lookupReference('tk2').setFieldLabel(client.get('tk2Name'));
+			tk2.setFieldLabel(client.get('tk2Name'));
 			if (client.get('tk2Allow') == '1') {
-				me.lookupReference('tk2').show();
+				tk2.show();
 			} else {
-				me.lookupReference('tk2').setValue('');
-				me.lookupReference('tk2').hide();
+				tk2.setValue('');
+				tk2.hide();
 			}
 
-			me.lookupReference('tk3').setFieldLabel(client.get('tk3Name'));
+			tk3.setFieldLabel(client.get('tk3Name'));
 			if (client.get('tk3Allow') == '1') {
-				me.lookupReference('tk3').show();
+				tk3.show();
 			} else {
-				me.lookupReference('tk3').setValue('');
-				me.lookupReference('tk3').hide();
+				tk3.setValue('');
+				tk3.hide();
 			}
 
-			me.lookupReference('tk4').setFieldLabel(client.get('tk4Name'));
+			tk4.setFieldLabel(client.get('tk4Name'));
 			if (client.get('tk4Allow') == '1') {
-				me.lookupReference('tk4').show();
+				tk4.show();
 			} else {
-				me.lookupReference('tk4').setValue('');
-				me.lookupReference('tk4').hide();
+				tk4.setValue('');
+				tk4.hide();
 			}
 
-			me.lookupReference('tk5').setFieldLabel(client.get('tk5Name'));
+			tk5.setFieldLabel(client.get('tk5Name'));
 			if (client.get('tk5Allow') == '1') {
-				me.lookupReference('tk5').show();
+				tk5.show();
 			} else {
-				me.lookupReference('tk5').setValue('');
-				me.lookupReference('tk5').hide();
+				tk5.setValue('');
+				tk5.hide();
 			}
 
-			me.lookupReference('tk6').setFieldLabel(client.get('tk6Name'));
+			tk6.setFieldLabel(client.get('tk6Name'));
 			if (client.get('tk6Allow') == '1') {
-				me.lookupReference('tk6').show();
+				tk6.show();
 			} else {
-				me.lookupReference('tk6').setValue('');
-				me.lookupReference('tk6').hide();
+				tk6.setValue('');
+				tk6.hide();
 			}
 
-			me.lookupReference('tk7').setFieldLabel(client.get('tk7Name'));
+			tk7.setFieldLabel(client.get('tk7Name'));
 			if (client.get('tk7Allow') == '1') {
-				me.lookupReference('tk7').show();
+				tk7.show();
 			} else {
-				me.lookupReference('tk7').setValue('');
-				me.lookupReference('tk7').hide();
+				tk7.setValue('');
+				tk7.hide();
 			}
 
-			me.lookupReference('tk8').setFieldLabel(client.get('tk8Name'));
+			tk8.setFieldLabel(client.get('tk8Name'));
 			if (client.get('tk8Allow') == '1') {
-				me.lookupReference('tk8').show();
+				tk8.show();
 			} else {
-				me.lookupReference('tk8').setValue('');
-				me.lookupReference('tk8').hide();
+				tk8.setValue('');
+				tk8.hide();
 			}
 
-			me.lookupReference('tk9').setFieldLabel(client.get('tk9Name'));
+			tk9.setFieldLabel(client.get('tk9Name'));
 			if (client.get('tk9Allow') == '1') {
-				me.lookupReference('tk9').show();
+				tk9.show();
 			} else {
-				me.lookupReference('tk9').setValue('');
-				me.lookupReference('tk9').hide();
+				tk9.setValue('');
+				tk9.hide();
 			}
 
-			me.lookupReference('tk10').setFieldLabel(client.get('tk10Name'));
+			tk10.setFieldLabel(client.get('tk10Name'));
 			if (client.get('tk10Allow') == '1') {
-				me.lookupReference('tk10').show();
+				tk10.show();
 			} else {
-				me.lookupReference('tk10').setValue('');
-				me.lookupReference('tk10').hide();
+				tk10.setValue('');
+				tk10.hide();
 			}
 		}
 	},
 
 	onEorDeductionCalculateOnSelect : function(cmb, record, eOpts) {
 		var me = this;
-		if (me.lookupReference('calculateOnCmb').getValue() == 'F') {
-			me.lookupReference('calculateByCmb').setValue('F');
-			me.lookupReference('calculateByCmb').setDisabled(true);
+		var calculateOnCmb = me.lookupReference('calculateOnCmb');
+		var calculateByCmb = me.lookupReference('calculateByCmb');
+		if (calculateOnCmb.getValue() == 'F') {
+			calculateByCmb.setValue('F');
+			calculateByCmb.setDisabled(true);
 		} else {
-			me.lookupReference('calculateByCmb').setDisabled(false);
+			calculateByCmb.setDisabled(false);
 		}
 	},
 
@@ -3334,13 +3369,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.currentForm = me.lookupReference('eorEmployeeDeductionForm');
 		me.currentGrid = me.lookupReference('eorEmployeeDeductionGrid');
+		var deductionTypeCombo = me.lookupReference('deductionTypeCombo');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
 		formFieldValues.isBillableDeduction = me.isBillableDeduction ? 1 : 0;
 		formFieldValues.inActiveReason = me.lookupReference('deductionInActiveReasonCmb').getValue();
 		formFieldValues.calculateBy = me.lookupReference('calculateByCmb').getValue();
-		if (me.lookupReference('deductionTypeCombo').getSelectedRecord()) {
-			formFieldValues.deductionType = me.lookupReference('deductionTypeCombo').getSelectedRecord().get('deductionType');
+		if (deductionTypeCombo.getSelectedRecord()) {
+			formFieldValues.deductionType = deductionTypeCombo.getSelectedRecord().get('deductionType');
 		}
 		formFieldValues.clientName = me.lookupReference('clientCombo').getRawValue();
 		if (!me.isBillableDeduction && !me.lookupReference('rfRestrictToClient').getValue()) {
@@ -3366,6 +3402,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeDeductionForm').reset();
 		me.lookupReference('deleteEorEmployeeDeduction').disable();
 		me.lookupReference('calculateByCmb').enable();
+		me.clientSearch = false;
+		me.lookupReference('clientCombo').reset();
 		me.refreshClientList();
 		me.hideTKFields();
 	},
@@ -3386,14 +3424,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (me.isEorEmployeeDeductionValid()) {
 			var currentForm = me.lookupReference('eorEmployeeDeductionForm').getValues();
 			var gridListStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
+			var deductionTypeCombo = me.lookupReference('deductionTypeCombo');
 			var recordCount = gridListStore.getCount();
-			if ((me.isBillableDeduction && me.lookupReference('deductionTypeCombo').getValue() != null) || (me.lookupReference('rfRestrictToClient').getValue() && me.lookupReference('deductionTypeCombo').getValue() != null)) {
+			if ((me.isBillableDeduction && deductionTypeCombo.getValue() != null) || (me.lookupReference('rfRestrictToClient').getValue() && deductionTypeCombo.getValue() != null)) {
 				for (var i = 0; i < recordCount; i++ ) {
 					var record = gridListStore.data.items[i];
 					if ((currentForm.eorEmployeeDeductionId != record.get('eorEmployeeDeductionId')) && record.get('clientId') != null) {
-						if ((record.get('deductionTypeId') == me.lookupReference('deductionTypeCombo').getValue()) && (record.get('clientId') == me.lookupReference('clientCombo').getValue())) {
-							Helper.showMessage('Error', me.lookupReference('deductionTypeCombo').getRawValue() + " Deduction is already saved for this Client, please select other Deduction type", null, Ext.MessageBox.INFO);
-							me.lookupReference('deductionTypeCombo').focus();
+						if ((record.get('deductionTypeId') == deductionTypeCombo.getValue()) && (record.get('clientId') == me.lookupReference('clientCombo').getValue())) {
+							Helper.showMessage('Error', deductionTypeCombo.getRawValue() + " Deduction is already saved for this Client, please select other Deduction type", null, Ext.MessageBox.INFO);
+							deductionTypeCombo.focus();
 							return false;
 						}
 					}
@@ -3444,117 +3483,135 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	isEorEmployeeDeductionValid : function() {
 		var me = this;
+		var deductionInActiveReasonCmb = me.lookupReference('deductionInActiveReasonCmb');
+		var clientCombo = me.lookupReference('clientCombo');
+		var calculateByCmb = me.lookupReference('calculateByCmb');
+		var rfZeroNetCheck = me.lookupReference('rfZeroNetCheck');
+		var nfNetCheckMinimum = me.lookupReference('nfNetCheckMinimum');
 		if (!me.lookupReference('rfDeductionActive').getValue()) {
-			if (me.lookupReference('deductionInActiveReasonCmb').getValue() == null) {
+			if (deductionInActiveReasonCmb.getValue() == null) {
 				Helper.showMessage('Deduction Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
-				me.lookupReference('deductionInActiveReasonCmb').focus();
+				deductionInActiveReasonCmb.focus();
 				return false;
 			}
 		}
 		if (me.isBillableDeduction || me.lookupReference('rfRestrictToClient').getValue()) {
-			if (me.lookupReference('clientCombo').getValue() == null) {
+			if (clientCombo.getValue() == null) {
 				var whichbox = me.isBillableDeduction ? 'Billable Deduction is required' : 'Restrict to Client is checked';
 				Helper.showMessage('Deduction Error', whichbox + " and a Client needs to be selected.", null, Ext.MessageBox.INFO);
-				me.lookupReference('clientCombo').focus();
+				clientCombo.focus();
 				return false;
 			}
 		}
 		if (me.isBillableDeduction) {
-			var client = me.lookupReference('clientCombo').getSelectedRecord();
+			var client = clientCombo.getSelectedRecord();
+			var tk1 = me.lookupReference('tk1');
+			var tk2 = me.lookupReference('tk2');
+			var tk3 = me.lookupReference('tk3');
+			var tk4 = me.lookupReference('tk4');
+			var tk5 = me.lookupReference('tk5');
+			var tk6 = me.lookupReference('tk6');
+			var tk7 = me.lookupReference('tk7');
+			var tk8 = me.lookupReference('tk8');
+			var tk9 = me.lookupReference('tk9');
+			var tk10 = me.lookupReference('tk10');
 			if (client) {
-				if ((client.get('tk1Req') == '1') && (me.lookupReference('tk1').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk1').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk1').focus();
+				if ((client.get('tk1Req') == '1') && (tk1.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk1.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk1.focus();
 					return false;
 				}
-				if ((client.get('tk2Req') == '1') && (me.lookupReference('tk2').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk2').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk2').focus();
+				if ((client.get('tk2Req') == '1') && (tk2.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk2.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk2.focus();
 					return false;
 				}
-				if ((client.get('tk3Req') == '1') && (me.lookupReference('tk3').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk3').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk3').focus();
+				if ((client.get('tk3Req') == '1') && (tk3.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk3.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk3.focus();
 					return false;
 				}
-				if ((client.get('tk4Req') == '1') && (me.lookupReference('tk4').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk4').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk4').focus();
+				if ((client.get('tk4Req') == '1') && (tk4.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk4.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk4.focus();
 					return false;
 				}
-				if ((client.get('tk5Req') == '1') && (me.lookupReference('tk5').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk5').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk5').focus();
+				if ((client.get('tk5Req') == '1') && (tk5.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk5.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk5.focus();
 					return false;
 				}
-				if ((client.get('tk6Req') == '1') && (me.lookupReference('tk6').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk6').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk6').focus();
+				if ((client.get('tk6Req') == '1') && (tk6.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk6.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk6.focus();
 					return false;
 				}
-				if ((client.get('tk7Req') == '1') && (me.lookupReference('tk7').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk7').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk7').focus();
+				if ((client.get('tk7Req') == '1') && (tk7.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk7.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk7.focus();
 					return false;
 				}
-				if ((client.get('tk8Req') == '1') && (me.lookupReference('tk8').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk8').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk8').focus();
+				if ((client.get('tk8Req') == '1') && (tk8.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk8.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk8.focus();
 					return false;
 				}
-				if ((client.get('tk9Req') == '1') && (me.lookupReference('tk9').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk9').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk9').focus();
+				if ((client.get('tk9Req') == '1') && (tk9.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk9.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk9.focus();
 					return false;
 				}
-				if ((client.get('tk10Req') == '1') && (me.lookupReference('tk10').getValue() == '')) {
-					Helper.showMessage('Deduction Error', me.lookupReference('tk10').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
-					me.lookupReference('tk10').focus();
+				if ((client.get('tk10Req') == '1') && (tk10.getValue() == '')) {
+					Helper.showMessage('Deduction Error', tk10.getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+					tk10.focus();
 					return false;
 				}
 			}
 		}
 
-		if (me.lookupReference('calculateByCmb').getValue() == '') {
+		if (calculateByCmb.getValue() == '') {
 			Helper.showMessage('Deduction Error', "Calculate By cannot be blank.", null, Ext.MessageBox.INFO);
-			me.lookupReference('calculateByCmb').focus();
+			calculateByCmb.focus();
 			return false;
 		}
-
-		if (me.lookupReference('rfZeroNetCheck').getValue()) {
+		
+		if (rfZeroNetCheck.getValue()) {
 			if (checkZeroNet()) {
 				Helper.showMessage('Deduction Error', "Only (1) one 'Zero Net' Deduction is allowed.", null, Ext.MessageBox.INFO);
-				me.lookupReference('rfZeroNetCheck').focus();
+				rfZeroNetCheck.focus();
 				return false;
 			}
 		}
 
-		if (me.lookupReference('rfZeroNetCheck').getValue() && (me.lookupReference('calculateByCmb') == 'P') && (me.lookupReference('nfCalculateRate').getValue() >= 100)) {
+		if (rfZeroNetCheck.getValue() && (calculateByCmb == 'P') && (me.lookupReference('nfCalculateRate').getValue() >= 100)) {
 			Helper.showMessage('Deduction Error', "Amount/Percentage cannot be 100 or more when the Calculate By is Percentage and Zero Net Check is checked.", null, Ext.MessageBox.INFO);
 			me.lookupReference('nfCalculateRate').focus();
 			return false;
 		}
-		if (me.lookupReference('rfZeroNetCheck').getValue() && ((me.lookupReference('nfNetCheckMinimum').getValue() == null) || (me.lookupReference('nfNetCheckMinimum').getValue() != 0))) {
+		
+		if (rfZeroNetCheck.getValue() && ((nfNetCheckMinimum.getValue() == null) || (nfNetCheckMinimum.getValue() != 0))) {
 			Helper.showMessage('Deduction Error', "Net Check Minimum must be 0.00 if Zero Net Check is checked.", null, Ext.MessageBox.INFO);
-			me.lookupReference('nfNetCheckMinimum').focus();
+			nfNetCheckMinimum.focus();
 			return false;
 		}
-		var ba = me.lookupReference('bankAccount').getValue();
-		var br = me.lookupReference('bankRoute').getValue();
-		if (!(ba == null || ba == '') && (br == null || br == '')) {
+		var ba = me.lookupReference('bankAccount');
+		var br = me.lookupReference('bankRoute');
+		if (!(ba.getValue() == null || ba.getValue() == '') && (br.getValue() == null || br.getValue() == '')) {
 			Helper.showMessage('Deduction Error', "Bank Route cannot be blank if Bank Account is not blank.", null, Ext.MessageBox.INFO);
-			me.lookupReference('bankRoute').focus();
+			br.focus();
 			return false;
 		}
-		if ((ba == null || ba == '') && !(br == null || br == '')) {
+		if ((ba.getValue() == null || ba.getValue() == '') && !(br.getValue() == null || br.getValue() == '')) {
 			Helper.showMessage('Deduction Error', "Bank Account cannot be blank if Bank Route is not blank.", null, Ext.MessageBox.INFO);
-			me.lookupReference('bankAccount').focus();
+			ba.focus();
 			return false;
 		}
-		if (me.lookupReference('deductionTypeCombo').getSelectedRecord()) {
-			if ((me.lookupReference('deductionTypeCombo').getSelectedRecord().get('is401K') == 1) && (me.lookupReference('unionLocalCombo').getValue() == null)) {
+		var deductionTypeCombo = me.lookupReference('deductionTypeCombo');
+		var unionLocalCombo = me.lookupReference('unionLocalCombo');
+		if (deductionTypeCombo.getSelectedRecord()) {
+			if ((deductionTypeCombo.getSelectedRecord().get('is401K') == 1) && (unionLocalCombo.getValue() == null)) {
 				Helper.showMessage('Deduction Error', "For 401K a Union is required.", null, Ext.MessageBox.INFO);
-				me.lookupReference('unionLocalCombo').focus();
+				unionLocalCombo.focus();
 				return false;
 			}
 		}
@@ -3564,11 +3621,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	deductionActiveCheckOrNot : function(field, newValue, oldValue, eOpts) {
 		var me = this;
+		var deductionInActiveReasonCmb = me.lookupReference('deductionInActiveReasonCmb');
 		if (newValue) {
-			me.lookupReference('deductionInActiveReasonCmb').disable();
-			me.lookupReference('deductionInActiveReasonCmb').setValue('');
+			deductionInActiveReasonCmb.disable();
+			deductionInActiveReasonCmb.setValue('');
 		} else {
-			me.lookupReference('deductionInActiveReasonCmb').enable();
+			deductionInActiveReasonCmb.enable();
 		}
 	},
 	// To get note list in deduction tab
@@ -3708,10 +3766,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	isDDValid : function() {
 		var me = this;
-		var strBankRoute = me.lookupReference('bankRouteDD').getValue();
+		var bankRouteDD = me.lookupReference('bankRouteDD');
+		var strBankRoute = bankRouteDD.getValue();
 		if (strBankRoute.startsWith("4") || strBankRoute.startsWith("5") || strBankRoute.startsWith("9")) {
 			Helper.showMessage('Payment Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
-			me.lookupReference('bankRouteDD').focus();
+			bankRouteDD.focus();
 			return false;
 		}
 		var bankRouting2Digit = parseInt(strBankRoute.substring(0, 2));
@@ -3721,7 +3780,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		if (bankRouteCheckSum % 10 != 0 || !((bankRouting2Digit >= 0 && bankRouting2Digit <= 12) || (bankRouting2Digit >= 21 && bankRouting2Digit <= 32) || (bankRouting2Digit >= 61 && bankRouting2Digit <= 72) || bankRouting2Digit == 80)) {
 			Helper.showMessage('Payment Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
-			me.lookupReference('bankRouteDD').focus();
+			bankRouteDD.focus();
 			return false;
 		}
 		return true;
@@ -3874,9 +3933,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.getStore('eorEmployeeGarnishmentListTab').removeAll();
 		var eorEmployeeGarnishmentStore = me.getStore('eorEmployeeGarnishmentListTab');
-		if (me.lookupReference('eorEmployeeId').getValue()) {
+		var eorEmployeeId = me.lookupReference('eorEmployeeId');
+		if (eorEmployeeId.getValue()) {
 			eorEmployeeGarnishmentStore.getProxy().setExtraParams({
-				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
+				'eorEmployeeId' : eorEmployeeId.getValue()
 			});
 			eorEmployeeGarnishmentStore.load();
 		}
@@ -3898,9 +3958,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsOtherForm');
 			}
 			// load record in form
-
-			me.lookupReference('garnishmentTypeCombo').select(selectedRecord.get('garnishmentTypeId'));
-			me.lookupReference('garnishmentTypeCombo').fireEvent('select', me.lookupReference('garnishmentTypeCombo'), selectedRecord.get('garnishmentTypeId'));
+			var garnishmentTypeCombo = me.lookupReference('garnishmentTypeCombo');
+			garnishmentTypeCombo.select(selectedRecord.get('garnishmentTypeId'));
+			garnishmentTypeCombo.fireEvent('select', garnishmentTypeCombo, selectedRecord.get('garnishmentTypeId'));
 			me.currentForm.loadRecord(selectedRecord);
 			if (Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null)) {
 				me.lookupReference('deleteEorEmployeeGarnishment').enable();
@@ -3960,14 +4020,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 	onAddUpdateEorEmployeeGarnishmentBtnClick : function(btn) {
 		var me = this;
-		var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
+		var garnishmentTypeCombo = me.lookupReference('garnishmentTypeCombo');
 		me.currentForm = me.loadGarnishmentTypeForm();
 		me.currentGrid = me.lookupReference('eorEmployeeGarnishmentGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.outstandingCredit = "0.00";
 		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
-		formFieldValues.garnishmentTypeId = garnishment;
-		formFieldValues.garnishmentType = me.lookupReference('garnishmentTypeCombo').getRawValue();
+		formFieldValues.garnishmentTypeId = garnishmentTypeCombo.getValue();
+		formFieldValues.garnishmentType = garnishmentTypeCombo.getRawValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.currentForm.isValid() & me.validateGarnishmentTypeForm()) {
 			// update the record
@@ -3976,7 +4036,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
-			me.lookupReference('garnishmentTypeCombo').reset();
+			garnishmentTypeCombo.reset();
 			me.lookupReference('deleteEorEmployeeGarnishment').setDisabled(true);
 		}
 	},
@@ -4147,9 +4207,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	loadEorEmployeeStateW4TabList : function() {
 		var me = this;
 		var stateW4ComboStore = me.getStore('stateW4ComboList');
-		if (me.lookupReference('eorEmployeeId').getValue()) {
+		var eorEmployeeId = me.lookupReference('eorEmployeeId');
+		if (eorEmployeeId.getValue()) {
 			stateW4ComboStore.getProxy().setExtraParams({
-				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
+				'eorEmployeeId' : eorEmployeeId.getValue()
 			});
 			stateW4ComboStore.load();
 		}
@@ -4161,9 +4222,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	loadEorEmployeeTrustFundTabList : function() {
 		var me = this;
 		var eorEmployeeTrustFundStore = me.getStore('eorEmployeeTrustFundListTab');
-		if (me.lookupReference('eorEmployeeId').getValue()) {
+		var eorEmployeeId = me.lookupReference('eorEmployeeId');
+		if (eorEmployeeId.getValue()) {
 			eorEmployeeTrustFundStore.getProxy().setExtraParams({
-				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
+				'eorEmployeeId' : eorEmployeeId.getValue()
 			});
 			eorEmployeeTrustFundStore.load();
 		}
