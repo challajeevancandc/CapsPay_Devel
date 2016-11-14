@@ -668,11 +668,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	onWorkStartDateBlur : function(field, e) {
 		var me = this;
-		var workEndDateField = me.lookupReference('workEndDateField')
+		var workEndDateField = me.lookupReference('workEndDateField');
+		var form = field.up('form').getForm();
+		
 		field.suspendEvents();
-		if (e && e.stopEvent) e.stopEvent();
+		if (e && e.stopEvent) {
+			e.stopEvent();
+		}
 		workEndDateField.suspendEvents();
-		if (workStartDateCascade) {
+		if (me.workStartDateCascade) {
 			workEndDateField.setValue(field.getValue());			
 		}
 		field.resumeEvents();
@@ -680,11 +684,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	onWorkStartDateFocus : function(field) {
 		var me = this;
+		var form = field.up('form').getForm();		
 		var workEndDateField = me.lookupReference('workEndDateField');
-		if (Ext.isEmpty(workEndDateField.getValue()) || field.getValue() != workEndDateField.getValue()) {
-			workStartDateCascade = true;
-		} else {
-			workStartDateCascade = false;
+		
+		me.workStartDateCascade = false;
+		
+		if (!me.ignoreWorkStartDateCascade && !Ext.isDate(workEndDateField.getValue()))  {
+			me.workStartDateCascade = true;
 		}
 	},
 
@@ -974,6 +980,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());
 					hourcardGross.set('payTypeCodeDescription', me.lookupReference('payTypeTxtField').getValue() + ' - ' + me.lookupReference('payTypeDescription').getValue());
 				}
+				
 				Ext.apply(hourcardGross.data, form.getValues());
 
 				if (me.timecardHeaderId != null && me.timecardHeaderId > 0) {
@@ -1274,6 +1281,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			sickTimeAccrualCheckBoxValue = 0;
 		}
 		me.lookupReference('hourcardForm').reset();
+		me.ignoreWorkStartDateCascade = false;
 		me.setDefaultValues(false, false);
 		me.lookupReference('workLocationCombo').setValue(batchDefaultLocation);
 		me.lookupReference('sickTimeAccrualCheckBox').setValue(sickTimeAccrualCheckBoxValue);
@@ -2226,6 +2234,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
 				hourcardGrossRecord.set('workStartDate', Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
 				hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
+				me.ignoreWorkStartDateCascade = true;
 				hourcardGrossRecord.commit();
 				/*
 				 * if (hourcardGrossRecord.getData().payTypeCode == null) { me.lookupReference('payTypeDescription').setValue(hourcardGrossRecord.getData().payTypeCode); }
