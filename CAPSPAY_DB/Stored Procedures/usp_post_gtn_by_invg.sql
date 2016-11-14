@@ -25,6 +25,7 @@ AS
       DECLARE @V_Show_Id_Xxxxx INT=0
       DECLARE @V_Batch_Type VARCHAR(20)='CREW'
       DECLARE @V_Corp_Has_401k INT = 0
+	 DECLARE @V_Dup_Chk INT = 0
 
       SET @P_Return_Code=0
       SET @P_Error_Message=''
@@ -797,6 +798,43 @@ AS
                                      @@ROWCOUNT
                                  END
 
+	   --Duplicate check validation
+	   SELECT     DISTINCT
+			    isnull(ps.check_number, 0) AS Check_Number,
+			    isnull(ig.bank_id, 0) AS Bank_Id
+	   INTO       #tmp_ig_check_numbers
+	   FROM       Capspay.Ps_Pay_Sheet ps
+	   INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+										AND ig.is_deleted = 0
+	   WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+			    AND ps.is_deleted = 0
+
+	   CREATE INDEX Ix_#tmp_ig_check_numbers
+		ON #tmp_ig_check_numbers(check_number, bank_id)
+
+	   SELECT     DISTINCT
+			    NULL AS Invoice_id,
+			    NULL AS Invoice_sheet_id,
+			    'GTN' AS Message_type,
+			    concat('Duplicate Check found for the check # ', ig_chks.check_number, ' , Please unfinalize and rerun invoicing.') AS [Message],
+			    0 AS Deleted,
+			    GETDATE() AS Created_on,
+			    @P_User_Id AS Created_by,
+			    @P_Invoice_Group_Id,
+			    'E' AS Severity
+	   FROM       Capspay.Ps_Pay_Sheet ps
+	   INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+										AND ig.is_deleted = 0
+	   INNER JOIN #tmp_ig_check_numbers ig_chks ON ig_chks.check_number = isnull(ps.check_number, 0)
+										  AND ig_chks.bank_id = isnull(ig.bank_id, 0)
+	   WHERE      ps.invoice_group_id != @P_Invoice_Group_Id
+			    AND ps.pay_year = YEAR(GETDATE())
+			    AND ig.is_finalized = 1
+			    AND isnull(ps.check_number, 0)!=0
+
+	   SELECT @V_Dup_Chk = @@ROWCOUNT;
+
+
           -- If any errors, return -1
           --
           -- Don't include Fee count in the check below as it is a Warning only
@@ -807,7 +845,8 @@ AS
              + ISNULL(@V_Incorrect_Net, 0)
              + ISNULL(@V_Missing_Canada_Deductions, 0)
              + ISNULL(@V_Show_Id_Xxxxx, 0)
-             + ISNULL(@V_Corp_Has_401k, 0)) > 0
+             + ISNULL(@V_Corp_Has_401k, 0)
+		   + ISNULL(@V_Dup_Chk, 0)) > 0
             BEGIN
                 SET @P_Return_Code = -1
                 SET @P_Error_Message = 'Post GTN Validation Error.'
