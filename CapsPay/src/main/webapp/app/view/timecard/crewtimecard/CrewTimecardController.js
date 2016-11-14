@@ -170,6 +170,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var selectedRecord = eorEmployeeExternalSearchStore.getAt(0);
 					me.isExternalUser = 0;
 					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+					// #1541: External Users cannot enter new employee into 2 different projects
+					me.lookupReference('ssnField').setValue(ssn);
+					
+					me.lookupReference('lastNameTextField').hide();
+					me.lookupReference('lastNameField').show();
+					me.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
+					
+					me.lookupReference('firstNameField').show();
+					me.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
+					me.lookupReference('firstNameTextField').hide();
 					// populate the defaults for this employee
 					me.getCrewTimecardDefaultsSettingBySsn(selectedRecord, null);
 				}
@@ -2555,6 +2565,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				lastNameTextField.hide();
 				me.lookupReference('firstNameField').show();
 				me.lookupReference('firstNameTextField').hide();
+				// Fill Employee Details
+				var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
+				
+				if (eorEmployeeExternalSearchStore.getCount() == 1) {
+					var emEmployeeRecord = eorEmployeeExternalSearchStore.getAt(0);
+					
+					me.lookupReference('ssnField').setValue(emEmployeeRecord.get('ssn'));
+					me.lookupReference('firstNameField').setValue(emEmployeeRecord.get('firstName')); 
+					me.lookupReference('lastNameField').setValue(emEmployeeRecord.get('lastName'));
+					me.lookupReference('employeeTypeField').setValue(emEmployeeRecord.get('employeeTypeName'));
+					me.lookupReference('corporationNameField').setValue(emEmployeeRecord.get('corporationName'));
+				}
 			}
 			
 			var isCommercialClient = Helper.getClientType() == "COMMERCIAL";			
