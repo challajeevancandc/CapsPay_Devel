@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		var me = this;
 		// load ot premium multipliers list based upon ot based on (hours)
 		var store = me.getStore('taxPaymentList');
+		var taxPaymentGrid = me.lookupReference('taxPaymentGrid');
 		var bankAccountStore = me.getStore('bankAccountComboList');
 		var taxQuarter = null;
 		var cmbUSState = me.lookupReference('cmbUSState');
@@ -49,6 +50,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 			bankAccountStore.load();
 		}		
 		if (cmbUSState) {
+			taxPaymentGrid.setLoading(true); // <-- show default load mask to grid
 			store.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue(),
 				'state' : cmbUSState.getValue(),
@@ -61,6 +63,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 					taxYearCmb.enable();
 					taxCalPeriodGroup.enable();
 				}
+				taxPaymentGrid.setLoading(false);
 			});
 		}
 
@@ -69,6 +72,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		var me = this;
 		// load ot premium multipliers list based upon ot based on (hours)
 		var store = me.getStore('taxPaymentList');
+		var taxPaymentGrid = me.lookupReference('taxPaymentGrid');
 		store.removeAll();
 		var bankAccountStore = me.getStore('bankAccountComboList');
 		var taxQuarter = null;
@@ -110,6 +114,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 				'taxYear' : taxYearCmb.getValue(),
 				'taxQuarter' : taxQuarter
 			});
+			taxPaymentGrid.setLoading(true); // <-- show default load mask to grid
 			store.load(function(records, operation, success) {
 				if (success) {
 					cmbUSState.enable();
@@ -117,6 +122,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 					taxCalPeriodGroup.enable();
 				}
 			});
+			taxPaymentGrid.setLoading(false);
 		}
 
 		var dtSettlementDate = me.lookupReference('dtSettlementDate');
