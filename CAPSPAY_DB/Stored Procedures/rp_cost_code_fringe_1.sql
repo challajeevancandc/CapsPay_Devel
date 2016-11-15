@@ -111,14 +111,19 @@ exec rp_cost_code_fringe
         IF @pProject_from IS NOT NULL
             BEGIN
                 SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Project: ',
-                                            @pProject_from);
-                IF @pProject_to IS NOT NULL
-                    AND @pProject_to != @pProject_from
-                    SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, (SELECT STUFF((SELECT DISTINCT
-                                                                                           CONCAT(';', icl.Job_Number)
+                                            (SELECT STUFF((SELECT DISTINCT
+                                                                                           CONCAT(';', icl.Proj_Name)
                                                                                     FROM   Capspay.Cl_Project icl
                                                                                     JOIN   #tmp_project_id tc ON tc.project_id = icl.Project_Id
-                                                                                    ORDER  BY CONCAT(';', icl.Job_Number)
+                                                                                    ORDER  BY CONCAT(';', icl.Proj_Name)
+                                                                                    FOR XML PATH ('')), 1, 1, '') AS Project_name), ';    ');
+                IF @pProject_to IS NOT NULL
+                    AND @pProject_to != @pProject_from
+                    SET @SWGV_paramStr = CONCAT(@SWGV_paramStr,  (SELECT STUFF((SELECT DISTINCT
+                                                                                           CONCAT(';', icl.Proj_Name)
+                                                                                    FROM   Capspay.Cl_Project icl
+                                                                                    JOIN   #tmp_project_id tc ON tc.project_id = icl.Project_Id
+                                                                                    ORDER  BY CONCAT(';', icl.Proj_Name)
                                                                                     FOR XML PATH ('')), 1, 1, '') AS Project_name), ';    ');  
             END; 
         IF @pInvoiceGroup_from IS NOT NULL
