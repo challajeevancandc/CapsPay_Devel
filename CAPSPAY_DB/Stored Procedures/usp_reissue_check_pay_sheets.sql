@@ -137,7 +137,7 @@ AS
                     emp_m.Last_Name,
                     emp_m.First_Name,
                     emp_m.Middle_Initial,
-                    ps.Payee,
+                    concat(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name) AS Payee,
                     res_address.eor_employee_address_id AS eor_employee_address_res_id,
                     mail_address.eor_employee_address_id AS eor_employee_address_mail_id,
                     ps.eor_employee_w4_fed_id,
