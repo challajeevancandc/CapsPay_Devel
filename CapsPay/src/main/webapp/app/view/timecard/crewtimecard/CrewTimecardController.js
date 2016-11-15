@@ -1250,30 +1250,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						dateField.setValue(startDate);
 					}
 				}
-				if (!dateField.prevValue || dateRawVal != dateField.prevValue) {
-					var timecardDayList = me.getStore('timecardDayList');
-					for (var j = 0; j < timecardDayList.getCount(); j++ ) {
-						var record = timecardDayList.getAt(j);
-						// record.set('gridDate', startDate);
-						record.set('gridDate', Ext.util.Format.date(startDate, 'Y-m-d'));
-						// record.set('gridDayOfWeek', startDate.getDay());
-						record.commit();
-						startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
-						record.set('isHoliday', false);
-					}
-					me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(dateField.getValue()), Ext.Date.DAY, 7);
-					me.lookupReference('holidayColumn').hide();
-					me.isStartOfWeekChanged = 1;
-					if (me.requestType == "CopyTimesSameEmployee") {
-						me.checkBatchDefaultsForRetainTC();
-					} else {
-						me.checkBatchDefaults();
-					}
-					dateField.prevValue = dateRawVal;
-					/* me.hideHolidayColumn(); */
-				} else {						
-					isDateSet = false;
-				}				
+				var timecardDayList = me.getStore('timecardDayList');
+				for (var j = 0; j < timecardDayList.getCount(); j++ ) {
+					var record = timecardDayList.getAt(j);
+					// record.set('gridDate', startDate);
+					record.set('gridDate', Ext.util.Format.date(startDate, 'Y-m-d'));
+					// record.set('gridDayOfWeek', startDate.getDay());
+					record.commit();
+					startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
+					record.set('isHoliday', false);
+				}
+				me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(dateField.getValue()), Ext.Date.DAY, 7);
+				me.lookupReference('holidayColumn').hide();
+				me.isStartOfWeekChanged = 1;
+				if (me.requestType == "CopyTimesSameEmployee") {
+					me.checkBatchDefaultsForRetainTC();
+				} else {
+					me.checkBatchDefaults();
+				}
+				dateField.prevValue = dateRawVal;
+				/* me.hideHolidayColumn(); */
 				return isDateSet;
 			} else {
 				return false;
