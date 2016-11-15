@@ -216,7 +216,7 @@ AS
 
             IF @P_Check_Date_To IS NOT NULL
                AND @P_Check_Date_To != @P_Check_Date_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(@P_Check_Date_From, 'MM/dd/yyyy'), ';    ');
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(@P_Check_Date_To, 'MM/dd/yyyy'), ';    ');
             ELSE
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ');
         END;
@@ -455,6 +455,7 @@ AS
                                OR (cont.contract_id IN (SELECT *
                                                         FROM   #tmp_contract_id)))
                          AND tcg.is_pensionable = 1
+					AND tcg.Is_Deleted = 0
               GROUP      BY
                 ps.pay_sheet_id,
                 isnull((CASE
@@ -552,6 +553,7 @@ AS
                                OR (cont.contract_id IN (SELECT *
                                                         FROM   #tmp_contract_id)))
                          AND tce.is_fringeable = 1
+					AND tce.Is_Deleted = 0
               GROUP      BY
                 ps.pay_sheet_id,
                 isnull((CASE
@@ -649,6 +651,7 @@ AS
                                OR (cont.contract_id IN (SELECT *
                                                         FROM   #tmp_contract_id)))
                          AND tco.is_fringeable = 1
+					AND tco.Is_Deleted = 0
               GROUP      BY
                 ps.pay_sheet_id,
                 isnull((CASE
