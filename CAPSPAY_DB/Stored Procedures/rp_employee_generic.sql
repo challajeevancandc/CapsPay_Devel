@@ -206,7 +206,7 @@ AS
         END
 
       IF @P_Radio_Button IS NOT NULL
-        SET @V_Param_Str = concat(@V_Param_Str, 'Paid/Unpaid: ', @P_Radio_Button, ';    ')
+        SET @V_Param_Str = concat(@V_Param_Str, 'Paid/Unpaid: ', iif(@P_Radio_Button='true','Yes','No'), ';    ')
 
       IF @P_Aggregate_By IS NOT NULL
         SET @V_Param_Str = concat(@V_Param_Str, 'Aggregate By: ', @P_Aggregate_By, ';    ')
