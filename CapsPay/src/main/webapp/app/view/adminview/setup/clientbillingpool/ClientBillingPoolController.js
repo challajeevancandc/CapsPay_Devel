@@ -24,16 +24,18 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 
 	onClearBtnClick : function(btn) {
 		var me = this;
+		var billingPoolClientItemSelectorField = me.lookupReference('billingPoolClientItemSelectorField');
 		me.resetFormFields(me.lookupReference('clientBillingPoolForm'));
-		me.lookupReference('billingPoolClientItemSelectorField').getStore().removeAll();
-		me.lookupReference('billingPoolClientItemSelectorField').clearValue();
+		billingPoolClientItemSelectorField.getStore().removeAll();
+		billingPoolClientItemSelectorField.clearValue();
 	},
 
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		var billingPoolClientItemSelectorField = me.lookupReference('billingPoolClientItemSelectorField');
 		me.reloadGrid(me.lookupReference('clientBillingPoolGrid'), me.lookupReference('clientBillingPoolForm'));
-		me.lookupReference('billingPoolClientItemSelectorField').getStore().removeAll();
-		me.lookupReference('billingPoolClientItemSelectorField').clearValue();
+		billingPoolClientItemSelectorField.getStore().removeAll();
+		billingPoolClientItemSelectorField.clearValue();
 	},
 
 	// On Grid Data selection populate detail form
@@ -42,19 +44,20 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 		var me = this;
 		if (selectedRecord != undefined) {
 			// Getting the current form object
-			this.clientBillingPoolId = selectedRecord.get('clientBillingPoolId');
-			this.currentForm = this.lookupReference('clientBillingPoolForm');
+			me.clientBillingPoolId = selectedRecord.get('clientBillingPoolId');
+			me.currentForm = me.lookupReference('clientBillingPoolForm');
+			var billingPoolClientItemSelectorField = me.lookupReference('billingPoolClientItemSelectorField');
 			// load record in form
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 			// clear itemselector client list
-			me.lookupReference('billingPoolClientItemSelectorField').getStore().removeAll();
-			me.lookupReference('billingPoolClientItemSelectorField').clearValue();
+			billingPoolClientItemSelectorField.getStore().removeAll();
+			billingPoolClientItemSelectorField.clearValue();
 
 			// Load client unsubscribed list
-			var itemSelectorField = this.lookupReference('billingPoolClientItemSelectorField');
+			var itemSelectorField = me.lookupReference('billingPoolClientItemSelectorField');
 			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 			if (eorCmb) {
 				itemSelectorField.getStore().getProxy().setExtraParams({
@@ -104,12 +107,14 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 		var me = this;
 		me.currentForm = me.lookupReference('clientBillingPoolForm');
 		me.currentGrid = me.lookupReference('clientBillingPoolGrid');
+		var billingPoolClientItemSelectorField = me.lookupReference('billingPoolClientItemSelectorField');
 		var clientBillingPoolForm = me.lookupReference('clientBillingPoolsForm').getValues();
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		clientBillingPoolForm.eorId = eorCmb.getValue();
+		clientBillingPoolForm.userId = Helper.getLoginData().userId;
 
 		var billingPoolClientDtoList = [];
-		var itemSelectorFieldList = me.lookupReference('billingPoolClientItemSelectorField').getValue();
+		var itemSelectorFieldList = billingPoolClientItemSelectorField.getValue();
 		for (var i = 0; i < itemSelectorFieldList.length; i++ ) {
 			billingPoolClientForm = me.lookupReference('billingPoolClientForm').getValues();
 			billingPoolClientForm.clientBillingPoolId = me.lookupReference('clientBillingPoolId').getValue();
@@ -126,8 +131,8 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 		} else { // new record saving
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
-		me.lookupReference('billingPoolClientItemSelectorField').getStore().removeAll();
-		me.lookupReference('billingPoolClientItemSelectorField').clearValue();
+		billingPoolClientItemSelectorField.getStore().removeAll();
+		billingPoolClientItemSelectorField.clearValue();
 
 	}
 
