@@ -93,7 +93,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				logger.error(e.getMessage());
 			}
 			
-			System.out.println(gtnData.getLastName());
+			//System.out.println(gtnData.getLastName());
 			
 			ste.setPayrollRunParameters(convertedPayDate, getAnnualPeriods(gtnData.getPayFrequncey()), period);	
 			
@@ -103,7 +103,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Set all applicable tax types from each location		
 			List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
-				System.out.println(locationGrossDetail.getLocationCode());
+				//System.out.println(locationGrossDetail.getLocationCode());
 				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
 			}
 			
@@ -204,6 +204,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			{
 				TaxItem tx = (TaxItem) iter.next();
 				System.out.println(tx.getUniqueTaxID());
+				//System.out.println(tx.getRate());
 			}
 			
 			// calculate taxes
@@ -809,8 +810,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
 										|| taxCalculation.getUniqueTaxID().contains("ER_SDI")
 										|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
-										|| taxCalculation.getUniqueTaxID().contains("FLI-")))
-						|| ((gtnData.getIsExemptFwt() == 1 || gtnData.getIsExemptW4Fwt() == 1) && taxCalculation.getUniqueTaxID().contains("FIT"))) {
+										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
 					continue;
 			    }
 				
