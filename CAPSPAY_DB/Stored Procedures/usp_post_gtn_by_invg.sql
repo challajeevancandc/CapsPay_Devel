@@ -806,9 +806,12 @@ AS
 	   FROM       Capspay.Ps_Pay_Sheet ps
 	   INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
 										AND ig.is_deleted = 0
+	   INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+	   LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
 	   WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
 			    AND ps.is_deleted = 0
 			    AND ISNULL(ps.Check_Number,0) !=0
+			    AND tcha.Timecard_Header_Adjustment_Id IS NULL /*excluding adjustment batches*/
 
 	   CREATE INDEX Ix_#tmp_ig_check_numbers
 		ON #tmp_ig_check_numbers(check_number, bank_id)
