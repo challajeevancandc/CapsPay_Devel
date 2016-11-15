@@ -36,6 +36,12 @@ AS
       DECLARE @V_Eor_Id VARCHAR(100)
       DECLARE @V_Report_Title VARCHAR(50)
       DECLARE @V_Sql NVARCHAR(Max);
+	  DECLARE @V_Employees INT
+      DECLARE @V_Min_Work_Date DATE
+      DECLARE @V_Max_Work_Date DATE
+      DECLARE @V_Date_Diff INT
+      DECLARE @I INT=0
+      DECLARE @J INT=0
 
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
         BEGIN
@@ -143,7 +149,7 @@ AS
 
       IF @P_Batch_From IS NOT NULL
         BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'pb: ', @P_Batch_From)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Batch: ', @P_Batch_From)
 
             IF @P_Batch_To IS NOT NULL
                AND @P_Batch_To != @P_Batch_From
@@ -266,9 +272,9 @@ AS
                          MAX(proj.project_id) AS idProject,
                          MAX(ps.pay_sheet_id) AS max_idPay_sheet,
                          MAX(ps.pay_date) AS max_pay_date,
-                         COUNT(DISTINCT tcg.work_start_date) AS workdays,
-                         --CapsPay.fn_days_worked(ps.eor_employee_id, MAX(ps.project_employee_id), MIN(tcg.work_start_date), MAX(tcg.work_end_date)) AS workdates,
-                         MAX(tcg.Work_Start_Date) AS workdates,
+                         COUNT(tcg.work_start_date) AS workdays,
+						 tcg.Work_Start_Date AS Work_Start_Date,
+						 tcg.Work_End_Date AS Work_End_Date,
                          concat((isnull(concat(MAX(ps.last_name), ', '), '')), isnull(MAX(ps.first_name), ''), isnull(concat(' ', MAX(ps.middle_initial)), '')) AS employee_name,
                          CASE
                            WHEN LEN(isnull(MAX(ps.ssn), '')) > 8 THEN
@@ -332,7 +338,10 @@ AS
                               AND ig.is_finalized = 1
                               AND ig.is_deleted = 0)
               GROUP      BY
-                ps.eor_employee_id
+                ps.eor_employee_id,
+				tcg.Work_Start_Date,
+				tcg.Work_End_Date
+
               UNION --  in a client or project, but no pay_sheet (only when client or project is specified)
               SELECT     emp.eor_employee_id,
                          MAX(cl.client_id) AS idClient,
@@ -340,7 +349,8 @@ AS
                          NULL AS max_idPay_sheet,
                          NULL AS max_pay_date,
                          0 AS workdays,
-                         NULL AS workdates,
+						 NULL AS Work_Start_Date,
+						 NULL AS Work_End_Date,
                          concat((isnull(concat(MAX(emp_master.last_name), ', '), '')), isnull(MAX(emp_master.first_name), ''), (isnull(concat(' ', MAX(emp_master.middle_initial)), ''))) AS
                          employee_name
                          ,
@@ -430,6 +440,109 @@ AS
               GROUP      BY
                 emp.eor_employee_id) AS TabAl
 
+
+
+				      SELECT Eor_Employee_Id,
+             work_start_date AS min_work_date,
+             work_end_date AS max_work_date,
+             row_number()
+               OVER(
+                 ORDER BY Eor_Employee_Id) AS rownum
+      INTO   #tmp_pay_sheet_emp_work_dates
+      FROM   #tmpkeys
+
+	  CREATE TABLE #generic_gross_dates_stuff
+        (
+           eor_employee_id    BIGINT,
+           work_start_date DATE,
+           dt              INT,
+           dm              INT,
+           dy              INT
+        )
+
+      SET @V_Employees=(SELECT COUNT(*)
+                         FROM   #tmp_pay_sheet_emp_work_dates)
+
+      WHILE @J <= @V_Employees
+        BEGIN
+            SELECT @V_Min_Work_Date = min_work_date,
+                   @V_Max_Work_Date = max_work_date
+            FROM   #tmp_pay_sheet_emp_work_dates
+            WHERE  rownum = @J
+
+            SET @V_Date_Diff= DATEDIFF(Day, @V_Min_Work_Date, @V_Max_Work_Date)
+
+            WHILE @I <= @V_Date_Diff
+              BEGIN
+                  INSERT INTO #generic_gross_dates_stuff
+                  SELECT DISTINCT
+                         Eor_Employee_Id,
+                         DATEADD(Day, @I, @V_Min_Work_Date),
+                         DATENAME(Day, DATEADD(Day, @I, @V_Min_Work_Date)) AS dt,
+                         MONTH(DATEADD(Day, @I, @V_Min_Work_Date)) AS dm,
+                         YEAR(DATEADD(Day, @I, @V_Min_Work_Date)) AS dy
+                  FROM   #tmp_pay_sheet_emp_work_dates
+                  WHERE  rownum = @J
+
+                  SET @I=@I + 1
+              END
+
+            SET @I=0
+            SET @J=@J + 1
+        END
+
+      SELECT DISTINCT
+             *
+      INTO   #generic_dates_stuff
+      FROM   #generic_gross_dates_stuff
+
+      SELECT DISTINCT
+             t2.eor_employee_id,
+             dense_rank()
+               OVER(
+                 ORDER BY dy, dm) AS rk,
+             dy,
+             concat(' ', dm, '/', STUFF((SELECT concat(', ', dt)
+                                         FROM   #generic_dates_stuff AS t1
+                                         WHERE  t1.eor_employee_id = t2.eor_employee_id
+                                                AND t1.dm = t2.dm
+                                                AND t1.dy = t2.dy
+                                         GROUP  BY
+                                          dt
+                                         ORDER  BY
+                                          CONVERT(INT, dt)
+                                         FOR Xml Path('')), 1, 1, '')) AS returnval
+      INTO   #generic_dates_stuff2
+      FROM   #generic_dates_stuff AS t2
+
+      SELECT DISTINCT
+             t2.eor_employee_id,
+             dense_rank()
+               OVER(
+                 ORDER BY dy) AS rk,
+             concat(STUFF((SELECT concat(',', t1.returnval)
+                           FROM   #generic_dates_stuff2 t1
+                           WHERE  t1.eor_employee_id = t2.eor_employee_id
+                                  AND t1.dy = t2.dy
+                           ORDER  BY
+                            rk
+                           FOR Xml Path('')), 1, 1, ''), '/', dy) AS returnval
+      INTO   #generic_dates_stuff3
+      FROM   #generic_dates_stuff2 t2
+	 
+      SELECT DISTINCT
+             t2.eor_employee_id,
+             STUFF((SELECT concat(',', t1.returnval)
+                    FROM   #generic_dates_stuff3 t1
+                    WHERE  t1.eor_employee_id = t2.eor_employee_id
+                    ORDER  BY
+                     rk
+                    FOR Xml Path('')), 1, 1, '') AS returnval
+      INTO   #generic_dates_stuff4
+      FROM   #generic_dates_stuff3 t2
+
+
+
       --  -----------------------------------
       --  output table 
       --  -----------------------------------
@@ -493,8 +606,8 @@ AS
       MAX(eor_emp_addr.state) AS res_state,
       MAX(w4lu.description) AS filing_status,
       MAX(w4_fed.num_allowances) AS num_allowances,
-      MAX(#tmpkeys.workdays) AS workdays,
-      MAX(#tmpkeys.workdates) AS workdates,
+      COUNT(#tmpkeys.workdays) AS workdays,
+      MAX(work_days.returnval) AS workdates,
       MAX(#tmpkeys.max_pay_date) AS last_pay_date,
       @V_User_Name AS AM_cReportUser,
       @V_Eor_Id AS AM_cCompany,
@@ -522,6 +635,7 @@ AS
       LEFT JOIN  Capspay.Su_Lookup w4lu ON w4lu.lookup_name = 'FED_FILING_STATUS'
                                            AND w4lu.value = w4_fed.filing_status
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON #tmpkeys.ideor_employee_address_res = eor_emp_addr.eor_employee_address_id
+	  LEFT JOIN  #generic_dates_stuff4 work_days ON work_days.eor_employee_id = #tmpkeys.Eor_Employee_Id
       GROUP      BY
         #tmpkeys.ssn,
         CASE
