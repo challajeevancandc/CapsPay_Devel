@@ -115,7 +115,8 @@ AS
                  Rev_mask = isnull(Pt.Rev_mask, 0),
                  Rev_mask_corp = isnull(Pt.Rev_mask_corp, 0),
                  Pay_type_id = Pt.Pay_type_id,
-		 G_Pension_Hours = CASE WHEN isnull(pt.is_fringeable, 0) = 0 THEN 0 ELSE G_Pension_Hours END 
+			  G_Pension_Hours = CASE WHEN isnull(pt.is_fringeable, 0) = 0 THEN 0 ELSE G_Pension_Hours END,
+			  Sick_Time_Hours = IIF(pt.Is_Sicktime_Accrual = 0, 0, IIF(pt.Is_Sicktime_Accrual = 1 AND tch.Is_Sick_Time_Accrual=1, Sick_Time_Hours, 0))  
           FROM   Capspay.Tc_timecard_gross tcg
                  INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Tcg.Timecard_header_id
                                                               AND Tch.Is_deleted = 0
