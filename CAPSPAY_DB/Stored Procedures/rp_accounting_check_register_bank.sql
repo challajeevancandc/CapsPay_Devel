@@ -226,7 +226,13 @@ AS
         IF @pClient_from IS NOT NULL
             BEGIN
                 SET @V_Param_Str = CONCAT(@V_Param_Str, 'Client: ',
-                                          @pClient_from);
+                                           (SELECT STUFF((SELECT DISTINCT
+                                                                                                   concat(';', icl.am_customer_num)
+                                                                                            FROM   Capspay.Cl_Client icl
+                                                                                            JOIN   #tmp_client_id ON #tmp_client_id.client_id = icl.client_id
+                                                                                            ORDER  BY
+                                                                                             concat(';', icl.am_customer_num)
+                                                                                            FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ');
             END;
 
         IF @pInvoiceGroup_from IS NOT NULL
@@ -327,6 +333,9 @@ AS
                 ELSE
                     SET @V_Param_Str = CONCAT(@V_Param_Str, ';    ');
             END;
+
+			      IF @pCheckType IS NOT NULL
+        SET @V_Param_Str = concat(@V_Param_Str, 'Check Type: ', @pCheckType, ';    ')
 
         IF @pShowAdjustment IS NOT NULL
             SET @V_Param_Str = CONCAT(@V_Param_Str, 'Adjustments: ',
