@@ -601,8 +601,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	getEorEmployeeList : function(params) {
 		try {
 			var me = this;
-			if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
-				me.lookupReference('txtEorEmployeeId').setValue();
+			var txtEorEmployeeId = me.lookupReference('txtEorEmployeeId');
+			if (txtEorEmployeeId.getValue() != '') {
+				txtEorEmployeeId.setValue();
 				me.lookupReference('dspCurrentEmployee').setValue();
 				me.lookupReference('dspCurrentCorporation').setValue();
 				me.lookupReference('eorEmployeeDataForm').reset();
@@ -1644,24 +1645,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 	isCorpValid : function() {
 		var me = this;
+		var txtEorCorpName = me.lookupReference('txtEorCorpName');
+		var cmbEorCorpCountry = me.lookupReference('cmbEorCorpCountry');
+		var cmbEorCorpState = me.lookupReference('cmbEorCorpState');
+		var cmbEorCorpZip = me.lookupReference('cmbEorCorpZip');
 		if (!me.validateFedId()) {
 			Helper.showMessage('Corporation Data Error', "The Federal Registration Id must be nine(9) digits.", null, Ext.MessageBox.INFO);
 			me.lookupReference('txtEorCorpFEIN').focus();
 			return false;
 		}
-		if (me.lookupReference('txtEorCorpName').getValue() == '') {
+		if (txtEorCorpName.getValue() == '') {
 			Helper.showMessage('Corporation Data Error', "The Corporation name cannot be blank", null, Ext.MessageBox.INFO);
-			me.lookupReference('txtEorCorpName').focus();
+			txtEorCorpName.focus();
 			return false;
 		}
-		if ((me.lookupReference('cmbEorCorpCountry').getValue() == 'US') && (me.lookupReference('cmbEorCorpZip').getValue().toString().trim().length < 5)) {
+		if ((cmbEorCorpCountry.getValue() == 'US') && (cmbEorCorpZip.getValue().toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error', "Zip code should be at least of 5 digits", null, Ext.MessageBox.INFO);
-			me.lookupReference('cmbEorCorpZip').focus();
+			cmbEorCorpZip.focus();
 			return false;
 		}
-		if ((me.lookupReference('cmbEorCorpCountry').getValue() == 'US' || me.lookupReference('cmbEorCorpCountry').getValue() == 'CA') && me.lookupReference('cmbEorCorpState').getValue() == null) {
+		if ((cmbEorCorpCountry.getValue() == 'US' || cmbEorCorpCountry.getValue() == 'CA') && cmbEorCorpState.getValue() == null) {
 			Helper.showMessage('Corporation Data Error', 'State must not be blank.', null, Ext.MessageBox.ERROR);
-			me.lookupReference('cmbEorCorpState').focus();
+			cmbEorCorpState.focus();
 			return false;
 		}
 		return true;
@@ -2120,28 +2125,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var regExp1 = /^\d{5}$/;
 		var regExp2 = /^\d{5}-\d{4}$/;
-		var countryValue = me.lookupReference('pCountry').getValue();
-		var stateValue = me.lookupReference('stateCombo').getValue();
-		var zipValue = me.lookupReference('pZip').getValue();
+		var countryValue = me.lookupReference('pCountry');
+		var stateValue = me.lookupReference('stateCombo');
+		var zipValue = me.lookupReference('pZip');
 
-		if ((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))) {
-			Helper.showMessage('Permanent Address Data Error', 'Zip is not valid for a ' + me.lookupReference('pCountry').getRawValue() + ' address.', null, Ext.MessageBox.ERROR);
-			me.lookupReference('pZip').focus();
+		if ((countryValue.getValue() == 'US' || countryValue.getValue() == 'USA') && !(regExp1.test(zipValue.getValue().trim()) || regExp2.test(zipValue.getValue().trim()))) {
+			Helper.showMessage('Permanent Address Data Error', 'Zip is not valid for a ' + countryValue.getRawValue() + ' address.', null, Ext.MessageBox.ERROR);
+			zipValue.focus();
 			return false;
 		}
-		if (countryValue == null) {
+		if (countryValue.getValue() == null) {
 			Helper.showMessage('Permanent Address Data Error', 'Country must not be blank.', null, Ext.MessageBox.ERROR);
-			me.lookupReference('pCountry').focus();
+			countryValue.focus();
 			return false;
 		}
-		if ((countryValue == 'US' || countryValue == 'CA') && stateValue == null) {
+		if ((countryValue.getValue() == 'US' || countryValue.getValue() == 'CA') && stateValue.getValue() == null) {
 			Helper.showMessage('Permanent Address Data Error', 'State must not be blank.', null, Ext.MessageBox.ERROR);
-			me.lookupReference('stateCombo').focus();
+			stateValue.focus();
 			return false;
 		}
-		if ((countryValue == 'US') && (zipValue.toString().trim().length < 5)) {
+		if ((countryValue.getValue() == 'US') && (zipValue.getValue().toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error', 'Zip code should be at least of 5 digits', null, Ext.MessageBox.ERROR);
-			me.lookupReference('pZip').focus();
+			zipValue.focus();
 			return false;
 		}
 		return true;
@@ -2152,38 +2157,40 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var regExp1 = /^\d{5}$/;
 		var regExp2 = /^\d{5}-\d{4}$/;
-		var countryValue = me.lookupReference('mailingCountry').getValue();
-		var stateValue = me.lookupReference('stateComboMailing').getValue();
-		var zipValue = me.lookupReference('mailingZip').getValue();
+		var mailingAddressLine1 = me.lookupReference('mailingAddressLine1');
+		var countryValue = me.lookupReference('mailingCountry');
+		var stateValue = me.lookupReference('stateComboMailing');
+		var zipValue = me.lookupReference('mailingZip');
+		var cityValue = me.lookupReference('mailingCity');
 
-		if (me.lookupReference('mailingAddressLine1').getValue().trim().length == 0) {
+		if (mailingAddressLine1.getValue().trim().length == 0) {
 			Helper.showMessage('Mailing Address Data Error', 'Address 1 must not be blank.', null, Ext.MessageBox.ERROR);
-			me.lookupReference('mailingAddressLine1').focus();
+			mailingAddressLine1.focus();
 			return true;
 		}
-		if (me.lookupReference('mailingCity').getValue().trim().length == 0) {
+		if (cityValue.getValue().trim().length == 0) {
 			Helper.showMessage('Mailing Address Data Error', 'City must not be blank.', null, Ext.MessageBox.ERROR);
-			me.lookupReference('mailingCity').focus();
+			cityValue.focus();
 			return true;
 		}
-		if ((countryValue == 'US' || countryValue == 'CA') && me.lookupReference('stateComboMailing').getRawValue().trim().length == 0) {
+		if ((countryValue.getValue() == 'US' || countryValue.getValue() == 'CA') && stateValue.getRawValue().trim().length == 0) {
 			Helper.showMessage('Mailing Address Data Error', 'State must not be blank.', null, Ext.MessageBox.ERROR);
-			me.lookupReference('stateComboMailing').focus();
+			stateValue.focus();
 			return true;
 		}
-		if ((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))) {
-			Helper.showMessage('Mailing Address Data Error', 'Zip is not valid for a ' + me.lookupReference('mailingCountry').getRawValue() + ' address.', null, Ext.MessageBox.ERROR);
-			me.lookupReference('mailingZip').focus();
+		if ((countryValue.getValue() == 'US' || countryValue.getValue() == 'USA') && !(regExp1.test(zipValue.getValue().trim()) || regExp2.test(zipValue.getValue().trim()))) {
+			Helper.showMessage('Mailing Address Data Error', 'Zip is not valid for a ' + countryValue.getRawValue() + ' address.', null, Ext.MessageBox.ERROR);
+			zipValue.focus();
 			return true;
 		}
-		if ((countryValue == 'US') && (zipValue.toString().trim().length < 5)) {
+		if ((countryValue.getValue() == 'US') && (zipValue.getValue().toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error', 'Zip code should be at least of 5 digits', null, Ext.MessageBox.ERROR);
-			me.lookupReference('mailingZip').focus();
+			zipValue.focus();
 			return true;
 		}
-		if ((me.lookupReference('mailingAddressLine1').getValue().toString().trim().length == 0) && (me.lookupReference('isMailingActive').getValue())) {
+		if ((mailingAddressLine1.getValue().toString().trim().length == 0) && (me.lookupReference('isMailingActive').getValue())) {
 			Helper.showMessage('Mailing Address Data Error', 'A valid Mailing Address is required if Is Active is checked.', null, Ext.MessageBox.ERROR);
-			me.lookupReference('mailingAddressLine1').focus();
+			mailingAddressLine1.focus();
 			return true;
 		}
 		return false;
@@ -2194,40 +2201,40 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var clientId = me.lookupReference('clientRehireCombo').getValue();
 		var hireDate = me.lookupReference('dtEorHireDate').getValue();
-		var rehireDate = me.lookupReference('dtRehireDate').getValue();
-		var clientHireDate = me.lookupReference('dfClientHireDate').getValue();
+		var rehireDate = me.lookupReference('dtRehireDate');
+		var clientHireDate = me.lookupReference('dfClientHireDate');
 
 		if (clientId != null && clientId != '') {
 
-			if (rehireDate != null) {
-				if (clientHireDate == null) {
+			if (rehireDate.getValue() != null) {
+				if (clientHireDate.getValue() == null) {
 					Helper.showMessage('Employee Data Error', "Re Hire date is invalid without Client hire date.", null, Ext.MessageBox.INFO);
-					me.lookupReference('dfClientHireDate').focus();
+					clientHireDate.focus();
 					return false;
 				}
 			}
 
-			if (clientHireDate != null) {
-				if (((new Date(clientHireDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 20) > 30)) {
+			if (clientHireDate.getValue() != null) {
+				if (((new Date(clientHireDate.getValue()).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 20) > 30)) {
 					Helper.showMessage('Employee Data Error', "Client hire date Cannot be after 30 days from today", null, Ext.MessageBox.INFO);
-					me.lookupReference('dfClientHireDate').focus();
+					clientHireDate.focus();
 					return false;
 				}
 			}
 
-			if (clientHireDate != null && hireDate != null) {
-				if (clientHireDate < hireDate) {
+			if (clientHireDate.getValue() != null && hireDate != null) {
+				if (clientHireDate.getValue() < hireDate) {
 					// if (((me.lookupReference('dfClientHireDate').getRawValue()).compareTo(me.lookupReference('dtEorHireDate').getRawValue())) < 0) {
 					Helper.showMessage('Employee Data Error', "Client-Hire Date must be Same/After EOR Hire Date.", null, Ext.MessageBox.INFO);
-					me.lookupReference('dfClientHireDate').focus();
+					clientHireDate.focus();
 					return false;
 				}
 			}
 
-			if (clientHireDate != null && rehireDate != null) {
-				if (((new Date(rehireDate).getTime() - new Date(clientHireDate).getTime()) / (1000 * 60 * 60 * 20) < 30)) {
+			if (clientHireDate.getValue() != null && rehireDate.getValue() != null) {
+				if (((new Date(rehireDate.getValue()).getTime() - new Date(clientHireDate.getValue()).getTime()) / (1000 * 60 * 60 * 20) < 30)) {
 					Helper.showMessage('Employee Data Error', "Rehire date must be after 30 days of client hire date.", null, Ext.MessageBox.INFO);
-					me.lookupReference('dtRehireDate').focus();
+					rehireDate.focus();
 					return false;
 				}
 			}
@@ -2250,6 +2257,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 
 		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
+		var cbSpecifySuiState = me.lookupReference('cbSpecifySuiState');
+		var cmbSuiState = me.lookupReference('cmbSuiState');
 		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
 		var cmbEorDataEmployeeType = me.lookupReference('cmbEorDataEmployeeType').getRawValue();
 
@@ -2283,14 +2292,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				return false;
 			}
 		}
-		if ((me.lookupReference('cbSpecifySuiState').getValue() == 1) && (me.lookupReference('cmbSuiState').getValue() == null)) {
+		if ((cbSpecifySuiState.getValue() == 1) && (cmbSuiState.getValue() == null)) {
 			Helper.showMessage('W4 Federal Data Error', "Sui State must be a valid state if Specify Sui State is checked.", null, Ext.MessageBox.INFO);
-			me.lookupReference('cbSpecifySuiState').focus();
+			cbSpecifySuiState.focus();
 			return false;
 		}
 		if ((me.lookupReference('cbFwtExempt').getValue() == 1) && (me.lookupReference('dtExemptExpiry').getValue() == null)) {
 			Helper.showMessage('W4 Federal Data Error', "Exempt Expiry must be a valid date if Is FWT Exempt is checked.", null, Ext.MessageBox.INFO);
-			me.lookupReference('cmbSuiState').focus();
+			cmbSuiState.focus();
 			return false;
 		}
 		return true;
@@ -2402,30 +2411,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	listAIsValid : function() {
 		var me = this;
+		var listADocumentCombo = me.lookupReference('listADocumentCombo');
+		var listAExpiryDate = me.lookupReference('listAExpiryDate');
 		if (me.listAIsEmpty()) {
-			me.lookupReference('listAExpiryDate').setValue('');
+			listAExpiryDate.setValue('');
 			return true;
 		} else {
 			// Final check if the date is required and if so is valid
 			var requireExpiryDate = false;
-			if (!Ext.isEmpty(me.lookupReference('listADocumentCombo').getValue())) {
-				if (me.lookupReference('listADocumentCombo').getSelectedRecord() != null) {
-					requireExpiryDate = me.lookupReference('listADocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+			if (!Ext.isEmpty(listADocumentCombo.getValue())) {
+				if (listADocumentCombo.getSelectedRecord() != null) {
+					requireExpiryDate = listADocumentCombo.getSelectedRecord().get('isExpiryDateRequired') ? true : false;
 				}
 			}
-			var expDate = me.lookupReference('listAExpiryDate').getValue();
+			var expDate = listAExpiryDate.getValue();
 			var expireDate = Ext.util.Format.date(expDate, 'Y-m-d');
 			if (requireExpiryDate && expireDate == null) {
 				Helper.showMessage('I9 Data Error', 'List A Expiry date must not be empty for this List A document!', null, Ext.MessageBox.ERROR);
-				me.lookupReference('listAExpiryDate').focus();
+				listAExpiryDate.focus();
 				return false;
 			} else if (requireExpiryDate && (expireDate < (me.subYears(new Date(), 1)) || expireDate > (me.addYears(new Date(), 50)))) {
 				Helper.showMessage('I9 Data Error', 'List A Expiry date must not be < 1 year or > 50 years!', null, Ext.MessageBox.ERROR);
-				me.lookupReference('listAExpiryDate').focus();
+				listAExpiryDate.focus();
 				return false;
-			} else if (Ext.isEmpty(me.lookupReference('listADocumentCombo').getValue()) || Ext.isEmpty(me.lookupReference('listAIssuingAuthority').getValue()) || Ext.isEmpty(me.lookupReference('listADocumentNumber').getValue())) {
+			} else if (Ext.isEmpty(listADocumentCombo.getValue()) || Ext.isEmpty(me.lookupReference('listAIssuingAuthority').getValue()) || Ext.isEmpty(me.lookupReference('listADocumentNumber').getValue())) {
 				Helper.showMessage('I9 Data Error', 'Please be sure List A non-date fields are either ALL blank or have valid, non-blank entries.', null, Ext.MessageBox.ERROR);
-				me.lookupReference('listADocumentCombo').focus();
+				listADocumentCombo.focus();
 				return false;
 			}
 			return true;
@@ -2434,30 +2445,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	listBIsValid : function() {
 		var me = this;
+		var listBDocumentCombo = me.lookupReference('listBDocumentCombo');
+		var listBExpiryDate = me.lookupReference('listBExpiryDate');
 		if (me.listBIsEmpty()) {
-			me.lookupReference('listBExpiryDate').setValue('');
+			listBExpiryDate.setValue('');
 			return true;
 		} else {
 			// Final check if the date is required and if so is valid
 			var requireExpiryDate = false;
-			if (!Ext.isEmpty(me.lookupReference('listBDocumentCombo').getValue())) {
-				if (me.lookupReference('listBDocumentCombo').getSelectedRecord() != null) {
-					requireExpiryDate = me.lookupReference('listBDocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+			if (!Ext.isEmpty(listBDocumentCombo.getValue())) {
+				if (listBDocumentCombo.getSelectedRecord() != null) {
+					requireExpiryDate = listBDocumentCombo.getSelectedRecord().get('isExpiryDateRequired') ? true : false;
 				}
 			}
-			var expDate = me.lookupReference('listBExpiryDate').getValue();
+			var expDate = listBExpiryDate.getValue();
 			var expireDate = Ext.util.Format.date(expDate, 'Y-m-d');
 			if (requireExpiryDate && expireDate == null) {
 				Helper.showMessage('I9 Data Error', 'List B Expiry date must not be empty for this List B document!', null, Ext.MessageBox.ERROR);
-				me.lookupReference('listBExpiryDate').focus();
+				listBExpiryDate.focus();
 				return false;
 			} else if (requireExpiryDate && (expireDate < (me.subYears(new Date(), 1)) || expireDate > (me.addYears(new Date(), 50)))) {
 				Helper.showMessage('I9 Data Error', 'List B Expiry date must not be < 1 year or > 50 years!', null, Ext.MessageBox.ERROR);
-				me.lookupReference('listBExpiryDate').focus();
+				listBExpiryDate.focus();
 				return false;
-			} else if (Ext.isEmpty(me.lookupReference('listBDocumentCombo').getValue()) || Ext.isEmpty(me.lookupReference('listBIssuingAuthority').getValue()) || Ext.isEmpty(me.lookupReference('listBDocumentNumber').getValue())) {
+			} else if (Ext.isEmpty(listBDocumentCombo.getValue()) || Ext.isEmpty(me.lookupReference('listBIssuingAuthority').getValue()) || Ext.isEmpty(me.lookupReference('listBDocumentNumber').getValue())) {
 				Helper.showMessage('I9 Data Error', 'Please be sure List B non-date fields are either ALL blank or have valid, non-blank entries.', null, Ext.MessageBox.ERROR);
-				me.lookupReference('listBDocumentCombo').focus();
+				listBDocumentCombo.focus();
 				return false;
 			}
 			return true;
@@ -2466,30 +2479,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	listCIsValid : function() {
 		var me = this;
+		var listCDocumentCombo = me.lookupReference('listCDocumentCombo');
+		var listCExpiryDate = me.lookupReference('listCExpiryDate');
 		if (me.listCIsEmpty()) {
-			me.lookupReference('listCExpiryDate').setValue('');
+			listCExpiryDate.setValue('');
 			return true;
 		} else {
 			// Final check if the date is required and if so is valid
 			var requireExpiryDate = false;
-			if (!Ext.isEmpty(me.lookupReference('listCDocumentCombo').getValue())) {
-				if (me.lookupReference('listCDocumentCombo').getSelectedRecord() != null) {
-					requireExpiryDate = me.lookupReference('listCDocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+			if (!Ext.isEmpty(listCDocumentCombo.getValue())) {
+				if (listCDocumentCombo.getSelectedRecord() != null) {
+					requireExpiryDate = listCDocumentCombo.getSelectedRecord().get('isExpiryDateRequired') ? true : false;
 				}
 			}
-			var expDate = me.lookupReference('listCExpiryDate').getValue();
+			var expDate = listCExpiryDate.getValue();
 			var expireDate = Ext.util.Format.date(expDate, 'Y-m-d');
 			if (requireExpiryDate && expireDate == null) {
 				Helper.showMessage('I9 Data Error', 'List C Expiry date must not be empty for this List C document!', null, Ext.MessageBox.ERROR);
-				me.lookupReference('listCExpiryDate').focus();
+				listCExpiryDate.focus();
 				return false;
 			} else if (requireExpiryDate && (expireDate < (me.subYears(new Date(), 1)) || expireDate > (me.addYears(new Date(), 50)))) {
 				Helper.showMessage('I9 Data Error', 'List C Expiry date must not be < 1 year or > 50 years!', null, Ext.MessageBox.ERROR);
-				me.lookupReference('listCExpiryDate').focus();
+				listCExpiryDate.focus();
 				return false;
-			} else if (Ext.isEmpty(me.lookupReference('listCDocumentCombo').getValue()) || Ext.isEmpty(me.lookupReference('listCIssuingAuthority').getValue()) || Ext.isEmpty(me.lookupReference('listCDocumentNumber').getValue())) {
+			} else if (Ext.isEmpty(listCDocumentCombo.getValue()) || Ext.isEmpty(me.lookupReference('listCIssuingAuthority').getValue()) || Ext.isEmpty(me.lookupReference('listCDocumentNumber').getValue())) {
 				Helper.showMessage('I9 Data Error', 'Please be sure List C non-date fields are either ALL blank or have valid, non-blank entries.', null, Ext.MessageBox.ERROR);
-				me.lookupReference('listCDocumentCombo').focus();
+				listCDocumentCombo.focus();
 				return false;
 			}
 			return true;
@@ -3123,7 +3138,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				me.unoinSearch = false;
 				me.unionLocalId = selectedRecord.get('unionLocalId');
 				this.getUnionList(selectedRecord.get('unionId'), null);
-//				me.lookupReference('unionLocalCombo').setValue(selectedRecord.get('unionLocalId'));
+				me.lookupReference('unionLocalCombo').setValue(selectedRecord.get('unionId'));
 			}
 			if (Permission.isUserAuthorized('EorEmployeeDeduction_RW', null)) {
 				me.lookupReference('deleteEorEmployeeDeduction').enable();
