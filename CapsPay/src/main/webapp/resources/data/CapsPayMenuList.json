@@ -112,7 +112,7 @@
 	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon",'xtype':'setup-mincallsetup',securableName : "HgMinCallAssignment", categoryName : 'setup-category'},
 	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon",'xtype':'setup-unionholidays',securableName : "AxUnionHoliday", categoryName : 'setup-category'},
 	{'text':"Holiday Dates",'leaf':true,'iconCls':"table-icon",'xtype':'setup-holidaydates',securableName : "SuHolidayDate", categoryName : 'setup-category'},
-	{'text':"Client Billing Pool",'leaf':true,'iconCls':"table-icon", 'xtype':'setup-clientbillingpool',securableName : "ClClientBillingPool", categoryName : 'setup-category'},
+	{'text':"Client Billing Pool",'leaf':true,'iconCls':"table-icon", 'xtype':'setup-clientbillingpool',isEorHeaderDependent : true,securableName : "ClClientBillingPool", categoryName : 'setup-category'},
 	{'text':"Product Line",'leaf':true,'iconCls':"table-icon",'xtype':'setup-productline',securableName : "AxProductLine", categoryName : 'setup-category'},
 	{'text':"Disk Format",'leaf':true,'iconCls':"table-icon",'xtype':'setup-diskformat',securableName : "AxDiskFormat", categoryName : 'setup-category'},
 	{'text':"Cost Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-costgroup',isEorHeaderDependent : true,securableName : "CcCostGroup", categoryName : 'setup-category'},
