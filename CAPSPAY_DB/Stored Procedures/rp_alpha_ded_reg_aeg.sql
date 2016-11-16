@@ -582,14 +582,31 @@ AS
              STUFF((SELECT DISTINCT
                            concat(',', i.idbatch)
                     FROM   #tearnings1 i
-                    WHERE  i.idpay_sheet = o.idpay_sheet
-                           AND i.idinvoice_group = o.idinvoice_group
-                           AND i.ideor_employee = o.ideor_employee
+                    WHERE  --i.idpay_sheet = o.idpay_sheet
+                           --AND 
+					  i.idinvoice_group = o.idinvoice_group
+                           --AND i.ideor_employee = o.ideor_employee
                     FOR XML PATH('')), 1, 1, '') AS idbatch,
              work_start_date,
              work_end_date
       INTO   #tearnings2
       FROM   #tearnings1 o
+
+    IF OBJECT_ID('tempdb..#tmp_dates') IS NOT NULL
+	   DROP TABLE #tmp_dates;
+
+    SELECT  MIN(work_start_date) AS work_start_date,
+		  MAX(work_end_date) AS work_end_date,
+		  invoice_number,
+		  idbatch,
+		  idinvoice_group--,ideor_employee
+    INTO    #tmp_dates
+    FROM    #tearnings2
+    GROUP BY invoice_number,
+		  idbatch,
+		  idinvoice_group;--,ideor_employee
+
+
 
       INSERT INTO #tearnings
                   (ideor,
@@ -646,10 +663,10 @@ AS
                    paramstr)
       SELECT     CONVERT(VARCHAR(25), #tearnings.invoice_number) AS caggregate,
                  proj.job_number AS cjobno,
-                 #tearnings.idbatch AS cjobtrans,
+                 tdate.idbatch AS cjobtrans,
                  inv_grp.pay_date AS dinvoice,
-                 #tearnings.work_start_date AS dinvworkstart,
-                 #tearnings.work_end_date AS dinvworkend,
+                 tdate.work_start_date AS dinvworkstart,
+                 tdate.work_end_date AS dinvworkend,
                  cli.am_customer_num AS ccustno,
                  cli.client_name AS company,
                  proj.proj_name AS cjobname,
@@ -700,7 +717,7 @@ AS
       LEFT JOIN  Capspay.Cl_client_prod_job_num cliProd ON cliProd.client_prod_job_num_id = proj.client_prod_job_num_id
       LEFT JOIN  Capspay.Cl_client cli ON cli.client_id = inv_grp.client_id
       INNER JOIN Capspay.Hg_contract_type hType ON proj.contract_type_id = hType.contract_type_id
-
+	 LEFT JOIN #tmp_dates tdate ON tdate.invoice_number = #tearnings.invoice_number /*AND tdate.ideor_employee = #tearnings.ideor_employee*/ AND tdate.idbatch = #tearnings.idbatch
       SELECT caggregate,
              isnull(cjobno, '') AS cjobno,
              cinvtrans,
