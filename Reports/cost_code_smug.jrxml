@@ -653,7 +653,7 @@ $F{TK10_name}.length()==0)?$F{TK1_name}:""]]></textFieldExpression>
 						<font fontName="Arial" size="6"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<text><![CDATA[Occupation/Union
+					<text><![CDATA[Union
 Dates Worked]]></text>
 				</staticText>
 				<staticText>
