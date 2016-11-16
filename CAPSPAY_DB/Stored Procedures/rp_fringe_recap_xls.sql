@@ -1507,7 +1507,7 @@ AS
                  MAX(#fragg.invoice_numbers) AS invoice_numbers,
                  CASE
                    WHEN @Paggregateby = 'Invoice' THEN
-                     MAX(unionLocal.union_id)
+                     unionLocal.union_id
                    WHEN @Paggregateby = 'CPJN' THEN
                      STUFF((SELECT     DISTINCT
                                        concat(',', au.union_id)
@@ -1683,7 +1683,7 @@ AS
       GROUP      BY
         #fragg.aggregate_by_value,
         #fragg.idclient,
-        #fragg.am_customer_num,
+        #fragg.am_customer_num,unionlocal.Union_Id,
         #fragg.client_name,
         #fragg.client_type,
         #fragg.proj_name,
