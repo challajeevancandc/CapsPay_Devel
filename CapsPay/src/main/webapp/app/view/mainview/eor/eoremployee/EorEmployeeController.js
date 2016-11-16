@@ -1654,12 +1654,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('txtEorCorpFEIN').focus();
 			return false;
 		}
-		if (txtEorCorpName.getValue() == '') {
+		if (Ext.isEmpty(txtEorCorpName.getValue())) {
 			Helper.showMessage('Corporation Data Error', "The Corporation name cannot be blank", null, Ext.MessageBox.INFO);
 			txtEorCorpName.focus();
 			return false;
 		}
-		if ((cmbEorCorpCountry.getValue() == 'US') && (cmbEorCorpZip.getValue().toString().trim().length < 5)) {
+		if ((cmbEorCorpCountry.getValue() == 'US') && (Ext.isEmpty(cmbEorCorpZip.getValue()) || cmbEorCorpZip.getValue().toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error', "Zip code should be at least of 5 digits", null, Ext.MessageBox.INFO);
 			cmbEorCorpZip.focus();
 			return false;
@@ -2129,14 +2129,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var stateValue = me.lookupReference('stateCombo');
 		var zipValue = me.lookupReference('pZip');
 
-		if ((countryValue.getValue() == 'US' || countryValue.getValue() == 'USA') && !(regExp1.test(zipValue.getValue().trim()) || regExp2.test(zipValue.getValue().trim()))) {
-			Helper.showMessage('Permanent Address Data Error', 'Zip is not valid for a ' + countryValue.getRawValue() + ' address.', null, Ext.MessageBox.ERROR);
-			zipValue.focus();
-			return false;
-		}
 		if (countryValue.getValue() == null) {
 			Helper.showMessage('Permanent Address Data Error', 'Country must not be blank.', null, Ext.MessageBox.ERROR);
 			countryValue.focus();
+			return false;
+		}
+		if ((countryValue.getValue() == 'US' || countryValue.getValue() == 'USA') && !(regExp1.test(zipValue.getValue().trim()) || regExp2.test(zipValue.getValue().trim()))) {
+			Helper.showMessage('Permanent Address Data Error', 'Zip is not valid for a ' + countryValue.getRawValue() + ' address.', null, Ext.MessageBox.ERROR);
+			zipValue.focus();
 			return false;
 		}
 		if ((countryValue.getValue() == 'US' || countryValue.getValue() == 'CA') && stateValue.getValue() == null) {
@@ -2144,7 +2144,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			stateValue.focus();
 			return false;
 		}
-		if ((countryValue.getValue() == 'US') && (zipValue.getValue().toString().trim().length < 5)) {
+		if ((countryValue.getValue() == 'US') && (Ext.isEmpty(zipValue.getValue()) || zipValue.getValue().toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error', 'Zip code should be at least of 5 digits', null, Ext.MessageBox.ERROR);
 			zipValue.focus();
 			return false;
@@ -2163,12 +2163,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var zipValue = me.lookupReference('mailingZip');
 		var cityValue = me.lookupReference('mailingCity');
 
-		if (mailingAddressLine1.getValue().trim().length == 0) {
+		if (Ext.isEmpty(mailingAddressLine1.getValue()) && mailingAddressLine1.getValue().trim().length == 0) {
 			Helper.showMessage('Mailing Address Data Error', 'Address 1 must not be blank.', null, Ext.MessageBox.ERROR);
 			mailingAddressLine1.focus();
 			return true;
 		}
-		if (cityValue.getValue().trim().length == 0) {
+		if (Ext.isEmpty(cityValue.getValue()) && cityValue.getValue().trim().length == 0) {
 			Helper.showMessage('Mailing Address Data Error', 'City must not be blank.', null, Ext.MessageBox.ERROR);
 			cityValue.focus();
 			return true;
@@ -2183,12 +2183,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			zipValue.focus();
 			return true;
 		}
-		if ((countryValue.getValue() == 'US') && (zipValue.getValue().toString().trim().length < 5)) {
+		if ((countryValue.getValue() == 'US') && (Ext.isEmpty(zipValue.getValue()) || zipValue.getValue().toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error', 'Zip code should be at least of 5 digits', null, Ext.MessageBox.ERROR);
 			zipValue.focus();
 			return true;
 		}
-		if ((mailingAddressLine1.getValue().toString().trim().length == 0) && (me.lookupReference('isMailingActive').getValue())) {
+		if ((Ext.isEmpty(mailingAddressLine1.getValue()) && mailingAddressLine1.getValue().toString().trim().length == 0) && (me.lookupReference('isMailingActive').getValue())) {
 			Helper.showMessage('Mailing Address Data Error', 'A valid Mailing Address is required if Is Active is checked.', null, Ext.MessageBox.ERROR);
 			mailingAddressLine1.focus();
 			return true;
