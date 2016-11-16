@@ -602,7 +602,7 @@ AS
             SET @V_Is_Pay_Sheet_Reprint_Id = @@ROWCOUNT;
         END;
 
-	   SET Nocount ON;
+      SET Nocount ON;
 
       INSERT #temp_filter_eor_employee
       SELECT     DISTINCT
@@ -1122,7 +1122,6 @@ AS
       GROUP      BY
         ded.pay_sheet_id,
         iif(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0); --	YTD tables
-
       CREATE TABLE #ytd_grs
         (
            pay_sheet_id            BIGINT,
@@ -1310,8 +1309,8 @@ AS
                                                    AND emp_ps.finalized_date >= ig.finalized_date
                                                    AND emp_ps.finalized_year = YEAR(ig.finalized_date)
       WHERE      emp_ps.pay_sheet_id <> ps.pay_sheet_id
-      OR (emp_ps.pay_sheet_id = ps.pay_sheet_id
-          AND tcg.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
+                  OR (emp_ps.pay_sheet_id = ps.pay_sheet_id
+                      AND tcg.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
       GROUP      BY
         emp_ps.pay_sheet_id,
         emp_ps.finalized_date;
@@ -1910,11 +1909,16 @@ AS
                         ELSE
                           NULL
                       END AS productionCompany,
-                      concat(isnull(cl_billing_contact.addr_line_1, ''), iif(isnull(cl_billing_contact.addr_line_1, '')!='', ', ', ''), 
-				  ISNULL(cl_billing_contact.addr_line_2, ''),iif(ISNULL(cl_billing_contact.addr_line_2, '')!='', ', ', ''), 
-				  ISNULL(cl_billing_contact.city, ''), iif(ISNULL(cl_billing_contact.city, '')!='', ', ', ''),
-                      isnull(cl_billing_contact.state, ''), iif(isnull(cl_billing_contact.state, '')!='', ', ', ''),
-				  ISNULL(cl_billing_contact.zip, '')) AS controlling_employer_Address
+                      concat(isnull(cl_billing_contact.addr_line_1, ''), iif(isnull(cl_billing_contact.addr_line_1, '') != '', ', ', ''), isnull(cl_billing_contact.addr_line_2, ''),
+                      iif(
+                      isnull(
+                      cl_billing_contact.addr_line_2, '') !=
+                      '',
+                      ', ', ''), isnull(
+                      cl_billing_contact.city, ''), iif(isnull(cl_billing_contact.city, '') != '', ', ', ''), isnull(cl_billing_contact.state, ''),
+                      iif(isnull(cl_billing_contact.state, '') != '', ', ', ''),
+                      isnull(
+                      cl_billing_contact.zip, '')) AS controlling_employer_Address
       FROM            Capspay.Ps_Payment pp
       LEFT JOIN       Capspay.Ps_Pay_Sheet ps_reprint ON ps_reprint.pay_sheet_id = pp.pay_sheet_id
                                                          AND ps_reprint.is_deleted = 0
@@ -2175,9 +2179,11 @@ AS
                                    FROM   #tworkingclone2 t2
                                    WHERE  t2.pay_sheet_id = t1.pay_sheet_id
                                           AND t2.payment_type = 'D'
-                                   FOR Xml Path(''), Type).value('.', 'VARCHAR(MAX)'), 1, 0, '') AS split
+                                          AND t2.void_status = 0
+                                   FOR Xml Path(''), Type).Value('.', 'VARCHAR(MAX)'), 1, 0, '') AS split
                      FROM   #tworkingclone2 t1
                      WHERE  t1.payment_type = 'D'
+                            AND void_status = 0
                      GROUP  BY
                       t1.pay_sheet_id)
             UPDATE #tworking
@@ -2960,7 +2966,7 @@ AS
                          note_vacation_paid,
                          note_holiday_paid,
                          is_features,
-						 controlling_employer_address)
+                         controlling_employer_address)
             SELECT idclient,
                    invoice_group_id,
                    finalized_date,
@@ -3072,7 +3078,7 @@ AS
                    note_vacation_paid,
                    note_holiday_paid,
                    is_features,
-				   controlling_employer_address
+                   controlling_employer_address
             FROM   #tworkingclone
             WHERE  check_pages_total >= @V_Counter;
 
