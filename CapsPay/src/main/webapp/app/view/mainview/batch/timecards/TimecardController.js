@@ -754,6 +754,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					updateUser : Helper.getLoginUserId()
 				};
 				me.lookupReference('bottomToolbar').setDisabled(true);
+				
+				Helper.showProgressWin('Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen. Please wait...', 'Pre-invoice processing.');
+				
 				me.preInvoiceAjaxRequest(paramsObject, "gtnController/performPreInvoice");
 			}
 		}
@@ -769,6 +772,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			// jsonData : formValues,
 			success : function(response) {
 				try {
+					Ext.MessageBox.hide();
 					var result = Ext.decode(response.responseText);
 					me.lookupReference('bottomToolbar').setDisabled(false);
 					var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
