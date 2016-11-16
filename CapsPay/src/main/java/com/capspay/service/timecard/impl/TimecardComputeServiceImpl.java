@@ -505,6 +505,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					|| tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0
 					|| (tcd.getIsHoliday() == 1 && cdRule != null && STR_NONE.equalsIgnoreCase(cdRule.getPayCode()))) {
 
+				if (tcd.getWorkStatus() == null) {
+					tcd.setWorkStatus(ApplicationConstants.EMPTY_STRING);
+					tcd.setWorkStatusDescription(ApplicationConstants.EMPTY_STRING);
+				}
+				
 				// Load minimum Call set up
 				getMinCallHours(tch, htgDetails, tcd);
 
@@ -1342,9 +1347,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				detailDayType = "6";
 			}
 		}
-		dayType = tcd.getWorkStatus().toUpperCase();
 		
-		System.out.println(tcd.getWorkStatus());
+		
+		dayType = tcd.getWorkStatus().toUpperCase();
 		
 		if (TC_STATUS_HOL.equalsIgnoreCase(dayType) || TC_STATUS_HOL_NO_PAY.equalsIgnoreCase(dayType) || TC_STATUS_HOL_PAY.equalsIgnoreCase(dayType)) {
 			dayType = TC_STATUS_HOL;
