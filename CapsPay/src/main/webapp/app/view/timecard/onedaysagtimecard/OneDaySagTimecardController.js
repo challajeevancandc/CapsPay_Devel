@@ -89,6 +89,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('employeeDetailPanel').show();
 		me.lookupReference('oneDaySagVoucherForm').disable();
 		me.lookupReference('oneDaySagVoucherForm').reset();
+		me.lookupReference('textIdReference').setValue(null);
 		me.lookupReference('totalsGrid').getStore().removeAll();
 	},
 	
@@ -100,6 +101,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('employeeInformationForm').reset();
 		me.lookupReference('totalsGrid').getStore().removeAll();
 		me.lookupReference('txtNotes').setValue('');
+		me.lookupReference('textIdReference').setValue(null);
 		me.lookupReference('txtEstimatedGross').setValue(0);
 		me.requestType = "CopyTimesNewEmployee";
 	},
@@ -108,6 +110,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		var me = this;
 		me.timecardHeaderId = null;
 		me.lookupReference('timecardHeaderId').setValue(null);
+		me.lookupReference('textIdReference').setValue(null);
 		me.requestType = "NewTimesSameEmployee";
 		// Increment Start Date by 1 Day
 		me.lookupReference('startOfWeekField').getRawValue();
@@ -124,6 +127,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		var me = this;
 		me.timecardHeaderId = null;
 		me.lookupReference('timecardHeaderId').setValue(null);
+		me.lookupReference('textIdReference').setValue(null);
 		me.requestType = "CopyTimesSameEmployee";
 		// Increment Start Date by 1 Day
 		me.lookupReference('startOfWeekField').getRawValue();

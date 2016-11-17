@@ -78,7 +78,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						name : 'projectEmployeeId'
 					}, {
 						xtype : 'hiddenfield',
-						name : 'textId'
+						name : 'textId',
+						reference : 'textIdReference'
 					}, {
 						xtype : 'hiddenfield',
 						name : 'contractType'
