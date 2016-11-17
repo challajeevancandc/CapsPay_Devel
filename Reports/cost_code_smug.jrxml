@@ -1451,7 +1451,7 @@ Total]]></text>
 				<staticText>
 					<reportElement uuid="4a741622-697a-4441-879d-f9170ad45f6e" x="3" y="5" width="20" height="10"/>
 					<textElement markup="none">
-						<font fontName="Arial" size="6"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Total]]></text>
 				</staticText>
@@ -1629,7 +1629,7 @@ Total]]></text>
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="805735ea-2d45-4be7-9638-6cc3e9108236" x="23" y="5" width="206" height="10"/>
 					<textElement>
-						<font fontName="Arial" size="6"/>
+						<font fontName="Arial" size="6" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{vCostCodeTotalDescription2}]]></textFieldExpression>
 				</textField>
