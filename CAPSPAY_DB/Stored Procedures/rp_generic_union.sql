@@ -1,11 +1,3 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
-
 CREATE PROCEDURE [CapsPay].[rp_generic_union] @P_Office              TINYINT,
                                               @P_Client_Id           VARCHAR(Max),
                                               @P_Project_Id          VARCHAR(Max),
@@ -820,7 +812,7 @@ SELECT     CASE @P_Aggregate_By
       INNER JOIN Capspay.Tc_Expense pcGross ON tcHeader.timecard_header_id = pcGross.timecard_header_id
                                                       AND pcGross.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type payType ON pcGross.pay_type_id = payType.pay_type_id
-                                                AND payType.is_fringeable = 1
+                                                AND payType.is_fringeable = 0
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHeader.pay_sheet_id = sheet.pay_sheet_id
                                                AND sheet.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON sheet.eor_employee_id = eor_emp.eor_employee_id
@@ -969,7 +961,7 @@ SELECT     CASE @P_Aggregate_By
       INNER JOIN Capspay.Tc_Other_Pay pcGross ON tcHeader.timecard_header_id = pcGross.timecard_header_id
                                                       AND pcGross.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type payType ON pcGross.pay_type_id = payType.pay_type_id
-                                                AND payType.is_fringeable = 1
+                                                AND payType.is_fringeable = 0
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHeader.pay_sheet_id = sheet.pay_sheet_id
                                                AND sheet.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON sheet.eor_employee_id = eor_emp.eor_employee_id
