@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 						store : '{taxUSStateComboList}'
 					},
 					listeners : {
-						change : 'populateTaxPayment'
+						select : 'populateTaxPayment'
 					}
 				}, {
 					xtype : 'combo',
@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 						store : '{taxYearList}'
 					},
 					listeners : {
-						change : 'populateTaxPayment'
+						select : 'populateTaxPayment'
 					}
 				}, {
 					xtype : 'radiogroup',
@@ -146,7 +146,14 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			selType:'checkboxmodel',
             selModel: {
                 checkOnly: true,
-                mode: "MULTI"
+                mode: "MULTI",
+    			listeners: {
+    				select : 'onSelectTaxPaymentGridRow',
+    				deselect : 'onDeSelectTaxPaymentGridRow'
+    	        }
+                	/*,
+                showHeaderCheckbox : false,
+                injectCheckbox: 1*/
             },
 			columns : [{
 				text : 'Tax Type Id',

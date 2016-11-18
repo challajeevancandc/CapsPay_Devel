@@ -162,6 +162,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		var pmt = dspPaymentYearMonth.getValue();
 		me.resetFormFields(me.lookupReference('taxPaymentForm'));
 		dspPaymentYearMonth.setValue(pmt);
+		me.lookupReference('taxPaymentGrid').getSelectionModel().deselectAll();
 	},
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
@@ -223,7 +224,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 			
 		}
 		
-		if (me.currentForm.isValid() && me.isTaxPaymentValid(me.lookupReference('cmbCheckType'), me.lookupReference('txtCheckNumber'))) {
+		if (me.currentForm.isValid() && me.isTaxPaymentValid()) {
 			if (formFieldValues.taxPaymentId != null && formFieldValues.taxPaymentId != '') { // update the record
 				me.submitFormDetails(me.currentForm, taxPaymentDto);
 			} else { // new record saving
@@ -271,8 +272,11 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		});
 	},
 
-	isTaxPaymentValid : function(cmbCheckType, txtCheckNumber) {
+	isTaxPaymentValid : function() {
 		var me = this;
+		var cmbCheckType = me.lookupReference('cmbCheckType');
+		var txtCheckNumber = me.lookupReference('txtCheckNumber');
+		var nfAmount = me.lookupReference('nfAmount');
 		var dtSettlementDate = me.lookupReference('dtSettlementDate');
 		var selectedRecord = me.lookupReference('taxPaymentGrid').getSelectionModel().getSelection();
 		var count = selectedRecord.length;
@@ -288,6 +292,11 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		if (txtCheckNumber.getValue().length < 1 && cmbCheckType.getRawValue() != "EFT") {
 			Helper.showMessage('Error', 'You must enter a Check Number before saving', null, Ext.MessageBox.ERROR);
 			txtCheckNumber.focus();
+			return false;
+		}
+		if (nfAmount.getValue() == 0) {
+			Helper.showMessage('Error', 'You must enter a Check Amount before saving', null, Ext.MessageBox.ERROR);
+			nfAmount.focus();
 			return false;
 		}
 		if (count > 1) {
@@ -371,15 +380,13 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 					var totalAmount = 0;
 					for (var i = 0; i < taxPaymentGrid.getSelection().length; i++ ) {
 						if (taxPaymentGrid.getSelection()[i].get('taxDue')) {
-							// if (selectedId.length > 0) selectedId += ',';
 							totalAmount += taxPaymentGrid.getSelection()[i].get('taxDue');
-							// json[i] = timecards.getSelection()[i].get('timecardHeaderId');
 						}
 					}
 					me.lookupReference('nfAmount').setValue(totalAmount);
 
 				} else {
-					me.lookupReference('taxPaymentForm').reset();
+					me.currentForm.reset();
 					if (me.lookupReference('firstQtr').getValue() != false) {
 						me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue() + '03');
 					} else if (me.lookupReference('secondQtr').getValue() != false) {
@@ -412,6 +419,60 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 			me.lookupReference('txtCheckNumber').setValue('');
 		}
 
+	},
+	calcTaxPaymentAmount : function() {
+		var me = this;
+		// Getting the current form object
+		me.currentForm = me.lookupReference('taxPaymentForm');
+		var taxPaymentGrid = me.lookupReference('taxPaymentGrid');
+		if (me.lookupReference('ytdCalculation').getValue() == false) {
+			if (taxPaymentGrid.getSelection().length == 1) {
+				me.lookupReference('dspTaxType').setValue(taxPaymentGrid.getSelection()[0].data.taxType);
+				me.lookupReference('dspTaxTypeDescription').setValue(taxPaymentGrid.getSelection()[0].data.description);
+				me.lookupReference('dspMasterTaxCode').setValue(taxPaymentGrid.getSelection()[0].data.masterTaxCode);
+				me.lookupReference('dspTaxYearMonth').setValue(taxPaymentGrid.getSelection()[0].data.toPayYearMonth);
+				me.lookupReference('nfAmount').setValue(taxPaymentGrid.getSelection()[0].data.taxDue);
+
+			} else if (taxPaymentGrid.getSelection().length > 1) {
+				me.lookupReference('dspTaxType').setValue('Multiple taxes');
+				me.lookupReference('dspTaxTypeDescription').setValue('Multiple taxes');
+				me.lookupReference('dspMasterTaxCode').setValue('Multiple taxes');
+				me.lookupReference('dspTaxYearMonth').setValue(taxPaymentGrid.getSelection()[0].data.toPayYearMonth);
+
+				var totalAmount = 0;
+				for (var i = 0; i < taxPaymentGrid.getSelection().length; i++ ) {
+					if (taxPaymentGrid.getSelection()[i].get('taxDue')) {
+						totalAmount += taxPaymentGrid.getSelection()[i].get('taxDue');
+					}
+				}
+				me.lookupReference('nfAmount').setValue(totalAmount);
+
+			} else {
+				me.currentForm.reset();
+				if (me.lookupReference('firstQtr').getValue() != false) {
+					me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue() + '03');
+				} else if (me.lookupReference('secondQtr').getValue() != false) {
+					me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue() + '06');
+				} else if (me.lookupReference('thirdQtr').getValue() != false) {
+					me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue() + '09');
+				} else if (me.lookupReference('fourthQtr').getValue() != false) {
+					me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue() + '12');
+				}
+			}
+		}
+		// load record in form
+		
+		me.enableButtonsOnRecordSelection(me.currentForm);
+	},
+	
+	onSelectTaxPaymentGridRow : function(ct, column, e, t, eOpts) {
+		var me = this;
+		me.calcTaxPaymentAmount();
+	},
+	
+	onDeSelectTaxPaymentGridRow : function(ct, column, e, t, eOpts) {
+		var me = this;
+		me.calcTaxPaymentAmount();
 	}
 
 });
