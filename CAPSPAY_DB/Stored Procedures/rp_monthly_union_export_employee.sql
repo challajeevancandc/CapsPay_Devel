@@ -991,7 +991,6 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
         @P_Check_Date_From,
         @P_Check_Date_To
 
-
       INSERT INTO #tEarnings
                   (aggregate1,
                    aggregate2,
@@ -1116,9 +1115,8 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
       FROM   #stt_earnings e
              INNER JOIN CapsPay.ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = e.idpay_sheet
                                         AND ps_pay_sheet.Is_deleted = 0
-             INNER JOIN [CapsPay].tc_timecard_gross pcGross ON e.idpay_card_gross = pcGross.timecard_gross_id
-                                                     AND pcGross.Is_Deleted = 0
-             INNER JOIN CapsPay.hg_schedule_occupation hgScheduleOcc ON pcGross.Schedule_Occupation_Id = hgScheduleOcc.Schedule_Occupation_Id
+             --INNER JOIN CapsPay.Tc_Timecard_Gross pcGross ON e.idpay_card_gross = pcGross.Timecard_Gross_Id
+             INNER JOIN CapsPay.hg_schedule_occupation hgScheduleOcc ON e.idscheduleoccupation = hgScheduleOcc.Schedule_Occupation_Id
              INNER JOIN CapsPay.hg_schedule hgSchedule ON hgScheduleOcc.Schedule_Id = hgSchedule.Schedule_Id
              INNER JOIN CapsPay.hg_union_contract unCont ON hgSchedule.Union_Contract_Id = unCont.Union_Contract_Id
              LEFT JOIN CapsPay.hg_union_contract_benefit_group unContBenefit ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_Id
@@ -1221,8 +1219,8 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
                   0
               END) AS [401k]
       FROM   #stt_deductions d
-             INNER JOIN pr_deduction_type ON pr_deduction_type.Deduction_type_id = d.iddeduction_type
-             INNER JOIN pr_deduction_class ON pr_deduction_class.deduction_class_id = pr_deduction_type.deduction_class_id
+             INNER JOIN CapsPay.Pr_Deduction_Type ON pr_deduction_type.Deduction_type_id = d.iddeduction_type
+             INNER JOIN CapsPay.Pr_Deduction_Class ON pr_deduction_class.deduction_class_id = pr_deduction_type.deduction_class_id
       -- *D	AND pr_deduction_class.Deleted = 0
       WHERE  (d.is_sent_to_accounting = 1
                OR (d.is_checks_printed = 1
@@ -1320,7 +1318,7 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
                                      FOR XML PATH('')), 1, 1, '') AS vendor_name
                        --/* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT pr_vendor.vendor_name)*/ AS vendor_name
                        FROM   CapsPay.fr_fringe_line_detail
-                              INNER JOIN pr_vendor ON pr_vendor.pr_vendor_id = fr_fringe_line_detail.pr_vendor_id
+                              INNER JOIN CapsPay.Pr_Vendor ON pr_vendor.pr_vendor_id = fr_fringe_line_detail.pr_vendor_id
                        -- *D			AND pr_vendor.Deleted = 0
                        -- *D			AND fr_fringe_line_detail.Deleted = 0
                        GROUP  BY
@@ -1819,7 +1817,7 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
              fed_id,
              employee_company,
              performance_type,
-             performance_description,
+             REPLACE(performance_description, '&amp;', '&') AS performance_description,
              units,
              days,
              paid,
@@ -2048,5 +2046,4 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
   ----------------------------------------------------------------------------------------------------
   END 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_monthly_union_export_employee] TO [db_executor]
-GO
+
