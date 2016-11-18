@@ -134,7 +134,7 @@ AS
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Job #: ', (SELECT (SELECT     CONVERT(VARCHAR(MAX), clp.job_number) + ', '
+            SET @Paramstr = CONCAT(@Paramstr, 'Project Name: ', (SELECT (SELECT     CONVERT(VARCHAR(MAX), clp.Proj_Name) + ', '
                                                                   FROM       Capspay.Cl_Project clp
                                                                   INNER JOIN #tmp_project_id ON clp.project_id = #tmp_Project_Id.project_id
                                                                   FOR XML PATH('')) AS proj_name))
