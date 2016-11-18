@@ -110,32 +110,37 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		var me = this;
 		me.timecardHeaderId = null;
 		me.lookupReference('timecardHeaderId').setValue(null);
+		me.lookupReference('timecardDayId').setValue(null);
 		me.lookupReference('textIdReference').setValue(null);
 		me.requestType = "NewTimesSameEmployee";
 		// Increment Start Date by 1 Day
-		me.lookupReference('startOfWeekField').getRawValue();
-		var startDate = Ext.Date.parse(me.lookupReference('startOfWeekField').getRawValue(), 'm/d/Y');
+		var startOfWeekField = me.lookupReference('startOfWeekField');
+		var workLocationField = me.lookupReference('workLocationField');
+		startOfWeekField.getRawValue();
+		var startDate = Ext.Date.parse(startOfWeekField.getRawValue(), 'm/d/Y');
 		startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
-		var workLocation = me.lookupReference('workLocationField').getValue();
+		var workLocation = workLocationField.getValue();
 		me.lookupReference('dayInformationForm').reset();
 		me.lookupReference('totalsGrid').getStore().removeAll();
-		me.lookupReference('startOfWeekField').setValue(startDate);
-		me.lookupReference('workLocationField').setValue(workLocation);
+		startOfWeekField.setValue(startDate);
+		workLocationField.setValue(workLocation);
 	},
 	
 	onDuplicateEmployeeAndTimesToFollowingdayBtnClick : function(btn) {
 		var me = this;
 		me.timecardHeaderId = null;
 		me.lookupReference('timecardHeaderId').setValue(null);
+		me.lookupReference('timecardDayId').setValue(null);
 		me.lookupReference('textIdReference').setValue(null);
 		me.requestType = "CopyTimesSameEmployee";
 		// Increment Start Date by 1 Day
-		me.lookupReference('startOfWeekField').getRawValue();
-		var startDate = Ext.Date.parse(me.lookupReference('startOfWeekField').getRawValue(), 'm/d/Y');
+		var startOfWeekField = me.lookupReference('startOfWeekField');
+		startOfWeekField.getRawValue();
+		var startDate = Ext.Date.parse(startOfWeekField.getRawValue(), 'm/d/Y');
 		startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
 		var workLocation = me.lookupReference('workLocationField').getValue();
 		me.lookupReference('totalsGrid').getStore().removeAll();
-		me.lookupReference('startOfWeekField').setValue(startDate);
+		startOfWeekField.setValue(startDate);
 //		me.lookupReference('workLocationField').setValue(workLocation);
 		me.lookupReference('txtNotes').setValue('');
 		me.lookupReference('txtEstimatedGross').setValue(0);
@@ -183,8 +188,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				}
 
 				// Union Local info
-				if (me.lookupReference('unionLocalCombo').getRawValue().trim() != "") {
-					var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
+				var unionLocalCombo = me.lookupReference('unionLocalCombo');
+				if (unionLocalCombo.getRawValue().trim() != "") {
+					var unionRecord = unionLocalCombo.getSelectedRecord();
 					if (unionRecord != null) {
 						oneDaySagHeaderDto.unionLocalId = unionRecord.get('unionLocalId');
 						oneDaySagHeaderDto.unionId = unionRecord.get('unionId');
@@ -201,8 +207,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					oneDaySagHeaderDto.timecardTypeId = 1;
 					oneDaySagHeaderDto.timecardType = '1DSAG';
 				}
-				if (me.lookupReference('workStatusCombo').getSelectedRecord() != null) {
-					oneDaySagHeaderDto.workStatus = me.lookupReference('workStatusCombo').getSelectedRecord().get('workStatus');
+				var workStatusCombo = me.lookupReference('workStatusCombo');
+				if (workStatusCombo.getSelectedRecord() != null) {
+					oneDaySagHeaderDto.workStatus = workStatusCombo.getSelectedRecord().get('workStatus');
 				} else {
 					oneDaySagHeaderDto.workStatus = '';
 				}
@@ -382,12 +389,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			'searchBy' : ''
 		};
 		if (searchType == "SSN") {
-			var ssn = me.lookupReference('txtSSN').getValue();
+			var txtSSN = me.lookupReference('txtSSN');
+			var ssn = txtSSN.getValue();
 			ssn = ssn.replace(/-/g, "");
 			var regExp = /^\d{9}$/;
 			if (!regExp.test(ssn)) {
 				Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
-				me.lookupReference('txtSSN').focus();
+				txtSSN.focus();
 				return;
 			}
 			params.searchBy = ssn;
@@ -1021,67 +1029,85 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 
 	isValidContent : function() {
 		var me = this;
-		if (me.lookupReference('startOfWeekField').getRawValue().length < 1) {
+		var startOfWeekField = me.lookupReference('startOfWeekField');
+		var unionLocalCombo = me.lookupReference('unionLocalCombo');
+		var jobTitleCombo = me.lookupReference('jobTitleCombo');
+		var dailyPayField = me.lookupReference('dailyPayField');
+		var guaranteeHoursField = me.lookupReference('guaranteeHoursField');
+		var workStartingTimeField = me.lookupReference('workStartingTimeField');
+		var workEndTimeField = me.lookupReference('workEndTimeField');
+		var meal1StartField = me.lookupReference('meal1StartField');
+		var meal1FinishField = me.lookupReference('meal1FinishField');
+		var meal2StartField = me.lookupReference('meal2StartField');
+		var meal2FinishField = me.lookupReference('meal2FinishField');
+		var ndbStartField = me.lookupReference('ndbStartField');
+		var ndbEndField = me.lookupReference('ndbEndField');
+		var travelStartBeforeWorkField = me.lookupReference('travelStartBeforeWorkField');
+		var travelFinishBeforeWorkField = me.lookupReference('travelFinishBeforeWorkField');
+		var travelStartAfterWorkField = me.lookupReference('travelStartAfterWorkField');
+		var travelFinishAfterWorkField = me.lookupReference('travelFinishAfterWorkField');
+		
+		if (startOfWeekField.getRawValue().length < 1) {
 			Helper.showMessage('Error', "You must enter a work date", null, Ext.MessageBox.ERROR);
-			me.lookupReference('startOfWeekField').focus();
+			startOfWeekField.focus();
 			return false;
 		}
-		if (me.lookupReference('unionLocalCombo').getRawValue().length < 1) {
+		if (unionLocalCombo.getRawValue().length < 1) {
 			Helper.showMessage('Error', "You must select a Local Union", null, Ext.MessageBox.ERROR);
-			me.lookupReference('unionLocalCombo').focus();
+			unionLocalCombo.focus();
 			return false;
 		}
-		if (Ext.isEmpty(me.lookupReference('jobTitleCombo').getRawValue()) || me.lookupReference('jobTitleCombo').getRawValue().length < 2) {
+		if (Ext.isEmpty(jobTitleCombo.getRawValue()) || jobTitleCombo.getRawValue().length < 2) {
 			Helper.showMessage('Error', "You must select a Job Title", null, Ext.MessageBox.ERROR);
-			me.lookupReference('jobTitleCombo').focus();
+			jobTitleCombo.focus();
 			return false;
 		}
-		if (me.lookupReference('dailyPayField').getRawValue().length < 1) {
+		if (dailyPayField.getRawValue().length < 1) {
 			Helper.showMessage('Error', "You must enter the daily pay rate", null, Ext.MessageBox.ERROR);
-			me.lookupReference('dailyPayField').focus();
+			dailyPayField.focus();
 			return false;
 		}
-		if (me.isNonUnion == 0 && me.getFloatValue(me.lookupReference('guaranteeHoursField').getValue()) <= 0) {
+		if (me.isNonUnion == 0 && me.getFloatValue(guaranteeHoursField.getValue()) <= 0) {
 			Helper.showMessage('Error', "You must enter the guaranteed hours", null, Ext.MessageBox.ERROR);
-			me.lookupReference('guaranteeHoursField').focus();
+			guaranteeHoursField.focus();
 			return false;
 		}
 
 		var workStatusRecord = me.lookupReference('workStatusCombo').getSelectedRecord();
 		if (workStatusRecord != null) {
-			if (me.lookupReference('workStartingTimeField').getRawValue().length < 1) {
+			if (workStartingTimeField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a starting time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('workStartingTimeField').focus();
+				workStartingTimeField.focus();
 				return false;
 			}
-			if (me.lookupReference('workEndTimeField').getRawValue().length < 1) {
+			if (workEndTimeField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a dismissal time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('workEndTimeField').focus();
+				workEndTimeField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('workEndTimeField').getValue()) == 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) == 0) {
+			if (me.getFloatValue(workEndTimeField.getValue()) == 0 && me.getFloatValue(workStartingTimeField.getValue()) == 0) {
 
-			} else if (me.getFloatValue(me.lookupReference('workEndTimeField').getValue()) <= me.getFloatValue(me.lookupReference('workStartingTimeField').getValue())) {
+			} else if (me.getFloatValue(workEndTimeField.getValue()) <= me.getFloatValue(workStartingTimeField.getValue())) {
 				Helper.showMessage("Error", "The dismissal time must be after the starting time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('workStartingTimeField').focus();
+				workStartingTimeField.focus();
 				return false;
 			}
 		}
 		if (workStatusRecord != null) {
 			if ("Work" == workStatusRecord.get('workStatus') || "HOA" == workStatusRecord.get('workStatus')) {
-				if (me.lookupReference('workStartingTimeField').getRawValue().length < 1) {
+				if (workStartingTimeField.getRawValue().length < 1) {
 					Helper.showMessage("Error", "You must enter a starting time", null, Ext.MessageBox.ERROR);
-					me.lookupReference('workStartingTimeField').focus();
+					workStartingTimeField.focus();
 					return false;
 				}
-				if (me.lookupReference('workEndTimeField').getRawValue().length < 1) {
+				if (workEndTimeField.getRawValue().length < 1) {
 					Helper.showMessage("Error", "You must enter a dismissal time", null, Ext.MessageBox.ERROR);
-					me.lookupReference('workEndTimeField').focus();
+					workEndTimeField.focus();
 					return false;
 				}
-				if (me.getFloatValue(me.lookupReference('workEndTimeField').getValue()) <= me.getFloatValue(me.lookupReference('workStartingTimeField').getValue())) {
+				if (me.getFloatValue(workEndTimeField.getValue()) <= me.getFloatValue(workStartingTimeField.getValue())) {
 					Helper.showMessage("Error", "The dismissal time must be after the starting time", null, Ext.MessageBox.ERROR);
-					me.lookupReference('workStartingTimeField').focus();
+					workStartingTimeField.focus();
 					return false;
 				}
 			}
@@ -1095,164 +1121,164 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			}
 
 			if ("HOL" == workStatusRecord.get('workStatus') || "HOLNOPAY" == workStatusRecord.get('workStatus') || "HOLPAY" == workStatusRecord.get('workStatus')) {
-				if (me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) > 0 || me.getFloatValue(me.lookupReference('travelStartBeforeWorkField').getValue()) > 0 || me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0
-						|| me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) > 0 || me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) > 0 || me.getFloatValue(me.lookupReference('ndbStartField').getValue()) > 0
-						|| me.getFloatValue(me.lookupReference('ndbEndField').getValue()) > 0 || me.getFloatValue(me.lookupReference('meal1StartField').getValue()) > 0 || me.getFloatValue(me.lookupReference('meal1FinishField').getValue()) > 0
-						|| me.getFloatValue(me.lookupReference('meal2StartField').getValue()) > 0 || me.getFloatValue(me.lookupReference('meal2FinishField').getValue()) > 0 || me.getFloatValue(me.lookupReference('workEndTimeField').getValue()) > 0) {
+				if (me.getFloatValue(workStartingTimeField.getValue()) > 0 || me.getFloatValue(travelStartBeforeWorkField.getValue()) > 0 || me.getFloatValue(travelFinishBeforeWorkField.getValue()) > 0
+						|| me.getFloatValue(travelStartAfterWorkField.getValue()) > 0 || me.getFloatValue(travelFinishAfterWorkField.getValue()) > 0 || me.getFloatValue(ndbStartField.getValue()) > 0
+						|| me.getFloatValue(ndbEndField.getValue()) > 0 || me.getFloatValue(meal1StartField.getValue()) > 0 || me.getFloatValue(meal1FinishField.getValue()) > 0
+						|| me.getFloatValue(meal2StartField.getValue()) > 0 || me.getFloatValue(meal2FinishField.getValue()) > 0 || me.getFloatValue(workEndTimeField.getValue()) > 0) {
 					Helper.showMessage("Error", "You must not enter any times for unworked holidays", null, Ext.MessageBox.ERROR);
-					me.lookupReference('workStartingTimeField').focus();
+					workStartingTimeField.focus();
 					return false;
 				}
 			}
 
 		}
 
-		if (me.lookupReference('meal1StartField').getRawValue().length > 0 || me.lookupReference('meal1FinishField').getRawValue().length > 0) {
-			if (me.lookupReference('meal1StartField').getRawValue().length < 1) {
+		if (meal1StartField.getRawValue().length > 0 || meal1FinishField.getRawValue().length > 0) {
+			if (meal1StartField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a meal 1 start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal1StartField').focus();
+				meal1StartField.focus();
 				return false;
 			}
-			if (me.lookupReference('meal1FinishField').getRawValue().length < 1) {
+			if (meal1FinishField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a meal 1 end time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal1FinishField').focus();
+				meal1FinishField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('meal1FinishField').getValue()) <= me.getFloatValue(me.lookupReference('meal1StartField').getValue())) {
+			if (me.getFloatValue(meal1FinishField.getValue()) <= me.getFloatValue(meal1StartField.getValue())) {
 				Helper.showMessage("Error", "The meal 1 end time must be after the meal 1 start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal1FinishField').focus();
+				meal1FinishField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('meal1StartField').getValue()) > 0 && me.getFloatValue(me.lookupReference('meal1StartField').getValue()) < me.getFloatValue(me.lookupReference('workStartingTimeField').getValue())) {
+			if (me.getFloatValue(meal1StartField.getValue()) > 0 && me.getFloatValue(meal1StartField.getValue()) < me.getFloatValue(workStartingTimeField.getValue())) {
 				Helper.showMessage("Error", "The meal 1 start time must be after the work start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal1StartField').focus();
+				meal1StartField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('meal1FinishField').getValue()) > me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
+			if (me.getFloatValue(meal1FinishField.getValue()) > me.getFloatValue(workEndTimeField.getValue())) {
 				Helper.showMessage("Error", "The meal 1 end time must be before the work end time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal1FinishField').focus();
+				meal1FinishField.focus();
 				return false;
 			}
 		}
 
-		if (me.lookupReference('meal2StartField').getRawValue().length > 0 || me.lookupReference('meal2FinishField').getRawValue().length > 0) {
-			if (me.getFloatValue(me.lookupReference('meal1StartField').getValue()) == 0 || me.getFloatValue(me.lookupReference('meal1FinishField').getValue()) == 0) {
+		if (meal2StartField.getRawValue().length > 0 || meal2FinishField.getRawValue().length > 0) {
+			if (me.getFloatValue(meal1StartField.getValue()) == 0 || me.getFloatValue(meal1FinishField.getValue()) == 0) {
 				Helper.showMessage("Error", "You must enter a meal 1 if a meal 2 is present", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal1StartField').focus();
+				meal1StartField.focus();
 				return false;
 			}
-			if (me.lookupReference('meal2StartField').getRawValue().length < 1) {
+			if (meal2StartField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a meal 2 start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal2StartField').focus();
+				meal2StartField.focus();
 				return false;
 			}
-			if (me.lookupReference('meal2FinishField').getRawValue().length < 1) {
+			if (meal2FinishField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a meal 2 end time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal2FinishField').focus();
+				meal2FinishField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('meal2FinishField').getValue()) <= me.getFloatValue(me.lookupReference('meal2StartField').getValue())) {
+			if (me.getFloatValue(meal2FinishField.getValue()) <= me.getFloatValue(meal2StartField.getValue())) {
 				Helper.showMessage("Error", "The meal 2 end time must be after the meal 2 start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal2FinishField').focus();
+				meal2FinishField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('meal2StartField').getValue()) > 0 && me.getFloatValue(me.lookupReference('meal2StartField').getValue()) <= me.getFloatValue(me.lookupReference('meal1FinishField').getValue())) {
+			if (me.getFloatValue(meal2StartField.getValue()) > 0 && me.getFloatValue(meal2StartField.getValue()) <= me.getFloatValue(meal1FinishField.getValue())) {
 				Helper.showMessage("Error", "The meal 2 start time must be after the Meal 1 end time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal2StartField').focus();
+				meal2StartField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('meal2StartField').getValue()) > 0 && me.getFloatValue(me.lookupReference('meal2StartField').getValue()) < me.getFloatValue(me.lookupReference('workStartingTimeField').getValue())) {
+			if (me.getFloatValue(meal2StartField.getValue()) > 0 && me.getFloatValue(meal2StartField.getValue()) < me.getFloatValue(workStartingTimeField.getValue())) {
 				Helper.showMessage("Error", "The meal 2 start time must be after the work start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal2StartField').focus();
+				meal2StartField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('meal2FinishField').getValue()) > me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
+			if (me.getFloatValue(meal2FinishField.getValue()) > me.getFloatValue(workEndTimeField.getValue())) {
 				Helper.showMessage("Error", "The meal 2 end time must be before the work end time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('meal2FinishField').focus();
+				meal2FinishField.focus();
 				return false;
 			}
 		}
 
-		if (me.lookupReference('ndbStartField').getRawValue().length > 0 || me.lookupReference('ndbEndField').getRawValue().length > 0) {
-			if (me.lookupReference('ndbStartField').getRawValue().length < 1) {
+		if (ndbStartField.getRawValue().length > 0 || ndbEndField.getRawValue().length > 0) {
+			if (ndbStartField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter an NDB start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('ndbStartField').focus();
+				ndbStartField.focus();
 				return false;
 			}
-			if (me.lookupReference('ndbEndField').getRawValue().length < 1) {
+			if (ndbEndField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter an NDB end time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('ndbEndField').focus();
+				ndbEndField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('ndbEndField').getValue()) <= me.getFloatValue(me.lookupReference('ndbStartField').getValue())) {
+			if (me.getFloatValue(ndbEndField.getValue()) <= me.getFloatValue(ndbStartField.getValue())) {
 				Helper.showMessage("Error", "The NDB end time must be after the NDB start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('ndbEndField').focus();
+				ndbEndField.focus();
 				return false;
 			}
 		}
-		var startOfWeek = Ext.Date.format(new Date(me.lookupReference('startOfWeekField').getRawValue()), 'm/d');
+		var startOfWeek = Ext.Date.format(new Date(startOfWeekField.getRawValue()), 'm/d');
 
-		if (me.lookupReference('travelStartBeforeWorkField').getRawValue().length > 0 || me.lookupReference('travelFinishBeforeWorkField').getRawValue().length > 0) {
-			if (me.lookupReference('travelStartBeforeWorkField').getRawValue().length < 1) {
+		if (travelStartBeforeWorkField.getRawValue().length > 0 || travelFinishBeforeWorkField.getRawValue().length > 0) {
+			if (travelStartBeforeWorkField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a 'travel before work' start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelStartBeforeWorkField').focus();
+				travelStartBeforeWorkField.focus();
 				return false;
 			}
-			if (me.lookupReference('travelFinishBeforeWorkField').getRawValue().length < 1) {
+			if (travelFinishBeforeWorkField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a 'travel before work' end time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelFinishBeforeWorkField').focus();
+				travelFinishBeforeWorkField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) <= me.getFloatValue(me.lookupReference('travelStartBeforeWorkField').getValue())) {
+			if (me.getFloatValue(travelFinishBeforeWorkField.getValue()) > 0 && me.getFloatValue(travelFinishBeforeWorkField.getValue()) <= me.getFloatValue(travelStartBeforeWorkField.getValue())) {
 				Helper.showMessage("Error", "The 'travel before work' end time must be after the 'travel before work' start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelFinishBeforeWorkField').focus();
+				travelFinishBeforeWorkField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('travelStartBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) <= me.getFloatValue(me.lookupReference('travelStartBeforeWorkField').getValue())) {
+			if (me.getFloatValue(travelStartBeforeWorkField.getValue()) > 0 && me.getFloatValue(workStartingTimeField.getValue()) <= me.getFloatValue(travelStartBeforeWorkField.getValue())) {
 				Helper.showMessage("Error", "The 'travel before work' start time must be before the work start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelStartBeforeWorkField').focus();
+				travelStartBeforeWorkField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) < me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue())) {
+			if (me.getFloatValue(travelFinishBeforeWorkField.getValue()) > 0 && me.getFloatValue(workStartingTimeField.getValue()) < me.getFloatValue(travelFinishBeforeWorkField.getValue())) {
 				Helper.showMessage("Error", "The 'travel before work' end time must be before or equal to the work start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelFinishBeforeWorkField').focus();
+				travelFinishBeforeWorkField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) > me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue())) {
-				if (me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) != me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue())) {
+			if (me.getFloatValue(travelFinishBeforeWorkField.getValue()) > 0 && me.getFloatValue(workStartingTimeField.getValue()) > me.getFloatValue(travelFinishBeforeWorkField.getValue())) {
+				if (me.getFloatValue(travelFinishBeforeWorkField.getValue()) > 0 && me.getFloatValue(workStartingTimeField.getValue()) != me.getFloatValue(travelFinishBeforeWorkField.getValue())) {
 					Helper.showMessage("Warning", "THERE ARE GAPS IN TIME PUNCHES ON " + startOfWeek + ". PLEASE CORRECT TIME PUNCHES, OTHERWISE GAP(S) WILL BE PAID AS TIME WORKED", null, Ext.MessageBox.ALERT);
 				}
 			}
 		}
 
-		if (me.lookupReference('travelStartAfterWorkField').getRawValue().length > 0 || me.lookupReference('travelFinishAfterWorkField').getRawValue().length > 0) {
-			if (me.lookupReference('travelStartAfterWorkField').getRawValue().length < 1) {
+		if (travelStartAfterWorkField.getRawValue().length > 0 || travelFinishAfterWorkField.getRawValue().length > 0) {
+			if (travelStartAfterWorkField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a 'travel after work' start time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelStartAfterWorkField').focus();
+				travelStartAfterWorkField.focus();
 				return false;
 			}
-			if (me.lookupReference('travelFinishAfterWorkField').getRawValue().length < 1) {
+			if (travelFinishAfterWorkField.getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a 'travel after work' end time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelFinishAfterWorkField').focus();
+				travelFinishAfterWorkField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) <= me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue())) {
+			if (me.getFloatValue(travelStartAfterWorkField.getValue()) > 0 && me.getFloatValue(travelFinishAfterWorkField.getValue()) <= me.getFloatValue(travelStartAfterWorkField.getValue())) {
 				Helper.showMessage("Error", "The 'travel after work' start time must be before the 'travel after work' end time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelStartAfterWorkField').focus();
+				travelStartAfterWorkField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) < me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
+			if (me.getFloatValue(travelStartAfterWorkField.getValue()) > 0 && me.getFloatValue(travelStartAfterWorkField.getValue()) < me.getFloatValue(workEndTimeField.getValue())) {
 				Helper.showMessage("Error", "The 'travel after work' start time must be after or equal to the work dismissal time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelStartAfterWorkField').focus();
+				travelStartAfterWorkField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) <= me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
+			if (me.getFloatValue(travelFinishAfterWorkField.getValue()) > 0 && me.getFloatValue(travelFinishAfterWorkField.getValue()) <= me.getFloatValue(workEndTimeField.getValue())) {
 				Helper.showMessage("Error", "The 'travel after work' end time must be after the work dismissal time", null, Ext.MessageBox.ERROR);
-				me.lookupReference('travelStartAfterWorkField').focus();
+				travelStartAfterWorkField.focus();
 				return false;
 			}
-			if (me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) > me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
-				if (me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) != me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
+			if (me.getFloatValue(travelStartAfterWorkField.getValue()) > 0 && me.getFloatValue(travelStartAfterWorkField.getValue()) > me.getFloatValue(workEndTimeField.getValue())) {
+				if (me.getFloatValue(travelFinishAfterWorkField.getValue()) > 0 && me.getFloatValue(travelFinishAfterWorkField.getValue()) != me.getFloatValue(workEndTimeField.getValue())) {
 					Helper.showMessage("Warning", "THERE ARE GAPS IN TIME PUNCHES ON " + startOfWeek + ". PLEASE CORRECT TIME PUNCHES, OTHERWISE GAP(S) WILL BE PAID AS TIME WORKED", null, Ext.MessageBox.ALERT);
 				}
 			}
