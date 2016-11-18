@@ -1,6 +1,5 @@
 SET QUOTED_IDENTIFIER OFF
 SET ANSI_NULLS ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_earnings_v2] @P_Eor_Id                   TINYINT,
@@ -416,7 +415,7 @@ AS
           INNER JOIN Capspay.Pr_Pay_Type payType ON gross.pay_type_id = payType.pay_type_id
           INNER JOIN Capspay.Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
           LEFT JOIN  Capspay.Ax_Union_Local unLoc ON tcHed.union_local_id = unLoc.union_local_id
-          LEFT JOIN  Capspay.Hg_Contract cont ON tcHed.contract_id = cont.contract_id
+          LEFT JOIN  Capspay.Hg_Contract cont ON COALESCE(gross.Contract_Id, tcHed.contract_id) = cont.contract_id
           LEFT JOIN  Capspay.Ax_Office office ON inv_grp.office_id = office.office_id
           LEFT JOIN  Capspay.Em_Occupation em_occ ON ISNULL(gross.Occupation_Id,tcHed.occupation_id) = em_occ.occupation_id
           LEFT JOIN  Capspay.Hg_Schedule_Occupation occ ON em_occ.schedule_occupation_id = occ.schedule_occupation_id
@@ -1218,4 +1217,5 @@ AS
       END CATCH
   END
 
-GO 
+
+GO
