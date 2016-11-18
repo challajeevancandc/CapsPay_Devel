@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_non_symmetry_tax_list] @P_Invoice_Group_Id BIGINT,
@@ -108,8 +108,9 @@ AS
                                                                  AND tax2.is_eor_tax = tax.is_eor_tax
                                                                  AND tax2.is_billing_tax = tax.is_billing_tax
                                                                  AND (COALESCE(tax2.employee_type_id, -1) = COALESCE(tax.employee_type_id, -1)
-                                                                       OR (COALESCE(tax2.employee_type_id, -1) != 2
-                                                                           AND is_all_employee_types_except_corps = 1))
+                                                                       --OR (COALESCE(tax2.employee_type_id, -1) != 2
+                                                                       --    AND is_all_employee_types_except_corps = 1)
+															)
                                                                  AND tax2.is_deleted = 0
                                                                  AND CONVERT(DATE, tax2.effective_date) <= @P_Pay_Date
                                                           ORDER  BY
@@ -133,5 +134,3 @@ AS
           THROW;
       END Catch
   END
-
-GO
