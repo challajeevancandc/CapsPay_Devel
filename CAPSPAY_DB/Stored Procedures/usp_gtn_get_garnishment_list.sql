@@ -181,6 +181,7 @@ AS
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Garnishment emp_garn ON emp.eor_employee_id = emp_garn.eor_employee_id
                                                                           AND emp.pay_frequency = emp_garn.pay_cycle
+																		  AND COALESCE(emp_garn.Expiry_Date, '2099-12-31')  > @P_Pay_Date
           LEFT JOIN       Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
                                                                    AND garn_type.is_deleted = 0
           LEFT JOIN       Capspay.Pr_Garnishment_Type credit_garn_type ON credit_garn_type.garnishment_type_id = emp_garn.credit_garnishment_type_id
@@ -339,6 +340,7 @@ AS
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Garnishment emp_garn ON emp.eor_employee_id = emp_garn.eor_employee_id
                                                                           AND emp.pay_frequency = emp_garn.pay_cycle
+																		  AND COALESCE(emp_garn.Expiry_Date, '2099-12-31')  > @P_Pay_Date
           LEFT JOIN       Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
                                                                    AND garn_type.is_deleted = 0
           LEFT JOIN       Capspay.Pr_Garnishment_Type credit_garn_type ON credit_garn_type.garnishment_type_id = emp_garn.credit_garnishment_type_id
