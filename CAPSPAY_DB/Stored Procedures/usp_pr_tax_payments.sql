@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_pr_tax_payments] @P_Eor_Id   TINYINT,
-                                                 @P_State    VARCHAR(2),
+                                                 @P_State    VARCHAR(8),
                                                  @P_Tax_Year INT,
                                                  @P_Tax_Qtr  INT
 AS
