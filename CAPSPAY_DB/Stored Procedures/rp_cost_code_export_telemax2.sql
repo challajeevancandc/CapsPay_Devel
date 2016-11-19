@@ -17,39 +17,12 @@ AS
 
       /*      
       EXEC [CapsPay].[rp_cost_code_export_telemax2]
-        @P_Invoice_Number_From = '1000573276',
-        @P_Invoice_Number_To = '1000573276',
+        @P_Invoice_Number_From = '1000610630',
+        @P_Invoice_Number_To = '1000610630',
         @P_Rpt_Format = 'CSV',
         @P_User_Id = 707,
         @P_Eor_Id = 1
       
-      EXEC [CapsPay].[rp_cost_code_export_telemax2]
-        @P_Invoice_Number_From = '1000570356',
-        @P_Invoice_Number_To = '1000570356',
-        @P_Rpt_Format = 'CSV',
-        @P_User_Id = 707,
-        @P_Eor_Id = 1
-      
-      EXEC [CapsPay].[rp_cost_code_export_telemax2]
-        @P_Invoice_Number_From = '1000509650',
-        @P_Invoice_Number_To = '1000509650',
-        @P_Rpt_Format = 'TXT',
-        @P_User_Id = '707',
-        @P_Eor_Id = 1;
-      
-      EXEC [CapsPay].[rp_cost_code_export_telemax2]
-        @P_Invoice_Number_From = '1000482199',
-        @P_Invoice_Number_To = '1000482199',
-        @P_Rpt_Format = 'TXT',
-        @P_User_Id = 707,
-        @P_Eor_Id = 1;
-      
-      EXEC [CapsPay].[rp_cost_code_export_telemax2]
-        @P_Invoice_Number_From = '1000572428',
-        @P_Invoice_Number_To = '1000572428',
-        @P_Rpt_Format = 'TXT',
-        @P_User_Id = 707,
-        @P_Eor_Id= 1; 
       */
       DECLARE
         @Field_Delimiter               VARCHAR(256),
@@ -654,7 +627,7 @@ AS
              (record_order,
               data_record)
       SELECT 0 AS record_order,
-             concat('ACCOUNT', @Field_Delimiter, 'EMPNUM', @Field_Delimiter, 'AMOUNT', @Field_Delimiter, 'WEEKEND', @Field_Delimiter, 'LASTNAME', @Field_Delimiter, 'FIRSTNAME', @Field_Delimiter, 'SSN'
+             concat('ACCOUNT', @Field_Delimiter, 'EMPNUM', @Field_Delimiter, 'AMOUNT', @Field_Delimiter, 'CREDIT', @Field_Delimiter, 'WEEKEND', @Field_Delimiter, 'LASTNAME', @Field_Delimiter, 'FIRSTNAME', @Field_Delimiter, 'SSN'
              ,
              @Field_Delimiter, 'PAYCODE', @Field_Delimiter, 'INVNO', @Field_Delimiter, 'ACCTDESC', @Field_Delimiter, 'TTXNNO', @Field_Delimiter, 'TPERIOD', @Field_Delimiter, 'TEXPPER',
              @Field_Delimiter,
@@ -677,7 +650,7 @@ AS
   #tresultfinal.social_security,
   ''
   )),
-  @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, CONVERT(VARCHAR, isnull(#tresultfinal.earnings_amount, 0)), @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, (CASE
+  @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, CONVERT(VARCHAR, isnull(#tresultfinal.earnings_amount, 0)), @Field_Delimiter, '0.00', @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, (CASE
   WHEN #tresultfinal.check_week_ending_date IS NULL THEN
   SPACE(8)
   ELSE
@@ -751,8 +724,10 @@ AS
       SELECT 2 AS record_order,
              concat(
              -- @Str_Field_Delimiter_Fbeginend, RTRIM(isnull(#tresult.tk1_val, '')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
-             @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(isnull(#tresult.tk1_val_fringe, ''), 15, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend,
-             RTRIM(isnull(#tresult.social_security, '')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, CONVERT(VARCHAR, isnull(#tresult.transaction_amount, 0)), @Field_Delimiter,
+             @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(isnull(#tresult.tk1_val_fringe, ''), 15, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, RTRIM(isnull(#tresult.social_security, '')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 CONVERT(VARCHAR, isnull(#tresult.transaction_amount, 0)), @Field_Delimiter,
+			 '0.00', @Field_Delimiter,
              @Str_Field_Delimiter_Fbeginend, (CASE
              WHEN #tresult.check_week_ending_date IS NULL THEN
                SPACE(8)
@@ -822,6 +797,67 @@ ORDER  BY
 #tresult.tk1_val,
 #tresult.work_date,
 #tresult.transaction_amount;
+
+INSERT #texport
+             (record_order,
+              data_record)
+SELECT 4,
+             concat(
+             @Str_Field_Delimiter_Fbeginend, '30930', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend,'', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 '0', @Field_Delimiter, 
+			 CONVERT(VARCHAR, isnull((ISNULL(transaction_amount, 0)), 0)), @Field_Delimiter,
+             @Str_Field_Delimiter_Fbeginend, SPACE(8), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
+             @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(RIGHT(RTRIM(LTRIM(isnull((invoice_number), ''))), 6), 10, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 '0', @Field_Delimiter, 
+			 '0', @Field_Delimiter, 
+			 '0', @Field_Delimiter, 
+			 ' ', @Field_Delimiter,
+             @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, 'US', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
+             ' ', @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 ' ', @Field_Delimiter,
+             '', @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend,
+             @Field_Delimiter, '0', @Field_Delimiter, 
+			 ' ', @Field_Delimiter, 
+			 '0', @Field_Delimiter,
+             ' ', @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '',@Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend,@Field_Delimiter,
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend,
+				CASE WHEN check_date IS NULL THEN
+				SPACE(8)
+				ELSE
+				format(check_date, 'MM/dd/yy')
+				END , @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
+			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
+			 '')
+FROM
+(
+SELECT MAX(check_week_ending_date) check_week_ending_date, SUM(transaction_amount) transaction_amount, MAX(invoice_number) invoice_number, MAX(check_date) check_date
+FROM 
+(SELECT MAX(#tresultfinal.check_week_ending_date) check_week_ending_date, SUM(earnings_amount) transaction_amount, MAX(invoice_number) invoice_number, MAX(#tresultfinal.check_date) check_date
+FROM #tresultfinal
+UNION ALL
+SELECT MAX(check_week_ending_date) check_week_ending_date, SUM(transaction_amount) transaction_amount, MAX(#tresult.invoice_number) invoice_number, MAX(#tresult.check_date) check_date FROM #tresult WHERE  #tresult.record_type IN ('Billing', 'Fringe', 'BatchBilling')
+) t1
+) t2;
+
 
 SELECT data_record
 FROM   #texport
