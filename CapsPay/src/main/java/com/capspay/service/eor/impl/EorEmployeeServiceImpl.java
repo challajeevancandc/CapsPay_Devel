@@ -392,6 +392,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 					eorEmployeePermanentAddress.setpAddressLine1(eorEmployeePermanentAddress.getpAddressLine1() ==  null || eorEmployeePermanentAddress.getpAddressLine1().equals(EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpAddressLine1());
 					eorEmployeePermanentAddress.setpAddressLine2(eorEmployeePermanentAddress.getpAddressLine2() ==  null || eorEmployeePermanentAddress.getpAddressLine2().equals(EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpAddressLine2());
+					eorEmployeePermanentAddress.setpState(eorEmployeePermanentAddress.getpState() ==  null || eorEmployeePermanentAddress.getpState().equals(EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpState());
 					eorEmployeePermanentAddress.setpEffectiveDate(effctiveDate);
 					eorEmployeePermanentAddress.setpAddressType("P");
 					eorEmployeePermanentAddress.setpUpdateDatetime(new Date());
@@ -484,6 +485,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 					eorEmployeeMailingAddress.setMailingAddressLine1(eorEmployeeMailingAddress.getMailingAddressLine1() ==  null || eorEmployeeMailingAddress.getMailingAddressLine1().equals(EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingAddressLine1());
 					eorEmployeeMailingAddress.setMailingAddressLine2(eorEmployeeMailingAddress.getMailingAddressLine2() ==  null || eorEmployeeMailingAddress.getMailingAddressLine2().equals(EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingAddressLine2());
+					eorEmployeeMailingAddress.setMailingState(eorEmployeeMailingAddress.getMailingState() ==  null || eorEmployeeMailingAddress.getMailingState().equals(EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingState());
 					eorEmployeeMailingAddress.setMailingEffectiveDate(effctiveDate);
 					eorEmployeeMailingAddress.setMailingAddressType("M");
 					eorEmployeeMailingAddress.setMailingUpdateDatetime(new Date());
