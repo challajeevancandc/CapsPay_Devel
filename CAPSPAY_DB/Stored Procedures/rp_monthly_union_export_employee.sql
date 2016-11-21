@@ -1213,7 +1213,7 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
                   0
               END) AS dues,
              (CASE
-                WHEN pr_deduction_class.description = '401k' THEN
+                WHEN pr_deduction_class.description = '401k' OR Pr_Deduction_Class.description = 'NQDC' THEN
                   d.deduction_amount
                 ELSE
                   0
