@@ -693,14 +693,34 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onReloadEmployeeBtnClick : function() {
 		var me = this;
-		// Reset Granshinment form
-		if (Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) || Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
-			me.onClearEorEmployeeGarnishmentBtnClick();
-		}
 		me.lookupReference('stateW4Cmb').reset();
 		me.loadEorEmployeeData();
 		me.loadEorEmployeeDataNoteTabList();
 //		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
+	},
+	
+	clearAllEorEmployeeInfo : function() {
+		var me = this;
+		// Reset Granshinment info
+		if (!me.lookupReference('garnishmentsTab').tab.isHidden()) {
+			me.onClearEorEmployeeGarnishmentBtnClick();
+			me.onClearEorEmployeeGarnishmentNoteBtnClick();
+		}
+		// Reset Deduction info
+		if (!me.lookupReference('deductionsTab').tab.isHidden()) {
+			me.onClearEorEmployeeDeductionBtnClick();
+			me.onClearEorEmployeeDeductionNoteBtnClick();
+		}
+		// Reset Direct Desopit info
+		if (!me.lookupReference('directDepositTab').tab.isHidden()) {
+			me.onClearEorEmployeeDirectDepositBtnClick();
+			me.onClearEorEmployeeDirectDepositNoteBtnClick();
+		}
+		// Reset Minor Trust Fund info
+		if (!me.lookupReference('eorEmployeeTrustFundTab').tab.isHidden()) {
+			me.onClearEorEmployeeMinorTrustFundBtnClick();
+			me.onClearEorEmployeeMinorTrustFundNoteBtnClick();
+		}
 	},
 
 	onEorEmployeeDeleteBtnClick : function() {
@@ -865,6 +885,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					eorEmployeeDataForm.reset();
 					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeDataNoteForm').reset();
+					me.clearAllEorEmployeeInfo();
 					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
 					var stateStore = me.getStore('stateComboList');
 					var mailingCountry = me.lookupReference('mailingCountry');
@@ -2620,15 +2641,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeI9Form').reset();
 		me.lookupReference('stateW4Cmb').reset();
 		
-		if (Permission.isUserAuthorized('EorEmployeeGarnishment_RW', null) || Permission.isUserAuthorized('EorEmployeeGarnishment_RO', null)) {
-			me.lookupReference('eorEmployeeGarnishmentsForm').reset();
+		if (!me.lookupReference('garnishmentsTab').tab.isHidden()) {
 			me.onClearEorEmployeeGarnishmentBtnClick();
+			me.onClearEorEmployeeGarnishmentNoteBtnClick();
 		}
-		me.lookupReference('eorEmployeeDeductionForm').reset();
-		me.lookupReference('eorEmployeeDirectDepositForm').reset();
-		
-		
-		me.lookupReference('txtddnote').reset();
+		if (!me.lookupReference('deductionsTab').tab.isHidden()) {
+			me.onClearEorEmployeeDeductionBtnClick();
+			me.onClearEorEmployeeDeductionNoteBtnClick();
+		}
+		if (!me.lookupReference('directDepositTab').tab.isHidden()) {
+			me.onClearEorEmployeeDirectDepositBtnClick();
+			me.onClearEorEmployeeDirectDepositNoteBtnClick();
+		}
 		
 		me.getStore('eorEmployeeClientListTab').removeAll();
 		me.lookupReference('cmbEmployeeStatus').enable();
@@ -2642,7 +2666,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			eorEmployeeTabPanel.remove(eorEmployeeCorporation, true);
 		}
 		if (eorEmployeeTabPanel != undefined) {
-			me.lookupReference('eorEmployeeTrustFundForm').reset();
+			me.onClearEorEmployeeMinorTrustFundBtnClick();
+			me.onClearEorEmployeeMinorTrustFundNoteBtnClick();
 			me.lookupReference('eorEmployeeTrustFundTab').tab.hide();
 		}
 		if (isClearHeader){
@@ -3416,6 +3441,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeDeductionBtnClick : function() {
 		var me = this;
 		me.isBillableDeduction = false;
+		me.lookupReference('eorEmployeeDeductionGrid').getSelectionModel().deselectAll();
 		me.lookupReference('eorEmployeeDeductionGrid').getStore().clearFilter();
 		me.lookupReference('eorEmployeeDeductionForm').reset();
 		me.lookupReference('deleteEorEmployeeDeduction').disable();
@@ -3681,6 +3707,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeDeductionNoteForm').reset();
 		me.lookupReference('deleteEorEmployeeDeductionNote').disable();
+		me.lookupReference('eorEmployeeDeductionNoteGrid').getSelectionModel().deselectAll();
 	},
 	onDeleteEorEmployeeDeductionNoteBtnClick : function(btn) {
 		var me = this;
@@ -3763,6 +3790,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeDirectDepositForm').reset();
 		me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
+		me.lookupReference('eorEmployeeDirectDepositGrid').getSelectionModel().deselectAll();
 	},
 
 	onDeleteEorEmployeeDirectDepositBtnClick : function(btn) {
@@ -3887,6 +3915,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeDirectDepositNoteForm').reset();
 		me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
+		me.lookupReference('eorEmployeeDirectDepositNoteGrid').getSelectionModel().deselectAll();
 	},
 	onDeleteEorEmployeeDirectDepositNoteBtnClick : function(btn) {
 		var me = this;
@@ -4068,6 +4097,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm').reset();
 		me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
 		me.lookupReference('eorEmployeeGarnishmentsOtherForm').reset();
+		me.lookupReference('eorEmployeeGarnishmentGrid').getSelectionModel().deselectAll();
 	},
 
 	onDeleteEorEmployeeGarnishmentBtnClick : function(btn) {
@@ -4115,6 +4145,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeGarnishmentNoteForm').reset();
 		me.lookupReference('deleteEorEmployeeGarnishmentNote').disable();
+		me.lookupReference('eorEmployeeGarnishmentNoteGrid').getSelectionModel().deselectAll();
 	},
 	onDeleteEorEmployeeGarnishmentNoteBtnClick : function(btn) {
 		var me = this;
@@ -4288,6 +4319,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeMinorTrustFundForm').reset();
 		me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
+		me.lookupReference('eorEmployeeMinorTrustFundGrid').getSelectionModel().deselectAll();
 	},
 
 	onDeleteEorEmployeeMinorTrustFundBtnClick : function(btn) {
@@ -4380,6 +4412,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeMinorTrustFundNoteForm').reset();
 		me.lookupReference('deleteEorEmployeeMinorTrustFundNote').disable();
+		me.lookupReference('eorEmployeeMinorTrustFundNoteGrid').getSelectionModel().deselectAll();
 	},
 	onDeleteEorEmployeeMinorTrustFundNoteBtnClick : function(btn) {
 		var me = this;
