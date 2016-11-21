@@ -682,13 +682,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		// 2. if WSD is empty then set WED also empty.
 		// 3. Also, set WED minimum date equal to WSD.
 		
-		if (me.workStartDateCascade || (workEndDateField.getValue() < field.getValue())) {
-			workEndDateField.setValue(field.getValue());
-			workEndDateField.setMinValue(field.getValue());
-		} else if (field.getValue() == null){
-			workEndDateField.setMinValue("");
-			workEndDateField.setValue("");
-		}
+		try
+		{
+			if (me.workStartDateCascade || ((!Ext.isBoolean(me.workDateInRange) || me.workDateInRange == false) && (field.getValue() > workEndDateField.getValue()))) {
+				workEndDateField.setValue(field.getValue());
+			}
+			
+			if (field.getValue() != workEndDateField.getValue() && workEndDateField.getValue() > field.getValue()){
+				me.workDateInRange = true;
+			} else {
+				me.workDateInRange = false;
+			}
+		} catch(e){}
 		field.resumeEvents();
 		workEndDateField.resumeEvents();
 	},
