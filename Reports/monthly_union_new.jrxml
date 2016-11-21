@@ -819,7 +819,7 @@
             "Gross Paychecks of  " + NumberFormat.getCurrencyInstance().format($F{pension_gross}).replace("$", "").replace("(", "-").replace(")", "")
         :
             ($F{display_rate_type}.equals("Per Hour") ?
-                "Gross Hours of  " + $F{pension_hours}
+                "Gross Hours of  " + $F{pension_hours}.setScale(2,RoundingMode.DOWN)
             :
                     "Gross Amount of  " + NumberFormat.getCurrencyInstance().format($F{pension_gross}).replace("$", "").replace("(","-").replace(")",""))))]]></textFieldExpression>
 			</textField>
