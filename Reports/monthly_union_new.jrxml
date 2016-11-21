@@ -122,7 +122,7 @@
 	$P{peor},
 	$P{pUserId};]]>
 	</queryString>
-	<field name="aggregate_by" class="java.lang.Long"/>
+	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="record_type" class="java.lang.String"/>
 	<field name="invoice_number" class="java.lang.Long"/>
 	<field name="batch" class="java.lang.Long"/>
