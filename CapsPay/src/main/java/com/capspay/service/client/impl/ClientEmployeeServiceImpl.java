@@ -62,28 +62,40 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
 		try {
 			ClientEmployee clientEmployee = new ClientEmployee();
+			Long inUseBatchId = 0L;
+		
 			// Concurrency Control
 			if (clientEmployeeDto.getClientEmployeeId() != null && clientEmployeeDto.getClientEmployeeId() > 0) {
 				clientEmployee = getEntityById(ClientEmployee.class, clientEmployeeDto.getClientEmployeeId());
 				checkConcurrencyControl(clientEmployee.getUpdateCount(), clientEmployeeDto.getUpdateCount());
 			}
-
-			// Save/Update/Delete
-			BeanUtils.copyProperties(clientEmployeeDto, clientEmployee);
-			if (clientEmployeeDto.getClientEmployeeId() == null || clientEmployeeDto.getClientEmployeeId() < 1) {
-				clientEmployee.setClientEmployeeId(null);
-				clientEmployee.setUpdateCount(0);
+			
+			// check Employee is in use or not
+			if (clientEmployeeDto.getClientEmployeeId() != null && clientEmployeeDto.getDeleted() == 1) {
+				inUseBatchId = clientEmployeeDao.checkClientEmployeeToDelete(clientEmployeeDto.getClientEmployeeId());
+			}
+			
+			if (inUseBatchId != null && inUseBatchId > 0) {
+				clientEmployeeDto.setMessage("Cannot delete Employee - it is in use in batch " + inUseBatchId);
+				clientEmployeeDto.setUpdateCount(-1);
 			} else {
-				clientEmployee.setUpdateCount(clientEmployeeDto.getUpdateCount() + 1);
+				// Save/Update/Delete
+				BeanUtils.copyProperties(clientEmployeeDto, clientEmployee);
+				if (clientEmployeeDto.getClientEmployeeId() == null || clientEmployeeDto.getClientEmployeeId() < 1) {
+					clientEmployee.setClientEmployeeId(null);
+					clientEmployee.setUpdateCount(0);
+				} else {
+					clientEmployee.setUpdateCount(clientEmployeeDto.getUpdateCount() + 1);
+				}
+				
+				if (clientEmployeeDto.getEorEmployeeId() == null || clientEmployeeDto.getEorEmployeeId() == 0) {
+					clientEmployee.setEorEmployeeId(null);
+				}
+				
+				clientEmployee.setUpdateDatetime(new Date());
+				clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
+				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
 			}
-			
-			if (clientEmployeeDto.getEorEmployeeId() == null || clientEmployeeDto.getEorEmployeeId() == 0) {
-				clientEmployee.setEorEmployeeId(null);
-			}
-			
-			clientEmployee.setUpdateDatetime(new Date());
-			clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
-			BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
 			return clientEmployeeDto;
 		} catch (Exception e) {
 			e.printStackTrace();
