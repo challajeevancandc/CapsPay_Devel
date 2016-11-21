@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tjmounion_new" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
-	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.zoom" value="1.771561000000002"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="762"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -157,9 +157,9 @@
 	<field name="pension_hours" class="java.math.BigDecimal"/>
 	<field name="pension_gross" class="java.math.BigDecimal"/>
 	<field name="fringe_amount" class="java.math.BigDecimal"/>
-	<field name="union_dues" class="java.lang.Integer"/>
-	<field name="401k" class="java.lang.Integer"/>
-	<field name="iap_amount" class="java.lang.Integer"/>
+	<field name="union_dues" class="java.math.BigDecimal"/>
+	<field name="401k" class="java.math.BigDecimal"/>
+	<field name="iap_amount" class="java.math.BigDecimal"/>
 	<field name="rate_group" class="java.lang.String"/>
 	<field name="benefit_group" class="java.lang.String"/>
 	<field name="work_dates" class="java.lang.String"/>
@@ -192,8 +192,7 @@
 		<groupExpression><![CDATA[$F{union_id}
 + $F{contract_type}
 + $F{contract_name}
-+ $F{is_dga_vacation}
-]]></groupExpression>
++ $F{is_dga_vacation}]]></groupExpression>
 		<groupFooter>
 			<band height="1"/>
 		</groupFooter>
@@ -366,14 +365,14 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{client_name}]]></textFieldExpression>
 			</textField>
-			<textField pattern="M/d/yy" isBlankWhenNull="true">
+			<textField pattern="MM/dd/yy" isBlankWhenNull="true">
 				<reportElement uuid="71b6b78f-25c5-4928-a032-0c2c77badee1" x="465" y="12" width="73" height="12">
 					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals("Venue")]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[(new SimpleDateFormat("yyyy-MM-dd")).parse($F{pay_date})]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="738c0d11-85e6-43e9-982d-f4c8805d7052" x="1" y="12" width="45" height="12">
@@ -471,34 +470,6 @@
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{contract_type}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement uuid="c7f4a4a7-bcde-4241-bfc2-64ca7ffe14c7" x="455" y="26" width="28" height="12"/>
-				<textElement markup="none">
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="60677893-777c-4979-959d-acba03d63769" x="1" y="36" width="45" height="12"/>
-				<textElement markup="none">
-					<font fontName="Times New Roman" size="8" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Type:]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="3beb13c9-bb34-472c-b1c8-1e2f3f66e313" x="379" y="36" width="46" height="12"/>
-				<textElement markup="none">
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[]]></text>
-			</staticText>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="5fbae837-6969-4263-9160-f0d6384ecfb0" x="46" y="48" width="134" height="13"/>
-				<textElement markup="none">
-					<font fontName="Times New Roman" size="8" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{union_name}]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement uuid="b697d13b-6299-4477-90ad-49df346b2d45" x="180" y="48" width="171" height="13"/>
@@ -662,10 +633,31 @@
 			<staticText>
 				<reportElement uuid="ddafd732-16d6-4199-a267-81c06d4e2528" x="180" y="36" width="171" height="12"/>
 				<textElement textAlignment="Center">
-					<font fontName="Times New Roman"/>
+					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Monthly Union Report]]></text>
 			</staticText>
+			<staticText>
+				<reportElement uuid="60677893-777c-4979-959d-acba03d63769" x="1" y="36" width="45" height="12"/>
+				<textElement markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Type:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3beb13c9-bb34-472c-b1c8-1e2f3f66e313" x="379" y="36" width="46" height="12"/>
+				<textElement markup="none">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5fbae837-6969-4263-9160-f0d6384ecfb0" x="46" y="48" width="134" height="13"/>
+				<textElement markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{union_name}]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageHeader>
 	<detail>
@@ -786,8 +778,8 @@
 					<pen lineWidth="0.5" lineColor="#808080"/>
 				</graphicElement>
 			</line>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="80b15500-9e29-4eba-bb72-3a1e05a08644" x="182" y="13" width="142" height="12"/>
+			<textField pattern="#,##0.0000;-#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="80b15500-9e29-4eba-bb72-3a1e05a08644" x="180" y="13" width="142" height="12"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
@@ -795,24 +787,24 @@
     " = "
 :
     ($F{display_rate_type}.equals("%") ?
-        $F{display_rate} +" Percent = "
+       $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Percent = "
     :
         ($F{display_rate_type}.equals("Per Hour") ?
-            $F{display_rate} +" Per Hour = "
+            $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Hour = "
         :
             ($F{display_rate_type}.equals("Per Day") ?
-                $F{display_rate} +" Per Day  = "
+                $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Day  = "
             :
-                $F{display_rate} +" Per Check = ")))]]></textFieldExpression>
+                $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Check = ")))]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="0c0ab19e-85f3-4c9b-8e93-3757639e33f6" x="302" y="13" width="49" height="12"/>
+				<reportElement uuid="0c0ab19e-85f3-4c9b-8e93-3757639e33f6" x="323" y="13" width="28" height="12"/>
 				<textElement textAlignment="Right" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fringe_amount}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="c977d305-7ec3-4d02-82e6-e3c849428162" x="8" y="13" width="105" height="12"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
