@@ -1375,7 +1375,6 @@ AS
                          0 AS pay_units,
                          0 AS pay_amount,
 						 NULL AS fed_id,
-                         --loc.fed_id,
                          loc.corp_name AS loan_out_corp_name,
                          tcf.fringe_effective_date,
                          tcf.fringe_effective_date,
