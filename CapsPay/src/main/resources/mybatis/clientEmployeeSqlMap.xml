@@ -225,4 +225,15 @@
     	WHERE Employee_Id = #{clientEmployeeId}
     </update>
     
+    <select id="checkClientEmployeeToDelete" parameterType="java.lang.Integer" resultType="java.lang.Long">
+		SELECT MAX(tch.Batch_Id) AS inUseBatch
+		FROM    CapsPay.Tc_Timecard_Header tch
+		        INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
+		                                                           AND proj_emp.is_deleted = 0
+		WHERE   proj_emp.employee_id = #{clientEmployeeId}
+		        AND tch.is_deleted = 0;     
+    
+    
+    </select>
+    
 </mapper>

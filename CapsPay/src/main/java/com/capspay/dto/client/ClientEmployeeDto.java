@@ -25,6 +25,8 @@ public class ClientEmployeeDto implements Serializable {
 	private String userId;
 	private int eorId = 0;
 	private Integer projectEmployeeId;
+	private String message;
+	
 
 	public Integer getClientEmployeeId() {
 		return clientEmployeeId;
@@ -168,6 +170,14 @@ public class ClientEmployeeDto implements Serializable {
 
 	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 }

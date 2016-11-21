@@ -32,4 +32,8 @@ public interface ClientEmployeeDao {
 	ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, String ssn, String firstName, String lastName, Integer projectId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId);
 
 	void updateClientEmployeeById(Integer clientEmployeeId, Integer eorEmployeeId);
+	
+	public Long checkClientEmployeeToDelete(Integer clientEmployeeId);
+	
+	
 }

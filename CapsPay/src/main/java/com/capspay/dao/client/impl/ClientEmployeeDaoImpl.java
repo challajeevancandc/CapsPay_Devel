@@ -193,6 +193,12 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		sessionTemplate.update("clientEmployeeSqlMap.updateClientEmployeeById", params);
 	}
 	
+	@Override
+	public Long checkClientEmployeeToDelete(Integer clientEmployeeId) {
+		logger.info("ClientEmployeeDaoImpl -> checkClientEmployeeToDelete");
+		return sessionTemplate.selectOne("clientEmployeeSqlMap.checkClientEmployeeToDelete", clientEmployeeId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
