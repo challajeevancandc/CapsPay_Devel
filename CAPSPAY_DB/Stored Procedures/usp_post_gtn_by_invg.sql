@@ -799,6 +799,7 @@ AS
                                  END
 
 	   --Duplicate check validation
+
 	   SELECT     DISTINCT
 			    isnull(ps.check_number, 0) AS Check_Number,
 			    isnull(ig.bank_id, 0) AS Bank_Id
@@ -816,6 +817,16 @@ AS
 	   CREATE INDEX Ix_#tmp_ig_check_numbers
 		ON #tmp_ig_check_numbers(check_number, bank_id)
 
+	   INSERT INTO Capspay.Pr_Invoice_Messages
+                    (invoice_id,
+                    invoice_sheet_id,
+                    message_type,-- AS Process_Type,
+                    [message],-- AS compute_msg,
+                    is_deleted,-- AS Deleted,
+                    created_on,
+                    created_by,
+                    invoice_group_id,
+                    severity)
 	   SELECT     DISTINCT
 			    NULL AS Invoice_id,
 			    NULL AS Invoice_sheet_id,
