@@ -495,10 +495,10 @@ AS
                         cl.fein_number,
                         tch.eor_employee_id,
                         emp_m.ssn,
-                        concat(emp_m.last_name, ', ', emp_m.first_name) AS employee_name,
+                        concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        tcg.g_hours,
+                        iif(sched.is_exempt_ind = 1, 0, tcg.g_pension_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
                         loc.corp_name AS loan_out_corp_name,
@@ -511,7 +511,7 @@ AS
                                                                           + 1, 0) AS hrc_range_work_days,
                         iif(((tt.timecard_type = 'HRC'
                               AND tcg.work_end_date = tcg.work_start_date)
-                              OR tt.timecard_type != 'HRC'), iif(isnull(tcg.actual_work_hours, 0) != 0, tcg.work_start_date, NULL), NULL) AS non_range_work_days,
+                              OR tt.timecard_type != 'HRC'), tcg.work_start_date, NULL) AS non_range_work_days,
                         pt.is_fringeable,
                         0 is_union_ded,
                         CONVERT(VARCHAR(100), NULL) AS rate_group,
@@ -551,6 +551,8 @@ AS
                                                      AND occ.is_deleted = 0
              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                     AND sched_occ.is_deleted = 0
+             INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                     AND sched.is_deleted = 0
              INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND ps.is_deleted = 0
              LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
@@ -629,10 +631,10 @@ AS
                         cl.fein_number,
                         tch.eor_employee_id,
                         emp_m.ssn,
-                        concat(emp_m.last_name, ', ', emp_m.first_name) AS employee_name,
+                        concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        tcg.g_hours,
+                        iif(sched.is_exempt_ind = 1, 0, tcg.g_pension_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
                         loc.corp_name,
@@ -645,7 +647,7 @@ AS
                                                                           + 1, 0) AS hrc_range_work_days,
                         iif(((tt.timecard_type = 'HRC'
                               AND tcg.work_end_date = tcg.work_start_date)
-                              OR tt.timecard_type != 'HRC'), iif(isnull(tcg.actual_work_hours, 0) != 0, tcg.work_start_date, NULL), NULL) AS non_range_work_days,
+                              OR tt.timecard_type != 'HRC'), tcg.work_start_date, NULL) AS non_range_work_days,
                         pt.is_fringeable,
                         0 is_union_ded,
                         CONVERT(VARCHAR(100), NULL) AS rate_group,
@@ -682,6 +684,8 @@ AS
                                                      AND occ.is_deleted = 0
              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                     AND sched_occ.is_deleted = 0
+             INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                     AND sched.is_deleted = 0
              INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND ps.is_deleted = 0
              LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
@@ -761,10 +765,10 @@ AS
                         cl.fein_number,
                         tch.eor_employee_id,
                         emp_m.ssn,
-                        concat(emp_m.last_name, ', ', emp_m.first_name) AS employee_name,
+                        concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        tcg.expense_quantity,
+                        iif(sched.is_exempt_ind = 1, 0, tcg.expense_quantity) AS g_hours,
                         tcg.expense_amount,
                         loc.fed_id,
                         loc.corp_name,
@@ -810,6 +814,8 @@ AS
                                                      AND occ.is_deleted = 0
              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
                                                                     AND sched_occ.is_deleted = 0
+             INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                     AND sched.is_deleted = 0
              INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND ps.is_deleted = 0
              LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
@@ -888,10 +894,10 @@ AS
                          cl.fein_number,
                          tch.eor_employee_id,
                          emp_m.ssn,
-                         concat(emp_m.last_name, ', ', emp_m.first_name) AS employee_name,
+                         concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                          sched_occ.schedule_occupation_id,
                          sched_occ.description AS job_desc,
-                         tcg.other_pay_quantity,
+                         iif(sched.is_exempt_ind = 1, 0, tcg.other_pay_quantity) AS g_hours,
                          tcg.other_pay_total_gross,
                          loc.fed_id,
                          loc.corp_name,
@@ -937,6 +943,8 @@ AS
                                                       AND occ.is_deleted = 0
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                      AND sched_occ.is_deleted = 0
+              INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                      AND sched.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
               LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
@@ -1041,15 +1049,15 @@ AS
       ---------------------------------------------------------------------------------------
       SELECT CASE @P_Aggregate_By
                WHEN 'Invoice' THEN
-                 invoice_num
+                 CONVERT(VARCHAR(255), invoice_num)
                WHEN 'Project' THEN
                  proj_name
                WHEN 'Rate Group' THEN
                  rate_group
                WHEN 'Employee' THEN
-                 eor_employee_id
+                 CONVERT(VARCHAR(255), eor_employee_id)
                ELSE
-                 invoice_num
+                 CONVERT(VARCHAR(255), invoice_num)
              END AS aggregate_by,
              eor_employee_id,
              schedule_occupation_id,
@@ -1057,9 +1065,10 @@ AS
              work_end_date AS max_work_date,
              row_number()
                OVER(
-                 ORDER BY CASE @P_Aggregate_By WHEN 'Invoice' THEN invoice_num WHEN 'Project' THEN proj_name WHEN 'Rate Group' THEN rate_group WHEN 'Employee' THEN eor_employee_id ELSE invoice_num END
-               ,
-               eor_employee_id, schedule_occupation_id) AS rownum
+                 ORDER BY CASE @P_Aggregate_By WHEN 'Invoice' THEN CONVERT(VARCHAR(255), invoice_num) WHEN 'Project' THEN proj_name WHEN 'Rate Group' THEN rate_group WHEN 'Employee' THEN CONVERT(
+               VARCHAR (
+               255 ),
+               eor_employee_id) ELSE CONVERT(VARCHAR(255), invoice_num) END, eor_employee_id, schedule_occupation_id) AS rownum
       INTO   #tmp_work_dates
       FROM   #tmp_gross_lines
 
@@ -1220,6 +1229,9 @@ AS
                                                        AND tcd.is_deleted = 0
              LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                       AND tcha.is_deleted = 0
+             WHERE      frl.is_pay_to_employee = 0
+                        AND (fr_type.is_holiday = 0
+                             AND fr_type.is_vacation = 0)
               UNION ALL
               --deductions
               SELECT     inv.invoice_num,
@@ -1262,95 +1274,203 @@ AS
         schedule_occupation_id,
         is_negative_adjustment
 
+      SELECT DISTINCT t.invoice_num,
+             STUFF((SELECT DISTINCT
+                           concat(',', i.batch_id)
+                    FROM   #tmp_gross_lines i
+                    WHERE  i.invoice_num = t.invoice_num
+                    FOR Xml Path('')), 1, 1, '') AS batch_id
+      INTO   #tmp_inv_batches
+      FROM   #tmp_gross_lines t
+
+      SELECT     gross.*,
+                 d.union_dues AS dues,
+                 [d].[401k] AS deductions_401k,
+                 iap_amount AS IAP
+      INTO       #tmp_gross_results
+      FROM       (SELECT     '01-empdtl' AS record_type,
+                             invoice_num AS invoice_num,
+                             batch_id AS batch_id,
+                             job_number,
+                             contract_type,
+                             description AS union_name,
+                             union_id,
+                             contract_name,
+                             corp_name,
+                             client_name,
+                             proj_name,
+                             pay_date AS check_date,
+                             process_center_name,
+                             fein_number,
+                             eor_employee_id,
+                             CASE
+                               WHEN LEN(ssn) > 8 THEN
+                                 STUFF((STUFF(ssn, 4, 0, '-')), 7, 0, '-')
+                               ELSE
+                                 ssn
+                             END AS ssn,
+                             employee_name,
+                             schedule_occupation_id,
+                             job_desc,
+                             SUM(g_hours) AS pay_units,
+                             SUM(g_gross) AS pay_amount,
+                             fed_id,
+                             loan_out_corp_name,
+                             MIN(work_start_date) AS Work_start_date,
+                             MAX(work_end_date) AS Work_end_date,
+                             is_dga_vacation,
+                             CONVERT(VARCHAR(255), NULL) AS fringe_sub_type,
+                             CONVERT(VARCHAR(255), NULL) AS fringe_type_desc,
+                             CONVERT(VARCHAR(255), NULL) AS display_rate,
+                             CONVERT(VARCHAR(255), NULL) AS display_rate_type,
+                             SUM(isnull(hrc_range_work_days, 0))
+                             + COUNT(DISTINCT non_range_work_days) AS emp_days,
+                             0 AS pension_days,
+                             0 AS pension_hours,
+                             0.00 AS pension_gross,
+                             0 AS fringe_quantity,
+                             0.00 AS fringe_amount,
+                             rate_group AS rate_group,
+                             benefit_group AS benefit_group,
+                             CONVERT(VARCHAR(8000), NULL) AS work_dates,
+                             is_negative_adjustment
+                  FROM       #tmp_gross_lines tcg
+                  GROUP      BY
+                   invoice_num,
+                   batch_id,
+                   job_number,
+                   contract_type,
+                   description,
+                   union_id,
+                   contract_name,
+                   corp_name,
+                   client_name,
+                   proj_name,
+                   pay_date,
+                   process_center_name,
+                   fein_number,
+                   eor_employee_id,
+                   CASE
+                     WHEN LEN(ssn) > 8 THEN
+                       STUFF((STUFF(ssn, 4, 0, '-')), 7, 0, '-')
+                     ELSE
+                       ssn
+                   END,
+                   employee_name,
+                   schedule_occupation_id,
+                   job_desc,
+                   fed_id,
+                   loan_out_corp_name,
+                   is_dga_vacation,
+                   rate_group,
+                   benefit_group,
+                   is_negative_adjustment) gross
+      INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
+                               AND d.eor_employee_id = gross.eor_employee_id
+                               AND d.invoice_num = gross.invoice_num
+                               AND d.schedule_occupation_id = gross.schedule_occupation_id
+                               AND d.is_negative_adjustment = gross.is_negative_adjustment
+
+      --deductions update
+      UPDATE #tmp_gross_results
+      SET    dues = d.union_dues,
+             [deductions_401k] = [d].[401k],
+             iap = iap_amount
+      FROM   #tmp_gross_results t
+             INNER JOIN #tmp_ded d ON d.batch_id = t.batch_id
+                                      AND d.eor_employee_id = t.eor_employee_id
+                                      AND d.invoice_num = t.invoice_num
+                                      AND d.schedule_occupation_id = t.schedule_occupation_id
+                                      AND d.is_negative_adjustment = t.is_negative_adjustment
+      WHERE  record_type = '01-empdtl'
+
       SELECT *
       INTO   #tmp_results
       FROM   (
              --gross
-             SELECT '01-empdtl' AS record_type,
-                    invoice_num,
-                    batch_id,
-                    job_number,
-                    contract_type,
-                    description AS union_name,
-                    union_id,
-                    contract_name,
-                    corp_name,
-                    client_name,
-                    proj_name,
-                    pay_date AS check_date,
-                    process_center_name,
-                    fein_number,
-                    eor_employee_id,
-                    CASE
-                      WHEN LEN(ssn) > 8 THEN
-                        STUFF((STUFF(ssn, 4, 0, '-')), 7, 0, '-')
-                      ELSE
-                        ssn
-                    END AS ssn,
-                    employee_name,
-                    schedule_occupation_id,
-                    job_desc,
-                    SUM(g_hours) AS pay_units,
-                    SUM(g_gross) AS pay_amount,
-                    fed_id,
-                    loan_out_corp_name,
-                    MIN(work_start_date) AS Work_start_date,
-                    MAX(work_end_date) AS Work_end_date,
-                    is_dga_vacation,
-                    CONVERT(VARCHAR(255), NULL) AS fringe_sub_type,
-                    CONVERT(VARCHAR(255), NULL) AS fringe_type_desc,
-                    CONVERT(VARCHAR(255), NULL) AS display_rate,
-                    CONVERT(VARCHAR(255), NULL) AS display_rate_type,
-                    SUM(isnull(hrc_range_work_days, 0))
-                    + COUNT(DISTINCT non_range_work_days) AS emp_days,
-                    0 AS pension_days,
-                    0 AS pension_hours,
-                    0.00 AS pension_gross,
-                    0 AS fringe_quantity,
-                    0.00 AS fringe_amount,
-                    CONVERT(DECIMAL(18, 2), 0) AS dues,
-                    CONVERT(DECIMAL(18, 2), 0) AS deductions_401k,
-                    CONVERT(DECIMAL(18, 2), 0) AS IAP,
-                    rate_group AS rate_group,
-                    benefit_group AS benefit_group,
-                    CONVERT(VARCHAR(8000), NULL) AS work_dates,
-                    is_negative_adjustment
-             FROM   #tmp_gross_lines
-             GROUP  BY
-               invoice_num,
-               batch_id,
+             SELECT    record_type,
+                       tcg.invoice_num,
+                       invb.batch_id,
+                       job_number,
+                       contract_type,
+                       union_name,
+                       union_id,
+                       contract_name,
+                       corp_name,
+                       client_name,
+                       proj_name,
+                       check_date,
+                       process_center_name,
+                       fein_number,
+                       eor_employee_id,
+                       ssn,
+                       employee_name,
+                       schedule_occupation_id,
+                       job_desc,
+                       SUM(pay_units) AS pay_units,
+                       SUM(pay_amount) AS pay_amount,
+                       fed_id,
+                       loan_out_corp_name,
+                       work_start_date,
+                       work_end_date,
+                       is_dga_vacation,
+                       fringe_sub_type,
+                       fringe_type_desc,
+                       display_rate,
+                       display_rate_type,
+                       SUM(emp_days) AS emp_days,
+                       SUM(pension_days) AS pension_days,
+                       SUM(pension_hours) AS pension_hours,
+                       SUM(pension_gross) AS pension_gross,
+                       SUM(fringe_quantity) AS fringe_quantity,
+                       SUM(fringe_amount) AS fringe_amount,
+                       rate_group,
+                       benefit_group,
+                       work_dates,
+                       is_negative_adjustment,
+                       SUM(dues) AS dues,
+                       SUM(deductions_401k) AS deductions_401k,
+                       SUM(iap) AS IAP
+             FROM      #tmp_gross_results tcg
+             LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
+             GROUP     BY
+               record_type,
+               tcg.invoice_num,
+               invb.batch_id,
                job_number,
                contract_type,
-               description,
+               union_name,
                union_id,
                contract_name,
                corp_name,
                client_name,
                proj_name,
-               pay_date,
+               check_date,
                process_center_name,
                fein_number,
                eor_employee_id,
-               CASE
-                 WHEN LEN(ssn) > 8 THEN
-                   STUFF((STUFF(ssn, 4, 0, '-')), 7, 0, '-')
-                 ELSE
-                   ssn
-               END,
+               ssn,
                employee_name,
                schedule_occupation_id,
                job_desc,
                fed_id,
                loan_out_corp_name,
+               work_start_date,
+               work_end_date,
                is_dga_vacation,
+               fringe_sub_type,
+               fringe_type_desc,
+               display_rate,
+               display_rate_type,
                rate_group,
                benefit_group,
+               work_dates,
                is_negative_adjustment
               UNION ALL
               --fringes
-              SELECT     '02-feedtot' AS record_type,-- Fringe or Union Deduction,
+              SELECT     '02-feedtot' AS record_type,
                          inv.invoice_num,
-                         pb.batch_id,
+                         invb.batch_id,
                          proj.job_number,
                          cont_type.contract_type,
                          un.description AS union_name,
@@ -1362,23 +1482,20 @@ AS
                          ig.pay_date,
                          ofc.process_center_name,
                          cl.fein_number,
-                         emp.eor_employee_id,
-                         CASE
-                           WHEN LEN(emp_m.ssn) > 8 THEN
-                             STUFF((STUFF(emp_m.ssn, 4, 0, '-')), 7, 0, '-')
-                           ELSE
-                             emp_m.ssn
-                         END AS ssn,
-                         concat(emp_m.last_name, ', ', emp_m.first_name) AS employee_name,
-                         isnull(tcf.schedule_occupation_id, occ.schedule_occupation_id) AS Schedule_Occupation_Id,
-                         sched_occ.description AS job_desc,
+                         NULL AS eor_employee_id,
+                         NULL AS ssn,
+                         NULL AS employee_name,
+                         NULL AS Schedule_Occupation_Id,
+                         NULL AS job_desc,
                          0 AS pay_units,
                          0 AS pay_amount,
-						 NULL AS fed_id,
-                         loc.corp_name AS loan_out_corp_name,
+                         NULL AS fed_id,
+                         NULL AS loan_out_corp_name,
                          tcf.fringe_effective_date,
                          tcf.fringe_effective_date,
-                         0 AS is_dga,
+                         iif((frl.is_incl_vacation = 1
+                              AND frl.is_incl_holiday = 0
+                              AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
                          fr_type.fringe_sub_type,
                          fr_type.description AS fringe_type_desc,
                          iif(tcf.calc_by = '%', tcf.fringe_rate * 100, tcf.fringe_rate) AS display_rate,
@@ -1389,13 +1506,13 @@ AS
                          SUM(iif(isnull(lkp.description, tcf.calc_by) = '%', tcf.fringe_quantity, 0)) AS pension_gross,
                          SUM(tcf.fringe_quantity) AS Fringe_Quantity,
                          SUM(tcf.fringe_amount) AS fringe_amount,
-                         CONVERT(DECIMAL(18, 2), 0) AS dues,
-                         CONVERT(DECIMAL(18, 2), 0) AS deductions_401k,
-                         CONVERT(DECIMAL(18, 2), 0) AS IAP,
                          rg.rate_group AS rate_group,
                          bg.benefit_group AS benefit_group,
                          CONVERT(VARCHAR(8000), NULL) AS work_dates,
-                         0 AS Is_Negative_Adjustment /*for fringes, need not show positive and negative amouts. hardcoded to zero*/
+                         0 AS Is_Negative_Adjustment,/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
+                         CONVERT(DECIMAL(18, 2), 0) AS dues,
+                         CONVERT(DECIMAL(18, 2), 0) AS deductions_401k,
+                         CONVERT(DECIMAL(18, 2), 0) AS IAP
               FROM       Capspay.Pr_Invoice inv
               INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                 AND pb.is_deleted = 0
@@ -1470,9 +1587,13 @@ AS
                                                                        AND rg.is_deleted = 0
               LEFT JOIN  Capspay.Cc_Benefit_Group bg ON bg.benefit_group_id = rg.benefit_group_id
                                                         AND bg.is_deleted = 0
+              LEFT JOIN  #tmp_inv_batches invb ON invb.invoice_num = inv.invoice_num
+              WHERE      frl.is_pay_to_employee = 0
+                         AND (fr_type.is_holiday = 0
+                              AND fr_type.is_vacation = 0)
               GROUP      BY
                 inv.invoice_num,
-                pb.batch_id,
+                invb.batch_id,
                 proj.job_number,
                 cont_type.contract_type,
                 un.description,
@@ -1484,22 +1605,13 @@ AS
                 ig.pay_date,
                 cl.fein_number,
                 ofc.process_center_name,
-                emp.eor_employee_id,
-                CASE
-                  WHEN LEN(emp_m.ssn) > 8 THEN
-                    STUFF((STUFF(emp_m.ssn, 4, 0, '-')), 7, 0, '-')
-                  ELSE
-                    emp_m.ssn
-                END,
-                concat(emp_m.last_name, ', ', emp_m.first_name),
-                isnull(tcf.schedule_occupation_id, occ.schedule_occupation_id),
-                sched_occ.description,
-                loc.fed_id,
-                loc.corp_name,
                 tcf.fringe_effective_date,
+                iif((frl.is_incl_vacation = 1
+                     AND frl.is_incl_holiday = 0
+                     AND frl.is_incl_gross = 0), 1, 0),
                 fr_type.fringe_sub_type,
                 fr_type.description,
-                ps.eor_employee_id,
+                --ps.eor_employee_id,
                 iif(tcf.calc_by = '%', tcf.fringe_rate * 100, tcf.fringe_rate),
                 isnull(lkp.description, tcf.calc_by),
                 fr_type.is_401k,
@@ -1507,18 +1619,7 @@ AS
                 rg.rate_group,
                 bg.benefit_group) AS a
 
-      --deductions update
-      UPDATE #tmp_results
-      SET    dues = d.union_dues,
-             [deductions_401k] = [d].[401k],
-             iap = iap_amount
-      FROM   #tmp_results t
-             INNER JOIN #tmp_ded d ON d.batch_id = t.batch_id
-                                      AND d.eor_employee_id = t.eor_employee_id
-                                      AND d.invoice_num = t.invoice_num
-                                      AND d.schedule_occupation_id = t.schedule_occupation_id
-                                      AND d.is_negative_adjustment = t.is_negative_adjustment
-      WHERE  record_type = '01-empdtl'
+
 
       --work dates mapping
       UPDATE #tmp_results
@@ -1528,33 +1629,39 @@ AS
                                                     AND wd.schedule_occupation_id = t.schedule_occupation_id
                                                     AND wd.aggregate_by = CASE @P_Aggregate_By
                                                                             WHEN 'Invoice' THEN
-                                                                              t.invoice_num
+                                                                              CONVERT(VARCHAR(255), t.invoice_num)
                                                                             WHEN 'Project' THEN
                                                                               t.proj_name
                                                                             WHEN 'Rate Group' THEN
                                                                               t.rate_group
                                                                             WHEN 'Employee' THEN
-                                                                              t.eor_employee_id
+                                                                              CONVERT(VARCHAR(255), t.eor_employee_id)
                                                                             ELSE
-                                                                              t.invoice_num
+                                                                              CONVERT(VARCHAR(255), t.invoice_num)
                                                                           END
+      WHERE  record_type = '01-empdtl'
 
       --Results Output
       SELECT CASE @P_Aggregate_By
                WHEN 'Invoice' THEN
-                 invoice_num
+                 CONVERT(VARCHAR(255), invoice_num)
                WHEN 'Project' THEN
                  proj_name
                WHEN 'Rate Group' THEN
                  rate_group
                WHEN 'Employee' THEN
-                 eor_employee_id
+                 CONVERT(VARCHAR(255), eor_employee_id)
                ELSE
-                 invoice_num
+                 CONVERT(VARCHAR(255), invoice_num)
              END AS aggregate_by,
              record_type,
              invoice_num AS invoice_number,
-             batch_id AS batch,
+             CASE @P_Aggregate_By
+               WHEN 'Invoice' THEN
+                 batch_id
+               ELSE
+                 NULL
+             END AS batch,
              job_number,
              contract_type,
              union_name,
@@ -1563,8 +1670,18 @@ AS
              corp_name AS eor_corp_name,
              client_name,
              proj_name,
-             check_date AS pay_date,
-             process_center_name,
+             CASE @P_Aggregate_By
+               WHEN 'Invoice' THEN
+                 check_date
+               ELSE
+                 NULL
+             END AS pay_date,
+             CASE @P_Aggregate_By
+               WHEN 'Invoice' THEN
+                 process_center_name
+               ELSE
+                 NULL
+             END AS process_center_name,
              fein_number,
              iif(record_type = 'fringe', NULL, eor_employee_id) AS employee_number,
              iif(record_type = 'fringe', NULL, ssn) AS ssn,
@@ -1594,21 +1711,13 @@ AS
              iif(record_type = 'fringe', NULL, work_dates) AS work_dates,
              @V_Param_String AS parameters
       FROM   #tmp_results
+      WHERE  (@P_Rate_Group_From IS NULL
+               OR rate_group IN (SELECT rate_group_id
+                                 FROM   #tmp_rate_group_id))
       ORDER  BY
         benefit_group,
         rate_group,
-        CASE @P_Aggregate_By
-          WHEN 'Invoice' THEN
-            invoice_num
-          WHEN 'Project' THEN
-            proj_name
-          WHEN 'Rate Group' THEN
-            rate_group
-          WHEN 'Employee' THEN
-            eor_employee_id
-          ELSE
-            invoice_num
-        END,
+        aggregate_by,
         union_id,
         contract_type,
         contract_name,
