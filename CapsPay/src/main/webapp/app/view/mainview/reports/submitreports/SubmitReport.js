@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport', {
 	items : [{
 		xtype : 'label',
 		anchor : '100%',
-		text : 'Select a Report Name,fill in the parameters,then click submit'
+		text : 'Select a Report Name, fill in the parameters, then click submit'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -59,5 +59,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport', {
 			reference : 'submitReportForm'
 		}]
 
-	}]
+	}],
+	listeners : {
+		afterrender : 'onSubmitReportDataRender'
+	}
 });

@@ -63,7 +63,7 @@ public class UserDto implements Serializable {
 	private String clientType;
 	
 	List<String> userRoles;
-	List<String> userSecurables;
+	List<UserSecurablesDto> userSecurables;
 	
 	private String securedToken;
 
@@ -411,11 +411,11 @@ public class UserDto implements Serializable {
 		this.userRoles = userRoles;
 	}
 
-	public List<String> getUserSecurables() {
+	public List<UserSecurablesDto> getUserSecurables() {
 		return userSecurables;
 	}
 
-	public void setUserSecurables(List<String> userSecurables) {
+	public void setUserSecurables(List<UserSecurablesDto> userSecurables) {
 		this.userSecurables = userSecurables;
 	}
 

@@ -84,8 +84,46 @@
 		        AND user_id = #{userName};
     </select>
 
-	<select id="getSecurablesByUserName" resultType="java.lang.String" parameterType="java.lang.String">
+	<select id="getSecurablesByUserName" resultType="com.capspay.dto.security.UserSecurablesDto" parameterType="java.lang.String">
 		SELECT     DISTINCT
+		           t5.securable_name AS securableName,
+		           1 AS hasAccess
+		FROM       Capspay.Sys_Security_User t1 WITH (Nolock)
+		INNER JOIN Capspay.Sys_Security_User_Role t2 WITH (Nolock) ON t2.security_user_id = t1.security_user_id
+		INNER JOIN Capspay.Sys_Security_Role t3 WITH (Nolock) ON t3.security_role_id = t2.security_role_id
+		INNER JOIN Capspay.Sys_Security_Role_Securable t4 WITH (Nolock) ON t4.security_role_id = t3.security_role_id
+		INNER JOIN Capspay.Sys_Security_Securable t5 WITH (Nolock) ON t5.security_securable_id = t4.security_securable_id
+		WHERE      t1.is_deleted = 0
+		           AND t2.is_deleted = 0
+		           AND t3.is_deleted = 0
+		           AND t4.is_deleted = 0
+		           AND t5.is_deleted = 0
+		           AND user_id = 'cuser'
+		           AND t5.securable_name NOT LIKE 'Report_%'
+		UNION
+		SELECT    t7.securable_name AS securableName,
+		          COALESCE(t2.security_securable_id, 0) hasAcces
+		FROM      Capspay.Sys_Security_Securable t7 WITH (Nolock)
+		LEFT JOIN (SELECT     t5.security_securable_id,
+		                      t5.securable_name
+		           FROM       Capspay.Sys_Security_User t1 WITH (Nolock)
+		           INNER JOIN Capspay.Sys_Security_User_Role t2 WITH (Nolock) ON t2.security_user_id = t1.security_user_id
+		           INNER JOIN Capspay.Sys_Security_Role t3 WITH (Nolock) ON t3.security_role_id = t2.security_role_id
+		           INNER JOIN Capspay.Sys_Security_Role_Securable t4 WITH (Nolock) ON t4.security_role_id = t3.security_role_id
+		                                                                              AND t4.is_deleted = 0
+		           INNER JOIN Capspay.Sys_Security_Securable t5 WITH (Nolock) ON t3.is_deleted = 0
+		                                                                         AND t5.is_deleted = 0
+		                                                                         AND t5.security_securable_id = t4.security_securable_id
+		           WHERE      t1.is_deleted = 0
+		                      AND t2.is_deleted = 0
+		                      AND user_id = 'cuser'
+		                      AND t5.securable_name LIKE 'Report_%'
+		           GROUP      BY
+		            t5.security_securable_id,
+		            t5.securable_name) t2 ON t7.security_securable_id = t2.security_securable_id
+		WHERE     t7.securable_name LIKE 'Report_%'
+				  AND t7.is_deleted = 0;
+		<!-- SELECT     DISTINCT
 		        t5.securable_name
 		FROM    capspay.sys_security_user t1
 		        INNER JOIN capspay.sys_security_user_role t2 ON t2.security_user_id = t1.security_user_id
@@ -97,7 +135,7 @@
 		        AND t3.is_deleted = 0
 		        AND t4.is_deleted = 0
 		        AND t5.is_deleted = 0
-		        AND user_id = #{userName};
+		        AND user_id = #{userName}; -->
     </select>
     
     <select id="getUserList" parameterType="java.util.Map" resultType="com.capspay.dto.security.UserDto">

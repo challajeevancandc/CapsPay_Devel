@@ -17,6 +17,7 @@ import com.capspay.dao.login.LoginDao;
 import com.capspay.dto.login.SystemMessageDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.dto.security.UserSecurablesDto;
 
 @SuppressWarnings("unchecked")
 @Repository
@@ -58,7 +59,7 @@ public class LoginDaoImpl implements LoginDao {
 	}
 	
 	@Override
-	public List<String> getSecurablesByUserName(final String userName) {
+	public List<UserSecurablesDto> getSecurablesByUserName(final String userName) {
 		return sessionTemplate.selectList("userSqlMap.getSecurablesByUserName", userName);
 	}
 	
