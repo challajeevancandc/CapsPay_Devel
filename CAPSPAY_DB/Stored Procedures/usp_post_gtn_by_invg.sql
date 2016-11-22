@@ -25,7 +25,6 @@ AS
       DECLARE @V_Show_Id_Xxxxx INT=0
       DECLARE @V_Batch_Type VARCHAR(20)='CREW'
       DECLARE @V_Corp_Has_401k INT = 0
-	 DECLARE @V_Dup_Chk INT = 0
 
       SET @P_Return_Code=0
       SET @P_Error_Message=''
@@ -798,58 +797,6 @@ AS
                                      @@ROWCOUNT
                                  END
 
-	   --Duplicate check validation
-
-	   SELECT     DISTINCT
-			    isnull(ps.check_number, 0) AS Check_Number,
-			    isnull(ig.bank_id, 0) AS Bank_Id
-	   INTO       #tmp_ig_check_numbers
-	   FROM       Capspay.Ps_Pay_Sheet ps
-	   INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
-										AND ig.is_deleted = 0
-	   INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
-	   LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
-	   WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
-			    AND ps.is_deleted = 0
-			    AND ISNULL(ps.Check_Number,0) !=0
-			    AND tcha.Timecard_Header_Adjustment_Id IS NULL /*excluding adjustment batches*/
-
-	   CREATE INDEX Ix_#tmp_ig_check_numbers
-		ON #tmp_ig_check_numbers(check_number, bank_id)
-
-	   INSERT INTO Capspay.Pr_Invoice_Messages
-                    (invoice_id,
-                    invoice_sheet_id,
-                    message_type,-- AS Process_Type,
-                    [message],-- AS compute_msg,
-                    is_deleted,-- AS Deleted,
-                    created_on,
-                    created_by,
-                    invoice_group_id,
-                    severity)
-	   SELECT     DISTINCT
-			    NULL AS Invoice_id,
-			    NULL AS Invoice_sheet_id,
-			    'GTN' AS Message_type,
-			    concat('Duplicate Check found for the check # ', ig_chks.check_number, ' , Please unfinalize and rerun invoicing.') AS [Message],
-			    0 AS Deleted,
-			    GETDATE() AS Created_on,
-			    @P_User_Id AS Created_by,
-			    @P_Invoice_Group_Id,
-			    'E' AS Severity
-	   FROM       Capspay.Ps_Pay_Sheet ps
-	   INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
-										AND ig.is_deleted = 0
-	   INNER JOIN #tmp_ig_check_numbers ig_chks ON ig_chks.check_number = isnull(ps.check_number, 0)
-										  AND ig_chks.bank_id = isnull(ig.bank_id, 0)
-	   WHERE      ps.invoice_group_id != @P_Invoice_Group_Id
-			    AND ps.pay_year = YEAR(GETDATE())
-			    AND ig.is_finalized = 1
-			    AND isnull(ps.check_number, 0)!=0
-
-	   SELECT @V_Dup_Chk = @@ROWCOUNT;
-
-
           -- If any errors, return -1
           --
           -- Don't include Fee count in the check below as it is a Warning only
@@ -860,8 +807,7 @@ AS
              + ISNULL(@V_Incorrect_Net, 0)
              + ISNULL(@V_Missing_Canada_Deductions, 0)
              + ISNULL(@V_Show_Id_Xxxxx, 0)
-             + ISNULL(@V_Corp_Has_401k, 0)
-		   + ISNULL(@V_Dup_Chk, 0)) > 0
+             + ISNULL(@V_Corp_Has_401k, 0)) > 0
             BEGIN
                 SET @P_Return_Code = -1
                 SET @P_Error_Message = 'Post GTN Validation Error.'
