@@ -643,13 +643,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var overrideAmountField = me.lookupReference('overrideAmountCheckBox');
 		var isOverrideAmount = overrideAmountField.getValue();
+		var contractComboDetail = me.lookupReference('contractCombo').getSelectedRecord();
 		if (!isOverrideAmount) {
 			me.lookupReference('payAmountField').setValue(me.calculatePayAmount(me.lookupReference('calculateRateField'), me.lookupReference('scaleField'), me.lookupReference('payUnitsField')));
 		} else {
 			me.lookupReference('calculateRateField').setValue(me.calculateRateAmount(me.lookupReference('scaleField'), me.lookupReference('payUnitsField'), me.lookupReference('payAmountField')));
 		}
 		var isOverrideSickTimeHours = me.lookupReference('overrideSickTimeHours').getValue();
-		if (!isOverrideSickTimeHours) {
+		if (contractComboDetail && contractComboDetail.get('isSickTimeAccrual') == 1 && !isOverrideSickTimeHours) {
 			me.lookupReference('sickTimeHoursField').setValue(me.calculateSickTimeHours());
 		}
 	},
