@@ -677,11 +677,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		workEndDateField.suspendEvents();
 		
-		// Work End Date (WED) field Update Logic based on Work Start Date (WSD).
-		// 1. if WSD < WED or WSD is valid date and WED is Empty then update WED field with WSD value.
-		// 2. if WSD is empty then set WED also empty.
-		// 3. Also, set WED minimum date equal to WSD.
-		
 		try
 		{
 			if (me.workStartDateCascade || ((!Ext.isBoolean(me.workDateInRange) || me.workDateInRange == false) && (field.getValue() > workEndDateField.getValue()))) {
