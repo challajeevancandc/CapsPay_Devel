@@ -1114,7 +1114,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 			unlockSSN.hide();
 			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('SSNVerfiedOverride', null)) {
-				unlockSSN.setValue(false);
+				lockSSN.setValue(false);
 				lockSSN.show();
 			}
 		}
@@ -1135,7 +1135,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 			unlockSSN.show();
 			lockSSN.hide();
-			lockSSN.setValue(false);
+			unlockSSN.setValue(false);
 		}
 	},
 
@@ -1455,7 +1455,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.w4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 			currentForm.deleted = 0;
 			currentForm.employeeDeleted = 0;
-			if (currentForm.isSsnVerified == "") {
+			if (currentForm.isSsnVerified == "" || me.lookupReference('unlockSSN').getValue()) {
 				currentForm.isSsnVerified = 0;
 			}
 			if (currentForm.isPayToAgent == 0) {
@@ -1934,7 +1934,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if (currentForm.isPayToAgent == 0) {
 				currentForm.agentId = '';
 			}
-			if (currentForm.isSsnVerified == "") {
+			if (currentForm.isSsnVerified == "" || me.lookupReference('unlockSSN').getValue()) {
 				currentForm.isSsnVerified = 0;
 			}
 			currentForm.permanentAddressIsLatest = permanentAddressIsLatest ? 1 : 0;
