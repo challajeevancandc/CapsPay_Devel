@@ -244,7 +244,7 @@ $P{pUserId}]]>
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="12">
+			<band height="16">
 				<staticText>
 					<reportElement uuid="58bad6c4-0b21-4da4-937a-2f5ade17ba16" x="307" y="1" width="100" height="11"/>
 					<textElement textAlignment="Right">
@@ -273,6 +273,42 @@ $P{pUserId}]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{inovicenP001Paid}.add($V{inovicenP005Paid})]]></textFieldExpression>
 				</textField>
+				<line>
+					<reportElement uuid="affd2bc3-df91-4415-93a4-a56c35911ec2" x="522" y="12" width="50" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.25"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="bc81c243-0d94-401c-b501-d5af1e7b539a" x="522" y="14" width="50" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.25"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="defbb565-0b06-4f2d-80d3-eddc16608504" x="470" y="12" width="50" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.25"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="a4aaa07e-7141-426e-8cf8-3398927233a0" x="470" y="14" width="50" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.25"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="49919081-3c76-451c-b89e-8ad0a600bd21" x="418" y="12" width="50" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.25"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="eb63b54e-c1ee-47a9-a647-357c5b8fcd25" x="418" y="14" width="50" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.25"/>
+					</graphicElement>
+				</line>
 			</band>
 		</groupFooter>
 	</group>
