@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.projects.BatchDefaultDto;
+import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -231,6 +232,19 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 	}
 	
+	@RequestMapping(value = "/crewTimecardController/getHolidayList", method = RequestMethod.POST)
+	public @ResponseBody
+	List<HolidayDateDto> getHolidayList(String clientType, String timecardType, 
+			Integer contractId, String unionId, String startOfWeek, String endOfWeek,
+			Long timecardHeaderId, Integer projectEmployeeId)
+	{
+		logger.info("CrewTimecardController -> getHolidayList");
+		try {
+			return this.crewTimecardService.getHolidayDateList(clientType, timecardType, contractId, unionId, startOfWeek, endOfWeek, timecardHeaderId, projectEmployeeId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 	
 	@RequestMapping(value = "/crewTimecardController/getBatchDefaultList", method = RequestMethod.GET)
 	public @ResponseBody

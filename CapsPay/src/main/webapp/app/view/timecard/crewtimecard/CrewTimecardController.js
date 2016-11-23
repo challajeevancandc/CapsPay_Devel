@@ -1250,18 +1250,70 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						dateField.setValue(startDate);
 					}
 				}
+				// Get Holiday Dates in timecard week.
+				var holidayList = [];
+				Ext.Ajax.request({
+					url : 'crewTimecardController/getHolidayList',
+					timeout : 360000,
+					async: false,
+					method : 'POST',
+					headers : { 'Accept' : 'application/json' },
+					params : {
+						clientType: me.crewTimecardData.clientType,
+						timecardType: me.crewTimecardData.timecardType,
+						contractId: me.crewTimecardData.contractId,
+						unionId: me.crewTimecardData.unionId,
+						startOfWeek: startOfWeek,
+						endOfWeek: Ext.Date.add(new Date(dateField.getValue()), Ext.Date.DAY, 7),
+						timecardHeaderId: 0,
+						projectEmployeeId: me.crewTimecardData.projectEmployeeId
+					},
+					success : function(response) {
+						try {
+							holidayList = Ext.decode(response.responseText);
+							if (Ext.isArray(holidayList) == false){
+								holidayList = [];
+							}
+						} catch (ex) { }
+					},
+					failure : function(response) {
+						if (response.responseText) {
+							Ext.Msg.alert('Error', response.responseText);
+						} else {
+							Ext.Msg.alert('Whoops', 'Something wrong happened!');
+						}
+					}
+				});
+				
 				var timecardDayList = me.getStore('timecardDayList');
+				var noHolidayDates = true;
 				for (var j = 0; j < timecardDayList.getCount(); j++ ) {
 					var record = timecardDayList.getAt(j);
 					// record.set('gridDate', startDate);
 					record.set('gridDate', Ext.util.Format.date(startDate, 'Y-m-d'));
 					// record.set('gridDayOfWeek', startDate.getDay());
+					
+					record.set('isHoliday', false);
+					record.set('isContractUnionHoliday', false);
+					// Update Holiday Flags.
+					for (var k = 0; k < holidayList.length; k++){
+						if (holidayList[k].holidayDate == Ext.util.Format.date(startDate, 'Y-m-d')){
+							if (noHolidayDates){
+								noHolidayDates = false;
+							}
+							record.set('isHoliday', true);
+							record.set('isContractUnionHoliday', true);
+						}
+					}
 					record.commit();
 					startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
-					record.set('isHoliday', false);
 				}
 				me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(dateField.getValue()), Ext.Date.DAY, 7);
-				me.lookupReference('holidayColumn').hide();
+				if(noHolidayDates){
+					me.lookupReference('holidayColumn').hide();
+				} else {
+					me.lookupReference('holidayColumn').show();
+				}
 				me.isStartOfWeekChanged = 1;
 				if (me.requestType == "CopyTimesSameEmployee") {
 					me.checkBatchDefaultsForRetainTC();
@@ -4920,6 +4972,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardDay.isDust = (timecardDay.isDust ? 1 : 0);
 					timecardDay.isHalfDay = (timecardDay.isHalfDay ? 1 : 0);
 					timecardDay.isHoliday = (timecardDay.isHoliday ? 1 : 0);
+					timecardDay.isContractUnionHoliday = (timecardDay.isContractUnionHoliday ? 1 : 0);
 					timecardDay.isIdle = (timecardDay.isIdle ? 1 : 0);
 					timecardDay.isMakeup = (timecardDay.isMakeup ? 1 : 0);
 					timecardDay.isNdb = (timecardDay.isNdb ? 1 : 0);
