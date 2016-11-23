@@ -243,7 +243,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (clientName == null) {
 				clientName = "%";
 			} else {
-				clientName = "%" + clientName.trim() + "%";
+				clientName = clientName.trim() + "%";
 			}
 			return clientDao.getClientTkComboList(eorId, clientId, clientName);
 		} catch (Exception e) {
