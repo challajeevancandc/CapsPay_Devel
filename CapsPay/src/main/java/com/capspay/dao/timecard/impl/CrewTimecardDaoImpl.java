@@ -134,12 +134,13 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 	
 	@Override
-	public List<HolidayDateDto> getWorkWeeksHolidayList(Long timecardHeaderId, String startOfWeek, String endOfWeek) {
+	public List<HolidayDateDto> getWorkWeeksHolidayList(Long timecardHeaderId, Integer projectEmployeeId, String startOfWeek, String endOfWeek) {
 		logger.info("CrewTimecardDaoImpl -> getWorkWeeksHolidayList");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("startOfWeek", startOfWeek);
 		params.put("endOfWeek", endOfWeek);
+		params.put("projectEmployeeId", projectEmployeeId);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getWorkWeeksHolidayList", params);
 	}
 	
