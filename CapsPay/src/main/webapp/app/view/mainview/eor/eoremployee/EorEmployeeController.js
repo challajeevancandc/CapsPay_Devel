@@ -3024,10 +3024,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	/* Deduction Tab Starts */
 	onClientEnter : function(field, e) {
+		var me = this;
 		if (e.getKey() == e.ENTER) {
 			Helper.setClientId(0);
 			me.clientSearch = true;
-			this.refreshClientList();
+			me.refreshClientList();
 		}
 	},
 
@@ -3037,7 +3038,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var clientCombo = me.lookupReference('clientCombo');
 		if (Helper.getClientId() > 0) {
 			// if user locked to one client, don't fetch data
-			var clientStore = this.getStore('clientTKComboList');
+			var clientStore = me.getStore('clientTKComboList');
 
 			// search for client name in existing store data if not find then make remote method call to feth client list
 			var recordIndex = clientStore.findExact('clientName', clientCombo.getRawValue(), 0, true, false, false);
@@ -3080,12 +3081,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					if (records.length == 1) {
 						// if only one record is there then select the client automatically
 						var selectedRecord = clientStore.getAt(0);
+						if (selectedRecord == null) {
+							selectedRecord = records[0];
+							me.clientSelectedRecord = selectedRecord; 
+						}
 						clientCombo.select(selectedRecord);
 						clientCombo.fireEvent('select', clientCombo, selectedRecord);
 					} else if (records.length == 0) {
 						Helper.showMessage('Information', 'The client you entered does not exist.', null, Ext.MessageBox.INFO);
 						// if client is not there then load default client list
-						me.getClientList(eorId, '', 0);
+//						me.getClientList(eorId, '', 0);
 					} else {
 						if (me.clientSearch == true) {
 							me.clientSearch = true;
@@ -3104,7 +3109,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (e.getKey() == e.ENTER) {
 			var unionCombo = me.lookupReference('unionLocalCombo');
 			me.unoinSearch = true;
-			this.getUnionList(unionCombo.getRawValue(), null);
+			me.getUnionList(unionCombo.getRawValue(), null);
 		}
 	},
 
@@ -3186,12 +3191,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		} else {
 			me.hideTKFields();
 		}
-
 	},
 
 	onEorEmployeeDeductionTypeSelect : function(cmb, record, eOpts) {
 		var me = this;
-		// me.getStore('clientTKComboList').reset();
 		var deductionType = cmb.getSelectedRecord();
 		var calculateOnCmb = me.lookupReference('calculateOnCmb');
 		var calculateByCmb = me.lookupReference('calculateByCmb');
@@ -3321,6 +3324,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var tk8 = me.lookupReference('tk8');
 		var tk9 = me.lookupReference('tk9');
 		var tk10 = me.lookupReference('tk10');
+		if (client == null && me.clientSelectedRecord) {
+			client = me.clientSelectedRecord
+		}
 		if (client) {
 			tk1.setFieldLabel(client.get('tk1Name'));
 			if (client.get('tk1Allow') == '1') {
@@ -3401,6 +3407,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				tk10.setValue('');
 				tk10.hide();
 			}
+			me.clientSelectedRecord = null;
 		}
 	},
 
@@ -3472,7 +3479,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	isEorEmployeeDeductionClientCheck : function() {
 		var me = this;
-
 		if (me.isEorEmployeeDeductionValid()) {
 			var currentForm = me.lookupReference('eorEmployeeDeductionForm').getValues();
 			var gridListStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
@@ -4110,7 +4116,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onDeleteEorEmployeeGarnishmentBtnClick : function(btn) {
 		var me = this;
-		// var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
 		me.currentForm = me.loadGarnishmentTypeForm();
 		me.currentGrid = me.lookupReference('eorEmployeeGarnishmentGrid');
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
@@ -4447,12 +4452,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	/* State W4 Starts */
 	onStateW4ComboSelect : function(cmb, record, eopts) {
 		var me = this;
-		// write code here after report combo select
+		// write code here after state combo select
 		me.lookupReference('fieldSetStateW4Param').removeAll(true);
 		// clearing all reference holder of child items of this
 		// container
 		me.lookupReference('fieldSetStateW4Param').clearReferences();
-		// get report params based upon report code
+		// get state params based upon state code
 		if (cmb.getSelectedRecord()) {
 			if (cmb.getRawValue() != '---') {
 				me.getStateParams(cmb.getSelectedRecord().get('abbreviation'), cmb.getSelectedRecord().get('effectiveDate'), me.lookupReference('eorEmployeeId').getValue());
@@ -4462,7 +4467,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	getStateParams : function(state, effectiveDate, eorEmployeeId) {
 		var me = this;
-		// get the params list based upon report code
+		// get the params list based upon state code
 		var stateParamsStore = Helper.getStoreObject('eorEmployeeController/getW4StateParamsList', 'CapsPay.model.eor.StateParams', {
 			'state' : state,
 			'effectiveDate' : effectiveDate,
@@ -4478,8 +4483,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 
 	buildStateParamsUI : function(paramsList) {
-		// var selectedReport = this.lookupReference('stateW4Cmb').getSelection();
-		var stateParamsFieldSet = this.lookupReference('fieldSetStateW4Param');
+		var me = this;
+		var stateParamsFieldSet = me.lookupReference('fieldSetStateW4Param');
 		var hiddenfield = Ext.create('Ext.container.Container', {
 			items : [{
 				xtype : 'hiddenfield',
@@ -4494,161 +4499,156 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var fields = null;
 			switch (parameterType) {
 				case 'FILINGSTATUS':
-					fields = this.createCombo(paramsList[i], i);
+					fields = me.createCombo(paramsList[i], i);
 					break;
 				case 'PERCENTSTATE':
-					fields = this.createCombo(paramsList[i], i);
+					fields = me.createCombo(paramsList[i], i);
 					break;
 				case 'SUPPLEMENTAL':
-					fields = this.createCombo(paramsList[i], i);
+					fields = me.createCombo(paramsList[i], i);
 					break;
 				case 'WITHHOLDINGCODE':
-					fields = this.createCombo(paramsList[i], i);
+					fields = me.createCombo(paramsList[i], i);
 					break;
 				case 'RATETABLE':
-					fields = this.createCombo(paramsList[i], i);
+					fields = me.createCombo(paramsList[i], i);
 					break;
 				case 'ADDITIONALVETERAN':
-					fields = this.createCombo(paramsList[i], i);
+					fields = me.createCombo(paramsList[i], i);
 					break;
 				case 'ALLOWANCEBASEDONSPECIALDEDUCTION':
-					fields = this.createCombo(paramsList[i], i);
+					fields = me.createCombo(paramsList[i], i);
 					break;
 				case 'PREDOMINANT_CITY':
-					fields = this.createCombo(paramsList[i], i);
+					fields = me.createCombo(paramsList[i], i);
 					break;
 				case 'PERSONALEXEMPTION':
-					fields = this.createCombo(paramsList[i], i);
+					fields = me.createCombo(paramsList[i], i);
 					break;
 
 				case 'BASICALLOWANCES':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'ADDITIONALALLOWANCES':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'TOTALALLOWANCES':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'REGULARALLOWANCES':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'DEPENDENTS':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'DEPENDENTALLOWANCES':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'TOTALDEPENDENTS':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'WORKING_IN_NON_RECIPROCAL':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'TOTALEXEMPTIONAMT':
-					fields = this.createCustomNumberField(paramsList[i], i);
+					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 				case 'TOTALALLOWANCESNYC':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'NUMBERDEPENDENTS':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'ALLOWANCEBASEDONDEDUCTIONSOPTIONAL':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'AGEANDBLINDNESSEXEMPTIONS':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'DEPENDENTEXEMPTIONS':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'PERSONALEXEMPTIONS':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 				case 'PERSONALALLOWANCES':
-					fields = this.createNumberField(paramsList[i], i);
+					fields = me.createNumberField(paramsList[i], i);
 					break;
 
 				case 'ADDITIONALWITHHOLDING':
-					fields = this.createCustomNumberField(paramsList[i], i);
+					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 				case 'REDUCEDWITHHOLDING':
-					fields = this.createCustomNumberField(paramsList[i], i);
+					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 				case 'ADDITIONALWH-NYC':
-					fields = this.createCustomNumberField(paramsList[i], i);
+					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 				case 'ADDITIONALWH-YONKERS':
-					fields = this.createCustomNumberField(paramsList[i], i);
+					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 				case 'ADDITIONALWHPERCENTAGE':
-					fields = this.createCustomNumberField(paramsList[i], i);
+					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 				case 'COUNTYPERCENT':
-					fields = this.createCustomNumberField(paramsList[i], i);
+					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 				case 'NONRESPERCENTAGE':
-					fields = this.createCustomNumberField(paramsList[i], i);
+					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 
 				case 'EXEMPT':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'LOWINCOMETAXRATES':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'TEXARKANARESIDENT':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'POLITICALSUBDIVISION':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'NONRESCERTIFICATE':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'PERSONALBLINDNESS':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'SPOUSEBLINDNESS':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'HEADOFHOUSEHOLD':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'FULLTIMESTUDENT':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'RESIDENT':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'MINIMUMRATE':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'OPTIONALMARRIED':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case 'TWOEARNERPERCENT':
-					fields = this.createRadioField(paramsList[i], i);
+					fields = me.createRadioField(paramsList[i], i);
 					break;
 
 				default:
 					console.log('REPORT PARAMETER NOT FOUND!');
 					break;
-
 			}
 			if (fields != null)
 				stateParamsFieldSet.add(fields);
 		}
-		stateParamsFieldSet.add(this.createUpdateUser(paramsList[0], 0));
+		stateParamsFieldSet.add(me.createUpdateUser(paramsList[0], 0));
 		// perform sizing of child items
-		this.getView().updateLayout();
-		// this.lookupReference('formSubmitReport').doLayout();
-		// build dependency
-		// this.buildDependencies();
+		me.getView().updateLayout();
 	},
 	createUpdateUser : function(record, i, defaultValues) {
-		// var me = this;
 		var updateDatetime = record.get('updateDatetime').substring(0, 10);
 		if (updateDatetime == '1970-01-01') {
 			updateDatetime = '';
@@ -4692,7 +4692,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				xtype : 'customtextfield',
 				fieldLabel : 'eorEmployeeW4State Id',
 				hidden : true,
-				// reference : 'eorEmployeeW4StateId'+i,
 				value : record.get('eorEmployeeW4StateId'),
 				name : 'eorEmployeeW4StateId',
 				anchor : '70%'
@@ -4700,7 +4699,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				xtype : 'customtextfield',
 				fieldLabel : 'internalParamName',
 				hidden : true,
-				// reference : 'internalParamName'+i,
 				name : 'internalParamName',
 				value : record.get('internalParamName'),
 				anchor : '70%'
@@ -4712,18 +4710,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				selectOnFocus : true,
 				minWidth : 500,
 				margin : '5 0 0 0',
-				// valueField : 'sourceStateValue',
-				// displayField : 'sourceStateValue',
 				value : record.get('defaultValue'),
 				queryMode : 'local',
 				store : me.populateStore(record),
 				name : 'paramValue',
 				itemId : 'combo' + i
-			// reference : 'combo' + i
 			}, {
 				xtype : 'image',
 				width : 17,
 				margin : '10 0 0 2',
+				alt: 'image',
 				src : '../CapsPay/resources/images/Info.png',// Helper.getTooltip(),
 				listeners : {
 					render : function(p) {
@@ -4753,7 +4749,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	createNumberField : function(record, i, defaultValues) {
 		defaultValues = null;
-		// var cbGenericTextFieldRef = 'cbGenericTextField' + i;
 		var genericNumberField = Ext.create('Ext.form.Panel', {
 			layout : {
 				type : 'column',
@@ -4773,7 +4768,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				xtype : 'customtextfield',
 				fieldLabel : 'internalParamName',
 				hidden : true,
-				// reference : 'internalParamName'+i,
 				name : 'internalParamName',
 				value : record.get('internalParamName'),
 				anchor : '70%'
@@ -4790,11 +4784,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				value : record.get('defaultValue'),
 				name : 'paramValue',
 				itemId : 'nf' + i
-			// reference : 'nf' + i
 			}, {
 				xtype : 'image',
 				width : 17,
 				margin : '10 0 0 2',
+				alt: 'image',
 				src : '../CapsPay/resources/images/Info.png',// Helper.getTooltip(),
 				listeners : {
 					render : function(p) {
@@ -4843,7 +4837,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				xtype : 'customtextfield',
 				fieldLabel : 'internalParamName',
 				hidden : true,
-				// reference : 'internalParamName'+i,
 				name : 'internalParamName',
 				value : record.get('internalParamName'),
 				anchor : '70%'
@@ -4857,11 +4850,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				value : record.get('defaultValue'),
 				name : 'paramValue',
 				itemId : 'customnf' + i
-			// reference : 'customnf' + i
 			}, {
 				xtype : 'image',
 				width : 17,
 				margin : '10 0 0 2',
+				alt: 'image',
 				src : '../CapsPay/resources/images/Info.png',// Helper.getTooltip(),
 				listeners : {
 					render : function(p) {
@@ -4910,7 +4903,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				xtype : 'customtextfield',
 				fieldLabel : 'internalParamName',
 				hidden : true,
-				// reference : 'internalParamName'+i,
 				name : 'internalParamName',
 				value : record.get('internalParamName'),
 				anchor : '70%'
@@ -5112,7 +5104,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onEorEmployeeW4StateAddUpdateBtnClick : function(deleted) {
 		var me = this;
-
 		var formCount = me.lookupReference('hfCount').getValue();
 		var state = me.lookupReference('stateW4Cmb').getValue();
 		var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
@@ -5126,10 +5117,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			eorEmployeeW4StateForm.updateUser = Helper.getLoginUserId();
 			eorEmployeeW4StateList.push(eorEmployeeW4StateForm);
 		}
-		// if (me.lookupReference('eorEmployeeW4StateForm').isValid()) {
-		// currentForm.updateUser = Helper.getLoginUserId();
 
-		this.showProgressWindow('Updating, please wait...', 'Updating...');
+		me.showProgressWindow('Updating, please wait...', 'Updating...');
 		if (deleted == 0) {
 			Ext.Ajax.request({
 				url : 'eorEmployeeController/saveOrUpdateEorEmployeeW4State',
@@ -5201,7 +5190,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('fieldSetStateW4Param').clearReferences();
 			me.lookupReference('stateW4Cmb').reset();
 		}
-		// }
 	},
 
 	onVendorNumberChange : function(field, newValue, oldValue) {
