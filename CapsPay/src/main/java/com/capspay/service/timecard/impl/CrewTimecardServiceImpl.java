@@ -316,11 +316,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										|| crewTimecardHeader.getBatchStatus().equalsIgnoreCase("InReview");		
 		 */
 		//if (isBatchOpen) {
-		if("COMMERCIAL".equalsIgnoreCase(crewTimecardHeader.getClientType()) || ("1DSAG".equalsIgnoreCase(crewTimecardHeader.getTimecardType())) ) {
-			 holidayList = crewTimecardDao.getWorkWeeksHolidayListForContractUnion(crewTimecardHeader.getContractId(), crewTimecardHeader.getUnionId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
-		} else {
-			 holidayList = crewTimecardDao.getWorkWeeksHolidayList(crewTimecardHeader.getTimecardHeaderId(), crewTimecardHeader.getProjectEmployeeId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
-		}
+		holidayList = this.getHolidayDateList(crewTimecardHeader.getClientType(), crewTimecardHeader.getTimecardType(), crewTimecardHeader.getContractId(), 
+							crewTimecardHeader.getUnionId(), crewTimecardHeader.getStartOfWeek(), endOfWeek, 
+							crewTimecardHeader.getTimecardHeaderId(), crewTimecardHeader.getProjectEmployeeId());
 		
 		//Default Holiday Ind in Grid
 		for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
