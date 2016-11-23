@@ -25,7 +25,7 @@ public interface CrewTimecardDao {
 
 	List<HolidayDateDto> getWorkWeeksHolidayListForContractUnion(Integer contractId, String unionId, String startOfWeek, String endOfWeek);
 
-	List<HolidayDateDto> getWorkWeeksHolidayList(Long timecardHeaderId, String startOfWeek, String endOfWeek);
+	List<HolidayDateDto> getWorkWeeksHolidayList(Long timecardHeaderId, Integer projectEmployeeId, String startOfWeek, String endOfWeek);
 
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId);
 

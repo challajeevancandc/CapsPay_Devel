@@ -1602,6 +1602,7 @@ public class HtgServiceImpl implements HtgService
 					|| payCode.equals("MC1X")) {
 				// Don't use Grid and always 1X
 				overrideMultiplier = 100;
+				punchData.setMultiplier(MULTIPLIER_100X);
 				if (payCode.equals(PAY_CODE_GUAR_1X_P)) {
 					// TODO: Use check premium guarantee
 				}
