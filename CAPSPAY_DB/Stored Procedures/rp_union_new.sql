@@ -1055,7 +1055,7 @@ AS
                WHEN 'Rate Group' THEN
                  rate_group
                WHEN 'Employee' THEN
-                 CONVERT(VARCHAR(255), eor_employee_id)
+                 CONVERT(VARCHAR(255), invoice_num)
                ELSE
                  CONVERT(VARCHAR(255), invoice_num)
              END AS aggregate_by,
@@ -1195,7 +1195,8 @@ AS
              CONVERT(DECIMAL(18, 2), SUM(union_dues)) AS union_dues,
              CONVERT(DECIMAL(18, 2), SUM([401k])) AS [401k],
              CONVERT(DECIMAL(18, 2), SUM(iap_amount)) AS iap_amount,
-             is_negative_adjustment
+             is_negative_adjustment,
+		   is_dga
       INTO   #tmp_ded
       FROM   (
              --fringes
@@ -1206,7 +1207,10 @@ AS
                         0.00 AS union_dues,
                         iif(fr_type.is_401k = 1, tcf.fringe_amount, 0.00) AS [401k],
                         iif(fr_type.fringe_sub_type LIKE '%IAP%', tcf.fringe_amount, 0.00) AS iap_amount,
-                        isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment
+                        isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment,
+                         iif((frl.is_incl_vacation = 1
+                              AND frl.is_incl_holiday = 0
+                              AND frl.is_incl_gross = 0), 1, 0) AS is_dga
              FROM       Capspay.Pr_Invoice inv
              INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                AND pb.is_deleted = 0
@@ -1241,7 +1245,8 @@ AS
                          iif(UPPER(ded_class.description) = 'UNION DUES', isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
                          iif(UPPER(ded_class.description) = '401K', isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
                          0.00 AS iap_amount,
-                         isnull(tcha.is_negative_adjustment, 0)
+                         isnull(tcha.is_negative_adjustment, 0),
+					0 AS is_dga
               FROM       #tmp_tch_keys tchk
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tchk.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
@@ -1272,7 +1277,7 @@ AS
         batch_id,
         eor_employee_id,
         schedule_occupation_id,
-        is_negative_adjustment
+        is_negative_adjustment,is_dga
 
       SELECT DISTINCT t.invoice_num,
              STUFF((SELECT DISTINCT
@@ -1370,6 +1375,7 @@ AS
                                AND d.invoice_num = gross.invoice_num
                                AND d.schedule_occupation_id = gross.schedule_occupation_id
                                AND d.is_negative_adjustment = gross.is_negative_adjustment
+						 AND d.is_dga=gross.is_dga_vacation
 
       --deductions update
       UPDATE #tmp_gross_results
@@ -1418,7 +1424,7 @@ AS
                        fringe_type_desc,
                        display_rate,
                        display_rate_type,
-                       SUM(emp_days) AS emp_days,
+                       SUM(IIF(is_negative_adjustment=1,-1*emp_days,emp_days)) AS emp_days,
                        SUM(pension_days) AS pension_days,
                        SUM(pension_hours) AS pension_hours,
                        SUM(pension_gross) AS pension_gross,
@@ -1635,7 +1641,7 @@ AS
                                                                             WHEN 'Rate Group' THEN
                                                                               t.rate_group
                                                                             WHEN 'Employee' THEN
-                                                                              CONVERT(VARCHAR(255), t.eor_employee_id)
+                                                                              CONVERT(VARCHAR(255), t.invoice_num)
                                                                             ELSE
                                                                               CONVERT(VARCHAR(255), t.invoice_num)
                                                                           END
@@ -1650,7 +1656,7 @@ AS
                WHEN 'Rate Group' THEN
                  rate_group
                WHEN 'Employee' THEN
-                 CONVERT(VARCHAR(255), eor_employee_id)
+                 CONVERT(VARCHAR(255), invoice_num)
                ELSE
                  CONVERT(VARCHAR(255), invoice_num)
              END AS aggregate_by,
@@ -1682,7 +1688,12 @@ AS
                ELSE
                  NULL
              END AS process_center_name,
-             fein_number,
+			              CASE @P_Aggregate_By
+               WHEN 'Invoice' THEN
+                 fein_number
+               ELSE
+                 NULL
+             END AS fein_number,
              iif(record_type = 'fringe', NULL, eor_employee_id) AS employee_number,
              iif(record_type = 'fringe', NULL, ssn) AS ssn,
              iif(record_type = 'fringe', NULL, employee_name) AS employee_name,
