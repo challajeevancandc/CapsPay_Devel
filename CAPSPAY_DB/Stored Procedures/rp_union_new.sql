@@ -1,32 +1,32 @@
 CREATE PROCEDURE [CapsPay].[rp_union_new] @P_Office              TINYINT,
-                                          @P_Client_Id           VARCHAR(Max),
-                                          @P_Project_Id          VARCHAR(Max),
-                                          @P_Invoice_Group_From  BIGINT,
-                                          @P_Invoice_Group_To    BIGINT,
-                                          @P_Invoice_From        BIGINT,
-                                          @P_Invoice_To          BIGINT,
-                                          @P_Batch_From          BIGINT,
-                                          @P_Batch_To            BIGINT,
-                                          @P_Union_Local_Id_From VARCHAR(Max),
-                                          @P_Union_Local_Id_To   VARCHAR(Max),
-                                          @P_Contract_Id_From    VARCHAR(Max),
-                                          @P_Contract_Id_To      VARCHAR(Max),
-                                          @P_Work_State_From     VARCHAR(Max),
-                                          @P_Work_State_To       VARCHAR(Max),
-                                          @P_Rate_Group_From     VARCHAR(Max),
-                                          @P_Rate_Group_To       VARCHAR(Max),
-                                          @P_Invoice_Date_From   DATE,
-                                          @P_Invoice_Date_To     DATE,
-                                          @P_Check_Date_From     DATE,
-                                          @P_Check_Date_To       DATE,
-                                          @P_Work_Date_From      DATE,
-                                          @P_Work_Date_To        DATE,
-                                          @P_Sort_By             VARCHAR(50),
-                                          @P_Aggregate_By        VARCHAR(50),
-                                          @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
-                                          @P_Print_Params        VARCHAR(1),
-                                          @P_Eor_Id              TINYINT,
-                                          @P_User_Id             INT
+                                         @P_Client_Id           VARCHAR(Max),
+                                         @P_Project_Id          VARCHAR(Max),
+                                         @P_Invoice_Group_From  BIGINT,
+                                         @P_Invoice_Group_To    BIGINT,
+                                         @P_Invoice_From        BIGINT,
+                                         @P_Invoice_To          BIGINT,
+                                         @P_Batch_From          BIGINT,
+                                         @P_Batch_To            BIGINT,
+                                         @P_Union_Local_Id_From VARCHAR(Max),
+                                         @P_Union_Local_Id_To   VARCHAR(Max),
+                                         @P_Contract_Id_From    VARCHAR(Max),
+                                         @P_Contract_Id_To      VARCHAR(Max),
+                                         @P_Work_State_From     VARCHAR(Max),
+                                         @P_Work_State_To       VARCHAR(Max),
+                                         @P_Rate_Group_From     VARCHAR(Max),
+                                         @P_Rate_Group_To       VARCHAR(Max),
+                                         @P_Invoice_Date_From   DATE,
+                                         @P_Invoice_Date_To     DATE,
+                                         @P_Check_Date_From     DATE,
+                                         @P_Check_Date_To       DATE,
+                                         @P_Work_Date_From      DATE,
+                                         @P_Work_Date_To        DATE,
+                                         @P_Sort_By             VARCHAR(50),
+                                         @P_Aggregate_By        VARCHAR(50),
+                                         @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
+                                         @P_Print_Params        VARCHAR(1),
+                                         @P_Eor_Id              TINYINT,
+                                         @P_User_Id             INT
 AS
   BEGIN
       SET Nocount ON;
@@ -215,7 +215,6 @@ AS
 
       IF @P_Show_Adjustment IS NULL
         SET @P_Show_Adjustment = 0 -- include
-
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
@@ -1055,7 +1054,7 @@ AS
                WHEN 'Project' THEN
                  proj_name
                WHEN 'Rate Group' THEN
-                 rate_group
+                 isnull(rate_group, '')
                WHEN 'Employee' THEN
                  CONVERT(VARCHAR(255), invoice_num)
                ELSE
@@ -1067,10 +1066,7 @@ AS
              work_end_date AS max_work_date,
              row_number()
                OVER(
-                 ORDER BY CASE @P_Aggregate_By WHEN 'Invoice' THEN CONVERT(VARCHAR(255), invoice_num) WHEN 'Project' THEN proj_name WHEN 'Rate Group' THEN rate_group WHEN 'Employee' THEN CONVERT(
-               VARCHAR (
-               255 ),
-               eor_employee_id) ELSE CONVERT(VARCHAR(255), invoice_num) END, eor_employee_id, schedule_occupation_id) AS rownum
+                 ORDER BY CASE @P_Aggregate_By WHEN 'Invoice' THEN CONVERT(VARCHAR(255), invoice_num) WHEN 'Project' THEN proj_name WHEN 'Rate Group' THEN rate_group WHEN 'Employee' THEN CONVERT( VARCHAR (255), invoice_num) ELSE CONVERT(VARCHAR(255), invoice_num) END, eor_employee_id, schedule_occupation_id) AS rownum
       INTO   #tmp_work_dates
       FROM   #tmp_gross_lines
 
@@ -1399,8 +1395,18 @@ AS
       FROM   (
              --gross
              SELECT    record_type,
-                       tcg.invoice_num,
-                       invb.batch_id,
+                       CASE
+                         WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                           tcg.invoice_num
+                         ELSE
+                           NULL
+                       END AS invoice_num,
+                       CASE
+                         WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                           invb.batch_id
+                         ELSE
+                           NULL
+                       END AS batch_id,
                        job_number,
                        contract_type,
                        union_name,
@@ -1408,8 +1414,18 @@ AS
                        contract_name,
                        corp_name,
                        client_name,
-                       proj_name,
-                       check_date,
+                         CASE
+                           WHEN @P_Aggregate_By = 'Rate Group' THEN
+                             NULL
+                           ELSE
+                             proj_name
+                         END AS proj_name,
+                         CASE
+                           WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                             check_date
+                           ELSE
+                             NULL
+                         END AS check_date,
                        process_center_name,
                        fein_number,
                        eor_employee_id,
@@ -1445,8 +1461,18 @@ AS
              LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
              GROUP     BY
                record_type,
-               tcg.invoice_num,
-               invb.batch_id,
+               CASE
+                 WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                   tcg.invoice_num
+                 ELSE
+                   NULL
+               END,
+               CASE
+                 WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                   invb.batch_id
+                 ELSE
+                   NULL
+               END,
                job_number,
                contract_type,
                union_name,
@@ -1454,8 +1480,18 @@ AS
                contract_name,
                corp_name,
                client_name,
-               proj_name,
-               check_date,
+CASE
+                           WHEN @P_Aggregate_By = 'Rate Group' THEN
+                             NULL
+                           ELSE
+                             proj_name
+                         END,
+                         CASE
+                           WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                             check_date
+                           ELSE
+                             NULL
+                         END,
                process_center_name,
                fein_number,
                eor_employee_id,
@@ -1477,8 +1513,18 @@ AS
               UNION ALL
               --fringes
               SELECT     '02-feedtot' AS record_type,
-                         inv.invoice_num,
-                         invb.batch_id,
+                         CASE
+                           WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                             inv.invoice_num
+                           ELSE
+                             NULL
+                         END AS invoice_num,
+                         CASE
+                           WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                             invb.batch_id
+                           ELSE
+                             NULL
+                         END AS batch_id,
                          proj.job_number,
                          cont_type.contract_type,
                          un.description AS union_name,
@@ -1486,8 +1532,18 @@ AS
                          cont.contract_name,
                          eor.corp_name,
                          cl.client_name,
-                         proj.proj_name,
-                         ig.pay_date,
+                         CASE
+                           WHEN @P_Aggregate_By = 'Rate Group' THEN
+                             NULL
+                           ELSE
+                             proj.proj_name
+                         END AS proj_name,
+                         CASE
+                           WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                             ig.pay_date
+                           ELSE
+                             NULL
+                         END AS pay_date,
                          ofc.process_center_name,
                          cl.fein_number,
                          NULL AS eor_employee_id,
@@ -1601,8 +1657,18 @@ AS
                          AND (fr_type.is_holiday = 0
                               AND fr_type.is_vacation = 0)
               GROUP      BY
-                inv.invoice_num,
-                invb.batch_id,
+                CASE
+                  WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                    inv.invoice_num
+                  ELSE
+                    NULL
+                END,
+                CASE
+                  WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                    invb.batch_id
+                  ELSE
+                    NULL
+                END,
                 proj.job_number,
                 cont_type.contract_type,
                 un.description,
@@ -1610,8 +1676,18 @@ AS
                 cont.contract_name,
                 eor.corp_name,
                 cl.client_name,
-                proj.proj_name,
-                ig.pay_date,
+                         CASE
+                           WHEN @P_Aggregate_By = 'Rate Group' THEN
+                             NULL
+                           ELSE
+                             proj.proj_name
+                         END,
+                         CASE
+                           WHEN @P_Aggregate_By IN ('Invoice','Employee') THEN
+                             ig.pay_date
+                           ELSE
+                             NULL
+                         END,
                 cl.fein_number,
                 ofc.process_center_name,
                 tcf.fringe_effective_date,
@@ -1634,18 +1710,18 @@ AS
       FROM   #tmp_results t
              INNER JOIN #generic_dates_stuff4 wd ON wd.eor_employee_id = t.eor_employee_id
                                                     AND wd.schedule_occupation_id = t.schedule_occupation_id
-                                                    AND wd.aggregate_by = CASE @P_Aggregate_By
-                                                                            WHEN 'Invoice' THEN
-                                                                              CONVERT(VARCHAR(255), t.invoice_num)
-                                                                            WHEN 'Project' THEN
-                                                                              t.proj_name
-                                                                            WHEN 'Rate Group' THEN
-                                                                              t.rate_group
-                                                                            WHEN 'Employee' THEN
-                                                                              CONVERT(VARCHAR(255), t.invoice_num)
-                                                                            ELSE
-                                                                              CONVERT(VARCHAR(255), t.invoice_num)
-                                                                          END
+                                                    AND isnull(wd.aggregate_by, '') = CASE @P_Aggregate_By
+                                                                                        WHEN 'Invoice' THEN
+                                                                                          CONVERT(VARCHAR(255), t.invoice_num)
+                                                                                        WHEN 'Project' THEN
+                                                                                          t.proj_name
+                                                                                        WHEN 'Rate Group' THEN
+                                                                                          isnull(t.rate_group, '')
+                                                                                        WHEN 'Employee' THEN
+                                                                                          CONVERT(VARCHAR(255), t.invoice_num)
+                                                                                        ELSE
+                                                                                          CONVERT(VARCHAR(255), t.invoice_num)
+                                                                                      END
       WHERE  record_type = '01-empdtl'
 
       --Results Output
