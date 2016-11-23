@@ -9,6 +9,8 @@ CREATE PROCEDURE [CapsPay].[usp_get_batches_list] (@P_Client_Id      INT,
                                                    @P_Is_Client_User BIT)
 AS
   BEGIN
+  SET NOCOUNT ON;
+  SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       WITH Batch_notes_count(batchid, notes)
            AS (SELECT     Txt.parent_key AS Batchid,
                           COUNT(*) AS Notes
