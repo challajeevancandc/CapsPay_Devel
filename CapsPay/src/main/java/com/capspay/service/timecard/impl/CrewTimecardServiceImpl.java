@@ -319,9 +319,17 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if("COMMERCIAL".equalsIgnoreCase(crewTimecardHeader.getClientType()) || ("1DSAG".equalsIgnoreCase(crewTimecardHeader.getTimecardType())) ) {
 			 holidayList = crewTimecardDao.getWorkWeeksHolidayListForContractUnion(crewTimecardHeader.getContractId(), crewTimecardHeader.getUnionId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
 		} else {
-			 holidayList = crewTimecardDao.getWorkWeeksHolidayList(crewTimecardHeader.getTimecardHeaderId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
+			 holidayList = crewTimecardDao.getWorkWeeksHolidayList(crewTimecardHeader.getTimecardHeaderId(), crewTimecardHeader.getProjectEmployeeId(), crewTimecardHeader.getStartOfWeek(), endOfWeek);
 		}
 		
+		//Default Holiday Ind in Grid
+		for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
+			timecardDayDto.setIsContractUnionHoliday(0);
+			
+			if (timecardDayDto.getTimecardHeaderId() == null || timecardDayDto.getTimecardHeaderId() < 1 || crewTimecardHeader.getIsStartOfWeekChanged() == 1) {
+				timecardDayDto.setIsHoliday(0);
+			}
+		}
 		//Update Holiday Ind in Grid
 		for(HolidayDateDto holidayDateDto : holidayList) {
 			for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
@@ -334,13 +342,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			 		if (timecardDayDto.getTimecardHeaderId() == null || timecardDayDto.getTimecardHeaderId() < 1 || crewTimecardHeader.getIsStartOfWeekChanged() == 1) {
 			 			timecardDayDto.setIsHoliday(1);
 			 		} 
-				} else {
-					timecardDayDto.setIsContractUnionHoliday(0);
-					timecardDayDto.setIsHoliday(0);
 				}
 			}
-		}		
-		//}
+		}
 		
 		return crewTimecardHeader;
 	}
