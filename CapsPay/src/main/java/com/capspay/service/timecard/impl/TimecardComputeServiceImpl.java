@@ -2107,7 +2107,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				cdRule.setPayCode(EMPTY_STRING);
 				cdRule.setIsAnyIdleDayBreakWeek(1);
 
-				cdRule.setIsCountsToWorkWeek(1);
+				if (i == 0 && !isDownDay && htgDetails.getIsFirstWeek() == 1 && StringUtils.isBlank(tcd.getWorkStatus())) {
+					cdRule.setIsCountsToWorkWeek(0);
+				} else {
+					cdRule.setIsCountsToWorkWeek(1);
+				}
 
 				if (!TC_STATUS_DOWN.equalsIgnoreCase(workStatus)) {
 					// Display Error if not Down Day
