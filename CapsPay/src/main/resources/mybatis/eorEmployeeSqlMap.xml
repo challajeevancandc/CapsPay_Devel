@@ -717,7 +717,7 @@
   	</select>
   	
   	<select id="getI9DocumentsLIst" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeI9Dto">
-		SELECT 
+		SELECT TOP 1
 		        eI9.eor_employee_i9_id AS eorEmployeeI9Id,
 		        eI9.eor_employee_id AS eorEmployeeId,
 		        eI9.a_document AS documentA,
@@ -740,7 +740,9 @@
 		FROM    Capspay.Eo_Eor_Employee_I9 eI9
 		INNER JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = eI9.Updated_By 
 		WHERE	eI9.eor_employee_id = #{eorEmployeeId}
-				AND eI9.is_deleted = 0;
+				AND eI9.is_deleted = 0
+				AND (eI9.A_Document IS NOT NULL OR eI9.B_Document IS NOT NULL OR eI9.C_Document IS NOT NULL)
+		ORDER BY updateDatetime DESC
   	</select>
   	
   	<update id="deleteEorEmployeeData" parameterType="java.util.Map">
