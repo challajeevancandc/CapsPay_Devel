@@ -125,7 +125,7 @@
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="record_type" class="java.lang.String"/>
 	<field name="invoice_number" class="java.lang.Long"/>
-	<field name="batch" class="java.lang.Long"/>
+	<field name="batch" class="java.lang.String"/>
 	<field name="job_number" class="java.lang.String"/>
 	<field name="contract_type" class="java.lang.String"/>
 	<field name="union_name" class="java.lang.String"/>
