@@ -1061,13 +1061,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			dspLastName.hide();
 			dspGender.hide();
 			dspFirstName.hide();
-			dspEmployeeDataSSN.setValue();
-			dspLastName.setValue();
-			dspGender.setValue();
-			dspFirstName.setValue();
-
+			dspEmployeeDataSSN.setValue(txtEmployeeDataSSN.getValue());
+			dspLastName.setValue(txtLastName.getValue());
+			dspGender.setValue(cmbGender.getRawValue());
+			dspFirstName.setValue(txtFirstName.getValue());
+			
 			unlockSSN.hide();
-			lockSSN.hide();
+			lockSSN.show();
 		}
 		if (!Permission.isUserAuthorized('SSNVerfiedOverride', null)) {
 			unlockSSN.hide();
@@ -1104,10 +1104,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var unlockSSN = me.lookupReference('unlockSSN');
 		var lockSSN = me.lookupReference('lockSSN');
 		if (newValue) {
+			me.lookupReference('txtEmployeeDataSSN').show();
 			me.lookupReference('txtLastName').show();
 			me.lookupReference('cmbGender').show();
 			me.lookupReference('txtFirstName').show();
 
+			me.lookupReference('dspEmployeeDataSSN').hide();
 			me.lookupReference('dspLastName').hide();
 			me.lookupReference('dspGender').hide();
 			me.lookupReference('dspFirstName').hide();
@@ -1125,10 +1127,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var unlockSSN = me.lookupReference('unlockSSN');
 		var lockSSN = me.lookupReference('lockSSN');
 		if (newValue) {
+			me.lookupReference('dspEmployeeDataSSN').show();
 			me.lookupReference('dspLastName').show();
 			me.lookupReference('dspGender').show();
 			me.lookupReference('dspFirstName').show();
 			
+			me.lookupReference('txtEmployeeDataSSN').hide();
 			me.lookupReference('txtLastName').hide();
 			me.lookupReference('cmbGender').hide();
 			me.lookupReference('txtFirstName').hide();
@@ -1457,6 +1461,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.employeeDeleted = 0;
 			if (currentForm.isSsnVerified == "" || me.lookupReference('unlockSSN').getValue()) {
 				currentForm.isSsnVerified = 0;
+			} else if(me.lookupReference('lockSSN').getValue()) {
+				currentForm.isSsnVerified = 1;
 			}
 			if (currentForm.isPayToAgent == 0) {
 				currentForm.agentId = '';
@@ -1936,6 +1942,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			if (currentForm.isSsnVerified == "" || me.lookupReference('unlockSSN').getValue()) {
 				currentForm.isSsnVerified = 0;
+			} else if(me.lookupReference('lockSSN').getValue()) {
+				currentForm.isSsnVerified = 1;
 			}
 			currentForm.permanentAddressIsLatest = permanentAddressIsLatest ? 1 : 0;
 			currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;

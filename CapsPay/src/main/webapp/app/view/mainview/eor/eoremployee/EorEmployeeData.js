@@ -121,7 +121,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							hidden : true,
 							inputValue : 1,
 							uncheckedValue : 0,
-							margin : '0 0 0 40',
+							margin : '0 0 0 50',
 							name : 'unlockSSN',
 							reference : 'unlockSSN',
 							listeners : {
@@ -131,11 +131,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							xtype : 'checkbox',
 							fieldLabel : 'Lock',
 							labelWidth : 40,
-							maxWidth : 90,
+							minWidth : 50,
+							maxWidth : 70,
 							hidden : true,
 							inputValue : 1,
 							uncheckedValue : 0,
-							margin : '0 0 0 40',
+							margin : '0 0 0 10',
 							name : 'lockSSN',
 							reference : 'lockSSN',
 							listeners : {
