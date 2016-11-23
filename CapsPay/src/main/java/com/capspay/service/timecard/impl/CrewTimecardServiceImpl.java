@@ -1999,6 +1999,27 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return batchDefaults;
 	}
 	
+	@Override
+	public List<HolidayDateDto> getHolidayDateList(String clientType, String timecardType, 
+			Integer contractId, String unionId, String startOfWeek, String endOfWeek,
+			Long timecardHeaderId, Integer projectEmployeeId)
+	{
+		logger.info("CrewTimecardServiceImpl -> getHolidayDateList");
+		List<HolidayDateDto> holidayList = new ArrayList<HolidayDateDto>();
+		try
+		{
+			if("COMMERCIAL".equalsIgnoreCase(clientType) || ("1DSAG".equalsIgnoreCase(timecardType)) ) {
+				holidayList = crewTimecardDao.getWorkWeeksHolidayListForContractUnion(contractId, unionId, startOfWeek, endOfWeek);
+			} else {
+				holidayList = crewTimecardDao.getWorkWeeksHolidayList(timecardHeaderId, projectEmployeeId, startOfWeek, endOfWeek);
+			}
+		} catch(Exception e){
+			
+		}
+		
+		return holidayList;
+	}
+	
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {
 		this.crewTimecardDao = crewTimecardDao;
 	}

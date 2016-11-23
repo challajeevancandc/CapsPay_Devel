@@ -40,4 +40,8 @@ public interface CrewTimecardService {
 	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws ParseException, IllegalAccessException, InvocationTargetException;
 	
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId, Integer occupationId);
+	
+	List<com.capspay.dto.setup.HolidayDateDto> getHolidayDateList(String clientType, String timecardType, 
+			Integer contractId, String unionId, String startOfWeek, String endOfWeek,
+			Long timecardHeaderId, Integer projectEmployeeId);
 }
