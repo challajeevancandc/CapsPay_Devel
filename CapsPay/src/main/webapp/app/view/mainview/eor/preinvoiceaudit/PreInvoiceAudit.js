@@ -460,7 +460,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				handler : 'onACHDebitBtnClick'
 			}, {
 				xtype : 'button',
-				text : 'ACH Debit Approved',
+				text : 'Funds Received',
 				reference : 'achDebitApprovedBtn',
 				handler : 'onACHDebitApprovedBtnClick'
 			}, {
