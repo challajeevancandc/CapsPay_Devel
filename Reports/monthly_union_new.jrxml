@@ -163,6 +163,7 @@
 	<field name="rate_group" class="java.lang.String"/>
 	<field name="benefit_group" class="java.lang.String"/>
 	<field name="work_dates" class="java.lang.String"/>
+	<field name="fringe_effective_date" class="java.lang.String"/>
 	<field name="parameters" class="java.lang.String"/>
 	<variable name="SumHours" class="java.math.BigDecimal" resetType="Group" resetGroup="Summary" calculation="Sum">
 		<variableExpression><![CDATA[$F{emp_hours}]]></variableExpression>
@@ -192,7 +193,8 @@
 		<groupExpression><![CDATA[$F{union_id}
 + $F{contract_type}
 + $F{contract_name}
-+ $F{is_dga_vacation}]]></groupExpression>
++ $F{is_dga_vacation}
++ $F{fringe_effective_date}]]></groupExpression>
 		<groupFooter>
 			<band height="1"/>
 		</groupFooter>
