@@ -1252,7 +1252,8 @@ AS
                                                                  AND tc_ded.is_deleted = 0
                                                                  AND tc_ded.is_not_taken = 0
                                                                  AND (tc_ded.union_contract_deduction_id IS NOT NULL
-                                                                       OR tc_ded.eor_employee_deduction_id IS NOT NULL)
+                                                                       OR tc_ded.eor_employee_deduction_id IS NOT NULL 
+																	   OR tc_ded.Is_One_Time_Deduction = 1)
               INNER JOIN Capspay.Pr_Deduction_Type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
               INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
               INNER JOIN (SELECT tcg.timecard_header_id,
@@ -1797,6 +1798,7 @@ CASE
              rate_group,
              benefit_group,
              iif(record_type = 'fringe', NULL, work_dates) AS work_dates,
+			  NULL AS fringe_effective_date,
              @V_Param_String AS parameters
       FROM   #tmp_results
       WHERE  (@P_Rate_Group_From IS NULL
