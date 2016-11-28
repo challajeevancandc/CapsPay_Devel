@@ -199,17 +199,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
 				
-				// Currently hard coded for HNW. Assuming exempt employees don't get IDLE, DOWN and Travel work statuses. 
-				if ("HNW".equalsIgnoreCase(timecardDay.getWorkStatus()) || "HOLPAY".equalsIgnoreCase(timecardDay.getWorkStatus())) {
-					timecardGross.setPayTypeCode("HOLPAY");
-				} else {
-					if ("CREW2".equalsIgnoreCase(htgDetails.getTimecardType())) {
-						timecardGross.setPayTypeCode("DAY");	
-					} else {
-						timecardGross.setPayTypeCode("REG");	
-					}	
-				}
-				
 			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
 				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
 				workedHours = guaranteeHours.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
@@ -222,12 +211,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
 				
-				if ("CREW2".equalsIgnoreCase(htgDetails.getTimecardType())) {
-					timecardGross.setPayTypeCode("DAY");	
-				} else {
-					timecardGross.setPayTypeCode("REG");	
-				}
-
 			} else {
 				// Assuming hourly rate
 				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
@@ -235,6 +218,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setCalcPayRate(hourlyRate);
 				timecardGross.setHours(workedHours);
 				timecardGross.setGross(hourlyRate.multiply(workedHours));
+			}
+			
+			// Currently hard coded for HNW. Assuming exempt employees don't get IDLE, DOWN and Travel work statuses. 
+			if ("HNW".equalsIgnoreCase(timecardDay.getWorkStatus()) || "HOLPAY".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+				timecardGross.setPayTypeCode("HOLPAY");
+			} else {
+				if ("CREW2".equalsIgnoreCase(htgDetails.getTimecardType())) {
+					timecardGross.setPayTypeCode("DAY");	
+				} else {
+					timecardGross.setPayTypeCode("REG");	
+				}	
 			}
 
 			timecardGross.setHourlyPayRate(hourlyRate);
