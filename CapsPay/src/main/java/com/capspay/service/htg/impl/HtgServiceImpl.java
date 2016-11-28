@@ -1074,12 +1074,13 @@ public class HtgServiceImpl implements HtgService
 					}
 					
 					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
+					
 					if (punchData.getIsTravel() == 1) {
 						tcg.setPayTypeCode(TC_STATUS_TRAVEL);
 					} else if ("IDLE".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 						tcg.setPayTypeCode("IDLE");
-					} else if ("HNW".equalsIgnoreCase(timecardDay.getWorkStatus())) {
-						tcg.setPayTypeCode("HOL");
+					} else if ("HNW".equalsIgnoreCase(timecardDay.getWorkStatus()) || "HOLPAY".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+						tcg.setPayTypeCode("HOLPAY");
 					} else if ("CANC".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 						tcg.setPayTypeCode("CANC");
 					} else if ("HWDAY".equalsIgnoreCase(timecardDay.getWorkStatus())) {
@@ -1088,9 +1089,13 @@ public class HtgServiceImpl implements HtgService
 						tcg.setPayTypeCode("DOWN");
 					} else if ("WOT".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 						tcg.setPayTypeCode("WOT");
+					} else if ("HOL".equalsIgnoreCase(timecardDay.getWorkStatus()) && "HOLNOPAY".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+						tcg.setPayTypeCode("HOL");
 					} else {
 						tcg.setPayTypeCode(punchData.getPayType());
 					}
+					
+					
 					tcg.setMp1Units(0);
 					tcg.setMp2Units(0);
 					tcg.setActualWorkHours(tcg.getHours());
