@@ -1252,7 +1252,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 
 			if ((timecardDay.getHourlyPayRate().compareTo(scaleRate) < 0) 
-					  && (htgDetails.getIsAllowBelowScaleRate() == 0)
+					  && (htgDetails.getIsAllowBelowScaleRate() == 0 && originalTch.getIsAllowPayBelowScale() == 0)
 					  && (((timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK)) 
 						  || (timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA)))		//Work or HOA
 						  || (((originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_COMMERCIAL)) || (originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_FEATURE)))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday

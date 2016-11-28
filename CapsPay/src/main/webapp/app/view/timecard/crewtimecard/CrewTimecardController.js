@@ -4869,6 +4869,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.isDeductionCalculated = 0;
 			}
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
+			crewTimecardData.isAllowPayBelowScale = me.crewTimecardData.isAllowPayBelowScale;
 			// Client info
 			crewTimecardData.clientId = Helper.getClientId();
 			crewTimecardData.clientType = Helper.getClientType();
