@@ -198,10 +198,16 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setCalcPayRate(dailyRate);
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
-				if ("CREW2".equalsIgnoreCase(htgDetails.getTimecardType())) {
-					timecardGross.setPayTypeCode("DAY");	
+				
+				// Currently hard coded for HNW. Assuming exempt employees don't get IDLE, DOWN and Travel work statuses. 
+				if ("HNW".equalsIgnoreCase(timecardDay.getWorkStatus()) || "HOLPAY".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+					timecardGross.setPayTypeCode("HOLPAY");
 				} else {
-					timecardGross.setPayTypeCode("REG");	
+					if ("CREW2".equalsIgnoreCase(htgDetails.getTimecardType())) {
+						timecardGross.setPayTypeCode("DAY");	
+					} else {
+						timecardGross.setPayTypeCode("REG");	
+					}	
 				}
 				
 			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
