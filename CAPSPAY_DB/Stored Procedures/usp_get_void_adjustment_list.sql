@@ -60,7 +60,6 @@ AS
           SELECT     DISTINCT
                      Ps.pay_sheet_id
           FROM       Capspay.Ps_Pay_Sheet ps
-          INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON Emp_keys.eor_employee_id = Ps.eor_employee_id
           INNER JOIN Capspay.Ps_Payment pp ON Pp.pay_sheet_id = Ps.pay_sheet_id
                                               AND Pp.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
@@ -74,7 +73,7 @@ AS
           INNER JOIN Capspay.Cl_Client cl ON Cl.client_id = ig.client_id
                                              AND Cl.is_deleted = 0
           WHERE      (@P_Eor_Employee_Id IS NULL
-                       OR Emp_keys.eor_employee_id = @P_Eor_Employee_Id)
+                       OR ps.eor_employee_id = @P_Eor_Employee_Id)
                      AND (@P_Client_Id IS NULL
                            OR Cl.client_id = @P_Client_Id)
                      AND (@P_Project_Id IS NULL
@@ -114,9 +113,9 @@ AS
                                  RTRIM(LTRIM(Pmt.payment_status))
                              END AS Paymentstatus,
                              Pmt.payment_type AS Paymenttype,
-                             Emp_keys.eor_ssn AS Ssn,
-                             Emp_keys.eor_last_name AS Lastname,
-                             Emp_keys.eor_first_name AS Firstname,
+                             ps.Ssn AS Ssn,
+                             ps.Last_Name AS Lastname,
+                             ps.First_Name AS Firstname,
                              Ig.pay_date AS Paydate,
                              Bat.client_name AS Clientname,
                              Bat.proj_name AS Projectname,
@@ -130,7 +129,6 @@ AS
                   INNER JOIN #tmp_pay_sheets Zz ON Ps.pay_sheet_id = Zz.pay_sheet_id
                   INNER JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Ps.invoice_group_id
                                                             AND Ig.is_deleted = 0
-                  INNER JOIN Capspay.Vw_Employee_Keys Emp_keys ON Emp_keys.eor_employee_id = Ps.eor_employee_id
                   INNER JOIN Capspay.Aa_Bank Bank ON Bank.bank_id = Ig.bank_id
                   INNER JOIN (SELECT     Pp.pay_sheet_id,
                                          MIN(check_number) AS Min_check_number,
