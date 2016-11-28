@@ -216,20 +216,48 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeDataDto.setMessage("SSN " + eorEmployeeDataDto.getSsn() + " already exists " + type + "and cannot be duplicated. " + addOn);
 					return eorEmployeeDataDto;
 				}
-				eorEmployeeDataDto.setNraExpiryDate(eorEmployeeDataDto.getNraExpiryDate() == null || eorEmployeeDataDto.getNraExpiryDate().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getNraExpiryDate());
-				eorEmployeeDataDto.setTermDate(eorEmployeeDataDto.getTermDate() == null || eorEmployeeDataDto.getTermDate().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getTermDate());				
-				eorEmployeeDataDto.setEthnicity(eorEmployeeDataDto.getEthnicity() == null || eorEmployeeDataDto.getEthnicity().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getEthnicity());
-				eorEmployeeDataDto.setCitizenStatus(eorEmployeeDataDto.getCitizenStatus() == null || eorEmployeeDataDto.getCitizenStatus().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getCitizenStatus());
-				eorEmployeeDataDto.setEmployeeStatus(eorEmployeeDataDto.getEmployeeStatus() == null || eorEmployeeDataDto.getEmployeeStatus().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getEmployeeStatus());
-				eorEmployeeDataDto.setCheckMemo(eorEmployeeDataDto.getCheckMemo() == null || eorEmployeeDataDto.getCheckMemo().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getCheckMemo());
-				eorEmployeeDataDto.setWarningMessage(eorEmployeeDataDto.getWarningMessage() == null || eorEmployeeDataDto.getWarningMessage().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getWarningMessage());
-				eorEmployeeDataDto.setMiddleInitial(eorEmployeeDataDto.getMiddleInitial() == null || eorEmployeeDataDto.getMiddleInitial().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getMiddleInitial());
-				eorEmployeeDataDto.setHomeDepartment(eorEmployeeDataDto.getHomeDepartment() == null || eorEmployeeDataDto.getHomeDepartment().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getHomeDepartment());
-				eorEmployeeDataDto.setHomeDivision(eorEmployeeDataDto.getHomeDivision() == null || eorEmployeeDataDto.getHomeDivision().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getHomeDivision());
-				eorEmployeeDataDto.setHomeVenue(eorEmployeeDataDto.getHomeVenue() == null || eorEmployeeDataDto.getHomeVenue().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getHomeVenue());
-				eorEmployeeDataDto.setEmail(eorEmployeeDataDto.getEmail() == null || eorEmployeeDataDto.getEmail().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getEmail());
-				eorEmployeeDataDto.setPhone1(eorEmployeeDataDto.getPhone1() == null || eorEmployeeDataDto.getPhone1().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getPhone1());
-				eorEmployeeDataDto.setPhone2(eorEmployeeDataDto.getPhone2() == null || eorEmployeeDataDto.getPhone2().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getPhone2());
+				if (StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
+					eorEmployeeDataDto.setNraExpiryDate(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getTermDate())) {
+					eorEmployeeDataDto.setTermDate(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getEthnicity())) {
+					eorEmployeeDataDto.setEthnicity(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getCitizenStatus())) {
+					eorEmployeeDataDto.setCitizenStatus(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getEmployeeStatus())) {
+					eorEmployeeDataDto.setEmployeeStatus(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getCheckMemo())) {
+					eorEmployeeDataDto.setCheckMemo(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getWarningMessage())) {
+					eorEmployeeDataDto.setWarningMessage(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getMiddleInitial())) {
+					eorEmployeeDataDto.setMiddleInitial(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getHomeDepartment())) {
+					eorEmployeeDataDto.setHomeDepartment(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getHomeDivision())) {
+					eorEmployeeDataDto.setHomeDivision(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getHomeVenue())) {
+					eorEmployeeDataDto.setHomeVenue(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getEmail())) {
+					eorEmployeeDataDto.setEmail(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getPhone1())) {
+					eorEmployeeDataDto.setPhone1(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getPhone2())) {
+					eorEmployeeDataDto.setPhone2(null);
+				}
 				
 				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeMaster);
 
@@ -390,9 +418,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "P");
 					}
 					
-					eorEmployeePermanentAddress.setpAddressLine1(eorEmployeePermanentAddress.getpAddressLine1() ==  null || eorEmployeePermanentAddress.getpAddressLine1().equals(EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpAddressLine1());
-					eorEmployeePermanentAddress.setpAddressLine2(eorEmployeePermanentAddress.getpAddressLine2() ==  null || eorEmployeePermanentAddress.getpAddressLine2().equals(EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpAddressLine2());
-					eorEmployeePermanentAddress.setpState(eorEmployeePermanentAddress.getpState() ==  null || eorEmployeePermanentAddress.getpState().equals(EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpState());
+					if (StringUtils.isBlank(eorEmployeePermanentAddress.getpAddressLine1())) {
+						eorEmployeePermanentAddress.setpAddressLine1(null);
+					}
+					if (StringUtils.isBlank(eorEmployeePermanentAddress.getpAddressLine2())) {
+						eorEmployeePermanentAddress.setpAddressLine2(null);
+					}
+					if (StringUtils.isBlank(eorEmployeePermanentAddress.getpState())) {
+						eorEmployeePermanentAddress.setpState(null);
+					}
 					eorEmployeePermanentAddress.setpEffectiveDate(effctiveDate);
 					eorEmployeePermanentAddress.setpAddressType("P");
 					eorEmployeePermanentAddress.setpUpdateDatetime(new Date());
@@ -483,9 +517,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
 					}
 					
-					eorEmployeeMailingAddress.setMailingAddressLine1(eorEmployeeMailingAddress.getMailingAddressLine1() ==  null || eorEmployeeMailingAddress.getMailingAddressLine1().equals(EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingAddressLine1());
-					eorEmployeeMailingAddress.setMailingAddressLine2(eorEmployeeMailingAddress.getMailingAddressLine2() ==  null || eorEmployeeMailingAddress.getMailingAddressLine2().equals(EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingAddressLine2());
-					eorEmployeeMailingAddress.setMailingState(eorEmployeeMailingAddress.getMailingState() ==  null || eorEmployeeMailingAddress.getMailingState().equals(EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingState());
+					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine1())) {
+						eorEmployeeMailingAddress.setMailingAddressLine1(null);
+					}
+					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine2())) {
+						eorEmployeeMailingAddress.setMailingAddressLine2(null);
+					}
+					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingState())) {
+						eorEmployeeMailingAddress.setMailingState(null);
+					}
 					eorEmployeeMailingAddress.setMailingEffectiveDate(effctiveDate);
 					eorEmployeeMailingAddress.setMailingAddressType("M");
 					eorEmployeeMailingAddress.setMailingUpdateDatetime(new Date());
