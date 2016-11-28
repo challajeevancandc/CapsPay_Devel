@@ -730,9 +730,15 @@ AS
               LEFT JOIN  Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
               WHERE      (@Pworkstate IS NULL
                            OR tcgross.work_state = @Pworkstate)
-					  AND (@Pworkdate_From IS NULL
-					  OR (tcgross.Work_Start_Date>=@Pworkdate_From AND 
-					  tcgross.Work_End_Date<=@Pworkdate_To))
+                          AND (@Pworkdate_From IS NULL
+                                OR (tcgross.work_start_date >= @Pworkdate_From
+                                    AND tcgross.Work_Start_Date <= @Pworkdate_To
+                                    AND tcgross.Work_Start_Date = tcgross.Work_End_Date)
+                                OR (tcgross.Work_Start_Date < tcgross.Work_End_Date
+                                    AND ((@Pworkdate_From >= tcgross.Work_Start_Date
+                                          AND @Pworkdate_From <= tcgross.Work_End_Date)
+                                          OR (@Pworkdate_To >= tcgross.Work_Start_Date
+                                              AND @Pworkdate_To <= tcgross.Work_End_Date))))
               GROUP      BY
                 #tmpkeys.idinvoice,
                 #tmpkeys.idtimecard_header,
