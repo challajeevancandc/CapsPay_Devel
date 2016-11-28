@@ -144,12 +144,12 @@ BEGIN
                  '' AS Tk1_val,
                  Tcg.Pay_units AS Units,
                  Tcg.Pension_hours AS Pen_units,
-                 (CASE
+                  IIF(Tcg.timecard_gross_id IS NULL, Tcg.Calc_rate, (CASE
                     WHEN Tcg.Scale = 1 THEN
                       Tcg.Calc_rate
                     ELSE
                       (Tcg.Calc_rate * Tcg.Scale)
-                  END) AS Rate,
+                  END)) AS Rate,
                  Tcg.Pay_amount AS Earnings_amount,
                  Cl.Check_stub_detail AS Client_check_stub_detail,
                  Ig.Eor_id,
