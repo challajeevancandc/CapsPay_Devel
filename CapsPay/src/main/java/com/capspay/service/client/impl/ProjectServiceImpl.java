@@ -239,6 +239,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							securityUserDto.setLastName(projectDto.getClientName());
 							securityUserDto.setFirstName(projectDto.getProjectName());
 							securityUserDto.setEmail(projectDto.getContactEmail());
+							securityUserDto.setOfficeId(1);
 							securityUserDto.setClientId(projectDto.getClientId());
 							securityUserDto.setProjectId(project.getProjectId());
 							securityUserDto.setIsActive(1);
