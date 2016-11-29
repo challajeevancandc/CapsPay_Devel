@@ -549,7 +549,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i));
 						
 						// Load COD Rule for next day
-						if (i < 6 && StringUtils.isNotBlank(timecardDayList.get(i + 1).getWorkStatus())) {
+						if (i < 6) {
 							htgDetails.getCodNextDayRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), otRule, false, i + 1));
 						}
 					}
