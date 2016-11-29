@@ -135,32 +135,36 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
 		var me = this;
+		var cmbLocationId1 = me.lookupReference('cmbLocationId1');
 		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
-		if (me.lookupReference('cmbLocationId1').getRawValue().length > 0 && (me.lookupReference('cmbLocationId1').getRawValue() == 'Georgia' || me.lookupReference('cmbLocationId1').getRawValue() == 'Louisiana')) {
+		if (cmbLocationId1.getRawValue().length > 0 && (cmbLocationId1.getRawValue() == 'Georgia' || cmbLocationId1.getRawValue() == 'Louisiana')) {
 			Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
 		}
 	},
 
 	onProjectLocation2Select : function(cmb, record, eOpts) {
 		var me = this;
+		var cmbLocationId2 = me.lookupReference('cmbLocationId2');
 		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
-		if (me.lookupReference('cmbLocationId2').getRawValue().length > 0 && (me.lookupReference('cmbLocationId2').getRawValue() == 'Georgia' || me.lookupReference('cmbLocationId2').getRawValue() == 'Louisiana')) {
+		if (cmbLocationId2.getRawValue().length > 0 && (cmbLocationId2.getRawValue() == 'Georgia' || cmbLocationId2.getRawValue() == 'Louisiana')) {
 			Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
 		}
 	},
 
 	onProjectLocation3Select : function(cmb, record, eOpts) {
 		var me = this;
+		var cmbLocationId3 = me.lookupReference('cmbLocationId3');
 		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
-		if (me.lookupReference('cmbLocationId3').getRawValue().length > 0 && (me.lookupReference('cmbLocationId3').getRawValue() == 'Georgia' || me.lookupReference('cmbLocationId3').getRawValue() == 'Louisiana')) {
+		if (cmbLocationId3.getRawValue().length > 0 && (cmbLocationId3.getRawValue() == 'Georgia' || cmbLocationId3.getRawValue() == 'Louisiana')) {
 			Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
 		}
 	},
 
 	onProjectLocation4Select : function(cmb, record, eOpts) {
 		var me = this;
+		var cmbLocationId4 = me.lookupReference('cmbLocationId4');
 		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
-		if (me.lookupReference('cmbLocationId4').getRawValue().length > 0 && (me.lookupReference('cmbLocationId4').getRawValue() == 'Georgia' || me.lookupReference('cmbLocationId4').getRawValue() == 'Louisiana')) {
+		if (cmbLocationId4.getRawValue().length > 0 && (cmbLocationId4.getRawValue() == 'Georgia' || cmbLocationId4.getRawValue() == 'Louisiana')) {
 			Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
 		}
 	},
@@ -180,29 +184,33 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		formFieldValues.userIdPrefix = userIdPrefix;
 		formFieldValues.isExternalUser = Helper.isClientUser() ? 1 : 0; // if External user then mail will send
+		var cmbLocationId1 = me.lookupReference('cmbLocationId1');
+		var cmbLocationId2 = me.lookupReference('cmbLocationId2');
+		var cmbLocationId3 = me.lookupReference('cmbLocationId3');
+		var cmbLocationId4 = me.lookupReference('cmbLocationId4');
 		// Project Location 1 record
-		if (me.lookupReference('cmbLocationId1').getSelectedRecord()) {
-			formFieldValues.locationState1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('state');
-			formFieldValues.locationGeocode1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('geocode');
-			formFieldValues.locationCountry1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('country');
+		if (cmbLocationId1.getSelectedRecord()) {
+			formFieldValues.locationState1 = cmbLocationId1.getSelectedRecord().get('state');
+			formFieldValues.locationGeocode1 = cmbLocationId1.getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry1 = cmbLocationId1.getSelectedRecord().get('country');
 		}
 		// Project Location 2 record
-		if (me.lookupReference('cmbLocationId2').getSelectedRecord()) {
-			formFieldValues.locationState2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('state');
-			formFieldValues.locationGeocode2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('geocode');
-			formFieldValues.locationCountry2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('country');
+		if (cmbLocationId2.getSelectedRecord()) {
+			formFieldValues.locationState2 = cmbLocationId2.getSelectedRecord().get('state');
+			formFieldValues.locationGeocode2 = cmbLocationId2.getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry2 = cmbLocationId2.getSelectedRecord().get('country');
 		}
 		// Project Location 3 record
-		if (me.lookupReference('cmbLocationId3').getSelectedRecord()) {
-			formFieldValues.locationState3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('state');
-			formFieldValues.locationGeocode3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('geocode');
-			formFieldValues.locationCountry3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('country');
+		if (cmbLocationId3.getSelectedRecord()) {
+			formFieldValues.locationState3 = cmbLocationId3.getSelectedRecord().get('state');
+			formFieldValues.locationGeocode3 = cmbLocationId3.getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry3 = cmbLocationId3.getSelectedRecord().get('country');
 		}
 		// Project Location 4 record
-		if (me.lookupReference('cmbLocationId4').getSelectedRecord()) {
-			formFieldValues.locationState4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('state');
-			formFieldValues.locationGeocode4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('geocode');
-			formFieldValues.locationCountry4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('country');
+		if (cmbLocationId4.getSelectedRecord()) {
+			formFieldValues.locationState4 = cmbLocationId4.getSelectedRecord().get('state');
+			formFieldValues.locationGeocode4 = cmbLocationId4.getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry4 = cmbLocationId4.getSelectedRecord().get('country');
 		}
 		if (me.currentForm.isValid() && me.isValidate()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
@@ -432,22 +440,22 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			return false;
 		}
 
-		if ((plocation1.getRawValue().length > 0) && (plZip1.getValue() == null)) {
+		if ((plocation1.getRawValue().length > 0) && Ext.isEmpty(plZip1.getValue())) {
 			Helper.showMessage('Error', 'You must enter a zip code for each Project Location', null, Ext.MessageBox.ERROR);
 			plZip1.focus();
 			return false;
 		}
-		if ((plocation2.getRawValue().length > 0) && (plZip2.getValue() == null)) {
+		if ((plocation2.getRawValue().length > 0) && Ext.isEmpty(plZip2.getValue())) {
 			Helper.showMessage('Error', 'You must enter a zip code for each Project Location', null, Ext.MessageBox.ERROR);
 			plZip2.focus();
 			return false;
 		}
-		if ((plocation3.getRawValue().length > 0) && (plZip3.getValue() == null)) {
+		if ((plocation3.getRawValue().length > 0) && Ext.isEmpty(plZip3.getValue())) {
 			Helper.showMessage('Error', 'You must enter a zip code for each Project Location', null, Ext.MessageBox.ERROR);
 			plZip3.focus();
 			return false;
 		}
-		if ((plocation4.getRawValue().length > 0) && (plZip4.getValue() == null)) {
+		if ((plocation4.getRawValue().length > 0) && Ext.isEmpty(plZip4.getValue())) {
 			Helper.showMessage('Error', 'You must enter a zip code for each Project Location', null, Ext.MessageBox.ERROR);
 			plZip4.focus();
 			return false;
@@ -532,26 +540,36 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 
 	setDefaultTrackingKeys : function() {
 		var me = this;
-		me.lookupReference('tk1').show();
-		me.lookupReference('tk1').setFieldLabel('Tk 1');
-		me.lookupReference('tk2').show();
-		me.lookupReference('tk2').setFieldLabel('Tk 2');
-		me.lookupReference('tk3').show();
-		me.lookupReference('tk3').setFieldLabel('Tk 3');
-		me.lookupReference('tk4').show();
-		me.lookupReference('tk4').setFieldLabel('Tk 4');
-		me.lookupReference('tk5').show();
-		me.lookupReference('tk5').setFieldLabel('Tk 5');
-		me.lookupReference('tk6').show();
-		me.lookupReference('tk6').setFieldLabel('Tk 6');
-		me.lookupReference('tk7').show();
-		me.lookupReference('tk7').setFieldLabel('Tk 7');
-		me.lookupReference('tk8').show();
-		me.lookupReference('tk8').setFieldLabel('Tk 8');
-		me.lookupReference('tk9').show();
-		me.lookupReference('tk9').setFieldLabel('Tk 9');
-		me.lookupReference('tk10').show();
-		me.lookupReference('tk10').setFieldLabel('Tk 10');
+		var tk1 = me.lookupReference('tk1');
+		var tk2 = me.lookupReference('tk2');
+		var tk3 = me.lookupReference('tk3');
+		var tk4 = me.lookupReference('tk4');
+		var tk5 = me.lookupReference('tk5');
+		var tk6 = me.lookupReference('tk6');
+		var tk7 = me.lookupReference('tk7');
+		var tk8 = me.lookupReference('tk8');
+		var tk9 = me.lookupReference('tk9');
+		var tk10 = me.lookupReference('tk10');
+		tk1.show();
+		tk1.setFieldLabel('Tk 1');
+		tk2.show();
+		tk2.setFieldLabel('Tk 2');
+		tk3.show();
+		tk3.setFieldLabel('Tk 3');
+		tk4.show();
+		tk4.setFieldLabel('Tk 4');
+		tk5.show();
+		tk5.setFieldLabel('Tk 5');
+		tk6.show();
+		tk6.setFieldLabel('Tk 6');
+		tk7.show();
+		tk7.setFieldLabel('Tk 7');
+		tk8.show();
+		tk8.setFieldLabel('Tk 8');
+		tk9.show();
+		tk9.setFieldLabel('Tk 9');
+		tk10.show();
+		tk10.setFieldLabel('Tk 10');
 	},
 
 	hideTrackingKeys : function() {
@@ -570,149 +588,169 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 
 	setTrackingKeys : function() {
 		var me = this;
+		var tk1 = me.lookupReference('tk1');
+		var tk2 = me.lookupReference('tk2');
+		var tk3 = me.lookupReference('tk3');
+		var tk4 = me.lookupReference('tk4');
+		var tk5 = me.lookupReference('tk5');
+		var tk6 = me.lookupReference('tk6');
+		var tk7 = me.lookupReference('tk7');
+		var tk8 = me.lookupReference('tk8');
+		var tk9 = me.lookupReference('tk9');
+		var tk10 = me.lookupReference('tk10');
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
 		if (trackingKeyRecord.tk1Allow == 1) {
-			me.lookupReference('tk1').show();
-			me.lookupReference('tk1').setFieldLabel(trackingKeyRecord.tk1Name);
+			tk1.show();
+			tk1.setFieldLabel(trackingKeyRecord.tk1Name);
 		} else {
-			me.lookupReference('tk1').hide();
+			tk1.hide();
 		}
 
 		if (trackingKeyRecord.tk2Allow == 1) {
-			me.lookupReference('tk2').show();
-			me.lookupReference('tk2').setFieldLabel(trackingKeyRecord.tk2Name);
+			tk2.show();
+			tk2.setFieldLabel(trackingKeyRecord.tk2Name);
 		} else {
-			me.lookupReference('tk2').hide();
+			tk2.hide();
 		}
 
 		if (trackingKeyRecord.tk3Allow == 1) {
-			me.lookupReference('tk3').show();
-			me.lookupReference('tk3').setFieldLabel(trackingKeyRecord.tk3Name);
+			tk3.show();
+			tk3.setFieldLabel(trackingKeyRecord.tk3Name);
 		} else {
-			me.lookupReference('tk3').hide();
+			tk3.hide();
 		}
 
 		if (trackingKeyRecord.tk4Allow == 1) {
-			me.lookupReference('tk4').show();
-			me.lookupReference('tk4').setFieldLabel(trackingKeyRecord.tk4Name);
+			tk4.show();
+			tk4.setFieldLabel(trackingKeyRecord.tk4Name);
 		} else {
-			me.lookupReference('tk4').hide();
+			tk4.hide();
 		}
 
 		if (trackingKeyRecord.tk5Allow == 1) {
-			me.lookupReference('tk5').show();
-			me.lookupReference('tk5').setFieldLabel(trackingKeyRecord.tk5Name);
+			tk5.show();
+			tk5.setFieldLabel(trackingKeyRecord.tk5Name);
 		} else {
-			me.lookupReference('tk5').hide();
+			tk5.hide();
 		}
 
 		if (trackingKeyRecord.tk6Allow == 1) {
-			me.lookupReference('tk6').show();
-			me.lookupReference('tk6').setFieldLabel(trackingKeyRecord.tk6Name);
+			tk6.show();
+			tk6.setFieldLabel(trackingKeyRecord.tk6Name);
 		} else {
-			me.lookupReference('tk6').hide();
+			tk6.hide();
 		}
 
 		if (trackingKeyRecord.tk7Allow == 1) {
-			me.lookupReference('tk7').show();
-			me.lookupReference('tk7').setFieldLabel(trackingKeyRecord.tk7Name);
+			tk7.show();
+			tk7.setFieldLabel(trackingKeyRecord.tk7Name);
 		} else {
-			me.lookupReference('tk7').hide();
+			tk7.hide();
 		}
 
 		if (trackingKeyRecord.tk8Allow == 1) {
-			me.lookupReference('tk8').show();
-			me.lookupReference('tk8').setFieldLabel(trackingKeyRecord.tk8Name);
+			tk8.show();
+			tk8.setFieldLabel(trackingKeyRecord.tk8Name);
 		} else {
-			me.lookupReference('tk8').hide();
+			tk8.hide();
 		}
 
 		if (trackingKeyRecord.tk9Allow == 1) {
-			me.lookupReference('tk9').show();
-			me.lookupReference('tk9').setFieldLabel(trackingKeyRecord.tk9Name);
+			tk9.show();
+			tk9.setFieldLabel(trackingKeyRecord.tk9Name);
 		} else {
-			me.lookupReference('tk9').hide();
+			tk9.hide();
 		}
 
 		if (trackingKeyRecord.tk10Allow == 1) {
-			me.lookupReference('tk10').show();
-			me.lookupReference('tk10').setFieldLabel(trackingKeyRecord.tk10Name);
+			tk10.show();
+			tk10.setFieldLabel(trackingKeyRecord.tk10Name);
 		} else {
-			me.lookupReference('tk10').hide();
+			tk10.hide();
 		}
 	},
 
 	setTrackingKeysBasedOnProjectSelect : function() {
 		var me = this;
 		var trackingKeyRecord = me.lookupReference('trackingKeySetIdCmb').getSelectedRecord().data;
+		var tk1 = me.lookupReference('tk1');
+		var tk2 = me.lookupReference('tk2');
+		var tk3 = me.lookupReference('tk3');
+		var tk4 = me.lookupReference('tk4');
+		var tk5 = me.lookupReference('tk5');
+		var tk6 = me.lookupReference('tk6');
+		var tk7 = me.lookupReference('tk7');
+		var tk8 = me.lookupReference('tk8');
+		var tk9 = me.lookupReference('tk9');
+		var tk10 = me.lookupReference('tk10');
 		if (trackingKeyRecord.tk1Allow == 1) {
-			me.lookupReference('tk1').show();
-			me.lookupReference('tk1').setFieldLabel(trackingKeyRecord.tk1Name);
+			tk1.show();
+			tk1.setFieldLabel(trackingKeyRecord.tk1Name);
 		} else {
-			me.lookupReference('tk1').hide();
+			tk1.hide();
 		}
 
 		if (trackingKeyRecord.tk2Allow == 1) {
-			me.lookupReference('tk2').show();
-			me.lookupReference('tk2').setFieldLabel(trackingKeyRecord.tk2Name);
+			tk2.show();
+			tk2.setFieldLabel(trackingKeyRecord.tk2Name);
 		} else {
-			me.lookupReference('tk2').hide();
+			tk2.hide();
 		}
 
 		if (trackingKeyRecord.tk3Allow == 1) {
-			me.lookupReference('tk3').show();
-			me.lookupReference('tk3').setFieldLabel(trackingKeyRecord.tk3Name);
+			tk3.show();
+			tk3.setFieldLabel(trackingKeyRecord.tk3Name);
 		} else {
-			me.lookupReference('tk3').hide();
+			tk3.hide();
 		}
 
 		if (trackingKeyRecord.tk4Allow == 1) {
-			me.lookupReference('tk4').show();
-			me.lookupReference('tk4').setFieldLabel(trackingKeyRecord.tk4Name);
+			tk4.show();
+			tk4.setFieldLabel(trackingKeyRecord.tk4Name);
 		} else {
-			me.lookupReference('tk4').hide();
+			tk4.hide();
 		}
 
 		if (trackingKeyRecord.tk5Allow == 1) {
-			me.lookupReference('tk5').show();
-			me.lookupReference('tk5').setFieldLabel(trackingKeyRecord.tk5Name);
+			tk5.show();
+			tk5.setFieldLabel(trackingKeyRecord.tk5Name);
 		} else {
-			me.lookupReference('tk5').hide();
+			tk5.hide();
 		}
 
 		if (trackingKeyRecord.tk6Allow == 1) {
-			me.lookupReference('tk6').show();
-			me.lookupReference('tk6').setFieldLabel(trackingKeyRecord.tk6Name);
+			tk6.show();
+			tk6.setFieldLabel(trackingKeyRecord.tk6Name);
 		} else {
-			me.lookupReference('tk6').hide();
+			tk6.hide();
 		}
 
 		if (trackingKeyRecord.tk7Allow == 1) {
-			me.lookupReference('tk7').show();
-			me.lookupReference('tk7').setFieldLabel(trackingKeyRecord.tk7Name);
+			tk7.show();
+			tk7.setFieldLabel(trackingKeyRecord.tk7Name);
 		} else {
-			me.lookupReference('tk7').hide();
+			tk7.hide();
 		}
 
 		if (trackingKeyRecord.tk8Allow == 1) {
-			me.lookupReference('tk8').show();
-			me.lookupReference('tk8').setFieldLabel(trackingKeyRecord.tk8Name);
+			tk8.show();
+			tk8.setFieldLabel(trackingKeyRecord.tk8Name);
 		} else {
-			me.lookupReference('tk8').hide();
+			tk8.hide();
 		}
 
 		if (trackingKeyRecord.tk9Allow == 1) {
-			me.lookupReference('tk9').show();
-			me.lookupReference('tk9').setFieldLabel(trackingKeyRecord.tk9Name);
+			tk9.show();
+			tk9.setFieldLabel(trackingKeyRecord.tk9Name);
 		} else {
-			me.lookupReference('tk9').hide();
+			tk9.hide();
 		}
 
 		if (trackingKeyRecord.tk10Allow == 1) {
-			me.lookupReference('tk10').show();
-			me.lookupReference('tk10').setFieldLabel(trackingKeyRecord.tk10Name);
+			tk10.show();
+			tk10.setFieldLabel(trackingKeyRecord.tk10Name);
 		} else {
-			me.lookupReference('tk10').hide();
+			tk10.hide();
 		}
 	},
 
@@ -721,16 +759,19 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'COMMERCIAL') {
 			me.lookupReference('isAllowWalkingMealsCb').setValue(true);
 		}
-
+		
+		var isSickTimeAccrualCb = me.lookupReference('isSickTimeAccrualCb');
+		var isUseCostcodeMappingCb = me.lookupReference('isUseCostcodeMappingCb');
+		var isIgnorePremiumOTCb = me.lookupReference('isIgnorePremiumOTCb');
 		if (Helper.getCurrentClientData().isSickTimeAccrual == '1') {
-			me.lookupReference('isSickTimeAccrualCb').setValue(true);
+			isSickTimeAccrualCb.setValue(true);
 			if (Permission.getIsMasterAdmin()) {
-				me.lookupReference('isSickTimeAccrualCb').show();
+				isSickTimeAccrualCb.show();
 			} else {
-				me.lookupReference('isSickTimeAccrualCb').hide();
+				isSickTimeAccrualCb.hide();
 			}
 		} else {
-			me.lookupReference('isSickTimeAccrualCb').hide();
+			isSickTimeAccrualCb.hide();
 		}
 
 		if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
@@ -745,25 +786,24 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 
 		if (Helper.getCurrentClientData() != null) {
 			if ((!Helper.isClientUser()) && (Helper.getCurrentClientData().useCostcodeMapping == 1)) {
-				me.lookupReference('isUseCostcodeMappingCb').setDisabled(false);
-				me.lookupReference('isUseCostcodeMappingCb').setValue(true);
+				isUseCostcodeMappingCb.setDisabled(false);
+				isUseCostcodeMappingCb.setValue(true);
 			} else {
-				me.lookupReference('isUseCostcodeMappingCb').setDisabled(true);
-				me.lookupReference('isUseCostcodeMappingCb').setValue(false);
+				isUseCostcodeMappingCb.setDisabled(true);
+				isUseCostcodeMappingCb.setValue(false);
 			}
 			if (Helper.getCurrentClientData().ignorePremiumOt == 1) {
-				me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
-				me.lookupReference('isIgnorePremiumOTCb').setValue(true);
+				isIgnorePremiumOTCb.setDisabled(true);
+				isIgnorePremiumOTCb.setValue(true);
 			} else {
-				me.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
-				me.lookupReference('isIgnorePremiumOTCb').setValue(false);
+				isIgnorePremiumOTCb.setDisabled(false);
+				isIgnorePremiumOTCb.setValue(false);
 			}
 		} else {
-			me.lookupReference('isUseCostcodeMappingCb').setDisabled(true);
-			me.lookupReference('isUseCostcodeMappingCb').setValue(false);
-
-			me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
-			me.lookupReference('isIgnorePremiumOTCb').setValue(true);
+			isUseCostcodeMappingCb.setDisabled(true);
+			isUseCostcodeMappingCb.setValue(false);
+			isIgnorePremiumOTCb.setDisabled(true);
+			isIgnorePremiumOTCb.setValue(true);
 		}
 	},
 
@@ -772,15 +812,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if (Helper.getCurrentClientData() != null) {
 
 			me.lookupReference('trackingKeySetIdCmb').setValue(Helper.getCurrentClientData().trackingKeySetId);
-			// me.lookupReference('trackingKeySetIdCmb').setValue(Helper.getCurrentClientData().wcompTypeCode);
 			me.lookupReference('projectSpecialRuleCb').setValue(Helper.getCurrentClientData().projectSpecialRuleId);
 			me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentClientData().departmentId);
 			me.lookupReference('isSickTimeAccrualCb').setValue(Helper.getCurrentClientData().isSickTimeAccrual);
 
+			var isWaiveMPCb = me.lookupReference('isWaiveMPCb');
+			var isOptionToWaiveMPCb = me.lookupReference('isOptionToWaiveMPCb');
+			var isIgnorePremiumOTCb = me.lookupReference('isIgnorePremiumOTCb');
 			if (Helper.isCommercialClient()) {
-				me.lookupReference('isWaiveMPCb').setValue(false);
+				isWaiveMPCb.setValue(false);
 			} else {
-				me.lookupReference('isWaiveMPCb').setValue(Helper.getCurrentClientData().waiveMp);
+				isWaiveMPCb.setValue(Helper.getCurrentClientData().waiveMp);
 			}
 
 			me.lookupReference('isNoBillingCutOffsCb').setValue(Helper.getCurrentClientData().isNoBillingCutoffs);
@@ -788,23 +830,23 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			me.lookupReference('diskFormatIdCmb').setValue(Helper.getCurrentClientData().diskFormatId);
 
 			if (Helper.getCurrentClientData().waiveMp == 1) {
-				me.lookupReference('isOptionToWaiveMPCb').setValue(true);
-				me.lookupReference('isOptionToWaiveMPCb').setDisabled(true);
+				isOptionToWaiveMPCb.setValue(true);
+				isOptionToWaiveMPCb.setDisabled(true);
 			}
 
 			if (Helper.getCurrentClientData().ignorePremiumOt == 1) {
-				me.lookupReference('isIgnorePremiumOTCb').setValue(true);
-				me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
+				isIgnorePremiumOTCb.setValue(true);
+				isIgnorePremiumOTCb.setDisabled(true);
 			} else {
-				me.lookupReference('isIgnorePremiumOTCb').setValue(false);
+				isIgnorePremiumOTCb.setValue(false);
 				if (!Helper.isClientUser()) {
-					me.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
+					isIgnorePremiumOTCb.setDisabled(false);
 				}
 			}
 
 			me.lookupReference('isUseCostcodeMappingCb').setValue(Helper.getCurrentClientData().useCostcodeMapping);
-
-			me.lookupReference('txtStartOfProducersWeek').setValue(Helper.getCurrentClientData().startOfProducersWeek);
+			var txtStartOfProducersWeek = me.lookupReference('txtStartOfProducersWeek');
+			txtStartOfProducersWeek.setValue(Helper.getCurrentClientData().startOfProducersWeek);
 			if ((Helper.getCurrentClientData().producersWeekSow == "SUNONLY") || (Helper.getCurrentClientData().producersWeekSow == "MONONLY")) {
 				var allowDay = 0;
 				if (Helper.getCurrentClientData().producersWeekSow == "MONONLY") {
@@ -818,9 +860,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 						c++;
 					}
 				}
-				me.lookupReference('txtStartOfProducersWeek').setDisabledDays(disabledDays);
+				txtStartOfProducersWeek.setDisabledDays(disabledDays);
 			} else {
-				me.lookupReference('txtStartOfProducersWeek').setDisabledDays();
+				txtStartOfProducersWeek.setDisabledDays();
 			}
 		}
 		me.setDefaultValue();
