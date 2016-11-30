@@ -326,14 +326,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(1);
-					projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-
-					if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
-						projectDto.setMessage("Project Location 1 ERROR");
-						return projectDto;
+					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
+						throw new Exception("Project Location 1 ERROR");
 					} else {
-						projectDto.setProjectLocationId1(projectLocationDto.getProjectLocationId());
-						projectDto.setProjectLocationUpdateCount1(projectLocationDto.getUpdateCount());
+						projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+						
+						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
+							projectDto.setMessage("Project Location 1 ERROR");
+							return projectDto;
+						} else {
+							projectDto.setProjectLocationId1(projectLocationDto.getProjectLocationId());
+							projectDto.setProjectLocationUpdateCount1(projectLocationDto.getUpdateCount());
+						}
 					}
 				}
 
@@ -357,14 +361,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(2);
-					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-
-					if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
-						projectDto.setMessage("Project Location 2 ERROR");
-						return projectDto;
+					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
+						throw new Exception("Project Location 2 ERROR");
 					} else {
-						projectDto.setProjectLocationId2(projectLocationDto.getProjectLocationId());
-						projectDto.setProjectLocationUpdateCount2(projectLocationDto.getUpdateCount());
+						projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+	
+						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
+							projectDto.setMessage("Project Location 2 ERROR");
+							return projectDto;
+						} else {
+							projectDto.setProjectLocationId2(projectLocationDto.getProjectLocationId());
+							projectDto.setProjectLocationUpdateCount2(projectLocationDto.getUpdateCount());
+						}
 					}
 				}
 
@@ -388,14 +396,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(3);
-					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-
-					if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
-						projectDto.setMessage("Project Location 3 ERROR");
-						return projectDto;
+					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
+						throw new Exception("Project Location 3 ERROR");
 					} else {
-						projectDto.setProjectLocationId3(projectLocationDto.getProjectLocationId());
-						projectDto.setProjectLocationUpdateCount3(projectLocationDto.getUpdateCount());
+						projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+	
+						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
+							projectDto.setMessage("Project Location 3 ERROR");
+							return projectDto;
+						} else {
+							projectDto.setProjectLocationId3(projectLocationDto.getProjectLocationId());
+							projectDto.setProjectLocationUpdateCount3(projectLocationDto.getUpdateCount());
+						}
 					}
 				}
 
@@ -419,14 +431,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(4);
-					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-
-					if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
-						projectDto.setMessage("Project Location 4 ERROR");
-						return projectDto;
+					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
+						throw new Exception("Project Location 4 ERROR");
 					} else {
-						projectDto.setProjectLocationId4(projectLocationDto.getProjectLocationId());
-						projectDto.setProjectLocationUpdateCount4(projectLocationDto.getUpdateCount());
+						projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+	
+						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
+							projectDto.setMessage("Project Location 4 ERROR");
+							return projectDto;
+						} else {
+							projectDto.setProjectLocationId4(projectLocationDto.getProjectLocationId());
+							projectDto.setProjectLocationUpdateCount4(projectLocationDto.getUpdateCount());
+						}
 					}
 				}
 
