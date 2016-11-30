@@ -613,6 +613,45 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			}
 		});
 	},
+	
+	//// code to get the all batches and open batches calls from batches screen
+	getUpdatedBatchComboList : function(projectId, batchStatus, batchType) {
+		var me = this;
+		me.lookupReference('headerBatchCombo').clearValue();
+		me.getStore('batchComboList').removeAll();
+		var batchComboStore = me.getStore('batchComboList');
+		batchComboStore.getProxy().setExtraParams({
+			'projectId' : projectId,
+			'batchStatus' : batchStatus,
+			'batchType' : batchType,
+			'isClientUser' : Helper.isClientUser() == true ? 0 : 1
+		});
+		batchComboStore.load(function(records, operation, success) {
+			if (success) {
+				if (batchComboStore.getCount() > 0) {
+					var batchId = 0;
+					if (localStorage.getItem('batchId') != 0) {
+						batchId = localStorage.getItem('batchId');
+					} else {
+						batchId = batchComboStore.first().data.batchId;
+					}
+					// set the batch Number in batch combo
+					var headerBatchCombo = me.lookupReference('headerBatchCombo');
+					var selectedBatch = headerBatchCombo.findRecordByValue(batchId);
+					headerBatchCombo.select(selectedBatch);
+
+					// storing batch id value
+					if (selectedBatch) {
+						localStorage.setItem('batchId', selectedBatch.get('batchId'));
+						localStorage.setItem('batchType', selectedBatch.get('batchType'));
+						Helper.setBatchId(selectedBatch.get('batchId'));
+						Helper.setBatchType(selectedBatch.get('batchType'));
+						me.getCurrentBatchDetail(Helper.getBatchId());
+					}
+				}
+			}
+		});
+	},
 	getBatchDetailByBatchNumber : function(batchId, eorId, clientId) {
 		var me = this;
 		var batchDetailStore = this.getStore('batchDetailByBatchNumber');
