@@ -235,6 +235,16 @@ public class FringeDaoImpl implements FringeDao {
 		return result;
 	}
 	
+	public TimecardFringeDto getFringeSummedList(Long projectEmployeeId, Integer contractId, Integer fringeLineId) {
+		logger.info("FringeDaoImpl -> getFringeSummedList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("contractId", contractId);
+		params.put("fringeLineId", fringeLineId);
+		return sessionTemplate.selectOne("fringeSqlMap.getFringeSummedList", params);	
+	}
+	
+	
 	@Override
 	public Integer checkTimecardIsErrored(Long timecardHeaderId) {
 		logger.info("FringeDaoImpl -> checkTimecardIsErrored");
