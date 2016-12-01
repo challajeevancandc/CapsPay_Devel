@@ -98,7 +98,7 @@
 		           AND t3.is_deleted = 0
 		           AND t4.is_deleted = 0
 		           AND t5.is_deleted = 0
-		           AND user_id = 'cuser'
+		           AND user_id = #{userName}
 		           AND t5.securable_name NOT LIKE 'Report_%'
 		UNION
 		SELECT    t7.securable_name AS securableName,
@@ -116,7 +116,7 @@
 		                                                                         AND t5.security_securable_id = t4.security_securable_id
 		           WHERE      t1.is_deleted = 0
 		                      AND t2.is_deleted = 0
-		                      AND user_id = 'cuser'
+		                      AND user_id = #{userName}
 		                      AND t5.securable_name LIKE 'Report_%'
 		           GROUP      BY
 		            t5.security_securable_id,
