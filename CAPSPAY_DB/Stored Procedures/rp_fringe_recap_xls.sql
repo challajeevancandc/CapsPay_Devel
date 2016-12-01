@@ -371,10 +371,10 @@ AS
                                     AND gross.work_start_date <= @Pworkdate_To
                                     AND gross.work_start_date = gross.work_end_date)
                                 OR (gross.work_start_date < gross.work_end_date
-                                    AND ((@Pworkdate_From >= gross.work_start_date
-                                          AND @Pworkdate_From <= gross.work_end_date)
-                                          OR (@Pworkdate_To >= gross.work_start_date
-                                              AND @Pworkdate_To <= gross.work_end_date))))
+							 AND ((gross.work_start_date BETWEEN @Pworkdate_From AND @Pworkdate_To)
+							 OR (gross.Work_End_Date BETWEEN @Pworkdate_From AND @Pworkdate_To))
+									 )
+									 )
                           AND (@Pssn_From IS NULL
                                 OR (sheet.ssn >= @Pssn_From
                                     AND sheet.ssn <= @Pssn_To))
@@ -734,11 +734,11 @@ AS
                                 OR (tcgross.work_start_date >= @Pworkdate_From
                                     AND tcgross.Work_Start_Date <= @Pworkdate_To
                                     AND tcgross.Work_Start_Date = tcgross.Work_End_Date)
-                                OR (tcgross.Work_Start_Date < tcgross.Work_End_Date
-                                    AND ((@Pworkdate_From >= tcgross.Work_Start_Date
-                                          AND @Pworkdate_From <= tcgross.Work_End_Date)
-                                          OR (@Pworkdate_To >= tcgross.Work_Start_Date
-                                              AND @Pworkdate_To <= tcgross.Work_End_Date))))
+                                OR (tcgross.work_start_date < tcgross.work_end_date
+							 AND ((tcgross.work_start_date BETWEEN @Pworkdate_From AND @Pworkdate_To)
+							 OR (tcgross.Work_End_Date BETWEEN @Pworkdate_From AND @Pworkdate_To))
+									 )
+									 )
               GROUP      BY
                 #tmpkeys.idinvoice,
                 #tmpkeys.idtimecard_header,
