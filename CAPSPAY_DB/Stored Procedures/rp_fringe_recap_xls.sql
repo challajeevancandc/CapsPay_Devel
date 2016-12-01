@@ -1,27 +1,27 @@
 CREATE PROCEDURE [CapsPay].[rp_fringe_recap_xls] @Poffice            VARCHAR(50),
-                                                @Pclient_From       VARCHAR(50),
-                                                @Pclient_To         VARCHAR(50),
-                                                @Pproject_From      VARCHAR(50),
-                                                @Pproject_To        VARCHAR(50),
-                                                @Pcpjob_From        VARCHAR(50),
-                                                @Pcpjob_To          VARCHAR(50),
-                                                @Pinvoicegroup_From VARCHAR(50),
-                                                @Pinvoicegroup_To   VARCHAR(50),
-                                                @Pinvoice_From      VARCHAR(50),
-                                                @Pinvoice_To        VARCHAR(50),
-                                                @Pbatch_From        VARCHAR(20),
-                                                @Pbatch_To          VARCHAR(20),
-                                                @Pinvoicedate_From  VARCHAR(30),
-                                                @Pinvoicedate_To    VARCHAR(30),
-                                                @Pworkdate_From     VARCHAR(30),
-                                                @Pworkdate_To       VARCHAR(30),
-                                                @Pssn_From          VARCHAR(50),
-                                                @Pssn_To            VARCHAR(50),
-                                                @Pworkstate         VARCHAR(50),
-                                                @Presstate          VARCHAR(50),
-                                                @Paggregateby       VARCHAR(50),
-                                                @Peor               BIGINT,
-                                                @Puserid            BIGINT
+                                                 @Pclient_From       VARCHAR(50),
+                                                 @Pclient_To         VARCHAR(50),
+                                                 @Pproject_From      VARCHAR(50),
+                                                 @Pproject_To        VARCHAR(50),
+                                                 @Pcpjob_From        VARCHAR(50),
+                                                 @Pcpjob_To          VARCHAR(50),
+                                                 @Pinvoicegroup_From VARCHAR(50),
+                                                 @Pinvoicegroup_To   VARCHAR(50),
+                                                 @Pinvoice_From      VARCHAR(50),
+                                                 @Pinvoice_To        VARCHAR(50),
+                                                 @Pbatch_From        VARCHAR(20),
+                                                 @Pbatch_To          VARCHAR(20),
+                                                 @Pinvoicedate_From  VARCHAR(30),
+                                                 @Pinvoicedate_To    VARCHAR(30),
+                                                 @Pworkdate_From     VARCHAR(30),
+                                                 @Pworkdate_To       VARCHAR(30),
+                                                 @Pssn_From          VARCHAR(50),
+                                                 @Pssn_To            VARCHAR(50),
+                                                 @Pworkstate         VARCHAR(50),
+                                                 @Presstate          VARCHAR(50),
+                                                 @Paggregateby       VARCHAR(50),
+                                                 @Peor               BIGINT,
+                                                 @Puserid            BIGINT
 AS
     SPROC:
 
@@ -369,7 +369,8 @@ AS
                           AND (@Pworkdate_From IS NULL
                                 OR (gross.work_start_date >= @Pworkdate_From
                                     AND gross.work_start_date <= @Pworkdate_To
-                                    AND gross.work_start_date = gross.work_end_date)
+                                   --AND gross.work_start_date = gross.work_end_date
+                                   )
                                 OR (gross.work_start_date < gross.work_end_date
                                     AND ((@Pworkdate_From BETWEEN gross.work_start_date AND gross.work_end_date
                                           AND gross.work_end_date <= @Pworkdate_To)
@@ -730,15 +731,16 @@ AS
               LEFT JOIN  Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
               WHERE      (@Pworkstate IS NULL
                            OR tcgross.work_state = @Pworkstate)
-                          AND (@Pworkdate_From IS NULL
-                                OR (tcgross.work_start_date >= @Pworkdate_From
-                                    AND tcgross.work_start_date <= @Pworkdate_To
-                                    AND tcgross.work_start_date = tcgross.work_end_date)
-                                OR (tcgross.work_start_date < tcgross.work_end_date
-                                    AND ((@Pworkdate_From BETWEEN tcgross.work_start_date AND tcgross.work_end_date
-                                          AND tcgross.work_end_date <= @Pworkdate_To)
-                                          OR (@Pworkdate_To BETWEEN tcgross.work_start_date AND tcgross.work_end_date
-                                              AND tcgross.work_start_date >= @Pworkdate_From))))
+                         AND (@Pworkdate_From IS NULL
+                               OR (tcgross.work_start_date >= @Pworkdate_From
+                                   AND tcgross.work_start_date <= @Pworkdate_To
+                                  --AND tcgross.work_start_date = tcgross.work_end_date
+                                  )
+                               OR (tcgross.work_start_date < tcgross.work_end_date
+                                   AND ((@Pworkdate_From BETWEEN tcgross.work_start_date AND tcgross.work_end_date
+                                         AND tcgross.work_end_date <= @Pworkdate_To)
+                                         OR (@Pworkdate_To BETWEEN tcgross.work_start_date AND tcgross.work_end_date
+                                             AND tcgross.work_start_date >= @Pworkdate_From))))
               GROUP      BY
                 #tmpkeys.idinvoice,
                 #tmpkeys.idtimecard_header,
