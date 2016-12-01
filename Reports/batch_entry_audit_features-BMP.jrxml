@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.42000000000001"/>
 	<property name="ireport.x" value="130"/>
-	<property name="ireport.y" value="565"/>
+	<property name="ireport.y" value="556"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -752,7 +752,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pBatch_from">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch")?
+    $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch")?
         $F{batches}
         :
         $P{pBatch_from}
@@ -780,7 +780,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pBatch_to">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch") ?
+    $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch") ?
         $F{batches}
         :
         $P{pBatch_to}
