@@ -731,7 +731,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pBatch_from">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch")?
+    $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch")?
         $F{batches}
         :
         $P{pBatch_from}
@@ -759,7 +759,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pBatch_to">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch")?
+    $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch")?
         $F{batches}
         :
         $P{pBatch_to}
