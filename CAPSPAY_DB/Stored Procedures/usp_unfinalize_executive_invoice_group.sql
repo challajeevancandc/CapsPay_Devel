@@ -63,7 +63,23 @@ AS
                 WHERE      ig.is_finalized = 0
 
                 RETURN
-            END
+            END;
+
+		  WITH exec_ig(Invoice_group_id)
+		  AS(
+		  SELECT DISTINCT ig.Invoice_Group_Id
+		  FROM CapsPay.Ps_Pay_Sheet ps_emp
+		  INNER JOIN (
+		  SELECT DISTINCT ps.Eor_Employee_Id
+		  FROM CapsPay.Ps_Pay_Sheet ps
+		  INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = ps.Invoice_Group_Id) AS exec_pay_emp ON exec_pay_emp.Eor_Employee_Id = ps_emp.Eor_Employee_Id
+		  INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps_emp.Invoice_Group_Id AND ig.Is_Deleted=0
+		  WHERE ps_emp.Is_Deleted=0
+		  AND ig.Is_Sent_To_Accounting=0 AND ig.Is_Checks_Printed=0 AND ig.Is_Finalized=1
+		  AND ig.Is_Executive_Pay=1)
+
+		  INSERT INTO #tmp_invoice_group_id
+		  SELECT invoice_group_id FROM exec_ig
 
           UPDATE Capspay.Pa_Batch
           SET    batch_status = 'Invoiced',
@@ -127,6 +143,7 @@ AS
                                 OR (clbp.Client_Billing_Pool_Id = cbp.client_billing_pool_id))
                           AND ig.is_checks_printed = 0
                           AND ig.is_sent_to_accounting = 0
+
 
           UPDATE Capspay.Aa_Bank_Check_Num_Audit
           SET    is_deleted = 1,
