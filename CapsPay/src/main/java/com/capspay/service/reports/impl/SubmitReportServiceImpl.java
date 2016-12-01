@@ -1594,6 +1594,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									// }
 									try	{
 										if (invoiceGroupReport.getIsCrystal() == 1) {
+											if (invoiceGroupReport.getReportName().equalsIgnoreCase("Alpha Deduction Register Report (AEG)")) {
+												parameters.put("pAggregateBy", "Invoice");
+											}
 											fileName = buildCrystalPDF(invoiceGroupReport, parameters, null, isAutomated);
 										} else {
 											fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated);
