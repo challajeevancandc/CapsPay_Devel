@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_cpas_bmp]			@P_Invoice_Number_From BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_cpas_ftv]			@P_Invoice_Number_From BIGINT,
 																	@P_Invoice_Number_To   BIGINT,
 																	@P_Rpt_Format       VARCHAR(50),
 																	@P_User_Id         BIGINT,
