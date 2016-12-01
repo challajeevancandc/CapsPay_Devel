@@ -515,6 +515,27 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 	
+	public void processProjectCap(FringeRuleDetailDto fringeDetails) {
+
+		TimecardFringeDto tcf = new TimecardFringeDto();
+		tcf.setProjectEmployeeId(fringeDetails.getProjectEmployeeId());
+		tcf.setContractId(fringeDetails.getContractId());
+		tcf.setFringeLineId(fringeDetails.getFringeLineId());
+		
+		// Read Project Total Fringes
+		tcf = fringeDao.getFringeSummedList(tcf.getProjectEmployeeId(), tcf.getContractId(), tcf.getFringeLineId());
+
+		if (tcf != null) {			
+			fringeDetails.setFringeProjectAmount(tcf.getFringeAmount());
+			if (fringeDetails.getCapProject().compareTo(fringeDetails.getFringeProjectAmount()) <= 0) {
+				// Project Cap already reached
+				fringeDetails.setFringeAmount(new BigDecimal("0.00"));
+			}
+		}
+		return;
+
+	}
+
 	public boolean saveTCFringe(FringeRuleDetailDto fringeDetails) {
 
 		boolean result = true;
@@ -1827,7 +1848,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				if (fringeDetails.getCapProject().compareTo(BigDecimal.ZERO) > 0) {
 					
 					//Project Cap
-					//processProjectCap(fringeDetails);
+					processProjectCap(fringeDetails);
 					
 				}
 				
