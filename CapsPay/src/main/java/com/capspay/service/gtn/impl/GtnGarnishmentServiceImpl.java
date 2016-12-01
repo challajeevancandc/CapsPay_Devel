@@ -140,7 +140,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 										garnishmentAmount = BigDecimal.ZERO;
 									} else if (totalOtherGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
 										// partial garnishment
-										garnishmentAmount = maxGarnishmentAmt.subtract(totalStateGarnishment);
+										garnishmentAmount = maxGarnishmentAmt.subtract(totalOtherGarnishment);
 									}
 									
 									totalOtherGarnishment = totalOtherGarnishment.add(garnishmentAmount);
