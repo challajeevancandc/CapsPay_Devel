@@ -11,6 +11,7 @@ public class TimecardExpenseDataDto implements Serializable {
 	private BigDecimal totalExpenses;
 	private BigDecimal totalGross;
 	private Integer timecardTypeId;
+	private Integer occupationId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -42,6 +43,14 @@ public class TimecardExpenseDataDto implements Serializable {
 
 	public void setTimecardTypeId(Integer timecardTypeId) {
 		this.timecardTypeId = timecardTypeId;
+	}
+
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
 	}
 
 }

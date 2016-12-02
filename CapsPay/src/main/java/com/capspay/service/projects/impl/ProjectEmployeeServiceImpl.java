@@ -175,6 +175,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		boolean isOccDeleted = false;
 		int existingOcc = 0;
 		String inUse = null;
+		// Set true if already saved project employee do not have union and schedule details. This scenario occurs when copy batch from one project of one client
+		// to another project of another client.
+		boolean isEmptyProjEmpUnion = false;
 		try {
 			if (projectEmployeeDto.getDepartmentId() == null || projectEmployeeDto.getDepartmentId() < 1) {
 				projectEmployeeDto.setDepartmentId(null);
@@ -184,6 +187,13 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
 				projectEmployee = getEntityById(ProjectEmployee.class, projectEmployeeDto.getProjectEmployeeId());
 				checkConcurrencyControl(projectEmployee.getUpdateCount(), projectEmployeeDto.getUpdateCount());
+			}
+			
+			if (projectEmployee != null && projectEmployee.getProjectEmployeeId() > 0 
+					&& projectEmployee.getContractUnionId() == null 
+					&& projectEmployee.getContractUnionScheduleId() == null)
+			{
+				isEmptyProjEmpUnion = true;
 			}
 			if (projectEmployeeDto.getDeleted() == 1) {
 				// To check employee in use or not
@@ -441,8 +451,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				if (timecardDataList != null && !timecardDataList.isEmpty()) {
 					projectEmployeeDto.setIsTimecardFound(1);
 					for (TimecardExpenseDataDto timecardExpenseData : timecardDataList) {
-						
-						if (timecardExpenseData.getTimecardTypeId() == projectEmployeeDto.getTimecardTypeId()) {
+						if ((isEmptyProjEmpUnion && timecardExpenseData.getOccupationId() == null)  // Update saved timecard with new occupation details. 
+								|| timecardExpenseData.getTimecardTypeId() == projectEmployeeDto.getTimecardTypeId()) {
 							projectEmployeeDto.setTimecardHeaderId(timecardExpenseData.getTimecardHeaderId());
 							projectEmployeeDto.setTotalGross(timecardExpenseData.getTotalGross());
 							projectEmployeeDto.setTotalExpenses(timecardExpenseData.getTotalExpenses());
