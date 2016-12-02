@@ -98,10 +98,11 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 					reference : 'txtNewPassword',
 					name : 'newPassword'
 				}, {
-					xtype : 'image',
+					xtype : 'label',
 					width : 17,
+					margin : '10 0 0 2',
+					cls: 'info-icon',	
 					id : 'infoToolTip',
-					src : '../CapsPay/resources/images/Info.png',// Helper.getTooltip(),
 					listeners : {
 						render : function(p) {
 							var theElem = p.getEl();

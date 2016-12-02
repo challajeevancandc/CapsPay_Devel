@@ -1,5 +1,5 @@
-$grid-row-cell-alt-background-color: dynamic($neutral-light-color);
-$grid-row-cell-border-color: dynamic(mix(#000, $neutral-light-color, 5%));
+//$grid-row-cell-alt-background-color: dynamic($neutral-light-color);
+//$grid-row-cell-border-color: dynamic(mix(#000, $neutral-light-color, 5%));
 $grid-row-cell-over-background-color: dynamic(mix($neutral-light-color, $base-highlight-color, 90%));
 $grid-row-cell-over-border-color: dynamic(mix(#000, $grid-row-cell-over-background-color, 5%));
 
@@ -8,5 +8,8 @@ $grid-row-cell-selected-border-color: dynamic(mix(#000, $grid-row-cell-selected-
 $grid-row-cell-focus-border-color: dynamic($base-color);
 $grid-row-cell-line-height: dynamic(round($grid-row-cell-font-size * 1.0));
 $grid-cell-inner-padding: dynamic(5px 10px 4px);
-
 $grid-body-border-width: dynamic(2px 1px 1px);
+$grid-body-border-color: #d9d9d9;
+$grid-row-cell-alt-background-color: #f2f2f2;
+$grid-row-cell-background-color: #fafafa;
+$grid-row-cell-border-color: #d9d9d9;

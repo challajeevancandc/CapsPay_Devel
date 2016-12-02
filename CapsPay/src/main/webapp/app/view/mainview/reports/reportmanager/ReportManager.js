@@ -194,12 +194,10 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			 */
 			minWidth : 100
 		}, {
-			text : '',
-			dataIndex : '',
-			renderer : function(value, metaTd) {
-				return "<img id='trash' alt = 'Delete' src='resources/images/trash.jpg' width=16 height=16 />";
-			},
-			width : 40
+			xtype:'actioncolumn',
+			width : 40,
+			align: 'center',
+			iconCls: 'delete-icon'
 		}],
 		bind : {
 			store : '{reportManagerList}'

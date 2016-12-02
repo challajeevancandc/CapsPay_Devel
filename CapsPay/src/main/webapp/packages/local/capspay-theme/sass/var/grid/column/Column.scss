@@ -1,3 +1,5 @@
 $grid-column-header-color: dynamic($color);
-$grid-column-header-line-height: dynamic(round($grid-column-header-font-size * 1.45));
+$grid-column-header-font-size: 12px;
+$grid-header-padding: 8px 10px 6px 10px;
+$grid-column-header-line-height: 15px; //dynamic(round($grid-column-header-font-size * 1.45));
 $grid-column-header-font-weight: dynamic($font-weight-bold);
