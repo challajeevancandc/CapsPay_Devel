@@ -114,8 +114,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								// If disposible income is less than the federal minimum wage
 								amountDue = amountDue.subtract(garnishmentDto.getYtdGarnishmentAmount());						
 								// Check for DUE amount
-								if (garnishmentAmount.compareTo(garnishmentDto.getAmountDue()) > 0) {
-									garnishmentAmount = garnishmentDto.getAmountDue();
+								if (garnishmentAmount.compareTo(amountDue) > 0) {
+									garnishmentAmount = amountDue;
 								}
 								
 								// Check for partial garnishment
@@ -304,9 +304,14 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 										garnishmentAmount = garnishmentDto.getPayPeriodAmount();
 									}
 									
-									// Check for minimum fed wages. OR if already paid for this period - dont deduct garnishment
+									// check for period max amount
 									 if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
-										 garnishmentAmount = BigDecimal.ZERO;
+										 // if already paid for this period - dont deduct garnishment
+										 if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(garnishmentDto.getPayPeriodAmount()) >= 0) {
+											 garnishmentAmount = BigDecimal.ZERO;	 
+										 } else if ((gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().add(garnishmentAmount)).compareTo(garnishmentDto.getPayPeriodAmount()) > 0) {
+											 garnishmentAmount = garnishmentDto.getPayPeriodAmount().subtract(gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount());
+										 }
 									 }
 									 
 									 if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
@@ -321,8 +326,9 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 										totalSupportGarnishment = totalSupportGarnishment.add(garnishmentAmount);
 									 }
 									 
-									 if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0 && garnishmentAmount.compareTo(garnishmentDto.getPayPeriodAmount()) < 0) { 
-										 garnishmentDto.setRemainingGarnishmentAmount(garnishmentDto.getPayPeriodAmount().subtract(garnishmentAmount));
+									 if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0 
+											 && gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().add(garnishmentAmount).compareTo(garnishmentDto.getPayPeriodAmount()) < 0) { 
+										 garnishmentDto.setRemainingGarnishmentAmount(garnishmentDto.getPayPeriodAmount().subtract(gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().add(garnishmentAmount)));
 										 totalRemainingSupportGarnishment = totalRemainingSupportGarnishment.add(garnishmentDto.getRemainingGarnishmentAmount());
 									 }
 								}
