@@ -519,14 +519,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public CrewTimecardHeaderDto processCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType, CrewTimecardHeaderDto timecardHeaderDto, boolean isFirstCompute) throws Exception, ParseException {
-		if(timecardHeaderDto.getClientType().equals("COMMERCIAL") && timecardHeaderDto.getIsForcePremOtBased10() == 1) {
+		if("COMMERCIAL".equals(timecardHeaderDto.getClientType()) && timecardHeaderDto.getIsForcePremOtBased10() == 1) {
 			timecardHeaderDto.setIsPayPremiumOt(1);
 			timecardHeaderDto.setPayPremiumOTBasedOn(BigDecimal.TEN); //Always 10 hours
 			timecardHeaderDto.setIsIgnorePremiumOT(0);
 			timecardHeaderDto.setPayPremiumOtType(2); //New OT Premium Type (Multiplier)
 		}
 		
-		if(timecardHeaderDto.getTimecardType() == null || !timecardType.equals(timecardHeaderDto.getTimecardType())) {
+		if(timecardHeaderDto.getTimecardType() == null || !timecardHeaderDto.getTimecardType().equals(timecardType)) {
 			//First Time or change in Card Type
 			timecardHeaderDto.setIsRetainColumns(0);
 		}
@@ -537,7 +537,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardHeaderDto.setTotalExpenses(BigDecimal.ZERO);
 		}
 		total = total.add(timecardHeaderDto.getTotalExpenses());
-		if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
+		if("COMMERCIAL".equals(timecardHeaderDto.getClientType())) {
 			if(timecardHeaderDto.getTotalOtherPay() == null) {
 				timecardHeaderDto.setTotalOtherPay(BigDecimal.ZERO);
 			}
@@ -547,7 +547,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if(timecardHeaderDto.getIsPayAtScaleRate() == 1) {
 			timecardHeaderDto.setNegotiationRate(timecardHeaderDto.getScaleRate());
 			//timecardHeaderDto.setPayRate(timecardHeaderDto.getScaleRate());
-			if(timecardHeaderDto.getScaleRateUnit().compareTo(" ") <= 0) {
+			if(timecardHeaderDto.getScaleRateUnit() != null && timecardHeaderDto.getScaleRateUnit().compareTo(" ") <= 0) {
 				timecardHeaderDto.setRateUnit("HOUR");
 			} else {
 				timecardHeaderDto.setRateUnit(timecardHeaderDto.getScaleRateUnit());
@@ -555,7 +555,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardHeaderDto.setHourlyPayRate(timecardHeaderDto.getHourlyScaleRate());
 		} else {
 			timecardHeaderDto.setNegotiationRate(timecardHeaderDto.getPayRate());
-			if(timecardHeaderDto.getRateUnit().compareTo(" ") <= 0) {
+			if(timecardHeaderDto.getRateUnit() != null && timecardHeaderDto.getRateUnit().compareTo(" ") <= 0) {
 				timecardHeaderDto.setRateUnit("HOUR");
 			} else {
 				timecardHeaderDto.setRateUnit(timecardHeaderDto.getRateUnit());
@@ -563,7 +563,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardHeaderDto.setHourlyPayRate(timecardHeaderDto.getHourlyPayRate());
 		}
 		
-		if(timecardHeaderDto.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0 && timecardHeaderDto.getScaleRateUnit().equalsIgnoreCase("H")) {
+		if(timecardHeaderDto.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0 && "H".equalsIgnoreCase(timecardHeaderDto.getScaleRateUnit())) {
 			timecardHeaderDto.setHourlyScaleRate(timecardHeaderDto.getScaleRate());
 		}
 		
@@ -572,7 +572,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardHeaderDto.setHourlyScaleRate(BigDecimal.ZERO);
 		}
 		
-		if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
+		if("COMMERCIAL".equals(timecardHeaderDto.getClientType())) {
 			//getPreviousJobDetails(tcd);
 		}
 		//initialize day info

@@ -23,6 +23,7 @@ AS
         DECLARE @V_Copy_To_Diff_Project BIT;
         DECLARE @V_Copy_To_Diff_Client BIT;
         DECLARE @V_Is_Allow_Employee_Punches BIT;
+        DECLARE @V_Default_Contract_Id INT;
 
         BEGIN TRY
             IF @P_New_Batch_Id IS NULL
@@ -92,7 +93,8 @@ AS
                   project_id BIGINT,
                   project_id_new BIGINT,
                   client_id BIGINT,
-                  client_id_new BIGINT
+                  client_id_new BIGINT,
+                  contract_id INT
                 );
 
             CREATE INDEX #tmp_copy_batch
@@ -115,7 +117,8 @@ AS
                       project_id,
                       project_id_new,
                       client_id,
-                      client_id_new
+                      client_id_new,
+                      contract_id
                     )
                     SELECT  timecard_header_id,
                             employee_id,
@@ -126,7 +129,8 @@ AS
                             @V_Project_Id,
                             @V_New_Project_Id,
                             @V_Client_Id,
-                            @V_New_Client_Id
+                            @V_New_Client_Id,
+                            tch.Contract_Id
                     FROM    Capspay.Tc_Timecard_Header tch
                             INNER JOIN Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
                     WHERE   Tch.batch_id = @P_Old_Batch_Id
@@ -228,33 +232,21 @@ AS
                             AND Proj_loc_new.project_location_id IS NULL;
 
           -- When different project, create project-contracts for any that don't already exist at client or project
-            INSERT  INTO Capspay.Cl_Project_Contract
-                    ( project_id,
-                      contract_id,
-                      is_deleted,
-                      update_count,
-                      updated_on,
-                      updated_by
-                    )
-                    SELECT          DISTINCT
-                            Zz.project_id_new,
-                            Tch.contract_id,
-                            0 AS Deleted,
-                            0 AS Update_count,
-                            GETDATE() AS Updated_on,
-                            @P_User_Id AS Updated_by
-                    FROM    #tmp_copy_batch zz
-                            INNER JOIN Capspay.Tc_Timecard_Header tch ON Zz.timecard_header_id = Tch.timecard_header_id
-                                                              AND Tch.is_deleted = 0
-                            LEFT OUTER JOIN Capspay.Cl_Client_Contract cl_cont_new ON Cl_cont_new.client_id = Zz.client_id_new
-                                                              AND Cl_cont_new.contract_id = Tch.contract_id
-                                                              AND Cl_cont_new.is_deleted = 0
-                            LEFT OUTER JOIN Capspay.Cl_Project_Contract proj_cont_new ON Proj_cont_new.project_id = Zz.project_id_new
-                                                              AND Proj_cont_new.contract_id = Tch.contract_id
-                                                              AND Proj_cont_new.is_deleted = 0
-                    WHERE   @V_Copy_To_Diff_Project = 1
-                            AND Cl_cont_new.client_contract_id IS NULL
-                            AND Proj_cont_new.project_contract_id IS NULL;
+		  CREATE TABLE #tmp_client_project_contract
+            (
+                contract_id INT
+            );
+
+		  INSERT INTO #tmp_client_project_contract
+		  (
+			 contract_id
+		  )
+		  SELECT DISTINCT ISNULL(cl_cont.Contract_Id, ISNULL(proj_cont.Contract_Id, 0))
+            FROM    #tmp_copy_batch zz
+            LEFT OUTER JOIN Capspay.Cl_Client_Contract cl_cont ON cl_cont.client_id = Zz.client_id_new
+                                                              AND cl_cont.is_deleted = 0
+            LEFT OUTER JOIN Capspay.Cl_Project_Contract proj_cont ON proj_cont.project_id = Zz.project_id_new
+                                                              AND proj_cont.is_deleted = 0;
 
           -- When same client, use the same client-employees - set new ids = old ids
             UPDATE  #tmp_copy_batch
@@ -332,17 +324,29 @@ AS
             UPDATE  #tmp_copy_batch
             SET     project_employee_id_new = Proj_emp_new.project_employee_id
             FROM    #tmp_copy_batch zz
+                    LEFT OUTER JOIN #tmp_client_project_contract con ON zz.contract_id = con.contract_id
                     INNER JOIN Capspay.Em_Project_Employee proj_emp ON Zz.project_employee_id = Proj_emp.project_employee_id
                     LEFT OUTER JOIN Capspay.Em_Project_Employee proj_emp_new ON Proj_emp_new.employee_id = Zz.employee_id_new
                                                               AND Proj_emp_new.project_id = Zz.project_id_new
-                                                              AND Proj_emp_new.contract_id = Proj_emp.contract_id
-                                                              AND Proj_emp_new.union_contract_id = Proj_emp.contract_id
-                                                              AND Proj_emp_new.schedule_id = Proj_emp.schedule_id
-                                                              AND Proj_emp_new.is_deleted = 0
+                                                              AND (
+																	(con.contract_id is null
+	                                                              	AND Exists(select * from #tmp_client_project_contract where contract_id = proj_emp_new.contract_id)
+                                                              		)
+																	OR
+																	(Proj_emp_new.contract_id = Proj_emp.contract_id
+																	AND Proj_emp_new.union_contract_id = Proj_emp.contract_id
+																	AND Proj_emp_new.schedule_id = Proj_emp.schedule_id
+																	AND Proj_emp_new.is_deleted = 0)
+																)
             WHERE   @V_Copy_To_Diff_Project = 1
                     AND Zz.employee_id_new IS NOT NULL
                     AND Zz.project_employee_id_new IS NULL
                     AND Proj_emp_new.project_employee_id IS NOT NULL;
+
+			-- Lowest Contract in the list.
+		  SELECT  
+		  @V_Default_Contract_Id = MIN(contract_id)
+		  FROM #tmp_client_project_contract;
 
           -- When different project, insert new project-employees where they don't already exist
             INSERT  INTO Capspay.Em_Project_Employee
@@ -370,9 +374,9 @@ AS
                     SELECT          DISTINCT
                             Zz.project_id_new,
                             Zz.employee_id_new,
-                            Proj_emp.contract_id,
-                            Proj_emp.union_contract_id,
-                            Proj_emp.schedule_id,
+                            case when con.contract_id = Proj_emp.contract_id then Proj_emp.contract_id else @V_Default_Contract_Id end,
+                            case when con.contract_id = Proj_emp.contract_id then Proj_emp.union_contract_id else null end,
+                            case when con.contract_id = Proj_emp.contract_id then Proj_emp.schedule_id else null end,
                             Proj_emp.hire_location_id,
                             Proj_emp.wcomp_type_code,
                             Proj_emp.is_on_producer_week,
@@ -389,6 +393,7 @@ AS
                             @P_User_Id AS Updated_by,
                             Proj_emp.department_id
                     FROM    #tmp_copy_batch zz
+                            LEFT OUTER JOIN #tmp_client_project_contract con ON zz.contract_id = con.contract_id
                             INNER JOIN Capspay.Em_Project_Employee proj_emp ON Zz.project_employee_id = Proj_emp.project_employee_id
                             LEFT OUTER JOIN Capspay.Em_Project_Employee proj_emp_new ON Proj_emp_new.project_id = Zz.project_id_new
                                                               AND Proj_emp_new.employee_id = Zz.employee_id_new
@@ -403,13 +408,22 @@ AS
             UPDATE  #tmp_copy_batch
             SET     project_employee_id_new = Proj_emp_new.project_employee_id
             FROM    #tmp_copy_batch zz
+                    LEFT OUTER JOIN #tmp_client_project_contract con ON zz.contract_id = con.contract_id
                     INNER JOIN Capspay.Em_Project_Employee proj_emp ON Zz.project_employee_id = Proj_emp.project_employee_id
                     INNER JOIN Capspay.Em_Project_Employee proj_emp_new ON Proj_emp_new.employee_id = Zz.employee_id_new
                                                               AND Proj_emp_new.project_id = Zz.project_id_new
-                                                              AND Proj_emp_new.contract_id = Proj_emp.contract_id
-                                                              AND Proj_emp_new.union_contract_id = Proj_emp.union_contract_id
-                                                              AND Proj_emp_new.schedule_id = Proj_emp.schedule_id
-                                                              AND Proj_emp_new.is_deleted = 0
+																AND (
+																	(
+																		con.contract_id is null
+																		AND EXISTS(select * from #tmp_client_project_contract where contract_id = proj_emp_new.contract_id)
+																	) 
+																	OR (
+																		Proj_emp_new.contract_id = Proj_emp.contract_id
+																		AND Proj_emp_new.union_contract_id = Proj_emp.union_contract_id
+																		AND Proj_emp_new.schedule_id = Proj_emp.schedule_id
+																		AND Proj_emp_new.is_deleted = 0
+																	)
+																)
             WHERE   @V_Copy_To_Diff_Project = 1
                     AND Zz.employee_id_new IS NOT NULL
                     AND Zz.project_employee_id_new IS NULL;
@@ -516,6 +530,7 @@ AS
                             INNER JOIN Capspay.Em_Occupation occ ON Zz.project_employee_id = Occ.project_employee_id
                                                               AND Occ.is_deleted = 0
                             INNER JOIN Capspay.Em_Project_Employee proj_emp ON Zz.project_employee_id = Proj_emp.project_employee_id
+                            INNER JOIN #tmp_client_project_contract con ON proj_emp.Contract_Id = con.contract_id
                             INNER JOIN Capspay.Hg_Schedule_Occupation so ON Occ.schedule_occupation_id = So.schedule_occupation_id
                                                               AND Proj_emp.schedule_id = So.schedule_id
                                                               AND So.is_deleted = 0
@@ -603,32 +618,32 @@ AS
                             Tch.created_by,
                             DATEADD(DAY, @V_Batches_Work_Start_Date_Diff,
                                     Tch.start_of_week) AS Startofweek,
-                            Tch.contract_id,
+                            case when con.contract_id = tch.Contract_Id then tch.Contract_Id else @V_Default_Contract_Id end,
                             Tch.is_no_pension,
-                            Occ_new.occupation_id,
-                            Tch.pay_rate,
-                            Tch.rate_units,
-                            Tch.hourly_pay_rate,
+                            case when con.contract_id = tch.Contract_Id then Occ_new.occupation_id else null end,
+                            case when con.contract_id = tch.Contract_Id then Tch.pay_rate else null end,
+                            case when con.contract_id = tch.Contract_Id then Tch.rate_units else null end,
+                            case when con.contract_id = tch.Contract_Id then Tch.hourly_pay_rate else 0 end,
                             Tch.is_pay_premium_ot,
                             Tch.ot_premium_based_on,
-                            Tch.hourly_ot_rate,
+                            case when con.contract_id = tch.Contract_Id then Tch.hourly_ot_rate else 0 end,
                             Tch.prior_period_work_days,
                             Tch.is_override_consec_days,
-                            Tch.guarantee_hours,
-                            Tch.guarantee_days,
-                            Tch.min_call_hrs,
+                            case when con.contract_id = tch.Contract_Id then Tch.guarantee_hours else 0 end,
+                            case when con.contract_id = tch.Contract_Id then Tch.guarantee_days else 0 end,
+                            case when con.contract_id = tch.Contract_Id then Tch.min_call_hrs else 0 end,
                             Tch.is_payout_holiday,
                             Tch.is_payout_vacation,
                             Tch.is_payout_ot_only,
                             Tch.is_payout_st_only,
-                            CASE WHEN Tch.timecard_type_id = 5
+                            CASE WHEN Tch.timecard_type_id = 5 and con.contract_id = tch.Contract_Id
                                  -- AND COALESCE(Tch.prev_timecard_type_id, '') = '' THEN
                                       THEN Tch.total_gross
                                  ELSE 0.00
                             END AS Total_gross,
                             0 AS Total_expenses,
                             0 AS Total_otherpay,
-                            Tch.estimated_gross,
+                            case when con.contract_id = tch.Contract_Id then Tch.estimated_gross else 0 end,
                             Tch.pay_freq,
                             Tch.voucher_number,
                           --tch.wcomp_type_code,
@@ -733,14 +748,15 @@ AS
                             NULL AS Is_cfwt_exempt,
                             NULL AS Is_sick_time_accrual,
                             Tch.timecard_type_id Timecard_type_id,
-                            Tch.union_local_id,
+                            case when con.contract_id = tch.Contract_Id then Tch.union_local_id else null end,
                             Tch.prev_timecard_type_id AS Prev_timecard_type_id,
                             Tch.is_calc_error Is_calc_error,
                             Cl_emp.eor_employee_id
                     FROM    Capspay.Tc_Timecard_Header tch
                             INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
+                            LEFT OUTER JOIN #tmp_client_project_contract con ON zz.contract_id = con.contract_id
                             INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
-                            INNER JOIN Capspay.Em_Occupation occ_new ON Occ_new.project_employee_id = Zz.project_employee_id_new
+                            LEFT OUTER JOIN Capspay.Em_Occupation occ_new ON Zz.project_employee_id_new = Occ_new.project_employee_id
                                                               AND Occ_new.is_deleted = 0
                                                               AND ( ( @V_Copy_To_Diff_Project = 1
                                                               AND Occ.schedule_occupation_id = Occ_new.schedule_occupation_id
@@ -980,11 +996,11 @@ AS
                             Tcd.work_status,
                           --tcd.calc_error,--tcd.occ_code,
                           --tcd.occ_description,
-                            Tcd.pay_rate,
-                            Tcd.hourly_pay_rate,
+                            case when con.contract_id = tch.Contract_Id then Tcd.pay_rate else 0 end,
+                            case when con.contract_id = tch.Contract_Id then Tcd.hourly_pay_rate else 0 end,
                             Tcd.ot_premium_based_on,
-                            Tcd.hourly_ot_rate,
-                            Tcd.g_guarantee_hours,
+                            case when con.contract_id = tch.Contract_Id then Tcd.hourly_ot_rate else 0 end,
+                            case when con.contract_id = tch.Contract_Id then Tcd.g_guarantee_hours else 0 end,
                             Tcd.g_is_waive_mp1,
                             Tcd.g_is_waive_mp2,
                             Tcd.g_is_apply_grace_period_1,
@@ -1100,9 +1116,10 @@ AS
                             INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcd.timecard_header_id
                                                               AND Tch.is_deleted = 0
                             INNER JOIN #tmp_copy_batch zz ON Tcd.timecard_header_id = Zz.timecard_header_id
+                            LEFT OUTER JOIN #tmp_client_project_contract con on zz.contract_id = con.contract_id
                             INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = ISNULL(Tcd.occupation_id,
                                                               Tch.occupation_id)
-                            INNER JOIN Capspay.Em_Occupation occ_new ON Occ_new.project_employee_id = Zz.project_employee_id_new
+                            LEFT OUTER JOIN Capspay.Em_Occupation occ_new ON Zz.project_employee_id_new = Occ_new.project_employee_id
                                                               AND Occ_new.is_deleted = 0
                                                               AND ( ( @V_Copy_To_Diff_Project = 1
                                                               AND Occ.schedule_occupation_id = Occ_new.schedule_occupation_id
@@ -1415,8 +1432,8 @@ AS
                             Tcg.location_id
                     FROM    Capspay.Tc_Timecard_Header Tchnew
                             INNER JOIN #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
-                                                             AND ISNULL(Tchnew.timecard_type_id,
-                                                              0) = 5
+                                                             AND ISNULL(Tchnew.timecard_type_id, 0) = 5
+                                                             AND Tchnew.Contract_Id = zz.contract_id
                             INNER JOIN Capspay.Tc_Timecard_Day Tcdnew ON Tcdnew.timecard_header_id = Zz.timecard_header_id_new
                             INNER JOIN Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_header_id = Zz.timecard_header_id
                                                               AND Tcg.timecard_day_id = Tcdnew.temp_id
