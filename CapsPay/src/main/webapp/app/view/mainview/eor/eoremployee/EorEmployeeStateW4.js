@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 		border : false,
 		reference : 'eorEmployeeStateW4Form',
 		bodyPadding : 5,
+		margin: 5,
 		defaults : {
 			labelSeparator : '',
 			labelWidth : 120

@@ -8,13 +8,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	extend : 'Ext.container.Container',
 	xtype : 'eor-eoremployee',
 	title : 'Eor Employee',
-	requires : ['CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients'],
+	requires : [
+        'CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', 
+        'CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', 
+        'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', 
+        'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', 
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', 
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', 
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments',
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', 
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', 
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients'
+	],
 	controller : 'eor-eoremployee-viewctrl',
 	viewModel : {
 		type : 'eor-eoremployee-viewmodel'
 	},
+	bodyPadding: 5,
 	layout : {
 		type : 'border',
 		align : 'stretch',
@@ -28,9 +39,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		fieldDefaults : {
 			labelSeparator : ''
 		},
-		items : [/*
-					 * { xtype : 'form', reference : 'employeeForm', items : [
-					 */
+		items : [
 		// ////////////////////////////First column starts here //////////////////////////////////////////
 		{
 			columnWidth : 0.70,

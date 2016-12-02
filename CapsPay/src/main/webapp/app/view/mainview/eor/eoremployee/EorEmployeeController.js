@@ -11,8 +11,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 'CapsPay.view.mainview.eor.eoremployee.VendorSearchWindow', 'CapsPay.view.mainview.eor.eoremployee.AgentSearchWindow', 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState', 'CapsPay.model.eor.StateParams'],
+	requires : [
+        'CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 
+        'CapsPay.view.mainview.eor.eoremployee.VendorSearchWindow', 
+        'CapsPay.view.mainview.eor.eoremployee.AgentSearchWindow', 
+        'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState', 
+		'CapsPay.model.eor.StateParams'
+	],
 	eorEmployeeDataDetail : null,
 	eorEmployeeI9Detail : null,
 	isBillableDeduction : false,
@@ -25,8 +31,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onTabChange : function(tab, newTab, currentTab) {
 		var me = this;
-		if (me.lookupReference('eorEmployeeId').getValue() == '' && (newTab.getReference() != 'eorEmployeeData' && newTab.getReference() != 'eorEmployeeCorporation' && newTab.getReference() != 'eorEmployeeI9')) {
-			me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
+		var eorEmployeeId = me.lookupReference('eorEmployeeId');
+		var tabReference = newTab.getReference();		
+		var eorEmployeeTabPanel = me.lookupReference('eorEmployeeTabPanel');
+		
+		if (Ext.isEmpty(eorEmployeeId.getValue()) 
+				&& (tabReference != 'eorEmployeeData' 
+				&& tabReference != 'eorEmployeeCorporation' 
+				&& tabReference != 'eorEmployeeI9')
+		) {
+			eorEmployeeTabPanel.setActiveTab(me.lookupReference('eorEmployeeData'), true);
 			me.getStore('stateComboList').filter('iso', 'US');
 			me.getStore('stateComboMailingList').filter('iso', 'US');
 			Helper.showMessage('Employee Data Error', "You must have a valid SSN to proceed.", null, Ext.MessageBox.INFO);
@@ -34,9 +48,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		} else {
 			if (me.eorEmployeeChangeOrNot()) {
-				if (me.isEorEmployeeModified(newTab.getReference())) {
-					if (me.isEorEmployeeI9Modified(newTab.getReference())) {
-						if (newTab.getReference() == "deductionsTab") {
+				if (me.isEorEmployeeModified(tabReference)) {
+					if (me.isEorEmployeeI9Modified(tabReference)) {
+						if (tabReference == "deductionsTab") {
 							var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 							var clientStore = me.getStore('clientTKComboList');
 							clientStore.getProxy().setExtraParams({
@@ -46,35 +60,35 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 							me.loadEorEmployeeDeductionTabList();
 							me.loadEorEmployeeDeductionNoteTabList();
 							me.lookupReference('deductionTypeCombo').getStore().load();
-						} else if (newTab.getReference() == "directDepositTab") {
+						} else if (tabReference == "directDepositTab") {
 							me.loadEorEmployeeDirectDepositTabList();
 							me.loadEorEmployeeDirectDepositNoteTabList();
-						} else if (newTab.getReference() == "garnishmentsTab") {
+						} else if (tabReference == "garnishmentsTab") {
 							me.loadEorEmployeeGarnishmentTabList();
 							me.loadEorEmployeeGarnishmentNoteTabList();
-						} else if (newTab.getReference() == "stateW4Tab") {
+						} else if (tabReference == "stateW4Tab") {
 							me.loadEorEmployeeStateW4TabList();
-						} else if (newTab.getReference() == "eorEmployeeTrustFundTab") {
+						} else if (tabReference == "eorEmployeeTrustFundTab") {
 							me.loadEorEmployeeTrustFundTabList();
 							me.loadEorEmployeeMinorTrustFundNoteTabList();
-						} else if (newTab.getReference() == "eorEmployeeData") {
-						} else if (newTab.getReference() == "eorEmployeeCorporation") {
+						} else if (tabReference == "eorEmployeeData") {
+						} else if (tabReference == "eorEmployeeCorporation") {
 							/*
 							 * if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) { me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId')); }
 							 */
-						} else if (newTab.getReference() == "eorEmployeeI9") {
+						} else if (tabReference == "eorEmployeeI9") {
 							/*
 							 * if (me.isEorEmployeeI9Modified) {
 							 *  }
 							 */
-						} else if (newTab.getReference() == "eorEmployeeClientsTab") {
+						} else if (tabReference == "eorEmployeeClientsTab") {
 							me.loadEorEmployeeClientTabList();
 						}
 					}
 				}
 			} else {
 				if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
-					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
+					eorEmployeeTabPanel.setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed", null, Ext.MessageBox.ALERT);
 				}
 			}
@@ -4716,11 +4730,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				name : 'paramValue',
 				itemId : 'combo' + i
 			}, {
-				xtype : 'image',
+				xtype : 'label',
 				width : 17,
 				margin : '10 0 0 2',
-				alt: 'image',
-				src : '../CapsPay/resources/images/Info.png',// Helper.getTooltip(),
+				cls: 'info-icon',				
 				listeners : {
 					render : function(p) {
 						var theElem = p.getEl();
@@ -4785,11 +4798,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				name : 'paramValue',
 				itemId : 'nf' + i
 			}, {
-				xtype : 'image',
+				xtype : 'label',
 				width : 17,
 				margin : '10 0 0 2',
-				alt: 'image',
-				src : '../CapsPay/resources/images/Info.png',// Helper.getTooltip(),
+				cls: 'info-icon',	
 				listeners : {
 					render : function(p) {
 						var theElem = p.getEl();
@@ -4851,11 +4863,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				name : 'paramValue',
 				itemId : 'customnf' + i
 			}, {
-				xtype : 'image',
+				xtype : 'label',
 				width : 17,
 				margin : '10 0 0 2',
-				alt: 'image',
-				src : '../CapsPay/resources/images/Info.png',// Helper.getTooltip(),
+				cls: 'info-icon',	
 				listeners : {
 					render : function(p) {
 						var theElem = p.getEl();

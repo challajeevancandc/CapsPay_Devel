@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 	// added property to get the grid object and form dynamically
 	gridReference : 'eoremployeetrustfundGrid',
 	formReference : 'eoremployeetrustfundForm',
-	bodyPadding : '10 10 20 10',
+	//bodyPadding : '10 10 20 10',
 	autoScroll : true,
 	// End
 	layout : {
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 		border : false,
 		reference : 'eorEmployeeTrustFundForm',
 		bodyPadding : 5,
-		margin : '5 0 0 0',
+		margin : '5 5',
 		defaults : {
 			labelSeparator : '',
 			labelWidth : 120
@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			url : 'eorEmployeeController/saveOrUpdateEorEmployeeMinorTrustFund',
 			items : [{
 				xtype : 'fieldcontainer',
-				margin : '5 0 0 0',
+				margin : '5 5',
 				layout : {
 					type : 'hbox',
 					pack : 'center'
@@ -403,7 +403,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			xtype : 'grid',
 			reference : 'eorEmployeeMinorTrustFundNoteGrid',
 			modelName : 'CapsPay.model.common.Notes',
-			margin : '10 0 0 0',
+			margin : '10 5 0 5',
 			// width : '85%',
 			height : 100,
 			border : true,
@@ -438,9 +438,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			border : false,
 			reference : 'eorEmployeeMinorTrustFundNoteForm',
 			url : 'noteController/saveOrUpdateNote',
+			margin : '5 5',
 			items : [{
-				xtype : 'fieldcontainer',
-				margin : '5 0 0 0',
+				xtype : 'fieldcontainer',				
 				layout : {
 					type : 'hbox',
 					pack : 'center'
