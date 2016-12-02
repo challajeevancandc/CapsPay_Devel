@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 		border : false,
 		reference : 'eorEmployeeI9Form',
 		bodyPadding : 5,
+		margin: 5,
 		defaults : {
 			labelSeparator : '',
 			labelWidth : 120
@@ -39,8 +40,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 			html : 'Select one document from List A'
 		}, {
 			xtype : 'label',
-			// margin : '10 0 10 0',
-			html : '<br>List A - Documents that Establish Both Identity and Employment Eligibility'
+			margin : '10 0',
+			html : '<br><br>List A - Documents that Establish Both Identity and Employment Eligibility<br><br>'
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -82,7 +83,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 		}, {
 			xtype : 'datefield',
 			fieldLabel : 'Expiration Date',
-			margin : '5 0 0 0',
+			margin : '5 0 5 0',
 			format : Helper.getDefaultDateFormat(),
 			anchor : '40%',
 			maxWidth : 300,
@@ -91,6 +92,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 		}, {
 			xtype : 'box',
 			hidden : false,
+			margin: '10 0 0',
 			autoEl : {
 				tag : 'hr'
 			}
@@ -107,7 +109,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 			}]
 		}, {
 			xtype : 'label',
-			html : "Select one document from List B AND one from List C <br>List B - Document that Establish Identity"
+			html : "Select one document from List B AND one from List C <br><br>List B - Document that Establish Identity<br><br>"
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -158,7 +160,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 			name : 'expiryDateB'
 		}, {
 			xtype : 'label',
-			html : "<br>List C - Document that Establish Employment Eligibility"
+			margin: '10 0',
+			html : "<br><br>List C - Document that Establish Employment Eligibility<br><br>"
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,

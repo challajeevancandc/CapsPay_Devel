@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				text : 'Description',
 				dataIndex : 'description',
 				filterField : true,
-				// flex : 1,
+				flex : 1,
 				minWidth : 320
 			}, {
 				text : 'Client Name',

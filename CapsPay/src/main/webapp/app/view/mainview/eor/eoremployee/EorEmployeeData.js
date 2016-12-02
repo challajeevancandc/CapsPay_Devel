@@ -7,12 +7,8 @@
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 	extend : 'Ext.container.Container',
 	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters'],
-	xtype : 'eoremployee-data',
-	// added property to get the grid object and form
-	// dynamically
-	// gridReference : 'eoremployeedataGrid',
-	// formReference : 'eoremployeedataForm',
-	bodyPadding : '10 10 20 10',
+	xtype : 'eoremployee-data',	
+	bodyPadding : 5,
 	autoScroll : true,
 	// End
 	layout : {
@@ -25,7 +21,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 		border : false,
 		reference : 'eorEmployeeDataForm',
 		bodyPadding : 5,
-		margin : '5 0 0 0',
+		margin : '5',
 		defaults : {
 			labelSeparator : '',
 			labelWidth : 120
@@ -39,7 +35,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 			xtype : 'form',
 			border : false,
 			reference : 'eorEmployeeDataDetails',
-			items : [{
+			items : [
+			{
 				xtype : 'container',
 				layout : {
 					type : 'column',
@@ -560,21 +557,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 
 		// Permanent Address
 		{
-			xtype : 'panel',
-			title : 'Permanent Address',
-			tools : [{
-				type : 'restore',
-				callback : function() {
-					// show help here
-				}
-			}],
+			xtype : 'fieldset',
+			title : 'Permanent Address',			
 			items : [{
 				xtype : 'form',
 				border : false,
 				reference : 'eorEmployeeDataPRForm',
 				items : [{
 					xtype : 'container',
-					margin : '5 0 0 0',
+					margin : 5,
 					layout : {
 						type : 'column',
 						pack : 'start'
@@ -694,33 +685,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						}]
 					}]
 				}]
-			}]
-		}, {
-			xtype : 'tbspacer',
-			height : 1
+			}]		
 		},
 
 		// Mailing Address
 		{
-			xtype : 'panel',
+			xtype : 'fieldset',
 			title : 'Mailing Address',
 			reference : 'mailingAddressPanel',
-			useArrows : true,
+			//useArrows : true,
 			collapsible : true,
 			collapsed : true,
-			tools : [{
+			/*tools : [{
 				type : 'restore',
 				callback : function() {
 					// show help here
 				}
-			}],
+			}],*/
 			items : [{
 				xtype : 'form',
 				border : false,
 				reference : 'eorEmployeeDataMailingForm',
 				items : [{
 					xtype : 'container',
-					margin : '5 0 0 0',
+					margin : 5,
 					layout : {
 						type : 'column',
 						pack : 'start'
@@ -852,14 +840,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						}]
 					}]
 				}]
-			}]
-		}, {
-			xtype : 'tbspacer',
-			height : 1
+			}]		
 		},
 		// W4 Federal Data
 		{
-			xtype : 'panel',
+			xtype : 'fieldset',
 			title : 'W4 Federal data',
 			reference : 'feldsetW4Federal',
 			items : [{
@@ -868,7 +853,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				reference : 'eorEmployeeDataFederalForm',
 				items : [{
 					xtype : 'container',
-					margin : '5 0 0 0',
+					margin : 5,
 					layout : {
 						type : 'column',
 						pack : 'start'
@@ -1023,22 +1008,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 					}]
 				}]
 			}]
-		}]
+		}],	
 	}, {
-		xtype : 'tbspacer',
-		height : 1
-	}, {
-		xtype : 'panel',
+		xtype : 'fieldset',
 		title : 'Notes',
-		layout : {
-			type : 'vbox',
-			pack : 'start'
-		},
+		margin: '0 5 5 5',
+		padding: '0 10',
 		items : [{
 			xtype : 'grid',
 			reference : 'eorEmployeeDataNoteGrid',
 			modelName : 'CapsPay.model.common.Notes',
-			margin : '10 0 0 5',
+			//margin : 5,
 			width : '100%',
 			height : 100,
 			border : true,
@@ -1074,7 +1054,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 			url : 'noteController/saveOrUpdateNote',
 			items : [{
 				xtype : 'fieldcontainer',
-				margin : '5 0 0 0',
+				margin : '10 0',
 				layout : {
 					type : 'hbox',
 					pack : 'center'
@@ -1122,7 +1102,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 			}, {
 				xtype : 'container',
 				layout : 'hbox',
-				padding : '5 5 0 0',
+				padding : 5,
 				// anchor : '80%',
 				items : [{
 					xtype : 'displayfield',

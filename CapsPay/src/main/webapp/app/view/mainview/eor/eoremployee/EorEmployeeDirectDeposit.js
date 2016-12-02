@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 		xtype : 'form',
 		border : false,
 		bodyPadding : 5,
-		margin : '5 0 0 0',
+		margin : '5 5',
 		defaults : {
 			labelSeparator : '',
 			labelWidth : 120

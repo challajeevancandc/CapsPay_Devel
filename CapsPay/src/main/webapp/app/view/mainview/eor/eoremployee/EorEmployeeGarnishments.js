@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 		border : false,
 		reference : 'eorEmployeeGarnishmentsForm',
 		bodyPadding : 5,
-		margin : '5 0 0 0',
+		margin : '5 5',
 		defaults : {
 			labelSeparator : '',
 			labelWidth : 120
