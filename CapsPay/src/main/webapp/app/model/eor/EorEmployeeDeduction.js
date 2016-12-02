@@ -32,6 +32,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeDeduction', {
 		name : 'clientId',
 		type : 'int'
 	}, {
+		name : 'parentClientId',
+		type : 'int'
+	}, {
 		name : 'invoiceGroupId',
 		type : 'int'
 	}, {

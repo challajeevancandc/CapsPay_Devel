@@ -53,10 +53,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						if (tabReference == "deductionsTab") {
 							var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 							var clientStore = me.getStore('clientTKComboList');
+							var parentClientStore = me.getStore('parentClientComboList');
 							clientStore.getProxy().setExtraParams({
 								'eorId' : eorId
 							});
 							clientStore.load();
+							parentClientStore.getProxy().setExtraParams({
+								'eorId' : eorId
+							});
+							parentClientStore.load();
 							me.loadEorEmployeeDeductionTabList();
 							me.loadEorEmployeeDeductionNoteTabList();
 							me.lookupReference('deductionTypeCombo').getStore().load();
@@ -3213,6 +3218,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var calculateOnCmb = me.lookupReference('calculateOnCmb');
 		var calculateByCmb = me.lookupReference('calculateByCmb');
 		var clientCombo = me.lookupReference('clientCombo');
+		var parentClientCombo = me.lookupReference('parentClientCombo');
 		if (deductionType) {
 			me.lookupReference('payCycleCmb').setValue('AP');
 			me.lookupReference('deductionDescriptionDsp').setValue(deductionType.get('description'));
@@ -3236,16 +3242,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if (me.isBillableDeduction) {
 			clientCombo.show();
+			parentClientCombo.show();
 			me.lookupReference('lblBillableDeduction').show();
 			me.displayRestrictToClient(false, isRestrictToClient);
 		} else {
 			clientCombo.hide();
+			parentClientCombo.hide();
 			me.lookupReference('lblBillableDeduction').hide();
 			me.hideTKFields();
 			me.displayRestrictToClient(true, isRestrictToClient);
 		}
 		if (isRestrictToClient == '1') {
 			clientCombo.show();
+			parentClientCombo.show();
 			me.displayRestrictToClient(true, isRestrictToClient);
 		}
 	},
@@ -3268,10 +3277,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	isRestrictToClientChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
 		var clientCombo = me.lookupReference('clientCombo');
+		var parentClientCombo = me.lookupReference('parentClientCombo');
 		if (newValue) {
 			clientCombo.show();
+			parentClientCombo.show();
 		} else {
 			clientCombo.hide();
+			parentClientCombo.hide();
 		}
 	},
 
@@ -3463,7 +3475,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
-			me.lookupReference('deleteEorEmployeeDeduction').setDisabled(true);
+			me.lookupReference('deleteEorEmployeeDeduction').disable();
+			me.isBillableDeduction = false;
+			me.clientSearch = false;
+			me.lookupReference('clientCombo').reset();
+			me.refreshClientList();
 		}
 	},
 
@@ -3477,6 +3493,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('calculateByCmb').enable();
 		me.clientSearch = false;
 		me.lookupReference('clientCombo').reset();
+		me.lookupReference('parentClientCombo').reset();
 		me.refreshClientList();
 		me.hideTKFields();
 	},
@@ -3557,6 +3574,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var deductionInActiveReasonCmb = me.lookupReference('deductionInActiveReasonCmb');
 		var clientCombo = me.lookupReference('clientCombo');
+		var parentClientCombo = me.lookupReference('parentClientCombo');
 		var calculateByCmb = me.lookupReference('calculateByCmb');
 		var rfZeroNetCheck = me.lookupReference('rfZeroNetCheck');
 		var nfNetCheckMinimum = me.lookupReference('nfNetCheckMinimum');
@@ -3573,6 +3591,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				Helper.showMessage('Deduction Error', whichbox + " and a Client needs to be selected.", null, Ext.MessageBox.INFO);
 				clientCombo.focus();
 				return false;
+			}
+			if (parentClientCombo.getValue() != null & clientCombo.getSelectedRecord().get('parentClientId') != null) {
+				if (parentClientCombo.getValue() != clientCombo.getSelectedRecord().get('parentClientId')) {
+					Helper.showMessage('Deduction Error', "Selected Client is not belongs to Parent client.", null, Ext.MessageBox.INFO);
+					clientCombo.focus();
+					return false;
+				}
 			}
 		}
 		if (me.isBillableDeduction) {
