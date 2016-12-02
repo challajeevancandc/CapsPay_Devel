@@ -699,18 +699,15 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				rdVoidCheck.setValue(true);
 				rdCheckCashedCorrect.setValue(false);
 				rdCheckCashedWrong.setValue(false);
-				
-				targetSSNAllowed.hide();
 			} else {
 				rdCheckCashedCorrect.enable();
 				rdCheckCashedWrong.enable();
 				rdVoidCheck.setValue(false);
 				rdCheckCashedCorrect.setValue(true);
 				rdCheckCashedWrong.setValue(false);
-				targetSSNAllowed.show();
 			}
 			rdCheckCashedWrong.show();
-			
+			targetSSNAllowed.show();
 			cbReduceFwtToAvoidRecoup.disable();
 			cbReduceFwtToAvoidRecoup.setValue(false);
 			cbReduceSwtToAvoidRecoup.disable();
