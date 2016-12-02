@@ -1008,7 +1008,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 					}]
 				}]
 			}]
-		}],	
+		}]
 	}, {
 		xtype : 'fieldset',
 		title : 'Notes',

@@ -304,6 +304,7 @@
 		          ul.Union_Id AS unionId,
 		          t1.is_billable_deduction AS isBillableDeduction,
 		          t1.client_id AS clientId,
+		          t1.Parent_Client_Id AS parentClientId,
 		          t1.tk1_val AS tk1Value,
 		          t1.tk2_val AS tk2Value,
 		          t1.tk3_val AS tk3Value,

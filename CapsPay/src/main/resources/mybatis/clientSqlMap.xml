@@ -156,6 +156,7 @@
 		          CONCAT(t2.client_name, ' - ', t2.am_customer_num) AS clientName,
 		          t2.client_name AS clName,
 		          t2.am_customer_num AS amCustomerNum,
+		          t2.client_parent_id AS parentClientId,
 		          t4.tk1_name AS tk1Name,
 		          t4.is_tk1_allow AS tk1Allow,
 		          t4.is_tk1_req AS tk1Req,
