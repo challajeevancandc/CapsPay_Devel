@@ -99,7 +99,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Delete',
-				iconCls : 'x-fa fa-trash-o color-red small-btn-font-size',
+				iconCls : 'delete-icon color-red small-btn-font-size',
 				disabled : true,
 				hidden : !isPermitable,
 				handler : 'onDeleteBtnClick'

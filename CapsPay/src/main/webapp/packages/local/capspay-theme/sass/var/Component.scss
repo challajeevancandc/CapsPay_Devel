@@ -1,20 +1,26 @@
 @import url(https://fonts.googleapis.com/css?family=Roboto);
+@import "style";
 
 //   CSS Global Variables  
-//$base-color: darken(#32404e, 5%);
+$base-color: #2A7DC6;
+$base-gradient: none;
+$body-background-color: #fafafa;
 
-//$color: darken(#32404e, 5%);
+$color: #0A0D10;//#1a1a1a;#181E22
 
-$body-background-color: transparent;
 $font-size: 12px;
 $font-family: 'Roboto', 'Helvetica Neue', helvetica, arial, verdana;
+//$font-weight: 500;
 $enable-font-smoothing: true;
+$line-height: 14px;
+
 
 //$panel-base-color: #32404e;
 $panel-body-background-color: #fafafa;
 //$panel-frame-background-color: lighten($base-color, 20%);
-$panel-header-font-size: 12px;
-$panel-header-font-weight: 400;
+$panel-header-font-size: 13px;
+$panel-header-font-weight: 500;
+$panel-header-line-height: 15px;
 
 
 //$line-height: dynamic(14px);
@@ -23,3 +29,4 @@ $panel-header-font-weight: 400;
 //$font-size: dynamic(12px);
 //$font-weight-bold: dynamic(400);
 //$body-background-color: #222326;
+

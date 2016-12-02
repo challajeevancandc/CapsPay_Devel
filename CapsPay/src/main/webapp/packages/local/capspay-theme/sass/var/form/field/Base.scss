@@ -1,8 +1,10 @@
 /** @class Ext.form.field.Base */
-$form-field-padding: dynamic(4px 6px 3px);
+$form-field-background-color: #fff;
+
+$form-field-padding: dynamic(4px 5px 3px);
 $form-field-height: dynamic(22px);
 $form-trigger-width: dynamic(22px);
 $form-item-margin-bottom: dynamic(5px);
-$form-checkbox-size: dynamic(15px);
+$form-checkbox-size: dynamic(16px);
 
 $form-field-disabled-opacity: 0.5;
