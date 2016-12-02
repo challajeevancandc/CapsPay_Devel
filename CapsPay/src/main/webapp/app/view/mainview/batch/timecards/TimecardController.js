@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				// Close timecard window if exists
 				me.closeTimecardScreenIfExists();
 				// Open crewtimecard view
-				if (record.get('isScaleRateExists') == 1) {
+				if (record.get('occupationId') == null || record.get('isScaleRateExists') == 1) {
 					/*me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'), Helper.getBatchId(), "CREW", record.get('previousTimecardType'), 0);*/
 					me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'), Helper.getBatchId(), record.get('timecardType'), record.get('previousTimecardType'), 0);
 					// Get crewtimecard controller

@@ -51,7 +51,7 @@ AS
                           tch.occupation_id AS occupationId,
                           COALESCE(scale_rate.scale_rate, 0.000000) AS scaleRate,
                           scale_rate.rate_units AS scaleRateUnit,
-                          COALESCE(scale_rate.hourly_scale_rate, '') AS hourlyScaleRate,
+                          isnull(convert(varchar, scale_rate.hourly_scale_rate), 0) AS hourlyScaleRate,
                           COALESCE(un_cont.union_contract_id, 0) AS contractUnionId,
                           proj_emp.schedule_id AS scheduleId,
                           occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
@@ -247,11 +247,11 @@ AS
                                                                   AND proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
                                                         AND cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
+          LEFT OUTER JOIN Capspay.Em_Occupation occ ON tch.occupation_id = occ.occupation_id
                                                        AND occ.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+          LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id
                                                                       AND sched_occ.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Scale_Rate scale_rate ON scale_rate.schedule_occupation_id = sched_occ.schedule_occupation_id
+          LEFT OUTER JOIN Capspay.Hg_Scale_Rate scale_rate ON sched_occ.schedule_occupation_id = scale_rate.schedule_occupation_id
                                                               AND scale_rate.is_deleted = 0
           INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = proj_emp.contract_id
           LEFT OUTER JOIN Capspay.Su_Hire_Location hire_loc ON proj_emp.hire_location_id = hire_loc.hire_location_id
@@ -286,45 +286,45 @@ AS
                             txt.parent_key) tch_txt ON tch_txt.parent_key = Tch.timecard_header_id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
                                                                  AND Cpjn.is_deleted = 0
-          LEFT JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON cl_emp.eor_employee_id = emp.eor_employee_id
                                                          AND emp.is_deleted = 0
-          LEFT JOIN       Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
                                                                       AND eor_lo_corp.is_deleted = 0
-          LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.Timecard_Header_Id = tcha.Timecard_Header_Id
                                                                         AND tcha.is_deleted = 0
-          LEFT JOIN       Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
+          LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON proj.contract_type_id = cont_type.contract_type_id
                                                                 AND cont_type.is_deleted = 0
-          LEFT JOIN       Capspay.Cl_Project_Category proj_cat ON proj_cat.project_category_id = proj.project_category_id
+          LEFT OUTER JOIN Capspay.Cl_Project_Category proj_cat ON proj.project_category_id = proj_cat.project_category_id
                                                                   AND proj_cat.is_deleted = 0
-          LEFT JOIN       Capspay.Cl_Project_Special_Rule proj_sr ON proj_sr.project_special_rule_id = pb.project_special_rule_id
+          LEFT OUTER JOIN Capspay.Cl_Project_Special_Rule proj_sr ON pb.project_special_rule_id = proj_sr.project_special_rule_id
                                                                      AND proj_sr.is_deleted = 0
-          LEFT JOIN       Capspay.Cl_Budget_Type budget_type ON budget_type.budget_type_id = proj.budget_type_id
+          LEFT OUTER JOIN Capspay.Cl_Budget_Type budget_type ON proj.budget_type_id = budget_type.budget_type_id
                                                                 AND budget_type.is_deleted = 0
-          LEFT JOIN       Capspay.Cl_Department dept ON dept.department_id = proj.department_id
+          LEFT OUTER JOIN Capspay.Cl_Department dept ON proj.department_id = dept.department_id
                                                         AND dept.is_deleted = 0
-          LEFT JOIN       Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = Cl.client_type_id
+          LEFT OUTER JOIN Capspay.Cl_Client_Type cl_type ON Cl.client_type_id = cl_type.client_type_id
                                                             AND cl_type.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Type tch_tc_type ON tch_tc_type.timecard_type_id = tch.timecard_type_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Type tch_tc_type ON tch.timecard_type_id = tch_tc_type.timecard_type_id
                                                                   AND tch_tc_type.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Type sched_tc_type ON sched_tc_type.timecard_type_id = sched.timecard_type_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Type sched_tc_type ON sched.timecard_type_id = sched_tc_type.timecard_type_id
                                                                     AND sched_tc_type.is_deleted = 0
-          LEFT JOIN       Capspay.Tc_Timecard_Type tch_prev_tc_type ON tch_prev_tc_type.timecard_type_id = tch.prev_timecard_type_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Type tch_prev_tc_type ON tch.prev_timecard_type_id = tch_prev_tc_type.timecard_type_id
                                                                        AND tch_prev_tc_type.is_deleted = 0
-          LEFT JOIN       Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch.timecard_header_id = tch_tk.timecard_header_id
                                                                   AND tch_tk.is_deleted = 0
-          LEFT JOIN       Capspay.Hg_Contract tch_cont ON tch_cont.contract_id = tch.contract_id
+          LEFT OUTER JOIN Capspay.Hg_Contract tch_cont ON tch.contract_id = tch_cont.contract_id
                                                           AND tch_cont.is_deleted = 0
-          LEFT JOIN       Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = emp.employee_type_id
+          LEFT OUTER JOIN Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          LEFT JOIN       Capspay.Eo_Eor_Employee_Address emp_addr WITH ( Nolock ) ON emp_addr.eor_employee_id = emp.eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr WITH ( Nolock ) ON emp_addr.eor_employee_id = emp.eor_employee_id
                                                                                       AND emp_addr.addr_type = 'P'
                                                                                       AND emp_addr.is_latest = 1
                                                                                       AND emp_addr.is_deleted = 0
-          LEFT JOIN       Capspay.Sys_Security_User sysUsr ON sysUsr.security_user_id = tch.updated_by
+          LEFT OUTER JOIN Capspay.Sys_Security_User sysUsr ON tch.updated_by = sysUsr.security_user_id
           WHERE           tch.is_deleted = 0
                           AND (@P_Batch_Id = 0 OR tch.batch_id = @P_Batch_Id)
                           AND (@P_Tch_Id = 0 OR tch.timecard_header_id = @P_Tch_Id)
-                          AND (scale_rate.scale_rate_id = (SELECT          TOP(1) iscale_Rate.scale_rate_id
+                          AND ((sched_occ.schedule_occupation_id is null) OR (scale_rate.scale_rate_id = (SELECT          TOP(1) iscale_Rate.scale_rate_id
                                                            FROM            Capspay.Hg_Scale_Rate iscale_Rate
                                                            LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = iscale_Rate.contract_type_id
                                                            WHERE           iscale_rate.schedule_occupation_id = scale_rate.schedule_occupation_id
@@ -334,7 +334,7 @@ AS
                                                                            AND COALESCE(Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
                                                            ORDER           BY
                                                             COALESCE(cont_type.contract_type, '') DESC,
-                                                            iscale_rate.effective_date DESC))
+                                                            iscale_rate.effective_date DESC)))
       END Try
 
       BEGIN Catch
