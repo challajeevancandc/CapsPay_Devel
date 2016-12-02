@@ -1195,7 +1195,7 @@ AS
              SUM(gross_amount) AS gross_amount,
              SUM(taxable_gross_amount) AS taxable_gross_amount,
              SUM(nontaxable_gross_amount) AS nontaxable_gross_amount,
-             is_void_check AS is_void_check
+             ISNULL(is_void_check,0) AS is_void_check
       INTO   #tmp_gross_ytd_lines_ps
       FROM   (SELECT          tch.pay_sheet_id,
                               tcg.g_gross AS gross_amount,
@@ -1305,7 +1305,7 @@ AS
                                                    AND emp_ps.finalized_year = YEAR(ig.finalized_date)
       WHERE      emp_ps.pay_sheet_id <> ps.pay_sheet_id
                   OR (emp_ps.pay_sheet_id = ps.pay_sheet_id
-                      AND tcg.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
+                      AND tcg.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts. 
       GROUP      BY
         emp_ps.pay_sheet_id,
         emp_ps.finalized_date;
@@ -2056,14 +2056,14 @@ AS
                                                                                ELSE
                                                                                  0
                                                                              END)
-      LEFT JOIN       #ytd_grs grs_ytd ON grs_ytd.pay_sheet_id = isnull(ps.pay_sheet_id, ps.pay_sheet_reprint_id)
-                                          AND grs_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
-      LEFT JOIN       #ytd_tax tax_ytd ON tax_ytd.pay_sheet_id = isnull(ps.pay_sheet_id, ps.pay_sheet_reprint_id)
-                                          AND tax_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
-      LEFT JOIN       #ytd_ded ded_ytd ON ded_ytd.pay_sheet_id = isnull(ps.pay_sheet_id, ps.pay_sheet_reprint_id)
-                                          AND ded_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
-      LEFT JOIN       #ytd_garn garn_ytd ON garn_ytd.pay_sheet_id = isnull(ps.pay_sheet_id, ps.pay_sheet_reprint_id)
-                                            AND garn_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
+      LEFT JOIN       #ytd_grs grs_ytd ON grs_ytd.pay_sheet_id = COALESCE(ps_reprint.pay_sheet_id, ps.Pay_Sheet_Id,ps.pay_sheet_reprint_id)
+                                          AND grs_ytd.finalized_date = COALESCE(ig.finalized_date,ig_reissue.finalized_date)
+      LEFT JOIN       #ytd_tax tax_ytd ON tax_ytd.pay_sheet_id = COALESCE(ps_reprint.pay_sheet_id, ps.Pay_Sheet_Id,ps.pay_sheet_reprint_id)
+                                          AND tax_ytd.finalized_date = COALESCE(ig.finalized_date,ig_reissue.finalized_date)
+      LEFT JOIN       #ytd_ded ded_ytd ON ded_ytd.pay_sheet_id = COALESCE(ps_reprint.pay_sheet_id, ps.Pay_Sheet_Id,ps.pay_sheet_reprint_id)
+                                          AND ded_ytd.finalized_date = COALESCE(ig.finalized_date,ig_reissue.finalized_date)
+      LEFT JOIN       #ytd_garn garn_ytd ON garn_ytd.pay_sheet_id = COALESCE(ps_reprint.pay_sheet_id, ps.Pay_Sheet_Id,ps.pay_sheet_reprint_id)
+                                            AND garn_ytd.finalized_date = COALESCE(ig.finalized_date,ig_reissue.finalized_date)
       LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                             AND cont_type.is_deleted = 0
       WHERE           (isnull(@P_Ssn_From, '') = ''
