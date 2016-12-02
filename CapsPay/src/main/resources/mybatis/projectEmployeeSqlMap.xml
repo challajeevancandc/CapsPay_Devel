@@ -170,7 +170,8 @@
 		SELECT  Timecard_Header_Id AS timecardHeaderId,
 		        Total_Gross AS totalGross,
 		        Total_Expenses AS totalExpenses,
-		        Timecard_Type_Id AS timecardTypeId
+		        Timecard_Type_Id AS timecardTypeId,
+		        Occupation_Id AS occupationId
 		FROM    CapsPay.Tc_Timecard_Header
 		WHERE   Project_Employee_Id = #{projectEmployeeId}
 		        AND Batch_Id = #{batchId}

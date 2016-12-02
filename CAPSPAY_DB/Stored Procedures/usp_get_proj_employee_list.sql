@@ -189,21 +189,21 @@ AS
           INTO            #tmp_pre_results
           FROM            Capspay.Em_Project_Employee proj_emp
           LEFT OUTER JOIN Capspay.Sys_Security_User usr ON Usr.security_user_id = Proj_emp.updated_by
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
+          LEFT OUTER JOIN Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
                                                         AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON Proj_emp.union_contract_id = Un_cont.union_contract_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON Proj_emp.union_contract_id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Ax_Union_Local un ON Un.union_local_id = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Ax_Union_Local un ON Un_cont.union_local_id = Un.union_local_id
                                                        AND Un.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Contract cont ON Cont.contract_id = Un_cont.contract_id
-          LEFT OUTER JOIN Capspay.Hg_Schedule sched ON Sched.schedule_id = Proj_emp.schedule_id
+          LEFT OUTER JOIN Capspay.Hg_Contract cont ON Un_cont.contract_id = Cont.contract_id
+          LEFT OUTER JOIN Capspay.Hg_Schedule sched ON Proj_emp.schedule_id = Sched.schedule_id
                                                        AND Sched.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cl_Department dpt ON Dpt.department_id = Proj_emp.department_id
+          LEFT OUTER JOIN Capspay.Cl_Department dpt ON Proj_emp.department_id = Dpt.department_id
                                                        AND Dpt.is_deleted = 0
-          LEFT OUTER JOIN Min_occ ON Min_occ.project_employee_id = Proj_emp.project_employee_id
-          LEFT OUTER JOIN Occ ON Occ.project_employee_id = Proj_emp.project_employee_id
+          LEFT OUTER JOIN Min_occ ON Proj_emp.project_employee_id = Min_occ.project_employee_id
+          LEFT OUTER JOIN Occ ON Proj_emp.project_employee_id = Occ.project_employee_id
                                  AND Occ.occupation_id = Min_occ.occupation_id
-          LEFT JOIN       Occ_in_use ON Occ_in_use.project_employee_id = proj_emp.project_employee_id
+          LEFT OUTER JOIN Occ_in_use ON proj_emp.project_employee_id = Occ_in_use.project_employee_id
                                         AND Occ_in_use.occupation_id = Occ.occupation_id
                                         AND Occ_in_use.contract_id = proj_emp.contract_id
                                         AND Occ_in_use.union_contract_id = proj_emp.union_contract_id
