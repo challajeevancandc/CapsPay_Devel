@@ -401,7 +401,7 @@ public class TimecardController extends ErrorHandlingController {
 				}
 				
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
-					if (crewTimecardDto.getIsSucces() == 1) {
+					if (crewTimecardDto.getIsSucces() == 1 || crewTimecardDto.getTimecardType().equals("HRC")) {
 						if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 							// Calculate fringes
 							Boolean result = false;
