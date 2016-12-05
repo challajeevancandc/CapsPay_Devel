@@ -1893,7 +1893,12 @@ AS
                                                             WHEN isnull(cl_billing_contact.check_zip, '') = '' THEN
                                                               ''
                                                             ELSE
-                                                              concat(' ', cl_billing_contact.check_zip)
+                                                              concat(', ', cl_billing_contact.check_zip)
+                                                          END,CASE
+                                                            WHEN isnull(cl_billing_contact.phone1, '') = '' THEN
+                                                              ''
+                                                            ELSE
+                                                              concat(', ','Phone: ', cl_billing_contact.phone1)
                                                           END)
                       END AS work_site_employer_Address,
                       CASE
@@ -1912,8 +1917,15 @@ AS
                       ', ', ''), isnull(
                       cl_billing_contact.city, ''), iif(isnull(cl_billing_contact.city, '') != '', ', ', ''), isnull(cl_billing_contact.state, ''),
                       iif(isnull(cl_billing_contact.state, '') != '', ', ', ''),
-                      isnull(
-                      cl_billing_contact.zip, '')) AS controlling_employer_Address
+					  isnull(cl_billing_contact.zip, ''),
+					  CASE
+                        WHEN Isnull(Cl_billing_contact.Phone1, '') = '' THEN
+                          ''
+                         ELSE
+                           Concat(', ','Phone: ', Cl_billing_contact.Phone1)
+                      END
+
+                    ) AS controlling_employer_Address
       FROM            Capspay.Ps_Payment pp
       LEFT JOIN       Capspay.Ps_Pay_Sheet ps_reprint ON ps_reprint.pay_sheet_id = pp.pay_sheet_id
                                                          AND ps_reprint.is_deleted = 0
