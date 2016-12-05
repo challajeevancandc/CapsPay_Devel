@@ -2115,14 +2115,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		}
 		// Check if Employee Status is 'Terminated' , must have a valid Term Date
-		if ((employeeStatus.getValue() == "T") && (termDate.getValue() == null)) {
+		if ((employeeStatus.getValue() == "T") && Ext.isEmpty(termDate.getValue())) {
 			Helper.showMessage('Employee Data Error', "You must have a valid Term Date if Employee Status is 'Terminated'.", null, Ext.MessageBox.INFO);
 			termDate.focus();
 			return false;
 		}
 
 		if (eorEmployeeType.getRawValue().startsWith("NRA")) {
-			if (nraExpiryDate.getValue() == null) {
+			if (Ext.isEmpty(nraExpiryDate.getValue())) {
 				Helper.showMessage('Employee Data Error', "NRA Expiry Date should be specified for NRA Employees.", null, Ext.MessageBox.INFO);
 				nraExpiryDate.focus();
 				return false;
@@ -2160,7 +2160,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		// Check if Pay to Agent is selected so there must be a valid Agent Number.
 		if (cbPayToAgent.getValue()) {
-			if (nfAgentNumber.getValue() == null) {
+			if (Ext.isEmpty(nfAgentNumber.getValue())) {
 				Helper.showMessage('Employee Data Error', "Pay to Agent is selected so there must be a valid Agent Number.", null, Ext.MessageBox.INFO);
 				nfAgentNumber.focus();
 				return false;
