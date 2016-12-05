@@ -59,6 +59,7 @@ AS
                  SUM(s_data.num_worked_days) AS total_worked_days,
                  SUM(s_data.total_sick_time_availble) total_sick_time_availble,
                  SUM(s_data.total_sick_time_taken) total_sick_time_taken,
+				 SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
                  s_data.is_eligible
       INTO       #tmp_employee_sick_time_data
       FROM       Capspay.Sick_Time_Accrual_Processed_Data s_data
@@ -94,7 +95,7 @@ AS
            workstate              VARCHAR(50),
            city                   VARCHAR(100),
            workedhours            VARCHAR(100),
-           workeddays             VARCHAR(100),
+           totalHoursAccrued      VARCHAR(100),
            totalsicktimeavailable VARCHAR(100),
            totalsicktimetaken     VARCHAR(100),
            remainingsicktime      VARCHAR(100),
@@ -111,11 +112,11 @@ AS
              'SSN',
              'State',
              'City',
-             'Worked Hours',
-             'Worked Days',
+             'Current Year Worked Hours',
+             'Current Year Hours Accrued',
              'Total SickTime Available',
-             'Total SickTime Taken',
-             'Remaining Hours',
+             'Currrent Year Total SickTime Taken',
+             'Prior Year Carryover',
              'Last Name',
              'First Name',
              'Client Name',
@@ -129,10 +130,10 @@ AS
                  s_data.work_state AS workState,
                  s_data.city AS city,
                  s_data.total_worked_hours AS workedHours,
-                 s_data.total_worked_days AS workedDays,
+                 s_data.total_sick_time_taken AS totalHoursAccrued,
                  s_data.total_sick_time_availble AS totalSickTimeAvailable,
                  s_data.total_sick_time_taken AS totalSickTimeTaken,
-                 (s_data.total_sick_time_availble - s_data.total_sick_time_taken) AS remainingSickTime,
+                 s_data.prev_year_sick_time_available AS remainingSickTime,
                  emp_master.last_name AS lastName,
                  emp_master.first_name AS firstName,
                  cl.client_name AS clientName,
@@ -155,8 +156,8 @@ AS
         emp_master.first_name
 
       SELECT CONCAT(ssn, @Field_Delimiter, lastname, @Field_Delimiter, firstname, @Field_Delimiter, workstate, @Field_Delimiter, city, @Field_Delimiter, workedhours, @Field_Delimiter,
-             totalsicktimeavailable,
-                    @Field_Delimiter, totalsicktimetaken, @Field_Delimiter, remainingsicktime, @Field_Delimiter, workeddays, @Field_Delimiter, iseligible, @Field_Delimiter,
+            totalHoursAccrued,
+                    @Field_Delimiter, totalsicktimetaken, @Field_Delimiter, remainingsicktime, @Field_Delimiter, totalsicktimeavailable, @Field_Delimiter, iseligible, @Field_Delimiter,
              REPLACE(clientname, ',', ' ')
              )
       FROM   #tresult
