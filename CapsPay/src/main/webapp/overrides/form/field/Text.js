@@ -36,7 +36,22 @@ Ext.apply(Ext.util.Format, {
 		} 
 		
 		return value;		
-    }
+    },
+    faxNumber: function(value) {
+		var faxNumber = value.replace(/\./g, '').replace(/-/g, '').replace(/[^0-9]/g, '');
+		
+		if (Ext.isEmpty(faxNumber)) return value;
+		if (faxNumber.length >= 10) {
+			return faxNumber.substr(0, 3) + '-' + faxNumber.substr(3, 3) + '-' + faxNumber.substr(6, 4);	
+		} else if (faxNumber.length >= 6 && faxNumber.length < 10) {
+			return faxNumber.substr(0, 3) + '-' + faxNumber.substr(3, 3) + '-' + faxNumber.substr(6, 4);
+		} else if (faxNumber.length >= 3 && faxNumber.length < 6) {
+			return faxNumber.substr(0, 3) + '-' + faxNumber.substr(3, 3);
+		} else if (faxNumber.length >= 1 && faxNumber.length < 3) {
+			return faxNumber.substr(0, 3);
+		}
+		return value;		
+    },
 });
 
 Ext.namespace('Ext.ux.plugin');
@@ -71,6 +86,15 @@ Ext.ux.plugin.FormatFEIN = Ext.extend(Ext.form.TextField, {
     }
 });
 
+Ext.ux.plugin.FormatFax = Ext.extend(Ext.form.TextField, {
+    init: function (c) {
+        c.on('change', this.onChange, this);
+    },
+    onChange: function (c) {
+        c.setValue(Ext.util.Format.faxNumber(c.getValue()));
+    }
+});
+
 Ext.define('Ext.overrides.form.field.Text', {
     override: 'Ext.form.field.Text',
 		initComponent : function() {
@@ -99,6 +123,12 @@ Ext.define('Ext.overrides.form.field.Text', {
 					me.plugins.push(new Ext.ux.plugin.FormatFEIN());
 					me.emptyText = '__-______';
 					me.maxLength = 10;
+					me.enforceMaxLength = true;
+					break;
+				case 'fax':
+					me.plugins.push(new Ext.ux.plugin.FormatFax());
+					me.emptyText = '___-___-____';
+					me.maxLength = 12;
 					me.enforceMaxLength = true;
 					break;
 				}
