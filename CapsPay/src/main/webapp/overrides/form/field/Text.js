@@ -51,7 +51,7 @@ Ext.apply(Ext.util.Format, {
 			return faxNumber.substr(0, 3);
 		}
 		return value;		
-    },
+    }
 });
 
 Ext.namespace('Ext.ux.plugin');
