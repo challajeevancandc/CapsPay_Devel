@@ -815,7 +815,7 @@ AS
                 RETURN
             END
 
-          /* --Year End Process for W2 Adjustments
+           --Year End Process for W2 Adjustments
           
                 -- Check for w2 adjustments
                 -- check for eor taxes 
@@ -832,7 +832,7 @@ AS
                            AND Pt.is_employee_tax = 1
           
                 -- For CORP employyes who does not have employee taxes and doing adjustment.
-                -- Will remove blow if block after Jan 31.
+                -- Will remove below if block after Jan 31.
                 IF @V_Previous_Year IS NULL
                   BEGIN
                       SELECT     @V_Previous_Year = YEAR(ps1.pay_date)
@@ -888,7 +888,7 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
           
                       UPDATE Capspay.Ps_Eor_Tax
-                      SET    pay_year_month = 201512
+                      SET    pay_year_month = 201612 --Every year for W2 adjustment this has to be updated.
                       FROM   Capspay.Ps_Eor_Tax tax
                              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
                                                                           AND tch.is_deleted = 0
@@ -899,7 +899,7 @@ AS
           
              
                   END
-          */
+          
           RETURN;
       END TRY
 
