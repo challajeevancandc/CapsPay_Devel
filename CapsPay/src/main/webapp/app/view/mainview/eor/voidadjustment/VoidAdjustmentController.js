@@ -24,16 +24,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			'projectId' : 0,
 			'isClientUser' : 0
 		});
-		
+
 	},
-	
+
 	voidAdjustAfterRender : function() {
 		var me = this;
-		if (!Permission.isUserAuthorized("VoidAdjustments",null)) {
+		if (!Permission.isUserAuthorized("VoidAdjustments", null)) {
 			me.lookupReference('performVoidAdjustmentBtn').hide();
 		}
-		
-		if (!Permission.isUserAuthorized("VoidAdjustmentsWageMove",null)) {
+
+		if (!Permission.isUserAuthorized("VoidAdjustmentsWageMove", null)) {
 			me.getStore('adjustmentTypeComboList').remove(me.getStore('adjustmentTypeComboList').getAt(4));
 		}
 	},
@@ -159,9 +159,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 						Ext.Msg.alert("Error", "You must select one row in order to perform a wage move - all pay for that employee will be moved!");
 					} else if (selectedRecord.eorEmployeeId == targetEorEmployeeId) {
 						Ext.Msg.alert("Error", "For a Wage Move, the SSNs must be different!");
-					} /*else if (selectedRecord.paymentStatus != 'C') {
-						Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
-					}*/ else {
+					} else {
 						Ext.Msg.show({
 							title : 'Confirm',
 							msg : 'A Wage Move will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?',
@@ -178,13 +176,6 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					}
 				} else if (adjustmentType == 'WRONG_EMPLOYEE') {
 					var recordsSelected = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();
-					/*if (recordsSelected == undefined || recordsSelected.length > 1) {
-						Ext.Msg.alert("Error", "You must select one row in order to perform a wrong employee - all pay for that employee will be moved!");
-					} else if (selectedRecord.ssn == targetssn) {
-						Ext.Msg.alert("Error", "For a wrong eor employee, the SSNs must be different!");
-					} else if (selectedRecord.paymentStatus != 'C') {
-						Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
-					}*/
 					var eorEmployeeIdArr = [];
 					for (var i = 0; i < recordsSelected.length; i++ ) {
 						if (recordsSelected[i].get('eorEmployeeId')) {
@@ -193,8 +184,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 
 					}
 					var sortArr = eorEmployeeIdArr.slice().sort();
-					for (var i = 0; i < eorEmployeeIdArr.length - 1; i++ ) {
 
+					for (var i = 0; i < eorEmployeeIdArr.length - 1; i++ ) {
 						if (sortArr[i + 1] != sortArr[i]) {
 							Helper.showMessage('Error', "We cant do wrong eor employee adjustment with different SSN", null, Ext.MessageBox.INFO);
 							return;
@@ -212,34 +203,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 						Helper.showMessage('Error', "Please enter a note for the Batch.", null, Ext.MessageBox.INFO);
 					} else {
 						me.performVoidAdjustment(me);
-						/*Ext.Msg.show({
-							title : 'Confirm',
-							msg : 'A Wrong Eor Employee will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?',
-							buttons : Ext.Msg.YESNO,
-							icon : Ext.Msg.QUESTION,
-							fn : function(btn) {
-								if (btn === 'yes') {
-									
-								} else {
-									return;
-								}
-							}
-						});*/
 					}
 				} else if (adjustmentType == null || (adjustmentType != 'WAGE_MOVE' || adjustmentType != 'WRONG_EMPLOYEE')) {
-					/*
-					 * if (selectedRecord.paymentStatus != null) { if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) { Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared."); } else if (rdVoidCheck.getValue() == true &&
-					 * (selectedRecord.paymentType != 'D') && (selectedRecord.paymentStatus != null) && (selectedRecord.paymentStatus != "")) { Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided."); } else if (selectedRecord.payDate.substring(0,4) < previousYear) {
-					 * Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear); } else if (adjustmentType != 'REISSUE_CHECK' && selectedRecord.eorStatus == 'Closed') { Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period."); } else if (processingYear !=
-					 * selectedRecord.payDate.substring(0,4)) { Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period."); } else { if (me.isValidVoidAdjust()) { me.performVoidAdjustment(me); } } } else if (newBatchId == null) { Ext.Msg.alert("Error","Please select a valid Adjustment
-					 * Batch."); } else { if (me.isValidVoidAdjust()) { me.performVoidAdjustment(me); } }
-					 */
 
 					var selectedRecord = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();// [0].data;
-					var isValidVoid = false;
-					var paymentTypeArr = [];
+					/*var isValidVoid = false;
+					var paymentTypeArr = [];*/
 					for (var i = 0; i < selectedRecord.length; i++ ) {
 						if (selectedRecord[i].get('paymentStatus') != null) {
+							var payDateYear = selectedRecord[i].get('payDate').substring(0, 4);
+
 							if (selectedRecord[i].get('paymentStatus') != 'C' && rdCheckCashedCorrect.getValue() == true) {
 								Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
 								return;
@@ -248,16 +221,18 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 								Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
 								return;
 							}
-							if (selectedRecord[i].get('payDate').substring(0, 4) < previousYear) {
-								Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
-								return;
-							}
 							if (adjustmentType != 'REISSUE_CHECK' && selectedRecord[i].get('eorStatus') == 'Closed') {
 								Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
 								return;
 							}
-							if (processingYear != selectedRecord[i].get('payDate').substring(0, 4)) {
-								Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
+
+							// Added for W2 requirement
+							if (payDateYear < previousYear) {
+								Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
+								return;
+							}
+							if (processingYear != payDateYear) {
+								Ext.Msg.alert("Error", "Cannot perform void/adjustment for multiple years.");
 								return;
 							}
 						}
@@ -277,7 +252,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			Ext.Msg.alert("Error", "No rows are selected!");
 		}
 	},
-	
+
 	performVoidAdjustment : function(me) {
 		var selectedRecords = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();// [0].data;
 		var paySheetIds = "";
@@ -320,39 +295,39 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		}
 		if (adjustmentType == 'WAGE_MOVE') {
 			var paramsObject = {
-					paySheetId : selectedRecords[0].getData().paySheetId,
-					userId : Helper.getLoginUserId(),
-					adjustmentType : adjustmentType,
-					batchNotes : batchNotes,
-					customerNotes : customerNotes,
-					targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
-					targetSsn : me.lookupReference('txtTargetssn').getValue()
-				};
-				me.sendAjaxRequest('voidAdjustmentController/performWageMove', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
+				paySheetId : selectedRecords[0].getData().paySheetId,
+				userId : Helper.getLoginUserId(),
+				adjustmentType : adjustmentType,
+				batchNotes : batchNotes,
+				customerNotes : customerNotes,
+				targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
+				targetSsn : me.lookupReference('txtTargetssn').getValue()
+			};
+			me.sendAjaxRequest('voidAdjustmentController/performWageMove', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
 
 		} else if (adjustmentType == 'WRONG_EMPLOYEE') {
 			var paramsObject = {
-					batchId : newBatchId,
-					paySheetId : paySheetIds,
-					userId : Helper.getLoginUserId(),
-					isNegativeOnly : 0,
-					negativeType : voidCheckRd == 1 ? voidCheckRd : rdCheckCashedCorrect,
-					adjustmentType : adjustmentType,
-					isUseOriginalResidentGeoCode : isUseOriginalResidentGeoCode,
-					isUseOriginalFederalStateW4 : isUseOriginalFederalStateW4,
-					isRefundOriginalFees : isRefundOriginalFees,
-					isForceMtfRefund : isForceMtfRefund,
-					isForceGarnishmentsRefund : isForceGarnishmentsRefund,
-					isReduceFwtToAvoidRecoup : isReduceFwtToAvoidRecoup,
-					isReduceSwtToAvoidRecoup : isReduceSwtToAvoidRecoup,
-					isNetReturned : isNetReturned,
-					voidType : voidType,
-					batchNotes : batchNotes,
-					customerNotes : customerNotes,
-					targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
-					targetSsn : me.lookupReference('txtTargetssn').getValue()
-				};
-				me.sendAjaxRequestforWrongEmployee('voidAdjustmentController/performWrongEmployee', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true, newBatchId);
+				batchId : newBatchId,
+				paySheetId : paySheetIds,
+				userId : Helper.getLoginUserId(),
+				isNegativeOnly : 0,
+				negativeType : voidCheckRd == 1 ? voidCheckRd : rdCheckCashedCorrect,
+				adjustmentType : adjustmentType,
+				isUseOriginalResidentGeoCode : isUseOriginalResidentGeoCode,
+				isUseOriginalFederalStateW4 : isUseOriginalFederalStateW4,
+				isRefundOriginalFees : isRefundOriginalFees,
+				isForceMtfRefund : isForceMtfRefund,
+				isForceGarnishmentsRefund : isForceGarnishmentsRefund,
+				isReduceFwtToAvoidRecoup : isReduceFwtToAvoidRecoup,
+				isReduceSwtToAvoidRecoup : isReduceSwtToAvoidRecoup,
+				isNetReturned : isNetReturned,
+				voidType : voidType,
+				batchNotes : batchNotes,
+				customerNotes : customerNotes,
+				targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
+				targetSsn : me.lookupReference('txtTargetssn').getValue()
+			};
+			me.sendAjaxRequestforWrongEmployee('voidAdjustmentController/performWrongEmployee', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true, newBatchId);
 
 		} else {
 			var paramsObject = {
@@ -494,16 +469,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			}
 		});
 	},
-	
+
 	reloadGrid : function(grid, form) {
 		var me = this;
 		grid.getStore().loadPage(1);
 		// me.lookupReference('voidAdjustmentGrid').getStore().load();
 		me.lookupReference('performVoidAdjustmentBtn').enable();
 		form.reset();
-		
+
 	},
-	
+
 	sendAjaxRequest : function(serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid) {
 		var me = this;
 		// /Ext.Ajax.setTimeout(360000);
@@ -674,10 +649,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			 */
 			var selectedRecord = null;
 
-			try
-			{
+			try {
 				selectedRecord = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
-			} catch(e){}
+			} catch (e) {
+			}
 			cbOrigFedStateW4.enable();
 			cbOrigFedStateW4.setValue(true);
 
@@ -686,14 +661,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 
 			cbOrigResidentAddress.enable();
 			cbOrigResidentAddress.setValue(true);
-			
+
 			rdVoidCheck.enable();
-			
-			if (selectedRecord != null 
-					&& (selectedRecord.paymentStatus == null 
-							|| selectedRecord.paymentStatus == undefined 
-							|| selectedRecord.paymentStatus.trim() == '')) 
-			{
+
+			if (selectedRecord != null && (selectedRecord.paymentStatus == null || selectedRecord.paymentStatus == undefined || selectedRecord.paymentStatus.trim() == '')) {
 				rdCheckCashedCorrect.disable();
 				rdCheckCashedWrong.disable();
 				rdVoidCheck.setValue(true);
@@ -737,8 +708,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			rdCheckCashedCorrect.setValue(true);
 			rdCheckCashedWrong.setValue(false);
 			rdCheckCashedWrong.hide();
-//			isNetReturned.hide();
-//			dspBlank.show();
+			//			isNetReturned.hide();
+			//			dspBlank.show();
 			targetSSNAllowed.show();
 
 			cbReduceFwtToAvoidRecoup.enable();
@@ -770,7 +741,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			me.getVoidAdjustmentList();
 		}
 	},
-	
+
 	getVoidAdjustmentList : function(selectedRecord) {
 		var me = this;
 		var currentForm = me.lookupReference('northVoidAdjustmentForm').getValues();
@@ -837,7 +808,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		 * } else { Helper.showMessage('Error', "You must select an SSN", null, Ext.MessageBox.ERROR); }
 		 */
 	},
-	
+
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
