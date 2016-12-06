@@ -30,10 +30,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
 		me.reloadGrid(me.lookupReference('clientEmployeeGrid'), me.lookupReference('clientEmployeeForm'));
 		eorEmployeeBn.disable();
-		// var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
-		/*
-		 * me.lookupReference('clientEmployeeGrid').getStore().removeAll(); me.lookupReference('clientEmployeeGrid').getStore().loadPage(1); me.lookupReference('clientEmployeeForm').reset();
-		 */
 	},
 	// Save Button
 	onSaveBtnClick : function(btn) {
@@ -60,12 +56,13 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	},
 	clientEmployeeValid : function() {
 		var me = this;
-		var ssn = me.lookupReference('txtSsn').getValue();
+		var txtSsn = me.lookupReference('txtSsn');
+		var ssn = txtSsn.getValue();
 		ssn = ssn.replace(/-/g, "");
 		var regExp = /^\d{9}$/;
 		if (!regExp.test(ssn)) {
 			Helper.showMessage('Error', "You must enter a 9-digit SSN", null, Ext.MessageBox.INFO);
-			me.lookupReference('txtSsn').focus();
+			txtSsn.focus();
 			return false;
 		}
 		return true;
@@ -94,7 +91,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	// EOR - Employee Button
 	onEOREmpBtnClick : function(btn) {
 		var me = this;
-		//var ssn = me.lookupReference('txtSsn').getValue();
 		var eorEmployeeId = me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.eorEmployeeId;
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		if (eorEmployeeId) {
@@ -109,6 +105,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			var employeeInquiryViewController = employeeInquiryView.getController();
 			employeeInquiryViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
 			employeeInquiryViewController.loadEorEmployeeData();
+		} else {
+			Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSsn').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}
 	}
 });
