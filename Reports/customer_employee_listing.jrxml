@@ -3,7 +3,7 @@
 	<property name="ireport.zoom" value="1.4641000000000006"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pWorkState" class="java.lang.String"/>
+	<parameter name="pWorkState_from" class="java.lang.String"/>
 	<parameter name="pResState" class="java.lang.String"/>
 	<parameter name="pOffice" class="java.lang.String"/>
 	<parameter name="pClient_from" class="java.lang.String"/>
@@ -25,7 +25,7 @@
 	<parameter name="pUserId" class="java.lang.Long"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_employee_listing
-$P{pWorkState},
+$P{pWorkState_from},
 $P{pResState},
 $P{pOffice},
 $P{pClient_from},
@@ -516,9 +516,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$V{totalEmployeeCount}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="eef58ef5-34d2-42d1-98b9-1c2203c74e22" x="679" y="2" width="74" height="13">
-					<printWhenExpression><![CDATA[$P{plprintYTD}]]></printWhenExpression>
-				</reportElement>
+				<reportElement uuid="eef58ef5-34d2-42d1-98b9-1c2203c74e22" x="679" y="2" width="74" height="13"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="10" isBold="true"/>
 				</textElement>
