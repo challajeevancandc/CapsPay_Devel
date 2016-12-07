@@ -189,10 +189,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				checkConcurrencyControl(projectEmployee.getUpdateCount(), projectEmployeeDto.getUpdateCount());
 			}
 			
-			if (projectEmployee != null && projectEmployee.getProjectEmployeeId() > 0 
-					&& projectEmployee.getContractUnionId() == null 
-					&& projectEmployee.getContractUnionScheduleId() == null)
-			{
+			if (projectEmployee != null && projectEmployee.getProjectEmployeeId() != null && projectEmployee.getProjectEmployeeId() > 0 
+					&& projectEmployee.getContractUnionId() == null && projectEmployee.getContractUnionScheduleId() == null) {
 				isEmptyProjEmpUnion = true;
 			}
 			if (projectEmployeeDto.getDeleted() == 1) {
