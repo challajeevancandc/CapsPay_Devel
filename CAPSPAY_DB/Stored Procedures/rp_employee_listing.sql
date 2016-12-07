@@ -1,20 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
-SET ANSI_NULLS ON
-
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_employee_listing]@pWorkState        VARCHAR(50),
                                                 @pResState         VARCHAR(50),
                                                 @pOffice           VARCHAR(50),
                                                 @pClient_from      VARCHAR(50),
-                                                @pClient_to        VARCHAR(50),
                                                 @pProject_from     VARCHAR(50),
-                                                @pProject_to       VARCHAR(50),
                                                 @pCPJob_from       VARCHAR(50),
-                                                @pCPJob_to         VARCHAR(50),
                                                 @pInvoiceDate_from VARCHAR(50),
                                                 @pInvoiceDate_to   VARCHAR(50),
                                                 @pCheckDate_from   VARCHAR(50),
@@ -44,7 +33,6 @@ AS
             SET @pClient_from = NULL
             SET @pProject_from = NULL
             SET @pCPJob_from = '1'
-            SET @pCPJob_to = '1'
             SET @pInvoiceDate_from = '2014-02-02'
             SET @pInvoiceDate_to = '2014-02-08'
             SET @pCheckDate_from = NULL
@@ -67,61 +55,6 @@ AS
       DECLARE @Eor VARCHAR(8000);
       DECLARE @ReportTitle VARCHAR(8000);
       DECLARE @Sql NVARCHAR(MAX);
-
-      --Handling empty string and zeoroes
-      IF @pWorkState = ''
-        SET @pWorkState = NULL;
-
-      IF @pResState = ''
-        SET @pResState = NULL;
-
-      IF @pOffice = ''
-        SET @pOffice = NULL;
-
-      IF @pClient_from = ''
-        SET @pClient_from = NULL;
-
-      IF @pClient_to = ''
-        SET @pClient_to = NULL;
-
-      IF @pProject_from = ''
-        SET @pProject_from = NULL;
-
-      IF @pProject_to = ''
-        SET @pProject_to = NULL;
-
-      IF @pCPJob_from = ''
-        SET @pCPJob_from = NULL;
-
-      IF @pCPJob_to = ''
-        SET @pCPJob_to = NULL;
-
-      IF @pInvoiceDate_from = ''
-        SET @pInvoiceDate_from = NULL;
-
-      IF @pInvoiceDate_to = ''
-        SET @pInvoiceDate_to = NULL;
-
-      IF @pCheckDate_from = ''
-        SET @pCheckDate_from = NULL;
-
-      IF @pCheckDate_to = ''
-        SET @pCheckDate_to = NULL;
-
-      IF @pWorkDate_from = ''
-        SET @pWorkDate_from = NULL;
-
-      IF @pWorkDate_to = ''
-        SET @pWorkDate_to = NULL;
-
-      IF @plprintDays = 0
-        SET @plprintDays = NULL;
-
-      IF @plprintHours = 0
-        SET @plprintHours = NULL;
-
-      IF @plprintYTD = 0
-        SET @plprintYTD = NULL;
 
       --  -----------------------------------
       --  Parameter Temp tables
@@ -252,13 +185,7 @@ AS
 
       IF @pCPJob_from IS NOT NULL
         BEGIN
-            SET @ParamStr =concat(@ParamStr, 'Client Production Job: ', @pCPJob_from)
-
-            IF @pCPJob_to IS NOT NULL
-               AND @pCPJob_to != @pCPJob_from
-              SET @ParamStr = concat(@ParamStr, ' to ', @pCPJob_to, ';    ')
-            ELSE
-              SET @ParamStr =concat(@ParamStr, ';    ')
+            SET @ParamStr =concat(@ParamStr, 'Client Production Job: ', @pCPJob_from,';    ')
         END
 
       IF @pInvoiceDate_from IS NOT NULL
@@ -503,8 +430,7 @@ AS
                                OR (tcGross.work_start_date >= @pWorkDate_from
                                    AND tcGross.work_end_date <= @pWorkDate_to))
                          AND (@pCPJob_from IS NULL
-                               OR (cliProd.prod_job_num >= @pCPJob_from
-                                   AND cliProd.prod_job_num <= @pCPJob_to))
+                               OR (cliProd.prod_job_num >= @pCPJob_from))
                          AND (@pWorkState IS NULL
                                OR (tcGross.work_state IN (SELECT *
                                                           FROM   #tmp_state_code)))
@@ -559,8 +485,7 @@ AS
                                OR (expense.expense_date >= @pWorkDate_from
                                    AND expense.expense_date <= @pWorkDate_to))
                          AND (@pCPJob_from IS NULL
-                               OR (cliProd.prod_job_num >= @pCPJob_from
-                                   AND cliProd.prod_job_num <= @pCPJob_to))
+                               OR (cliProd.prod_job_num >= @pCPJob_from))
                          AND (@pWorkState IS NULL
                                OR (expense.work_state IN (SELECT *
                                                           FROM   #tmp_state_code)))
@@ -614,8 +539,7 @@ AS
                                OR (other.other_pay_date >= @pWorkDate_from
                                    AND other.other_pay_date <= @pWorkDate_to))
                          AND (@pCPJob_from IS NULL
-                               OR (cliProd.prod_job_num >= @pCPJob_from
-                                   AND cliProd.prod_job_num <= @pCPJob_to))
+                               OR (cliProd.prod_job_num >= @pCPJob_from))
                          AND (@pWorkState IS NULL
                                OR (other.work_state IN (SELECT *
                                                         FROM   #tmp_state_code)))
