@@ -1,0 +1,3520 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="rp_w2_l4up_2_states" pageWidth="612" pageHeight="792" columnWidth="578" leftMargin="17" rightMargin="17" topMargin="17" bottomMargin="17" uuid="23bb909c-1a61-4df2-aab5-79dd09eb8a44">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="peor" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pClient_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pProject_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pYear" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pFormat" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pUserId" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pIsReissued" class="java.lang.String">
+		<defaultValueExpression><![CDATA[1]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pIsStatic" class="java.lang.String">
+		<defaultValueExpression><![CDATA[0]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[EXEC CapsPay.rp_w2_tax_export_2_wide
+$P{peor},
+$P{pClient_from},
+$P{pProject_from},
+$P{pSSN_from},
+$P{pSSN_to},
+$P{pYear},
+$P{pFormat},
+$P{pUserId},
+$P{pIsReissued},
+$P{pIsStatic}
+;]]>
+	</queryString>
+	<field name="ideor" class="java.lang.Integer"/>
+	<field name="ideor_employee" class="java.lang.Integer"/>
+	<field name="ssn" class="java.lang.String"/>
+	<field name="first_name" class="java.lang.String"/>
+	<field name="last_name" class="java.lang.String"/>
+	<field name="cinitial" class="java.lang.String"/>
+	<field name="ee_address_1" class="java.lang.String"/>
+	<field name="ee_address_2" class="java.lang.String"/>
+	<field name="ee_city" class="java.lang.String"/>
+	<field name="ee_state" class="java.lang.String"/>
+	<field name="ee_zip" class="java.lang.String"/>
+	<field name="ee_country" class="java.lang.String"/>
+	<field name="ee_phone" class="java.lang.String"/>
+	<field name="mail_address_1" class="java.lang.String"/>
+	<field name="mail_address_2" class="java.lang.String"/>
+	<field name="mail_city" class="java.lang.String"/>
+	<field name="mail_state" class="java.lang.String"/>
+	<field name="mail_zip" class="java.lang.String"/>
+	<field name="mail_country" class="java.lang.String"/>
+	<field name="mail_phone" class="java.lang.String"/>
+	<field name="fed_id" class="java.lang.String"/>
+	<field name="er_corp_name" class="java.lang.String"/>
+	<field name="er_legal_name" class="java.lang.String"/>
+	<field name="er_dba_name" class="java.lang.String"/>
+	<field name="er_address_1" class="java.lang.String"/>
+	<field name="er_address_2" class="java.lang.String"/>
+	<field name="er_city" class="java.lang.String"/>
+	<field name="er_state" class="java.lang.String"/>
+	<field name="er_zip" class="java.lang.String"/>
+	<field name="er_country" class="java.lang.String"/>
+	<field name="er_office_id" class="java.lang.String"/>
+	<field name="er_office_address_1" class="java.lang.String"/>
+	<field name="er_office_address_2" class="java.lang.String"/>
+	<field name="er_office_city" class="java.lang.String"/>
+	<field name="er_office_state" class="java.lang.String"/>
+	<field name="er_office_zip" class="java.lang.String"/>
+	<field name="er_office_country" class="java.lang.String"/>
+	<field name="er_office_phone" class="java.lang.String"/>
+	<field name="er_office_fax" class="java.lang.String"/>
+	<field name="contact_name" class="java.lang.String"/>
+	<field name="contact_e_mail" class="java.lang.String"/>
+	<field name="box1" class="java.math.BigDecimal"/>
+	<field name="box2" class="java.math.BigDecimal"/>
+	<field name="box3" class="java.math.BigDecimal"/>
+	<field name="box4" class="java.math.BigDecimal"/>
+	<field name="box5" class="java.math.BigDecimal"/>
+	<field name="box6" class="java.math.BigDecimal"/>
+	<field name="box7" class="java.math.BigDecimal"/>
+	<field name="box8" class="java.math.BigDecimal"/>
+	<field name="box9" class="java.math.BigDecimal"/>
+	<field name="box10" class="java.math.BigDecimal"/>
+	<field name="box11" class="java.math.BigDecimal"/>
+	<field name="box12a_code" class="java.lang.String"/>
+	<field name="box12a_amount" class="java.math.BigDecimal"/>
+	<field name="box12b_code" class="java.lang.String"/>
+	<field name="box12b_amount" class="java.math.BigDecimal"/>
+	<field name="box12c_code" class="java.lang.String"/>
+	<field name="box12c_amount" class="java.math.BigDecimal"/>
+	<field name="box12d_code" class="java.lang.String"/>
+	<field name="box12d_amount" class="java.math.BigDecimal"/>
+	<field name="box12e_code" class="java.lang.String"/>
+	<field name="box12e_amount" class="java.math.BigDecimal"/>
+	<field name="box13" class="java.lang.String"/>
+	<field name="box14a_code" class="java.lang.String"/>
+	<field name="box14a_amount" class="java.math.BigDecimal"/>
+	<field name="box14b_code" class="java.lang.String"/>
+	<field name="box14b_amount" class="java.math.BigDecimal"/>
+	<field name="box14c_code" class="java.lang.String"/>
+	<field name="box14c_amount" class="java.math.BigDecimal"/>
+	<field name="box14d_code" class="java.lang.String"/>
+	<field name="box14d_amount" class="java.math.BigDecimal"/>
+	<field name="box14e_code" class="java.lang.String"/>
+	<field name="box14e_amount" class="java.math.BigDecimal"/>
+	<field name="box14f_code" class="java.lang.String"/>
+	<field name="box14f_amount" class="java.math.BigDecimal"/>
+	<field name="box14g_code" class="java.lang.String"/>
+	<field name="box14g_amount" class="java.math.BigDecimal"/>
+	<field name="box14h_code" class="java.lang.String"/>
+	<field name="box14h_amount" class="java.math.BigDecimal"/>
+	<field name="box15_state_1" class="java.lang.String"/>
+	<field name="box15_state_id_1" class="java.lang.String"/>
+	<field name="box16_1" class="java.math.BigDecimal"/>
+	<field name="box17_1" class="java.math.BigDecimal"/>
+	<field name="box18_1" class="java.math.BigDecimal"/>
+	<field name="box19_1" class="java.math.BigDecimal"/>
+	<field name="box20_1" class="java.lang.String"/>
+	<field name="box15_state_2" class="java.lang.String"/>
+	<field name="box15_state_id_2" class="java.lang.String"/>
+	<field name="box16_2" class="java.math.BigDecimal"/>
+	<field name="box17_2" class="java.math.BigDecimal"/>
+	<field name="box18_2" class="java.math.BigDecimal"/>
+	<field name="box19_2" class="java.math.BigDecimal"/>
+	<field name="box20_2" class="java.lang.String"/>
+	<field name="w2_year" class="java.lang.String"/>
+	<field name="is_reissued" class="java.lang.String"/>
+	<field name="is_static" class="java.lang.String"/>
+	<field name="is_retirement_plan" class="java.lang.Integer"/>
+	<field name="is_statutory_employee" class="java.lang.Integer"/>
+	<field name="is_third_party_sick_pay" class="java.lang.Integer"/>
+	<field name="is_first_state" class="java.lang.Integer"/>
+	<field name="is_second_state" class="java.lang.Integer"/>
+	<field name="ee_record_number" class="java.lang.Long"/>
+	<field name="state_record_number" class="java.lang.Long"/>
+	<field name="first_worked" class="java.sql.Timestamp"/>
+	<field name="first_worked_in_california" class="java.sql.Timestamp"/>
+	<variable name="v_ee_city_state_zip" class="java.lang.String">
+		<variableExpression><![CDATA[$F{ee_city} + ", " + $F{ee_state} + " " + $F{ee_zip}]]></variableExpression>
+	</variable>
+	<variable name="v_mail_city_state_zip" class="java.lang.String">
+		<variableExpression><![CDATA[$F{mail_city} + ", " + $F{mail_state} + " " + $F{mail_zip}]]></variableExpression>
+	</variable>
+	<variable name="v_er_office_city_state_zip" class="java.lang.String">
+		<variableExpression><![CDATA[$F{er_office_city} + ", " + $F{er_office_state} + "  " + $F{er_office_zip}]]></variableExpression>
+	</variable>
+	<variable name="v_box14a" class="java.lang.String">
+		<variableExpression><![CDATA[$F{box14a_code} + "  " + $F{box14a_amount}]]></variableExpression>
+	</variable>
+	<variable name="v_box14b" class="java.lang.String">
+		<variableExpression><![CDATA[$F{box14b_code} + "  " + $F{box14b_amount}]]></variableExpression>
+	</variable>
+	<variable name="v_box14c" class="java.lang.String">
+		<variableExpression><![CDATA[$F{box14c_code} + "  " + $F{box14c_amount}]]></variableExpression>
+	</variable>
+	<variable name="v_box14d" class="java.lang.String">
+		<variableExpression><![CDATA[$F{box14d_code} + "  " + $F{box14d_amount}]]></variableExpression>
+	</variable>
+	<variable name="v_ee_name" class="java.lang.String">
+		<variableExpression><![CDATA[$F{first_name} + " "  + $F{cinitial} + " "  + $F{last_name}]]></variableExpression>
+	</variable>
+	<variable name="v_box14e" class="java.lang.String">
+		<variableExpression><![CDATA[$F{box14e_code} + "  " + $F{box14e_amount}]]></variableExpression>
+	</variable>
+	<variable name="v_box14f" class="java.lang.String">
+		<variableExpression><![CDATA[$F{box14f_code} + "  " + $F{box14f_amount}]]></variableExpression>
+	</variable>
+	<variable name="v_box14g" class="java.lang.String">
+		<variableExpression><![CDATA[$F{box14g_code} + "  " + $F{box14g_amount}]]></variableExpression>
+	</variable>
+	<variable name="v_box14h" class="java.lang.String">
+		<variableExpression><![CDATA[$F{box14h_code} + "  " + $F{box14h_amount}]]></variableExpression>
+	</variable>
+	<variable name="v_Formatted_SSN" class="java.lang.String">
+		<variableExpression><![CDATA[$F{ssn}.substring(0, 3) + "-" + $F{ssn}.substring(3, 5) + "-" + $F{ssn}.substring(5, 9)]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="752" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="c1674fe6-aa30-49c8-a0bd-b001f010c620" x="0" y="20" width="79" height="30"/>
+				<graphicElement>
+					<pen lineWidth="2.25"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="59fd8b91-9fff-4618-8909-dc7e6e04224f" x="79" y="20" width="87" height="20"/>
+				<graphicElement>
+					<pen lineWidth="2.25"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="9c726a4e-f908-4a89-98d6-47b41d3807e2" x="166" y="20" width="100" height="20"/>
+				<graphicElement>
+					<pen lineWidth="2.25"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="fb7762f7-ad62-4af9-bff8-21f6867c8b47" x="0" y="50" width="79" height="30"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="8bec20f6-bca8-4a4a-9e8a-dd222a716ec5" x="166" y="40" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="9f5c0f94-239b-4209-a276-7694ed213b53" x="79" y="60" width="87" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="4547e6f6-a4a3-4e6e-902f-5fc415a2decb" x="166" y="60" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="f4a9aa3e-10b7-4fe6-9f06-88d73ddd4985" x="0" y="80" width="266" height="48"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="ac2c1375-670c-4bf4-87fb-4b18afbcd534" x="0" y="128" width="266" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="0ef5f10a-957a-4fdc-ae0e-525b91f1e79f" x="0" y="148" width="266" height="55"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="ddf1ea74-bf99-4fdd-9e06-483dd7937c69" x="0" y="203" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="4bf0a107-1906-4500-b012-216e86debd27" x="100" y="203" width="79" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="b4b4ef48-02f4-4351-80fd-3c9380d54f71" x="179" y="203" width="87" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="2648d5e8-0b99-4a88-a826-cafd0fda9693" x="0" y="223" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="c738a7ad-9a26-4df3-8a22-7c4f1bed0000" x="100" y="223" width="79" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="c31de05f-1cb9-4961-86f5-bbbc7940b633" x="179" y="223" width="87" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="e8b9e6cd-e86c-450b-b730-87217213b8c1" x="0" y="243" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="57cbd4f9-629d-4ae7-aed1-2cdd3ca8affb" x="0" y="263" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="5592b138-d69c-4bde-8607-30f6e9974610" x="0" y="283" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="c835b032-f650-4c40-8499-4c0ddea11768" x="179" y="243" width="87" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="933fabea-cfe6-43c2-a41e-f094bd8ebe26" x="179" y="263" width="87" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="3163d29e-f683-419d-a6df-e76c65afed78" x="179" y="283" width="87" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="5f1ec52f-aa2a-4aa8-b757-13429ad5f000" x="0" y="303" width="118" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="1ebe4944-a7b0-4a51-9115-aa4a5902bccf" x="118" y="303" width="76" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="bd7aba72-6ebf-4daf-9da5-5cdf26f31003" x="194" y="303" width="72" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="4116584f-b6ef-4287-a5cc-12062d38f09c" x="0" y="327" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="040955fd-ee3d-4c9e-8751-9804aec19c3c" x="100" y="327" width="79" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="a9ab7096-5733-4ea6-ad8a-f5aaf9efe74c" x="179" y="327" width="87" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="8c60acd2-d851-468d-b24f-0034f519308a" x="0" y="0" width="179" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="75324585-305b-4bd7-b9e6-faa0c0c0735f" x="179" y="0" width="87" height="20"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="059bf308-516a-45d0-a9ac-b7dd0eb0d5b3" x="179" y="0" width="87" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[41-0852411]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="76bf83e5-a3a0-44b4-8445-72191f4567d0" x="179" y="10" width="87" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[OMB No. 1545-0008]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ff58be49-1c54-44a7-b7bf-d19622bce382" x="169" y="20" width="97" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[2  Federal income tax withheld]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="43956835-e724-4feb-be9c-f2d9ba9ec57b" x="80" y="20" width="75" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[1 Wages, tips, other comp.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ead5cb3f-4205-48e9-9627-f08982f0d9c3" x="170" y="40" width="97" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[4  Social security tax withheld]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="63b57d16-7014-46e8-9745-4b2430eed50c" x="81" y="40" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[3 Social security wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="8d486d7f-3c33-4c00-b2d1-9db9e8684a68" x="81" y="60" width="76" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[5  Medicare wages and tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="2abec199-3f44-4696-9735-efe9201614e9" x="170" y="60" width="78" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[6  Medicare tax withheld]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6e825b71-5773-4fb8-9a27-0998c953c011" x="2" y="20" width="73" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[a Employee's soc. sec. no.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="cf60fd85-3fe5-4c76-a149-d86f725fceca" x="2" y="50" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[b Employer ID number (EIN)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="005ffc34-d2e1-48e5-8d52-63c61be3e1b3" x="5" y="80" width="170" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[c Employer's name, address, and ZIP code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="8cf537bd-a394-4982-99ff-8d20d18dd2bb" x="3" y="128" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[d Control number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9d345ab1-74ad-4010-93c5-21c210fb57de" x="3" y="148" width="170" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[c Employee's name, address, and ZIP code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b659b9d4-d109-4bf7-a5e4-191a9bcb15f1" x="187" y="148" width="79" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Suff.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9f3ae864-4533-4be3-852b-be2073fd2171" x="3" y="203" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[7 Social security tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f34caa46-146f-4b08-ba1b-d4faee2ca387" x="103" y="203" width="57" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[8 Allocated tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e2b21fd3-61a8-4eee-b21a-81a9197ad77a" x="0" y="223" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[10 Dependent care benefits]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3abd2424-3f91-4d20-96af-a8fbee26dca4" x="0" y="243" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[13 Statutory employee]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a4bbfc88-263a-4195-895f-bd104686b5dd" x="100" y="223" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[11 Nonqualified plans]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7b98c265-4336-4ad7-b9a1-11f7e34f6573" x="6" y="263" width="63" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Retirement plan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="974de703-3daa-49f4-979d-a747fad369e3" x="6" y="283" width="63" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Third-party sick pay]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="854e91d9-5f4e-4e27-83aa-71441e225e63" x="71" y="245" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[14 Other]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9ee787c4-6a7c-4b9b-890d-286021ed7722" x="180" y="223" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12a Code See inst. for box 12]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ceb4418f-3fd7-487f-9049-fd558ac4e754" x="181" y="243" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12b Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="83330569-a7a8-48aa-904e-07f591f66d7f" x="181" y="263" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12c Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4d4f31c8-1be2-495a-ad2c-bba3570d5b49" x="181" y="283" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12d Code]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="ed0cda44-d9d5-4bbe-93a1-f0485a9fea52" x="27" y="303" width="1" height="15"/>
+			</line>
+			<staticText>
+				<reportElement uuid="eb5fdecf-51be-4fda-80f4-ae586287252f" x="3" y="320" width="118" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[15 State Employer's state ID number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6fb9fa13-534a-43ab-bbca-d3241fbdf73c" x="118" y="320" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[16 State wages, tips, etc.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="29d48802-2302-4b1b-bef6-95cdb73ff7a9" x="194" y="320" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[17  State income tax]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b1e035d5-03b2-498c-b3e1-cd76871e7ec6" x="0" y="327" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[18 Local wages, tips, etc.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="2c3ede35-8bf8-48fa-b211-9cf7b6fb30d4" x="101" y="327" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[19 Local income tax]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bb245f1f-7818-4973-8ca6-e4462049a21e" x="180" y="327" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[20 Locality name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="8056a997-facb-4ff4-860c-8b76a8782ea6" x="0" y="347" width="118" height="10"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Form W-2 Wage and Tax Statement]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d17404b8-8130-4ef8-af0a-fbbb9b59216f" x="148" y="347" width="118" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Dept. of the Treasury - IRS]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="f8918ae9-2178-4745-a81e-3c5af89c85f3" x="6" y="30" width="67" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_Formatted_SSN}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f0c4f700-cd86-4e88-ae1f-7e4d8d451778" x="87" y="30" width="67" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="dcadf5e7-c60a-451b-95ca-76d15a5517cf" x="177" y="30" width="76" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8537c374-758e-4273-9c04-3eee39bc7718" x="87" y="50" width="67" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box3}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d9c19276-37b3-4fe5-aa37-65baa3e3c456" x="87" y="67" width="67" height="13"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box5}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="961f2ce5-87d1-43bb-a3b4-7d966ad94bb1" x="177" y="50" width="76" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box4}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="5c99ba82-4cdf-4a49-ae39-1cc77e9037a5" x="177" y="71" width="76" height="9"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box6}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b9a093ed-e887-405d-b711-d5b7c8fccde8" x="27" y="88" width="197" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_legal_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="5730906e-1c98-4d08-bd21-24b2847c1b85" x="27" y="116" width="192" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_er_office_city_state_zip}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b110dcc6-8e44-42cf-a557-4163a866117a" x="27" y="106" width="193" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_office_address_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7c28a375-3fc4-4cd4-ba9f-84fd3751f725" x="6" y="60" width="67" height="11"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fed_id}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="33bed847-0a81-48c3-bbad-c072b8c2e4d1" x="24" y="165" width="185" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{mail_address_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="3cc591fe-3a37-4a22-bf9a-0393a67c6a4c" x="25" y="181" width="184" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_mail_city_state_zip}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="783876e4-d565-4bf5-8b02-6c341d171017" x="25" y="173" width="183" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{mail_address_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f03923dc-31e6-4910-8688-ed479db9d7b1" x="24" y="157" width="184" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_ee_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="bbb921d5-5145-4616-8187-8bb876fcf0d6" x="119" y="347" width="55" height="13"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{w2_year}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4ceea76e-448f-4130-9f8b-7e85591cf8db" x="7" y="303" width="18" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="add91c44-a452-49a6-bc6a-b446919054d0" x="33" y="303" width="80" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_id_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="22f8a505-794a-42df-a162-14c5b321ab41" x="124" y="303" width="63" height="10">
+					<printWhenExpression><![CDATA[$F{box16_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box16_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="46328871-023a-437c-ab83-28365fbcfe0a" x="199" y="303" width="51" height="10">
+					<printWhenExpression><![CDATA[$F{box16_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box17_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="feaaea76-f9a2-404a-a10f-13e13519ed36" x="7" y="333" width="67" height="10">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box18_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c765117c-2bb1-459e-9c0a-c613f042a7a2" x="113" y="333" width="61" height="11">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box19_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="03720678-dbd1-4f0d-bb55-351a622b99d3" x="181" y="333" width="69" height="9">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box20_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="ba90ce6d-58ea-4815-8d1b-2a18c402e82b" x="181" y="233" width="27" height="10">
+					<printWhenExpression><![CDATA[$F{box12a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12a_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4fbb6dc9-35b6-443c-8229-e919600a423d" x="210" y="234" width="53" height="9">
+					<printWhenExpression><![CDATA[$F{box12a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12a_amount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c08d5a48-8b14-4b0b-99d3-586a571a2496" x="212" y="251" width="48" height="12">
+					<printWhenExpression><![CDATA[$F{box12b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12b_amount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b907d143-885f-4e47-b967-913f5bd51c5d" x="184" y="270" width="24" height="12">
+					<printWhenExpression><![CDATA[$F{box12c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12c_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="19f977b2-a129-4172-9129-a1a030f16d67" x="214" y="270" width="49" height="12">
+					<printWhenExpression><![CDATA[$F{box12c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12c_amount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="1b4564c2-7c52-4a6e-a871-663512723359" x="184" y="291" width="24" height="11">
+					<printWhenExpression><![CDATA[$F{box12d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12d_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d4e93f82-8dc7-4258-a881-817e75e7ea5e" x="214" y="292" width="49" height="10">
+					<printWhenExpression><![CDATA[$F{box12d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12d_amount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7458e4ee-e71e-4b12-8f22-69980b3ad9a3" x="25" y="231" width="64" height="12">
+					<printWhenExpression><![CDATA[$F{box10}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box10}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="4c817b23-cfe0-42f2-98db-569c1324781f" x="33" y="270" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_retirement_plan}==1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="55f9fe2a-acbc-4222-b393-f70d7cc71249" x="33" y="251" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_statutory_employee} == 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e652d75d-018c-4bf1-ba32-133dd0e721f2" x="33" y="289" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_third_party_sick_pay} == 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="003e17ad-cfee-4604-be2e-767fa90c1aef" x="71" y="270" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14c}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8f5a5632-41ee-44d7-bd4b-65066a720937" x="71" y="254" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14a}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d731d275-3f1a-44db-81e4-84f748d7cfd1" x="71" y="638" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14b}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e1649a5f-1dd4-4dee-b905-63a84a69fd41" x="71" y="279" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14d}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="040936ec-bd04-4848-b9db-6b88a1c43f25" x="184" y="251" width="24" height="12">
+					<printWhenExpression><![CDATA[$F{box12b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12b_code}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="45da6a3e-0d30-4e3d-a366-7bd3739ccd4d" x="-169" y="-50" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[8 Allocated tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="2c2a09ee-cc38-4909-83e0-ddc3e09f816e" x="-169" y="-50" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[8 Allocated tips]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="a39eeca1-3a35-4e4f-b276-3e1826e86f96" x="-269" y="-253" width="179" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="376131c1-e001-40f6-98ac-97cc562c6455" x="-269" y="-253" width="179" height="20"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="a8dba6b4-4809-4ab0-8e1a-e3e36bff14b9" x="-90" y="-253" width="87" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[41-0852411]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="7efa7368-bcf7-4d6f-a9e3-a2a8298f8c00" x="292" y="0" width="200" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="5de649f2-1885-438f-9be3-b4f735e3d93d" x="392" y="60" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="2fbc6ffb-b9fd-4035-a255-4bc020f0547e" x="292" y="20" width="100" height="30"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="951c1e70-420f-459c-8045-34878c6ac3c0" x="392" y="20" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="f1ba6f83-e928-400c-ba88-3e26917b7b31" x="292" y="50" width="100" height="30"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="16ec531e-b22c-4e65-a8d7-ab9506f77aee" x="392" y="40" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="0f0fdf9c-bd18-4798-9099-de812fd858ba" x="492" y="20" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="4d8b74c5-6b95-42d1-a24b-e6a7a62bfa6c" x="492" y="40" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="f0c3a118-89a0-425a-8903-f3164a7846a8" x="492" y="0" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="0aa2f72b-c7c4-4529-8044-19024dfab17d" x="492" y="60" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="8e0b3cf6-f5af-4ca6-bf93-90030d6966f0" x="292" y="80" width="286" height="48"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="9b502b92-f62e-40e6-aefa-2aea2efdc673" x="292" y="128" width="286" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="45ae5db5-5f8d-4bc5-9075-4b4e0ca56aa7" x="292" y="148" width="286" height="55"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="148204b6-c617-4485-b77a-376b3ee7e2c9" x="292" y="203" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="64a4fd62-831c-40c5-950f-ccddcd24ad66" x="392" y="203" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="81f5845f-8637-4112-a76e-b4b63d057cb1" x="492" y="203" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="dfa4777e-9587-47a1-b532-1c4f39802782" x="292" y="223" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="199341c8-663e-4294-9642-d1d43d6ce354" x="392" y="223" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="ab4854ff-226d-4322-b965-71343281ca60" x="492" y="223" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="c2baabf4-2023-4497-a942-e83db87d868a" x="292" y="243" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="6a109b29-2214-4eea-b37f-d045fbb5cba8" x="292" y="263" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="396e8641-696d-42d9-a950-6259a9857413" x="292" y="283" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="b2f03b82-8f91-4194-ac97-f625b6b4705a" x="492" y="243" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="e111c470-03ba-458a-97ad-5c039168b732" x="492" y="263" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="301f00f8-80cf-4c82-ab40-eff2e4c1b4a6" x="492" y="283" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="171be013-abe3-4425-b0ba-44d50a4139bd" x="292" y="303" width="120" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="a06baea7-089c-4cc2-a8db-826069725c1e" x="412" y="303" width="100" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="584df1da-37da-4702-b81a-84a9ba9adfd8" x="512" y="303" width="66" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="e9e2a503-a24f-4797-b1dd-966427b63c4c" x="292" y="327" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="60d56664-b25f-4e7d-83ff-022204616130" x="392" y="327" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="49daf786-a641-401b-a333-fe8eac56eadd" x="492" y="327" width="86" height="20"/>
+			</rectangle>
+			<textField>
+				<reportElement uuid="3150567d-ab59-4567-bbc8-4aa889b404cd" x="412" y="347" width="55" height="20"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{w2_year}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="864d4d55-6693-4cd8-af8e-5d379c62b33e" x="460" y="347" width="118" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Dept. of the Treasury - IRS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9277ae96-d17a-4ff9-8a4e-422bb2bf0398" x="292" y="347" width="118" height="10"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Form W-2 Wage and Tax Statement]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="e53bce10-e31f-4428-ab84-cd9eda4e35ac" x="412" y="333" width="61" height="11">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box19_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="534e5164-8f2d-4be7-a78a-89b48fa31fd9" x="392" y="326" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[19 Local income tax]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bf37867a-c9fe-4688-a2de-7eb80abd46e3" x="492" y="326" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[20 Locality name]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="33bc3163-c62a-49e2-881a-befe58de6301" x="492" y="333" width="69" height="9">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box20_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="eb6fea36-871d-4a6b-a2da-9fd4c23798ca" x="294" y="333" width="82" height="10">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box18_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="2c5e5c29-f0e9-4858-abad-d253857db842" x="292" y="326" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[18 Local wages, tips, etc.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f3552ebf-5584-447c-b51c-84a4c30ee238" x="292" y="320" width="118" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[15 State Employer's state ID number]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="2d0566a5-5de2-49ee-abcf-d6753586b4d6" x="294" y="302" width="18" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2e3ae2d0-2918-4662-9aab-8a2ee97a0380" x="322" y="302" width="85" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_id_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d10eccc1-983e-4684-aed2-3bf1a735e4a3" x="429" y="302" width="63" height="10">
+					<printWhenExpression><![CDATA[$F{box16_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box16_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="513eea8d-a983-491f-bcf9-2ee2d832283f" x="412" y="320" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[16 State wages, tips, etc.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="be146b2c-d1fc-49b4-9182-df4a1806d9a1" x="512" y="303" width="51" height="10">
+					<printWhenExpression><![CDATA[$F{box16_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box17_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="277a83a2-45e6-4a75-863a-4cbb9496a3f0" x="512" y="320" width="66" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[17  State income tax]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0d0ebe31-b176-4613-8ae3-29a122391603" x="492" y="223" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12a Code See inst. for box 12]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="42d13c5e-84d7-4bc0-a1e2-b50fb49f1863" x="492" y="231" width="27" height="10">
+					<printWhenExpression><![CDATA[$F{box12a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12a_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f397d759-4063-4104-bf5f-2abeb6af9faf" x="519" y="233" width="53" height="9">
+					<printWhenExpression><![CDATA[$F{box12a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12a_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="9ca5e57a-c2f5-44ae-8b72-c910d7d18273" x="492" y="243" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12b Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="f3d7ae44-0fd0-4410-a263-27b8e0d40644" x="495" y="251" width="24" height="12">
+					<printWhenExpression><![CDATA[$F{box12b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12b_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="86f7decb-83f3-41e1-b87e-eaad16b6a5d5" x="524" y="251" width="48" height="12">
+					<printWhenExpression><![CDATA[$F{box12b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12b_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="3a697592-fb56-43da-855f-4372d45b6fae" x="492" y="263" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12c Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="ce9518cb-fb4f-41b3-b7a0-5fc52f191541" x="492" y="270" width="24" height="12">
+					<printWhenExpression><![CDATA[$F{box12c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12c_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8b3c6fdf-e8e0-4d3e-b0e7-a27c2aee4f5f" x="523" y="270" width="49" height="12">
+					<printWhenExpression><![CDATA[$F{box12c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12c_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="516b8c13-6f65-4694-a97a-9cd23fca5d3f" x="492" y="283" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12d Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="353daf09-9d76-4f6c-b92a-211ff04f3cce" x="495" y="291" width="24" height="11">
+					<printWhenExpression><![CDATA[$F{box12d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12d_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="28b1c100-faca-4468-8cf0-4cc336429df3" x="519" y="291" width="49" height="10">
+					<printWhenExpression><![CDATA[$F{box12d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12d_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="93685232-9a53-4e4d-8cee-66eeb0f7bc46" x="367" y="244" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[14 Other]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="8becf7f0-4cd6-4b25-9d33-90da7dee44b0" x="363" y="254" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14a}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4b8ef454-40ad-4b3b-957c-2e2014965906" x="363" y="263" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14b}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c70ea935-445e-4015-9584-66d75a29fedf" x="363" y="273" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14c}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4c1b9703-0c03-42a0-be30-773be18f101b" x="363" y="280" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14d}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="45e14346-dd90-4f24-a0e0-bbf8924eec2a" x="294" y="203" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[7 Social security tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ec5601fe-dfed-4770-bece-5945bd5c862f" x="395" y="203" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[8 Allocated tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1ab6dff3-d266-4340-a965-845204e650bd" x="294" y="223" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[10 Dependent care benefits]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="e6af5537-2c50-4060-875e-e2b7573b44a0" x="309" y="230" width="64" height="12">
+					<printWhenExpression><![CDATA[$F{box10}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box10}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="3bc4ac46-6e4d-46fd-a44a-116fef1aad27" x="395" y="223" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[11 Nonqualified plans]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7660a2d1-d7ff-4fa5-8020-760871244f0c" x="295" y="245" width="66" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[13 Statutory employee]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1b6af4e7-64e8-4950-a0ea-64f9c106106d" x="328" y="250" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_statutory_employee} == 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="47a8e860-a0a7-44a5-8f4f-fdba3259e146" x="303" y="262" width="58" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Retirement plan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bf2042ec-153f-4316-b796-998c79888378" x="328" y="270" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_retirement_plan}==1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="aa63edcf-caa7-422f-9e47-a3c2221ef674" x="303" y="283" width="58" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Third-party sick pay]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="211a252b-1b78-4151-ab2c-9fc38a7c9a46" x="328" y="288" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_third_party_sick_pay} == 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="299050ea-dc07-47c8-a84f-1c335bda3ce2" x="492" y="0" width="87" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[41-0852411]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7f0fa6d4-1a01-4981-8dbc-1e337c47500a" x="492" y="10" width="87" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[OMB No. 1545-0008]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="556b36d0-6376-414d-8180-a6907039e521" x="495" y="20" width="97" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[2  Federal income tax withheld]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="a47d0601-0270-4a96-8933-e4e79a334f2e" x="502" y="30" width="70" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box2}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="da7e703d-20c3-4a3f-b9cb-1fe0e5d54d54" x="495" y="40" width="97" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[4  Social security tax withheld]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="99aafc24-c808-45f6-9bd1-e49c80100bec" x="502" y="50" width="70" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box4}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d309915e-97a1-4662-96e6-7e31306ad64f" x="495" y="60" width="78" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[6  Medicare tax withheld]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="78f83191-338d-4d0b-a181-255d9d689863" x="502" y="70" width="70" height="9"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box6}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="992fb6a0-d806-4da8-a931-28fcfb2287a6" x="392" y="20" width="75" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[1 Wages, tips, other comp.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="69aae55e-e5c2-462f-b8c8-9f06a6ef9d8c" x="400" y="30" width="67" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="ebde0d99-5ed2-441e-b462-0d3b72c878dc" x="395" y="40" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[3 Social security wages]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="5ccfe7ac-9c81-4372-bcf4-ff48aa1d048b" x="400" y="50" width="67" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box3}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="8c8f00ae-b1e3-4030-a2d8-14f68c658082" x="395" y="60" width="87" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[5  Medicare wages and tips]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="5bda38d8-9959-4b61-b5ec-10105132983f" x="400" y="67" width="67" height="13"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box5}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="97291d56-588b-488b-8c7b-85804113f789" x="294" y="20" width="73" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[a Employee's soc. sec. no.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="8f7817b8-e3f6-42b9-9cf2-480f3cae300d" x="300" y="30" width="67" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_Formatted_SSN}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="4ca751e8-56fe-47b7-836a-d7226395bf00" x="294" y="50" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[b Employer ID number (EIN)]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="7c38cf3c-7cc2-40a2-be28-6a2943b1caaa" x="300" y="60" width="67" height="11"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fed_id}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="b24d3df7-d22c-42fc-869c-9e47a38bc63f" x="297" y="80" width="170" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[c Employer's name, address, and ZIP code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="c0e05ca2-985a-4b80-a6cc-14a1522408a5" x="321" y="88" width="197" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_legal_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="ec517351-c709-44d5-ab0b-d67bb25d40e8" x="321" y="106" width="193" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_office_address_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4297d869-5238-47fe-b0d0-8212870c48d1" x="321" y="115" width="192" height="12"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_er_office_city_state_zip}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="393d77f2-5592-4a72-9449-9c44827c2e7f" x="297" y="128" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[d Control number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="17205e40-0755-472b-952a-1f829c4e0860" x="297" y="148" width="170" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[c Employee's name, address, and ZIP code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7aeae14d-e3fe-4b10-a54a-40655cf03c5d" x="492" y="149" width="79" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Suff.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="af278d68-e28c-4646-bf45-4bf88e58b038" x="318" y="159" width="184" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_ee_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="82ca3a28-9da9-4289-9ce1-ce5dbec4eadc" x="319" y="167" width="185" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{mail_address_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b0ab9008-c635-4c6c-98f0-448caaf5db99" x="320" y="175" width="183" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{mail_address_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="15c55ee0-680e-40d3-b244-d35a768455cf" x="320" y="183" width="184" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_mail_city_state_zip}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="436f1d99-6c73-429c-9225-c827433a961d" x="303" y="0" width="169" height="10"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Copy 2- To Be Filed With Employees State,]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="363b1575-b8a0-4c13-bfe0-f65ced32c1af" x="3" y="0" width="176" height="10" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Copy B-To Be Filed With Employee's ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ea5bb37c-22da-4f26-9c2d-fe4c22d3da1b" x="3" y="10" width="176" height="10" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FEDERAL Tax Return.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c675b6ca-476c-40fe-9c7d-d242951f2667" x="303" y="10" width="136" height="10"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[City, or Local Income Tax Return.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="51e5f24c-394d-4962-acd0-8981ecee7699" x="1" y="357" width="213" height="10"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[This information is being furnished to the Internal Revenue Service.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5675b944-5f74-4e98-8f10-f4ce03878461" x="215" y="357" width="51" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6" isBold="false" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[www.irs.gov/efile]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="e412bbce-bec1-4465-b0ec-02ed33ba3ae6" x="0" y="378" width="180" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="8dd5f443-833f-41cd-9ce1-31bd7b9062dd" x="179" y="378" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="24a0402e-3054-4c8a-9d1f-22a303031562" x="0" y="398" width="99" height="30"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="c44e68ff-8c36-428a-8c46-915564406ee8" x="99" y="398" width="80" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="89c35aa2-6214-4258-a16e-8b32e167107b" x="180" y="398" width="85" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="4bf18734-a243-471c-a461-bed541d1a651" x="0" y="428" width="99" height="30"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="bf0c387b-4346-4fa9-a572-e3387d0ccdad" x="100" y="418" width="79" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="a177d38f-9e57-488e-ac42-6bc890ed71f9" x="180" y="418" width="85" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="166c0020-6cdc-455d-85c3-6116ed2ec2ad" x="99" y="438" width="81" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="f51d9d5a-0d6b-4058-a4ce-c71631e9581c" x="179" y="438" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="a01ed2c4-6dfd-4d78-8393-061ba6294f98" x="0" y="458" width="265" height="48"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="f56586c2-e878-48df-9743-a00ea72b42d3" x="0" y="506" width="265" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="578dc8d0-413d-4ad3-8cf8-2ccb9c1df3eb" x="0" y="526" width="265" height="55"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="71428922-b383-4483-a0da-c096386c0e73" x="0" y="581" width="101" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="e1d57a19-ccd8-41ac-b2af-8851759ae042" x="101" y="581" width="79" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="ac301caa-f8d0-4cf9-86d6-7eb67dafb2f5" x="179" y="581" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="84525315-77b1-4277-972e-f90c4fc2e782" x="0" y="601" width="101" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="6f8d5e2b-3115-420f-98af-6138ef13600a" x="101" y="601" width="78" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="31d6ef99-508f-4cc9-8f2d-339ee2b261c8" x="180" y="601" width="85" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="c944f4e8-c839-4650-bd00-15885deb729c" x="0" y="621" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="fb8d58f3-5a9d-4655-b24d-e9b0bb49f563" x="0" y="641" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="76423594-843a-4abb-9968-d3f5ec65ca7e" x="0" y="661" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="9a38a596-dc45-48f5-8fb3-75647878fac9" x="179" y="621" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="9ac3de0a-d6f1-4cec-8cea-1c59de61f347" x="179" y="641" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="d8e4c5a0-db15-4b55-83e2-6a5dfb653e5a" x="179" y="661" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="6017ea40-67ae-46a2-99ed-4776f0bc85ab" x="0" y="681" width="113" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="04a5c866-5c85-4886-86df-66d0796ae9d9" x="113" y="681" width="74" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="7a85de92-b239-4691-9368-1ce6d4cf2170" x="187" y="681" width="78" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="66ce57ff-58a3-45db-b752-b790bef98e0c" x="0" y="705" width="101" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="866722c3-5373-4af0-87a7-f1cebbf7d742" x="101" y="705" width="80" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="1b1ed765-e725-4200-b609-9ed52841b1af" x="181" y="705" width="84" height="20"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="44e91e69-80db-4a1e-9609-f02ff6b2cd41" x="2" y="704" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[18 Local wages, tips, etc.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5a4aef24-c4c9-4837-9a97-d949388e98a0" x="1" y="725" width="118" height="10"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Form W-2 Wage and Tax Statement]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="cdc3b0f9-c520-443c-a7f9-e37513d7b10b" x="111" y="725" width="55" height="13"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{w2_year}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d8e5108b-54d6-432b-a791-e358e0e1b24b" x="166" y="728" width="97" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Dept. of the Treasury - IRS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0ef65ce7-d369-4b7e-883b-fe57370d3001" x="1" y="736" width="264" height="8"/>
+				<textElement>
+					<font size="5" isBold="true"/>
+				</textElement>
+				<text><![CDATA[This information is being furnished to the IRS.  If you are required to file a tax return, a negligence]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="da9ae882-dde7-4b94-93b1-73bc0aec2bf0" x="2" y="744" width="264" height="8"/>
+				<textElement>
+					<font size="5" isBold="true"/>
+				</textElement>
+				<text><![CDATA[penalty or other sanction may be imposed on you if this income is taxable and you fail to report it.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="51af4ad6-477a-4ea4-ac46-069807d5246c" x="5" y="378" width="161" height="10" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Copy C-For EMPLOYEE's RECORDS (See ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="69b5a6b9-9cf7-4042-95cc-1cf4c5b14bce" x="5" y="388" width="176" height="10" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Notice to Employee on the back of Copy B.)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c98b42b1-a724-4fbe-84ea-5843a4c25d61" x="187" y="378" width="73" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[41-0852411]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7e9d3952-3421-4b41-b31a-b3761e76e3ff" x="187" y="388" width="73" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[OMB No. 1545-0008]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f232e621-9745-4a9c-8aa2-9e265266fd32" x="5" y="398" width="73" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[a Employee's soc. sec. no.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="024d967e-d0eb-42b2-9ad2-d1d79fe51943" x="102" y="398" width="75" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[1 Wages, tips, other comp.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c344ecf8-e7ec-442f-9c7a-44e03307d4be" x="180" y="398" width="87" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[2  Federal income tax withheld]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f21e1480-5543-4ce4-856e-2d95c8b4c6d4" x="103" y="418" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[3 Social security wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e0f7938f-df39-41ca-8faa-bdf27d769745" x="180" y="418" width="97" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[4  Social security tax withheld]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3be6fd89-2618-4ca5-a574-b68e33069a27" x="100" y="438" width="76" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[5  Medicare wages and tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="8cb67d58-6707-45d7-b2be-09d13a3db27a" x="182" y="438" width="78" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[6  Medicare tax withheld]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="48b70f8f-c5c9-4a82-9480-c72a8ad12604" x="6" y="428" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[b Employer ID number (EIN)]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6427bc3b-cd0e-4ba8-98da-60a23c926d28" x="8" y="408" width="67" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_Formatted_SSN}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="0dfee30e-84f4-4279-9cb0-3cebe0d56a72" x="105" y="408" width="67" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b619d0bb-170e-41a0-97f4-1af1c848d83e" x="105" y="428" width="65" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box3}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e599a460-80ec-48e5-b9d9-0e765a6c6bd5" x="105" y="445" width="65" height="13"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box5}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="fc896c65-e2c3-4cab-90ad-c3a4743e85c6" x="8" y="438" width="67" height="11"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fed_id}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b2e12aed-ade7-404c-9265-7587fd72a505" x="184" y="408" width="76" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a191ef82-06dd-4e9e-8649-66930c068d44" x="184" y="428" width="76" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box4}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="854ca419-edea-4511-b8a4-24439cc5a947" x="187" y="445" width="73" height="9"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box6}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="9174e817-ea45-4c2b-abf0-dc39754cdf4a" x="10" y="458" width="170" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[c Employer's name, address, and ZIP code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="f222ad0a-f0f3-44bf-af05-107e4b559615" x="35" y="467" width="207" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_legal_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8f1d461f-c637-429a-b3d3-5e658c8ef882" x="34" y="485" width="193" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_office_address_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="52ead366-6e00-47d3-88ba-99eef78d9b15" x="34" y="495" width="192" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_er_office_city_state_zip}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="6cf6e1dd-73c0-4df0-8cb7-549cde780f70" x="10" y="506" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[d Control number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d4338e5a-2402-4e49-92ac-a07cad937a56" x="10" y="526" width="170" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[c Employee's name, address, and ZIP code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="566d2154-af40-4842-bdc8-a7b535c04176" x="184" y="526" width="79" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Suff.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="aa209ce8-039e-42ba-8801-539cb63b733e" x="23" y="542" width="185" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{mail_address_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="ba31fe87-3217-473a-b73c-c5569cf22bb9" x="24" y="550" width="183" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{mail_address_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="76d58d39-5a12-42e2-8808-f8bac640b8e8" x="24" y="558" width="184" height="11"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_mail_city_state_zip}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="3b4b9ba9-6d56-4617-ae38-26452413b978" x="23" y="534" width="184" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_ee_name}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="1bb80214-11ef-465e-b02d-0ade9b7b5207" x="181" y="601" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12a Code See inst. for box 12]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0dcfe891-82e3-486c-aff9-de2ea52d276f" x="106" y="601" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[11 Nonqualified plans]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="243e99b7-b4b8-40a2-b2ed-e8aaa858be11" x="7" y="601" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[10 Dependent care benefits]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9bebad14-6810-486a-bd1a-f5bda720de83" x="109" y="581" width="57" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[8 Allocated tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="83c71fe7-8333-4be6-97e2-468beb6d323c" x="9" y="581" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[7 Social security tips]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="5534bafe-a39b-4af8-89d6-7ec65c3c4443" x="185" y="629" width="24" height="12">
+					<printWhenExpression><![CDATA[$F{box12b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12b_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2daa46e0-0867-4af7-87ee-f7b3a8f2a2a1" x="188" y="611" width="27" height="10">
+					<printWhenExpression><![CDATA[$F{box12a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12a_code}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="f27ce1da-4008-4151-9fd9-dc1f3f23743b" x="183" y="621" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12b Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="cd53bccd-3b9e-4a23-bf88-9e6edf6cb5ab" x="212" y="611" width="53" height="9">
+					<printWhenExpression><![CDATA[$F{box12a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12a_amount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="507d105c-d011-4628-a0eb-e51085531d28" x="214" y="629" width="48" height="12">
+					<printWhenExpression><![CDATA[$F{box12b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12b_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="20b71796-fe04-4ab0-bf8d-ec1bbfb8bbf0" x="185" y="641" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12c Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="78d4f507-1a50-4509-aff5-336200c1e796" x="216" y="648" width="49" height="12">
+					<printWhenExpression><![CDATA[$F{box12c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12c_amount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8d5fc387-6bdc-46bc-bdc5-9624da30b16d" x="188" y="648" width="24" height="12">
+					<printWhenExpression><![CDATA[$F{box12c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12c_code}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="4ebc2b4d-fa0a-42fb-bcae-274e56019d11" x="183" y="660" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12d Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="8b4a32a7-d2ee-4dfe-8612-2236c3ea71c9" x="187" y="670" width="24" height="11">
+					<printWhenExpression><![CDATA[$F{box12d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12d_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c671e6cb-32f2-4299-809d-0a6776fd6b7a" x="213" y="671" width="49" height="10">
+					<printWhenExpression><![CDATA[$F{box12d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12d_amount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c674115c-72f5-43c5-b5d9-1c9e6cdb5115" x="191" y="681" width="51" height="10">
+					<printWhenExpression><![CDATA[$F{box16_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box17_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="9d29538e-6efe-4286-837b-7c97134be612" x="193" y="696" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[17  State income tax]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="dd463227-1e57-4f5c-8207-20dee9a0c825" x="38" y="629" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_statutory_employee} == 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="25ce2928-429b-4c66-a0a4-308e3ad17e17" x="2" y="621" width="67" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[13 Statutory employee]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6759909e-3bf2-46d8-8ac4-35a062490d08" x="39" y="648" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_retirement_plan}==1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="dbaf4d1a-fc3c-4842-8760-4ab70720c66a" x="12" y="641" width="73" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Retirement plan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ea74975b-caf1-40e7-9910-1f4c206ea188" x="38" y="667" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_third_party_sick_pay} == 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d3718e5d-4c36-4f6b-9cd4-570b7b33f3b2" x="11" y="661" width="73" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Third-party sick pay]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="cc123819-7590-47ed-968a-8255a9d93fef" x="8" y="681" width="18" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="fb872a48-8127-4aef-868b-ae79aa849b9e" x="33" y="681" width="75" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_id_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="30eb6d9c-f901-43aa-86b3-a39947c423ee" x="119" y="681" width="63" height="10">
+					<printWhenExpression><![CDATA[$F{box16_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box16_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="9602934b-c50b-4027-a924-2439e576c612" x="3" y="696" width="118" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[15 State Employer's state ID number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c2306781-a3c6-4f27-9783-386ae92da88c" x="115" y="696" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[16 State wages, tips, etc.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="af255b9b-60c3-4908-a65d-8e4d3051a9e4" x="7" y="710" width="82" height="10">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box18_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="e3c91d0b-4640-48e1-a0b9-e60191dc50d2" x="110" y="704" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[19 Local income tax]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="5fdc7df8-789f-45ec-97d8-e3e11b105699" x="113" y="710" width="61" height="11">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box19_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="44b605bf-d75e-4b96-ac53-6f1d29288c5b" x="187" y="704" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[20 Locality name]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="ab5ca8ce-f667-4f6d-9eeb-94cd30b99fc6" x="183" y="710" width="69" height="9">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box20_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8aa32e61-521b-4227-9892-c8cbceb98306" x="71" y="629" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14a}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="876140ce-8dd0-4329-8b56-7931a57a3678" x="71" y="658" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14d}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4ced946a-4a0b-4c3a-909f-87de3fd394df" x="71" y="648" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14c}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c42f8aad-9243-40fa-96a6-f31e101cceed" x="71" y="261" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14b}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="fc8af74d-6bb6-4b31-95cc-328ae43ca8d4" x="292" y="378" width="200" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="0c7a5981-fa28-4141-a7fd-41f4b2478170" x="492" y="378" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="36e6f912-099d-4659-855c-2b3867b6953f" x="292" y="398" width="100" height="30"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="8eaecb27-f9fa-4d21-a5f1-9e8892227595" x="292" y="428" width="100" height="30"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="dc8150ca-8191-4a49-ad6c-0e07b75154ff" x="392" y="398" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="a9a2dbc6-55bb-4044-98a9-5744789c8295" x="492" y="398" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="45fda73f-a699-4549-800a-92251c1602ec" x="392" y="418" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="684015a1-0da0-48a7-8bd9-456316372ed0" x="492" y="418" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="f71d5842-a499-48ff-8af3-669b484977d4" x="392" y="438" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="e00c273b-7815-43fd-b303-4ff3329840ec" x="492" y="438" width="86" height="20"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="42d8cd98-e891-4c1e-bf0f-4fe1c207808f" x="303" y="378" width="161" height="10" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Copy 2-To Be Filed With  Employee's State,]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="715c909c-69dd-4759-9f8c-0243fb021dae" x="304" y="388" width="176" height="10" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[City, or Local Income Tax Return.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9047e490-1133-4473-8a0d-e2c545a20a79" x="499" y="378" width="73" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[41-0852411]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1dd99018-8342-4385-bd89-75b5f2d74af4" x="498" y="388" width="73" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[OMB No. 1545-0008]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9a60ccc5-3c8b-438f-bdb5-16540dcd3957" x="303" y="398" width="73" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[a Employee's soc. sec. no.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="1a0d2b55-db45-413f-9ec1-e5a742f06352" x="306" y="408" width="67" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_Formatted_SSN}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="608935d6-b903-4c77-81af-532619687a15" x="399" y="398" width="75" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[1 Wages, tips, other comp.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="7fe0c918-d905-4a76-afaf-20b522af4c31" x="403" y="408" width="67" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="fe3661db-37c9-4768-a89c-b0eec1e535b2" x="498" y="398" width="87" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[2  Federal income tax withheld]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="06e8bd33-b93c-41a1-8ccc-96f33f04d06d" x="498" y="408" width="76" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box2}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="67c06483-8e95-46d1-876f-a99cdc713aec" x="300" y="428" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[b Employer ID number (EIN)]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="0ce3fa53-69dc-4c5d-bbaf-38761999bf73" x="307" y="438" width="67" height="11"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fed_id}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="ffdcb8cc-2352-4ae3-9437-21b77ddacb5f" x="398" y="418" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[3 Social security wages]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="de8e3c98-9d69-483a-9564-499219fe1eba" x="403" y="428" width="65" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box3}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="0033f671-7621-42dc-9ded-603976148b64" x="498" y="418" width="87" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[4  Social security tax withheld]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="49e15198-4ec6-4ee5-9015-e9e111f96f5d" x="499" y="428" width="73" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box4}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="ebab3323-519a-4d7d-9dc9-4cd35f284e9c" x="398" y="439" width="76" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[5  Medicare wages and tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="54dccde1-c1c7-41dd-9a28-abc1d72a4f39" x="500" y="439" width="78" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[6  Medicare tax withheld]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="1a43277f-1c4d-4469-8293-38a2f442a3aa" x="403" y="445" width="65" height="13"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box5}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8474aad4-b599-4a1d-86d2-17b305020437" x="499" y="445" width="73" height="9"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box6}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="eb7741e0-ff64-4079-be35-d427dde523b5" x="292" y="458" width="286" height="48"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="003a89ce-71da-45b4-8044-6906bdf95f4d" x="302" y="458" width="170" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[c Employer's name, address, and ZIP code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="4e723560-59ef-4d89-a682-b06db3ae5bbc" x="322" y="469" width="197" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_legal_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="15697742-2251-4c10-a5b2-9524504d99f6" x="322" y="485" width="193" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_office_address_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="41049950-8dce-4421-8e4b-56142c3c2f6f" x="322" y="495" width="192" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_er_office_city_state_zip}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="727d991e-c2c1-4f87-8d82-2c6ebdb4486e" x="292" y="506" width="286" height="20"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="217d8974-8767-4932-b309-f251f4ee13f8" x="302" y="506" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[d Control number]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="00fd73f7-7691-4a1a-a2f3-a7035dbd2214" x="292" y="526" width="286" height="55"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="99731e9e-aad6-4099-ba2b-da02e015569c" x="306" y="526" width="170" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[c Employee's name, address, and ZIP code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="862b782d-b994-4674-b1b2-6bb46ac65f9d" x="493" y="530" width="79" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Suff.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="d92c63ed-8064-49f4-a313-2120936145d5" x="323" y="534" width="184" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_ee_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f201bf8f-e699-417b-bbf3-abde5751f027" x="322" y="542" width="185" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{mail_address_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="bd891625-fd24-441c-ac1f-ce77f715684b" x="322" y="550" width="183" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{mail_address_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="3b5d3b9f-aa7c-473b-b9c9-a008a4b7e92d" x="323" y="558" width="184" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_mail_city_state_zip}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="8f34113e-2a2a-4ab7-8645-c188ad870194" x="292" y="581" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="9d602915-a577-4a15-ba1e-6bc9a9db67ca" x="392" y="581" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="d55f3c85-a0a9-4567-bcc1-d8f3c5d7fc57" x="492" y="581" width="86" height="20"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="dfcc6805-f4b2-499a-b0cf-b5fed9aaadf8" x="300" y="581" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[7 Social security tips]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="702c3f59-22f8-4a51-afab-7b94f9979fa7" x="403" y="581" width="57" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[8 Allocated tips]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="1e61e4ad-a87a-49f0-bd41-d6099b9b795c" x="292" y="601" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="bf72a180-046d-426e-ac09-f2105432716c" x="392" y="601" width="100" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="d94bf81c-74b7-4a1d-8641-5aa5fca1fdd0" x="492" y="601" width="85" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="16e3c19d-c3ca-421d-88c9-06e0129e5d7b" x="292" y="621" width="69" height="20"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="1f8a03ab-e9fc-4f17-bc80-22c16ac4cb5f" x="300" y="602" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[10 Dependent care benefits]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6cbccf86-56c9-40d4-b145-ed6e5f7d4f53" x="403" y="602" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[11 Nonqualified plans]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a10845fb-fa48-46d6-a393-4a9f4deb18d4" x="497" y="601" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12a Code See inst. for box 12]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="af62fdcf-e062-4348-ba0d-60cb000c47fa" x="498" y="610" width="27" height="10">
+					<printWhenExpression><![CDATA[$F{box12a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12a_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="0d3b5c9f-4b74-4f4e-9aaa-81ef49e56530" x="523" y="610" width="53" height="9">
+					<printWhenExpression><![CDATA[$F{box12a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12a_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="69887630-bc13-4a59-a59c-46e7711a91f3" x="294" y="622" width="67" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[13 Statutory employee]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="01c0075a-623b-44d4-a278-f5621196d1bb" x="328" y="628" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_statutory_employee} == 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="aec1a18b-4bac-4e2b-aa5b-efc62ccb131c" x="492" y="622" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="b07d61c5-4688-4f28-b5fe-07e2bdddce3d" x="292" y="641" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="2b7072bf-20ff-4aca-a525-a3a9386728e6" x="492" y="642" width="86" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="e4dc91e7-fc3e-4336-8a0c-ab01cb3b6f1f" x="292" y="660" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="136a1fa5-5566-4fc4-9de4-15245d4af2b1" x="492" y="662" width="86" height="18"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="fe50d732-f5e6-41cb-a75b-20ff4fddc493" x="498" y="622" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12b Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="980e8641-1c26-4191-a121-34d9e7cb7c27" x="496" y="628" width="24" height="12">
+					<printWhenExpression><![CDATA[$F{box12b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12b_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="88c80d56-58bb-47c7-bac2-35fd638acbbe" x="527" y="628" width="48" height="12">
+					<printWhenExpression><![CDATA[$F{box12b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12b_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="1375e338-8343-4da7-a016-0dbdfb908451" x="497" y="642" width="86" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12c Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="911f765f-32e7-4ff4-8f52-3091ef95f1be" x="496" y="648" width="24" height="12">
+					<printWhenExpression><![CDATA[$F{box12c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12c_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="0eadd356-08a7-4f2f-b740-186d94872aed" x="524" y="648" width="49" height="12">
+					<printWhenExpression><![CDATA[$F{box12c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12c_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="a38f244e-f5f3-417f-9392-b0f6f9dd0575" x="495" y="662" width="73" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[12d Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="b241cdc1-619c-42d2-bbed-474f49c64251" x="496" y="667" width="24" height="11">
+					<printWhenExpression><![CDATA[$F{box12d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12d_code}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="9219657c-0b5d-4ab4-a249-82082cac7c68" x="523" y="667" width="49" height="10">
+					<printWhenExpression><![CDATA[$F{box12d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box12d_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="3d9b575f-9f6f-4f4e-86b0-4df2d0b0bb1e" x="303" y="641" width="73" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Retirement plan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="05deec12-51d1-4660-b137-70b2f32393d2" x="328" y="648" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_retirement_plan}==1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a39d765f-4f41-40ab-b56b-2d93e077134f" x="303" y="661" width="73" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Third-party sick pay]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5cc1c8d5-4e93-4f79-9d56-41c8f67aac0d" x="328" y="667" width="14" height="13">
+					<printWhenExpression><![CDATA[$F{is_third_party_sick_pay} == 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[X]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="864aa44c-626a-45c1-a581-48c4b04805d8" x="292" y="680" width="120" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="22d94e45-a005-4bc3-be3b-6d76a6f24278" x="412" y="680" width="100" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="ef28cec1-71c4-4d80-a217-2bf511dd4107" x="512" y="680" width="66" height="24"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="2f2753e1-4b04-4a3a-bd9d-a90935aeb3fe" x="292" y="704" width="100" height="22"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="1fbedff7-932c-448d-9707-a45e4d7cf5d8" x="392" y="704" width="100" height="22"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="7fe20bcf-8344-4b19-b2b4-2cb0c1c82fe8" x="492" y="704" width="85" height="22"/>
+			</rectangle>
+			<textField>
+				<reportElement uuid="a787f7e2-97a8-49ea-93c9-a0eba9dfe598" x="302" y="681" width="18" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="fd15636e-14f8-4bd3-847f-1bc2b8eee4f8" x="328" y="681" width="78" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_id_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a8c8677a-6b69-4c4d-9b8a-cefb431073e6" x="429" y="681" width="63" height="10">
+					<printWhenExpression><![CDATA[$F{box16_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box16_1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4061431a-22a5-4dc3-b35d-e3ea6236c725" x="520" y="681" width="51" height="10">
+					<printWhenExpression><![CDATA[$F{box16_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box17_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="51bbc94d-13f7-4527-9fc6-c9d9de30928f" x="300" y="696" width="118" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[15 State Employer's state ID number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="71e051d7-b006-4974-bc1f-6ce2a6ba4d5e" x="418" y="696" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[16 State wages, tips, etc.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="aebc8e78-0239-4a8b-9d12-f2e48f37c8d6" x="516" y="696" width="63" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[17  State income tax]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="18817d7c-80d6-4ec1-ba90-d3ed93eced96" x="300" y="705" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[18 Local wages, tips, etc.]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="796ea225-523b-4db7-9b64-8f58867448d2" x="296" y="710" width="82" height="10">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box18_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="0ab0a41a-45f4-4a48-81ed-309eab3842f2" x="402" y="705" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[19 Local income tax]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="3fc13b3c-faa4-4c49-ae8b-761d33b965c2" x="412" y="710" width="61" height="11">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box19_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="7df320fb-cfce-499f-9a2c-4bf609da5655" x="500" y="705" width="69" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[20 Locality name]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="b47ec017-bb27-4480-98ba-483bd8a84da8" x="495" y="710" width="69" height="9">
+					<printWhenExpression><![CDATA[$F{box18_1}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box20_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="72dd3c36-47ba-46f5-a87d-31579a20e364" x="295" y="728" width="118" height="10"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Form W-2 Wage and Tax Statement]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="abc8680e-b16d-4bd0-b7d3-2eb072ddfea7" x="410" y="725" width="55" height="13"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{w2_year}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="9a8d9820-1eaf-4faa-8f9e-e1764c390868" x="477" y="728" width="97" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Dept. of the Treasury - IRS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6f739807-65e4-40ae-91c7-cfca40723420" x="295" y="740" width="47" height="10"/>
+				<textElement>
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[L4UP-2ST]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="01fffd14-2e24-469d-a5de-35044c0ba8c4" x="548" y="740" width="26" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[5205]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="04957160-9a06-4ab5-853a-e1a4416e3b10" x="15" y="608" width="64" height="12">
+					<printWhenExpression><![CDATA[$F{box10}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box10}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a5ec776c-43c4-4789-a726-e60d33970765" x="309" y="610" width="64" height="12">
+					<printWhenExpression><![CDATA[$F{box10}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box10}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="21cf4866-8e69-4b3a-9397-d0e3236214f5" x="363" y="630" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14a_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14a}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e94c458b-68cd-4fb6-921e-8e6416fce4bc" x="363" y="640" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14b}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="81733251-01fd-4d5f-a0e2-19fc016b7f86" x="363" y="649" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14c_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14c}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="08423a71-041f-40ff-a8aa-481b2485ca8d" x="363" y="659" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14d_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14d}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="7963551f-b1d8-4b48-8db0-9d0eeda9e7c4" x="71" y="622" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[14 Other]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e915fcf9-5e3f-4726-824a-9cfa720ebe22" x="370" y="622" width="79" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[14 Other]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="79ac9d63-aeae-4c84-ba47-72859cf5612d" x="317" y="303" width="1" height="15"/>
+			</line>
+			<line>
+				<reportElement uuid="3ca8468e-9179-4982-987f-ad4499d1a26e" x="28" y="681" width="1" height="15"/>
+			</line>
+			<line>
+				<reportElement uuid="d2e2bd6c-fcb7-4937-9beb-e00897358b91" x="322" y="680" width="1" height="12"/>
+			</line>
+			<rectangle>
+				<reportElement uuid="4e59df3a-c076-4ea7-b515-c626192d69e4" x="492" y="203" width="85" height="20" backcolor="#CCCCCC"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="41de0cfd-374f-44d8-a0af-58a0f3a9be03" x="180" y="581" width="85" height="20" backcolor="#CCCCCC"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="596f4c47-5402-4b70-b22e-4b353b265639" x="492" y="581" width="85" height="20" backcolor="#CCCCCC"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="f2851a18-18b6-43d9-b339-ea31c6c29a69" mode="Transparent" x="179" y="583" width="11" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[9]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="195a2da4-f904-4bab-9287-23404d665270" x="494" y="581" width="11" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[9]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="ede71602-d53a-4aeb-987f-a206239792b7" x="179" y="203" width="86" height="20" backcolor="#CCCCCC"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="47bc8693-ab67-4304-beb5-17af18503682" x="181" y="203" width="11" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[9]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="394ff93a-35ef-482d-842c-90c733807520" x="495" y="203" width="11" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[9]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="8637e1b8-831b-4194-977f-39e45ddc8041" x="35" y="477" width="205" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_office_address_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="576e6341-0947-4fb6-8b9f-9ea03ee4831a" x="322" y="477" width="205" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_office_address_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="12ad72a8-32e0-41b8-b070-cdad16f95199" x="27" y="96" width="205" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_office_address_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="dd0f3072-d225-4145-a1b7-f8ddee90b939" x="321" y="97" width="205" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{er_office_address_2}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="4a4369c8-7b59-4489-b98b-4b798dbff979" x="25" y="193" width="150" height="11">
+					<printWhenExpression><![CDATA[$F{is_reissued}.substring(0, 1).equals("1")]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REISSUED STATEMENT]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5fbe5354-8010-4b01-8947-29e6c289cf4e" x="318" y="193" width="150" height="11">
+					<printWhenExpression><![CDATA[$F{is_reissued}.equals("1")]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REISSUED STATEMENT]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="00e7f80e-b968-466a-a879-e1778979be09" x="24" y="571" width="150" height="11">
+					<printWhenExpression><![CDATA[$F{is_reissued}.equals("1")]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REISSUED STATEMENT]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="57fdc16e-39fa-441e-b007-83c10f5c521b" x="321" y="571" width="150" height="11">
+					<printWhenExpression><![CDATA[$F{is_reissued}.equals("1")]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REISSUED STATEMENT]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="90f2aa86-8445-4d85-8601-ec457f087c40" x="6" y="311" width="18" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b85597dd-9333-4694-82d6-7f3e2904e95b" x="33" y="313" width="80" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_id_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e50b4fd2-7605-4ba9-a7da-0b86463bea71" x="124" y="313" width="63" height="10">
+					<printWhenExpression><![CDATA[$F{box16_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box16_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b2635634-0e29-4321-b8d6-722510d1376f" x="199" y="313" width="51" height="10">
+					<printWhenExpression><![CDATA[$F{box16_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box17_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="56671d68-054d-4975-a33e-268964e8c34c" x="294" y="313" width="18" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="06a5ae94-bfeb-4e52-9aec-05ba04dbb709" x="322" y="313" width="80" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_id_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="9c334f76-5911-4239-b64b-e151665e28a3" x="429" y="313" width="63" height="10">
+					<printWhenExpression><![CDATA[$F{box16_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box16_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="79b0c271-47cc-437e-b0b4-074552ad1106" x="512" y="313" width="51" height="10">
+					<printWhenExpression><![CDATA[$F{box16_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box17_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f66e4c25-9e5a-42cf-9f4f-b02473b4d6f1" x="8" y="689" width="18" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2adc84fc-aab1-45ee-b55a-f7685a0338cb" x="302" y="689" width="18" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a554bee0-aa71-4b9d-be5d-47979f702cc7" x="33" y="689" width="80" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_id_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a8ecb1e0-2fe8-485a-9814-a8e99a32ce62" x="328" y="689" width="80" height="10"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box15_state_id_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4fd8c608-59af-42e1-8251-bcd19746be8a" x="119" y="689" width="63" height="10">
+					<printWhenExpression><![CDATA[$F{box16_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box16_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a6a71959-13e3-4d69-b324-e7be6a09eb9a" x="429" y="689" width="63" height="10">
+					<printWhenExpression><![CDATA[$F{box16_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box16_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c40aa562-7f2b-48a0-b192-189a8e999e54" x="191" y="689" width="51" height="10">
+					<printWhenExpression><![CDATA[$F{box16_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box17_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="86c93cf8-99d8-481a-abf4-2534c0be2e39" x="520" y="689" width="51" height="10">
+					<printWhenExpression><![CDATA[$F{box16_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box17_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e05909c1-fbf0-400b-80e8-2b2be53efbac" x="125" y="255" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14e_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14e}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7e23f39a-af83-473c-926b-ba6c5133e513" x="125" y="264" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14f_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14f}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e13f74e6-a3ea-4120-bd0a-06f4d36f4feb" x="125" y="273" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14g_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14g}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="0b6c6f2d-9e78-4a78-9d23-1342ac808440" x="125" y="280" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14h_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14h}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4b32ec90-bd1a-459e-93a3-a8672d113ad2" x="424" y="254" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14e_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14e}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b475fd62-6454-4415-aaa2-0aaaef0d6686" x="424" y="265" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14f_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14f}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="85932b74-81fd-4cad-9700-ec835cc8dffb" x="424" y="273" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14g_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14g}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="58dc39e8-8751-4ada-a8e3-edc8e492ecb5" x="424" y="280" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14h_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14h}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f81cdb00-f7f7-44b1-b448-75cd8daf2958" x="135" y="629" width="40" height="9">
+					<printWhenExpression><![CDATA[$F{box14e_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14e}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="9ec37a01-9dac-406e-ac08-28dc452c3e08" x="135" y="639" width="78" height="9">
+					<printWhenExpression><![CDATA[$F{box14f_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14f}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="ed938494-7b3c-4954-88f0-f1a4e44a02a6" x="135" y="649" width="42" height="9">
+					<printWhenExpression><![CDATA[$F{box14g_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14g}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6494ce4f-804b-451a-b9ba-a8c47a65e676" x="135" y="659" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14h_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14h}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="01bad3a9-bfb6-4141-9187-980e5b271051" x="434" y="630" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14e_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14e}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="47e8beb1-f954-41e9-80cf-5a876654624e" x="434" y="640" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14f_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14f}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2df8f306-33ab-4e34-a6cb-ecc8f5f1b196" x="434" y="650" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14g_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14g}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="706461f2-bb5b-41b4-aa97-10fdcee11a9c" x="434" y="660" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{box14h_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{v_box14h}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="9e77325b-df99-42bf-bf8c-62480d8bc68a" x="7" y="339" width="82" height="10">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box18_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="14febcdf-e313-439c-b648-477c47f754a4" x="113" y="339" width="61" height="11">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box19_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2f2beeaa-9269-4053-95e9-0579965c6ab1" x="181" y="339" width="69" height="9">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box20_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="9d9f317a-7267-4588-b236-6a025ab96542" x="294" y="339" width="82" height="10">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box18_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6d8402b9-10b3-4210-baed-69d3615dfebc" x="412" y="339" width="61" height="11">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box19_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f8ffbab8-939f-49ac-8379-b8a3c2fad9df" x="492" y="339" width="69" height="9">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box20_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="ebe73079-8abb-4066-b5a3-c53c84989145" x="7" y="718" width="82" height="10">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box18_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="509dfc4f-550e-4e4c-81fa-300f1b50073a" x="113" y="718" width="61" height="11">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box19_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="3de45339-b0c7-49a1-b350-7ccb4e52b180" x="183" y="718" width="69" height="9">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box20_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="619de019-45e8-4d1d-ac50-b6537e8f764b" x="296" y="718" width="82" height="10">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box18_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="352800ac-2f28-4500-89e1-e65643921da1" x="412" y="718" width="61" height="11">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box19_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="1eb44c3f-ae49-43b3-baba-84f80dffe76a" x="495" y="718" width="69" height="9">
+					<printWhenExpression><![CDATA[$F{box18_2}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box20_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="91b073cb-1612-4203-a7af-7f51e0a2efb1" x="106" y="230" width="64" height="11">
+					<printWhenExpression><![CDATA[$F{box11}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box11}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="54986d7b-cf75-4393-ab6d-06c71ae8dac6" x="400" y="230" width="64" height="11">
+					<printWhenExpression><![CDATA[$F{box11}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box11}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b1ac2706-a3e5-4a6b-9350-7ea261eabe28" x="110" y="609" width="64" height="11">
+					<printWhenExpression><![CDATA[$F{box11}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box11}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="44b6e96a-3af6-48c1-8c64-9f7be9c1bcb5" x="408" y="610" width="64" height="11">
+					<printWhenExpression><![CDATA[$F{box11}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box11}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7d365a0b-c775-4af6-a2bb-877d9a550cdb" x="16" y="587" width="58" height="12">
+					<printWhenExpression><![CDATA[$F{box7}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box7}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a59dc3f4-d550-47f6-b8de-f2e756827062" x="309" y="587" width="58" height="12">
+					<printWhenExpression><![CDATA[$F{box7}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box7}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="5a3a5ab1-06bb-479b-b228-a70ceccb8f34" x="25" y="211" width="64" height="12">
+					<printWhenExpression><![CDATA[$F{box7}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box7}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4f862ec3-bc9d-45bb-9aba-ea11902c6971" x="309" y="211" width="67" height="12">
+					<printWhenExpression><![CDATA[$F{box7}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box7}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="9c538c37-da49-4520-8a02-52c85fe39d9c" x="106" y="211" width="64" height="10">
+					<printWhenExpression><![CDATA[$F{box8}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box8}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c855dc66-404f-4756-8140-b58bbf737814" x="400" y="211" width="64" height="10">
+					<printWhenExpression><![CDATA[$F{box8}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box8}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e29701b0-ca0e-4fe7-9fb3-1f833e00623a" x="106" y="587" width="64" height="10">
+					<printWhenExpression><![CDATA[$F{box8}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box8}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="77f9bf18-0dd9-4b6d-ab2c-333b3fbb87ea" x="400" y="587" width="64" height="10">
+					<printWhenExpression><![CDATA[$F{box8}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{box8}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>
