@@ -183,5 +183,20 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		entityManager.flush();
 		entityManager.detach(invoiceGroup);
 	}
+
+	@Override
+	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser) {
+		logger.info("InvoiceDaoImpl -> remapFringes");
+		
+		PostGtnDto postGtnDto = new PostGtnDto();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		params.put("procedureReturnCode", null);
+		params.put("errorMessage", null);
+		postGtnDto = sessionTemplate.selectOne("invoiceSqlMap.remapFringes", params);
+		
+		return postGtnDto;
+	}
 	
 }

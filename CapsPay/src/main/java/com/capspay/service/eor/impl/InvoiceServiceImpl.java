@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
+import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.service.eor.InvoiceService;
 
 
@@ -100,4 +101,16 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		
 	}
 	
+	@Override
+	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser) {
+		logger.info("InvoiceServiceImpl -> remapFringes");
+		PostGtnDto postGtnDto = new PostGtnDto(); 
+		try {
+			postGtnDto = invoiceDao.remapFringes(invoiceGroupId, updateUser);	
+			return postGtnDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 }

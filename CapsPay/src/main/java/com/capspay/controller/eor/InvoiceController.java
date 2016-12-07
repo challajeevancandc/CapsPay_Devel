@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
+import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.utils.ResponseList;
 
@@ -68,5 +69,11 @@ public class InvoiceController extends ErrorHandlingController {
 		return invoiceService.achDebitApprove(invoiceGroupId, updateUser);
 	}
 	
+	@RequestMapping(value = "/invoiceController/remapFringes", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	PostGtnDto remapFringes(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser) throws Exception {
+		logger.info("InvoiceController -> remapFringes");
+		return invoiceService.remapFringes(invoiceGroupId, updateUser);
+	}
 	
 }

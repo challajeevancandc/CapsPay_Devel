@@ -553,10 +553,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				handler : 'onUnFinalizeBtnClick'
 			}, {
 				xtype : 'button',
-				text : 'Recalc Fees',
-				reference : 'btnRecalcFees',
-//				hidden : (!(Permission.isUserAuthorized("Invoicing", null)) || !Permission.getIsMasterAdmin()) ? false : true,
-				handler : 'onRecalcFeesBtnClick'
+				text : 'Remap Fringes',
+				reference : 'btnRemapFringes',
+				handler : 'onRemapFringesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Regenerate Reports',
