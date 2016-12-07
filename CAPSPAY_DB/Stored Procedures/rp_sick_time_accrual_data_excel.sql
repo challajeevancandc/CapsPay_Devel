@@ -1,11 +1,3 @@
-SET ANSI_NULLS ON
-
-GO
-
-SET QUOTED_IDENTIFIER ON
-
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_excel] @P_Client_Ids        VARCHAR(MAX),-- Client Number
                                                              @P_Invoice_Date_From DATE,-- invoice date
                                                              @P_Invoice_Date_To   DATE,-- invoice date    
@@ -130,7 +122,7 @@ AS
                  s_data.work_state AS workState,
                  s_data.city AS city,
                  s_data.total_worked_hours AS workedHours,
-                 s_data.total_sick_time_taken AS totalHoursAccrued,
+                 s_data.total_sick_time_availble AS totalHoursAccrued,
                  s_data.total_sick_time_availble AS totalSickTimeAvailable,
                  s_data.total_sick_time_taken AS totalSickTimeTaken,
                  s_data.prev_year_sick_time_available AS remainingSickTime,
