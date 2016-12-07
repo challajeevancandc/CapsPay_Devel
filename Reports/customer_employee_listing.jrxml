@@ -3,7 +3,7 @@
 	<property name="ireport.zoom" value="1.4641000000000006"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pWorkState_from" class="java.lang.String"/>
+	<parameter name="pWorkState" class="java.lang.String"/>
 	<parameter name="pResState" class="java.lang.String"/>
 	<parameter name="pOffice" class="java.lang.String"/>
 	<parameter name="pClient_from" class="java.lang.String"/>
@@ -25,7 +25,7 @@
 	<parameter name="pUserId" class="java.lang.Long"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_employee_listing
-$P{pWorkState_from},
+$P{pWorkState},
 $P{pResState},
 $P{pOffice},
 $P{pClient_from},
