@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
+import com.capspay.dto.gtn.PostGtnDto;
 
 public interface InvoiceService {
 	
@@ -16,5 +17,7 @@ public interface InvoiceService {
 	public Integer updateAchDebit(Long invoiceGroupId);
 	
 	public Integer achDebitApprove(Long invoiceGroupId, Integer updateUser);
+	
+	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser);
 	
 }

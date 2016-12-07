@@ -30,4 +30,7 @@ public interface InvoiceDao {
 	public Integer updateAchDebit(Long invoiceGroupId);
 	
 	public Integer achDebitApprove(Long invoiceGroupId, Integer updateUser);
+	
+	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser);
+	
 }
