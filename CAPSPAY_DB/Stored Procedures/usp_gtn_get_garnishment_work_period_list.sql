@@ -34,10 +34,10 @@ BEGIN
 
     SELECT 
 	   sheet.Eor_Employee_Id, 
-	   MIN(ISNULL(tcg.Work_Start_Date, tcd.G_Date)) workStartDate, 
-	   MAX(ISNULL(tcg.Work_End_Date, tcd.G_Date)) AS workEndDate,
+	   ISNULL(tcg.Work_Start_Date, tcd.G_Date) workStartDate, 
+	   ISNULL(tcg.Work_End_Date, tcd.G_Date) AS workEndDate,
 	   eo.Pay_Frequency, 
-	   MAX(cp.Garnishment_Work_Week) AS garnishmentWorkWeek
+	   cp.Garnishment_Work_Week AS garnishmentWorkWeek
     INTO #zz_employee_info    
     FROM CapsPay.Tc_Timecard_Gross tcg
     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -52,14 +52,23 @@ BEGIN
 	   AND ig.Is_Deleted = 0
 	   AND sheet.Invoice_Group_Id =  @P_Invoice_Group_Id
 	   AND sheet.Eor_Employee_Id  = @P_Eor_Employee_Id
-    GROUP BY sheet.Eor_Employee_Id, eo.Pay_Frequency;
+    --GROUP BY sheet.Eor_Employee_Id, eo.Pay_Frequency;
 
 
     SELECT 
-	   *
+	   t1.Eor_Employee_Id, 
+	   MIN(t1.workStartDate) AS workStartDate,
+	   MAX(t1.workEndDate) AS workEndDate,
+	   t1.Pay_Frequency,
+	   t1.garnishmentWorkWeek,
+	   work_period
     INTO #zz_garnishment_employee_info 
     FROM #zz_employee_info t1
     CROSS APPLY [CapsPay].[fn_get_work_period_list](t1.workStartDate, t1.workEndDate, t1.garnishmentWorkWeek,t1.Pay_Frequency)
+    GROUP BY t1.Eor_Employee_Id, 
+	   t1.Pay_Frequency,
+	   t1.garnishmentWorkWeek,
+	   work_period
 
     SELECT 
 	   t1.Eor_Employee_Id AS eorEmployeeId,
