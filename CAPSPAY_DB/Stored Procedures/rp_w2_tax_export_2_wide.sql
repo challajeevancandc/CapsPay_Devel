@@ -1,5 +1,3 @@
-GO
-
 SET ANSI_NULLS ON
 
 GO
@@ -11,9 +9,9 @@ GO
 CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50) = 1,
                                                       @P_Client_Id   VARCHAR(50) = NULL,
                                                       @P_Project_Id  VARCHAR(50) = NULL,
-                                                      @P_Ssn_From    VARCHAR(12) = '000000000',
-                                                      @P_Ssn_To      VARCHAR(12) = '999999999',
-                                                      @P_Year        CHAR(4) = '2015',
+                                                      @P_Ssn_From    VARCHAR(12) = NULL,
+                                                      @P_Ssn_To      VARCHAR(12) = NULL,
+                                                      @P_Year        CHAR(4) = '2016',
                                                       @P_Rpt_Fmt     VARCHAR(50) = 'PDF',
                                                       @P_User_Id     VARCHAR(50) = 707,
                                                       @P_Is_Reissued VARCHAR(10) = '1',
@@ -22,7 +20,36 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	  /*
 
+
+DECLARE @RC int
+DECLARE @P_Eor_Id varchar(50) = '1'
+DECLARE @P_Client_Id varchar(50)
+DECLARE @P_Project_Id varchar(50)
+DECLARE @P_Ssn_From varchar(12) = '218689282'
+DECLARE @P_Ssn_To varchar(12) = '230312773'
+DECLARE @P_Year char(4) = '2016'
+DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
+DECLARE @P_User_Id varchar(50)  = '707'
+DECLARE @P_Is_Reissued varchar(10) = '1'
+DECLARE @P_Is_Static varchar(10) = '0'
+
+-- TODO: Set parameter values here.
+
+EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide] 
+   @P_Eor_Id
+  ,@P_Client_Id
+  ,@P_Project_Id
+  ,@P_Ssn_From
+  ,@P_Ssn_To
+  ,@P_Year
+  ,@P_Rpt_Fmt
+  ,@P_User_Id
+  ,@P_Is_Reissued
+  ,@P_Is_Static
+GO
+	  */
       DECLARE
         @Ppaydate_From DATETIME,
         @Ppaydate_To   DATETIME;
@@ -862,7 +889,6 @@ AS
             INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
                                                                     AND emp_master.is_deleted = 0
 
-            --SELECT TOP 10 * FROM #tmp_ee_taxes;
             SELECT ideor_employee,
                    ssn,
                    tax_description,
@@ -1339,9 +1365,9 @@ AS
             SELECT     res_address.ideor_employee,
                        emp_master.last_name,
                        emp_master.first_name,
-                       emp_master.middle_initial cinitial,
-                       a.addr_line_1 AS ee_address_1,
-                       a.addr_line_2 AS ee_address_2,
+                       ISNULL(emp_master.middle_initial, ' ') cinitial,
+                       ISNULL(a.addr_line_1, SPACE(50)) AS ee_address_1,
+                       ISNULL(a.addr_line_2, SPACE(50)) AS ee_address_2,
                        a.city AS ee_city,
                        a.state AS ee_state,
                        a.zip AS ee_zip,
@@ -1371,13 +1397,13 @@ AS
                       pa.last_name,
                       pa.first_name,
                       pa.cinitial,
-                      ma.mail_address_1,
-                      ma.mail_address_2,
-                      ma.mail_city,
-                      ma.mail_state,
-                      ma.mail_zip,
-                      ma.mail_country,
-                      ma.mail_phone,
+                      ISNULL(ma.mail_address_1, SPACE(50)) AS mail_address_1 ,
+                      ISNULL(ma.mail_address_2, SPACE(50)) AS mail_address_2,
+                      ISNULL(ma.mail_city, SPACE(50)) AS mail_city,
+                      ISNULL(ma.mail_state, SPACE(10)) as mail_state,
+                      ISNULL(ma.mail_zip, SPACE(15)) as mail_zip,
+                      ISNULL(ma.mail_country, SPACE(10)) as mail_country,
+                      ISNULL(ma.mail_phone, SPACE(15)) as mail_phone,
                       ee_address_1,
                       ee_address_2,
                       ee_city,
@@ -1798,89 +1824,94 @@ AS
                  box17_adjustment DECIMAL(16, 2)
               );
 
-            INSERT INTO #sick_pay_adjustments
-                        (ideor,
-                         pay_date,
-                         ssn,
-                         box1_adjustment,
-                         box2_adjustment,
-                         box3_adjustment,
-                         box4_adjustment,
-                         box5_adjustment,
-                         box6_adjustment,
-                         box13_checked,
-                         box15,
-                         box16_adjustment,
-                         box17_adjustment)
-            VALUES      (1,
-                         '2015-12-31 00:00:00',
-                         '011488864',
-                         612,
-                         0,
-                         612,
-                         37.94,
-                         612,
-                         8.88,
-                         'X',
-                         'NY',
-                         612,
-                         0);
 
-            INSERT INTO #sick_pay_adjustments
-                        (ideor,
-                         pay_date,
-                         ssn,
-                         box1_adjustment,
-                         box2_adjustment,
-                         box3_adjustment,
-                         box4_adjustment,
-                         box5_adjustment,
-                         box6_adjustment,
-                         box13_checked,
-                         box15,
-                         box16_adjustment,
-                         box17_adjustment)
-            VALUES      (1,
-                         '2015-12-31 00:00:00',
-                         '097800387',
-                         1054,
-                         0,
-                         1054,
-                         65.35,
-                         1054,
-                         15.30,
-                         'X',
-                         'NY',
-                         1054,
-                         0);
+			IF @P_Year = '2015'
+			BEGIN
 
-            INSERT INTO #sick_pay_adjustments
-                        (ideor,
-                         pay_date,
-                         ssn,
-                         box1_adjustment,
-                         box2_adjustment,
-                         box3_adjustment,
-                         box4_adjustment,
-                         box5_adjustment,
-                         box6_adjustment,
-                         box13_checked,
-                         box15,
-                         box16_adjustment,
-                         box17_adjustment)
-            VALUES      (1,
-                         '2015-12-31 00:00:00',
-                         '146466287',
-                         1224,
-                         0,
-                         1224,
-                         75.89,
-                         1224,
-                         17.75,
-                         'X',
-                         'NY',
-                         1224,
-                         0);
+				INSERT INTO #sick_pay_adjustments
+							(ideor,
+							 pay_date,
+							 ssn,
+							 box1_adjustment,
+							 box2_adjustment,
+							 box3_adjustment,
+							 box4_adjustment,
+							 box5_adjustment,
+							 box6_adjustment,
+							 box13_checked,
+							 box15,
+							 box16_adjustment,
+							 box17_adjustment)
+				VALUES      (1,
+							 '2015-12-31 00:00:00',
+							 '011488864',
+							 612,
+							 0,
+							 612,
+							 37.94,
+							 612,
+							 8.88,
+							 'X',
+							 'NY',
+							 612,
+							 0);
+
+				INSERT INTO #sick_pay_adjustments
+							(ideor,
+							 pay_date,
+							 ssn,
+							 box1_adjustment,
+							 box2_adjustment,
+							 box3_adjustment,
+							 box4_adjustment,
+							 box5_adjustment,
+							 box6_adjustment,
+							 box13_checked,
+							 box15,
+							 box16_adjustment,
+							 box17_adjustment)
+				VALUES      (1,
+							 '2015-12-31 00:00:00',
+							 '097800387',
+							 1054,
+							 0,
+							 1054,
+							 65.35,
+							 1054,
+							 15.30,
+							 'X',
+							 'NY',
+							 1054,
+							 0);
+
+				INSERT INTO #sick_pay_adjustments
+							(ideor,
+							 pay_date,
+							 ssn,
+							 box1_adjustment,
+							 box2_adjustment,
+							 box3_adjustment,
+							 box4_adjustment,
+							 box5_adjustment,
+							 box6_adjustment,
+							 box13_checked,
+							 box15,
+							 box16_adjustment,
+							 box17_adjustment)
+				VALUES      (1,
+							 '2015-12-31 00:00:00',
+							 '146466287',
+							 1224,
+							 0,
+							 1224,
+							 75.89,
+							 1224,
+							 17.75,
+							 'X',
+							 'NY',
+							 1224,
+							 0);
+			END;
 
             UPDATE #tmp_w2_final
             SET    #tmp_w2_final.box1 = #tmp_W2_Final.box1 + a.box1_adjustment,
@@ -2036,8 +2067,8 @@ AS
                    er_office_country,
                    er_office_phone,
                    er_office_fax,
-                   'TRISH HUNTER                         ' AS contact_name,
-                   'thunter@capspayroll.com                   ' AS contact_e_mail,
+                   'JACK BAUZON                               ' AS contact_name,
+                   'jack.bauzon@castandcrew.com               ' AS contact_e_mail,
                    box1,
                    box2,
                    box3,
