@@ -43,8 +43,8 @@ public class EorEmployeeDeduction implements Serializable {
 	@Column(name = "Client_Id")
 	private Integer clientId;
 	
-	@Column(name = "Parent_Client_Id")
-	private Integer parentClientId;
+	@Column(name = "Client_Parent_Id")
+	private Integer clientParentId;
 	
 	@Column(name = "Invoice_Group_Id")
 	private Long invoiceGroupId;
@@ -218,12 +218,12 @@ public class EorEmployeeDeduction implements Serializable {
 		this.clientId = clientId;
 	}
 
-	public Integer getParentClientId() {
-		return parentClientId;
+	public Integer getClientParentId() {
+		return clientParentId;
 	}
 
-	public void setParentClientId(Integer parentClientId) {
-		this.parentClientId = parentClientId;
+	public void setClientParentId(Integer clientParentId) {
+		this.clientParentId = clientParentId;
 	}
 
 	public Long getInvoiceGroupId() {

@@ -16,7 +16,7 @@ public class EorEmployeeDeductionDto implements Serializable {
 	private String description;
 	private Integer isBillableDeduction;
 	private Integer clientId;
-	private Integer parentClientId;
+	private Integer clientParentId;
 	private Long invoiceGroupId;
 	private String tk1Value;
 	private String tk2Value;
@@ -133,12 +133,12 @@ public class EorEmployeeDeductionDto implements Serializable {
 		this.clientId = clientId;
 	}
 
-	public Integer getParentClientId() {
-		return parentClientId;
+	public Integer getClientParentId() {
+		return clientParentId;
 	}
 
-	public void setParentClientId(Integer parentClientId) {
-		this.parentClientId = parentClientId;
+	public void setClientParentId(Integer clientParentId) {
+		this.clientParentId = clientParentId;
 	}
 
 	public Long getInvoiceGroupId() {

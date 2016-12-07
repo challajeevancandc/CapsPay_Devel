@@ -17,7 +17,7 @@ Ext.define('CapsPay.model.client.ClientTKCombo', {
 		name : 'amCustomerNum',
 		type : 'string'
 	}, {
-		name : 'parentClientId',
+		name : 'clientParentId',
 		type : 'int'
 	}, {
 		name : 'tk1Name',

@@ -3592,8 +3592,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				clientCombo.focus();
 				return false;
 			}
-			if (parentClientCombo.getValue() != null & clientCombo.getSelectedRecord().get('parentClientId') != null) {
-				if (parentClientCombo.getValue() != clientCombo.getSelectedRecord().get('parentClientId')) {
+			if (parentClientCombo.getValue() != null & clientCombo.getSelectedRecord().get('clientParentId') != null) {
+				if (parentClientCombo.getValue() != clientCombo.getSelectedRecord().get('clientParentId')) {
 					Helper.showMessage('Deduction Error', "Selected Client is not belongs to Parent client.", null, Ext.MessageBox.INFO);
 					clientCombo.focus();
 					return false;
