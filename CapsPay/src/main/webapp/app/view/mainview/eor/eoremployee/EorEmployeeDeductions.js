@@ -288,7 +288,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						store : '{parentClientComboList}'
 					},
 					reference : 'parentClientCombo',
-					name : 'parentClientId'
+					name : 'clientParentId'
 				}]
 			}, {
 				xtype : 'fieldcontainer',
