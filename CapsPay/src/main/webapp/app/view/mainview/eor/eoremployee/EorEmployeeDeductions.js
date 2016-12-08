@@ -279,7 +279,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					queryMode : 'local',
 					// labelWidth : 120,
 					labelAlign : 'top',
-					forceSelection : true,
 					hidden : true,
 					width : '30%',
 					maxWidth : 300,
