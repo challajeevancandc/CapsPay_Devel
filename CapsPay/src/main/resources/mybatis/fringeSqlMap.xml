@@ -511,11 +511,11 @@
 	
 	</select>
     <select id="getFringeSummedList" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardFringeDto">
-		
+
 		SELECT     tcf.fr_fringe_line_id AS fringeLineId,
 		           SUM(tcf.fringe_amount) AS fringeAmount
-		FROM       Capspay.Em_Project_Employee pe WITH (Nolock)
-		INNER JOIN Capspay.Tc_Timecard_Header tch WITH (Nolock) ON pe.project_employee_id = tch.project_employee_id
+		FROM       Capspay.Em_Project_Employee pe 
+		  		  INNER JOIN Capspay.Tc_Timecard_Header tch WITH (Nolock) ON pe.project_employee_id = tch.project_employee_id
 		                                                           AND tch.is_deleted = 0
 		INNER JOIN Capspay.Tc_Timecard_Day tcd WITH (Nolock) ON tch.timecard_header_id = tcd.timecard_header_id
 		                                                        AND tcd.is_deleted = 0
