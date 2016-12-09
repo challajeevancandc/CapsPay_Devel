@@ -118,6 +118,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('achDebitBtn').disable();
 				me.lookupReference('achDebitApprovedBtn').disable();
 				me.lookupReference('achDebitNoteBtn').disable();
+				me.lookupReference('btnRemapFringes').disable();
 			}
 
 			if (!Permission.isUserAuthorized("InvoiceAllowOutstandingAmountCheckPrinting", null)) {

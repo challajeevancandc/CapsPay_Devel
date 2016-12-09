@@ -95,7 +95,7 @@
 	</update>
 	
 	<select id="remapFringes" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.PostGtnDto">
-		EXEC CapsPay.usp_remap_tk1_val_fringe #{invoiceGroupId}, #{updateUser}, #{procedureReturnCode}, #{errorMessage};
+		EXEC CapsPay.usp_remap_tk1_val_fringe #{invoiceGroupId}, #{updateUser};
 	</select>
 		
 </mapper>
