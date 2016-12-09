@@ -502,16 +502,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 						name : 'typeofVoid',
 						inputValue : '1',
 						reference : 'rdVoidCheck',
-						checked : true
+						checked : true,
+						listeners : {
+							change : 'onCheckCashedCorrectChange'
+						}
 					}, {
 						boxLabel : 'Check cashed by correct employee',
 						name : 'typeofVoid',
 						inputValue : '2',
 						margin : '0 0 0 12',
-						reference : 'rdCheckCashedCorrect',
-						listeners : {
-							change : 'onCheckCashedCorrectChange'
-						}
+						reference : 'rdCheckCashedCorrect'
 					}, {
 						boxLabel : 'Check cashed by wrong employee',
 						name : 'typeofVoid',

@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 
 	voidAdjustAfterRender : function() {
 		var me = this;
+		me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
 		if (!Permission.isUserAuthorized("VoidAdjustments", null)) {
 			me.lookupReference('performVoidAdjustmentBtn').hide();
 		}
@@ -81,9 +82,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 	onCheckCashedCorrectChange : function(field, newVal, oldVal) {
 		var me = this;
 		if (field.getValue()) {
-			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
-		} else {
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
+		} else {
+			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
 		}
 	},
 
@@ -270,6 +271,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		var targetEmployeeId = me.lookupReference('dspTargetEmployee').getValue();
 		var voidCheckRd = me.lookupReference('rdVoidCheck').getValue() == true ? 1 : 0;
 		var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect').getValue() == true ? 1 : 0;
+		var rdCheckCashedWrong = me.lookupReference('rdCheckCashedWrong').getValue() == true ? 1 : 0;
 		/*
 		 * var isAdjustBilling = me.lookupReference('cbBilling').getValue() == true ? 1 : 0; var isAdjustEor = me.lookupReference('cbEOR').getValue() == true ? 1 : 0;
 		 */
@@ -289,6 +291,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			voidType = 'Void';
 		} else if (rdCheckCashedCorrect == 1) {
 			voidType = 'ChkCashed';
+		} else if (rdCheckCashedWrong == 1) {
+			voidType = 'ChkCashedW';
 		}
 		if (adjustmentType == 'REISSUE_CHECK') {
 			isCheckReissue = 1;
