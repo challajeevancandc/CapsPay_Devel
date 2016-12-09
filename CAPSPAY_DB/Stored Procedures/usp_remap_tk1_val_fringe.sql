@@ -42,6 +42,34 @@ AS
             END;
           ELSE
             BEGIN
+
+		  IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+		  DROP TABLE #tmp_gross_lines
+
+		  --Update tk1_val from tcg If Tk1_val is null in timecard billing tax
+		  SELECT DISTINCT tcg.timecard_header_id,tcg.Work_Start_Date,tcg.schedule_occupation_id,tcg.work_state,tcg.tk1_val
+		  INTO #tmp_gross_lines
+		  FROM CapsPay.Pr_Invoice inv
+		  JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted=0
+		  JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+		  WHERE inv.invoice_group_id=@P_Invoice_Group_Id
+		  AND tcg.is_taxable=1
+
+		  CREATE INDEX IX_#tmp_gross_lines ON #tmp_gross_lines(Timecard_Header_Id,Work_Start_Date,Schedule_Occupation_Id,Work_State) INCLUDE(Tk1_Val)
+
+		  UPDATE tcbt
+		  SET tcbt.Tk1_Val=tcg.tk1_val
+		  FROM CapsPay.Tc_Timecard_Billing_Tax tcbt
+		  INNER JOIN #tmp_gross_lines tcg ON tcg.timecard_header_id = tcbt.Timecard_Header_Id 
+		  AND tcg.schedule_occupation_id = ISNULL(tcbt.Schedule_Occupation_Id,tcg.schedule_occupation_id)
+		  AND tcg.work_state = ISNULL(tcbt.Work_State,tcg.work_state) 
+		  AND tcg.Work_Start_Date=ISNULL(tcbt.Work_Date,tcg.Work_Start_Date)
+		  WHERE tcbt.Tk1_Val IS NULL
+
+		  
+		  -------------------------------------------------------------------------------------------------------
+
                 --create a temp table of the timecards in the batch
                 IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
                   DROP TABLE #tmp_keys;
@@ -71,6 +99,7 @@ AS
                 IF OBJECT_ID('tempdb..#tmp_work_billing') IS NOT NULL
                   DROP TABLE #tmp_work_billing;
 
+
                 SELECT          DISTINCT
                                 tcb.timecard_billing_id,
                                 tcb.line_type,
@@ -98,7 +127,7 @@ AS
                                                                       AND cgo.is_deleted = 0
                 INNER JOIN      Capspay.Cc_Cost_Code cc ON cl.eor_id = cc.eor_id
                                                            AND cc.is_deleted = 0
-                                                           --AND cc.tk1_val = COALESCE(tcb.tk1_val, '')
+                                                           AND cc.tk1_val = COALESCE(tcb.tk1_val, '')
                 INNER JOIN      Capspay.Cc_Cost_Group_Detail cgd ON cgd.cost_group_id = cgo.cost_group_id
                                                                     AND cgd.is_deleted = 0
                                                                     AND cgo.cat_type_id = cgd.cat_type_id
@@ -210,6 +239,10 @@ AS
 
                 IF OBJECT_ID('tempdb..#tmp_work_fringes') IS NOT NULL
                   DROP TABLE #tmp_work_fringes;
+
+			 IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+			 DROP TABLE #tmp_gross_lines
+
             END;
 
           SELECT @V_Rows AS procedureReturnCode,
