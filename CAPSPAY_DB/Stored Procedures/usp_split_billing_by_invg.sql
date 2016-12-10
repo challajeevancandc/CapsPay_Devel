@@ -1101,7 +1101,7 @@ AS
                              bill.line_type,
                              isnull(bill.work_state, ''),
                              bill.[description]) n
-                INNER JOIN(SELECT     b1.eor_employee_id,
+                INNER JOIN(SELECT     b1.eor_employee_id,b1.Timecard_Header_Id,
                                       tch.work_period_w,
                                       bill.line_type,
                                       isnull(bill.work_state, '') AS work_state,
@@ -1121,7 +1121,7 @@ AS
                                                                 AND inv.invoice_group_id = @P_Invoice_Group_Id
                            WHERE      bill.is_deleted = 3
                            GROUP      BY
-                            b1.eor_employee_id,
+                            b1.eor_employee_id,b1.Timecard_Header_Id,
                             tch.work_period_w,
                             bill.line_type,
                             bill.work_state,
@@ -1130,6 +1130,7 @@ AS
                                                      AND n.work_state = o.work_state
                                                      AND n.work_period_w = o.work_period_w
                                                      AND n.description = o.description
+										   AND o.Timecard_Header_Id = n.timecard_header_id
                 WHERE      ROUND(o.old_amount - n.new_amount, 2) != 0
                             OR ROUND(o.old_taxable - n.new_taxable, 2) != 0
                             OR ROUND(o.old_billed_on - n.new_billed_on, 2) != 0
