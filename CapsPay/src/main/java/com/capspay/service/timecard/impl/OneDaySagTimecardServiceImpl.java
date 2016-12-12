@@ -205,6 +205,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setTimecardTypeId(1);
 		oneDaySagHeaderDto.setTimecardType("1DSAG");
 		oneDaySagHeaderDto.setIsSuccess(1);
+		
 		if (StringUtils.isBlank(oneDaySagHeaderDto.getWorkStatus())) {
 			oneDaySagHeaderDto.setWorkStatus("WORK");
 		} else {
@@ -841,6 +842,13 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					grossDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
 					grossDto.setWorkStartDate(timecardDay.getGridDate());
 					grossDto.setWorkEndDate(timecardDay.getGridDate());
+					
+					if (grossDto.getMultiplier().compareTo(new BigDecimal(1000)) < 0) {
+						grossDto.setScale(grossDto.getMultiplier().divide(new BigDecimal(100), 4, RoundingMode.HALF_UP));
+					} else {
+						grossDto.setScale(BigDecimal.ONE);
+					}
+					
 					// read Gross TK Values
 					oneDayPayAssignmentDto.setPayCode(grossDto.getPayTypeCode());
 					oneDayPayAssignmentDto.setContractId(grossDto.getContractId());
