@@ -109,6 +109,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				case 'SEARCHRANGE':
 					if (paramsList[i].get('parameterName') == 'pSSN') {
 						fields = me.createSSNTextFieldRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
+					}if (paramsList[i].get('parameterName') == 'pLastName' || paramsList[i].get('parameterName') == 'pPayType' || paramsList[i].get('parameterName') == 'pPayPeriod') {
+						fields = me.createTextFieldSearch(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					} else {
 						fields = me.createTextFieldRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					}
@@ -1120,6 +1122,103 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		return genericTextFieldRange;
 	},
 
+	createTextFieldSearch : function(record, i, defaultValues, name) {
+		defaultValues = {};
+		defaultValues.to = null;
+		defaultValues.from = null;
+		var genericTextFieldRange = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			margin : '5 0 0 0',
+			items : [{
+				columnWidth : 0.20,
+				maxWidth : 100,
+				xtype : 'displayfield',
+				labelSeparator : '',
+				fieldLabel : record.get('parameterPrompt')
+			}, {
+				columnWidth : 0.10,
+				maxWidth : 15,
+				xtype : 'checkbox',
+				// checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+				margin : '1 0 0 10',
+				inputValue : 1,
+				uncheckedValue : 0,
+				// checked : defaultValues.to == null ? false : true,
+				reference : 'cbTextFieldSearch' + i,
+				listeners : {
+					change : 'onGenericTextFieldSearchCheckBoxClick'
+				}
+			}, {
+				columnWidth : 0.35,
+				maxWidth : 350,
+				xtype : 'container',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [{
+					xtype : 'textfield',
+					margin : '0 0 0 10',
+					name : name + '_from',
+					disabled : true,
+					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+					value : defaultValues.from == null ? '' : defaultValues.from,
+					reference : 'searchTextFrom' + i
+				}]
+
+			}, {
+				columnWidth : 0.35,
+				maxWidth : 350,
+				xtype : 'container',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [{
+					xtype : 'textfield',
+					margin : '0 0 0 20',
+					name : name + '_to',
+					disabled : true,
+					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+					value : defaultValues.to == null ? '' : defaultValues.to,
+					reference : 'searchTextTo' + i
+				}]
+
+			}]
+		});
+
+		return genericTextFieldRange;
+	},
+	onGenericTextFieldSearchCheckBoxClick : function(field, newValue, oldValue, eOpts) {
+		var me = this;
+		var currentChkBoxRef = field.getReference();
+		if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
+			var num = currentChkBoxRef.replace('cbTextFieldSearch', '');
+			var searchFrom = me.lookupReference('searchTextFrom' + num);
+			var searchTo = me.lookupReference('searchTextTo' + num);
+			if (field.getValue()) {
+				searchFrom.enable();
+				searchFrom.focus();
+				searchTo.enable();
+				me.lookupReference('btnSubmitReport').enable();
+			} else {
+				if (searchFrom.getValue()) {
+					searchFrom.setValue('');
+				}
+				if (searchTo.getValue()) {
+					searchTo.setValue('');
+				}
+				searchFrom.disable();
+				searchTo.disable();
+				me.lookupReference('btnSubmitReport').disable();
+				me.checkParamterIsEmpty();
+			}
+		}
+	},
+	
 	createTextFieldRange : function(record, i, defaultValues, name) {
 		defaultValues = {};
 		defaultValues.to = null;
@@ -1289,6 +1388,14 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					btnSubmitReport.enable();
 				}
 			}
+			if (me.lookupReference('searchTextFrom' + i) != null) {
+				if (me.lookupReference('searchTextFrom' + i).getValue() != '' && me.lookupReference('cbTextFieldSearch' + i).getValue()) {
+					btnSubmitReport.enable();
+					break;
+				} else if (me.lookupReference('cbTextFieldSearch' + i).getValue()) {
+					btnSubmitReport.enable();
+				}
+			}
 		}
 	},
 
@@ -1362,6 +1469,21 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						isValid = true;
 					}
 				} else if (me.lookupReference('cbTextFieldRange' + i).getValue()) {
+					isValid = false;
+					Helper.showMessage(parameterPrompt + ' Error', 'The From value cannot be blank.', null, Ext.MessageBox.ALERT);
+					break;
+				}
+			}
+			if (me.lookupReference('searchTextFrom' + i) != null) {
+				if (me.lookupReference('searchTextFrom' + i).getValue() != '' && me.lookupReference('cbTextFieldSearch' + i).getValue()) {
+					if (me.lookupReference('searchTextTo' + i).getValue() != '' && (me.lookupReference('searchTextFrom' + i).getValue() > me.lookupReference('searchTextTo' + i).getValue())) {
+						isValid = false;
+						Helper.showMessage(parameterPrompt + ' Error', 'The From value cannot be less than the To value.', null, Ext.MessageBox.ALERT);
+						break;
+					} else {
+						isValid = true;
+					}
+				} else if (me.lookupReference('cbTextFieldSearch' + i).getValue()) {
 					isValid = false;
 					Helper.showMessage(parameterPrompt + ' Error', 'The From value cannot be blank.', null, Ext.MessageBox.ALERT);
 					break;
@@ -1443,6 +1565,20 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			if (me.lookupReference('searchTo' + i) != null) {
 				if (me.lookupReference('searchTo' + i).getValue() != '') {
 					params.add(name + '_to', me.lookupReference('searchTo' + i).getValue());
+				} else {
+					params.add(name + '_to', null);
+				}
+			}
+			if (me.lookupReference('searchTextFrom' + i) != null) {
+				if (me.lookupReference('searchTextFrom' + i).getValue() != '') {
+					params.add(name + '_from', me.lookupReference('searchTextFrom' + i).getValue());
+				} else {
+					params.add(name + '_from', null);
+				}
+			}
+			if (me.lookupReference('searchTextTo' + i) != null) {
+				if (me.lookupReference('searchTextTo' + i).getValue() != '') {
+					params.add(name + '_to', me.lookupReference('searchTextTo' + i).getValue());
 				} else {
 					params.add(name + '_to', null);
 				}
