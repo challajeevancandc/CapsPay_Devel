@@ -7,8 +7,6 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
-import java.util.RandomAccess;
-
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.servlet.ServletOutputStream;
@@ -113,6 +111,54 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		return results;
 	}
 	
+	
+	protected Map<String, String> buildBatchEntryAuditReport(ReportComboDto report, Map<String, Object> params) throws JRException {
+
+		String reportName = report.getReportName();
+		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
+		String reportFileName = reportDir + reportName;
+		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new Random().nextInt(1000);
+		String printFile = uniqueFilename + ".jprint";
+		String destinationFile = environment.getProperty("FILESERVER_TMPPATH") + printFile;
+
+		Connection connection = null;
+		Map<String, String> results = new HashMap<String, String>();
+		int dbConnectionNumber = 0;// report.getIsDatabaseConnection(); CHANGE
+		Object contextConnection = null;
+
+		try {
+			Context context = new InitialContext();
+			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
+				contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
+			}
+
+			File reportFile = new File(reportFileName);
+			if (!reportFile.exists()) {
+				String message = "File " + reportFileName + " not found. The report design must be compiled first.";
+				results.put("ERROR", message);
+				return results;
+			}
+			results.put("reportName", printFile);
+			params.put("SUBREPORT_DIR", reportDir);
+			DataSource dataSource = (DataSource) contextConnection;
+			connection = dataSource.getConnection();
+			connection.setReadOnly(true);
+			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+			JasperFillManager.fillReportToFile(reportFileName, destinationFile, params, connection);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			if (connection != null) {
+				try {
+					connection.close();
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+		return results;
+	}
 	protected byte[] buildJasperReportForEtc(ReportComboDto report, Map<String, String> params) throws JRException {
 
 		String reportName = report.getReportName() + ".jasper";

@@ -3,6 +3,7 @@ package com.capspay.controller.batch;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -221,6 +222,28 @@ public class TimecardController extends ErrorHandlingController {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	@RequestMapping(value = "/timecardController/batchEntryAuditReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, String> batchEntryAuditReport(String batchId, String updateUser, Integer eorId, Integer projectId) throws Exception {
+		logger.info("timecardController -> batchEntryAuditReport");
+		
+		String reportName = submitReportService.getBatchEntryAuditReportName(projectId);
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("pBatch_from", batchId);
+		parameters.put("pBatch_to", batchId);
+		parameters.put("pUserId", Long.valueOf(updateUser).longValue());
+		parameters.put("pAggregateBy", "Timecard");
+		parameters.put("pRadioButton", "Contract Type");
+		parameters.put("peor", Long.valueOf(eorId.toString()).longValue());
+		parameters.put("pReportId", 1);
+		parameters.put("reportName", reportName);
+		Map<String, String> results = timecardService.generateBatchEntryAuditReport(parameters);
+
+		if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
+			results.put("fileName", (String) parameters.get("reportName"));
+		}
+		return results;
 	}
 	
 	

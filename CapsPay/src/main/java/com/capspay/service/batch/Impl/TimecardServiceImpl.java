@@ -346,6 +346,19 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Override
 	@Transactional(readOnly = true)
+	public Map<String, String> generateBatchEntryAuditReport(Map<String, Object> parameters) throws Exception {
+		logger.info("TimecardServiceImpl -> generateBatchEntryAuditReport");
+		try {
+			ReportComboDto report = new ReportComboDto();
+			report.setReportName((String) parameters.get("reportName"));
+			return buildBatchEntryAuditReport(report, parameters);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	@Override
+	@Transactional(readOnly = true)
 	public byte[] generateTcReportForEtc(Map<String, String> parameters) throws Exception {
 		logger.info("TimecardServiceImpl -> generateTcReport");
 		try {

@@ -36,7 +36,7 @@ public interface SubmitReportService {
 	
 	Integer getCheckStubReportId (Integer clientId);
 	
-	Integer getBatchEntryAuditReportId (Integer projectId);
+	String getBatchEntryAuditReportName (Integer projectId);
 
 	void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response);
 

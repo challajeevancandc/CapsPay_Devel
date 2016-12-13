@@ -1272,19 +1272,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						} else {
 							Ext.Ajax.setTimeout(360000);
 							Ext.Ajax.request({
-								url : 'submitReportController/batchEntryAuditReport',
+								url : 'timecardController/batchEntryAuditReport',
 								timeout : 360000,
 								method : 'POST',
 								params : paramsObject,
 								success : function(response) {
 									try {
 										var result = Ext.decode(response.responseText);
-										if (result.reportAuditId) {
+										if (result.reportName) {
 											var param = {
-												auditReportId : result.reportAuditId,
-												userId : Helper.getLoginUserId()
+													reportName : result.reportName,
+													userId : Helper.getLoginUserId()
 											};
-											me.sendAjaxRequestforBatchEntryAuditDisplayReport('submitReportController/displaySubmitReport', param);
+											me.sendAjaxRequestforBatchEntryAuditDisplayReport('timecardController/displayReport', param);
 											Ext.MessageBox.hide();
 										}
 									} catch (ex) {
@@ -1326,7 +1326,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	sendAjaxRequestforBatchEntryAuditDisplayReport : function(serviceUrl, paramsObject) {
 		var me = this;
-		window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
+		window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&userId=" + paramsObject.userId, "_blank");
 		return;
 		var win = Ext.create('Ext.window.Window', {
 			title : 'Reports',

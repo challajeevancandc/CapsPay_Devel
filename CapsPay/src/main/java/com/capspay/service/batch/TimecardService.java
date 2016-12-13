@@ -59,6 +59,8 @@ public interface TimecardService {
 	
 	Integer getTimecardsWithNullEorEmployee(Long batchId) throws Exception;
 	
+	public Map<String, String> generateBatchEntryAuditReport(Map<String, Object> parameters) throws Exception;
+	
 	List<String> approveBatch(Long batchId, Integer userId);
 	
 }
