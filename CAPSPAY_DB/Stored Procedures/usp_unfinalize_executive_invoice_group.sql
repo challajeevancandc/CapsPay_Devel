@@ -75,7 +75,8 @@ AS
 		  INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = ps.Invoice_Group_Id) AS exec_pay_emp ON exec_pay_emp.Eor_Employee_Id = ps_emp.Eor_Employee_Id
 		  INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps_emp.Invoice_Group_Id AND ig.Is_Deleted=0
 		  WHERE ps_emp.Is_Deleted=0
-		  AND ig.Is_Sent_To_Accounting=0 AND ig.Is_Checks_Printed=0 AND ig.Is_Finalized=1
+		  AND ig.Is_Sent_To_Accounting=0 --AND ig.Is_Checks_Printed=0 
+		  AND ig.Is_Finalized=1
 		  AND ig.Is_Executive_Pay=1)
 
 		  INSERT INTO #tmp_invoice_group_id
@@ -131,7 +132,7 @@ AS
                                                                                  AND cbp.is_deleted = 0
 					  LEFT JOIN #tmp_client_billing_pool clbp ON clbp.Client_Id = cl.Client_Id
                            WHERE           ig.is_executive_pay = 1
-                                           AND ig.is_checks_printed = 0
+                                           --AND ig.is_checks_printed = 0
                                            AND ig.is_sent_to_accounting = 0
                                            AND ((COALESCE(clbp.Client_Billing_Pool_Id, 0) = 0
                                                  AND cl.client_id = clbp.Client_Id)
@@ -141,7 +142,7 @@ AS
                           AND ((COALESCE(clbp.Client_Billing_Pool_Id, 0) = 0
                                 AND cl.client_id = clbp.Client_Id)
                                 OR (clbp.Client_Billing_Pool_Id = cbp.client_billing_pool_id))
-                          AND ig.is_checks_printed = 0
+                          --AND ig.is_checks_printed = 0
                           AND ig.is_sent_to_accounting = 0
 
 
