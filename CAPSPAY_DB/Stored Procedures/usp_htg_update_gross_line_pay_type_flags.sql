@@ -11,6 +11,7 @@ CREATE  PROCEDURE [CapsPay].[usp_htg_update_gross_line_pay_type_flags] @P_Timeca
 AS
   BEGIN
       SET Nocount ON;
+	 SET TRANSACTION Isolation Level READ Uncommitted;
 
       IF @P_Timecard_Header_Id = 0
          AND @P_Batch_Id  = 0
