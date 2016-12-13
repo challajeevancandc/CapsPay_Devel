@@ -12,6 +12,7 @@ CREATE PROCEDURE [CapsPay].[usp_htg_update_expense_line_pay_type_flags] @P_Timec
 AS
   BEGIN
       SET Nocount ON;
+	 SET TRANSACTION Isolation Level READ Uncommitted;
 
       UPDATE Capspay.Tc_Expense
       SET    is_vacation = Pt.is_vacation,
