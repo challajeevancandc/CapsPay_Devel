@@ -2076,24 +2076,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		}
 
-		if ((employeeCitizen.getValue() == 'N') && (eorEmployeeType.getRawValue() == 'Foreigner - Only allowed for work outside US')) {
+		if (!((employeeCitizen.getValue() == 'N') && (eorEmployeeType.getRawValue() == 'Foreigner - Only allowed for work outside US'))) {
 			// Check if ssn starts with 000 or 666 or 00 or 123-45-6789
 			if ((txtEmployeeSSN.getValue().substring(0, 3) == '000') || (txtEmployeeSSN.getValue().substring(0, 3) == '666')) {
 				Helper.showMessage('Employee Data Error', "SSN should not contain 000/666 at 1-3 position", null, Ext.MessageBox.INFO);
 				txtEmployeeSSN.focus();
 				return false;
 			}
-			if (txtEmployeeSSN.getValue().substring(4, 6) == '00') {
+			if (txtEmployeeSSN.getValue().substring(3, 5) == '00') {
 				Helper.showMessage('Employee Data Error', "SSN should not contain 00 at 4-5 position", null, Ext.MessageBox.INFO);
 				txtEmployeeSSN.focus();
 				return false;
 			}
-			if (txtEmployeeSSN.getValue().substring(7, 11) == '0000') {
+			if (txtEmployeeSSN.getValue().substring(5, 9) == '0000') {
 				Helper.showMessage('Employee Data Error', "SSN should not contain 0000 at 6-9 position", null, Ext.MessageBox.INFO);
 				txtEmployeeSSN.focus();
 				return false;
 			}
-			if (txtEmployeeSSN.getValue() == '123-45-6789') {
+			if (txtEmployeeSSN.getValue() == '123456789') {
 				Helper.showMessage('Employee Data Error', "Invalid SSN 123-45-6789", null, Ext.MessageBox.INFO);
 				txtEmployeeSSN.focus();
 				return false;
