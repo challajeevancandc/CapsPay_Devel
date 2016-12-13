@@ -1,4 +1,13 @@
+--Indexes Drop
+DROP Index IX_Eo_Eor_Employee_Master_First_Name ON CapsPay.Eo_Eor_Employee_Master
+GO
 Drop Index IX_Eo_Eor_Employee_Master_Is_Deleted ON CapsPay.Eo_Eor_Employee_Master
+GO
+Drop Index IX_Eo_Eor_Employee_Master_Last_Name ON CapsPay.Eo_Eor_Employee_Master
+GO
+Drop Index IX_Eo_Eor_Employee_Master_Last_Name_First_Name ON CapsPay.Eo_Eor_Employee_Master
+GO
+Drop Index IX_Eo_Eor_Employee_Master_SSN ON CapsPay.Eo_Eor_Employee_Master
 GO
 Drop Index IX_Eo_Eor_Employee_Master_Email_Is_Deleted ON CapsPay.Eo_Eor_Employee_Master
 GO
@@ -8,7 +17,11 @@ Drop Index IX_Eo_Eor_Loan_Out_Corp_Eor_Id_Is_Deleted ON CapsPay.Eo_Eor_Loan_Out_
 GO
 Drop Index IX_Eo_Eor_Loan_Out_Corp_Fed_Id_Is_Deleted ON CapsPay.Eo_Eor_Loan_Out_Corp
 GO
+Drop Index IX_Eo_Eor_Loan_Out_Corp_State ON CapsPay.Eo_Eor_Loan_Out_Corp
+GO
 Drop Index IX_Eo_Eor_Loan_Out_Corp_Is_Deleted ON CapsPay.Eo_Eor_Loan_Out_Corp
+GO
+Drop Index IX_Eo_Eor_Employee_Created_On ON CapsPay.Eo_Eor_Employee
 GO
 Drop Index IX_Eo_Eor_Employee_Employee_Type_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee
 GO
@@ -34,46 +47,6 @@ Drop Index IX_Eo_Eor_Employee_Is_Direct_Deposit_Is_Deleted ON CapsPay.Eo_Eor_Emp
 GO
 Drop Index IX_Eo_Eor_Employee_Status_Is_Deleted_Eor_Employee_Id ON CapsPay.Eo_Eor_Employee
 GO
-Drop Index IX_Ps_Pay_Sheet_Check_Number_Is_Deleted ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index IX_Ps_Pay_Sheet_Eor_Employee_Id_Is_Deleted ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index Ix_ps_pay_sheet_invoice_group_id_employee_type_id_is_deleted ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index Ix_ps_pay_sheet_invoice_group_id_is_deleted ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index IX_Ps_Pay_Sheet_Is_Deleted ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index IX_Ps_Pay_Sheet_Is_Deleted_Net_Amount ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index IX_Ps_Pay_Sheet_Pay_Date_Is_Deleted ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index IX_Ps_Pay_Sheet_Pay_Sheet_Reprint_Id_Is_Deleted ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index IX_Ps_Pay_Sheet_Payee_Is_Deleted ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index IX_Ps_Pay_Sheet_Ssn_Is_Deleted ON CapsPay.Ps_Pay_Sheet
-GO
-Drop Index IX_Cf_Wc_State_Is_Deleted ON CapsPay.Cf_Wc_State
-GO
-Drop Index IX_Cf_Wc_State_Is_Deleted_Is_Employee_Workers_Comp ON CapsPay.Cf_Wc_State
-GO
-Drop Index IX_cf_wc_state_Is_Employee_Workers_Comp ON CapsPay.Cf_Wc_State
-GO
-Drop Index IX_Cf_Wc_State_Is_Employee_Workers_Comp_Effective_Date ON CapsPay.Cf_Wc_State
-GO
-Drop Index IX_cf_wc_state_Wc_Group_Id_Is_Deleted ON CapsPay.Cf_Wc_State
-GO
-Drop Index IX_cf_wc_state_Wc_Group_Id_Is_Employee_Workers_Comp_Effective_Date ON CapsPay.Cf_Wc_State
-GO
-Drop Index IX_cf_wc_state_Wc_Group_Id_State_Is_Deleted ON CapsPay.Cf_Wc_State
-GO
-Drop Index IX_Su_Text_Parent_Key_Is_Deleted ON CapsPay.Su_Text
-GO
-Drop Index IX_Su_Text_Parent_Table_Is_Deleted ON CapsPay.Su_Text
-GO
-Drop Index IX_Su_Text_Parent_Table_Parent_Key_Is_Deleted ON CapsPay.Su_Text
-GO
 Drop Index IX_Tc_Timecard_Gross_Is_Compable_Is_Deleted ON CapsPay.Tc_Timecard_Gross
 GO
 Drop Index Ix_tc_timecard_gross_is_deleted ON CapsPay.Tc_Timecard_Gross
@@ -96,7 +69,11 @@ Drop Index Ix_tc_timecard_gross_timecard_header_id_is_deleted ON CapsPay.Tc_Time
 GO
 Drop Index IX_Tc_Timecard_Gross_Schedule_Occupation_Id_Is_Deleted ON CapsPay.Tc_Timecard_Gross
 GO
+Drop Index IX_Tc_Timecard_Gross_Pay_Type_Id ON CapsPay.Tc_Timecard_Gross
+GO
 Drop Index IX_Tc_Timecard_Header_Batch_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header
+GO
+Drop Index IX_Tc_Timecard_Header_Eor_Employee_Id ON CapsPay.Tc_Timecard_Header
 GO
 Drop Index Ix_tc_timecard_header_is_deleted ON CapsPay.Tc_Timecard_Header
 GO
@@ -116,9 +93,15 @@ Drop Index IX_Tc_Timecard_Header_Occupation_Id_Is_Deleted ON CapsPay.Tc_Timecard
 GO
 Drop Index IX_Tc_Timecard_Header_Pay_Sheet_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header
 GO
+Drop Index IX_Tc_Timecard_Header_Prev_Timecard_Type_Id ON CapsPay.Tc_Timecard_Header
+GO
+Drop Index IX_Tc_Timecard_Header_Project_Employee_Id ON CapsPay.Tc_Timecard_Header
+GO
 Drop Index IX_Tc_Timecard_Header_Project_Employee_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header
 GO
 Drop Index IX_Tc_Timecard_Header_Project_Location_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header
+GO
+Drop Index IX_Tc_Timecard_Header_Temp_Id ON CapsPay.Tc_Timecard_Header
 GO
 Drop Index Ix_tc_timecard_header_timecard_header_adjusted_from_id_is_deleted ON CapsPay.Tc_Timecard_Header
 GO
@@ -126,11 +109,11 @@ Drop Index IX_Tc_Timecard_Header_Timecard_Type_Id ON CapsPay.Tc_Timecard_Header
 GO
 Drop Index IX_Tc_Timecard_Header_Updated_By ON CapsPay.Tc_Timecard_Header
 GO
-Drop Index IX_Hg_Min_Call_Assignment_Contract_Id_Is_Deleted ON CapsPay.Hg_Min_Call_Assignment
-GO
 Drop Index IX_Em_Employee_Client_Id_Is_Deleted ON CapsPay.Em_Employee
 GO
 Drop Index IX_Em_Employee_Client_Id_Last_Name_Ssn_Am_Employee_Num_Is_Deleted ON CapsPay.Em_Employee
+GO
+Drop Index IX_Em_Employee_Eor_Employee_Id ON CapsPay.Em_Employee
 GO
 Drop Index IX_Em_Employee_Is_Deleted_Eor_Employee_Id ON CapsPay.Em_Employee
 GO
@@ -142,9 +125,7 @@ Drop Index IX_Em_Employee_Is_Deleted_Updated_By ON CapsPay.Em_Employee
 GO
 Drop Index IX_Em_Employee_Ssn_Is_Deleted ON CapsPay.Em_Employee
 GO
-Drop Index IX_Cl_Client_Billing_Contact_Addr_Type_Is_Deleted ON CapsPay.Cl_Client_Billing_Contact
-GO
-Drop Index IX_Cl_Client_Billing_Contact_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Billing_Contact
+Drop Index IX_Em_Employee_Client_Id_Eor_Employee_Id ON CapsPay.Em_Employee
 GO
 Drop Index IX_Eo_Eor_Employee_W4_State_Effective_Date_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_State
 GO
@@ -154,23 +135,9 @@ Drop Index IX_Eo_Eor_Employee_W4_State_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_
 GO
 Drop Index IX_Eo_Eor_Employee_W4_State_Is_Deleted_Internal_Param_Name ON CapsPay.Eo_Eor_Employee_W4_State
 GO
-Drop Index IX_Ax_Union_Holiday_Contract_Id_Is_Deleted ON CapsPay.Ax_Union_Holiday
+Drop Index IX_Eo_Eor_Employee_W4_State_State ON CapsPay.Eo_Eor_Employee_W4_State
 GO
-Drop Index IX_Ax_Union_Holiday_Contract_Id_Union_Local_Id_Is_Deleted ON CapsPay.Ax_Union_Holiday
-GO
-Drop Index IX_Ax_Union_Holiday_Holiday_Def_Id_Is_Deleted ON CapsPay.Ax_Union_Holiday
-GO
-Drop Index IX_Ax_Union_Holiday_Is_Deleted ON CapsPay.Ax_Union_Holiday
-GO
-Drop Index IX_Ax_Union_Holiday_Union_Local_Id_Is_Deleted ON CapsPay.Ax_Union_Holiday
-GO
-Drop Index IX_Rp_Report_Audit_Batch_Id_Is_Error ON CapsPay.Rp_Report_Audit
-GO
-Drop Index IX_Rp_Report_Audit_Invoice_Group_Id_Is_User_Viewable_Remove_Datetime ON CapsPay.Rp_Report_Audit
-GO
-Drop Index IX_Rp_Report_Audit_Remove_Datetime ON CapsPay.Rp_Report_Audit
-GO
-Drop Index IX_Rp_Report_Audit_Security_User_Id_Is_User_Viewable_Remove_Datetime ON CapsPay.Rp_Report_Audit
+Drop Index IX_Em_Project_Employee_Contract_Id ON CapsPay.Em_Project_Employee
 GO
 Drop Index IX_Em_Project_Employee_Contract_Id_Is_Deleted ON CapsPay.Em_Project_Employee
 GO
@@ -190,45 +157,9 @@ Drop Index IX_Em_Project_Employee_Union_Contract_Id_Is_Deleted ON CapsPay.Em_Pro
 GO
 Drop Index IX_Em_Project_Employee_Updated_By ON CapsPay.Em_Project_Employee
 GO
-Drop Index IX_Pr_Invoice_Group_Client_Id_Is_Finalized_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Client_Id_Is_Sent_To_Accounting_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Eor_Id_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Eor_Id_Is_Finalized_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Eor_Id_Is_Finalized_Is_Sent_To_Accounting_Is_Deleted_Pay_Date ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Is_Checks_Printed ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Is_Error_Is_Sent_To_Accounting_Is_Deleted_Project_Id ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index Ix_pr_invoice_group_is_finalized_is_deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Is_Finalized_Is_Deleted_Finalized_Date ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Is_Finalized_Is_Deleted_Is_Sent_To_Accounting ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Is_Finalized_Is_Sent_To_Accounting_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Eor_Id_Is_Checks_Printed_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Is_Finalized_Is_Checks_Printed_Is_Sent_To_Accounting_Is_On_Hold_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Pay_Date_Is_Sent_To_Accounting_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
-Drop Index IX_Pr_Invoice_Group_Pay_Date_Is_Deleted ON CapsPay.Pr_Invoice_Group
-GO
 Drop Index IX_Eo_Eor_Loan_Out_Corp_State_Eor_Loan_Out_Corp_Id_Is_Deleted ON CapsPay.Eo_Eor_Loan_Out_Corp_State
 GO
-Drop Index IX_Ax_Work_Comp_Mapping_Ax_Work_Comp_Def_Id_Is_Deleted ON CapsPay.Ax_Work_Comp_Mapping
-GO
-Drop Index IX_Ax_Work_Comp_Mapping_State_Is_Deleted ON CapsPay.Ax_Work_Comp_Mapping
+Drop Index IX_Eo_Eor_Loan_Out_Corp_State_State ON CapsPay.Eo_Eor_Loan_Out_Corp_State
 GO
 Drop Index IX_Em_Occupation_Effective_Date_Is_Deleted ON CapsPay.Em_Occupation
 GO
@@ -242,21 +173,7 @@ Drop Index IX_Em_Occupation_Schedule_Occupation_Id_Is_Deleted ON CapsPay.Em_Occu
 GO
 Drop Index IX_Em_Occupation_Updated_By ON CapsPay.Em_Occupation
 GO
-Drop Index IX_Hg_Schedule_Is_Deleted ON CapsPay.Hg_Schedule
-GO
-Drop Index IX_Hg_Schedule_Union_Contract_Id_Is_Deleted ON CapsPay.Hg_Schedule
-GO
-Drop Index IX_Sys_Security_User_Role_Is_Deleted ON CapsPay.Sys_Security_User_Role
-GO
-Drop Index IX_Sys_Security_User_Role_Security_User_Id_Is_Deleted ON CapsPay.Sys_Security_User_Role
-GO
-Drop Index IX_Sys_Security_User_Role_Security_User_Id_Security_Role_Id_Is_Deleted ON CapsPay.Sys_Security_User_Role
-GO
-Drop Index IX_Cl_Client_Contract_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Contract
-GO
-Drop Index IX_Cl_Client_Contract_Contract_Id_Is_Deleted ON CapsPay.Cl_Client_Contract
-GO
-Drop Index IX_Cl_Client_Contract_Is_Deleted ON CapsPay.Cl_Client_Contract
+Drop Index IX_Em_Occupation_Updated_On ON CapsPay.Em_Occupation
 GO
 Drop Index IX_Tc_Timecard_Header_Tk_Is_Deleted ON CapsPay.Tc_Timecard_Header_Tk
 GO
@@ -268,51 +185,35 @@ Drop Index IX_Eo_Eor_Employee_Address_Addr_Type_State_Is_Deleted_Is_Latest_City 
 GO
 Drop Index IX_Eo_Eor_Employee_Address_Eor_Employee_Id_Addr_Type ON CapsPay.Eo_Eor_Employee_Address
 GO
+Drop Index IX_Eo_Eor_Employee_Address_State ON CapsPay.Eo_Eor_Employee_Address
+GO
 Drop Index IX_Eo_Eor_Employee_Address_State_Is_Deleted ON CapsPay.Eo_Eor_Employee_Address
 GO
 Drop Index IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Eor_Employee_Id_Addr_Geocode ON CapsPay.Eo_Eor_Employee_Address
 GO
 Drop Index IX_Tc_Timecard_Type_Is_Deleted ON CapsPay.Tc_Timecard_Type
 GO
-Drop Index IX_Aa_Bank_Check_Num_Audit_Invoice_Group_Id_Is_Deleted ON CapsPay.Aa_Bank_Check_Num_Audit
-GO
 Drop Index IX_Eo_Eor_Employee_Client_Rehire_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_Client_Rehire
 GO
-Drop Index IX_Pr_Invoice_Invoice_Group_Id_Is_Deleted ON CapsPay.Pr_Invoice
+Drop Index IX_Fr_Fringe_Line_Id_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Fringe
 GO
-Drop Index IX_Pr_Invoice_Invoice_Id_Is_Deleted ON CapsPay.Pr_Invoice
+Drop Index IX_Tc_Fringe_Fr_Fringe_Line_Id_Is_Deleted ON CapsPay.Tc_Fringe
 GO
-Drop Index IX_Pr_Invoice_Is_Deleted ON CapsPay.Pr_Invoice
+Drop Index IX_Tc_Fringe_Is_Deleted ON CapsPay.Tc_Fringe
 GO
-Drop Index IX_Cl_Client_Fee_Client_Id_Fee_Type_Id_Is_Deleted ON CapsPay.Cl_Client_Fee
+Drop Index IX_Tc_Fringe_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fringe
 GO
-Drop Index IX_Cl_Client_Fee_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Fee
+Drop Index IX_Tc_Fringe_Timecard_Day_Id_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fringe
 GO
-Drop Index IX_Cl_Client_Fee_Fee_Type_Id_Is_Deleted ON CapsPay.Cl_Client_Fee
+Drop Index Ix_tc_fringe_timecard_header_id_is_deleted ON CapsPay.Tc_Fringe
 GO
-Drop Index IX_Cl_Client_Fee_Is_Deleted ON CapsPay.Cl_Client_Fee
+Drop Index IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fringe
+GO
+Drop Index IX_Tc_Timecard_Billing_Tax_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Tax
 GO
 Drop Index IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Tax
 GO
-Drop Index IX_Cc_Cost_Code_Eor_Id_Acct_Type_Is_Deleted ON CapsPay.Cc_Cost_Code
-GO
-Drop Index IX_Cc_Cost_Code_Eor_Id_Is_Deleted ON CapsPay.Cc_Cost_Code
-GO
-Drop Index IX_Cc_Cost_Code_Eor_Id_Tk1_Val_Is_Deleted ON CapsPay.Cc_Cost_Code
-GO
-Drop Index IX_Cc_Cost_Code_Is_Deleted ON CapsPay.Cc_Cost_Code
-GO
-Drop Index IX_Cc_Cost_Code_Tk1_Val_Is_Deleted ON CapsPay.Cc_Cost_Code
-GO
-Drop Index IX_Hg_Schedule_Occupation_Is_Active_Is_Deleted ON CapsPay.Hg_Schedule_Occupation
-GO
-Drop Index IX_Hg_Schedule_Occupation_Is_Deleted ON CapsPay.Hg_Schedule_Occupation
-GO
-Drop Index IX_Hg_Schedule_Occupation_Schedule_Id_Is_Active_Is_Deleted ON CapsPay.Hg_Schedule_Occupation
-GO
-Drop Index IX_Hg_Schedule_Occupation_Wcomp_Type_Code_Is_Deleted ON CapsPay.Hg_Schedule_Occupation
-GO
-Drop Index IX_Hg_Schedule_Occupation_Schedule_Id_Is_Deleted ON CapsPay.Hg_Schedule_Occupation
+Drop Index IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Tk1_Val_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Tax
 GO
 Drop Index IX_Eo_Eor_Employee_Deduction_Calc_By_Is_Deleted ON CapsPay.Eo_Eor_Employee_Deduction
 GO
@@ -346,9 +247,15 @@ Drop Index IX_Pa_Batch_Location_Id_Batch_Type_Work_Start_Date_Is_Internal_Use_Is
 GO
 Drop Index IX_Pa_Batch_Project_Id_Is_Deleted ON CapsPay.Pa_Batch
 GO
+Drop Index IX_Pa_Batch_Project_Location_Id ON CapsPay.Pa_Batch
+GO
 Drop Index IX_Tc_Timecard_Billing_Workers_Comp_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Workers_Comp
 GO
+Drop Index IX_Tc_Timecard_Billing_Workers_Comp_Is_Deleted_Wc_Code_Id ON CapsPay.Tc_Timecard_Billing_Workers_Comp
+GO
 Drop Index Ix_tc_timecard_billing_workers_comp_timecard_header_id_is_deleted ON CapsPay.Tc_Timecard_Billing_Workers_Comp
+GO
+Drop Index IX_Tc_Timecard_Billing_Workers_Comp_Timecard_Header_Id_Work_Date_Is_Deleted_Wc_Code_Id ON CapsPay.Tc_Timecard_Billing_Workers_Comp
 GO
 Drop Index IX_Tc_Expense_Expense_Date_Is_Deleted ON CapsPay.Tc_Expense
 GO
@@ -361,24 +268,6 @@ GO
 Drop Index IX_Tc_Expense_Location_Id_Is_Deleted ON CapsPay.Tc_Expense
 GO
 Drop Index IX_Tc_Expense_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Expense
-GO
-Drop Index IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Effective_Date_Is_Deleted ON CapsPay.Fr_Fringe_Line_Detail
-GO
-Drop Index IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Is_Deleted ON CapsPay.Fr_Fringe_Line_Detail
-GO
-Drop Index IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Is_Deleted_Effective_Date ON CapsPay.Fr_Fringe_Line_Detail
-GO
-Drop Index IX_Fr_Fringe_Line_Detail_Is_Deleted_Amount ON CapsPay.Fr_Fringe_Line_Detail
-GO
-Drop Index IX_Fr_Fringe_Line_Detail_Multiplier_Code_Is_Deleted ON CapsPay.Fr_Fringe_Line_Detail
-GO
-Drop Index IX_Cc_Cost_Group_Detail_Cost_Group_Id_Cost_Code_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail
-GO
-Drop Index IX_Cc_Cost_Group_Detail_Cost_Group_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail
-GO
-Drop Index IX_Cc_Cost_Group_Detail_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail
-GO
-Drop Index IX_Cost_Group_Id_Cat_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail
 GO
 Drop Index IX_Tc_Timecard_Billing_Fee_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Fee
 GO
@@ -396,27 +285,15 @@ Drop Index IX_Tc_Other_Pay_Other_Pay_Definition_Id_Is_Deleted ON CapsPay.Tc_Othe
 GO
 Drop Index IX_Tc_Other_Pay_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Other_Pay
 GO
-Drop Index IX_Pr_Invoice_Messages_Invoice_Group_Id ON CapsPay.Pr_Invoice_Messages
+Drop Index IX_Tc_Timecard_Billing_Deduction_Deduction_Type_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction
 GO
-Drop Index IX_Pr_Invoice_Messages_Is_Deleted_Invoice_Group_Id_Message_Type ON CapsPay.Pr_Invoice_Messages
+Drop Index IX_Tc_Timecard_Billing_Deduction_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction
 GO
-Drop Index IX_Pr_Invoice_Messages_Is_Deleted_Invoice_Group_Id_Severity ON CapsPay.Pr_Invoice_Messages
+Drop Index IX_Tc_Timecard_Billing_Deduction_State ON CapsPay.Tc_Timecard_Billing_Deduction
 GO
-Drop Index IX_Pr_Invoice_Messages_Is_Deleted_Severity ON CapsPay.Pr_Invoice_Messages
+Drop Index IX_Tc_Timecard_Billing_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction
 GO
-Drop Index IX_Pr_Invoice_Messages_Message_Is_Deleted_Invoice_Group_Id ON CapsPay.Pr_Invoice_Messages
-GO
-Drop Index IX_Pr_Invoice_Messages_Message_Type_Is_Deleted ON CapsPay.Pr_Invoice_Messages
-GO
-Drop Index IX_Pr_Invoice_Messages_Message_Type_Is_Deleted_Invoice_Group_Id_Severity ON CapsPay.Pr_Invoice_Messages
-GO
-Drop Index IX_Fr_Fringe_Rule_Assignment_Contract_Id_Is_Deleted ON CapsPay.Fr_Fringe_Rule_Assignment
-GO
-Drop Index IX_Fr_Fringe_Rule_Assignment_Fr_Fringe_Rule_Id_Is_Deleted ON CapsPay.Fr_Fringe_Rule_Assignment
-GO
-Drop Index IX_Fr_Fringe_Rule_Assignment_Is_Deleted_Project_Special_Rule_Id_Budget_Type_Id_Project_Category_Id ON CapsPay.Fr_Fringe_Rule_Assignment
-GO
-Drop Index IX_Fr_Fringe_Rule_Assignment_Union_Contract_Id_Is_Deleted ON CapsPay.Fr_Fringe_Rule_Assignment
+Drop Index IX_Tc_Timecard_Billing_Deduction_Tk1_Val_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction
 GO
 Drop Index IX_Tc_Timecard_Day_Is_Deleted ON CapsPay.Tc_Timecard_Day
 GO
@@ -425,42 +302,6 @@ GO
 Drop Index IX_Tc_Timecard_Day_Schedule_Occupation_Id_Is_Deleted ON CapsPay.Tc_Timecard_Day
 GO
 Drop Index IX_Tc_Timecard_Day_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Day
-GO
-Drop Index IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Eor_Id_Cat_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead
-GO
-Drop Index IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead
-GO
-Drop Index IX_Cc_Cost_Group_Overhead_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead
-GO
-Drop Index IX_Cc_Cost_Group_Overhead_Overhead_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead
-GO
-Drop Index IX_Cc_Cost_Group_Overhead_Eor_Id_Cat_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead
-GO
-Drop Index IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Eor_Id_Overhead_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead
-GO
-Drop Index IX_Cl_Client_Salesperson_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Salesperson
-GO
-Drop Index IX_Pa_Batch_Billing_Batch_Id_Is_Deleted ON CapsPay.Pa_Batch_Billing
-GO
-Drop Index IX_Pa_Batch_Billing_Fee_Type_Id_Is_Deleted ON CapsPay.Pa_Batch_Billing
-GO
-Drop Index IX_Pa_Batch_Billing_Is_Deleted ON CapsPay.Pa_Batch_Billing
-GO
-Drop Index IX_Pr_Invoice_Sheet_Eor_Employee_Id_Is_Deleted ON CapsPay.Pr_Invoice_Sheet
-GO
-Drop Index IX_Pr_Invoice_Sheet_Eor_Employee_Id_Is_Deleted_Pay_Date ON CapsPay.Pr_Invoice_Sheet
-GO
-Drop Index IX_Pr_Invoice_Sheet_Invoice_Id_Is_Deleted ON CapsPay.Pr_Invoice_Sheet
-GO
-Drop Index IX_Pr_Invoice_Sheet_Is_Deleted ON CapsPay.Pr_Invoice_Sheet
-GO
-Drop Index IX_Pr_Invoice_Sheet_Project_Employee_Id_Is_Deleted ON CapsPay.Pr_Invoice_Sheet
-GO
-Drop Index IX_Rp_Report_Param_Is_Deleted ON CapsPay.Rp_Report_Param
-GO
-Drop Index IX_Rp_Report_Param_Param_Id_Is_Deleted ON CapsPay.Rp_Report_Param
-GO
-Drop Index IX_Rp_Report_Param_Report_Id_Is_Deleted ON CapsPay.Rp_Report_Param
 GO
 Drop Index IX_Tc_Timecard_Header_Adjustment_Is_Check_Reissue_Is_Deleted ON CapsPay.Tc_Timecard_Header_Adjustment
 GO
@@ -476,11 +317,9 @@ Drop Index IX_Tc_Timecard_Header_Adjustment_Timecard_Header_Id_Is_Deleted ON Cap
 GO
 Drop Index IX_Tc_Timecard_Header_Adjustment_Void_Type_Is_Deleted ON CapsPay.Tc_Timecard_Header_Adjustment
 GO
-Drop Index IX_Pr_Vendor_Eor_Id_Is_Active_Is_Deleted ON CapsPay.Pr_Vendor
-GO
-Drop Index IX_Pr_Vendor_Eor_Id_Am_Vendor_No ON CapsPay.Pr_Vendor
-GO
 Drop Index IX_Tc_Timecard_Deduction_Batch_Deduction_Id_Is_Deleted_Update_Count ON CapsPay.Tc_Timecard_Deduction
+GO
+Drop Index IX_Tc_Timecard_Deduction_Created_On ON CapsPay.Tc_Timecard_Deduction
 GO
 Drop Index IX_Tc_Timecard_Deduction_Deduction_Type_Id_Is_Deleted ON CapsPay.Tc_Timecard_Deduction
 GO
@@ -500,53 +339,17 @@ Drop Index IX_Tc_Timecard_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_
 GO
 Drop Index IX_Tc_Timecard_Deduction_Union_Contract_Deduction_Id_Is_One_Time_Deduction_Is_Deleted ON CapsPay.Tc_Timecard_Deduction
 GO
-Drop Index IX_Ps_Deduction_Eor_Employee_Garnishment_Id_Eor_Employee_Minor_Trust_Fund_Id_Is_Deleted ON CapsPay.Ps_Deduction
-GO
-Drop Index IX_Ps_Deduction_Eor_Employee_Minor_Trust_Fund_Id_Is_Deleted ON CapsPay.Ps_Deduction
-GO
-Drop Index IX_Ps_Deduction_Is_Deleted ON CapsPay.Ps_Deduction
-GO
-Drop Index IX_Ps_Deduction_Is_Deleted_Amount ON CapsPay.Ps_Deduction
-GO
-Drop Index IX_Ps_Deduction_Is_Deleted_Eor_Employee_Minor_Trust_Fund_Id_Amount ON CapsPay.Ps_Deduction
-GO
-Drop Index IX_Ps_Deduction_Pay_Sheet_Id_Is_Deleted ON CapsPay.Ps_Deduction
-GO
-Drop Index IX_Ps_Deduction_Pay_Sheet_Id_Is_Deleted_Amount ON CapsPay.Ps_Deduction
-GO
-Drop Index IX_Ps_Deduction_Pay_Sheet_Id_Is_Deleted_Eor_Employee_Minor_Trust_Fund_Id_Amount ON CapsPay.Ps_Deduction
+Drop Index IX_Tc_Timecard_Deduction_Updated_On ON CapsPay.Tc_Timecard_Deduction
 GO
 Drop Index IX_Eo_Eor_Employee_Garnishment_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_Garnishment
 GO
 Drop Index IX_Eo_Eor_Employee_Garnishment_Is_Active_Is_Deleted ON CapsPay.Eo_Eor_Employee_Garnishment
 GO
+Drop Index IX_Eo_Eor_Employee_Garnishment_State ON CapsPay.Eo_Eor_Employee_Garnishment
+GO
 Drop Index IX_Eo_Eor_Employee_Garnishment_Is_Deleted ON CapsPay.Eo_Eor_Employee_Garnishment
 GO
-Drop Index IX_Hg_Ot_Rule_Assignment_Contract_Id_Is_Deleted ON CapsPay.Hg_Ot_Rule_Assignment
-GO
-Drop Index IX_Pa_Batch_Defaults_Batch_Id_Is_Deleted ON CapsPay.Pa_Batch_Defaults
-GO
-Drop Index IX_Ps_Eor_Tax_Is_Deleted ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index IX_Ps_Eor_Tax_Is_Deleted_Pay_Year_Month ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index Ix_ps_eor_tax_is_employee_tax_is_deleted ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index IX_Ps_Eor_Tax_Is_Employee_Tax_Is_Deleted_Timecard_Header_Void_Id ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index IX_Ps_Eor_Tax_Tax_Rate_Is_Deleted_Tax_Type_Id ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index IX_Ps_Eor_Tax_Tax_Type_Id ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index IX_Ps_Eor_Tax_Tax_Type_Id_Is_Employee_Tax_Is_Deleted ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index IX_Ps_Eor_Tax_Timecard_Header_Id_Is_Deleted ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index IX_Ps_Eor_Tax_Timecard_Header_Id_Is_Deleted_Pay_Year_Month ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index IX_Ps_Eor_Tax_Timecard_Header_Id_Is_Employee_Tax_Is_Deleted ON CapsPay.Ps_Eor_Tax
-GO
-Drop Index IX_Ps_Eor_Tax_Timecard_Header_Id_Tax_Rate_Is_Deleted_Tax_Type_Id ON CapsPay.Ps_Eor_Tax
+Drop Index IX_Tc_Timecard_Punch_Project_Employee_Id_Is_Deleted ON CapsPay.Tc_Timecard_Punch
 GO
 Drop Index IX_Eo_Eor_Employee_I9_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_I9
 GO
@@ -558,53 +361,21 @@ Drop Index IX_Cl_Project_Client_Id_Is_Deleted ON CapsPay.Cl_Project
 GO
 Drop Index IX_Cl_Project_Client_Id_Is_Deleted_Contract_Type_Id ON CapsPay.Cl_Project
 GO
+Drop Index IX_Cl_Project_Contract_Type_Id ON CapsPay.Cl_Project
+GO
 Drop Index IX_Cl_Project_Is_Active_Is_Deleted ON CapsPay.Cl_Project
 GO
 Drop Index Ix_Cl_Project_Is_Deleted ON CapsPay.Cl_Project
 GO
-Drop Index IX_Pa_Batch_Fee_Batch_Id_Is_Deleted ON CapsPay.Pa_Batch_Fee
+Drop Index IX_Cl_Project_Proj_Name ON CapsPay.Cl_Project
+GO
+Drop Index IX_Eo_Eor_Employee_Minor_Trust_Fund_Created_On ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund
 GO
 Drop Index IX_Eo_Eor_Employee_Minor_Trust_Fund_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund
 GO
 Drop Index IX_Eo_Eor_Employee_Minor_Trust_Fund_Is_Deleted_Updated_By ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund
 GO
-Drop Index IX_Hg_Ot_Rule_Detail_Ot_Rule_Detail_Id_Is_Deleted ON CapsPay.Hg_Ot_Rule_Detail
-GO
-Drop Index IX_Hg_Ot_Rule_Detail_Ot_Rule_Header_Id ON CapsPay.Hg_Ot_Rule_Detail
-GO
-Drop Index IX_Sick_Time_Accrual_Processed_History_Data_Eor_Employee_Id_Is_Eligible_Last_Run_Date ON CapsPay.Sick_Time_Accrual_Processed_History_Data
-GO
-Drop Index IX_Hg_Consec_Day_Rule_Assignment_Contract_Id_Is_Deleted ON CapsPay.Hg_Consec_Day_Rule_Assignment
-GO
-Drop Index IX_Hg_Consec_Day_Rule_Assignment_Hg_Consec_Day_Rule_Id_Is_Deleted ON CapsPay.Hg_Consec_Day_Rule_Assignment
-GO
-Drop Index IX_Hg_Consec_Day_Rule_Assignment_Is_Deleted ON CapsPay.Hg_Consec_Day_Rule_Assignment
-GO
-Drop Index IX_Cl_Project_Benefit_Grp_Project_Id_Is_Deleted ON CapsPay.Cl_Project_Benefit_Grp
-GO
-Drop Index IX_Ps_Payment_Check_Number_Is_Deleted ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Is_Deleted ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Is_Deleted_Cleared_Datetime ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Is_Sep_Expense_Is_Deleted_Payment_Status ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Pay_Sheet_Id ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Pay_Sheet_Id_Check_Number ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Payment_Status_Is_Deleted ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Payment_Type_Is_Deleted_Amount ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Ps_Payment_Void_From_Id_Is_Deleted ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Ps_Payment_Void_From_Id_Payment_Type_Is_Deleted ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Reissue_From_Id_Is_Deleted ON CapsPay.Ps_Payment
-GO
-Drop Index IX_Ps_Payment_Updated_By ON CapsPay.Ps_Payment
+Drop Index IX_Eo_Eor_Employee_Minor_Trust_Fund_State ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund
 GO
 Drop Index IX_Eo_Eor_Employee_Payment_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_Payment
 GO
@@ -612,15 +383,13 @@ Drop Index IX_Eo_Eor_Employee_Payment_Is_Deleted ON CapsPay.Eo_Eor_Employee_Paym
 GO
 Drop Index IX_Eo_Eor_Employee_Payment_Is_Deleted_Is_Paperless_Check_Stub ON CapsPay.Eo_Eor_Employee_Payment
 GO
-Drop Index IX_Cf_Fee_Gl_Fee_Type_Id_Is_Deleted ON CapsPay.Cf_Fee_Gl
+Drop Index IX_Cl_Client_Am_Customer_Num ON CapsPay.Cl_Client
 GO
-Drop Index IX_Cf_Fee_Gl_Is_Deleted ON CapsPay.Cf_Fee_Gl
+Drop Index IX_Cl_Client_Client_Billing_Pool_Id ON CapsPay.Cl_Client
 GO
-Drop Index IX_Sys_Security_User_Is_Client_Coordinator_Is_Deleted ON CapsPay.Sys_Security_User
+Drop Index IX_Cl_Client_Client_Billing_Pool_Id_Client_Id ON CapsPay.Cl_Client
 GO
-Drop Index Ix_sys_security_user_is_deleted ON CapsPay.Sys_Security_User
-GO
-Drop Index IX_Sys_Security_User_Project_Id_Is_Deleted ON CapsPay.Sys_Security_User
+Drop Index IX_Cl_Client_Client_Name ON CapsPay.Cl_Client
 GO
 Drop Index IX_Cl_Client_Eor_Id_Client_Billing_Pool_Id_Is_Deleted ON CapsPay.Cl_Client
 GO
@@ -648,25 +417,7 @@ Drop Index IX_Cl_Client_Is_Active_Is_Deleted ON CapsPay.Cl_Client
 GO
 Drop Index IX_Cl_Client_Is_Allow_Client_Use ON CapsPay.Cl_Client
 GO
-Drop Index IX_Cl_Project_Location_Is_Deleted ON CapsPay.Cl_Project_Location
-GO
-Drop Index IX_Cl_Project_Location_Location_Id_Is_Deleted ON CapsPay.Cl_Project_Location
-GO
-Drop Index IX_Cl_Project_Location_Project_Id_Is_Deleted ON CapsPay.Cl_Project_Location
-GO
-Drop Index IX_Hg_Scale_Rate_Is_Deleted_Effective_Date ON CapsPay.Hg_Scale_Rate
-GO
-Drop Index IX_Hg_Scale_Rate_Schedule_Occupation_Id_Is_Deleted ON CapsPay.Hg_Scale_Rate
-GO
-Drop Index IX_Hg_Scale_Rate_Schedule_Occupation_Id_Is_Deleted_Effective_Date ON CapsPay.Hg_Scale_Rate
-GO
-Drop Index IX_Hg_Scale_Rate_Distant_Scale_Rate_Is_Deleted ON CapsPay.Hg_Scale_Rate
-GO
-Drop Index IX_Hg_Scale_Rate_Distant_Hourly_Scale_Rate_Is_Deleted ON CapsPay.Hg_Scale_Rate
-GO
-Drop Index IX_Hg_Scale_Rate_Distant_Hourly_Scale_Rate ON CapsPay.Hg_Scale_Rate
-GO
-Drop Index IX_Hg_Contract_Hire_Location_Contract_Id_Is_Deleted ON CapsPay.Hg_Contract_Hire_Location
+Drop Index IX_Eo_Eor_Employee_W4_Fed_Created_On ON CapsPay.Eo_Eor_Employee_W4_Fed
 GO
 Drop Index IX_Eo_Eor_Employee_W4_Fed_Effective_Date ON CapsPay.Eo_Eor_Employee_W4_Fed
 GO
@@ -674,2226 +425,1102 @@ Drop Index IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eo
 GO
 Drop Index IX_Eo_Eor_Employee_W4_Fed_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_Fed
 GO
-Drop Index IX_Hg_Contract_Work_Location_Contract_Id_Is_Deleted ON CapsPay.Hg_Contract_Work_Location
+
+--Default Constraints creation
+
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Deleted Default ((0)) FOR Is_Deleted
 GO
-Drop Index IX_Hg_Contract_Work_Location_Is_Deleted ON CapsPay.Hg_Contract_Work_Location
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Split Default ((0)) FOR Is_Split
 GO
-Drop Index IX_Hg_Contract_Work_Location_Location_Id_Contract_Id_Is_Deleted ON CapsPay.Hg_Contract_Work_Location
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Multiple Default ((0)) FOR Is_Multiple
 GO
-Drop Index IX_Hg_Contract_Work_Location_Location_Id_Is_Deleted ON CapsPay.Hg_Contract_Work_Location
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Usage Default ((0)) FOR Is_Usage
 GO
-Drop Index IX_Pr_Tax_Type_Is_Deleted ON CapsPay.Pr_Tax_Type
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Session Default ((0)) FOR Is_Session
 GO
-Drop Index IX_Pr_Tax_Type_Is_Employer_Is_Fed_Is_Deleted_Overhead_Type ON CapsPay.Pr_Tax_Type
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Vacation Default ((0)) FOR Is_Vacation
 GO
-Drop Index IX_Pr_Tax_Type_Is_Employer_Is_Local_Is_Deleted ON CapsPay.Pr_Tax_Type
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Holiday Default ((0)) FOR Is_Holiday
 GO
-Drop Index IX_Pr_Tax_Type_State ON CapsPay.Pr_Tax_Type
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Misc Default ((0)) FOR Is_Misc
 GO
-Drop Index IX_Pr_Tax_Type_Tax_Type_Is_Deleted ON CapsPay.Pr_Tax_Type
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Expense Default ((0)) FOR Is_Expense
+GO
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Taxable Default ((0)) FOR Is_Taxable
+GO
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Compable Default ((0)) FOR Is_Compable
+GO
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Fringeable Default ((0)) FOR Is_Fringeable
+GO
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Commissionable Default ((0)) FOR Is_Commissionable
+GO
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Feesable Default ((0)) FOR Is_Feesable
+GO
+Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Supplemental_Pay Default ((0)) FOR Is_Supplemental_Pay
 GO
 
---Constraints here
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Dust Default 0 For G_Is_Dust
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Deleted Default ((0)) FOR Is_Deleted
 GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_G_Is_Force Default 0 For G_Is_Force
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Multiple Default ((0)) FOR Is_Multiple
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Half_Day Default 0 For G_Is_Half_Day
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Usage Default ((0)) FOR Is_Usage
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Holiday Default 0 For G_Is_Holiday
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Session Default ((0)) FOR Is_Session
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Idle Default 0 For G_Is_Idle
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Vacation Default ((0)) FOR Is_Vacation
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Ndb Default 0 For G_Is_Ndb
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Holiday Default ((0)) FOR Is_Holiday
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_On_Prod Default 0 For G_Is_On_Prod
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Misc Default ((0)) FOR Is_Misc
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Smoke Default 0 For G_Is_Smoke
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Expense Default ((0)) FOR Is_Expense
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Snow Default 0 For G_Is_Snow
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Taxable Default ((0)) FOR Is_Taxable
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Travel Default 0 For G_Is_Travel
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Compable Default ((0)) FOR Is_Compable
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Waive_Mp1 Default 0 For G_Is_Waive_Mp1
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Fringeable Default ((0)) FOR Is_Fringeable
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Waive_Mp2 Default 0 For G_Is_Waive_Mp2
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Commissionable Default ((0)) FOR Is_Commissionable
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Walking_M1 Default 0 For G_Is_Walking_M1
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Feesable Default ((0)) FOR Is_Feesable
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Walking_M2 Default 0 For G_Is_Walking_M2
+Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Supplemental_Pay Default ((0)) FOR Is_Supplemental_Pay
 GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Wet Default 0 For G_Is_Wet
-GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Wig Default 0 For G_Is_Wig
-GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Work Default 0 For G_Is_Work
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_2X_After_8Hrs_1_Pnt_5X Default 0 For Is_2X_After_8Hrs_1_Pnt_5X
-GO
-Alter table capspay.Aa_Eor Add Constraint DF_Aa_Eor_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Cl_Client_Billing_Pool Add Constraint DF_Cl_Client_Billing_Pool_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Eo_Eor_Loan_Out_Corp Add Constraint DF_Eo_Eor_Loan_Out_Corp_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule Add Constraint DF_Hg_Change_Of_Day_Rule_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Hg_Consec_Day_Pay_Band Add Constraint DF_Hg_Consec_Day_Pay_Band_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Hg_Consec_Day_Rule Add Constraint DF_Hg_Consec_Day_Rule_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Hg_Ot_Rule Add Constraint DF_Hg_Ot_Rule_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Hg_Rest_Violation_Rule Add Constraint DF_Hg_Rest_Violation_Rule_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Hg_Rule_Long_Day Add Constraint DF_Hg_Rule_Long_Day_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Sys_Security_User Add Constraint DF_Sys_Security_User_Is_Active Default 0 For Is_Active
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Actual_Work Default 0 For Is_Actual_Work
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Detail Add Constraint DF_Hg_Change_Of_Day_Rule_Detail_Is_Affects_Current_Day Default 0 For Is_Affects_Current_Day
-GO
-Alter table capspay.As_Other_Pay_Definition Add Constraint DF_As_Other_Pay_Definition_Is_Affects_Ot_Rate Default 0 For Is_Affects_Ot_Rate
-GO
-Alter table capspay.As_Other_Pay_Scale_Rate Add Constraint DF_As_Other_Pay_Scale_Rate_Is_Affects_Ot_Rate Default 0 For Is_Affects_Ot_Rate
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Allow_Client_Use Default 0 For Is_Allow_Client_Use
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Add Constraint DF_Hg_Meal_Penalty_Detail_Is_Allow_French_Hours Default 0 For Is_Allow_French_Hours
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Allow_Pay_Below_Scale Default 0 For Is_Allow_Pay_Below_Scale
-GO
-Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Allow_Pay_Below_Scale Default 0 For Is_Allow_Pay_Below_Scale
-GO
-Alter table capspay.As_Expense_Definition Add Constraint DF_As_Expense_Definition_Is_Allow_Pay_Sep_Check Default 0 For Is_Allow_Pay_Sep_Check
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Allow_Walking_Meals Default 0 For Is_Allow_Walking_Meals
-GO
-Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Allow_Walking_Meals Default 0 For Is_Allow_Walking_Meals
-GO
-Alter table capspay.Hg_Consec_Day_Rule Add Constraint DF_Hg_Consec_Day_Rule_Is_Any_2_Idle_Days_Break_Wk Default 0 For Is_Any_2_Idle_Days_Break_Wk
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Add Constraint DF_Hg_Ot_Rule_Detail_Is_Apply_Ot_Ceiling Default 0 For Is_Apply_Ot_Ceiling
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Auto_Apply_Wrap_Grace Default 0 For Is_Auto_Apply_Wrap_Grace
-GO
-Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Auto_Timecard_Refresh Default 0 For Is_Auto_Timecard_Refresh
-GO
-Alter table capspay.Su_Paytype_Mapping Add Constraint DF_Su_Paytype_Mapping_Is_Billable Default 0 For Is_Billable
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Billable Default 0 For Is_Billable
-GO
-Alter table capspay.Rp_Report_Group_Detail Add Constraint DF_Rp_Report_Group_Detail_Is_Break_Cost_Code Default 0 For Is_Break_Cost_Code
-GO
-Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Calc_Error Default 0 For Is_Calc_Error
-GO
-Alter table capspay.Hg_Schedule_Occupation Add Constraint DF_Hg_Schedule_Occupation_Is_Calc_Prod_Fee Default 0 For Is_Calc_Prod_Fee
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Detail Add Constraint DF_Hg_Change_Of_Day_Rule_Detail_Is_Change_Into Default 0 For Is_Change_Into
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Detail Add Constraint DF_Hg_Change_Of_Day_Rule_Detail_Is_Change_Out Default 0 For Is_Change_Out
-GO
-Alter table capspay.Sys_Printer Add Constraint DF_Sys_Printer_Is_Check_Printer Default 0 For Is_Check_Printer
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Commissionable Default 0 For Is_Commissionable
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Commissionable Default 0 For Is_Commissionable
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Commissionable Default 0 For Is_Commissionable
-GO
-Alter table capspay.Su_Paytype_Mapping Add Constraint DF_Su_Paytype_Mapping_Is_Compable Default 0 For Is_Compable
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Compable Default 0 For Is_Compable
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Compable Default 0 For Is_Compable
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Compable Default 0 For Is_Compable
-GO
-Alter table capspay.Em_Employee Add Constraint DF_Em_Employee_Is_Corp_Ind Default 0 For Is_Corp_Ind
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Add Constraint DF_Hg_Consec_Day_Rule_Detail_Is_Counts_To_2_Consec_Idle Default 0 For Is_Counts_To_2_Consec_Idle
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Add Constraint DF_Hg_Consec_Day_Rule_Detail_Is_Counts_To_Consec Default 0 For Is_Counts_To_Consec
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Add Constraint DF_Hg_Consec_Day_Rule_Detail_Is_Counts_To_Workweek Default 0 For Is_Counts_To_Workweek
-GO
-Alter table capspay.Rp_Report_Audit Add Constraint DF_Rp_Report_Audit_Is_Crystal Default 0 For Is_Crystal
-GO
-Alter table capspay.Rp_Submit_Report_Audit Add Constraint DF_Rp_Submit_Report_Audit_Is_Crystal Default 0 For Is_Crystal
-GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Day_Ended_In_Gold Default 0 For Is_Day_Ended_In_Gold
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Default_On_Prod Default 0 For Is_Default_On_Prod
-GO
-Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Default_On_Prod Default 0 For Is_Default_On_Prod
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Default_Sui_On_Res Default 0 For Is_Default_Sui_On_Res
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Default_Wc_On_Res Default 0 For Is_Default_Wc_On_Res
-GO
-Alter table capspay.Aa_Eor Add Constraint DF_Aa_Eor_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.As_Expense_Assignment Add Constraint DF_As_Expense_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.As_Expense_Definition Add Constraint DF_As_Expense_Definition_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.As_Expense_Scale_Rate Add Constraint DF_As_Expense_Scale_Rate_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.As_Other_Pay_Assignment Add Constraint DF_As_Other_Pay_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.As_Other_Pay_Definition Add Constraint DF_As_Other_Pay_Definition_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.As_Other_Pay_Scale_Rate Add Constraint DF_As_Other_Pay_Scale_Rate_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Ax_Disk_Format Add Constraint DF_Ax_Disk_Format_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Ax_Office Add Constraint DF_Ax_Office_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Ax_Union_Holiday Add Constraint DF_Ax_Union_Holiday_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Ax_Union_Local Add Constraint DF_Ax_Union_Local_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Ax_Work_Comp_Def Add Constraint DF_Ax_Work_Comp_Def_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Ax_Work_Comp_Mapping Add Constraint DF_Ax_Work_Comp_Mapping_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Benefit_Project_Mapping Add Constraint DF_Cl_Benefit_Project_Mapping_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Benefit_Sub_Project_Mapping Add Constraint DF_Cl_Benefit_Sub_Project_Mapping_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Budget_Type Add Constraint DF_Cl_Budget_Type_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Client_Billing_Contact Add Constraint DF_Cl_Client_Billing_Contact_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Client_Billing_Pool Add Constraint DF_Cl_Client_Billing_Pool_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Client_Contract Add Constraint DF_Cl_Client_Contract_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Client_Costcode_Mapping Add Constraint DF_Cl_Client_Costcode_Mapping_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Client_Ot_Prem_Mult Add Constraint DF_Cl_Client_Ot_Prem_Mult_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Client_Type Add Constraint DF_Cl_Client_Type_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Client_Venue_Load_Detail Add Constraint DF_Cl_Client_Venue_Load_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Department Add Constraint DF_Cl_Department_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Project_Category Add Constraint DF_Cl_Project_Category_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Project_Contract Add Constraint DF_Cl_Project_Contract_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Project_Location Add Constraint DF_Cl_Project_Location_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Cl_Project_Special_Rule Add Constraint DF_Cl_Project_Special_Rule_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Em_Employee Add Constraint DF_Em_Employee_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Em_Occupation Add Constraint DF_Em_Occupation_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Em_Project_Employee_Expense Add Constraint DF_Em_Project_Employee_Expense_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Eo_Eor_Employee_I9_Document_Check_List Add Constraint DF_Eo_Eor_Employee_I9_Document_Check_List_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Eo_Eor_Employee_Master Add Constraint DF_Eo_Eor_Employee_Master_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Eo_Eor_Loan_Out_Corp Add Constraint DF_Eo_Eor_Loan_Out_Corp_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Eo_Eor_Loan_Out_Corp_State Add Constraint DF_Eo_Eor_Loan_Out_Corp_State_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Fr_Fringe_Line Add Constraint DF_Fr_Fringe_Line_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Fr_Fringe_Line_Detail Add Constraint DF_Fr_Fringe_Line_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Fr_Fringe_Mapping Add Constraint DF_Fr_Fringe_Mapping_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Fr_Fringe_Rule Add Constraint DF_Fr_Fringe_Rule_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Fr_Fringe_Rule_Assignment Add Constraint DF_Fr_Fringe_Rule_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Fr_Fringe_Type Add Constraint DF_Fr_Fringe_Type_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule Add Constraint DF_Hg_Change_Of_Day_Rule_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Assignment Add Constraint DF_Hg_Change_Of_Day_Rule_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Detail Add Constraint DF_Hg_Change_Of_Day_Rule_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Consec_Day_Pay_Band Add Constraint DF_Hg_Consec_Day_Pay_Band_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Consec_Day_Pay_Band_Detail Add Constraint DF_Hg_Consec_Day_Pay_Band_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Consec_Day_Rule Add Constraint DF_Hg_Consec_Day_Rule_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Assignment Add Constraint DF_Hg_Consec_Day_Rule_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Add Constraint DF_Hg_Consec_Day_Rule_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Contract Add Constraint DF_Hg_Contract_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Contract_Hire_Location Add Constraint DF_Hg_Contract_Hire_Location_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Contract_Type Add Constraint DF_Hg_Contract_Type_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Contract_Work_Location Add Constraint DF_Hg_Contract_Work_Location_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Meal_Penalty Add Constraint DF_Hg_Meal_Penalty_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Meal_Penalty_Assignment Add Constraint DF_Hg_Meal_Penalty_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Add Constraint DF_Hg_Meal_Penalty_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Add Constraint DF_Hg_Meal_Penalty_Meal_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Min_Call_Assignment Add Constraint DF_Hg_Min_Call_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Night_Premium Add Constraint DF_Hg_Night_Premium_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Night_Premium_Assignment Add Constraint DF_Hg_Night_Premium_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Night_Premium_Detail Add Constraint DF_Hg_Night_Premium_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Ot_Rule Add Constraint DF_Hg_Ot_Rule_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Ot_Rule_Assignment Add Constraint DF_Hg_Ot_Rule_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Add Constraint DF_Hg_Ot_Rule_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Ot_Rule_Header Add Constraint DF_Hg_Ot_Rule_Header_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Ot_Rule_Multiplier Add Constraint DF_Hg_Ot_Rule_Multiplier_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Ot_Rule_Multiplier_Detail Add Constraint DF_Hg_Ot_Rule_Multiplier_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Prod_Fee_Assignment Add Constraint DF_Hg_Prod_Fee_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Rest_Violation_Rule Add Constraint DF_Hg_Rest_Violation_Rule_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Assignment Add Constraint DF_Hg_Rest_Violation_Rule_Assignment_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Add Constraint DF_Hg_Rest_Violation_Rule_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Rule_Long_Day Add Constraint DF_Hg_Rule_Long_Day_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Rule_Long_Day_Detail Add Constraint DF_Hg_Rule_Long_Day_Detail_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Scale_Rate Add Constraint DF_Hg_Scale_Rate_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Schedule_Occupation Add Constraint DF_Hg_Schedule_Occupation_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_State_Min_Wage Add Constraint DF_Hg_State_Min_Wage_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Union_Contract Add Constraint DF_Hg_Union_Contract_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Mpiphp_Qualifying_Period Add Constraint DF_Mpiphp_Qualifying_Period_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Pa_Batch_Defaults Add Constraint DF_Pa_Batch_Defaults_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Pa_Batch_Expense_Costcode_Mapping Add Constraint DF_Pa_Batch_Expense_Costcode_Mapping_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Pa_Batch_Gross_Costcode_Mapping Add Constraint DF_Pa_Batch_Gross_Costcode_Mapping_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Pa_Batch_Other_Pay_Costcode_Mapping Add Constraint DF_Pa_Batch_Other_Pay_Costcode_Mapping_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Pr_Garnishment_Type Add Constraint DF_Pr_Garnishment_Type_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Pr_Tax_Limits Add Constraint DF_Pr_Tax_Limits_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Add Constraint DF_Pr_Tax_Non_Symmetry_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Hire_Location Add Constraint DF_Su_Hire_Location_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Holiday_Date Add Constraint DF_Su_Holiday_Date_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Holiday_Def Add Constraint DF_Su_Holiday_Def_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Location Add Constraint DF_Su_Location_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Lookup Add Constraint DF_Su_Lookup_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Paytype_Mapping Add Constraint DF_Su_Paytype_Mapping_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Tax_Rate Add Constraint DF_Su_Tax_Rate_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Text Add Constraint DF_Su_Text_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Versions Add Constraint DF_Su_Versions_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Work_Status Add Constraint DF_Su_Work_Status_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Su_Work_Zone Add Constraint DF_Su_Work_Zone_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Sys_Security_Role Add Constraint DF_Sys_Security_Role_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Sys_Security_Role_Securable Add Constraint DF_Sys_Security_Role_Securable_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Sys_Security_Securable Add Constraint DF_Sys_Security_Securable_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Sys_Security_User Add Constraint DF_Sys_Security_User_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Sys_Security_User_Role Add Constraint DF_Sys_Security_User_Role_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Timecard_Deduction_Alloc Add Constraint DF_Tc_Timecard_Deduction_Alloc_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Timecard_Expense_Alloc Add Constraint DF_Tc_Timecard_Expense_Alloc_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Timecard_Gross_Alloc Add Constraint DF_Tc_Timecard_Gross_Alloc_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Timecard_Header_Tk Add Constraint DF_Tc_Timecard_Header_Tk_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Tc_Timecard_Type Add Constraint DF_Tc_Timecard_Type_Is_Deleted Default 0 For Is_Deleted
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Display_Mp_Msg Default 0 For Is_Display_Mp_Msg
-GO
-Alter table capspay.Hg_Rule_Long_Day Add Constraint DF_Hg_Rule_Long_Day_Is_Elapsed_Hours Default 0 For Is_Elapsed_Hours
-GO
-Alter table capspay.Ps_Eor_Tax Add Constraint DF_Ps_Eor_Tax_Is_Employee_Tax Default 0 For Is_Employee_Tax
-GO
-Alter table capspay.Cf_Wc_State Add Constraint DF_Cf_Wc_State_Is_Employee_Workers_Comp Default 0 For Is_Employee_Workers_Comp
-GO
-Alter table capspay.Rp_Submit_Report_Audit Add Constraint DF_Rp_Submit_Report_Audit_Is_Error Default 0 For Is_Error
-GO
-Alter table capspay.Eo_Eor_Employee_Garnishment Add Constraint DF_Eo_Eor_Employee_Garnishment_Is_Exclude_401K Default 0 For Is_Exclude_401K
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Exempt_Ind Default 0 For Is_Exempt_Ind
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Expense Default 0 For Is_Expense
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Expense Default 0 For Is_Expense
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Expense Default 0 For Is_Expense
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Feesable Default 0 For Is_Feesable
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Feesable Default 0 For Is_Feesable
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Feesable Default 0 For Is_Feesable
-GO
-Alter table capspay.Rp_Param Add Constraint DF_Rp_Param_Is_Fixed_Dependent Default 0 For Is_Fixed_Dependent
-GO
-Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Flagged Default 0 For Is_Flagged
-GO
-Alter table capspay.Hg_Contract Add Constraint DF_Hg_Contract_Is_Force_Prem_Ot_Based_10 Default 0 For Is_Force_Prem_Ot_Based_10
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Force_Zero_Scale Default 0 For Is_Force_Zero_Scale
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Fringeable Default 0 For Is_Fringeable
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Fringeable Default 0 For Is_Fringeable
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_From_Calc Default 0 For Is_From_Calc
-GO
-Alter table capspay.Hg_Ot_Rule_Header Add Constraint DF_Hg_Ot_Rule_Header_Is_Gold_Calc_Elapsed Default 0 For Is_Gold_Calc_Elapsed
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Add Constraint DF_Hg_Ot_Rule_Detail_Is_Gold_Time_Round_1St_Hour Default 0 For Is_Gold_Time_Round_1St_Hour
-GO
-Alter table capspay.Hg_Contract Add Constraint DF_Hg_Contract_Is_Gold_Time_Supported Default 0 For Is_Gold_Time_Supported
-GO
-Alter table capspay.Pa_Batch_Defaults Add Constraint DF_Pa_Batch_Defaults_Is_Grace_Meal1 Default 0 For Is_Grace_Meal1
-GO
-Alter table capspay.Pa_Batch_Defaults Add Constraint DF_Pa_Batch_Defaults_Is_Grace_Meal2 Default 0 For Is_Grace_Meal2
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Add Constraint DF_Hg_Meal_Penalty_Detail_Is_Grace_Period_2_Diff Default 0 For Is_Grace_Period_2_Diff
-GO
-Alter table capspay.Pa_Batch_Defaults Add Constraint DF_Pa_Batch_Defaults_Is_Grace_Wrap Default 0 For Is_Grace_Wrap
-GO
-Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Hide_Gross_From_Project_User Default 0 For Is_Hide_Gross_From_Project_User
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Holiday Default 0 For Is_Holiday
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Holiday Default 0 For Is_Holiday
-GO
-Alter table capspay.Su_Paytype_Mapping Add Constraint DF_Su_Paytype_Mapping_Is_Holidayable Default 0 For Is_Holidayable
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Holidayable Default 0 For Is_Holidayable
-GO
-Alter table capspay.Hg_Consec_Day_Rule Add Constraint DF_Hg_Consec_Day_Rule_Is_Idle_Before_After_Ok Default 0 For Is_Idle_Before_After_Ok
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Ignore_Premium_Ot Default 0 For Is_Ignore_Premium_Ot
-GO
-Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Ignore_Premium_Ot Default 0 For Is_Ignore_Premium_Ot
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Add Constraint DF_Hg_Consec_Day_Rule_Detail_Is_Include_In_Wkly_Ot_Total Default 0 For Is_Include_In_Wkly_Ot_Total
-GO
-Alter table capspay.Hg_Rule_Long_Day Add Constraint DF_Hg_Rule_Long_Day_Is_Include_Travel Default 0 For Is_Include_Travel
-GO
-Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Internal_Use Default 0 For Is_Internal_Use
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Add Constraint DF_Hg_Meal_Penalty_Detail_Is_Last_Meal_Walking_Allowed Default 0 For Is_Last_Meal_Walking_Allowed
-GO
-Alter table capspay.Eo_Eor_Employee_I9_Document_Check_List Add Constraint DF_Eo_Eor_Employee_I9_Document_Check_List_Is_Mandatory Default 0 For Is_Mandatory
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Add Constraint DF_Hg_Meal_Penalty_Detail_Is_Meal_2_Same_As_Meal_1 Default 0 For Is_Meal_2_Same_As_Meal_1
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Add Constraint DF_Hg_Meal_Penalty_Meal_Is_Meal_Interval_1_Pay_Hour Default 0 For Is_Meal_Interval_1_Pay_Hour
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Add Constraint DF_Hg_Meal_Penalty_Meal_Is_Meal_Interval_2_Pay_Hour Default 0 For Is_Meal_Interval_2_Pay_Hour
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Add Constraint DF_Hg_Meal_Penalty_Meal_Is_Meal_Interval_3_Pay_Hour Default 0 For Is_Meal_Interval_3_Pay_Hour
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Add Constraint DF_Hg_Meal_Penalty_Meal_Is_Meal_Interval_4_Pay_Hour Default 0 For Is_Meal_Interval_4_Pay_Hour
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Add Constraint DF_Hg_Meal_Penalty_Meal_Is_Meal_Interval_5_Pay_Hour Default 0 For Is_Meal_Interval_5_Pay_Hour
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Add Constraint DF_Hg_Meal_Penalty_Detail_Is_Meal_Nd_In_Gold_Time Default 0 For Is_Meal_Nd_In_Gold_Time
-GO
-Alter table capspay.Eo_Eor_Employee_Garnishment Add Constraint DF_Eo_Eor_Employee_Garnishment_Is_Min_Wage_X30 Default 0 For Is_Min_Wage_X30
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Misc Default 0 For Is_Misc
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Misc Default 0 For Is_Misc
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Misc Default 0 For Is_Misc
-GO
-Alter table capspay.Pr_Pay_Type Add Constraint DF_Pr_Pay_Type_Is_Multiple Default 0 For Is_Multiple
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Multiple Default 0 For Is_Multiple
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Multiple Default 0 For Is_Multiple
-GO
-Alter table capspay.Hg_Contract Add Constraint DF_Hg_Contract_Is_Ndb_Allowed Default 0 For Is_Ndb_Allowed
-GO
-Alter table capspay.Pa_Batch_Defaults Add Constraint DF_Pa_Batch_Defaults_Is_Ndb_Flag Default 0 For Is_Ndb_Flag
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_On_Call_Ind Default 0 For Is_On_Call_Ind
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_On_Prod Default 0 For Is_On_Prod
-GO
-Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_On_Producer_Week Default 0 For Is_On_Producer_Week
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_One_Idle_Breaks_Wk Default 0 For Is_One_Idle_Breaks_Wk
-GO
-Alter table capspay.Hg_Ot_Rule_Header Add Constraint DF_Hg_Ot_Rule_Header_Is_Ot_Calc_Elapsed Default 0 For Is_Ot_Calc_Elapsed
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Other_Pay Default 0 For Is_Other_Pay
-GO
-Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Override_Consec_Days Default 0 For Is_Override_Consec_Days
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Override_Pay_Amount Default 0 For Is_Override_Pay_Amount
-GO
-Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Overtime_Exempt Default 0 For Is_Overtime_Exempt
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Pay_2Nd_Meal Default 0 For Is_Pay_2Nd_Meal
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Pay_At_Scale_Rate Default 0 For Is_Pay_At_Scale_Rate
-GO
-Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Pay_Expense_Sep_Check Default 0 For Is_Pay_Expense_Sep_Check
-GO
-Alter table capspay.Hg_Night_Premium_Detail Add Constraint DF_Hg_Night_Premium_Detail_Is_Pay_On_1X_Only Default 0 For Is_Pay_On_1X_Only
-GO
-Alter table capspay.Hg_Night_Premium_Detail Add Constraint DF_Hg_Night_Premium_Detail_Is_Pay_On_Gold_Time Default 0 For Is_Pay_On_Gold_Time
-GO
-Alter table capspay.Hg_Prod_Fee_Assignment Add Constraint DF_Hg_Prod_Fee_Assignment_Is_Pay_Prod_Fee Default 0 For Is_Pay_Prod_Fee
-GO
-Alter table capspay.Ps_Pay_Sheet Add Constraint DF_Ps_Pay_Sheet_Is_Pay_To_Agent Default 0 For Is_Pay_To_Agent
-GO
-Alter table capspay.As_Other_Pay_Definition Add Constraint DF_As_Other_Pay_Definition_Is_Pay_Using_Occ_Scale_Rate Default 0 For Is_Pay_Using_Occ_Scale_Rate
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Pay_Wkly_Unworked_Hrs_At_1X Default 0 For Is_Pay_Wkly_Unworked_Hrs_At_1X
-GO
-Alter table capspay.Hg_Night_Premium_Detail Add Constraint DF_Hg_Night_Premium_Detail_Is_Pay_Worked_Only Default 0 For Is_Pay_Worked_Only
-GO
-Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Payout_Holiday Default 0 For Is_Payout_Holiday
-GO
-Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Payout_Ot_Only Default 0 For Is_Payout_Ot_Only
-GO
-Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Payout_St_Only Default 0 For Is_Payout_St_Only
-GO
-Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Payout_Vacation Default 0 For Is_Payout_Vacation
-GO
-Alter table capspay.Rp_Report_Audit Add Constraint DF_Rp_Report_Audit_Is_Pdf_Only Default 0 For Is_Pdf_Only
-GO
-Alter table capspay.Rp_Submit_Report_Audit Add Constraint DF_Rp_Submit_Report_Audit_Is_Pdf_Only Default 0 For Is_Pdf_Only
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Pensionable Default 0 For Is_Pensionable
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Add Constraint DF_Hg_Meal_Penalty_Detail_Is_Portal_To_Portal Default 0 For Is_Portal_To_Portal
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Add Constraint DF_Hg_Rest_Violation_Rule_Detail_Is_Portal_To_Portal Default 0 For Is_Portal_To_Portal
-GO
-Alter table capspay.Hg_Contract Add Constraint DF_Hg_Contract_Is_Prev_Wk_Consec_Days Default 0 For Is_Prev_Wk_Consec_Days
-GO
-Alter table capspay.Tc_Timecard_Punch Add Constraint DF_Tc_Timecard_Punch_Is_Processed Default 0 For Is_Processed
-GO
-Alter table capspay.Hg_Rule_Long_Day Add Constraint DF_Hg_Rule_Long_Day_Is_Replace_Hours_After_Penalty Default 0 For Is_Replace_Hours_After_Penalty
-GO
-Alter table capspay.Sys_Printer Add Constraint DF_Sys_Printer_Is_Report_Printer Default 0 For Is_Report_Printer
-GO
-Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Restrict_To_8_Per_Day Default 0 For Is_Restrict_To_8_Per_Day
-GO
-Alter table capspay.Pr_Deduction_Type Add Constraint DF_Pr_Deduction_Type_Is_Restrict_To_Client Default 0 For Is_Restrict_To_Client
-GO
-Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Rxd_From_Client Default 0 For Is_Rxd_From_Client
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Session Default 0 For Is_Session
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Session Default 0 For Is_Session
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Split Default 0 For Is_Split
-GO
-Alter table capspay.Tc_Timecard_Deduction Add Constraint DF_Tc_Timecard_Deduction_Is_Split Default 0 For Is_Split
-GO
-Alter table capspay.Tc_Timecard_Gross_Old Add Constraint DF_Tc_Timecard_Gross_Old_Is_Split Default 0 For Is_Split
-GO
-Alter table capspay.Eo_Eor_Employee_Master Add Constraint DF_Eo_Eor_Employee_Master_Is_Ssn_Verified Default 0 For Is_Ssn_Verified
-GO
-Alter table capspay.Hg_Ot_Rule Add Constraint DF_Hg_Ot_Rule_Is_Standard_Rule Default 0 For Is_Standard_Rule
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Stay_On_Day7_Until_Break Default 0 For Is_Stay_On_Day7_Until_Break
-GO
-Alter table capspay.Hg_Contract Add Constraint DF_Hg_Contract_Is_Sunday_Is_Day_7 Default 0 For Is_Sunday_Is_Day_7
-GO
-Alter table capspay.Sys_Security_User Add Constraint DF_Sys_Security_User_Is_Supervisor_Flag Default 0 For Is_Supervisor_Flag
-GO
-Alter table capspay.As_Other_Pay_Definition Add Constraint DF_As_Other_Pay_Definition_Is_Supplemental_Pay Default 0 For Is_Supplemental_Pay
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Supplemental_Pay Default 0 For Is_Supplemental_Pay
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Supplemental_Pay Default 0 For Is_Supplemental_Pay
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Supplemental_Pay Default 0 For Is_Supplemental_Pay
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Suppress_Daily_Guar_For_Wkly Default 0 For Is_Suppress_Daily_Guar_For_Wkly
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Suppress_Mp_Waived_Msg Default 0 For Is_Suppress_Mp_Waived_Msg
-GO
-Alter table capspay.Su_Paytype_Mapping Add Constraint DF_Su_Paytype_Mapping_Is_Taxable Default 0 For Is_Taxable
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Taxable Default 0 For Is_Taxable
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Taxable Default 0 For Is_Taxable
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Taxable Default 0 For Is_Taxable
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk1_Allow Default 0 For Is_Tk1_Allow
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk1_Req Default 0 For Is_Tk1_Req
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk2_Allow Default 0 For Is_Tk2_Allow
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk2_Req Default 0 For Is_Tk2_Req
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk3_Allow Default 0 For Is_Tk3_Allow
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk3_Req Default 0 For Is_Tk3_Req
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk4_Allow Default 0 For Is_Tk4_Allow
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk4_Req Default 0 For Is_Tk4_Req
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk5_Allow Default 0 For Is_Tk5_Allow
-GO
-Alter table capspay.Su_Tracking_Key_Set Add Constraint DF_Su_Tracking_Key_Set_Is_Tk5_Req Default 0 For Is_Tk5_Req
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Add Constraint DF_Hg_Ot_Rule_Detail_Is_Travel_In_Min_Call Default 0 For Is_Travel_In_Min_Call
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Add Constraint DF_Hg_Ot_Rule_Detail_Is_Travel_Outside_Mc_Counts_To_Gold Default 0 For Is_Travel_Outside_Mc_Counts_To_Gold
-GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Truck_Loading_Bump Default 0 For Is_Truck_Loading_Bump
-GO
-Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Unlock_Comm_Occ_Pay_Rates Default 0 For Is_Unlock_Comm_Occ_Pay_Rates
-GO
-Alter table capspay.Pr_Pay_Type Add Constraint DF_Pr_Pay_Type_Is_Usage Default 0 For Is_Usage
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Usage Default 0 For Is_Usage
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Usage Default 0 For Is_Usage
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Use_French_Hours Default 0 For Is_Use_French_Hours
-GO
-Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Use_French_Hours Default 0 For Is_Use_French_Hours
-GO
-Alter table capspay.Rp_Report_Audit Add Constraint DF_Rp_Report_Audit_Is_User_Viewable Default 0 For Is_User_Viewable
-GO
-Alter table capspay.Rp_Submit_Report_Audit Add Constraint DF_Rp_Submit_Report_Audit_Is_User_Viewable Default 0 For Is_User_Viewable
-GO
-Alter table capspay.Tc_Expense Add Constraint DF_Tc_Expense_Is_Vacation Default 0 For Is_Vacation
-GO
-Alter table capspay.Tc_Other_Pay Add Constraint DF_Tc_Other_Pay_Is_Vacation Default 0 For Is_Vacation
-GO
-Alter table capspay.Su_Paytype_Mapping Add Constraint DF_Su_Paytype_Mapping_Is_Vacationable Default 0 For Is_Vacationable
-GO
-Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Vacationable Default 0 For Is_Vacationable
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Venue_Const_Time Default 0 For Is_Venue_Const_Time
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Venue_High_Time Default 0 For Is_Venue_High_Time
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Venue_Job_Title_Day_Split Default 0 For Is_Venue_Job_Title_Day_Split
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Venue_Loading_Time Default 0 For Is_Venue_Loading_Time
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Venue_Maint_Costcode_Time Default 0 For Is_Venue_Maint_Costcode_Time
-GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Venue_Meal_Paid Default 0 For Is_Venue_Meal_Paid
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Venue_Rigging_Time Default 0 For Is_Venue_Rigging_Time
-GO
-Alter table capspay.Ax_Office Add Constraint DF_Ax_Office_Is_Virtual_Office Default 0 For Is_Virtual_Office
-GO
-Alter table capspay.Hg_Schedule Add Constraint DF_Hg_Schedule_Is_Waive_2_Of_150 Default 0 For Is_Waive_2_Of_150
-GO
-Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Waive_Mp Default 0 For Is_Waive_Mp
-GO
-Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Waive_Mp Default 0 For Is_Waive_Mp
-GO
-Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Waive_Mp Default 0 For Is_Waive_Mp
-GO
-Alter table capspay.Pa_Batch_Defaults Add Constraint DF_Pa_Batch_Defaults_Is_Walking_Meal Default 0 For Is_Walking_Meal
-GO
-Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Wk_Tot_Include_Travel Default 0 For Is_Wk_Tot_Include_Travel
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Additional_Spot BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Apply_Grace_Period_1 BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Apply_Grace_Period_2 BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Apply_Wrap_Period BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Calc_Prod_Fee BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Dust BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column G_Is_Force BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Foreign_Use BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Half_Day BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Holiday BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Idle BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Integration BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Makeup BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Ndb BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_On_Prod BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Photodouble BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Smoke BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Snow BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Travel BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Waive_Mp1 BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Waive_Mp2 BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Walking_M1 BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Walking_M2 BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Wet BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Wig BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column G_Is_Work BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_2X_After_8Hrs_1_Pnt_5X BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Type Alter Column Is_401K BIT NOT NULL
-GO
-Alter table capspay.Aa_Bank Alter Column Is_Ach_Offset BIT NOT NULL
-GO
-Alter table capspay.Aa_Bank Alter Column Is_Ach_Zero_Debit BIT NOT NULL
-GO
-Alter table capspay.Aa_Eor Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Ax_Agent Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Ax_Sales_Person Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Cf_Wc_Group Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Billing_Pool Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Em_Project_Employee Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Deduction Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Garnishment Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Minor_Trust_Fund Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Loan_Out_Corp Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Pay_Band Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Hg_Rule_Long_Day Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule_Occupation Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Hg_Union_Contract_Deduction Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type_Fee_Class Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Pr_Vendor Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Sick_Time_Accrual_Rule Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_User Alter Column Is_Active BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Actual_Work BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Adjust_Billing BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Adjust_EOR BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Adjust_Orig_Fed_State_W4 BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Adjust_Orig_Geocode BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Adjust_Pending_EOR_Tax BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Adjusted_Pre_Close_W2 BIT NOT NULL
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Detail Alter Column Is_Affects_Current_Day BIT NOT NULL
-GO
-Alter table capspay.As_Other_Pay_Definition Alter Column Is_Affects_Ot_Rate BIT NOT NULL
-GO
-Alter table capspay.As_Other_Pay_Scale_Rate Alter Column Is_Affects_Ot_Rate BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_All_Employee_Types_Except_Corps BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Allow_Client_Use BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Allow_Client_Use BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Allow_Employee_Punches BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Allow_Fed_W4_Override BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Allow_For_Batch BIT NOT NULL
-GO
-Alter table capspay.Pr_Deduction_Type Alter Column Is_Allow_For_Batch BIT NOT NULL
-GO
-Alter table capspay.Pr_Deduction_Type Alter Column Is_Allow_For_Tc BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Allow_French_Hours BIT NOT NULL
-GO
-Alter table capspay.Ax_Union_Local Alter Column Is_Allow_Ot_Premium BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Alter Column Is_Allow_Overrides BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Allow_Partial_Work_Week BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Allow_Pay_Below_Scale BIT NOT NULL
-GO
-Alter table capspay.Em_Project_Employee Alter Column Is_Allow_Pay_Below_Scale BIT NOT NULL
-GO
-Alter table capspay.As_Expense_Definition Alter Column Is_Allow_Pay_Sep_Check BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Allow_Premium_Ot BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Allow_Walking_Meals BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Allow_Walking_Meals BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule_Occupation Alter Column Is_Allowed_For_Corp BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Type Alter Column Is_Annuity BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule Alter Column Is_Any_2_Idle_Days_Break_Wk BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Alter Column Is_Apply_Ot_Ceiling BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Artist BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Auto_Apply_Wrap_Grace BIT NOT NULL
-GO
-Alter table capspay.Aa_Bank Alter Column Is_Auto_Dep_No BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Auto_Timecard_Refresh BIT NOT NULL
-GO
-Alter table capspay.Sick_Time_Accrual_Rule Alter Column Is_Balance_Carry_Over BIT NOT NULL
-GO
-Alter table capspay.Cf_Wc_State Alter Column Is_Based_On_Hours BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Based_On_Location BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_Based_On_Location BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Based_On_Wcomp BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group_Detail Alter Column Is_Batch_Copies BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group_Detail_Project Alter Column Is_Batch_Copies BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Bill_To_Client BIT NOT NULL
-GO
-Alter table capspay.Su_Paytype_Mapping Alter Column Is_Billable BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Billable BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Deduction Alter Column Is_Billable_Deduction BIT NOT NULL
-GO
-Alter table capspay.Hg_Union_Contract_Deduction Alter Column Is_Billable_Deduction BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Deduction Alter Column Is_Billable_Deduction BIT NOT NULL
-GO
-Alter table capspay.Pr_Deduction_Type Alter Column Is_Billable_Deduction BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_Billing_Tax BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group_Detail Alter Column Is_Break_Cost_Code BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group Alter Column Is_Break_On_Cpjn BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Calc_Error BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Calc_Fringes BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Alter Column Is_Calc_On_Elapsed BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Calc_On_Expense_Nontaxable BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Calc_On_Expense_Taxable BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Calc_On_Fringes BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Calc_On_Gross_Nontaxable BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Calc_On_Gross_Taxable BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Calc_On_Invoice_Total BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Calc_On_Taxes BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Calc_On_Wcomp BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule_Occupation Alter Column Is_Calc_Prod_Fee BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Calc_Taxes BIT NOT NULL
-GO
-Alter table capspay.Sick_Time_Accrual_Rule Alter Column Is_Carry_On_Rehire BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Cfwt_Exempt BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Cfwt_Exempt BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Cfwt_Exempt BIT NOT NULL
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Detail Alter Column Is_Change_Into BIT NOT NULL
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Detail Alter Column Is_Change_Out BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Check BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Check_Numbers_Assigned BIT NOT NULL
-GO
-Alter table capspay.Sys_Printer Alter Column Is_Check_Printer BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Check_Reissue BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Check_Reissue BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Checks_Printed BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_User Alter Column Is_Client_Coordinator BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Class Alter Column Is_Commission BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Commissionable BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Commissionable BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Commissionable BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Commissionable BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Compable BIT NOT NULL
-GO
-Alter table capspay.Su_Paytype_Mapping Alter Column Is_Compable BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Compable BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Compable BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Compable BIT NOT NULL
-GO
-Alter table capspay.Em_Employee Alter Column Is_Corp_Ind BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Alter Column Is_Counts_To_2_Consec_Idle BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Alter Column Is_Counts_To_Consec BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Alter Column Is_Counts_To_Workweek BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_Credit_Fwt BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Crystal BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Audit Alter Column Is_Crystal BIT NOT NULL
-GO
-Alter table capspay.Rp_Submit_Report_Audit Alter Column Is_Crystal BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Database_Connection BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column Is_Day_Ended_In_Gold BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Dd_Created BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Column Alter Column Is_Deduct BIT NOT NULL
-GO
-Alter table capspay.Vi_Interface_Timecard Alter Column Is_Deduction BIT NOT NULL
-GO
-Alter table capspay.Vi_Interface_Timecard_Deduction Alter Column Is_Deduction BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Deductions_Calced BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Fee Alter Column Is_Default BIT NOT NULL
-GO
-Alter table capspay.Cl_Project_Batch_Fee Alter Column Is_Default BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Fee Alter Column Is_Default BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_States Alter Column Is_Default_Fed_W4 BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Default_On_Prod BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Default_On_Prod BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Default_Sui_On_Res BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Default_Wc_On_Res BIT NOT NULL
-GO
-Alter table capspay.Aa_Bank Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Aa_Bank_Check_Num_Audit Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Aa_Eor Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Aa_Eor_Sui Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Aa_Signatory Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.As_Day_Type_Code Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.As_Expense_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.As_Expense_Definition Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.As_Expense_Scale_Rate Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.As_Other_Pay_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.As_Other_Pay_Definition Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.As_Other_Pay_Scale_Rate Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ax_Agent Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ax_Disk_Format Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ax_Office Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ax_Product_Line Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ax_Sales_Person Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ax_Union_Holiday Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ax_Union_Local Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ax_Work_Comp_Def Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ax_Work_Comp_Mapping Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cc_Acct_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cc_Benefit_Group Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cc_Cat_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cc_Cost_Code Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cc_Cost_Group Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cc_Cost_Group_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cc_Cost_Group_Overhead Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cc_Overhead_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Class Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Gl Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Wcomp Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cf_Wc_Code Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cf_Wc_Group Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cf_Wc_State Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Benefit_Project_Mapping Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Benefit_Sub_Project_Mapping Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Budget_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Benefit_Grp Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Billing_Contact Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Billing_Pool Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Contract Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Coordinators Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Costcode_Mapping Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Fee Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Fee_Loc Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Ot_Prem_Mult Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Prod_Job_Num Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Salesperson Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Sui Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Client_Venue_Load_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Department Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Project_Batch_Fee Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Project_Benefit_Grp Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Project_Category Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Project_Contract Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Project_Location Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Project_Payfreq_Override Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Cl_Project_Special_Rule Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Em_Employee Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Em_Occupation Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Em_Project_Employee Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Em_Project_Employee_Expense Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Address Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Client_Rehire Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Deduction Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Garnishment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Garnishment_Credit Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_I9 Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_I9_Document_Check_List Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Master Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Minor_Trust_Fund Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Payment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_W4_Fed Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_W4_State Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Loan_Out_Corp Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Loan_Out_Corp_State Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Mapping Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Rule Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Rule_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Change_Of_Day_Rule_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Pay_Band Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Pay_Band_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract_Hire_Location Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract_Work_Location Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Min_Call_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Header Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Multiplier Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Multiplier_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Prod_Fee_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Assignment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Rule_Long_Day Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Rule_Long_Day_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Scale_Rate Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule_Occupation Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_State_Min_Wage Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Union_Contract Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Union_Contract_Benefit_Group Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Hg_Union_Contract_Deduction Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Mpiphp_Qualifying_Period Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Billing Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Deduction Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Defaults Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Expense_Costcode_Mapping Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Fee Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Gross_Costcode_Mapping Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Other_Pay_Costcode_Mapping Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Deduction_Class Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Deduction_Limit Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Deduction_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Futa_Credit_Reduction Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Futa_Credit_Reduction_Billing Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Garnishment_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Gl_Acct Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Messages Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Sheet Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type_Fee_Class Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Limits Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry_Client Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry_Location Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Payment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_States Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_States_Non_Res_Cert Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type_Rate Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Vendor Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ps_Deduction Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ps_Eor_Tax Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ps_Garnishment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ps_Gtn_Messages Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ps_Pay_Sheet Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Ps_Payment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Category Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Param Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Category Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Column Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group_Detail Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group_Detail_Project Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Param Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Securable Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Sick_Time_Accrual_Rule Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Hire_Location Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Holiday_Date Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Holiday_Def Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Location Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Lookup Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Paytype_Mapping Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Tax_Rate Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Text Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Versions Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Work_Status Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Su_Work_Zone Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Sys_Printer Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_Role Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_Role_Securable Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_Securable Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_User Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_User_Role Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Sys_System_Status Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Deduction Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Tk Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Type Alter Column Is_Deleted BIT NOT NULL
-GO
-Alter table capspay.Pr_Deduction_Type Alter Column Is_Dga_Ee_Pension BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee Alter Column Is_Direct_Deposit BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Disallow_Hourly_Guarantee BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Disallow_Pay_Daily BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Disallow_Pay_Hourly BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Disallow_Pay_Weekly BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Display_Mp_Msg BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group Alter Column Is_Edit_Copies BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group_Detail Alter Column Is_Edit_Copies BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Group_Detail_Project Alter Column Is_Edit_Copies BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Egnyte BIT NOT NULL
-GO
-Alter table capspay.Hg_Rule_Long_Day Alter Column Is_Elapsed_Hours BIT NOT NULL
-GO
-Alter table capspay.Sick_Time_Accrual_Processed_Data Alter Column Is_Eligible BIT NOT NULL
-GO
-Alter table capspay.Sick_Time_Accrual_Processed_History_Data Alter Column Is_Eligible BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Email_Reports_To_Client BIT NOT NULL
-GO
-Alter table capspay.Ps_Eor_Tax Alter Column Is_Employee_Tax BIT NOT NULL
-GO
-Alter table capspay.Cf_Wc_State Alter Column Is_Employee_Workers_Comp BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type Alter Column Is_Employer BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_User Alter Column Is_Enforce_Password_Expire BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_Eor_Tax BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Error BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Sheet Alter Column Is_Error BIT NOT NULL
-GO
-Alter table capspay.Ps_Pay_Sheet Alter Column Is_Error BIT NOT NULL
-GO
-Alter table capspay.Rp_Print_Audit Alter Column Is_Error BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Audit Alter Column Is_Error BIT NOT NULL
-GO
-Alter table capspay.Rp_Submit_Report_Audit Alter Column Is_Error BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Etc_Batch BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Garnishment Alter Column Is_Exclude_401K BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type Alter Column Is_Exclude_Billing BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_Exclude_Client BIT NOT NULL
-GO
-Alter table capspay.Cf_Wc_Group Alter Column Is_Exclude_Corp BIT NOT NULL
-GO
-Alter table capspay.Cf_Wc_State Alter Column Is_Exclude_Corp BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type Alter Column Is_Exclude_Eor BIT NOT NULL
-GO
-Alter table capspay.Hg_Union_Contract_Deduction Alter Column Is_Exclude_Hol BIT NOT NULL
-GO
-Alter table capspay.Hg_Union_Contract_Deduction Alter Column Is_Exclude_Vac BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Exclude_Wcomp BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule_Occupation Alter Column Is_Executive BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Executive_Pay BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Exempt_Fica BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Exempt_Futa BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Exempt_Fwt BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Exempt_Ind BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Exempt_Lwt BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Exempt_Medi BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Exempt_Sdi BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Exempt_Suta BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Exempt_Swt BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Expense BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Expense BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Expense BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Expense BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee Alter Column Is_Expense_On_Sep_Check BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Exportpdf BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type Alter Column Is_Fed BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Column Alter Column Is_Fee BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Feesable BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Feesable BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Feesable BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Feesable BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Finalized BIT NOT NULL
-GO
-Alter table capspay.Rp_Param Alter Column Is_Fixed_Dependent BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Flagged BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_Flat BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Billing_Deduction Alter Column Is_Flat BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Billing_Fee Alter Column Is_Flat BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Billing_Tax Alter Column Is_Flat BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Billing_Workers_Comp Alter Column Is_Flat BIT NOT NULL
-GO
-Alter table capspay.Cl_Project_Batch_Fee Alter Column Is_Flat_Fee_For_Batch BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Fee Alter Column Is_Flat_Fee_For_Batch BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Force_Garnishments_Refund BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Force_Mtf_Refund BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Force_No_Fringe_Calc BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Force_Prem_Ot_Based_10 BIT NOT NULL
-GO
-Alter table capspay.Aa_Eor Alter Column Is_Force_Sui_On_Res BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Force_Sui_On_Res BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Force_Wc_On_Res BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Force_Zero_Scale BIT NOT NULL
-GO
-Alter table capspay.As_Expense_Definition Alter Column Is_Fringeable BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Fringeable BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Fringeable BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Fringeable BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Fringes_Calced BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_From_Calc BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_W4_Fed Alter Column Is_Fwt_Exempt BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Generic_Disk_Export BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Gl_Breakdown BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Header Alter Column Is_Gold_Calc_Elapsed BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Alter Column Is_Gold_Time_Round_1St_Hour BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Gold_Time_Supported BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Defaults Alter Column Is_Grace_Meal1 BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Defaults Alter Column Is_Grace_Meal2 BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Grace_Period_2_Diff BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Defaults Alter Column Is_Grace_Wrap BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Gtn_Ran BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Half_Day_Allowed BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Class Alter Column Is_Handle BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Hide_Drive_Time BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Hide_Drive_Time BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Hide_Gross_From_Project_User BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Hide_Guarantee_Hrs BIT NOT NULL
-GO
-Alter table capspay.Su_Location Alter Column Is_Hide_On_External BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Hire_Locations_Not_Required BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Type Alter Column Is_Holiday BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Holiday BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Holiday BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Holiday BIT NOT NULL
-GO
-Alter table capspay.Su_Paytype_Mapping Alter Column Is_Holidayable BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Holidayable BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column Is_Hourcard_Day BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule Alter Column Is_Idle_Before_After_Ok BIT NOT NULL
-GO
-Alter table capspay.Rp_Param Alter Column Is_Ignore_If_Empty BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Param Alter Column Is_Ignore_If_Empty BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Ignore_Premium_Ot BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Ignore_Premium_Ot BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Ignore_Producers_Week BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Incl_Gross BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Incl_Holiday BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Incl_Idle_Day BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Incl_Mkup_Am BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Detail Alter Column Is_Incl_Mkup_Am BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Alter Column Is_Incl_Mkup_Am BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Incl_Mkup_Pm BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Detail Alter Column Is_Incl_Mkup_Pm BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Alter Column Is_Incl_Mkup_Pm BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Incl_Travel_Am BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Detail Alter Column Is_Incl_Travel_Am BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Alter Column Is_Incl_Travel_Am BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Incl_Travel_Day BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Incl_Travel_Pm BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Detail Alter Column Is_Incl_Travel_Pm BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Alter Column Is_Incl_Travel_Pm BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Incl_Vacation BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Alter Column Is_Include_Day_In_Wkly_Guar BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Include_Expenses BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule_Detail Alter Column Is_Include_In_Wkly_Ot_Total BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Include_Ld BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Include_Mp BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Include_Np BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Include_Pf BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Include_Rv BIT NOT NULL
-GO
-Alter table capspay.Hg_Rule_Long_Day Alter Column Is_Include_Travel BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_User Alter Column Is_Internal_Ops BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Internal_Use BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Internal_Use BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_W4_Fed Alter Column Is_Irs_Status_Lock BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Kodak_Report BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Last_Meal_Walking_Allowed BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Address Alter Column Is_Latest BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_W4_Fed Alter Column Is_Latest BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type Alter Column Is_Local BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_User Alter Column Is_Locked BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Address Alter Column Is_Mailing_Active BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_I9_Document_Check_List Alter Column Is_Mandatory BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Meal_2_Same_As_Meal_1 BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Alter Column Is_Meal_Interval_1_Pay_Hour BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Alter Column Is_Meal_Interval_2_Pay_Hour BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Alter Column Is_Meal_Interval_3_Pay_Hour BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Alter Column Is_Meal_Interval_4_Pay_Hour BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Meal Alter Column Is_Meal_Interval_5_Pay_Hour BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Meal_Nd_In_Gold_Time BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Meals_Nd BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Garnishment Alter Column Is_Min_Wage_X30 BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Misc BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Misc BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Misc BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Misc BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Alter Column Is_Multi_Band BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Alter Column Is_Multi_Gold_Time_Rule BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Multiple BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Multiple BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Multiple BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule Alter Column Is_Must_Be_Day_1_5 BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Ndb_Allowed BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Defaults Alter Column Is_Ndb_Flag BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Negative_Adjustment BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Net_Returned BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_New_Commercial BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_No_Bill_Futa_Cr BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_No_Billing_Cutoffs BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_No_Billing_Cutoffs BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_No_Pension BIT NOT NULL
-GO
-Alter table capspay.Ax_Union_Local Alter Column Is_Non_Union BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Non_Union BIT NOT NULL
-GO
-Alter table capspay.Ps_Deduction Alter Column Is_Not_Taken BIT NOT NULL
-GO
-Alter table capspay.Ps_Garnishment Alter Column Is_Not_Taken BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Deduction Alter Column Is_Not_Taken BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule_Occupation Alter Column Is_Nymtf BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_On_Call_Ind BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_On_Call_Pay_Gold_Ot_Only BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_On_Call_Pay_Ld BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_On_Call_Pay_Mp BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_On_Call_Pay_Np BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_On_Call_Pay_Rv BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_On_Call_Pay_Same_As_Non_Exempt BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_On_Hold BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_On_Prod BIT NOT NULL
-GO
-Alter table capspay.Em_Project_Employee Alter Column Is_On_Producer_Week BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_One_Idle_Breaks_Wk BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Deduction Alter Column Is_One_Time_Deduction BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Option_To_Waive_Mp BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Header Alter Column Is_Ot_Calc_Elapsed BIT NOT NULL
-GO
-Alter table capspay.Cf_Wc_Group Alter Column Is_Ot_Premium BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Other_Pay BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Other_Pay BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Other_Pay BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Override_Consec_Days BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Override_Pay_Amount BIT NOT NULL
-GO
-Alter table capspay.Em_Project_Employee Alter Column Is_Overtime_Exempt BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Overtime_Pay BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Payment Alter Column Is_Paperless_Check_Stub BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Pay_2Nd_Meal BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Detail Alter Column Is_Pay_At_1X_Only BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Pay_At_Scale_Rate BIT NOT NULL
-GO
-Alter table capspay.Em_Project_Employee Alter Column Is_Pay_Expense_Sep_Check BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Detail Alter Column Is_Pay_On_1X_Only BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Detail Alter Column Is_Pay_On_Gold_Time BIT NOT NULL
-GO
-Alter table capspay.Em_Occupation Alter Column Is_Pay_Premium_Ot BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Pay_Premium_Ot BIT NOT NULL
-GO
-Alter table capspay.Hg_Prod_Fee_Assignment Alter Column Is_Pay_Prod_Fee BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Pay_Prod_Fee BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Pay_Short_Week_Studio BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee Alter Column Is_Pay_To_Agent BIT NOT NULL
-GO
-Alter table capspay.Ps_Pay_Sheet Alter Column Is_Pay_To_Agent BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Pay_To_Employee BIT NOT NULL
-GO
-Alter table capspay.As_Other_Pay_Definition Alter Column Is_Pay_Using_Occ_Scale_Rate BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Pay_Wkly_Unworked_Hrs_At_1X BIT NOT NULL
-GO
-Alter table capspay.Hg_Night_Premium_Detail Alter Column Is_Pay_Worked_Only BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Column Alter Column Is_Payment BIT NOT NULL
-GO
-Alter table capspay.Sick_Time_Accrual_Rule Alter Column Is_Payout BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Payout_Holiday BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Payout_Ot_Only BIT NOT NULL
-GO
-Alter table capspay.Tc_Fringe Alter Column Is_Payout_Pending BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Payout_St_Only BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Payout_Vacation BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Audit Alter Column Is_Pdf_Only BIT NOT NULL
-GO
-Alter table capspay.Rp_Submit_Report_Audit Alter Column Is_Pdf_Only BIT NOT NULL
-GO
-Alter table capspay.Ps_Eor_Tax Alter Column Is_Pending BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Class Alter Column Is_Pension BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Type Alter Column Is_Pension BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Pensionable BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Column Alter Column Is_Perf BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Portal_To_Portal BIT NOT NULL
-GO
-Alter table capspay.Hg_Rest_Violation_Rule_Detail Alter Column Is_Portal_To_Portal BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Prev_Wk_Consec_Days BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Header Alter Column Is_Prev_Wk_Consec_Days BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Prior_Year_W2 BIT NOT NULL
-GO
-Alter table capspay.Sick_Time_Accrual_Caps_Weekly_Data Alter Column Is_Processed BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Punch Alter Column Is_Processed BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type Alter Column Is_Rate_Available BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Reduce_Fwt_To_Avoid_Recoup BIT NOT NULL
-GO
-Alter table capspay.Hg_Union_Contract_Deduction Alter Column Is_Reduce_Pensionable_Wages BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Reduce_Swt_To_Avoid_Recoup BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Regular_Pay BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Type Alter Column Is_Replace_Billing_Taxes BIT NOT NULL
-GO
-Alter table capspay.Hg_Rule_Long_Day Alter Column Is_Replace_Hours_After_Penalty BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Non_Symmetry Alter Column Is_Replace_Other_Local_Tax BIT NOT NULL
-GO
-Alter table capspay.Sys_Printer Alter Column Is_Report_Printer BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Param Alter Column Is_Required BIT NOT NULL
-GO
-Alter table capspay.Em_Project_Employee Alter Column Is_Restrict_To_8_Per_Day BIT NOT NULL
-GO
-Alter table capspay.Pr_Deduction_Type Alter Column Is_Restrict_To_Client BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Reviewed BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Run_By_Cpjn BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Run_By_Invoice BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Rxd_From_Client BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Same_Bump_On_Premium_Day BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Scale_Ot_Ind BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Send_Check_To_Client BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Send_Check_To_Client BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Line Alter Column Is_Send_To_Am BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Payment Alter Column Is_Send_To_Gl BIT NOT NULL
-GO
-Alter table capspay.Pr_Invoice_Group Alter Column Is_Sent_To_Accounting BIT NOT NULL
-GO
-Alter table capspay.Ps_Payment Alter Column Is_Sep_Expense BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Session BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Session BIT NOT NULL
-GO
-Alter table capspay.Aa_Bank Alter Column Is_Share BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Show_Hours BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Show_Location BIT NOT NULL
-GO
-Alter table capspay.Su_Text Alter Column Is_Show_On_Invoice BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Sick_Time_Accrual BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Sick_Time_Accrual BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header Alter Column Is_Sick_Time_Accrual BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Sicktime_Accrual BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_W4_Fed Alter Column Is_Specify_Sui_State BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Split BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Deduction Alter Column Is_Split BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Split BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross_Old Alter Column Is_Split BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Master Alter Column Is_Ssn_Verified BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule Alter Column Is_Standard_Rule BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type Alter Column Is_State BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Stay_On_Day7_Until_Break BIT NOT NULL
-GO
-Alter table capspay.Hg_Meal_Penalty_Detail Alter Column Is_Subtract_Meal_In_Gold_Time BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_W4_Fed Alter Column Is_Sui_Res_State BIT NOT NULL
-GO
-Alter table capspay.Hg_Contract Alter Column Is_Sunday_Is_Day_7 BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Header Alter Column Is_Sunday_Is_Day_7 BIT NOT NULL
-GO
-Alter table capspay.Sys_Security_User Alter Column Is_Supervisor_Flag BIT NOT NULL
-GO
-Alter table capspay.As_Other_Pay_Definition Alter Column Is_Supplemental_Pay BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Supplemental_Pay BIT NOT NULL
-GO
-Alter table capspay.Ps_Eor_Tax Alter Column Is_Supplemental_Pay BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Supplemental_Pay BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Supplemental_Pay BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Supplemental_Pay BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Suppress_Daily_Guar_For_Wkly BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Suppress_Mp_Waived_Msg BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Suppress_Reg_Pay BIT NOT NULL
-GO
-Alter table capspay.Pr_Tax_Type Alter Column Is_Symmetry BIT NOT NULL
-GO
-Alter table capspay.Aa_Employee_Type Alter Column Is_Symmetry_Nra BIT NOT NULL
-GO
-Alter table capspay.Sys_System_Status Alter Column Is_System_Down BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule_Occupation Alter Column Is_Talent BIT NOT NULL
-GO
-Alter table capspay.Su_Minor_Trust Alter Column Is_Talent_Only BIT NOT NULL
-GO
-Alter table capspay.As_Expense_Definition Alter Column Is_Taxable BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Class Alter Column Is_Taxable BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Taxable BIT NOT NULL
-GO
-Alter table capspay.Su_Paytype_Mapping Alter Column Is_Taxable BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Taxable BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Taxable BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Taxable BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk1_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk1_Req BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk10_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk10_Req BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk2_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk2_Req BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk3_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk3_Req BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk4_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk4_Req BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk5_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk5_Req BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk6_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk6_Req BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk7_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk7_Req BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk8_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk8_Req BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk9_Allow BIT NOT NULL
-GO
-Alter table capspay.Su_Tracking_Key_Set Alter Column Is_Tk9_Req BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Travel_At_Ot_Prem_Rate BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Travel_At_Ot_Prem_Rate BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Alter Column Is_Travel_In_Min_Call BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Detail Alter Column Is_Travel_Outside_Mc_Counts_To_Gold BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column Is_Truck_Loading_Bump BIT NOT NULL
-GO
-Alter table capspay.Pr_Deduction_Type Alter Column Is_Union_Deduction BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Unlock_Comm_Occ_Pay_Rates BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Usage BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Usage BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Usage BIT NOT NULL
-GO
-Alter table capspay.Aa_Bank Alter Column Is_Use_Ap BIT NOT NULL
-GO
-Alter table capspay.Aa_Bank Alter Column Is_Use_Ar_So BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Use_Costcode_Mapping BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Use_Costcode_Mapping BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Use_French_Hours BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Use_French_Hours BIT NOT NULL
-GO
-Alter table capspay.Aa_Bank Alter Column Is_Use_Pr BIT NOT NULL
-GO
-Alter table capspay.Rp_Report_Audit Alter Column Is_User_Viewable BIT NOT NULL
-GO
-Alter table capspay.Rp_Submit_Report_Audit Alter Column Is_User_Viewable BIT NOT NULL
-GO
-Alter table capspay.Rp_Report Alter Column Is_Usercol BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Type Alter Column Is_Vacation BIT NOT NULL
-GO
-Alter table capspay.Pr_Pay_Type Alter Column Is_Vacation BIT NOT NULL
-GO
-Alter table capspay.Tc_Expense Alter Column Is_Vacation BIT NOT NULL
-GO
-Alter table capspay.Tc_Other_Pay Alter Column Is_Vacation BIT NOT NULL
-GO
-Alter table capspay.Su_Paytype_Mapping Alter Column Is_Vacationable BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Gross Alter Column Is_Vacationable BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Venue_Const_Time BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Venue_High_Time BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Venue_Job_Title_Day_Split BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Venue_Loading_Time BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Venue_Maint_Costcode_Time BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column Is_Venue_Meal_Paid BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Venue_Rigging_Time BIT NOT NULL
-GO
-Alter table capspay.Ax_Office Alter Column Is_Virtual_Office BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Header_Adjustment Alter Column Is_Void_Check BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Wage_Base_Per_Client BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Waive_2_Of_150 BIT NOT NULL
-GO
-Alter table capspay.Cl_Client Alter Column Is_Waive_Mp BIT NOT NULL
-GO
-Alter table capspay.Cl_Project Alter Column Is_Waive_Mp BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch Alter Column Is_Waive_Mp BIT NOT NULL
-GO
-Alter table capspay.Pa_Batch_Defaults Alter Column Is_Walking_Meal BIT NOT NULL
-GO
-Alter table capspay.Cf_Fee_Class Alter Column Is_Wc BIT NOT NULL
-GO
-Alter table capspay.Hg_Schedule Alter Column Is_Weekly_Ot BIT NOT NULL
-GO
-Alter table capspay.Fr_Fringe_Type Alter Column Is_Welfare BIT NOT NULL
-GO
-Alter table capspay.Hg_Ot_Rule_Header Alter Column Is_Wk_Tot_Include_Travel BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Day Alter Column Is_Wk_Tot_Include_Travel BIT NOT NULL
-GO
-Alter table capspay.Hg_Consec_Day_Rule Alter Column Is_Work BIT NOT NULL
-GO
-Alter table capspay.Eo_Eor_Employee_Deduction Alter Column Is_Zero_Net BIT NOT NULL
-GO
-Alter table capspay.Hg_Union_Contract_Deduction Alter Column Is_Zero_Net BIT NOT NULL
-GO
-Alter table capspay.Tc_Timecard_Deduction Alter Column Is_Zero_Net BIT NOT NULL
-GO
-------------------
 
 
+
+
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Waive_Mp1 Default ((0)) FOR G_Is_Waive_Mp1
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Waive_Mp2 Default ((0)) FOR G_Is_Waive_Mp2
+GO
+
+
+
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Work Default ((0)) FOR G_Is_Work
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_On_Prod Default ((0)) FOR G_Is_On_Prod
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Idle Default ((0)) FOR G_Is_Idle
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Holiday Default ((0)) FOR G_Is_Holiday
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Travel Default ((0)) FOR G_Is_Travel
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Ndb Default ((0)) FOR G_Is_Ndb
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Half_Day Default ((0)) FOR G_Is_Half_Day
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Walking_M1 Default ((0)) FOR G_Is_Walking_M1
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Walking_M2 Default ((0)) FOR G_Is_Walking_M2
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Wet Default ((0)) FOR G_Is_Wet
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Smoke Default ((0)) FOR G_Is_Smoke
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Dust Default ((0)) FOR G_Is_Dust
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Snow Default ((0)) FOR G_Is_Snow
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_G_Is_Wig Default ((0)) FOR G_Is_Wig
+GO
+
+
+
+
+
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Day_Ended_In_Gold Default ((0)) FOR Is_Day_Ended_In_Gold
+GO
+
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Wk_Tot_Include_Travel Default ((0)) FOR Is_Wk_Tot_Include_Travel
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Truck_Loading_Bump Default ((0)) FOR Is_Truck_Loading_Bump
+GO
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Venue_Meal_Paid Default ((0)) FOR Is_Venue_Meal_Paid
+GO
+
+Alter table capspay.Tc_Timecard_Day Add Constraint DF_Tc_Timecard_Day_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+
+
+
+Alter table capspay.Tc_Timecard_Deduction Add Constraint DF_Tc_Timecard_Deduction_Is_Split Default ((0)) FOR Is_Split
+GO
+Alter table capspay.Tc_Timecard_Deduction_Alloc Add Constraint DF_Tc_Timecard_Deduction_Alloc_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+Alter table capspay.Tc_Timecard_Expense_Alloc Add Constraint DF_Tc_Timecard_Expense_Alloc_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_G_Is_Force Default ((0)) FOR G_Is_Force
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Actual_Work Default ((0)) FOR Is_Actual_Work
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Pensionable Default ((0)) FOR Is_Pensionable
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Compable Default ((0)) FOR Is_Compable
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Billable Default ((0)) FOR Is_Billable
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Holidayable Default ((0)) FOR Is_Holidayable
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Vacationable Default ((0)) FOR Is_Vacationable
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Taxable Default ((0)) FOR Is_Taxable
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_From_Calc Default ((0)) FOR Is_From_Calc
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Override_Pay_Amount Default ((0)) FOR Is_Override_Pay_Amount
+GO
+
+
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Commissionable Default ((0)) FOR Is_Commissionable
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Expense Default ((0)) FOR Is_Expense
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Feesable Default ((0)) FOR Is_Feesable
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Misc Default ((0)) FOR Is_Misc
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Other_Pay Default ((0)) FOR Is_Other_Pay
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_Supplemental_Pay Default ((0)) FOR Is_Supplemental_Pay
+GO
+Alter table capspay.Tc_Timecard_Gross Add Constraint DF_Tc_Timecard_Gross_Is_On_Prod Default ((0)) FOR Is_On_Prod
+GO
+
+Alter table capspay.Tc_Timecard_Gross_Alloc Add Constraint DF_Tc_Timecard_Gross_Alloc_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+
+Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Override_Consec_Days Default ((0)) FOR Is_Override_Consec_Days
+GO
+Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Payout_Holiday Default ((0)) FOR Is_Payout_Holiday
+GO
+Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Payout_Vacation Default ((0)) FOR Is_Payout_Vacation
+GO
+Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Payout_Ot_Only Default ((0)) FOR Is_Payout_Ot_Only
+GO
+Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Payout_St_Only Default ((0)) FOR Is_Payout_St_Only
+GO
+
+
+
+
+Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+
+Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Flagged Default ((0)) FOR Is_Flagged
+GO
+
+
+Alter table capspay.Tc_Timecard_Header Add Constraint DF_Tc_Timecard_Header_Is_Calc_Error Default ((0)) FOR Is_Calc_Error
+GO
+
+
+
+
+
+
+
+
+
+
+
+
+Alter table capspay.Tc_Timecard_Header_Tk Add Constraint DF_Tc_Timecard_Header_Tk_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+Alter table capspay.Tc_Timecard_Punch Add Constraint DF_Tc_Timecard_Punch_Is_Processed Default ((0)) FOR Is_Processed
+GO
+Alter table capspay.Tc_Timecard_Type Add Constraint DF_Tc_Timecard_Type_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+Alter table capspay.Em_Employee Add Constraint DF_Em_Employee_Is_Corp_Ind Default ((0)) FOR Is_Corp_Ind
+GO
+Alter table capspay.Em_Employee Add Constraint DF_Em_Employee_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+Alter table capspay.Em_Occupation Add Constraint DF_Em_Occupation_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_On_Producer_Week Default ((0)) FOR Is_On_Producer_Week
+GO
+Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Overtime_Exempt Default ((0)) FOR Is_Overtime_Exempt
+GO
+Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Restrict_To_8_Per_Day Default ((0)) FOR Is_Restrict_To_8_Per_Day
+GO
+Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Allow_Pay_Below_Scale Default ((0)) FOR Is_Allow_Pay_Below_Scale
+GO
+
+Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Pay_Expense_Sep_Check Default ((0)) FOR Is_Pay_Expense_Sep_Check
+GO
+Alter table capspay.Em_Project_Employee Add Constraint DF_Em_Project_Employee_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+Alter table capspay.Em_Project_Employee_Expense Add Constraint DF_Em_Project_Employee_Expense_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+
+
+
+
+
+
+
+
+
+
+
+Alter table capspay.Eo_Eor_Employee_Garnishment Add Constraint DF_Eo_Eor_Employee_Garnishment_Is_Exclude_401K Default ((0)) FOR Is_Exclude_401K
+GO
+Alter table capspay.Eo_Eor_Employee_Garnishment Add Constraint DF_Eo_Eor_Employee_Garnishment_Is_Min_Wage_X30 Default ((0)) FOR Is_Min_Wage_X30
+GO
+
+
+
+
+Alter table capspay.Eo_Eor_Employee_I9_Document_Check_List Add Constraint DF_Eo_Eor_Employee_I9_Document_Check_List_Is_Mandatory Default ((0)) FOR Is_Mandatory
+GO
+Alter table capspay.Eo_Eor_Employee_I9_Document_Check_List Add Constraint DF_Eo_Eor_Employee_I9_Document_Check_List_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+Alter table capspay.Eo_Eor_Employee_Master Add Constraint DF_Eo_Eor_Employee_Master_Is_Ssn_Verified Default ((0)) FOR Is_Ssn_Verified
+GO
+Alter table capspay.Eo_Eor_Employee_Master Add Constraint DF_Eo_Eor_Employee_Master_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+
+
+
+
+
+
+
+
+
+
+
+Alter table capspay.Eo_Eor_Loan_Out_Corp Add Constraint DF_Eo_Eor_Loan_Out_Corp_Is_Active Default ((0)) FOR Is_Active
+GO
+Alter table capspay.Eo_Eor_Loan_Out_Corp Add Constraint DF_Eo_Eor_Loan_Out_Corp_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+Alter table capspay.Eo_Eor_Loan_Out_Corp_State Add Constraint DF_Eo_Eor_Loan_Out_Corp_State_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Waive_Mp Default ((0)) FOR Is_Waive_Mp
+GO
+
+
+
+Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Hide_Gross_From_Project_User Default ((0)) FOR Is_Hide_Gross_From_Project_User
+GO
+Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Unlock_Comm_Occ_Pay_Rates Default ((0)) FOR Is_Unlock_Comm_Occ_Pay_Rates
+GO
+Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Auto_Timecard_Refresh Default ((0)) FOR Is_Auto_Timecard_Refresh
+GO
+
+
+
+
+
+
+
+Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Active Default ((0)) FOR Is_Active
+GO
+Alter table capspay.Cl_Client Add Constraint DF_Cl_Client_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+
+
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Use_French_Hours Default ((0)) FOR Is_Use_French_Hours
+GO
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Allow_Walking_Meals Default ((0)) FOR Is_Allow_Walking_Meals
+GO
+
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Waive_Mp Default ((0)) FOR Is_Waive_Mp
+GO
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Ignore_Premium_Ot Default ((0)) FOR Is_Ignore_Premium_Ot
+GO
+
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Force_Zero_Scale Default ((0)) FOR Is_Force_Zero_Scale
+GO
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Allow_Pay_Below_Scale Default ((0)) FOR Is_Allow_Pay_Below_Scale
+GO
+
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Default_On_Prod Default ((0)) FOR Is_Default_On_Prod
+GO
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Allow_Client_Use Default ((0)) FOR Is_Allow_Client_Use
+GO
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Default_Sui_On_Res Default ((0)) FOR Is_Default_Sui_On_Res
+GO
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Default_Wc_On_Res Default ((0)) FOR Is_Default_Wc_On_Res
+GO
+
+
+
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Active Default ((0)) FOR Is_Active
+GO
+
+
+Alter table capspay.Cl_Project Add Constraint DF_Cl_Project_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+
+Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Use_French_Hours Default ((0)) FOR Is_Use_French_Hours
+GO
+Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Allow_Walking_Meals Default ((0)) FOR Is_Allow_Walking_Meals
+GO
+Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Waive_Mp Default ((0)) FOR Is_Waive_Mp
+GO
+Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Ignore_Premium_Ot Default ((0)) FOR Is_Ignore_Premium_Ot
+GO
+
+
+
+
+Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Default_On_Prod Default ((0)) FOR Is_Default_On_Prod
+GO
+Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Internal_Use Default ((0)) FOR Is_Internal_Use
+GO
+Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Rxd_From_Client Default ((0)) FOR Is_Rxd_From_Client
+GO
+Alter table capspay.Pa_Batch Add Constraint DF_Pa_Batch_Is_Deleted Default ((0)) FOR Is_Deleted
+GO
+
+--Update existing nulls to default values
+Update capspay.Cl_Client Set Is_Waive_Mp=ISNULL(Is_Waive_Mp,0)
+GO
+Update capspay.Cl_Client Set Is_Hide_Gross_From_Project_User=ISNULL(Is_Hide_Gross_From_Project_User,0)
+GO
+Update capspay.Cl_Client Set Is_Unlock_Comm_Occ_Pay_Rates=ISNULL(Is_Unlock_Comm_Occ_Pay_Rates,0)
+GO
+Update capspay.Cl_Client Set Is_Auto_Timecard_Refresh=ISNULL(Is_Auto_Timecard_Refresh,0)
+GO
+Update capspay.Cl_Client Set Is_Active=ISNULL(Is_Active,0)
+GO
+Update capspay.Cl_Client Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Cl_Project Set Is_Use_French_Hours=ISNULL(Is_Use_French_Hours,0)
+GO
+Update capspay.Cl_Project Set Is_Allow_Walking_Meals=ISNULL(Is_Allow_Walking_Meals,0)
+GO
+Update capspay.Cl_Project Set Is_Waive_Mp=ISNULL(Is_Waive_Mp,0)
+GO
+Update capspay.Cl_Project Set Is_Ignore_Premium_Ot=ISNULL(Is_Ignore_Premium_Ot,0)
+GO
+Update capspay.Cl_Project Set Is_Force_Zero_Scale=ISNULL(Is_Force_Zero_Scale,0)
+GO
+Update capspay.Cl_Project Set Is_Allow_Pay_Below_Scale=ISNULL(Is_Allow_Pay_Below_Scale,0)
+GO
+Update capspay.Cl_Project Set Is_Default_On_Prod=ISNULL(Is_Default_On_Prod,0)
+GO
+Update capspay.Cl_Project Set Is_Allow_Client_Use=ISNULL(Is_Allow_Client_Use,0)
+GO
+Update capspay.Cl_Project Set Is_Default_Sui_On_Res=ISNULL(Is_Default_Sui_On_Res,0)
+GO
+Update capspay.Cl_Project Set Is_Default_Wc_On_Res=ISNULL(Is_Default_Wc_On_Res,0)
+GO
+Update capspay.Cl_Project Set Is_Active=ISNULL(Is_Active,0)
+GO
+Update capspay.Cl_Project Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Em_Employee Set Is_Corp_Ind=ISNULL(Is_Corp_Ind,0)
+GO
+Update capspay.Em_Employee Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Em_Occupation Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Em_Project_Employee Set Is_On_Producer_Week=ISNULL(Is_On_Producer_Week,0)
+GO
+Update capspay.Em_Project_Employee Set Is_Overtime_Exempt=ISNULL(Is_Overtime_Exempt,0)
+GO
+Update capspay.Em_Project_Employee Set Is_Restrict_To_8_Per_Day=ISNULL(Is_Restrict_To_8_Per_Day,0)
+GO
+Update capspay.Em_Project_Employee Set Is_Allow_Pay_Below_Scale=ISNULL(Is_Allow_Pay_Below_Scale,0)
+GO
+Update capspay.Em_Project_Employee Set Is_Pay_Expense_Sep_Check=ISNULL(Is_Pay_Expense_Sep_Check,0)
+GO
+Update capspay.Em_Project_Employee Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Em_Project_Employee_Expense Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Eo_Eor_Employee_Garnishment Set Is_Exclude_401K=ISNULL(Is_Exclude_401K,0)
+GO
+Update capspay.Eo_Eor_Employee_Garnishment Set Is_Min_Wage_X30=ISNULL(Is_Min_Wage_X30,0)
+GO
+Update capspay.Eo_Eor_Employee_I9_Document_Check_List Set Is_Mandatory=ISNULL(Is_Mandatory,0)
+GO
+Update capspay.Eo_Eor_Employee_I9_Document_Check_List Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Eo_Eor_Employee_Master Set Is_Ssn_Verified=ISNULL(Is_Ssn_Verified,0)
+GO
+Update capspay.Eo_Eor_Employee_Master Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Eo_Eor_Loan_Out_Corp Set Is_Active=ISNULL(Is_Active,0)
+GO
+Update capspay.Eo_Eor_Loan_Out_Corp Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Eo_Eor_Loan_Out_Corp_State Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Pa_Batch Set Is_Use_French_Hours=ISNULL(Is_Use_French_Hours,0)
+GO
+Update capspay.Pa_Batch Set Is_Allow_Walking_Meals=ISNULL(Is_Allow_Walking_Meals,0)
+GO
+Update capspay.Pa_Batch Set Is_Waive_Mp=ISNULL(Is_Waive_Mp,0)
+GO
+Update capspay.Pa_Batch Set Is_Ignore_Premium_Ot=ISNULL(Is_Ignore_Premium_Ot,0)
+GO
+Update capspay.Pa_Batch Set Is_Default_On_Prod=ISNULL(Is_Default_On_Prod,0)
+GO
+Update capspay.Pa_Batch Set Is_Internal_Use=ISNULL(Is_Internal_Use,0)
+GO
+Update capspay.Pa_Batch Set Is_Rxd_From_Client=ISNULL(Is_Rxd_From_Client,0)
+GO
+Update capspay.Pa_Batch Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Expense Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Expense Set Is_Split=ISNULL(Is_Split,0)
+GO
+Update capspay.Tc_Expense Set Is_Multiple=ISNULL(Is_Multiple,0)
+GO
+Update capspay.Tc_Expense Set Is_Usage=ISNULL(Is_Usage,0)
+GO
+Update capspay.Tc_Expense Set Is_Session=ISNULL(Is_Session,0)
+GO
+Update capspay.Tc_Expense Set Is_Vacation=ISNULL(Is_Vacation,0)
+GO
+Update capspay.Tc_Expense Set Is_Holiday=ISNULL(Is_Holiday,0)
+GO
+Update capspay.Tc_Expense Set Is_Misc=ISNULL(Is_Misc,0)
+GO
+Update capspay.Tc_Expense Set Is_Expense=ISNULL(Is_Expense,0)
+GO
+Update capspay.Tc_Expense Set Is_Taxable=ISNULL(Is_Taxable,0)
+GO
+Update capspay.Tc_Expense Set Is_Compable=ISNULL(Is_Compable,0)
+GO
+Update capspay.Tc_Expense Set Is_Fringeable=ISNULL(Is_Fringeable,0)
+GO
+Update capspay.Tc_Expense Set Is_Commissionable=ISNULL(Is_Commissionable,0)
+GO
+Update capspay.Tc_Expense Set Is_Feesable=ISNULL(Is_Feesable,0)
+GO
+Update capspay.Tc_Expense Set Is_Supplemental_Pay=ISNULL(Is_Supplemental_Pay,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Multiple=ISNULL(Is_Multiple,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Usage=ISNULL(Is_Usage,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Session=ISNULL(Is_Session,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Vacation=ISNULL(Is_Vacation,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Holiday=ISNULL(Is_Holiday,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Misc=ISNULL(Is_Misc,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Expense=ISNULL(Is_Expense,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Taxable=ISNULL(Is_Taxable,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Compable=ISNULL(Is_Compable,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Fringeable=ISNULL(Is_Fringeable,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Commissionable=ISNULL(Is_Commissionable,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Feesable=ISNULL(Is_Feesable,0)
+GO
+Update capspay.Tc_Other_Pay Set Is_Supplemental_Pay=ISNULL(Is_Supplemental_Pay,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Waive_Mp1=ISNULL(G_Is_Waive_Mp1,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Waive_Mp2=ISNULL(G_Is_Waive_Mp2,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Work=ISNULL(G_Is_Work,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_On_Prod=ISNULL(G_Is_On_Prod,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Idle=ISNULL(G_Is_Idle,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Holiday=ISNULL(G_Is_Holiday,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Travel=ISNULL(G_Is_Travel,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Ndb=ISNULL(G_Is_Ndb,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Half_Day=ISNULL(G_Is_Half_Day,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Walking_M1=ISNULL(G_Is_Walking_M1,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Walking_M2=ISNULL(G_Is_Walking_M2,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Wet=ISNULL(G_Is_Wet,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Smoke=ISNULL(G_Is_Smoke,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Dust=ISNULL(G_Is_Dust,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Snow=ISNULL(G_Is_Snow,0)
+GO
+Update capspay.Tc_Timecard_Day Set G_Is_Wig=ISNULL(G_Is_Wig,0)
+GO
+Update capspay.Tc_Timecard_Day Set Is_Day_Ended_In_Gold=ISNULL(Is_Day_Ended_In_Gold,0)
+GO
+Update capspay.Tc_Timecard_Day Set Is_Wk_Tot_Include_Travel=ISNULL(Is_Wk_Tot_Include_Travel,0)
+GO
+Update capspay.Tc_Timecard_Day Set Is_Truck_Loading_Bump=ISNULL(Is_Truck_Loading_Bump,0)
+GO
+Update capspay.Tc_Timecard_Day Set Is_Venue_Meal_Paid=ISNULL(Is_Venue_Meal_Paid,0)
+GO
+Update capspay.Tc_Timecard_Day Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Timecard_Deduction Set Is_Split=ISNULL(Is_Split,0)
+GO
+Update capspay.Tc_Timecard_Deduction_Alloc Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Timecard_Expense_Alloc Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Timecard_Gross Set G_Is_Force=ISNULL(G_Is_Force,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Actual_Work=ISNULL(Is_Actual_Work,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Pensionable=ISNULL(Is_Pensionable,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Compable=ISNULL(Is_Compable,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Billable=ISNULL(Is_Billable,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Holidayable=ISNULL(Is_Holidayable,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Vacationable=ISNULL(Is_Vacationable,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Taxable=ISNULL(Is_Taxable,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_From_Calc=ISNULL(Is_From_Calc,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Override_Pay_Amount=ISNULL(Is_Override_Pay_Amount,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Commissionable=ISNULL(Is_Commissionable,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Expense=ISNULL(Is_Expense,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Feesable=ISNULL(Is_Feesable,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Misc=ISNULL(Is_Misc,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Other_Pay=ISNULL(Is_Other_Pay,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_Supplemental_Pay=ISNULL(Is_Supplemental_Pay,0)
+GO
+Update capspay.Tc_Timecard_Gross Set Is_On_Prod=ISNULL(Is_On_Prod,0)
+GO
+Update capspay.Tc_Timecard_Gross_Alloc Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Timecard_Header Set Is_Override_Consec_Days=ISNULL(Is_Override_Consec_Days,0)
+GO
+Update capspay.Tc_Timecard_Header Set Is_Payout_Holiday=ISNULL(Is_Payout_Holiday,0)
+GO
+Update capspay.Tc_Timecard_Header Set Is_Payout_Vacation=ISNULL(Is_Payout_Vacation,0)
+GO
+Update capspay.Tc_Timecard_Header Set Is_Payout_Ot_Only=ISNULL(Is_Payout_Ot_Only,0)
+GO
+Update capspay.Tc_Timecard_Header Set Is_Payout_St_Only=ISNULL(Is_Payout_St_Only,0)
+GO
+Update capspay.Tc_Timecard_Header Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Timecard_Header Set Is_Flagged=ISNULL(Is_Flagged,0)
+GO
+Update capspay.Tc_Timecard_Header Set Is_Calc_Error=ISNULL(Is_Calc_Error,0)
+GO
+Update capspay.Tc_Timecard_Header_Tk Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+Update capspay.Tc_Timecard_Punch Set Is_Processed=ISNULL(Is_Processed,0)
+GO
+Update capspay.Tc_Timecard_Type Set Is_Deleted=ISNULL(Is_Deleted,0)
+GO
+
+
+--NOT NULL Constraint Addition
+Alter table capspay.Tc_Expense Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Split BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Multiple BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Usage BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Session BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Vacation BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Holiday BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Misc BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Expense BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Taxable BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Compable BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Fringeable BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Commissionable BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Feesable BIT NOT NULL
+GO
+Alter table capspay.Tc_Expense Alter column Is_Supplemental_Pay BIT NOT NULL
+GO
+Alter table capspay.Tc_Fringe Alter column Is_Payout_Pending BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Multiple BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Usage BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Session BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Vacation BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Holiday BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Misc BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Expense BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Taxable BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Compable BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Fringeable BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Commissionable BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Feesable BIT NOT NULL
+GO
+Alter table capspay.Tc_Other_Pay Alter column Is_Supplemental_Pay BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Billing_Deduction Alter column Is_Flat BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Billing_Fee Alter column Is_Flat BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Billing_Tax Alter column Is_Flat BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Billing_Workers_Comp Alter column Is_Flat BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Waive_Mp1 BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Waive_Mp2 BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Apply_Grace_Period_1 BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Apply_Grace_Period_2 BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Apply_Wrap_Period BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Work BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_On_Prod BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Idle BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Holiday BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Travel BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Ndb BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Half_Day BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Walking_M1 BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Walking_M2 BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Wet BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Smoke BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Dust BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Snow BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Wig BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Makeup BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Additional_Spot BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Photodouble BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Integration BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Foreign_Use BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column Is_Day_Ended_In_Gold BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column G_Is_Calc_Prod_Fee BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column Is_Wk_Tot_Include_Travel BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column Is_Truck_Loading_Bump BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column Is_Venue_Meal_Paid BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column Is_Hourcard_Day BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Day Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Deduction Alter column Is_Not_Taken BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Deduction Alter column Is_One_Time_Deduction BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Deduction Alter column Is_Zero_Net BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Deduction Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Deduction Alter column Is_Split BIT NOT NULL
+GO
+
+
+Alter table capspay.Tc_Timecard_Gross Alter column G_Is_Force BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Actual_Work BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Pensionable BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Compable BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Billable BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Holidayable BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Vacationable BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Taxable BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_From_Calc BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Deleted BIT NOT NULL
+GO
+
+
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Override_Pay_Amount BIT NOT NULL
+GO
+
+
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Commissionable BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Expense BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Feesable BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Misc BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Other_Pay BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Supplemental_Pay BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_On_Prod BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Gross Alter column Is_Split BIT NOT NULL
+GO
+
+Alter table capspay.Tc_Timecard_Header Alter column Is_No_Pension BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Pay_Premium_Ot BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Override_Consec_Days BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Payout_Holiday BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Payout_Vacation BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Payout_Ot_Only BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Payout_St_Only BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_New_Commercial BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Allow_Partial_Work_Week BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Deductions_Calced BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Fringes_Calced BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Reduce_Fwt_To_Avoid_Recoup BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Reduce_Swt_To_Avoid_Recoup BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Flagged BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Cfwt_Exempt BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Sick_Time_Accrual BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header Alter column Is_Calc_Error BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Negative_Adjustment BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Adjust_Billing BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Adjust_EOR BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Void_Check BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Net_Returned BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Adjust_Orig_Geocode BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Adjust_Orig_Fed_State_W4 BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Adjust_Pending_EOR_Tax BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Check_Reissue BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Force_Mtf_Refund BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Force_Garnishments_Refund BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Adjustment Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Header_Tk Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Punch Alter column Is_Processed BIT NOT NULL
+GO
+Alter table capspay.Tc_Timecard_Type Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Em_Employee Alter column Is_Corp_Ind BIT NOT NULL
+GO
+Alter table capspay.Em_Employee Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Em_Occupation Alter column Is_Pay_Premium_Ot BIT NOT NULL
+GO
+Alter table capspay.Em_Occupation Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Em_Project_Employee Alter column Is_On_Producer_Week BIT NOT NULL
+GO
+Alter table capspay.Em_Project_Employee Alter column Is_Overtime_Exempt BIT NOT NULL
+GO
+Alter table capspay.Em_Project_Employee Alter column Is_Restrict_To_8_Per_Day BIT NOT NULL
+GO
+Alter table capspay.Em_Project_Employee Alter column Is_Allow_Pay_Below_Scale BIT NOT NULL
+GO
+Alter table capspay.Em_Project_Employee Alter column Is_Active BIT NOT NULL
+GO
+Alter table capspay.Em_Project_Employee Alter column Is_Pay_Expense_Sep_Check BIT NOT NULL
+GO
+Alter table capspay.Em_Project_Employee Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Em_Project_Employee_Expense Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee Alter column Is_Pay_To_Agent BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee Alter column Is_Direct_Deposit BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee Alter column Is_Expense_On_Sep_Check BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Address Alter column Is_Mailing_Active BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Address Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Address Alter column Is_Latest BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Client_Rehire Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Deduction Alter column Is_Billable_Deduction BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Deduction Alter column Is_Zero_Net BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Deduction Alter column Is_Active BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Deduction Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Garnishment Alter column Is_Exclude_401K BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Garnishment Alter column Is_Min_Wage_X30 BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Garnishment Alter column Is_Active BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Garnishment Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Garnishment_Credit Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_I9 Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_I9_Document_Check_List Alter column Is_Mandatory BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_I9_Document_Check_List Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Master Alter column Is_Ssn_Verified BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Master Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Minor_Trust_Fund Alter column Is_Active BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Minor_Trust_Fund Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Payment Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_Payment Alter column Is_Paperless_Check_Stub BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_W4_Fed Alter column Is_Fwt_Exempt BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_W4_Fed Alter column Is_Sui_Res_State BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_W4_Fed Alter column Is_Specify_Sui_State BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_W4_Fed Alter column Is_Irs_Status_Lock BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_W4_Fed Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_W4_Fed Alter column Is_Latest BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Employee_W4_State Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Loan_Out_Corp Alter column Is_Active BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Loan_Out_Corp Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Eo_Eor_Loan_Out_Corp_State Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Waive_Mp BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Calc_Taxes BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Use_Costcode_Mapping BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Allow_Client_Use BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Hide_Gross_From_Project_User BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Unlock_Comm_Occ_Pay_Rates BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Auto_Timecard_Refresh BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Allow_Employee_Punches BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Force_Sui_On_Res BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Force_Wc_On_Res BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Force_No_Fringe_Calc BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_No_Billing_Cutoffs BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_No_Bill_Futa_Cr BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Send_Check_To_Client BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Active BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Wage_Base_Per_Client BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Sick_Time_Accrual BIT NOT NULL
+GO
+Alter table capspay.Cl_Client Alter column Is_Egnyte BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Use_French_Hours BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Allow_Walking_Meals BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Option_To_Waive_Mp BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Waive_Mp BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Ignore_Premium_Ot BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Travel_At_Ot_Prem_Rate BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Force_Zero_Scale BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Allow_Pay_Below_Scale BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Use_Costcode_Mapping BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Default_On_Prod BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Allow_Client_Use BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Default_Sui_On_Res BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Default_Wc_On_Res BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_No_Billing_Cutoffs BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Send_Check_To_Client BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Email_Reports_To_Client BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Active BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Internal_Use BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Other_Pay BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Cfwt_Exempt BIT NOT NULL
+GO
+Alter table capspay.Cl_Project Alter column Is_Sick_Time_Accrual BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Use_French_Hours BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Allow_Walking_Meals BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Waive_Mp BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Ignore_Premium_Ot BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Allow_Premium_Ot BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Travel_At_Ot_Prem_Rate BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Ignore_Producers_Week BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Suppress_Reg_Pay BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Default_On_Prod BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Internal_Use BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Rxd_From_Client BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Deleted BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Etc_Batch BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Reviewed BIT NOT NULL
+GO
+Alter table capspay.Pa_Batch Alter column Is_Cfwt_Exempt BIT NOT NULL
+GO
+
+--Index Creation
+
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_First_Name ON CapsPay.Eo_Eor_Employee_Master (  First_Name ASC  )   INCLUDE ( Eor_Employee_Master_Id , Last_Name , Phone1 , Phone2 , SSN )  With Drop_Existing 
+GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_Is_Deleted ON CapsPay.Eo_Eor_Employee_Master (  Is_Deleted ASC  )   INCLUDE ( Eor_Employee_Master_Id , First_Name , Home_Venue , Last_Name , Middle_Initial , SSN )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_Last_Name ON CapsPay.Eo_Eor_Employee_Master (  Last_Name ASC  )   INCLUDE ( Eor_Employee_Master_Id , First_Name , Phone1 , Phone2 , SSN )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_Last_Name_First_Name ON CapsPay.Eo_Eor_Employee_Master (  Last_Name ASC  , First_Name ASC  )   INCLUDE ( Eor_Employee_Master_Id , Phone1 , Phone2 , SSN )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_SSN ON CapsPay.Eo_Eor_Employee_Master (  SSN ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Master_Email_Is_Deleted ON CapsPay.Eo_Eor_Employee_Master (  Email ASC  , Is_Deleted ASC  )   With Drop_Existing 
 GO
@@ -2903,7 +1530,11 @@ CREATE NONCLUSTERED INDEX IX_Eo_Eor_Loan_Out_Corp_Eor_Id_Is_Deleted ON CapsPay.E
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Loan_Out_Corp_Fed_Id_Is_Deleted ON CapsPay.Eo_Eor_Loan_Out_Corp (  Fed_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
 GO
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Loan_Out_Corp_State ON CapsPay.Eo_Eor_Loan_Out_Corp (  State ASC  )   With Drop_Existing 
+GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Loan_Out_Corp_Is_Deleted ON CapsPay.Eo_Eor_Loan_Out_Corp (  Is_Deleted ASC  )   INCLUDE ( Corp_Name , Eor_Loan_Out_Corp_Id )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Created_On ON CapsPay.Eo_Eor_Employee (  Created_On ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Employee_Type_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee (  Employee_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Agent_Commission , Agent_Id , Check_Memo , Created_On , Eor_Employee_Id , Eor_Employee_Master_Id , Eor_Hire_Date , Eor_Id , Eor_Loan_Out_Corp_Id , Is_Direct_Deposit , Is_Expense_On_Sep_Check , Is_Pay_To_Agent , Pay_Frequency , Source , Status , Term_Date , Update_Count , Updated_By , Updated_On , Warning_Message )  With Drop_Existing 
 GO
@@ -2929,46 +1560,6 @@ CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Is_Direct_Deposit_Is_Deleted ON Cap
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Status_Is_Deleted_Eor_Employee_Id ON CapsPay.Eo_Eor_Employee (  Status ASC  , Is_Deleted ASC  , Eor_Employee_Id ASC  )   INCLUDE ( Eor_Loan_Out_Corp_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Check_Number_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Check_Number ASC  , Is_Deleted ASC  )   INCLUDE ( Eor_Employee_Id , State_W4_Effective_Date )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Eor_Employee_Id_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Eor_Employee_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Net_Amount , Pay_Date , Pay_Period_Bw , Pay_Period_M , Pay_Period_Sa , Pay_Period_Sm , Pay_Period_W , Pay_Sheet_Id , Pay_Year , Pay_Year_Month )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX Ix_ps_pay_sheet_invoice_group_id_employee_type_id_is_deleted ON CapsPay.Ps_Pay_Sheet (  Invoice_Group_Id ASC  , Employee_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Pay_Sheet_Id , Pay_Sheet_Reprint_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX Ix_ps_pay_sheet_invoice_group_id_is_deleted ON CapsPay.Ps_Pay_Sheet (  Invoice_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Employee_Type_Id , Eor_Employee_Address_Res_Id , Eor_Employee_Id , Eor_Employee_W4_Fed_Id , Is_Pay_To_Agent , Net_Amount , Pay_Date , Pay_Period_Bw , Pay_Period_D , Pay_Period_M , Pay_Period_Q , Pay_Period_Sa , Pay_Period_Sm , Pay_Period_W , Pay_Year , Pay_Year_Month , Payee , Ssn , State_W4_Effective_Date )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Is_Deleted ASC  )   INCLUDE ( Agent_Id , Check_Number , Employee_Type_Id , Eor_Employee_Address_Mail_Id , Eor_Employee_Address_Res_Id , Eor_Employee_Id , Eor_Employee_W4_Fed_Id , Eor_Loan_Out_Corp_Id , First_Name , Invoice_Group_Id , Is_Pay_To_Agent , Last_Name , Middle_Initial , Pay_Date , Pay_Frequency , Pay_Period_Bw , Pay_Period_D , Pay_Period_Q , Pay_Period_Sa , Pay_Period_Sm , Pay_Period_W , Pay_Sheet_Id , Pay_Sheet_Reprint_Id , Pay_Year , Pay_Year_Month , Payee , Project_Employee_Id , Ssn )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted_Net_Amount ON CapsPay.Ps_Pay_Sheet (  Is_Deleted ASC  , Net_Amount ASC  )   INCLUDE ( Check_Number , Eor_Employee_Id , Invoice_Group_Id , Pay_Sheet_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Pay_Date_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Pay_Date ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Pay_Sheet_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Pay_Sheet_Reprint_Id_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Pay_Sheet_Reprint_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Pay_Sheet_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Payee_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Payee ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Ssn_Is_Deleted ON CapsPay.Ps_Pay_Sheet (  Ssn ASC  , Is_Deleted ASC  )   INCLUDE ( Employee_Type_Id , Eor_Employee_Id , Invoice_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cf_Wc_State_Is_Deleted ON CapsPay.Cf_Wc_State (  Is_Deleted ASC  )   INCLUDE ( Effective_Date , Is_Based_On_Hours , Is_Employee_Workers_Comp , Is_Exclude_Corp , Limit , Rate , State , sub_wc_code , Wc_Code_Id , Wc_Group_Id , Wc_State_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cf_Wc_State_Is_Deleted_Is_Employee_Workers_Comp ON CapsPay.Cf_Wc_State (  Is_Deleted ASC  , Is_Employee_Workers_Comp ASC  )   INCLUDE ( Effective_Date , Rate , State , Wc_Code_Id , Wc_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_cf_wc_state_Is_Employee_Workers_Comp ON CapsPay.Cf_Wc_State (  Is_Employee_Workers_Comp ASC  )   INCLUDE ( Effective_Date , State , Wc_Code_Id , Wc_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cf_Wc_State_Is_Employee_Workers_Comp_Effective_Date ON CapsPay.Cf_Wc_State (  Is_Employee_Workers_Comp ASC  , Effective_Date ASC  )   INCLUDE ( State , Wc_Code_Id , Wc_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_cf_wc_state_Wc_Group_Id_Is_Deleted ON CapsPay.Cf_Wc_State (  Wc_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Is_Based_On_Hours , Is_Employee_Workers_Comp , Is_Exclude_Corp , Limit , Rate , State , Wc_Code_Id , Wc_State_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_cf_wc_state_Wc_Group_Id_Is_Employee_Workers_Comp_Effective_Date ON CapsPay.Cf_Wc_State (  Wc_Group_Id ASC  , Is_Employee_Workers_Comp ASC  , Effective_Date ASC  )   INCLUDE ( State , Wc_Code_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_cf_wc_state_Wc_Group_Id_State_Is_Deleted ON CapsPay.Cf_Wc_State (  Wc_Group_Id ASC  , State ASC  , Is_Deleted ASC  )   INCLUDE ( Effective_Date , Is_Employee_Workers_Comp , Rate , sub_wc_code , Updated_On , Wc_Code_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Su_Text_Parent_Key_Is_Deleted ON CapsPay.Su_Text (  Parent_Key ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Su_Text_Parent_Table_Is_Deleted ON CapsPay.Su_Text (  Parent_Table ASC  , Is_Deleted ASC  )   INCLUDE ( Parent_Key )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Su_Text_Parent_Table_Parent_Key_Is_Deleted ON CapsPay.Su_Text (  Parent_Table ASC  , Parent_Key ASC  , Is_Deleted ASC  )   INCLUDE ( Comment )  With Drop_Existing 
-GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Is_Compable_Is_Deleted ON CapsPay.Tc_Timecard_Gross (  Is_Compable ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num_Id , G_Mult , Geocode , Pay_Type , Project_Location_Id , Schedule_Occupation_Id , Timecard_Day_Id , Timecard_Header_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Work_Start_Date , Work_State )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX Ix_tc_timecard_gross_is_deleted ON CapsPay.Tc_Timecard_Gross (  Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num_Id , Contract_Id , Exp_Mask , G_Calc_Pay_Rate , G_Gross , G_Hours , G_Pension_Hours , Hourly_Scale_Rate , Is_Expense , Is_Taxable , Occupation_Id , Pay_Rate , Pay_Type , Pay_Type_Id , Project_Employee_Id , Project_Location_Id , Rev_Mask , Schedule_Occupation_Id , Tc_Timecard_Day_Hnw_Payout_Id , Timecard_Day_Id , Timecard_Gross_Id , Timecard_Header_Id , Tk1_Val , Union_Local_Id , Work_End_Date , Work_Start_Date , Work_State )  With Drop_Existing 
@@ -2991,7 +1582,11 @@ CREATE NONCLUSTERED INDEX Ix_tc_timecard_gross_timecard_header_id_is_deleted ON 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Schedule_Occupation_Id_Is_Deleted ON CapsPay.Tc_Timecard_Gross (  Schedule_Occupation_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id )  With Drop_Existing 
 GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Pay_Type_Id ON CapsPay.Tc_Timecard_Gross (  Pay_Type_Id ASC  )   INCLUDE ( Timecard_Header_Id )  With Drop_Existing 
+GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Batch_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header (  Batch_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Check_Memo , Client_Prod_Job_Num_Id , Contract_Id , Eor_Employee_Id , Estimated_Gross , Hire_Location_Id , Hourly_Ot_Rate , Hourly_Pay_Rate , Is_Calc_Error , Is_Flagged , Location_Id , Occupation_Id , Pay_Rate , Pay_Sheet_Id , Prev_Timecard_Type_Id , Project_Employee_Id , Project_Location_Id , Rate_Units , Start_Of_Week , Timecard_Header_Adjusted_From_Id , Timecard_Header_Id , Timecard_Type_Id , Total_Expenses , Total_Gross , Total_Otherpay , Union_Local_Id , Update_Count , Updated_By , Voucher_Number , Work_Period_A , Work_Period_Bw , Work_Period_D , Work_Period_M , Work_Period_Q , Work_Period_Sa , Work_Period_Sm , Work_Period_W )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Eor_Employee_Id ON CapsPay.Tc_Timecard_Header (  Eor_Employee_Id ASC  )   INCLUDE ( Timecard_Header_Id )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX Ix_tc_timecard_header_is_deleted ON CapsPay.Tc_Timecard_Header (  Is_Deleted ASC  )   INCLUDE ( Batch_Id , Client_Prod_Job_Num_Id , Eor_Employee_Id , Hire_Location_Id , Is_Cfwt_Exempt , Is_No_Pension , Location_Id , Occupation_Id , Pay_Sheet_Id , Project_Employee_Id , Project_Location_Id , Resident_Geocode , Start_Of_Week , Timecard_Header_Adjusted_From_Id , Timecard_Header_Id , Timecard_Type_Id , Voucher_Number , Work_Period_A , Work_Period_Bw , Work_Period_D , Work_Period_M , Work_Period_Q , Work_Period_Sa , Work_Period_Sm , Work_Period_W )  With Drop_Existing 
 GO
@@ -3011,9 +1606,15 @@ CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Occupation_Id_Is_Deleted ON Caps
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Pay_Sheet_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header (  Pay_Sheet_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Batch_Id , Contract_Id , Eor_Employee_Id , Is_Cfwt_Exempt , Is_Reduce_Fwt_To_Avoid_Recoup , Is_Reduce_Swt_To_Avoid_Recoup , Location_Id , Occupation_Id , Project_Employee_Id , Project_Location_Id , Rate_Units , Resident_Geocode , Start_Of_Week , Timecard_Header_Adjusted_From_Id , Timecard_Header_Id , Timecard_Type_Id , Total_Gross , Union_Local_Id , Update_Count , Updated_By , Updated_On , Work_Period_A , Work_Period_Bw , Work_Period_D , Work_Period_M , Work_Period_Q , Work_Period_Sa , Work_Period_Sm , Work_Period_W )  With Drop_Existing 
 GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Prev_Timecard_Type_Id ON CapsPay.Tc_Timecard_Header (  Prev_Timecard_Type_Id ASC  )   INCLUDE ( Timecard_Header_Id , Timecard_Type_Id )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Project_Employee_Id ON CapsPay.Tc_Timecard_Header (  Project_Employee_Id ASC  )   INCLUDE ( Batch_Id , Pay_Sheet_Id , Timecard_Header_Adjusted_From_Id , Timecard_Header_Id , Voucher_Number )  With Drop_Existing 
+GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Project_Employee_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header (  Is_Deleted ASC  , Project_Employee_Id ASC  )   INCLUDE ( Batch_Id , Client_Prod_Job_Num_Id , Contract_Id , Eor_Employee_Id , Location_Id , Occupation_Id , Pay_Rate , Pay_Sheet_Id , Start_Of_Week , Union_Local_Id , Voucher_Number , Work_Period_A , Work_Period_Bw , Work_Period_D , Work_Period_M , Work_Period_Q , Work_Period_Sa , Work_Period_Sm , Work_Period_W )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Project_Location_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header (  Project_Location_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Batch_Id )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Temp_Id ON CapsPay.Tc_Timecard_Header (  Temp_Id ASC  )   INCLUDE ( Timecard_Header_Id )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX Ix_tc_timecard_header_timecard_header_adjusted_from_id_is_deleted ON CapsPay.Tc_Timecard_Header (  Timecard_Header_Adjusted_From_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Batch_Id , Check_Memo , Client_Prod_Job_Num_Id , Contract_Id , Created_By , Estimated_Gross , Guarantee_Days , Guarantee_Hours , Hire_Location_Id , Hourly_Ot_Rate , Hourly_Pay_Rate , Is_Allow_Partial_Work_Week , Is_Calc_Error , Is_Cfwt_Exempt , Is_Deductions_Calced , Is_Flagged , Is_Fringes_Calced , Is_New_Commercial , Is_No_Pension , Is_Override_Consec_Days , Is_Pay_Premium_Ot , Is_Payout_Holiday , Is_Payout_Ot_Only , Is_Payout_St_Only , Is_Payout_Vacation , Is_Reduce_Fwt_To_Avoid_Recoup , Is_Reduce_Swt_To_Avoid_Recoup , Is_Sick_Time_Accrual , Location_Id , Min_Call_Hrs , Occupation_Id , Ot_Premium_Based_On , Pay_Freq , Pay_Rate , Pay_Sheet_Id , Prev_Timecard_Type_Id , Prior_Period_Work_Days , Project_Employee_Id , Project_Location_Id , Rate_Units , Resident_Geocode , Start_Of_Week , Temp_Id , Timecard_Header_Id , Timecard_Type_Id , Total_Expenses , Total_Gross , Total_Otherpay , Union_Local_Id , Update_Count , Updated_By , Updated_On , Voucher_Number , Work_Period_A , Work_Period_Bw , Work_Period_D , Work_Period_M , Work_Period_Q , Work_Period_Sa , Work_Period_Sm , Work_Period_W )  With Drop_Existing 
 GO
@@ -3021,11 +1622,11 @@ CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Timecard_Type_Id ON CapsPay.Tc_T
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Updated_By ON CapsPay.Tc_Timecard_Header (  Updated_By ASC  )   INCLUDE ( Batch_Id , Check_Memo , Client_Prod_Job_Num_Id , Contract_Id , Created_By , Eor_Employee_Id , Estimated_Gross , Guarantee_Days , Guarantee_Hours , Hire_Location_Id , Hourly_Ot_Rate , Hourly_Pay_Rate , Is_Allow_Partial_Work_Week , Is_Calc_Error , Is_Cfwt_Exempt , Is_Deductions_Calced , Is_Deleted , Is_Flagged , Is_Fringes_Calced , Is_New_Commercial , Is_No_Pension , Is_Override_Consec_Days , Is_Pay_Premium_Ot , Is_Payout_Holiday , Is_Payout_Ot_Only , Is_Payout_St_Only , Is_Payout_Vacation , Is_Reduce_Fwt_To_Avoid_Recoup , Is_Reduce_Swt_To_Avoid_Recoup , Is_Sick_Time_Accrual , Location_Id , Min_Call_Hrs , Occupation_Id , Ot_Premium_Based_On , Pay_Freq , Pay_Rate , Pay_Sheet_Id , Prev_Timecard_Type_Id , Prior_Period_Work_Days , Project_Employee_Id , Project_Location_Id , Rate_Units , Resident_Geocode , Start_Of_Week , Temp_Id , Timecard_Header_Adjusted_From_Id , Timecard_Header_Id , Timecard_Type_Id , Total_Expenses , Total_Gross , Total_Otherpay , Union_Local_Id , Update_Count , Updated_On , Voucher_Number , Work_Period_A , Work_Period_Bw , Work_Period_D , Work_Period_M , Work_Period_Q , Work_Period_Sa , Work_Period_Sm , Work_Period_W )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Hg_Min_Call_Assignment_Contract_Id_Is_Deleted ON CapsPay.Hg_Min_Call_Assignment (  Contract_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Budget_Type_Id , Day_Number , Day_Of_Week , Day_Type , Is_Prod , Min_Call_Hours , Number_Of_Days_Worked , Project_Category_Id , Project_Special_Rule_Id , Rpv_Min_Call_Hours , Rpv_Min_Call_Mult , Schedule_Id , Schedule_Occupation_Id , Union_Contract_Id , Work_Zone )  With Drop_Existing 
-GO
 CREATE NONCLUSTERED INDEX IX_Em_Employee_Client_Id_Is_Deleted ON CapsPay.Em_Employee (  Client_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Am_Employee_Num , Email , Employee_Id , Eor_Employee_Id , First_Name , Is_Corp_Ind , Last_Name , Ssn , Suta_State , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Em_Employee_Client_Id_Last_Name_Ssn_Am_Employee_Num_Is_Deleted ON CapsPay.Em_Employee (  Client_Id ASC  , Last_Name ASC  , Ssn ASC  , Am_Employee_Num ASC  , Is_Deleted ASC  )   INCLUDE ( Employee_Id )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Em_Employee_Eor_Employee_Id ON CapsPay.Em_Employee (  Eor_Employee_Id ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Em_Employee_Is_Deleted_Eor_Employee_Id ON CapsPay.Em_Employee (  Is_Deleted ASC  , Eor_Employee_Id ASC  )   With Drop_Existing 
 GO
@@ -3037,9 +1638,7 @@ CREATE NONCLUSTERED INDEX IX_Em_Employee_Is_Deleted_Updated_By ON CapsPay.Em_Emp
 GO
 CREATE NONCLUSTERED INDEX IX_Em_Employee_Ssn_Is_Deleted ON CapsPay.Em_Employee (  Ssn ASC  , Is_Deleted ASC  )   With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Billing_Contact_Addr_Type_Is_Deleted ON CapsPay.Cl_Client_Billing_Contact (  Addr_Type ASC  , Is_Deleted ASC  )   INCLUDE ( Addr_Line_1 , Addr_Line_2 , City , Client_Id , Production_Company , State , Zip )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Billing_Contact_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Billing_Contact (  Client_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Addr_Line_1 , Addr_Line_2 , City , Contact_First_Name , Contact_Last_Name , Country , Production_Company , State , Zip )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Em_Employee_Client_Id_Eor_Employee_Id ON CapsPay.Em_Employee (  Client_Id ASC  , Eor_Employee_Id ASC  )   INCLUDE ( Employee_Id )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_State_Effective_Date_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_State (  Effective_Date ASC  , Is_Deleted ASC  , State ASC  , Internal_Param_Name ASC  , Value ASC  )   With Drop_Existing 
 GO
@@ -3049,23 +1648,9 @@ CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_State_Is_Deleted ON CapsPay.Eo_E
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_State_Is_Deleted_Internal_Param_Name ON CapsPay.Eo_Eor_Employee_W4_State (  Is_Deleted ASC  , Internal_Param_Name ASC  )   INCLUDE ( Effective_Date , Eor_Employee_Id , Value )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Ax_Union_Holiday_Contract_Id_Is_Deleted ON CapsPay.Ax_Union_Holiday (  Contract_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_State_State ON CapsPay.Eo_Eor_Employee_W4_State (  State ASC  )   With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Ax_Union_Holiday_Contract_Id_Union_Local_Id_Is_Deleted ON CapsPay.Ax_Union_Holiday (  Contract_Id ASC  , Union_Local_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ax_Union_Holiday_Holiday_Def_Id_Is_Deleted ON CapsPay.Ax_Union_Holiday (  Holiday_Def_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Contract_Id , Union_Holiday_Id , Union_Local_Id , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ax_Union_Holiday_Is_Deleted ON CapsPay.Ax_Union_Holiday (  Is_Deleted ASC  )   INCLUDE ( Holiday_Def_Id , Union_Local_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ax_Union_Holiday_Union_Local_Id_Is_Deleted ON CapsPay.Ax_Union_Holiday (  Union_Local_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Holiday_Def_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Rp_Report_Audit_Batch_Id_Is_Error ON CapsPay.Rp_Report_Audit (  Batch_Id ASC  , Is_Error ASC  )   INCLUDE ( File_Name , Report_Audit_Id , Report_Complete_Datetime , Report_Name_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Rp_Report_Audit_Invoice_Group_Id_Is_User_Viewable_Remove_Datetime ON CapsPay.Rp_Report_Audit (  Invoice_Group_Id ASC  , Is_User_Viewable ASC  , Remove_Datetime ASC  )   INCLUDE ( Report_Audit_Id , Viewer_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Rp_Report_Audit_Remove_Datetime ON CapsPay.Rp_Report_Audit (  Remove_Datetime ASC  )   INCLUDE ( Batch_Id , Build_Elap_Time , Created_On , Eor_Id , File_Ext , File_Name , Invoice_Group_Id , Is_Crystal , Is_Error , Is_Pdf_Only , Is_User_Viewable , Project_Id , Report_Audit_Id , Report_Complete_Datetime , Report_Group_Id , Report_Id , Report_Name_Id , Report_Params , Report_Submit_Type , Security_User_Id , Viewed_Count , Viewed_Datetime , Viewer_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Rp_Report_Audit_Security_User_Id_Is_User_Viewable_Remove_Datetime ON CapsPay.Rp_Report_Audit (  Security_User_Id ASC  , Is_User_Viewable ASC  , Remove_Datetime ASC  )   INCLUDE ( Batch_Id , Build_Elap_Time , Created_On , Eor_Id , File_Ext , File_Name , Invoice_Group_Id , Is_Crystal , Is_Error , Is_Pdf_Only , Project_Id , Report_Audit_Id , Report_Complete_Datetime , Report_Group_Id , Report_Id , Report_Name_Id , Report_Params , Report_Submit_Type , Viewed_Count , Viewed_Datetime , Viewer_Id )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Em_Project_Employee_Contract_Id ON CapsPay.Em_Project_Employee (  Contract_Id ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Em_Project_Employee_Contract_Id_Is_Deleted ON CapsPay.Em_Project_Employee (  Contract_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Union_Contract_Id )  With Drop_Existing 
 GO
@@ -3085,45 +1670,9 @@ CREATE NONCLUSTERED INDEX IX_Em_Project_Employee_Union_Contract_Id_Is_Deleted ON
 GO
 CREATE NONCLUSTERED INDEX IX_Em_Project_Employee_Updated_By ON CapsPay.Em_Project_Employee (  Updated_By ASC  )   INCLUDE ( Accrual_Paid_Unworked_Hol , Card_Number , Contract_Id , Department_Id , Employee_Id , Hire_Location_Id , Is_Active , Is_Allow_Pay_Below_Scale , Is_Deleted , Is_On_Producer_Week , Is_Overtime_Exempt , Is_Pay_Expense_Sep_Check , Is_Restrict_To_8_Per_Day , Project_Employee_Id , Project_Id , Schedule_Id , Union_Contract_Id , Update_Count , Updated_On , Wcomp_Type_Code )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Client_Id_Is_Finalized_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Client_Id ASC  , Is_Finalized ASC  , Is_Deleted ASC  )   INCLUDE ( Eor_Id , Is_Executive_Pay , Pay_Date , Project_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Client_Id_Is_Sent_To_Accounting_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Client_Id ASC  , Is_Sent_To_Accounting ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Eor_Id_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Eor_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Id , Finalized_Date , Invoice_Group_Id , Invoice_Office_Id , Is_Checks_Printed , Is_Finalized , Is_Sent_To_Accounting , Office_Id , Pay_Date , Project_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Eor_Id_Is_Finalized_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Eor_Id ASC  , Is_Finalized ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Pay_Date )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Eor_Id_Is_Finalized_Is_Sent_To_Accounting_Is_Deleted_Pay_Date ON CapsPay.Pr_Invoice_Group (  Eor_Id ASC  , Is_Finalized ASC  , Is_Sent_To_Accounting ASC  , Is_Deleted ASC  , Pay_Date ASC  )   INCLUDE ( Invoice_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Is_Checks_Printed ON CapsPay.Pr_Invoice_Group (  Is_Checks_Printed ASC  )   INCLUDE ( Invoice_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Is_Deleted ASC  )   INCLUDE ( Bank_Dd_Id , Bank_Id , Client_Id , Created_On , Due_Date , Eor_Id , Finalized_Date , Invoice_Group_Id , Invoice_Office_Id , Is_Adjusted_Pre_Close_W2 , Is_Check_Numbers_Assigned , Is_Check_Reissue , Is_Checks_Printed , Is_Dd_Created , Is_Error , Is_Executive_Pay , Is_Finalized , Is_Gtn_Ran , Is_On_Hold , Is_Prior_Year_W2 , Is_Sent_To_Accounting , Office_Id , Pay_Date , Project_Id , Status , Update_Count , Updated_By , Updated_On , Wc_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Is_Error_Is_Sent_To_Accounting_Is_Deleted_Project_Id ON CapsPay.Pr_Invoice_Group (  Is_Error ASC  , Is_Sent_To_Accounting ASC  , Is_Deleted ASC  , Project_Id ASC  )   INCLUDE ( Bank_Dd_Id , Bank_Id , Client_Id , Created_On , Due_Date , Eor_Id , Finalized_Date , Invoice_Group_Id , Invoice_Office_Id , Is_Adjusted_Pre_Close_W2 , Is_Check_Numbers_Assigned , Is_Check_Reissue , Is_Checks_Printed , Is_Dd_Created , Is_Executive_Pay , Is_Finalized , Is_Gtn_Ran , Is_On_Hold , Is_Prior_Year_W2 , Office_Id , Pay_Date , Status , Update_Count , Updated_By , Updated_On , Wc_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX Ix_pr_invoice_group_is_finalized_is_deleted ON CapsPay.Pr_Invoice_Group (  Is_Finalized ASC  , Is_Deleted ASC  )   INCLUDE ( Finalized_Date , Invoice_Group_Id , Project_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Is_Finalized_Is_Deleted_Finalized_Date ON CapsPay.Pr_Invoice_Group (  Is_Finalized ASC  , Is_Deleted ASC  , Finalized_Date ASC  )   INCLUDE ( Invoice_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Is_Finalized_Is_Deleted_Is_Sent_To_Accounting ON CapsPay.Pr_Invoice_Group (  Is_Finalized ASC  , Is_Deleted ASC  , Is_Sent_To_Accounting ASC  )   INCLUDE ( Invoice_Group_Id , Invoice_Office_Id , Is_Checks_Printed , Is_On_Hold , Office_Id , Pay_Date , Status , Updated_By )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Is_Finalized_Is_Sent_To_Accounting_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Is_Finalized ASC  , Is_Sent_To_Accounting ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Invoice_Office_Id , Office_Id , Pay_Date , Status , Updated_By )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Is_Sent_To_Accounting ASC  , Is_Deleted ASC  )   INCLUDE ( Pay_Date )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Eor_Id_Is_Checks_Printed_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Eor_Id ASC  , Is_Checks_Printed ASC  , Is_Deleted ASC  )   INCLUDE ( Bank_Id , Finalized_Date , Invoice_Group_Id , Is_Finalized , Is_Sent_To_Accounting , Office_Id , Pay_Date )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Is_Finalized_Is_Checks_Printed_Is_Sent_To_Accounting_Is_On_Hold_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Is_Finalized ASC  , Is_Checks_Printed ASC  , Is_Sent_To_Accounting ASC  , Is_On_Hold ASC  , Is_Deleted ASC  )   INCLUDE ( Eor_Id , Finalized_Date , Invoice_Group_Id , Status , Updated_On )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Pay_Date_Is_Sent_To_Accounting_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Pay_Date ASC  , Is_Sent_To_Accounting ASC  , Is_Deleted ASC  )   INCLUDE ( Bank_Id , Eor_Id , Invoice_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Pay_Date_Is_Deleted ON CapsPay.Pr_Invoice_Group (  Pay_Date ASC  , Is_Deleted ASC  )   INCLUDE ( Eor_Id , Invoice_Group_Id )  With Drop_Existing 
-GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Loan_Out_Corp_State_Eor_Loan_Out_Corp_Id_Is_Deleted ON CapsPay.Eo_Eor_Loan_Out_Corp_State (  Eor_Loan_Out_Corp_Id ASC  , Is_Deleted ASC  )   INCLUDE ( State , Status )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Ax_Work_Comp_Mapping_Ax_Work_Comp_Def_Id_Is_Deleted ON CapsPay.Ax_Work_Comp_Mapping (  Ax_Work_Comp_Def_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Am_Wcomp_Code , State )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ax_Work_Comp_Mapping_State_Is_Deleted ON CapsPay.Ax_Work_Comp_Mapping (  State ASC  , Is_Deleted ASC  )   INCLUDE ( Ax_Work_Comp_Def_Id )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Loan_Out_Corp_State_State ON CapsPay.Eo_Eor_Loan_Out_Corp_State (  State ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Em_Occupation_Effective_Date_Is_Deleted ON CapsPay.Em_Occupation (  Effective_Date ASC  , Is_Deleted ASC  )   INCLUDE ( Distant_Guarantee_Days , Distant_Guarantee_Hours , Distant_Hourly_Ot_Rate , Distant_Hourly_Pay_Rate , Distant_Ot_Premium_Based_On , Distant_Pay_Rate , Distant_Prod_Fee , Distant_Prod_Fee_Cap , Distant_Tk1_Default , Distant_Tk10_Default , Distant_Tk2_Default , Distant_Tk3_Default , Distant_Tk4_Default , Distant_Tk5_Default , Distant_Tk6_Default , Distant_Tk7_Default , Distant_Tk8_Default , Distant_Tk9_Default , Guarantee_Days , Guarantee_Hours , Hourly_Ot_Rate , Hourly_Pay_Rate , Is_Pay_Premium_Ot , Min_Call_Hrs , Occupation_Id , Ot_Premium_Based_On , Pay_Rate , Prod_Fee , Prod_Fee_Cap , Prod_Fee_Units , Project_Employee_Id , Rate_Units , Schedule_Occupation_Id , Tk1_Default , Tk10_Default , Tk2_Default , Tk3_Default , Tk4_Default , Tk5_Default , Tk6_Default , Tk7_Default , Tk8_Default , Tk9_Default , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
 GO
@@ -3137,21 +1686,7 @@ CREATE NONCLUSTERED INDEX IX_Em_Occupation_Schedule_Occupation_Id_Is_Deleted ON 
 GO
 CREATE NONCLUSTERED INDEX IX_Em_Occupation_Updated_By ON CapsPay.Em_Occupation (  Updated_By ASC  )   INCLUDE ( Distant_Guarantee_Days , Distant_Guarantee_Hours , Distant_Hourly_Ot_Rate , Distant_Hourly_Pay_Rate , Distant_Ot_Premium_Based_On , Distant_Pay_Rate , Distant_Prod_Fee , Distant_Prod_Fee_Cap , Distant_Tk1_Default , Distant_Tk10_Default , Distant_Tk2_Default , Distant_Tk3_Default , Distant_Tk4_Default , Distant_Tk5_Default , Distant_Tk6_Default , Distant_Tk7_Default , Distant_Tk8_Default , Distant_Tk9_Default , Effective_Date , Guarantee_Days , Guarantee_Hours , Hourly_Ot_Rate , Hourly_Pay_Rate , Is_Deleted , Is_Pay_Premium_Ot , Min_Call_Hrs , Occupation_Id , Ot_Premium_Based_On , Pay_Rate , Prod_Fee , Prod_Fee_Cap , Prod_Fee_Units , Project_Employee_Id , Rate_Units , Schedule_Occupation_Id , Tk1_Default , Tk10_Default , Tk2_Default , Tk3_Default , Tk4_Default , Tk5_Default , Tk6_Default , Tk7_Default , Tk8_Default , Tk9_Default , Update_Count , Updated_On )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Is_Deleted ON CapsPay.Hg_Schedule (  Is_Deleted ASC  )   INCLUDE ( Schedule_Code , Schedule_Id , Timecard_Type_Id , Union_Contract_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Union_Contract_Id_Is_Deleted ON CapsPay.Hg_Schedule (  Union_Contract_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Max_Basic_Hourly_Rate )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Sys_Security_User_Role_Is_Deleted ON CapsPay.Sys_Security_User_Role (  Is_Deleted ASC  )   INCLUDE ( Security_Role_Id , Security_User_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Sys_Security_User_Role_Security_User_Id_Is_Deleted ON CapsPay.Sys_Security_User_Role (  Security_User_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Security_Role_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Sys_Security_User_Role_Security_User_Id_Security_Role_Id_Is_Deleted ON CapsPay.Sys_Security_User_Role (  Security_User_Id ASC  , Security_Role_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Security_User_Role_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Contract_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Contract (  Client_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Contract_Contract_Id_Is_Deleted ON CapsPay.Cl_Client_Contract (  Contract_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Contract_Is_Deleted ON CapsPay.Cl_Client_Contract (  Is_Deleted ASC  )   INCLUDE ( Client_Contract_Id , Client_Id , Contract_Id )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Em_Occupation_Updated_On ON CapsPay.Em_Occupation (  Updated_On ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Tk_Is_Deleted ON CapsPay.Tc_Timecard_Header_Tk (  Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id , Tk2_Val )  With Drop_Existing 
 GO
@@ -3163,51 +1698,35 @@ CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Address_Addr_Type_State_Is_Deleted_
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Address_Eor_Employee_Id_Addr_Type ON CapsPay.Eo_Eor_Employee_Address (  Eor_Employee_Id ASC  , Addr_Type ASC  )   INCLUDE ( Addr_Geocode , Addr_Line_1 , Addr_Line_2 , City , Country , Effective_Date , Is_Deleted , Is_Latest , Is_Mailing_Active , Municipality_Code , School_District_Code , State , Transit_District_Code , Update_Count , Updated_By , Updated_On , Zip )  With Drop_Existing 
 GO
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Address_State ON CapsPay.Eo_Eor_Employee_Address (  State ASC  )   With Drop_Existing 
+GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Address_State_Is_Deleted ON CapsPay.Eo_Eor_Employee_Address (  State ASC  , Is_Deleted ASC  )   INCLUDE ( Eor_Employee_Id )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Eor_Employee_Id_Addr_Geocode ON CapsPay.Eo_Eor_Employee_Address (  Addr_Type ASC  , Is_Deleted ASC  , Eor_Employee_Id ASC  , Addr_Geocode ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Type_Is_Deleted ON CapsPay.Tc_Timecard_Type (  Is_Deleted ASC  )   INCLUDE ( Timecard_Type )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Aa_Bank_Check_Num_Audit_Invoice_Group_Id_Is_Deleted ON CapsPay.Aa_Bank_Check_Num_Audit (  Invoice_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Bank_Id , From_Check_Num , To_Check_Num )  With Drop_Existing 
-GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Client_Rehire_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_Client_Rehire (  Eor_Employee_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Invoice_Group_Id_Is_Deleted ON CapsPay.Pr_Invoice (  Invoice_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Id , Invoice_Num )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Line_Id_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Fringe (  Fr_Fringe_Line_Id ASC  , Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Fringe_Amount )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Invoice_Id_Is_Deleted ON CapsPay.Pr_Invoice (  Invoice_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Invoice_Num )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Fr_Fringe_Line_Id_Is_Deleted ON CapsPay.Tc_Fringe (  Fr_Fringe_Line_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Fringe_Amount , Timecard_Day_Id , Timecard_Header_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Is_Deleted ON CapsPay.Pr_Invoice (  Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Invoice_Id , Invoice_Num )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Is_Deleted ON CapsPay.Tc_Fringe (  Is_Deleted ASC  )   INCLUDE ( Fr_Fringe_Line_Id , Fringe_Amount , Timecard_Day_Id , Timecard_Header_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Fee_Client_Id_Fee_Type_Id_Is_Deleted ON CapsPay.Cl_Client_Fee (  Client_Id ASC  , Fee_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cap_Person_Day_Invoice_Amt , Cap_Person_Invoice_Amt , Cap_Person_Period_Invoice_Amt , Cap_Total_Invoice_Amt , Is_Default , Limit , Min_Amt , Min_Invoice_Amt , Min_Person_Day_Invoice_Amt , Min_Person_Invoice_Amt , Min_Person_Period_Invoice_Amt , Rate )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fringe (  Is_Deleted ASC  , Fringe_Amount ASC  )   INCLUDE ( Fr_Fringe_Line_Id , Tc_Fringe_Id , Timecard_Day_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Fee_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Fee (  Client_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cap_Person_Day_Invoice_Amt , Cap_Person_Invoice_Amt , Cap_Person_Period_Invoice_Amt , Cap_Total_Invoice_Amt , Cap_Ytd_Limit_Amt , Fee_Type_Id , Is_Default , Min_Amt , Min_Invoice_Amt , Min_Person_Day_Invoice_Amt , Min_Person_Invoice_Amt , Min_Person_Period_Invoice_Amt , Not_Before_Client_Payroll_Weeks , Not_Before_Client_Total_Gross , Rate )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Timecard_Day_Id_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fringe (  Timecard_Day_Id ASC  , Is_Deleted ASC  , Fringe_Amount ASC  )   INCLUDE ( Fr_Fringe_Line_Id , Tc_Fringe_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Fee_Fee_Type_Id_Is_Deleted ON CapsPay.Cl_Client_Fee (  Fee_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Rate )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX Ix_tc_fringe_timecard_header_id_is_deleted ON CapsPay.Tc_Fringe (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Calc_By , Client_Prod_Job_Num_Id , Fr_Fringe_Line_Id , Fringe_Amount , Fringe_Effective_Date , Fringe_Quantity , Fringe_Rate , Multiplier_Code , Schedule_Occupation_Id , Timecard_Day_Id , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Fee_Is_Deleted ON CapsPay.Cl_Client_Fee (  Is_Deleted ASC  )   INCLUDE ( Cap_Person_Day_Invoice_Amt , Cap_Person_Invoice_Amt , Cap_Person_Period_Invoice_Amt , Cap_Total_Invoice_Amt , Cap_Ytd_Limit_Amt , Client_Id , Fee_Type_Id , Is_Default , Min_Amt , Min_Invoice_Amt , Min_Person_Day_Invoice_Amt , Min_Person_Invoice_Amt , Min_Person_Period_Invoice_Amt , Not_Before_Client_Payroll_Weeks , Not_Before_Client_Total_Gross , Rate )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted_Fringe_Amount ON CapsPay.Tc_Fringe (  Timecard_Header_Id ASC  , Is_Deleted ASC  , Fringe_Amount ASC  )   INCLUDE ( Calc_By , Fr_Fringe_Line_Id , Fringe_Effective_Date , Fringe_Quantity , Fringe_Rate , Multiplier_Code , Schedule_Occupation_Id , Tc_Fringe_Id , Timecard_Day_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Tax_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Tax (  Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Tax_Type_Id , Taxable_Amount , Timecard_Header_Id )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Tax (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Calc_By , Client_Prod_Job_Num_Id , Country , Created_On , Description , Is_Flat , Schedule_Occupation_Id , State , Tax_Rate , Tax_Type_Id , Taxable_Amount , Temp_Id , Timecard_Billing_Tax_Id , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On , Work_Date , Work_State )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Code_Eor_Id_Acct_Type_Is_Deleted ON CapsPay.Cc_Cost_Code (  Eor_Id ASC  , Acct_Type ASC  , Is_Deleted ASC  )   INCLUDE ( Cost_Code_Id , Tk1_Val )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Code_Eor_Id_Is_Deleted ON CapsPay.Cc_Cost_Code (  Eor_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cost_Code_Id , Tk1_Val )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Code_Eor_Id_Tk1_Val_Is_Deleted ON CapsPay.Cc_Cost_Code (  Eor_Id ASC  , Tk1_Val ASC  , Is_Deleted ASC  )   INCLUDE ( Acct_Type , Cost_Code_Id , Description )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Code_Is_Deleted ON CapsPay.Cc_Cost_Code (  Is_Deleted ASC  )   INCLUDE ( Acct_Type , Cost_Code_Id , Eor_Id , Tk1_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Code_Tk1_Val_Is_Deleted ON CapsPay.Cc_Cost_Code (  Tk1_Val ASC  , Is_Deleted ASC  )   INCLUDE ( Cost_Code_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Occupation_Is_Active_Is_Deleted ON CapsPay.Hg_Schedule_Occupation (  Is_Active ASC  , Is_Deleted ASC  )   INCLUDE ( Occ_Code , Schedule_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Occupation_Is_Deleted ON CapsPay.Hg_Schedule_Occupation (  Is_Deleted ASC  )   INCLUDE ( Description , Occ_Code , Schedule_Id , Schedule_Occupation_Id , Wcomp_Type_Code )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Occupation_Schedule_Id_Is_Active_Is_Deleted ON CapsPay.Hg_Schedule_Occupation (  Schedule_Id ASC  , Is_Active ASC  , Is_Deleted ASC  )   INCLUDE ( Description , Occ_Code )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Occupation_Wcomp_Type_Code_Is_Deleted ON CapsPay.Hg_Schedule_Occupation (  Wcomp_Type_Code ASC  , Is_Deleted ASC  )   INCLUDE ( Schedule_Occupation_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Schedule_Occupation_Schedule_Id_Is_Deleted ON CapsPay.Hg_Schedule_Occupation (  Schedule_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Description , Distant_Guarantee_Days , Distant_Guarantee_Hours , Guarantee_Days , Guarantee_Hours , Is_Active , Occ_Code , Schedule_Occupation_Id , Update_Count , Updated_By )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Tk1_Val_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Tax (  Timecard_Header_Id ASC  , Tk1_Val ASC  , Is_Deleted ASC  )   INCLUDE ( Description , Schedule_Occupation_Id , Tax_Type , Tax_Type_Id , Timecard_Billing_Tax_Id , Work_Date , Work_State )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Deduction_Calc_By_Is_Deleted ON CapsPay.Eo_Eor_Employee_Deduction (  Calc_By ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Id , Deduction_Type_Id , Description , Effective_Date , Eor_Employee_Id , Invoice_Group_Id , Pay_Cycle , Union_Local_Id )  With Drop_Existing 
 GO
@@ -3241,9 +1760,15 @@ CREATE NONCLUSTERED INDEX IX_Pa_Batch_Location_Id_Batch_Type_Work_Start_Date_Is_
 GO
 CREATE NONCLUSTERED INDEX IX_Pa_Batch_Project_Id_Is_Deleted ON CapsPay.Pa_Batch (  Project_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Batch_Description , Batch_Id , Batch_Status , Batch_Type , Check_Memo , Check_Pay_Period_Override , Client_Prod_Job_Num_Id , Created_On , Default_Work_Zone , Due_Date , French_Hours_Day_1 , French_Hours_Day_2 , French_Hours_Day_3 , French_Hours_Day_4 , French_Hours_Day_5 , French_Hours_Day_6 , French_Hours_Day_7 , Invoice_Id , Invoice_Office_Id , Is_Allow_Premium_Ot , Is_Allow_Walking_Meals , Is_Cfwt_Exempt , Is_Default_On_Prod , Is_Etc_Batch , Is_Ignore_Premium_Ot , Is_Ignore_Producers_Week , Is_Internal_Use , Is_Reviewed , Is_Suppress_Reg_Pay , Is_Travel_At_Ot_Prem_Rate , Is_Use_French_Hours , Is_Waive_Mp , Location_Id , Office_Id , Pay_Date , Project_Location_Id , Project_Special_Rule_Id , Signatory_Account , Signatory_Number , Update_Count , Updated_By , Updated_On , Work_Start_Date )  With Drop_Existing 
 GO
+CREATE NONCLUSTERED INDEX IX_Pa_Batch_Project_Location_Id ON CapsPay.Pa_Batch (  Project_Location_Id ASC  )   INCLUDE ( Batch_Id , Invoice_Id , Project_Id , Work_Start_Date )  With Drop_Existing 
+GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Workers_Comp_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Workers_Comp (  Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Calc_By , Client_Prod_Job_Num_Id , Country , Created_On , Description , Is_Flat , Schedule_Occupation_Id , State , Tax_Rate , Taxable_Amount , Temp_Id , Timecard_Billing_Workers_Comp_Id , Timecard_Header_Id , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On , Wc_Code_Id , Wc_State_Id , Work_Date , Work_State )  With Drop_Existing 
 GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Workers_Comp_Is_Deleted_Wc_Code_Id ON CapsPay.Tc_Timecard_Billing_Workers_Comp (  Is_Deleted ASC  , Wc_Code_Id ASC  )   INCLUDE ( Amount , Amount_Billed_On , Schedule_Occupation_Id , Timecard_Header_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Work_Date )  With Drop_Existing 
+GO
 CREATE NONCLUSTERED INDEX Ix_tc_timecard_billing_workers_comp_timecard_header_id_is_deleted ON CapsPay.Tc_Timecard_Billing_Workers_Comp (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Calc_By , Client_Prod_Job_Num_Id , Country , Created_On , Description , Is_Flat , Schedule_Occupation_Id , State , Tax_Rate , Taxable_Amount , Temp_Id , Timecard_Billing_Workers_Comp_Id , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On , Wc_Code_Id , Wc_State_Id , Work_Date , Work_State )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Workers_Comp_Timecard_Header_Id_Work_Date_Is_Deleted_Wc_Code_Id ON CapsPay.Tc_Timecard_Billing_Workers_Comp (  Timecard_Header_Id ASC  , Work_Date ASC  , Is_Deleted ASC  , Wc_Code_Id ASC  )   INCLUDE ( Amount , Amount_Billed_On , Schedule_Occupation_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Expense_Expense_Date_Is_Deleted ON CapsPay.Tc_Expense (  Expense_Date ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num_Id , Expense_Amount , Expense_Definition_Id , Expense_Quantity , Expense_Rate , Pay_Type_Id , Timecard_Expense_Id , Timecard_Header_Id , Tk1_Val )  With Drop_Existing 
 GO
@@ -3256,24 +1781,6 @@ GO
 CREATE NONCLUSTERED INDEX IX_Tc_Expense_Location_Id_Is_Deleted ON CapsPay.Tc_Expense (  Location_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Expense_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Expense (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num_Id , Exp_Mask , Exp_Mask_Corp , Expense_Amount , Expense_Date , Expense_Definition_Id , Expense_Quantity , Expense_Rate , Is_Commissionable , Is_Compable , Is_Expense , Is_Feesable , Is_Fringeable , Is_Holiday , Is_Misc , Is_Multiple , Is_Supplemental_Pay , Is_Taxable , Is_Usage , Is_Vacation , Location_Id , Pay_Type_Id , Project_Location_Id , Rev_Mask , Rev_Mask_Corp , Scale , Schedule_Occupation_Id , Sort_Order , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Effective_Date_Is_Deleted ON CapsPay.Fr_Fringe_Line_Detail (  Fr_Fringe_Line_Id ASC  , Effective_Date ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Cap_Annual , Cap_Annual_Per_Client , Cap_Daily , Cap_Episode , Cap_Project , Expiry_Date , Fr_Fringe_Line_Detail_Id , Max_Units , Max_Units_Daily , Min_Units , Multiplier_Code , Pr_Vendor_Id , Rounding_Code , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Is_Deleted ON CapsPay.Fr_Fringe_Line_Detail (  Fr_Fringe_Line_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Is_Deleted_Effective_Date ON CapsPay.Fr_Fringe_Line_Detail (  Fr_Fringe_Line_Id ASC  , Is_Deleted ASC  , Effective_Date ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Line_Detail_Is_Deleted_Amount ON CapsPay.Fr_Fringe_Line_Detail (  Is_Deleted ASC  , Amount ASC  )   INCLUDE ( Cap_Annual , Cap_Annual_Per_Client , Cap_Daily , Cap_Episode , Cap_Project , Effective_Date , Expiry_Date , Fr_Fringe_Line_Detail_Id , Fr_Fringe_Line_Id , Max_Units , Max_Units_Daily , Min_Units , Multiplier_Code , Rounding_Code )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Line_Detail_Multiplier_Code_Is_Deleted ON CapsPay.Fr_Fringe_Line_Detail (  Multiplier_Code ASC  , Is_Deleted ASC  )   INCLUDE ( Fr_Fringe_Line_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Detail_Cost_Group_Id_Cost_Code_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail (  Cost_Group_Id ASC  , Cost_Code_Id ASC  , Is_Deleted ASC  , Description ASC  , Cat_Type_Id ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Detail_Cost_Group_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail (  Cost_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Cost_Code_Id , Cost_Group_Detail_Id , Description , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Detail_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail (  Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Cost_Code_Id , Cost_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cost_Group_Id_Cat_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail (  Cost_Group_Id ASC  , Cat_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cost_Code_Id )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Fee_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Fee (  Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Calc_By , Client_Prod_Job_Num_Id , Country , Created_On , Description , Fee_Type_Id , Fr_Fringe_Line_Id , Is_Flat , Line_Type , Schedule_Occupation_Id , State , Tax_Rate , Taxable_Amount , Temp_Id , Timecard_Billing_Fee_Id , Timecard_Header_Id , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On , Wc_Code_Id , Wc_State_Id , Work_Date , Work_State )  With Drop_Existing 
 GO
@@ -3291,27 +1798,15 @@ CREATE NONCLUSTERED INDEX IX_Tc_Other_Pay_Other_Pay_Definition_Id_Is_Deleted ON 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Other_Pay_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Other_Pay (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Exp_Mask , Exp_Mask_Corp , Is_Commissionable , Is_Compable , Is_Expense , Is_Feesable , Is_Fringeable , Is_Holiday , Is_Misc , Is_Multiple , Is_Supplemental_Pay , Is_Taxable , Is_Usage , Is_Vacation , Other_Pay_Date , Other_Pay_Definition_Id , Other_Pay_Quantity , Other_Pay_Rate , Other_Pay_Total_Gross , Pay_Type_Id , Rev_Mask , Rev_Mask_Corp , Scale , Schedule_Occupation_Id , Sort_Order , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Messages_Invoice_Group_Id ON CapsPay.Pr_Invoice_Messages (  Invoice_Group_Id ASC  )   INCLUDE ( Invoice_Id , Invoice_Messages_Id , Is_Deleted , Message , Message_Type , Severity )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Deduction_Type_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (  Deduction_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Timecard_Header_Id , Work_State )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Messages_Is_Deleted_Invoice_Group_Id_Message_Type ON CapsPay.Pr_Invoice_Messages (  Is_Deleted ASC  , Invoice_Group_Id ASC  , Message_Type ASC  )   INCLUDE ( Message , Severity )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (  Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Client_Prod_Job_Num_Id , Deduction_Type_Id , Description , Schedule_Occupation_Id , Timecard_Billing_Deduction_Id , Timecard_Header_Id , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Work_Date , Work_State )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Messages_Is_Deleted_Invoice_Group_Id_Severity ON CapsPay.Pr_Invoice_Messages (  Is_Deleted ASC  , Invoice_Group_Id ASC  , Severity ASC  )   With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_State ON CapsPay.Tc_Timecard_Billing_Deduction (  State ASC  )   With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Messages_Is_Deleted_Severity ON CapsPay.Pr_Invoice_Messages (  Is_Deleted ASC  , Severity ASC  )   INCLUDE ( Invoice_Group_Id )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Billed_On , Calc_By , Client_Prod_Job_Num_Id , Deduction_Type_Id , Description , Schedule_Occupation_Id , State , Tax_Rate , Taxable_Amount , Tk_Work_State , Tk1_Val , Tk1_Val_Fringe , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Work_Date , Work_State )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Messages_Message_Is_Deleted_Invoice_Group_Id ON CapsPay.Pr_Invoice_Messages (  Message ASC  , Is_Deleted ASC  , Invoice_Group_Id ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Messages_Message_Type_Is_Deleted ON CapsPay.Pr_Invoice_Messages (  Message_Type ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Messages_Message_Type_Is_Deleted_Invoice_Group_Id_Severity ON CapsPay.Pr_Invoice_Messages (  Message_Type ASC  , Is_Deleted ASC  , Invoice_Group_Id ASC  , Severity ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Rule_Assignment_Contract_Id_Is_Deleted ON CapsPay.Fr_Fringe_Rule_Assignment (  Contract_Id ASC  , Is_Deleted ASC  , Day_Type ASC  , Work_Status_Desc ASC  , Union_Contract_Id ASC  , Fr_Fringe_Rule_Id ASC  )   INCLUDE ( Budget_Type_Id , Fr_Fringe_Rule_Assignment_Id , Project_Category_Id , Project_Special_Rule_Id , Schedule_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Rule_Assignment_Fr_Fringe_Rule_Id_Is_Deleted ON CapsPay.Fr_Fringe_Rule_Assignment (  Fr_Fringe_Rule_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Rule_Assignment_Is_Deleted_Project_Special_Rule_Id_Budget_Type_Id_Project_Category_Id ON CapsPay.Fr_Fringe_Rule_Assignment (  Is_Deleted ASC  , Project_Special_Rule_Id ASC  , Budget_Type_Id ASC  , Project_Category_Id ASC  )   INCLUDE ( Contract_Id , Day_Number , Day_Of_Week , Day_Type , Fr_Fringe_Rule_Id , Is_Prod , Schedule_Id , Schedule_Occupation_Id , Union_Contract_Id , Work_Status_Desc , Work_Zone )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Fr_Fringe_Rule_Assignment_Union_Contract_Id_Is_Deleted ON CapsPay.Fr_Fringe_Rule_Assignment (  Union_Contract_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Billing_Deduction_Tk1_Val_Is_Deleted ON CapsPay.Tc_Timecard_Billing_Deduction (  Tk1_Val ASC  , Is_Deleted ASC  )   INCLUDE ( Deduction_Type_Id , Description , Schedule_Occupation_Id , Timecard_Billing_Deduction_Id , Timecard_Header_Id , Work_Date , Work_State )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Day_Is_Deleted ON CapsPay.Tc_Timecard_Day (  Is_Deleted ASC  )   INCLUDE ( Client_Prod_Job_Num_Id , G_Date , Hourly_Ot_Rate , Hourly_Pay_Rate , Location_Id , Occupation_Id , Pay_Rate , Project_Location_Id , Schedule_Occupation_Id , Temp_Id , Timecard_Day_Id , Timecard_Header_Id , Tk2_Val )  With Drop_Existing 
 GO
@@ -3320,42 +1815,6 @@ GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Day_Schedule_Occupation_Id_Is_Deleted ON CapsPay.Tc_Timecard_Day (  Schedule_Occupation_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Day_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Day (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Actual_Unpaid_Travel_Hours , CD_rule_name , Client_Prod_Job_Num_Id , COD_rule_name , G_Allowance , G_Bump , G_Date , G_Day_Of_Week , G_Grid_Index , G_Guarantee_Hours , G_Is_Additional_Spot , G_Is_Apply_Grace_Period_1 , G_Is_Apply_Grace_Period_2 , G_Is_Apply_Wrap_Period , G_Is_Dust , G_Is_Foreign_Use , G_Is_Half_Day , G_Is_Holiday , G_Is_Idle , G_Is_Integration , G_Is_Makeup , G_Is_Ndb , G_Is_On_Prod , G_Is_Photodouble , G_Is_Smoke , G_Is_Snow , G_Is_Travel , G_Is_Waive_Mp1 , G_Is_Waive_Mp2 , G_Is_Walking_M1 , G_Is_Walking_M2 , G_Is_Wet , G_Is_Wig , G_Is_Work , G_Other_Adjustment , G_Pension_Hours , G_Punch_Time_In , G_Punch_Time_M1_In , G_Punch_Time_M1_Out , G_Punch_Time_Out , G_Stunt_Adjustment , G_Time_In , G_Time_M1_In , G_Time_M1_Out , G_Time_M2_In , G_Time_M2_Out , G_Time_Ndb_In , G_Time_Ndb_Out , G_Time_Out , G_Time_Set_Dismissal , G_Travel_Hours , G_Unpaid_Travel_Hours_From , G_Unpaid_Travel_Hours_To , G_Work_Day_Num , G_Work_Zone , Hg_Change_Of_Day_Rule_Id , Hg_Consec_Day_Rule_Id , Hg_Rest_Violation_Rule_Id , Hourly_Ot_Rate , Hourly_Pay_Rate , Is_Day_Ended_In_Gold , Is_Venue_Meal_Paid , Is_Wk_Tot_Include_Travel , Job_100 , Job_150 , Job_200 , Location_Id , Meal_Penalty_Id , MP_rule_name , Night_Premium_Id , NP_rule_name , Occupation_Id , Ot_Premium_Based_On , Ot_Rule_Id , OT_rule_name , Paid_1X_Hours , Paid_All_Hours , Pay_Rate , Project_Location_Id , Rv_Hours , Rv_Hours_Override , RV_rule_name , Sag_Makeup_Ward_From_In , Sag_Makeup_Ward_From_Out , Sag_Makeup_Ward_To_In , Sag_Makeup_Ward_To_Out , Sag_Nude_Pay , Sag_Smoke_Pay , Sag_Stunt_Adj , Sag_Wardrobe , Sag_Wet_Pay , Schedule_Occupation_Id , Sick_Or_Vacation , Sick_Or_Vacation_Hrs , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Travel_From_Arrive , Travel_From_Leave , Travel_To_Arrive , Travel_To_Leave , Unworked_Paid_Hrs , Update_Count , Updated_By , Updated_On , Venue_Base_Maint_100 , Venue_Base_Maint_150 , Venue_Base_Maint_200 , Venue_Construct_Hours , Venue_Construct_Maint , Venue_High_Hours , Venue_High_Maint , Venue_Loading_100 , Venue_Loading_150 , Venue_Loading_200 , Venue_Rigging_Hours , Venue_Rigging_Maint , Work_Status , Worked_1X_Hours , Worked_All_Hours )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Eor_Id_Cat_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (  Cost_Group_Id ASC  , Eor_Id ASC  , Cat_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cost_Overhead_Id , Overhead_Type_Id , Tk1_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (  Cost_Group_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Eor_Id , Overhead_Type_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (  Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Cost_Group_Id , Eor_Id , Overhead_Type_Id , Tk1_Val )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Overhead_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (  Overhead_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Cost_Group_Id , Tk1_Val )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Eor_Id_Cat_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (  Eor_Id ASC  , Cat_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cost_Group_Id , Overhead_Type_Id , Tk1_Val )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Eor_Id_Overhead_Type_Id_Is_Deleted ON CapsPay.Cc_Cost_Group_Overhead (  Cost_Group_Id ASC  , Eor_Id ASC  , Overhead_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Tk1_Val )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cl_Client_Salesperson_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Salesperson (  Client_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pa_Batch_Billing_Batch_Id_Is_Deleted ON CapsPay.Pa_Batch_Billing (  Batch_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Calc_By , Description , Fee_Type_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pa_Batch_Billing_Fee_Type_Id_Is_Deleted ON CapsPay.Pa_Batch_Billing (  Fee_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Batch_Id , Calc_By , Description )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pa_Batch_Billing_Is_Deleted ON CapsPay.Pa_Batch_Billing (  Is_Deleted ASC  )   INCLUDE ( Amount , Batch_Id , Calc_By , Description , Fee_Type_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Sheet_Eor_Employee_Id_Is_Deleted ON CapsPay.Pr_Invoice_Sheet (  Eor_Employee_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Id , Invoice_Sheet_Id , Project_Employee_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Sheet_Eor_Employee_Id_Is_Deleted_Pay_Date ON CapsPay.Pr_Invoice_Sheet (  Eor_Employee_Id ASC  , Is_Deleted ASC  , Pay_Date ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Sheet_Invoice_Id_Is_Deleted ON CapsPay.Pr_Invoice_Sheet (  Invoice_Id ASC  , Is_Deleted ASC  , Eor_Employee_Id ASC  , Pay_Date ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Sheet_Is_Deleted ON CapsPay.Pr_Invoice_Sheet (  Is_Deleted ASC  )   INCLUDE ( Eor_Employee_Id , Invoice_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Sheet_Project_Employee_Id_Is_Deleted ON CapsPay.Pr_Invoice_Sheet (  Project_Employee_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Rp_Report_Param_Is_Deleted ON CapsPay.Rp_Report_Param (  Is_Deleted ASC  )   INCLUDE ( Param_Id , Report_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Rp_Report_Param_Param_Id_Is_Deleted ON CapsPay.Rp_Report_Param (  Param_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Report_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Rp_Report_Param_Report_Id_Is_Deleted ON CapsPay.Rp_Report_Param (  Report_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Default_Sql , Display_Order , Is_Ignore_If_Empty , Param_Id , Param_Prompt , Source_Sql )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Adjustment_Is_Check_Reissue_Is_Deleted ON CapsPay.Tc_Timecard_Header_Adjustment (  Is_Check_Reissue ASC  , Is_Deleted ASC  )   INCLUDE ( Is_Negative_Adjustment , Timecard_Header_Id )  With Drop_Existing 
 GO
@@ -3371,11 +1830,9 @@ CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Adjustment_Timecard_Header_Id_Is
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Header_Adjustment_Void_Type_Is_Deleted ON CapsPay.Tc_Timecard_Header_Adjustment (  Void_Type ASC  , Is_Deleted ASC  )   INCLUDE ( Adjustment_Type , Is_Negative_Adjustment , Is_Void_Check , Timecard_Header_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Vendor_Eor_Id_Is_Active_Is_Deleted ON CapsPay.Pr_Vendor (  Eor_Id ASC  , Is_Active ASC  , Is_Deleted ASC  )   INCLUDE ( Addr_Line_1 , Addr_Line_2 , Am_Vendor_No , City , Country , Pr_Vendor_Id , State , Update_Count , Updated_By , Updated_On , Vendor_Name , Zip )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Vendor_Eor_Id_Am_Vendor_No ON CapsPay.Pr_Vendor (  Eor_Id ASC  , Am_Vendor_No ASC  )   INCLUDE ( Addr_Line_1 , Addr_Line_2 , City , Country , Is_Active , Is_Deleted , State , Update_Count , Updated_By , Updated_On , Vendor_Name , Zip )  With Drop_Existing 
-GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Batch_Deduction_Id_Is_Deleted_Update_Count ON CapsPay.Tc_Timecard_Deduction (  Batch_Deduction_Id ASC  , Is_Deleted ASC  , Update_Count ASC  )   INCLUDE ( Amount , Amount_Calculated_On , Calc_By , Calc_Rate , Deduction_Date , Deduction_Type_Id , Pr_Vendor_Id , Timecard_Deduction_Id , Timecard_Header_Id , Updated_By , Updated_On )  With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Created_On ON CapsPay.Tc_Timecard_Deduction (  Created_On ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Deduction_Type_Id_Is_Deleted ON CapsPay.Tc_Timecard_Deduction (  Deduction_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id )  With Drop_Existing 
 GO
@@ -3395,53 +1852,17 @@ CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Timecard_Header_Id_Is_Deleted
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Union_Contract_Deduction_Id_Is_One_Time_Deduction_Is_Deleted ON CapsPay.Tc_Timecard_Deduction (  Union_Contract_Deduction_Id ASC  , Is_One_Time_Deduction ASC  , Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Ps_Deduction_Eor_Employee_Garnishment_Id_Eor_Employee_Minor_Trust_Fund_Id_Is_Deleted ON CapsPay.Ps_Deduction (  Eor_Employee_Garnishment_Id ASC  , Eor_Employee_Minor_Trust_Fund_Id ASC  , Is_Deleted ASC  , Pay_Sheet_Id ASC  , Amount ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Deduction_Eor_Employee_Minor_Trust_Fund_Id_Is_Deleted ON CapsPay.Ps_Deduction (  Eor_Employee_Minor_Trust_Fund_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Deduction_Is_Deleted ON CapsPay.Ps_Deduction (  Is_Deleted ASC  )   INCLUDE ( Amount , Deduction_Date , Eor_Employee_Garnishment_Id , Eor_Employee_Minor_Trust_Fund_Id , Is_Not_Taken , Pay_Sheet_Id , Ps_Deduction_Adjustment_From_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Deduction_Is_Deleted_Amount ON CapsPay.Ps_Deduction (  Is_Deleted ASC  , Amount ASC  )   INCLUDE ( Eor_Employee_Minor_Trust_Fund_Id , Pay_Sheet_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Deduction_Is_Deleted_Eor_Employee_Minor_Trust_Fund_Id_Amount ON CapsPay.Ps_Deduction (  Is_Deleted ASC  , Eor_Employee_Minor_Trust_Fund_Id ASC  , Amount ASC  )   INCLUDE ( Pay_Sheet_Id , Ps_Deduction_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Deduction_Pay_Sheet_Id_Is_Deleted ON CapsPay.Ps_Deduction (  Pay_Sheet_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Calculated_On , Calc_By , Deduction_Date , Eor_Employee_Garnishment_Id , Eor_Employee_Minor_Trust_Fund_Id , Work_Period )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Deduction_Pay_Sheet_Id_Is_Deleted_Amount ON CapsPay.Ps_Deduction (  Pay_Sheet_Id ASC  , Is_Deleted ASC  , Amount ASC  )   INCLUDE ( Eor_Employee_Minor_Trust_Fund_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Deduction_Pay_Sheet_Id_Is_Deleted_Eor_Employee_Minor_Trust_Fund_Id_Amount ON CapsPay.Ps_Deduction (  Pay_Sheet_Id ASC  , Is_Deleted ASC  , Eor_Employee_Minor_Trust_Fund_Id ASC  , Amount ASC  )   INCLUDE ( Ps_Deduction_Id )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Updated_On ON CapsPay.Tc_Timecard_Deduction (  Updated_On ASC  )   INCLUDE ( Timecard_Deduction_Id , Updated_By )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Garnishment_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_Garnishment (  Eor_Employee_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amt_Due , Case_Identifier , Ccpa_Max , Credit_Amt , Credit_Garnishment_Type_Id , Effective_Date , Exclude_S125 , Exempt_Pct , Expiry_Date , Final_Amt , Garnishment_Type_Id , Identifier , Initial_Amt , Is_Active , Is_Exclude_401K , Lump_Sum_Pmt , Max_Order_Pct , Max_Period_Pct , Min_Wage_Multiplier , Multiple_Orders , Order_Identifier , Pay_Cycle , Pay_Period_Amt , Pay_Period_Exempt_Amt , Priority , Received_668D , State )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Garnishment_Is_Active_Is_Deleted ON CapsPay.Eo_Eor_Employee_Garnishment (  Is_Active ASC  , Is_Deleted ASC  )   INCLUDE ( Amt_Due , Effective_Date , Eor_Employee_Id , Expiry_Date , Garnishment_Type_Id )  With Drop_Existing 
 GO
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Garnishment_State ON CapsPay.Eo_Eor_Employee_Garnishment (  State ASC  )   With Drop_Existing 
+GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Garnishment_Is_Deleted ON CapsPay.Eo_Eor_Employee_Garnishment (  Is_Deleted ASC  )   INCLUDE ( Case_Identifier , Effective_Date , Eor_Employee_Garnishment_Id , Eor_Employee_Id , Expiry_Date , Garnishment_Type_Id , Identifier , Order_Identifier , Pay_Cycle , State )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Hg_Ot_Rule_Assignment_Contract_Id_Is_Deleted ON CapsPay.Hg_Ot_Rule_Assignment (  Contract_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pa_Batch_Defaults_Batch_Id_Is_Deleted ON CapsPay.Pa_Batch_Defaults (  Batch_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Is_Deleted ON CapsPay.Ps_Eor_Tax (  Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Calculated_On , Orig_Pay_Year_Month , State , Tax_Type_Id , Taxable_Amount )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Is_Deleted_Pay_Year_Month ON CapsPay.Ps_Eor_Tax (  Is_Deleted ASC  , Pay_Year_Month ASC  )   INCLUDE ( Amount , Amount_Calculated_On , State , Tax_Type_Id , Timecard_Header_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX Ix_ps_eor_tax_is_employee_tax_is_deleted ON CapsPay.Ps_Eor_Tax (  Is_Employee_Tax ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Is_Supplemental_Pay , State , Tax_Type_Id , Timecard_Header_Id , Timecard_Header_Void_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Is_Employee_Tax_Is_Deleted_Timecard_Header_Void_Id ON CapsPay.Ps_Eor_Tax (  Is_Employee_Tax ASC  , Is_Deleted ASC  , Timecard_Header_Void_Id ASC  )   INCLUDE ( Amount , Tax_Type_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Tax_Rate_Is_Deleted_Tax_Type_Id ON CapsPay.Ps_Eor_Tax (  Tax_Rate ASC  , Is_Deleted ASC  , Tax_Type_Id ASC  )   INCLUDE ( Ps_Eor_Tax_Id , Timecard_Header_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Tax_Type_Id ON CapsPay.Ps_Eor_Tax (  Tax_Type_Id ASC  )   INCLUDE ( Amount , Amount_Calculated_On , Country , Created_On , Geocode , Is_Deleted , Is_Employee_Tax , Is_Pending , Is_Supplemental_Pay , Orig_Pay_Year_Month , Pay_Year_Month , Ps_Eor_Tax_Id , State , State_W4_Effective_Date , Tax_Rate , Tax_Type , Taxable_Amount , Timecard_Header_Id , Timecard_Header_Void_Id , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Tax_Type_Id_Is_Employee_Tax_Is_Deleted ON CapsPay.Ps_Eor_Tax (  Tax_Type_Id ASC  , Is_Employee_Tax ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Timecard_Header_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Timecard_Header_Id_Is_Deleted ON CapsPay.Ps_Eor_Tax (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Calculated_On , Country , Geocode , Is_Employee_Tax , Is_Supplemental_Pay , State , Tax_Type , Tax_Type_Id , Taxable_Amount )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Timecard_Header_Id_Is_Deleted_Pay_Year_Month ON CapsPay.Ps_Eor_Tax (  Timecard_Header_Id ASC  , Is_Deleted ASC  , Pay_Year_Month ASC  )   INCLUDE ( Amount , Amount_Calculated_On , Is_Employee_Tax , Orig_Pay_Year_Month , State , Tax_Type_Id , Taxable_Amount )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Timecard_Header_Id_Is_Employee_Tax_Is_Deleted ON CapsPay.Ps_Eor_Tax (  Timecard_Header_Id ASC  , Is_Employee_Tax ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Is_Supplemental_Pay , State , Tax_Type_Id , Timecard_Header_Void_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Timecard_Header_Id_Tax_Rate_Is_Deleted_Tax_Type_Id ON CapsPay.Ps_Eor_Tax (  Timecard_Header_Id ASC  , Tax_Rate ASC  , Is_Deleted ASC  , Tax_Type_Id ASC  )   INCLUDE ( Ps_Eor_Tax_Id , Tax_Type )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Punch_Project_Employee_Id_Is_Deleted ON CapsPay.Tc_Timecard_Punch (  Project_Employee_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Punch_Date )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_I9_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_I9 (  Eor_Employee_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
 GO
@@ -3453,53 +1874,21 @@ CREATE NONCLUSTERED INDEX IX_Cl_Project_Client_Id_Is_Deleted ON CapsPay.Cl_Proje
 GO
 CREATE NONCLUSTERED INDEX IX_Cl_Project_Client_Id_Is_Deleted_Contract_Type_Id ON CapsPay.Cl_Project (  Client_Id ASC  , Is_Deleted ASC  , Contract_Type_Id ASC  )   INCLUDE ( Proj_Name , Project_Id , Update_Count , Updated_By )  With Drop_Existing 
 GO
+CREATE NONCLUSTERED INDEX IX_Cl_Project_Contract_Type_Id ON CapsPay.Cl_Project (  Contract_Type_Id ASC  )   INCLUDE ( Client_Id , Job_Number , Proj_Name , Project_Id )  With Drop_Existing 
+GO
 CREATE NONCLUSTERED INDEX IX_Cl_Project_Is_Active_Is_Deleted ON CapsPay.Cl_Project (  Is_Active ASC  , Is_Deleted ASC  )   INCLUDE ( Proj_Name )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX Ix_Cl_Project_Is_Deleted ON CapsPay.Cl_Project (  Is_Deleted ASC  )   INCLUDE ( Am_Job_Num , Budget_Type_Id , Client_Id , Client_Prod_Job_Num_Id , Contract_Type_Id , Cost_Group_Id , Job_Number , Proj_Name , Project_Category_Id , Project_Id , Project_Special_Rule_Id , Report_Group_Id , Signatory_Number , Tracking_Key_Set_Id , Wc_Group_Id , Wcomp_Type_Code )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Pa_Batch_Fee_Batch_Id_Is_Deleted ON CapsPay.Pa_Batch_Fee (  Batch_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Batch_Fee_Id , Cap_Person_Day_Invoice_Amt , Cap_Person_Invoice_Amt , Cap_Person_Period_Invoice_Amt , Cap_Total_Invoice_Amt , Created_On , Fee_Type_Id , Is_Default , Is_Flat_Fee_For_Batch , Min_Invoice_Amt , Min_Person_Day_Invoice_Amt , Min_Person_Invoice_Amt , Min_Person_Period_Invoice_Amt , Rate , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Cl_Project_Proj_Name ON CapsPay.Cl_Project (  Proj_Name ASC  )   With Drop_Existing 
+GO
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Minor_Trust_Fund_Created_On ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund (  Created_On ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Minor_Trust_Fund_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund (  Eor_Employee_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Is_Active , State )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Minor_Trust_Fund_Is_Deleted_Updated_By ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund (  Is_Deleted ASC  , Updated_By ASC  )   INCLUDE ( Account_Number , Created_On , Effective_Date , Eor_Employee_Id , Eor_Employee_Minor_Trust_Fund_Id , Expiry_Date , Is_Active , Minimum_Contract , Pr_Vendor_Id , Pr_Vendor2_Id , State , Update_Count , Updated_On , Withhold_Percent )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Hg_Ot_Rule_Detail_Ot_Rule_Detail_Id_Is_Deleted ON CapsPay.Hg_Ot_Rule_Detail (  Ot_Rule_Detail_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Ot_Rule_Detail_Ot_Rule_Header_Id ON CapsPay.Hg_Ot_Rule_Detail (  Ot_Rule_Header_Id ASC  )   INCLUDE ( Day_Code , Gold_Time_After , Is_Apply_Ot_Ceiling , Is_Gold_Time_Round_1St_Hour , Is_Multi_Gold_Time_Rule , Is_Travel_In_Min_Call , Is_Travel_Outside_Mc_Counts_To_Gold , Ot_Premium , Ot_Rule_Detail_Id , Short_Week_Proration_Percent , Travel_Max_Mult , Travel_Min_Mult )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Sick_Time_Accrual_Processed_History_Data_Eor_Employee_Id_Is_Eligible_Last_Run_Date ON CapsPay.Sick_Time_Accrual_Processed_History_Data (  Eor_Employee_Id ASC  , Is_Eligible ASC  , Last_Run_Date ASC  )   INCLUDE ( City , Client_Id , Processeed_History_Id , Work_State )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Consec_Day_Rule_Assignment_Contract_Id_Is_Deleted ON CapsPay.Hg_Consec_Day_Rule_Assignment (  Contract_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Budget_Type_Id , Day_Number , Day_Of_Week , Hg_Consec_Day_Rule_Id , Is_Prod , Project_Category_Id , Project_Special_Rule_Id , Schedule_Id , Schedule_Occupation_Id , Union_Contract_Id , Unworked_Day_Type , Work_Status_Desc , Work_Zone )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Consec_Day_Rule_Assignment_Hg_Consec_Day_Rule_Id_Is_Deleted ON CapsPay.Hg_Consec_Day_Rule_Assignment (  Hg_Consec_Day_Rule_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Contract_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Consec_Day_Rule_Assignment_Is_Deleted ON CapsPay.Hg_Consec_Day_Rule_Assignment (  Is_Deleted ASC  )   INCLUDE ( Contract_Id , Hg_Consec_Day_Rule_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cl_Project_Benefit_Grp_Project_Id_Is_Deleted ON CapsPay.Cl_Project_Benefit_Grp (  Project_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Check_Number_Is_Deleted ON CapsPay.Ps_Payment (  Check_Number ASC  , Is_Deleted ASC  )   INCLUDE ( Pay_Sheet_Id , Ps_Payment_Reissue_From_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Is_Deleted ON CapsPay.Ps_Payment (  Is_Deleted ASC  )   INCLUDE ( Amount , Bank_Id , Bank_Name , Check_Number , Cleared_Datetime , Memo_Line , Pay_Sheet_Id , Payment_Number , Payment_Status , Payment_Type , Ps_Payment_Id , Ps_Payment_Reissue_From_Id , Ps_Payment_Void_From_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Is_Deleted_Cleared_Datetime ON CapsPay.Ps_Payment (  Is_Deleted ASC  , Cleared_Datetime ASC  )   INCLUDE ( Pay_Sheet_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Is_Sep_Expense_Is_Deleted_Payment_Status ON CapsPay.Ps_Payment (  Is_Sep_Expense ASC  , Is_Deleted ASC  , Payment_Status ASC  )   INCLUDE ( Amount , Pay_Sheet_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Pay_Sheet_Id ON CapsPay.Ps_Payment (  Pay_Sheet_Id ASC  )   INCLUDE ( Acct_Type , Amount , Bank_Acct , Bank_Id , Bank_Name , Bank_Route , Check_Number , Cleared_Datetime , Created_On , Is_Deleted , Is_Sep_Expense , Limit_Amount , Memo_Line , Payment_Number , Payment_Status , Payment_Type , Ps_Payment_Id , Ps_Payment_Reissue_From_Id , Ps_Payment_Void_From_Id , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Pay_Sheet_Id_Check_Number ON CapsPay.Ps_Payment (  Is_Deleted ASC  )   INCLUDE ( Check_Number , Pay_Sheet_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Payment_Status_Is_Deleted ON CapsPay.Ps_Payment (  Payment_Status ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Payment_Type_Is_Deleted_Amount ON CapsPay.Ps_Payment (  Payment_Type ASC  , Is_Deleted ASC  , Amount ASC  )   INCLUDE ( Acct_Type , Bank_Acct , Bank_Route , Pay_Sheet_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Ps_Payment_Void_From_Id_Is_Deleted ON CapsPay.Ps_Payment (  Ps_Payment_Void_From_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Pay_Sheet_Id , Payment_Status )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Ps_Payment_Void_From_Id_Payment_Type_Is_Deleted ON CapsPay.Ps_Payment (  Ps_Payment_Void_From_Id ASC  , Payment_Type ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Check_Number , Pay_Sheet_Id , Payment_Status , Ps_Payment_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Reissue_From_Id_Is_Deleted ON CapsPay.Ps_Payment (  Ps_Payment_Reissue_From_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Ps_Payment_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Ps_Payment_Updated_By ON CapsPay.Ps_Payment (  Updated_By ASC  )   INCLUDE ( Acct_Type , Amount , Bank_Acct , Bank_Id , Bank_Name , Bank_Route , Check_Number , Cleared_Datetime , Created_On , Is_Deleted , Is_Sep_Expense , Limit_Amount , Memo_Line , Pay_Sheet_Id , Payment_Number , Payment_Status , Payment_Type , Ps_Payment_Id , Ps_Payment_Reissue_From_Id , Ps_Payment_Void_From_Id , Timecard_Header_Void_Id , Update_Count , Updated_On )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Minor_Trust_Fund_State ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund (  State ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Payment_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_Payment (  Eor_Employee_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Is_Paperless_Check_Stub )  With Drop_Existing 
 GO
@@ -3507,15 +1896,13 @@ CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Payment_Is_Deleted ON CapsPay.Eo_Eo
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Payment_Is_Deleted_Is_Paperless_Check_Stub ON CapsPay.Eo_Eor_Employee_Payment (  Is_Deleted ASC  , Is_Paperless_Check_Stub ASC  )   INCLUDE ( Eor_Employee_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Cf_Fee_Gl_Fee_Type_Id_Is_Deleted ON CapsPay.Cf_Fee_Gl (  Fee_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Distribution , Glacct_Id )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Cl_Client_Am_Customer_Num ON CapsPay.Cl_Client (  Am_Customer_Num ASC  )   INCLUDE ( Client_Id , Client_Name , Client_Parent_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Cf_Fee_Gl_Is_Deleted ON CapsPay.Cf_Fee_Gl (  Is_Deleted ASC  )   INCLUDE ( Distribution , Fee_Type_Id , Glacct_Id )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Cl_Client_Client_Billing_Pool_Id ON CapsPay.Cl_Client (  Client_Billing_Pool_Id ASC  )   INCLUDE ( Client_Id , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Sys_Security_User_Is_Client_Coordinator_Is_Deleted ON CapsPay.Sys_Security_User (  Is_Client_Coordinator ASC  , Is_Deleted ASC  )   INCLUDE ( First_Name , Last_Name , Security_User_Id )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Cl_Client_Client_Billing_Pool_Id_Client_Id ON CapsPay.Cl_Client (  Client_Billing_Pool_Id ASC  , Client_Id ASC  )   INCLUDE ( Update_Count , Updated_By , Updated_On )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX Ix_sys_security_user_is_deleted ON CapsPay.Sys_Security_User (  Is_Deleted ASC  )   INCLUDE ( Security_Question_1_Id , Security_Question_2_Id , Security_Question_3_Id , Security_User_Id , Updated_By , User_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Sys_Security_User_Project_Id_Is_Deleted ON CapsPay.Sys_Security_User (  Project_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Cl_Client_Client_Name ON CapsPay.Cl_Client (  Client_Name ASC  )   With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Cl_Client_Eor_Id_Client_Billing_Pool_Id_Is_Deleted ON CapsPay.Cl_Client (  Eor_Id ASC  , Client_Billing_Pool_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Am_Customer_Num , Client_Id , Client_Name , Tracking_Key_Set_Id )  With Drop_Existing 
 GO
@@ -3543,47 +1930,11 @@ CREATE NONCLUSTERED INDEX IX_Cl_Client_Is_Active_Is_Deleted ON CapsPay.Cl_Client
 GO
 CREATE NONCLUSTERED INDEX IX_Cl_Client_Is_Allow_Client_Use ON CapsPay.Cl_Client (  Is_Allow_Client_Use ASC  )   INCLUDE ( Client_Id )  With Drop_Existing 
 GO
-CREATE NONCLUSTERED INDEX IX_Cl_Project_Location_Is_Deleted ON CapsPay.Cl_Project_Location (  Is_Deleted ASC  )   INCLUDE ( Geocode , Location_Id , Project_Id , Project_Location_Id , State , Update_Count , Zip )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cl_Project_Location_Location_Id_Is_Deleted ON CapsPay.Cl_Project_Location (  Location_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Cl_Project_Location_Project_Id_Is_Deleted ON CapsPay.Cl_Project_Location (  Project_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Addr_Line_1 , City , Country , Geocode , Location_Id , Project_Location_Id , State , Update_Count , Zip )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Scale_Rate_Is_Deleted_Effective_Date ON CapsPay.Hg_Scale_Rate (  Is_Deleted ASC  , Effective_Date ASC  )   INCLUDE ( Schedule_Occupation_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Scale_Rate_Schedule_Occupation_Id_Is_Deleted ON CapsPay.Hg_Scale_Rate (  Schedule_Occupation_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Benefit_Hourly_Scale_Rate , Distant_Hourly_Scale_Ot_Rate , Distant_Hourly_Scale_Rate , Distant_Scale_Prod_Fee , Distant_Scale_Rate , Effective_Date , Hourly_Scale_Ot_Rate , Hourly_Scale_Rate , Rate_Units , Scale_Prod_Fee , Scale_Prod_Fee_Units , Scale_Rate , Work_Zone )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Scale_Rate_Schedule_Occupation_Id_Is_Deleted_Effective_Date ON CapsPay.Hg_Scale_Rate (  Schedule_Occupation_Id ASC  , Is_Deleted ASC  , Effective_Date ASC  )   INCLUDE ( Contract_Type_Id , Updated_On )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Scale_Rate_Distant_Scale_Rate_Is_Deleted ON CapsPay.Hg_Scale_Rate (  Distant_Scale_Rate ASC  , Is_Deleted ASC  )   INCLUDE ( Benefit_Hourly_Scale_Rate , Contract_Type_Id , Distant_Hourly_Scale_Ot_Rate , Distant_Hourly_Scale_Rate , Distant_Scale_Prod_Fee , Effective_Date , Hourly_Scale_Ot_Rate , Hourly_Scale_Rate , Import_Datetime , Import_File_Name , Is_Prod , Rate_Units , Scale_Prod_Fee , Scale_Prod_Fee_Units , Scale_Rate , Scale_Rate_Id , Schedule_Occupation_Id , Update_Count , Updated_By , Updated_On , Work_Zone )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Scale_Rate_Distant_Hourly_Scale_Rate_Is_Deleted ON CapsPay.Hg_Scale_Rate (  Distant_Hourly_Scale_Rate ASC  , Is_Deleted ASC  )   INCLUDE ( Benefit_Hourly_Scale_Rate , Contract_Type_Id , Distant_Hourly_Scale_Ot_Rate , Distant_Scale_Prod_Fee , Distant_Scale_Rate , Effective_Date , Hourly_Scale_Ot_Rate , Hourly_Scale_Rate , Import_Datetime , Import_File_Name , Is_Prod , Rate_Units , Scale_Prod_Fee , Scale_Prod_Fee_Units , Scale_Rate , Scale_Rate_Id , Schedule_Occupation_Id , Update_Count , Updated_By , Updated_On , Work_Zone )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Scale_Rate_Distant_Hourly_Scale_Rate ON CapsPay.Hg_Scale_Rate (  Distant_Hourly_Scale_Rate ASC  )   INCLUDE ( Benefit_Hourly_Scale_Rate , Contract_Type_Id , Distant_Hourly_Scale_Ot_Rate , Distant_Scale_Prod_Fee , Distant_Scale_Rate , Effective_Date , Hourly_Scale_Ot_Rate , Hourly_Scale_Rate , Import_Datetime , Import_File_Name , Is_Deleted , Is_Prod , Rate_Units , Scale_Prod_Fee , Scale_Prod_Fee_Units , Scale_Rate , Scale_Rate_Id , Schedule_Occupation_Id , Update_Count , Updated_By , Updated_On , Work_Zone )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Contract_Hire_Location_Contract_Id_Is_Deleted ON CapsPay.Hg_Contract_Hire_Location (  Contract_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Hire_Location_Id )  With Drop_Existing 
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_Fed_Created_On ON CapsPay.Eo_Eor_Employee_W4_Fed (  Created_On ASC  )   INCLUDE ( Eor_Employee_W4_Fed_Id , Updated_By )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_Fed_Effective_Date ON CapsPay.Eo_Eor_Employee_W4_Fed (  Effective_Date ASC  )   INCLUDE ( Eor_Employee_Id , Is_Deleted )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_Fed (  Eor_Employee_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Additional_Wh , Effective_Date , Exempt_Expiry , Filing_Status , Is_Fwt_Exempt , Is_Irs_Status_Lock , Is_Latest , Is_Specify_Sui_State , Is_Sui_Res_State , Num_Allowances , Res_State , Sui_State , Update_Count , Updated_By , Updated_On )  With Drop_Existing 
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_Fed_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_Fed (  Is_Deleted ASC  )   INCLUDE ( Additional_Wh , Effective_Date , Eor_Employee_Id , Filing_Status , Is_Latest , Num_Allowances , Res_State , Sui_State )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Contract_Work_Location_Contract_Id_Is_Deleted ON CapsPay.Hg_Contract_Work_Location (  Contract_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Location_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Contract_Work_Location_Is_Deleted ON CapsPay.Hg_Contract_Work_Location (  Is_Deleted ASC  )   INCLUDE ( Contract_Id , Location_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Contract_Work_Location_Location_Id_Contract_Id_Is_Deleted ON CapsPay.Hg_Contract_Work_Location (  Location_Id ASC  , Contract_Id ASC  , Is_Deleted ASC  )   With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Contract_Work_Location_Location_Id_Is_Deleted ON CapsPay.Hg_Contract_Work_Location (  Location_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Contract_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Tax_Type_Is_Deleted ON CapsPay.Pr_Tax_Type (  Is_Deleted ASC  )   INCLUDE ( Description , Is_Employer , Sort_Order , State , Tax_Type , Tax_Type_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Tax_Type_Is_Employer_Is_Fed_Is_Deleted_Overhead_Type ON CapsPay.Pr_Tax_Type (  Is_Employer ASC  , Is_Fed ASC  , Is_Deleted ASC  , Overhead_Type ASC  )   INCLUDE ( Tax_Type , Tax_Type_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Tax_Type_Is_Employer_Is_Local_Is_Deleted ON CapsPay.Pr_Tax_Type (  Is_Employer ASC  , Is_Local ASC  , Is_Deleted ASC  )   INCLUDE ( Description , State , Tax_Type , Tax_Type_Id )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Tax_Type_State ON CapsPay.Pr_Tax_Type (  State ASC  )   INCLUDE ( Created_On , Description , Exp_Gl_Acct , Is_Deleted , Is_Employer , Is_Exclude_Billing , Is_Exclude_Eor , Is_Fed , Is_Local , Is_Rate_Available , Is_State , Is_Symmetry , Lia_Gl_Acct , Mastertax_Code , Overhead_Type , Overhead_Type_Cc , Overhead_Type_Uf , Rev_Gl_Acct , Sort_Order , Symmetry_Id , Tax_Type , Tax_Type_Id , Update_Count , Updated_By , Updated_On , Wage_Base_Type )  With Drop_Existing 
-GO
-CREATE NONCLUSTERED INDEX IX_Pr_Tax_Type_Tax_Type_Is_Deleted ON CapsPay.Pr_Tax_Type (  Tax_Type ASC  , Is_Deleted ASC  , Is_Fed ASC  )   With Drop_Existing 
 GO
