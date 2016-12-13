@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE  PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalize      BIT,
                                                  @P_User_Id          INT,
                                                  @P_Return_Code      INT OUTPUT,
@@ -856,7 +856,8 @@ AS
           
                 IF iif(@V_Previous_Year != 0
                        AND @V_Previous_Year != YEAR(GETDATE()), 1, 0) = 1
-                   AND @V_Eor_Status = 'Pre-Close'
+				   
+                   AND (@V_Eor_Status = 'Pre-Close' OR @V_Eor_Status = 'PreClose')
                   BEGIN
                       UPDATE Capspay.Pr_Invoice_Group
                       SET    is_prior_year_w2 = 1,
