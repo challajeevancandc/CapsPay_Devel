@@ -286,9 +286,9 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 	
 	@Override
-	public Integer getBatchEntryAuditReportId (Integer projectId) {
-		logger.info("SubmitReportDaoImpl -> getBatchEntryAuditReportId");
-		return sessionTemplate.selectOne("reportSqlMap.getBatchEntryAuditReportId", projectId);
+	public String getBatchEntryAuditReportName (Integer projectId) {
+		logger.info("SubmitReportDaoImpl -> getBatchEntryAuditReportName");
+		return sessionTemplate.selectOne("reportSqlMap.getBatchEntryAuditReportName", projectId);
 	}
 	
 	@Override

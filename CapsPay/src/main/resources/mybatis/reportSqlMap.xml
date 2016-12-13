@@ -171,23 +171,23 @@
 		        AND Rp.Is_check = 1;     
     </select>
     
-    <select id="getBatchEntryAuditReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-		WITH report(report_id)
-		AS
-		(SELECT     TOP 1 report.report_id
-		FROM       Capspay.Rp_Report report
-		INNER JOIN Capspay.Rp_Report_Group_Detail rp ON rp.report_id = report.report_id
-		INNER JOIN Capspay.Rp_Report_Group rpgroup ON rp.report_group_id = rpgroup.report_group_id
-		INNER JOIN Capspay.Cl_Project proj ON proj.report_group_id = rpgroup.report_group_id
-		WHERE      proj.project_id = #{projectId}
-		           AND report.report_name LIKE 'Batch Entry%')
-		SELECT report_id FROM report
+    <select id="getBatchEntryAuditReportName" parameterType="java.lang.Integer" resultType="java.lang.String">
+		WITH Report(report_id, file_name)
+		     AS (SELECT     TOP 1 report.report_id,
+		                          report.File_Name
+		         FROM       Capspay.Rp_Report report
+		         INNER JOIN Capspay.Rp_Report_Group_Detail rp ON rp.report_id = report.report_id
+		         INNER JOIN Capspay.Rp_Report_Group rpgroup ON rp.report_group_id = rpgroup.report_group_id
+		         INNER JOIN Capspay.Cl_Project proj ON proj.report_group_id = rpgroup.report_group_id
+		         WHERE      proj.project_id = 1234
+		                    AND report.report_name LIKE 'Batch Entry%') SELECT Report.file_name AS Report_Name
+		FROM   Report
 		UNION
-		SELECT rpt.Report_Id
-		FROM CapsPay.Rp_Report rpt
-		LEFT JOIN report ON 1=1
-		WHERE rpt.Report_Name='Batch Entry Audit'
-		AND report.report_id IS NULL
+		SELECT    rpt.report_name
+		FROM      Capspay.Rp_Report rpt
+		LEFT JOIN Report ON 1 = 1
+		WHERE     rpt.report_name = 'Batch Entry Audit'
+		          AND Report.report_id IS NULL 
     </select>
     
     <select id="getReportGroupAutomationDetailByName" parameterType="java.lang.String" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
