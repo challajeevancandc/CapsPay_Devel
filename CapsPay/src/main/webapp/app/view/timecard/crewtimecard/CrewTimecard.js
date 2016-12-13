@@ -1870,7 +1870,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					width : 100
 				}, {
 					text : "Scale OT Rate",
-					dataIndex : 'scaleOTRate',
+					dataIndex : 'scaleOtRate',
 					reference : 'scaleOTRateColumn',
 					renderer : 'renderFloatValue',
 					// flex : 1,
