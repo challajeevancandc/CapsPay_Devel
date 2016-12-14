@@ -314,7 +314,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					displayField : 'yearValue',
 					queryMode : 'local',
 					name : 'taxYear',
-					value : '2016',
+					value : Helper.CURRENT_YEAR,
 					bind : {
 						store : '{taxYearList}'
 					},

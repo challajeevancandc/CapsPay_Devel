@@ -34,6 +34,8 @@ Ext.define('CapsPay.view.login.LoginController', {
 					if (result.loginSuccess) {
 						// Helper.setLoginUserId(result.securityUserId);
 						Helper.setLoginData(result);
+						var currentDate = new Date();
+						Helper.CURRENT_YEAR = currentDate.getFullYear();
 						// store secured token for timecard communications
 						localStorage.setItem('securedToken', result.securedToken);
 						// store user and header information in local storage

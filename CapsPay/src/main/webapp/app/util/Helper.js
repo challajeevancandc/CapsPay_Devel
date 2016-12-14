@@ -21,6 +21,7 @@ Ext.define('CapsPay.util.Helper', {
 	SAVING_MSG : "Saving...",
 	UPDATING_MSG : 'Updating...',
 	DELETING_MSG : "Deleting...",
+	CURRENT_YEAR: '',
 	/* end */
 
 	config : {
@@ -58,7 +59,8 @@ Ext.define('CapsPay.util.Helper', {
 	},
 	constructor : function(config) {
 		this.initConfig(config);
-
+		var currDate = new Date();
+		this.CURRENT_YEAR = currDate.getFullYear();
 	},
 
 	/*
