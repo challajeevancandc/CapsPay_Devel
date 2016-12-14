@@ -6,8 +6,18 @@
 
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.timecard.HourTimecardGross', 'CapsPay.model.system.Location', 'CapsPay.model.setup.Contracts', 'CapsPay.model.setup.ContractUnionScheduleOccupation', 'CapsPay.model.setup.ContractUnion', 'CapsPay.model.setup.ContractUnionSchedule', 'CapsPay.model.system.WorkZone',
-			'CapsPay.model.system.WorkStatus', 'CapsPay.model.client.ClientProdJobNumber'],
+	requires : [
+        'CapsPay.model.timecard.HourTimecardGross', 
+        'CapsPay.model.system.Location', 
+        'CapsPay.model.setup.Contracts', 
+        'CapsPay.model.setup.ContractUnionScheduleOccupation', 
+        'CapsPay.model.setup.ContractUnion', 
+        'CapsPay.model.setup.ContractUnionSchedule', 
+        'CapsPay.model.system.WorkZone',
+		'CapsPay.model.system.WorkStatus', 
+		'CapsPay.model.client.ClientProdJobNumber', 
+		'CapsPay.model.project.ProjectLocationCombo'
+	],
 	alias : 'viewmodel.batch-hourtimecard-viewmodel',
 	stores : {
 		/* Hour Timecard store declaration */
@@ -58,7 +68,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 		 * 'startIndex', limitParam : 'pageSize', sortParam : 'sortColumn', directionParam : 'sortDirection', reader : { type : 'json', rootProperty : '' } } },
 		 */
 		workLocationComboList : {
-			fields : ['projectLocationId', 'locationId', 'locationCode'],
+			//fields : ['projectLocationId', 'locationId', 'locationCode'],
+			model: 'CapsPay.model.project.ProjectLocationCombo',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
