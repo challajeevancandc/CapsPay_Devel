@@ -423,6 +423,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			newClientEmployeeDto = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(oldProjectEmployeeDto.getClientId(), newEorEmployeeId);
 			
 			if (newClientEmployeeDto == null) {
+				
 				// Create both client employee and project employee
 				newClientEmployeeDto = new ClientEmployeeDto();
 				ClientEmployee newClientEmployee = new ClientEmployee();
@@ -459,7 +460,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					// TODO: check occupation already exists for this project employee
 				}
 			}
-			
 			projectEmployeeDao.matchNewEmployee(batchId, projectEmployeeId, oldProjectEmployeeDto.getClientEmployeeId(), newProjectEmployeeId, updateUser);
 			
 		} catch (Exception e) {

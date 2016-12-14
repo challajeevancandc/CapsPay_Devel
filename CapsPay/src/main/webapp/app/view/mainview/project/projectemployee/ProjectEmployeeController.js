@@ -1279,7 +1279,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					me.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
 					me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
 					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-					me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
+					
+					if (selectedRecord.get('clientId') && selectedRecord.get('clientId') == Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue()) {
+						me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
+					}
+					
 					me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 					me.checkProjectEmployeeExistOrNot(selectedRecord, lookupEmployeeSearchViewController);
 					// lookupEmployeeSearchWindow.destroy();
