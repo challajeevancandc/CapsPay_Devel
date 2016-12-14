@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 					margin : '0 0 0 10',
 					valueField : 'taxYear',
 					displayField : 'taxYear',
-					value : '2016',
+					value : Helper.CURRENT_YEAR,
 					reference : 'taxYearCmb',
 					queryMode : 'local',
 					fieldLabel : 'Tax Year',

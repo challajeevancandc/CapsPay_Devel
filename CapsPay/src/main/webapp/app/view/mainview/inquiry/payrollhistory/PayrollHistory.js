@@ -243,7 +243,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					margin : '0 0 0 0',
 					valueField : 'yearId',
 					displayField : 'yearValue',
-					value : '2016',
+					value : Helper.CURRENT_YEAR,
 					bind : {
 						store : '{taxYearList}'
 					},
