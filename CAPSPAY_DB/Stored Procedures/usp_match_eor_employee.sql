@@ -11,12 +11,13 @@ CREATE PROCEDURE [CapsPay].[usp_match_eor_employee]
 	@P_Batch_Id BIGINT,
 	@P_Old_Project_Employee_Id INT,
 	@P_Old_Client_Employee_Id INT,
-    @P_New_Project_Employee_Id INT,	
+     @P_New_Project_Employee_Id INT,	
 	@P_User_Id      INT
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
 	SET NOCOUNT ON;
+     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 	DECLARE @V_Project_Employee_Count INT = 0;
 	DECLARE @V_Cient_Employee_Count INT = 0;
@@ -123,6 +124,36 @@ BEGIN
     FROM CapsPay.Tc_Timecard_Gross tcg
     INNER JOIN #zz_tcg t2 ON t2.Timecard_Gross_Id = tcg.Timecard_Gross_Id
 
+    -- Ticket #1995 
+    -- Delete old client employee/project employee/Occupation
+    -- AS match functionality keeping old records as duplicates
+
+    UPDATE  CapsPay.Em_Occupation
+    SET     Is_Deleted = 1
+    FROM    CapsPay.Em_Occupation occ
+            INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Project_Employee_Id = occ.Project_Employee_Id
+                                                          --AND epe.Is_Deleted = 0
+            INNER JOIN CapsPay.Em_Employee emp ON emp.Employee_Id = epe.Employee_Id
+                                                 -- AND emp.Is_Deleted = 0
+    WHERE   epe.Project_Employee_Id = @P_Old_Project_Employee_Id
+            AND occ.Is_Deleted = 0
+            AND emp.Eor_Employee_Id IS NULL;   
+
+    UPDATE  CapsPay.Em_Project_Employee
+    SET     Is_Deleted = 1
+    FROM    CapsPay.Em_Project_Employee epe
+            INNER JOIN CapsPay.Em_Employee emp ON emp.Employee_Id = epe.Employee_Id
+                                                  --AND emp.Is_Deleted = 0
+    WHERE   epe.Project_Employee_Id = @P_Old_Project_Employee_Id
+            AND epe.Is_Deleted = 0
+            AND emp.Eor_Employee_Id IS NULL;  
+
+    UPDATE  CapsPay.Em_Employee
+    SET     Is_Deleted = 1
+    WHERE   Employee_Id = @P_Old_Client_Employee_Id
+            AND Eor_Employee_Id IS NULL;
+
 END
+
 
 GO
