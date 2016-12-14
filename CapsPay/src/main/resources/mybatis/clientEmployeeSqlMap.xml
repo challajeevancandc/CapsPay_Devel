@@ -88,7 +88,8 @@
 		        COALESCE(t1.is_deleted, 1) AS deleted,
 		        COALESCE(t1.update_count, 0) AS updateCount,
 		        COALESCE(t1.updated_by, 0) AS updateUser,
-			   	t2.Eor_Employee_Id AS eorEmployeeId
+			   	t2.Eor_Employee_Id AS eorEmployeeId,
+			   	t2.Client_Id AS clientId
 		FROM    capspay.em_employee t2 WITH (NOLOCK) 
 		        LEFT OUTER JOIN capspay.em_project_employee t1  WITH (NOLOCK) ON t1.employee_id = t2.employee_id
 		                                                  AND t1.is_deleted = 0
@@ -160,7 +161,7 @@
     </select>
     
     <select id="checkForExistingEmployee" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
-        SELECT  
+        SELECT TOP 1
           cl.Eor_Id AS eorId,
 		  Last_Name AS lastName, 
 		  First_Name AS firstName,
