@@ -1084,5 +1084,11 @@ import com.symmetry.ste.FederalFilingStatus;
 		return preInvoiceAuditDao.getPaiInvoiceSequenceNumber();
 	}
 
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updateZeroNetCheckAsCleared(List<GtnCheckPrintingDto> invoiceGroupList) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updateZeroNetCheckAsCleared");
+		checkPrintingDao.updateZeroNetCheckAsCleared(invoiceGroupList);
+	}
 }
 
