@@ -1,8 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(MAX),
                                                  @P_Project_Id             VARCHAR(MAX),
                                                  @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -2572,7 +2567,8 @@ AS
                  CASE
                    WHEN @P_Aggregate_By = 'Timecard' THEN
                      #beakeys.start_of_week
-                 END AS start_of_week
+                 END AS start_of_week,
+				 #beakeys.batch_id /*batch id column is required for consolidated batches same employee in two batches with same info. Ex: 303154*/
       INTO       #tmp_results
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -2667,7 +2663,7 @@ AS
              batches,
              batch_notes,
              pay_date,
-             idproject_employee,
+             NULL AS idproject_employee,
              ideor_employee,
              employee_name,
              ssn,
@@ -2768,7 +2764,6 @@ AS
         batches,
         batch_notes,
         pay_date,
-        idproject_employee,
         ideor_employee,
         employee_name,
         ssn,
