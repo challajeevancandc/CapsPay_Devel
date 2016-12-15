@@ -192,4 +192,19 @@
 		</foreach>
 	</update>
 	
+	<update id="updateZeroNetCheckAsCleared" parameterType="java.util.List">
+		<foreach collection="list" item="ig"  separator=";">
+			UPDATE  CapsPay.Ps_Payment
+			SET     Payment_Status = 'C',
+			        Cleared_Datetime = GETDATE()
+			FROM    CapsPay.Ps_Payment pp
+			        INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id
+			                                              AND ps.Is_Deleted = 0
+			WHERE   Amount = 0
+			        AND pp.Is_Deleted = 0
+			        AND ISNULL(pp.Payment_Status, '') != 'V'
+			        AND ps.Invoice_Group_Id = #{ig.invoiceGroupId};	
+		</foreach>
+	</update>
+	
 </mapper>
