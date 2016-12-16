@@ -232,9 +232,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				// ----end check for employee in different client----
 
 				if ((projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1)) {
-					// lookup client-emp key by name and SSN
+					// lookup client-emp key by name and SSN pass EorEmployeeId also
 					ClientEmployeeDto existingClientEmployee =  
-							clientEmployeeDao.getClientEmployeeByNameAndSsn(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getFirstName(), projectEmployeeDto.getLastName(), projectEmployeeDto.getProjectId(), projectEmployeeDto.getContractId(), projectEmployeeDto.getContractUnionId(), projectEmployeeDto.getContractUnionScheduleId());
+							clientEmployeeDao.getClientEmployeeByNameAndSsn(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getFirstName(), projectEmployeeDto.getLastName(), 
+									projectEmployeeDto.getProjectId(), projectEmployeeDto.getContractId(), projectEmployeeDto.getContractUnionId(), projectEmployeeDto.getContractUnionScheduleId(), projectEmployeeDto.getEorEmployeeId());
 			
 					if (existingClientEmployee != null && existingClientEmployee.getClientEmployeeId() > 0) {
 						// if we found an employee-id, use it
@@ -273,7 +274,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						clientEmployeeDto.setUpdateUser(projectEmployeeDto.getUpdateUser());
 						clientEmployeeDto.setDeleted(0);
 						
-						ClientEmployeeDto duplicateClientEmployee = this.clientEmployeeDao.checkForExistingEmployee(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn());
+						ClientEmployeeDto duplicateClientEmployee = this.clientEmployeeDao.checkForExistingEmployee(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getEorEmployeeId());
 						
 						if (duplicateClientEmployee == null || StringUtils.isBlank(duplicateClientEmployee.getFirstName()) 
 								|| (duplicateClientEmployee.getFirstName().equalsIgnoreCase(clientEmployeeDto.getFirstName()))

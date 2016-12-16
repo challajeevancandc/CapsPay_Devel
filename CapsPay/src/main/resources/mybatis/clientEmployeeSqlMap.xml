@@ -172,6 +172,7 @@
 		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = em.Client_Id
 		WHERE   em.Client_Id = #{clientId}
 		        AND em.Am_Employee_Num = #{amEmployeeNumber}
+		        AND ISNULL(em.Eor_Employee_Id, 0) = #{eorEmployeeId}
 		        AND em.Is_Deleted = 0 AND cl.Is_Deleted = 0;
     </select>
     
@@ -199,7 +200,7 @@
     </select>
     
     <select id="getClientEmployeeByNameAndSsn" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
-		SELECT cl.eor_id AS eorId,
+		SELECT TOP 1 cl.eor_id AS eorId,
 		       em.employee_id AS clientEmployeeId,
 		       em.eor_employee_id AS eorEmployeeId,
 		       proj.project_employee_id AS projectEmployeeId,
@@ -217,7 +218,8 @@
 		      AND em.client_id = #{clientId}
 		      AND em.first_name = #{firstName}
 		      AND em.last_name = #{lastName}
-		      AND em.am_employee_num = #{ssn};
+		      AND em.am_employee_num = #{ssn}
+		      AND ISNULL(em.Eor_Employee_Id, 0) = #{eorEmployeeId};
     </select>
     
     <update id="updateClientEmployeeById" parameterType="java.util.Map">
