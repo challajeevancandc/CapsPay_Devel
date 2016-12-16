@@ -35,5 +35,7 @@ public interface ClientEmployeeDao {
 	
 	public Long checkClientEmployeeToDelete(Integer clientEmployeeId);
 	
+	public void deleteProjectEmployeeByClientEmployee(Integer clientEmployeeId, Integer updateUser);
+	
 	
 }

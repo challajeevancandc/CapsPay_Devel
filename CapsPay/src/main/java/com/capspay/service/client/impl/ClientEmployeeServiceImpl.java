@@ -93,6 +93,11 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 				}
 				
 				clientEmployee.setUpdateDatetime(new Date());
+				if (clientEmployee.getDeleted() == 1) {
+					// Also delete Project Employees
+					clientEmployeeDao.deleteProjectEmployeeByClientEmployee(clientEmployee.getClientEmployeeId(), clientEmployee.getUpdateUser());
+				}
+				
 				clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
 				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
 			}

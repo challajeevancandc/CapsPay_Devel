@@ -235,8 +235,14 @@
 		                                                           AND proj_emp.is_deleted = 0
 		WHERE   proj_emp.employee_id = #{clientEmployeeId}
 		        AND tch.is_deleted = 0;     
-    
-    
     </select>
+    <update id="deleteProjectEmployeeByClientEmployee" parameterType="java.util.Map">
+		UPDATE  CapsPay.Em_Project_Employee
+		SET     Is_Deleted = 1,
+				Updated_On = GETDATE(),
+		        Updated_By = #{updateUser}
+		WHERE   Employee_Id = #{clientEmployeeId}
+		        AND Is_Deleted = 0;    
+    </update>
     
 </mapper>
