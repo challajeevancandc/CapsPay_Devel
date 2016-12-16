@@ -3,6 +3,32 @@ DECLARE @Report_Id BigInt;
 -- TICKET #1614 add new Cost Code Export for Quickbooks 8 (XLS) export report
 --
 -- Deployment script:  copy parameters and options used in the quickbooks 8 format
+
+IF EXISTS(SELECT 1 FROM CapsPay.Ax_Disk_Format WHERE Disk_Format = 'QUICKBOOKS8' AND Is_Deleted = 0)
+	BEGIN
+		PRINT 'Not adding: QUICKBOOKS8 already exists in Ax_Disk_Format';
+	END
+ELSE
+	BEGIN
+		INSERT INTO [CapsPay].[Ax_Disk_Format]
+				   ([Disk_Format]
+				   ,[Is_Deleted]
+				   ,[Update_Count]
+				   ,[Updated_On]
+				   ,[Updated_By]
+				   ,[Am_Customer_Num])
+			 VALUES
+				   ('QUICKBOOKS8'
+				   ,0
+				   ,0
+				   ,'2016-12-02 01:02:03'
+				   ,707
+				   ,'');
+	END
+
+
+
+
 IF EXISTS(SELECT 1 FROM CapsPay.rp_report WHERE report_code = 'TJ_COST_CODE_EXPORT_QUICKBOOKS8' AND Is_Deleted = 0)
 BEGIN
 	PRINT 'Not adding: QUICKBOOKS8 already exists in rp_report';
@@ -90,3 +116,5 @@ BEGIN
 			   END
 	COMMIT;
 END;
+
+
