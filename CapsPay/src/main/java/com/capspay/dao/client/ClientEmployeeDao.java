@@ -19,7 +19,7 @@ public interface ClientEmployeeDao {
     
     public Long getEmployeeKey(Integer clientId, String amEmployeeNumber, String lastName, String firstName);
     
-    public ClientEmployeeDto checkForExistingEmployee(Integer clientId, String amEmployeeNumber);
+    public ClientEmployeeDto checkForExistingEmployee(Integer clientId, String amEmployeeNumber, Integer eorEmployeeId);
 
 	public ClientEmployeeDto getClientEmployeeByClientIdAndEorEmployeeId(Integer clientId, Integer eorEmployeeId);
 
@@ -29,7 +29,7 @@ public interface ClientEmployeeDao {
 
 	List<Integer> getEorEmployeeBySsn(Integer eorId, String firstName, String lastName, String ssn);
 
-	ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, String ssn, String firstName, String lastName, Integer projectId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId);
+	ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, String ssn, String firstName, String lastName, Integer projectId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId, Integer eorEmployeeId);
 
 	void updateClientEmployeeById(Integer clientEmployeeId, Integer eorEmployeeId);
 	
