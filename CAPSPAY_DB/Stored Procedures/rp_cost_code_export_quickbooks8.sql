@@ -16,7 +16,7 @@ AS
 			  EXEC [CapsPay].[rp_cost_code_export_quickbooks8]
 				@P_Invoice_Number_From = '1000636224',
 				@P_Invoice_Number_To = '1000636224',
-				@P_Rpt_Format = 'CSV',
+				@P_Rpt_Format = 'QB8',
 				@P_User_Id = 707,
 				@P_Eor_Id = 1
       
@@ -317,7 +317,7 @@ AS
             RETURN
         END
 
-      IF UPPER(@P_Rpt_Format) = 'CSV'
+      IF UPPER(@P_Rpt_Format) = 'CSV' OR UPPER(@P_Rpt_Format) = 'QB8'
         SET @Swgv_Field_Delimiter = '","'
       ELSE
         SET @Swgv_Field_Delimiter = '|'
