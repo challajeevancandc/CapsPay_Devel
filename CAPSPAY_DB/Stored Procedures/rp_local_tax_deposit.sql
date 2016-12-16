@@ -1,35 +1,28 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
-SET ANSI_NULLS ON
-
-GO
-
-CREATE PROCEDURE [capspay].[rp_local_tax_deposit](@pCorp             VARCHAR(50),
-                                                  @pTax_State        VARCHAR(2),-- Tax state    
-                                                  @pLocal_Tax        VARCHAR(50),-- Local - city or municipality selection
-                                                  @pClient_from      VARCHAR(MAX),
-                                                  @pProject_from     VARCHAR(MAX),
-                                                  @pSsn_From         VARCHAR(50),
-                                                  @pSsn_To           VARCHAR(50),
-                                                  @pCheckDate_From   DATE,
-                                                  @pCheckDate_To     DATE,
-                                                  @pQuarter          CHAR(1),
-                                                  @pYear             CHAR(4),
-                                                  @pEmployeeTypeRB   VARCHAR(50),
-                                                  @pAggregateBy      VARCHAR(50),-- Check, Employee, Employee with Check
-                                                  @pShowAdjustment   TINYINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
-                                                  @pRadioButton      TINYINT,-- show payment comments (0 = default)
-                                                  @pPrintParams      TINYINT,
-                                                  @pShowTaxLiability TINYINT,
-                                                  @pRptFmt           VARCHAR(50),
-                                                  @pUserId           BIGINT,
-                                                  @pEor              BIGINT)
+CREATE PROCEDURE [capspay].[rp_local_tax_deposit](@Pcorp             VARCHAR(50),
+                                                  @Ptaxstate         VARCHAR(2),-- Tax state    
+                                                  @Plocaltax         VARCHAR(50),-- Local - city or municipality selection
+                                                  @Pclient_From      VARCHAR(50),
+                                                  @Pclient_To        VARCHAR(50),
+                                                  @Pproject_From     VARCHAR(50),
+                                                  @Pproject_To       VARCHAR(50),
+                                                  @Pssn_From         VARCHAR(50),
+                                                  @Pssn_To           VARCHAR(50),
+                                                  @Pcheckdate_From   VARCHAR(50),
+                                                  @Pcheckdate_To     VARCHAR(50),
+                                                  @Pquarter          CHAR(1),
+                                                  @Pyear             CHAR(4),
+                                                  @Pemployeetyperb   VARCHAR(50),
+                                                  @Paggregateby      VARCHAR(50),-- Check, Employee, Employee with Check
+                                                  @Pshowadjustment   TINYINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only, 3 - break out adjustments
+                                                  @Pradiobutton      TINYINT,-- show payment comments (0 = default)
+                                                  @Pprintparams      TINYINT,
+                                                  @Pshowtaxliability TINYINT,
+                                                  @Peor              BIGINT,
+                                                  @Puserid           BIGINT)
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       -- --------------------------------------------------------------------------------
       -- Target DB:   CAPS_PAY_PAYROLL
@@ -44,8 +37,8 @@ AS
   	
   exec [capspay].rp_local_tax_deposit 
       '3', -- @pCorp VARCHAR(50),
-      NULL, -- @pTax_State VARCHAR(2),               -- Tax state    
-      NULL, -- @pLocal_Tax  VARCHAR(50),             -- Local - city or municipality selection
+      NULL, -- @pTaxState VARCHAR(2),               -- Tax state    
+      NULL, -- @pLocalTax  VARCHAR(50),             -- Local - city or municipality selection
       NULL, -- @pClient_from VARCHAR(50),
       NULL, -- @pProject_from VARCHAR(50),
       NULL, -- @pSSN_from VARCHAR(50),
@@ -68,8 +61,8 @@ AS
   
   exec [CapsPay].rp_local_tax_deposit 
       '3', -- @pCorp VARCHAR(50),
-      NULL, -- @pTax_State VARCHAR(2),               -- Tax state    
-      NULL, -- @pLocal_Tax  VARCHAR(50),             -- Local - city or municipality selection
+      NULL, -- @pTaxState VARCHAR(2),               -- Tax state    
+      NULL, -- @pLocalTax  VARCHAR(50),             -- Local - city or municipality selection
       NULL, -- @pClient_from VARCHAR(50),
       NULL, -- @pProject_from VARCHAR(50),
       NULL, -- @pSSN_from VARCHAR(50),
@@ -117,7 +110,7 @@ AS
       DECLARE @Paramstr VARCHAR(8000)
       DECLARE @Swgv_Username VARCHAR(8000)
       DECLARE @Swgv_Reporttitle VARCHAR(8000)
-      DECLARE @Sql NVARCHAR(MAX);
+      DECLARE @Sql NVARCHAR(Max);
 
       CREATE TABLE #tmp_client_id
         (
@@ -125,7 +118,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
+               + REPLACE(@Pclient_From, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -136,177 +129,177 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@pProject_from, ',', ' UNION ALL Select ')
+               + REPLACE(@Pproject_From, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
 
-      IF ISNULL(@peor, '') = ''
+      IF isnull(@Peor, '') = ''
         BEGIN -- running from CR, not Application
-            SET @pCorp = '3'; -- set to 57 when finished Dev - used for faster 'Database Verify'    
-            SET @pTax_State = NULL;
-            SET @pLocal_Tax = NULL;
-            SET @pClient_from = NULL;
-            SET @pClient_from = NULL;
-            SET @pProject_from = NULL;
-            SET @pProject_from = NULL;
-            SET @pSsn_From = NULL;
-            SET @pSsn_To = NULL;
-            SET @pCheckDate_from = NULL;
-            SET @pCheckDate_to = NULL;
-            SET @pQuarter = '3';
-            SET @pYear = '2013';
-            SET @pAggregateBy = 'Check';
-            SET @pShowAdjustment = 1; -- 0 - exclude, 1 - include (default), 2 - adjustments only
-            SET @pUserId = 8;
+            SET @Pcorp = '3'; -- set to 57 when finished Dev - used for faster 'Database Verify'    
+            SET @Ptaxstate = NULL;
+            SET @Plocaltax = NULL;
+            SET @Pclient_From = NULL;
+            SET @Pclient_From = NULL;
+            SET @Pproject_From = NULL;
+            SET @Pproject_From = NULL;
+            SET @Pssn_From = NULL;
+            SET @Pssn_To = NULL;
+            SET @Pcheckdate_From = NULL;
+            SET @Pcheckdate_To = NULL;
+            SET @Pquarter = '3';
+            SET @Pyear = '2013';
+            SET @Paggregateby = 'Check';
+            SET @Pshowadjustment = 1; -- 0 - exclude, 1 - include (default), 2 - adjustments only
+            SET @Puserid = 8;
         END
 
       --  -----------------------------------
       --  check for valid parameters/set defaults
       --  -----------------------------------
-      SET @pShowTaxLiability = ISNULL(@pShowTaxLiability, 0);
+      SET @Pshowtaxliability = isnull(@Pshowtaxliability, 0);
 
       --  if year is null, set to current year
-      IF @pYear IS NULL
+      IF @Pyear IS NULL
         BEGIN
-            SET @pYear = YEAR(GETDATE());
+            SET @Pyear = YEAR(GETDATE());
         END
 
       --  if dates entered, set year and don't allow cross year
-      IF @pCheckDate_from IS NOT NULL
+      IF @Pcheckdate_From IS NOT NULL
         BEGIN
-            IF YEAR(@pCheckDate_from) <> YEAR(@pCheckDate_to)
+            IF YEAR(@Pcheckdate_From) <> YEAR(@Pcheckdate_To)
               BEGIN
                   SET @Swgv_Errorstr = 'Dates must not span years';
               END
             ELSE
               BEGIN
-                  SET @pYear = YEAR(@pCheckDate_from);
+                  SET @Pyear = YEAR(@Pcheckdate_From);
               END
         END
 
       --  check quarter and year, and pay_period_q
-      IF @pQuarter = '5'
+      IF @Pquarter = '5'
         BEGIN
-            SET @pQuarter = NULL;
+            SET @Pquarter = NULL;
         END
 
       SET @Swgv_Pay_Period_Q = NULL;
 
-      IF ISNULL(@pQuarter, '') != ''
+      IF isnull(@Pquarter, '') != ''
         BEGIN
-            SET @Swgv_Pay_Period_Q = CAST(@pYear AS CHAR(4))
-                                     + RIGHT(REPLICATE('0', 2) + LEFT(CAST(@pQuarter AS CHAR(2)), 2), 2);
+            SET @Swgv_Pay_Period_Q = CAST(@Pyear AS CHAR(4))
+                                     + RIGHT(REPLICATE('0', 2) + LEFT(CAST(@Pquarter AS CHAR(2)), 2), 2);
         END
 
-      IF @pAggregateBy IS NULL
+      IF @Paggregateby IS NULL
         BEGIN
-            SET @pAggregateBy = 'Check';
+            SET @Paggregateby = 'Check';
         END
 
-      IF @pShowAdjustment IS NULL
+      IF @Pshowadjustment IS NULL
         BEGIN
-            SET @pShowAdjustment = 1; -- include
+            SET @Pshowadjustment = 1; -- include
         END
 
-      SET @Swgv_Includecomments = ISNULL(@pRadioButton, 0);
+      SET @Swgv_Includecomments = isnull(@Pradiobutton, 0);
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
       SET @Paramstr = '';
 
-      IF @pCorp IS NOT NULL
+      IF @Pcorp IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Corp: ', (SELECT corp_name
+            SET @Paramstr = concat(@Paramstr, 'Corp: ', (SELECT corp_name
                                                          FROM   [CapsPay].Aa_Eor
-                                                         WHERE  eor_id = @pCorp), ';    ');
+                                                         WHERE  eor_id = @Pcorp), ';    ');
         END
 
-      IF @pTax_State IS NOT NULL
+      IF @Ptaxstate IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Tax State: ', @pTax_State, ';    ');
+            SET @Paramstr = concat(@Paramstr, 'Tax State: ', @Ptaxstate, ';    ');
         END
 
-      IF @pLocal_Tax IS NOT NULL
+      IF @Plocaltax IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Local Tax: ', @pLocal_Tax, ';    ');
+            SET @Paramstr = concat(@Paramstr, 'Local Tax: ', @Plocaltax, ';    ');
         END
 
-      IF @pClient_from IS NOT NULL
+      IF @Pclient_From IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Client: ', @pClient_from);
+            SET @Paramstr = concat(@Paramstr, 'Client: ', @Pclient_From);
 
-            IF @pClient_from IS NOT NULL
-               AND @pClient_from != @pClient_from
+            IF @Pclient_From IS NOT NULL
+               AND @Pclient_From != @Pclient_From
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ' to ', @pClient_from, ';    ');
+                  SET @Paramstr = concat(@Paramstr, ' to ', @Pclient_From, ';    ');
               END
             ELSE
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ';    ');
+                  SET @Paramstr = concat(@Paramstr, ';    ');
               END
         END
 
-      IF @pProject_from IS NOT NULL
+      IF @Pproject_From IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Project: ', @pProject_from);
+            SET @Paramstr = concat(@Paramstr, 'Project: ', @Pproject_From);
 
-            IF @pProject_from IS NOT NULL
-               AND @pProject_from != @pProject_from
+            IF @Pproject_From IS NOT NULL
+               AND @Pproject_From != @Pproject_From
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ' to ', @pProject_from, ';    ');
+                  SET @Paramstr = concat(@Paramstr, ' to ', @Pproject_From, ';    ');
               END
             ELSE
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ';    ');
+                  SET @Paramstr = concat(@Paramstr, ';    ');
               END
         END
 
-      IF @pSsn_From IS NOT NULL
+      IF @Pssn_From IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'SSN: ', @pSsn_From);
+            SET @Paramstr = concat(@Paramstr, 'SSN: ', @Pssn_From);
 
-            IF @pSsn_To IS NOT NULL
-               AND @pSsn_To != @pSsn_From
+            IF @Pssn_To IS NOT NULL
+               AND @Pssn_To != @Pssn_From
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ' to ', @pSsn_To, ';    ');
+                  SET @Paramstr = concat(@Paramstr, ' to ', @Pssn_To, ';    ');
               END
             ELSE
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ';    ');
+                  SET @Paramstr = concat(@Paramstr, ';    ');
               END
         END
 
-      IF @pCheckDate_from IS NOT NULL
+      IF @Pcheckdate_From IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Check Date: ', CONVERT(VARCHAR, CONVERT(DATE, @pCheckDate_from), 101))
+            SET @Paramstr = concat(@Paramstr, 'Check Date: ', CONVERT(VARCHAR, CONVERT(DATE, @Pcheckdate_From), 101))
 
-            IF @pCheckDate_to IS NOT NULL
-               AND @pCheckDate_to != @pCheckDate_from
+            IF @Pcheckdate_To IS NOT NULL
+               AND @Pcheckdate_To != @Pcheckdate_From
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ' to ', CONVERT(VARCHAR, CONVERT(DATE, @pCheckDate_to), 101), ';    ');
+                  SET @Paramstr = concat(@Paramstr, ' to ', CONVERT(VARCHAR, CONVERT(DATE, @Pcheckdate_To), 101), ';    ');
               END
             ELSE
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ';    ');
+                  SET @Paramstr = concat(@Paramstr, ';    ');
               END
         END
 
-      SET @Paramstr = CONCAT(@Paramstr, 'Quarter: ', IIF(@pQuarter IS NULL, 'Full Year', @pQuarter), ';    ');
+      SET @Paramstr = concat(@Paramstr, 'Quarter: ', iif(@Pquarter IS NULL, 'Full Year', @Pquarter), ';    ');
 
-      IF @pYear IS NOT NULL
+      IF @Pyear IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Year: ', @pYear, ';    ');
+            SET @Paramstr = concat(@Paramstr, 'Year: ', @Pyear, ';    ');
         END
 
-      IF @pAggregateBy IS NOT NULL
+      IF @Paggregateby IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Aggregate By: ', @pAggregateBy, ';    ');
+            SET @Paramstr = concat(@Paramstr, 'Aggregate By: ', @Paggregateby, ';    ');
         END
 
-      IF @pShowAdjustment IS NOT NULL
+      IF @Pshowadjustment IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Adjustments: ', (CASE @pShowAdjustment
+            SET @Paramstr = concat(@Paramstr, 'Adjustments: ', (CASE @Pshowadjustment
                                                                   WHEN 0 THEN
                                                                     'Exclude'
                                                                   WHEN 1 THEN
@@ -316,9 +309,9 @@ AS
                                                                 END), ';    ');
         END
 
-      IF @pShowTaxLiability IS NOT NULL
+      IF @Pshowtaxliability IS NOT NULL
         BEGIN
-            SET @Paramstr = CONCAT(@Paramstr, 'Tax Liability: ', (CASE @pShowTaxLiability
+            SET @Paramstr = concat(@Paramstr, 'Tax Liability: ', (CASE @Pshowtaxliability
                                                                     WHEN 0 THEN
                                                                       'Exclude'
                                                                     WHEN 1 THEN
@@ -326,9 +319,9 @@ AS
                                                                   END), '; ');
         END
 
-      SET @Swgv_Username = (SELECT CONCAT(ISNULL(usr.first_name, ''), ' ', ISNULL(usr.last_name, ''))
+      SET @Swgv_Username = (SELECT concat(isnull(usr.first_name, ''), ' ', isnull(usr.last_name, ''))
                             FROM   [CapsPay].Sys_Security_User usr
-                            WHERE  usr.security_user_id = @pUserId);
+                            WHERE  usr.security_user_id = @Puserid);
       SET @Swgv_Reporttitle = 'Local Tax Deposit Report';
 
       ----------------------------------------------------------------------------------------------------
@@ -486,7 +479,7 @@ AS
                  eor_tax.pay_year_month,
                  emp_type.employee_type,
                  0 AS total_gross,
-                 ISNULL(IIF(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative
+                 isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative
       FROM       [CapsPay].Pr_Invoice_Group inv_grp
       INNER JOIN [CapsPay].Cl_Client cli ON inv_grp.client_id = cli.client_id
                                             AND cli.is_deleted = 0
@@ -513,36 +506,36 @@ AS
       INNER JOIN [CapsPay].Pr_Tax_Type taxType ON eor_tax.tax_type_id = taxType.tax_type_id
                                                   AND taxType.is_local = 1
                                                   AND taxType.is_deleted = 0
-      WHERE      inv_grp.eor_id = ISNULL(@pCorp, inv_grp.eor_id)
-                 AND (@pClient_from IS NULL
+      WHERE      inv_grp.eor_id = isnull(@Pcorp, inv_grp.eor_id)
+                 AND (@Pclient_From IS NULL
                        OR (cli.client_id IN (SELECT client_id
                                              FROM   #tmp_client_id)))
-                 AND (@pProject_from IS NULL
+                 AND (@Pproject_From IS NULL
                        OR (Proj.project_id IN (SELECT project_id
                                                FROM   #tmp_project_id)))
-                 AND (@pSsn_From IS NULL
-                       OR (sheet.ssn >= @pSsn_From
-                           AND sheet.ssn <= @pSsn_To))
-                 AND (@pCheckDate_from IS NULL
-                       OR (inv_grp.pay_date >= @pCheckDate_from
-                           AND inv_grp.pay_date <= @pCheckDate_to))
+                 AND (@Pssn_From IS NULL
+                       OR (sheet.ssn >= @Pssn_From
+                           AND sheet.ssn <= @Pssn_To))
+                 AND (@Pcheckdate_From IS NULL
+                       OR (inv_grp.pay_date >= @Pcheckdate_From
+                           AND inv_grp.pay_date <= @Pcheckdate_To))
                  AND (@Swgv_Pay_Period_Q IS NULL
                        OR (
                           --(CONCAT(CAST(LEFT(eor_tax.pay_year_month,4) AS CHAR(4)),LPAD(CAST(FLOOR(((RIGHT(eor_tax.pay_year_month,2)-1)/3)+1) AS CHAR(2)),2,'0')) = @SWGV_pay_period_q)))
                           CAST(LEFT(eor_tax.pay_year_month, 4) AS CHAR(4))
                           + RIGHT(REPLICATE('0', 2) + LEFT(CAST(FLOOR((CONVERT(DECIMAL, (RIGHT(eor_tax.pay_year_month, 2) -1))/3)+1) AS CHAR(2)), 2), 2) = @Swgv_Pay_Period_Q))
-                 AND LEFT(eor_tax.pay_year_month, 4) = @pYear
-                 AND (ISNULL(@pEmployeeTypeRB, 'All') = 'All'
-                       OR (emp_type.employee_type = @pEmployeeTypeRB))
+                 AND LEFT(eor_tax.pay_year_month, 4) = @Pyear
+                 AND (isnull(@Pemployeetyperb, 'All') = 'All'
+                       OR (emp_type.employee_type = @Pemployeetyperb))
                  AND inv_grp.is_sent_to_accounting = 1
-                 AND ((@pShowAdjustment = 0
+                 AND ((@Pshowadjustment = 0
                        AND batch.batch_type != 'Adjustment') -- exclude adjustments 
-                       OR (@pShowAdjustment = 2
+                       OR (@Pshowadjustment = 2
                            AND batch.batch_type = 'Adjustment') -- adjustments only
-                       OR (@pShowAdjustment IN (1, 3)))
-                 AND eor_tax.state = ISNULL(@pTax_State, eor_tax.state)
-                 AND (@pLocal_Tax IS NULL
-                       OR taxType.description = @pLocal_Tax)
+                       OR (@Pshowadjustment IN (1, 3)))
+                 AND eor_tax.state = isnull(@Ptaxstate, eor_tax.state)
+                 AND (@Plocaltax IS NULL
+                       OR taxType.description = @Plocaltax)
                  AND inv_grp.is_deleted = 0
 
       --No Aggregations in the select statement, converted to distinct
@@ -575,8 +568,8 @@ AS
       FROM   #tmpkeys
              INNER JOIN (SELECT     #tmpkeysps.pay_sheet_id,
                                     MAX(is_adjustment) AS is_adjustment,
-                                    ISNULL(IIF(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
-                                    SUM(ISNULL(pcGross.g_gross, 0)) AS total_gross
+                                    isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
+                                    SUM(isnull(pcGross.g_gross, 0)) AS total_gross
                          FROM       #tmpkeysps
                          INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader ON #tmpkeysps.pay_sheet_id = tcHeader.pay_sheet_id
                                                                              AND tcHeader.is_deleted = 0
@@ -592,7 +585,7 @@ AS
                          */
                          GROUP      BY
                           #tmpkeysps.pay_sheet_id,
-                          ISNULL(IIF(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0)) tg ON #tmpkeys.pay_sheet_id = tg.pay_sheet_id
+                          isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0)) tg ON #tmpkeys.pay_sheet_id = tg.pay_sheet_id
                                                                                                                                                    AND #tmpkeys.is_negative = tg.is_negative
 
       --  -----------------------------------
@@ -617,17 +610,17 @@ AS
                  taxes.tax_type_id,
                  taxes.tax_code,
                  taxes.tax_taxable,
-                 IIF(is_adjustment = 1, ISNULL(#tmpkeys.total_gross, 0), taxes.tax_gross) AS tax_gross,
+                 iif(is_adjustment = 1, isnull(#tmpkeys.total_gross, 0), taxes.tax_gross) AS tax_gross,
                  taxes.tax_amount
       FROM       #tmpkeys
       INNER JOIN (SELECT     #tmpkeysps.pay_sheet_id,
                              MAX(eor_tax.pay_year_month) AS pay_year_month,
-                             ISNULL(IIF(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
-                             ISNULL(taxType.state, '') AS tax_state,
+                             isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
+                             isnull(taxType.state, '') AS tax_state,
                              MAX(eor_tax.tax_type_id) AS Tax_Type_Id,
-                             CONCAT(ISNULL(taxType.description, ''), ISNULL((CONCAT(' (', taxType.state, ')')), '')) AS tax_code,
-                             SUM(ISNULL(eor_tax.amount_calculated_on, 0)) AS tax_taxable,
-                             (SELECT     SUM(ISNULL(pcGross.g_gross, 0))
+                             concat(isnull(taxType.description, ''), isnull((concat(' (', taxType.state, ')')), '')) AS tax_code,
+                             SUM(isnull(eor_tax.amount_calculated_on, 0)) AS tax_taxable,
+                             (SELECT     SUM(isnull(pcGross.g_gross, 0))
                               FROM       [CapsPay].Tc_Timecard_Header tcHeader
                               LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcHeader.timecard_header_id = tcha.timecard_header_id
                                                                                        AND tcha.is_deleted = 0
@@ -637,7 +630,7 @@ AS
                                          AND pcGross.work_state = eor_tax.state
                                          AND pcGross.is_deleted = 0) AS tax_gross,
                              --SUM(tax_gross) AS tax_gross,
-                             SUM(ISNULL(eor_tax.amount, 0)) AS tax_amount
+                             SUM(isnull(eor_tax.amount, 0)) AS tax_amount
                   FROM       #tmpkeysps
                   INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader ON #tmpkeysps.pay_sheet_id = tcHeader.pay_sheet_id
                                                                       AND tcHeader.is_deleted = 0
@@ -658,13 +651,13 @@ AS
                   	 Where Is_Deleted = 0
                   	 Group By Pay_Sheet_Id, work_state) As pcGross 
                   	 ON pcGross.Pay_Sheet_Id = #tmpKeysPS.Pay_Sheet_Id AND pcGross.work_state = eor_tax.state*/
-                  WHERE      eor_tax.state = ISNULL(@pTax_State, eor_tax.state)
+                  WHERE      eor_tax.state = isnull(@Ptaxstate, eor_tax.state)
                              AND NOT(taxType.tax_type = '36-000-975772-CITY-000'
                                       OR taxType.tax_type = '36-000-971828-CITY-000') -- shown on State Tax Report instead
                   GROUP      BY --#tmpKeysPS.Pay_Sheet_Id,
-                   ISNULL(IIF(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0),
-                   ISNULL(taxType.state, ''),
-                   CONCAT(ISNULL(taxType.description, ''), ISNULL((CONCAT(' (', taxType.state, ')')), '')),
+                   isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0),
+                   isnull(taxType.state, ''),
+                   concat(isnull(taxType.description, ''), isnull((concat(' (', taxType.state, ')')), '')),
                    #tmpkeysps.pay_sheet_id,
                    eor_tax.state) taxes ON #tmpkeys.pay_sheet_id = taxes.pay_sheet_id
                                            AND #tmpkeys.is_negative = taxes.is_negative
@@ -679,8 +672,8 @@ AS
       --FROM (SELECT DISTINCT pay_year_month FROM #tmpTax) t1;
       SELECT pay_year_month,
              --CONCAT(CAST(@pYear AS CHAR(4)),LPAD(((QUARTER(CONCAT(LEFT(CAST(pay_year_month AS CHAR(6)),4),'-',RIGHT(CAST(pay_year_month AS CHAR(6)),2),'-','01')))*3),2,'0')) AS pmt_year_month
-             CONCAT(@pYear, IIF(CONVERT(INT, RIGHT(pay_year_month, 2)) IN (1, 2, 3), '03', IIF(CONVERT(INT, RIGHT(pay_year_month, 2)) IN (4, 5, 6), '06',
-                                                                                           IIF(CONVERT(INT, RIGHT(pay_year_month, 2)) IN (7, 8, 9), '09', '12')))) AS pmt_year_month
+             concat(@Pyear, iif(CONVERT(INT, RIGHT(pay_year_month, 2)) IN (1, 2, 3), '03', iif(CONVERT(INT, RIGHT(pay_year_month, 2)) IN (4, 5, 6), '06',
+                                                                                           iif(CONVERT(INT, RIGHT(pay_year_month, 2)) IN (7, 8, 9), '09', '12')))) AS pmt_year_month
       INTO   #tmpqtr
       FROM   (SELECT DISTINCT
                      pay_year_month
@@ -720,11 +713,11 @@ AS
                  MAX(taxPaid.tax_year_month),
                  MAX(taxPaid.pmt_year_month),
                  MAX(taxPaid.liability_date),
-                 MAX(IIF(@Swgv_Includecomments = 1, ISNULL(taxPaid.payment_comment, ''), '')) AS payment_comment,
+                 MAX(iif(@Swgv_Includecomments = 1, isnull(taxPaid.payment_comment, ''), '')) AS payment_comment,
                  taxPaid.check_number,
                  MAX(taxPaid.check_date),
-                 CONCAT(ISNULL(taxType.description, ''), ISNULL((CONCAT(' (', taxType.state, ')')), '')) AS tax_code,
-                 SUM(ISNULL(taxPaid.amount, 0)) AS tax_amount
+                 concat(isnull(taxType.description, ''), isnull((concat(' (', taxType.state, ')')), '')) AS tax_code,
+                 SUM(isnull(taxPaid.amount, 0)) AS tax_amount
       FROM       #tmpsum
       INNER JOIN [CapsPay].Aa_Eor eor ON #tmpsum.ideor = eor.eor_id
                                          AND eor.is_deleted = 0
@@ -737,7 +730,7 @@ AS
         #tmpsum.ideor,
         taxType.state,
         taxPaid.check_number,
-        CONCAT(ISNULL(taxType.description, ''), ISNULL((CONCAT(' (', taxType.state, ')')), ''))
+        concat(isnull(taxType.description, ''), isnull((concat(' (', taxType.state, ')')), ''))
 
       --ORDER BY NULL;
       --  -----------------------------------
@@ -752,7 +745,7 @@ AS
       /* ************************************************************************
          2015-04-20: add daily tax liability amounts to the results if requested 
        * ************************************************************************ */
-      IF ISNULL(@pShowTaxLiability, 0) = 1
+      IF isnull(@Pshowtaxliability, 0) = 1
         BEGIN
             SELECT ideor,
                    pay_date,
@@ -784,7 +777,7 @@ AS
                                                             AND ps.is_deleted = 0
                     JOIN       [CapsPay].Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                                 AND ig.is_deleted = 0
-                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                  AND tch.is_deleted = 0
                     JOIN       [CapsPay].Ps_Eor_Tax tax ON tax.timecard_header_id = tch.timecard_header_id
                                                            AND tax.is_deleted = 0
@@ -899,36 +892,36 @@ AS
       SELECT     #tmpkeys.ideor,
                  MAX(eor_emp.eor_employee_id),
                  MAX(#tmpkeys.employee_type),
-                 IIF(@pShowAdjustment = 2, '04-adjdtl', '01-chkdtl') AS crectype,
+                 iif(@Pshowadjustment = 2, '04-adjdtl', '01-chkdtl') AS crectype,
                  MAX(#tmpkeys.pay_sheet_id),
                  MAX(cli.client_name) AS client_name,
                  MAX(proj.proj_name) AS project_name,
                  MAX(CASE
-                       WHEN LEN(ISNULL(ee_mast.ssn, '')) > 8 THEN
+                       WHEN LEN(isnull(ee_mast.ssn, '')) > 8 THEN
                          STUFF((STUFF(ee_mast.ssn, 4, 0, '-')), 7, 0, '-')
                        ELSE
                          ee_mast.ssn
                      END) AS SSN,
-                 MAX(CONCAT('xxx-xx-', SUBSTRING(ee_mast.ssn, 6, 4))) AS SSN_masked,
-                 MAX(CONCAT((ISNULL(CONCAT(ee_mast.last_name, ', '), '')), ISNULL(ee_mast.first_name, ''), (ISNULL(CONCAT(' ', ee_mast.middle_initial), '')))) AS payee,
+                 MAX(concat('xxx-xx-', SUBSTRING(ee_mast.ssn, 6, 4))) AS SSN_masked,
+                 MAX(concat((isnull(concat(ee_mast.last_name, ', '), '')), isnull(ee_mast.first_name, ''), (isnull(concat(' ', ee_mast.middle_initial), '')))) AS payee,
                  MAX(ee_mast.birth_date) AS birth_date,
                  MAX(ee_mast.phone1) AS phone1,
-                 MAX(COALESCE(IIF(@pShowAdjustment = 3, payment.check_number, #tmpkeys.check_number), #tmpkeys.check_number)) AS check_number,
+                 MAX(COALESCE(iif(@Pshowadjustment = 3, payment.check_number, #tmpkeys.check_number), #tmpkeys.check_number)) AS check_number,
                  MAX(sheet.pay_date) AS check_date,
-                 MAX(ISNULL(payment.payment_status, '')) AS check_status,
+                 MAX(isnull(payment.payment_status, '')) AS check_status,
                  MAX(#tmpkeys.is_void),
                  MAX(#tmpkeys.is_negative),
                  MAX(#tmpkeys.is_adjustment),
                  taxes.tax_state,
                  tax_code,
-                 SUM(ISNULL(lwt_gross, 0)) AS nlwtgross,
-                 SUM(ISNULL(lwt_taxable, 0)) AS nlwttaxable,
-                 SUM(ISNULL(lwt, 0)) AS nlwt,
+                 SUM(isnull(lwt_gross, 0)) AS nlwtgross,
+                 SUM(isnull(lwt_taxable, 0)) AS nlwttaxable,
+                 SUM(isnull(lwt, 0)) AS nlwt,
                  @Swgv_Username AS AM_cReportUser,
                  MAX(eor.corp_name) AS AM_cCompany,
                  @Swgv_Reporttitle AS AM_cTitle,
                  CASE
-                   WHEN @pPrintParams = 1 THEN
+                   WHEN @Pprintparams = 1 THEN
                      @Paramstr
                    ELSE
                      ''
@@ -950,9 +943,9 @@ AS
                          is_negative,
                          tax_state,
                          tax_code,
-                         SUM(ISNULL(tax_gross, 0)) AS LWT_gross,
-                         SUM(ISNULL(tax_taxable, 0)) AS LWT_taxable,
-                         SUM(ISNULL(tax_amount, 0)) AS LWT
+                         SUM(isnull(tax_gross, 0)) AS LWT_gross,
+                         SUM(isnull(tax_taxable, 0)) AS LWT_taxable,
+                         SUM(isnull(tax_amount, 0)) AS LWT
                   FROM   #tmptax
                   WHERE  pay_sheet_id != 0
                   GROUP  BY
@@ -964,15 +957,15 @@ AS
       LEFT JOIN  (SELECT     DISTINCT
                              #tmpkeysps.pay_sheet_id,
                              payment_status,
-                             ISNULL(IIF(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
+                             isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
                              --GROUP_CONCAT(DISTINCT ISNULL(payment.check_number,'N/A') ORDER BY ISNULL(payment.check_number,'N/A')) AS check_number
                              STUFF((SELECT DISTINCT
-                                           ISNULL(CONVERT(VARCHAR, ipayment.check_number), 'N/A')
+                                           isnull(CONVERT(VARCHAR, ipayment.check_number), 'N/A')
                                     FROM   [CapsPay].Ps_Payment ipayment
                                     WHERE  ipayment.pay_sheet_id = payment.pay_sheet_id
                                     ORDER  BY
-                                     ISNULL(CONVERT(VARCHAR, ipayment.check_number), 'N/A')
-                                    FOR XML PATH('')), 1, 1, '') AS check_number
+                                     isnull(CONVERT(VARCHAR, ipayment.check_number), 'N/A')
+                                    FOR Xml Path('')), 1, 1, '') AS check_number
                   FROM       #tmpkeysps
                   LEFT JOIN  [CapsPay].Ps_Pay_Sheet sheetReissue ON #tmpkeysps.pay_sheet_id = sheetReissue.pay_sheet_reprint_id
                                                                     AND sheetReissue.is_deleted = 0
@@ -994,32 +987,32 @@ AS
         #tmpkeys.ideor,
         tax_state,
         tax_code,
-        IIF(@pAggregateBy = 'Corp', '', #tmpkeys.employee_type),
+        iif(@Paggregateby = 'Corp', '', #tmpkeys.employee_type),
         CASE
-          WHEN @pAggregateBy = 'Check' THEN
+          WHEN @Paggregateby = 'Check' THEN
             payment.check_number
-          WHEN @pAggregateBy = 'Employee' THEN
+          WHEN @Paggregateby = 'Employee' THEN
             ee_mast.ssn
-          WHEN @pAggregateBy = 'Employee with Check' THEN
+          WHEN @Paggregateby = 'Employee with Check' THEN
             ee_mast.ssn
-          WHEN @pAggregateBy = 'Corp' THEN
+          WHEN @Paggregateby = 'Corp' THEN
             eor.corp_name
-          WHEN @pAggregateBy = 'Employee Type' THEN
+          WHEN @Paggregateby = 'Employee Type' THEN
             #tmpkeys.employee_type
           ELSE
             payment.check_number
         END,
         CASE
-          WHEN @pAggregateBy = 'Check'
-                OR @pAggregateBy = 'Employee with Check' THEN
+          WHEN @Paggregateby = 'Check'
+                OR @Paggregateby = 'Employee with Check' THEN
             payment.check_number
           ELSE
             ''
         END,
         CASE
-          WHEN @pAggregateBy = 'Check'
-                OR @pAggregateBy = 'Employee with Check'
-                   AND @pShowAdjustment = 3 THEN
+          WHEN @Paggregateby = 'Check'
+                OR @Paggregateby = 'Employee with Check'
+                   AND @Pshowadjustment = 3 THEN
             #tmpkeys.is_negative
           ELSE
             0
@@ -1074,14 +1067,14 @@ AS
                  taxes.check_number,
                  MAX(taxes.check_date),
                  tax_code,
-                 SUM(ISNULL(lwt_gross, 0)) AS nlwtgross,
-                 SUM(ISNULL(lwt_taxable, 0)) AS nlwttaxable,
-                 SUM(ISNULL(lwt, 0)) AS nlwt,
+                 SUM(isnull(lwt_gross, 0)) AS nlwtgross,
+                 SUM(isnull(lwt_taxable, 0)) AS nlwttaxable,
+                 SUM(isnull(lwt, 0)) AS nlwt,
                  @Swgv_Username AS AM_cReportUser,
                  MAX(eor.corp_name) AS AM_cCompany,
                  @Swgv_Reporttitle AS AM_cTitle,
                  CASE
-                   WHEN @pPrintParams = 1 THEN
+                   WHEN @Pprintparams = 1 THEN
                      @Paramstr
                    ELSE
                      ''
@@ -1090,9 +1083,9 @@ AS
       INNER JOIN (SELECT #tmptax.ideor,
                          tax_state,
                          tax_code,
-                         SUM(ISNULL(tax_gross, 0)) AS LWT_gross,
-                         SUM(ISNULL(tax_taxable, 0)) AS LWT_taxable,
-                         SUM(ISNULL(tax_amount, 0)) AS LWT,
+                         SUM(isnull(tax_gross, 0)) AS LWT_gross,
+                         SUM(isnull(tax_taxable, 0)) AS LWT_taxable,
+                         SUM(isnull(tax_amount, 0)) AS LWT,
                          MAX(#tmptax.tax_year_month) AS tax_year_month,
                          MAX(#tmptax.pmt_year_month) AS pmt_year_month,
                          MAX(#tmptax.liability_date) AS liability_date,
@@ -1133,12 +1126,12 @@ AS
                  'ZZ' AS employee_type,
                  '02-paytot' AS crectype,
                  tax_code,
-                 SUM(ISNULL(lwt, 0)) AS nlwt,
+                 SUM(isnull(lwt, 0)) AS nlwt,
                  @Swgv_Username AS AM_cReportUser,
                  MAX(eor.corp_name) AS AM_cCompany,
                  @Swgv_Reporttitle AS AM_cTitle,
                  CASE
-                   WHEN @pPrintParams = 1 THEN
+                   WHEN @Pprintparams = 1 THEN
                      @Paramstr
                    ELSE
                      ''
@@ -1147,9 +1140,9 @@ AS
       INNER JOIN (SELECT ideor,
                          tax_state,
                          tax_code,
-                         SUM(ISNULL(tax_gross, 0)) AS LWT_gross,
-                         SUM(ISNULL(tax_taxable, 0)) AS LWT_taxable,
-                         SUM(ISNULL(tax_amount, 0)) AS LWT
+                         SUM(isnull(tax_gross, 0)) AS LWT_gross,
+                         SUM(isnull(tax_taxable, 0)) AS LWT_taxable,
+                         SUM(isnull(tax_amount, 0)) AS LWT
                   FROM   #tmptax
                   WHERE  pay_sheet_id = 0
                   GROUP  BY
@@ -1230,16 +1223,16 @@ AS
         END,
         crectype,
         employee_type,
-        IIF(@pShowAdjustment = 2, pay_sheet_id, 0),
+        iif(@Pshowadjustment = 2, pay_sheet_id, 0),
         CASE
-          WHEN @pAggregateBy = 'Check' THEN
+          WHEN @Paggregateby = 'Check' THEN
             check_number
           ELSE
             ssn
         END,
         CASE
-          WHEN @pAggregateBy = 'Employee'
-                OR @pAggregateBy = 'Employee with Check' THEN
+          WHEN @Paggregateby = 'Employee'
+                OR @Paggregateby = 'Employee with Check' THEN
             CONVERT(VARCHAR, check_date, 101)
           ELSE
             check_number
@@ -1280,8 +1273,8 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go
 
 GRANT EXECUTE ON [CapsPay].[rp_local_tax_deposit] TO [db_executor]
 
-GO 
+Go 
