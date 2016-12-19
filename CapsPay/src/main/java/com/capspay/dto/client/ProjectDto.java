@@ -49,7 +49,7 @@ public class ProjectDto implements Serializable {
 	private String workersCompensationTypeCode;
 	private int isAllowPayBelowScale;
 	private int isUseCostCodeMapping;
-	
+
 	private Integer departmentId;
 	private String amDepartment;
 	private String defaultWorkZone;
@@ -90,11 +90,11 @@ public class ProjectDto implements Serializable {
 	private int updateCount;
 	private String updateDatetime;
 	private Integer updateUser;
-	
+
 	private String projectUserId;
 	private String userId;
 	private String numberOfBatches;
-	
+
 	private Integer projectLocationId1;
 	private Integer locationId1;
 	private String locationState1;
@@ -102,7 +102,8 @@ public class ProjectDto implements Serializable {
 	private String locationGeocode1;
 	private String locationCountry1;
 	private int projectLocationUpdateCount1;
-	
+	private int isLatestProjectLocation1 = 0;
+
 	private Integer projectLocationId2;
 	private Integer locationId2;
 	private String locationState2;
@@ -110,6 +111,7 @@ public class ProjectDto implements Serializable {
 	private String locationGeocode2;
 	private String locationCountry2;
 	private int projectLocationUpdateCount2;
+	private int isLatestProjectLocation2 = 0;
 
 	private Integer projectLocationId3;
 	private Integer locationId3;
@@ -118,7 +120,8 @@ public class ProjectDto implements Serializable {
 	private String locationGeocode3;
 	private String locationCountry3;
 	private int projectLocationUpdateCount3;
-	
+	private int isLatestProjectLocation3 = 0;
+
 	private Integer projectLocationId4;
 	private Integer locationId4;
 	private String locationState4;
@@ -126,15 +129,16 @@ public class ProjectDto implements Serializable {
 	private String locationGeocode4;
 	private String locationCountry4;
 	private int projectLocationUpdateCount4;
-	
+	private int isLatestProjectLocation4 = 0;
+
 	private String userIdPrefix;
 	private String clientName;
 	private Integer isExternalUser;
 	private Integer garnishmentWorkWeek;
-	
+
 	private String message;
 	private Integer offsetRecordCount;
-	
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -432,11 +436,11 @@ public class ProjectDto implements Serializable {
 	}
 
 	public Integer getDepartmentId() {
-	    return departmentId;
+		return departmentId;
 	}
 
 	public void setDepartmentId(Integer departmentId) {
-	    this.departmentId = departmentId;
+		this.departmentId = departmentId;
 	}
 
 	public String getAmDepartment() {
@@ -752,11 +756,11 @@ public class ProjectDto implements Serializable {
 	}
 
 	public String getNumberOfBatches() {
-	    return numberOfBatches;
+		return numberOfBatches;
 	}
 
 	public void setNumberOfBatches(String numberOfBatches) {
-	    this.numberOfBatches = numberOfBatches;
+		this.numberOfBatches = numberOfBatches;
 	}
 
 	public Integer getProjectLocationId1() {
@@ -920,67 +924,99 @@ public class ProjectDto implements Serializable {
 	}
 
 	public String getLocationCountry1() {
-	    return locationCountry1;
+		return locationCountry1;
 	}
 
 	public void setLocationCountry1(String locationCountry1) {
-	    this.locationCountry1 = locationCountry1;
+		this.locationCountry1 = locationCountry1;
 	}
 
 	public String getLocationCountry2() {
-	    return locationCountry2;
+		return locationCountry2;
 	}
 
 	public void setLocationCountry2(String locationCountry2) {
-	    this.locationCountry2 = locationCountry2;
+		this.locationCountry2 = locationCountry2;
 	}
 
 	public String getLocationCountry3() {
-	    return locationCountry3;
+		return locationCountry3;
 	}
 
 	public void setLocationCountry3(String locationCountry3) {
-	    this.locationCountry3 = locationCountry3;
+		this.locationCountry3 = locationCountry3;
 	}
 
 	public String getLocationCountry4() {
-	    return locationCountry4;
+		return locationCountry4;
 	}
 
 	public void setLocationCountry4(String locationCountry4) {
-	    this.locationCountry4 = locationCountry4;
+		this.locationCountry4 = locationCountry4;
 	}
 
 	public int getProjectLocationUpdateCount1() {
-	    return projectLocationUpdateCount1;
+		return projectLocationUpdateCount1;
 	}
 
 	public void setProjectLocationUpdateCount1(int projectLocationUpdateCount1) {
-	    this.projectLocationUpdateCount1 = projectLocationUpdateCount1;
+		this.projectLocationUpdateCount1 = projectLocationUpdateCount1;
+	}
+
+	public int getIsLatestProjectLocation1() {
+		return isLatestProjectLocation1;
+	}
+
+	public void setIsLatestProjectLocation1(int isLatestProjectLocation1) {
+		this.isLatestProjectLocation1 = isLatestProjectLocation1;
+	}
+
+	public int getIsLatestProjectLocation2() {
+		return isLatestProjectLocation2;
+	}
+
+	public void setIsLatestProjectLocation2(int isLatestProjectLocation2) {
+		this.isLatestProjectLocation2 = isLatestProjectLocation2;
+	}
+
+	public int getIsLatestProjectLocation3() {
+		return isLatestProjectLocation3;
+	}
+
+	public void setIsLatestProjectLocation3(int isLatestProjectLocation3) {
+		this.isLatestProjectLocation3 = isLatestProjectLocation3;
+	}
+
+	public int getIsLatestProjectLocation4() {
+		return isLatestProjectLocation4;
+	}
+
+	public void setIsLatestProjectLocation4(int isLatestProjectLocation4) {
+		this.isLatestProjectLocation4 = isLatestProjectLocation4;
 	}
 
 	public int getProjectLocationUpdateCount2() {
-	    return projectLocationUpdateCount2;
+		return projectLocationUpdateCount2;
 	}
 
 	public void setProjectLocationUpdateCount2(int projectLocationUpdateCount2) {
-	    this.projectLocationUpdateCount2 = projectLocationUpdateCount2;
+		this.projectLocationUpdateCount2 = projectLocationUpdateCount2;
 	}
 
 	public int getProjectLocationUpdateCount3() {
-	    return projectLocationUpdateCount3;
+		return projectLocationUpdateCount3;
 	}
 
 	public void setProjectLocationUpdateCount3(int projectLocationUpdateCount3) {
-	    this.projectLocationUpdateCount3 = projectLocationUpdateCount3;
+		this.projectLocationUpdateCount3 = projectLocationUpdateCount3;
 	}
 
 	public int getProjectLocationUpdateCount4() {
-	    return projectLocationUpdateCount4;
+		return projectLocationUpdateCount4;
 	}
 
 	public void setProjectLocationUpdateCount4(int projectLocationUpdateCount4) {
-	    this.projectLocationUpdateCount4 = projectLocationUpdateCount4;
+		this.projectLocationUpdateCount4 = projectLocationUpdateCount4;
 	}
 
 	public String getUserIdPrefix() {
