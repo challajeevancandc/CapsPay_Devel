@@ -1834,6 +1834,11 @@ AS
                                                               ''
                                                             ELSE
                                                               concat(' ', cl_billing_contact.zip)
+                                                          END,CASE
+                                                            WHEN isnull(cl_billing_contact.phone1, '') = '' THEN
+                                                              ''
+                                                            ELSE
+                                                              concat(', ','Phone: ', cl_billing_contact.phone1)
                                                           END)
                       END AS production_company_memo,
                       concat('DIV. ', isnull(emp_m.home_division, ''), ' - DEPT. ', isnull(emp_m.home_department, ''), ' - ', (CASE
