@@ -5892,6 +5892,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		me.timecardHeaderId = null;
 		me.lookupReference('textIdReference').setValue(null);
+		// Clearing out these fields, as it was retained for the new employee.
+		var lastNameTextField = me.lookupReference('lastNameTextField');
+		var firstNameTextField = me.lookupReference('firstNameTextField');
+		if (lastNameTextField && !Ext.isEmpty(lastNameTextField.value)) {
+			lastNameTextField.setValue('');		
+		}
+		if (firstNameTextField && !Ext.isEmpty(firstNameTextField.value)) {
+			firstNameTextField.setValue('');		
+		}
 		if (me.crewTimecardData) {
 			me.crewTimecardData.timecardHeaderId = null;
 		}
@@ -5914,6 +5923,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (eorEmployeeExternalSearchStore.getCount() != 0) {
 			eorEmployeeExternalSearchStore.removeAll();
 		}
+		
+		
 	},
 
 	renderPunchTimes : function(value, metaData, record, recordIndex, colIndex) {
