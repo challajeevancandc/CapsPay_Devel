@@ -307,7 +307,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				ProjectLocationDto projectLocationDto = new ProjectLocationDto();
 				
 				// Project Location 1
-				if (projectDto.getLocationId1() != null) {
+				if (projectDto.getLocationId1() != null && projectDto.getIsLatestProjectLocation1() == 1) {
 					if (projectDto.getProjectLocationId1() == null || projectDto.getProjectLocationId1() <= 0) {
 						projectLocationDto.setProjectLocationId(null);
 						projectLocationDto.setUpdateCount(0);
@@ -342,7 +342,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 
 				// Project Location 2
-				if (projectDto.getLocationId2() != null) {
+				if (projectDto.getLocationId2() != null && projectDto.getIsLatestProjectLocation2() == 1) {
 					if (projectDto.getProjectLocationId2() == null || projectDto.getProjectLocationId2() <= 0) {
 						projectLocationDto.setProjectLocationId(null);
 						projectLocationDto.setUpdateCount(0);
@@ -377,7 +377,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 
 				// Project Location 3
-				if (projectDto.getLocationId3() != null) {
+				if (projectDto.getLocationId3() != null && projectDto.getIsLatestProjectLocation3() == 1) {
 					if (projectDto.getProjectLocationId3() == null || projectDto.getProjectLocationId3() <= 0) {
 						projectLocationDto.setProjectLocationId(null);
 						projectLocationDto.setUpdateCount(0);
@@ -412,7 +412,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 
 				// Project Location 4
-				if (projectDto.getLocationId4() != null) {
+				if (projectDto.getLocationId4() != null && projectDto.getIsLatestProjectLocation4() == 1) {
 					if (projectDto.getProjectLocationId4() == null || projectDto.getProjectLocationId4() <= 0) {
 						projectLocationDto.setProjectLocationId(null);
 						projectLocationDto.setUpdateCount(0);

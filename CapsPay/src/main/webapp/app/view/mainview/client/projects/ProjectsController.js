@@ -10,6 +10,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-projects-viewctrl',
 	requires : ['CapsPay.view.common.signatory.SignatorySearchWindow'],
+	prevLocation1 : null,
+	prevLocation2 : null,
+	prevLocation3 : null,
+	prevLocation4 : null,
 
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
@@ -212,15 +216,51 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			formFieldValues.locationGeocode4 = cmbLocationId4.getSelectedRecord().get('geocode');
 			formFieldValues.locationCountry4 = cmbLocationId4.getSelectedRecord().get('country');
 		}
-		if (me.currentForm.isValid() && me.isValidate()) {
+		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
+		/*if (me.currentForm.isValid() && me.isValidate()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
 			}
-		}
+		}*/
 	},
-
+	checkChangeProjectLocation : function(selectedRecord) {
+		var me = this;
+		me.currentLocation1 = null;
+		me.currentLocation2 = null;
+		me.currentLocation3 = null;
+		me.currentLocation4 = null;
+		if (!Ext.isEmpty(selectedRecord.locationId1)) {
+			me.currentLocation1 = {
+				locationId1 : selectedRecord.locationId1,
+				locationZip1 : selectedRecord.locationZip1
+			};
+		}
+		if (!Ext.isEmpty(selectedRecord.locationId2)) {
+			me.currentLocation2 = {
+				locationId2 : selectedRecord.locationId2,
+				locationZip2 : selectedRecord.locationZip2
+			};
+		}
+		if (!Ext.isEmpty(selectedRecord.locationId3)) {
+			me.currentLocation3 = {
+				locationId3 : selectedRecord.locationId3,
+				locationZip3 : selectedRecord.locationZip3
+			};
+		}
+		if (!Ext.isEmpty(selectedRecord.locationId4)) {
+			me.currentLocation4 = {
+				locationId4 : selectedRecord.locationId4,
+				locationZip4 : selectedRecord.locationZip4
+			};
+		}
+		selectedRecord.isLatestProjectLocation1 = Ext.Object.equals(me.prevLocation1, me.currentLocation1) == true ? 0 : 1;
+		selectedRecord.isLatestProjectLocation2 = Ext.Object.equals(me.prevLocation2, me.currentLocation2) == true ? 0 : 1;
+		selectedRecord.isLatestProjectLocation3 = Ext.Object.equals(me.prevLocation3, me.currentLocation3) == true ? 0 : 1;
+		selectedRecord.isLatestProjectLocation4 = Ext.Object.equals(me.prevLocation4, me.currentLocation4) == true ? 0 : 1;
+		return selectedRecord;
+	},
 	// common function to save/update the form
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh, isNew) {
 		var me = this;
@@ -879,6 +919,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				turnOffPMLogonBtn.disable();
 			}
 		}
+		me.prevLocation1 = null;
+		me.prevLocation2 = null;
+		me.prevLocation3 = null;
+		me.prevLocation4 = null;
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -889,6 +933,30 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
+			if (selectedRecord.get('locationId1') != 0) {
+				me.prevLocation1 = {
+					locationId1 : selectedRecord.get('locationId1'),
+					locationZip1 : selectedRecord.get('locationZip1')
+				};
+			}
+			if (selectedRecord.get('locationId2') != 0) {
+				me.prevLocation2 = {
+					locationId2 : selectedRecord.get('locationId2'),
+					locationZip2 : selectedRecord.get('locationZip2')
+				};
+			}
+			if (selectedRecord.get('locationId3') != 0) {
+				me.prevLocation3 = {
+					locationId3 : selectedRecord.get('locationId3'),
+					locationZip3 : selectedRecord.get('locationZip3')
+				};
+			}
+			if (selectedRecord.get('locationId4') != 0) {
+				me.prevLocation4 = {
+					locationId4 : selectedRecord.get('locationId4'),
+					locationZip4 : selectedRecord.get('locationZip4')
+				};
+			}
 			if (selectedRecord.get('isActive') == 'Active') {
 				me.lookupReference('isActiveRef').setValue(true);
 			} else {
