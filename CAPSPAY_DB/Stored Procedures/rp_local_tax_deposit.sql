@@ -651,7 +651,7 @@ AS
                   	 Where Is_Deleted = 0
                   	 Group By Pay_Sheet_Id, work_state) As pcGross 
                   	 ON pcGross.Pay_Sheet_Id = #tmpKeysPS.Pay_Sheet_Id AND pcGross.work_state = eor_tax.state*/
-                  WHERE      eor_tax.state = isnull(@Ptaxstate, eor_tax.state)
+                  WHERE      eor_tax.state = isnull(@Ptaxstate, eor_tax.state) AND (@Plocaltax IS NULL OR taxType.Description=@Plocaltax)
                              AND NOT(taxType.tax_type = '36-000-975772-CITY-000'
                                       OR taxType.tax_type = '36-000-971828-CITY-000') -- shown on State Tax Report instead
                   GROUP      BY --#tmpKeysPS.Pay_Sheet_Id,
