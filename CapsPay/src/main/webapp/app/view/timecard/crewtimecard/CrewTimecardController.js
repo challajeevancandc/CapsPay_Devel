@@ -5830,7 +5830,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('timecardHeaderPanel').reset();
 		me.lookupReference('textIdReference').setValue(null);
 		if (me.crewTimecardData) {
-			me.crewTimecardData.timecardHeaderId = null;
+			me.crewTimecardData.timecardHeaderId = null;			
 		}
 		if (Helper.getClientType() == "COMMERCIAL") {
 			me.lookupReference('jobTitleCombo').getStore().removeAll();
@@ -5908,6 +5908,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (Helper.isClientUser()) {
 			eorEmployeeSearchView.getController().lookupReference('empSearchCombo').hide();
 			eorEmployeeSearchView.getController().lookupReference('txtSSN').focus();
+		}
+		// Removing the existing records
+		var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
+		if (eorEmployeeExternalSearchStore.getCount() != 0) {
+			eorEmployeeExternalSearchStore.removeAll();
 		}
 	},
 
