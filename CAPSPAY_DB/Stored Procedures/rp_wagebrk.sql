@@ -1,11 +1,3 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
-
 CREATE PROCEDURE [CapsPay].[rp_wagebrk] @P_Client_Id              VARCHAR(Max),-- Customer or Client Number
                                        @P_Client_Prod_Job_Num_Id VARCHAR(Max),-- Customer Job Number
                                        @P_Batch_From             BIGINT,-- transaction or batch number
@@ -95,13 +87,14 @@ AS
         BEGIN
             SET @V_Paramstr = concat(@V_Paramstr, 'Job: ', (SELECT DISTINCT
                                                                    STUFF((SELECT DISTINCT
-                                                                                 concat(';', icl.prod_job_num)
-                                                                          FROM   Capspay.Cl_Client_Prod_Job_Num icl
-                                                                          JOIN   #tmp_job_num ON #tmp_Job_Num.client_prod_job_num_id = icl.prod_job_num
+                                                                                 concat(';', icl.Job_Number)
+                                                                          FROM   Capspay.Cl_Project icl
+                                                                          JOIN   #tmp_job_num ON #tmp_Job_Num.client_prod_job_num_id = icl.Job_Number
                                                                           ORDER  BY
-                                                                           concat(';', icl.prod_job_num)
+                                                                           concat(';', icl.Job_Number)
                                                                           FOR Xml Path ('')), 1, 1, '') AS Prod_Job_Num), ';    ')
         END
+
 
       IF @P_Batch_From IS NOT NULL
         BEGIN
@@ -184,7 +177,7 @@ AS
                                OR ps.pay_date BETWEEN @P_Checkdate_From AND @P_Checkdate_To)
                          AND (@P_Workdate_From IS NULL
                                OR tcg.work_start_date BETWEEN @P_Workdate_From AND @P_Workdate_To)
-                         AND sched_occ.occ_code IN ('EX', 'SI')
+                         AND sched_occ.occ_code NOT IN ('EX', 'SI')
               UNION ALL
               SELECT     cl.client_id,
                          proj.project_id,
@@ -223,7 +216,7 @@ AS
                                OR ps.pay_date BETWEEN @P_Checkdate_From AND @P_Checkdate_To)
                          AND (@P_Workdate_From IS NULL
                                OR tce.expense_date BETWEEN @P_Workdate_From AND @P_Workdate_To)
-                         AND sched_occ.occ_code IN ('EX', 'SI')
+                         AND sched_occ.occ_code NOT IN ('EX', 'SI')
               UNION ALL
               SELECT     cl.client_id AS idclient,
                          proj.project_id AS idProject,
@@ -262,7 +255,7 @@ AS
                                OR ps.pay_date BETWEEN @P_Checkdate_From AND @P_Checkdate_To)
                          AND (@P_Workdate_From IS NULL
                                OR tco.other_pay_date BETWEEN @P_Workdate_From AND @P_Workdate_To)
-                         AND sched_occ.occ_code IN ('EX', 'SI')) AS a
+                         AND sched_occ.occ_code NOT IN ('EX', 'SI')) AS a
 
       -- SELECT * from tFilter_client_project;
       CREATE TABLE #tfinal
@@ -421,7 +414,7 @@ AS
                                  AND pb.batch_id BETWEEN isnull(@P_Batch_From, pb.batch_id) AND isnull(@P_Batch_To, pb.batch_id)
                                  AND amts.work_start_date BETWEEN isnull(@P_Workdate_From, amts.work_start_date) AND isnull(@P_Workdate_To, amts.work_start_date)
                                  AND (@P_Client_Id IS NULL OR (cli.Client_Id IN (SELECT * FROM #tmp_client_id)))
-                                 AND (@P_Client_Prod_Job_Num_Id IS NULL OR (proj.Client_Prod_Job_Num_Id IN (SELECT * FROM #tmp_job_num)))
+                                 AND (@P_Client_Prod_Job_Num_Id IS NULL OR (proj.Job_Number IN (SELECT * FROM #tmp_job_num)))
                                  AND eor.eor_id = isnull(@P_Eor_Id, eor.eor_id)) pen
               GROUP  BY
                pen.idclient,
