@@ -65,15 +65,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 
 			var clientEmployeeViewController = clientEmployeeView.getController();
 			var clientEmployeeListStore = clientEmployeeViewController.getStore('clientEmployeeList');
-
-			// load cost group combo based on eor selection header combo
-			if (clientCmb.getValue()) {
+			
+			/*if (clientCmb.getValue()) {
 				clientEmployeeListStore.getProxy().setExtraParams({
 					'clientId' : clientCmb.getValue(),
 					'lastName' : txtLastName.getValue()
 				});
 				clientEmployeeListStore.load();
-			}
+			}*/
 
 		}
 	},
@@ -81,7 +80,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	onEOREmpBtnClick : function(btn) {
 		var me = this;
 		//var ssn = me.lookupReference('txtSSN').getValue();
-		var eorEmployeeId = me.lookupReference('projectEmployeeGrid').getSelectionModel().getSelection()[0].data.eorEmployeeId;
+		/*var eorEmployeeId = me.lookupReference('projectEmployeeGrid').getSelectionModel().getSelection()[0].data.eorEmployeeId;*/
+		var eorEmployeeId = me.lookupReference('txtEorEmployeeId').getValue();
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		if (eorEmployeeId) {
 			// get the tabitem and remove it from tabpanel after eor change

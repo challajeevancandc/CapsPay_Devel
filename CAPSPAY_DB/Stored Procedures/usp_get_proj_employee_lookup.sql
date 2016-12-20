@@ -105,6 +105,7 @@ AS
                           Cl_emp.last_name AS Lastname,
                           Cl_emp.first_name AS Firstname,
                           Cl_emp.ssn AS Ssn,
+						  cl_emp.Eor_Employee_Id AS eorEmployeeId,
                           Un.union_id AS Unionid,
                           Sched.schedule_code AS Schedulecode,
                           Proj_emp.employee_id AS Clientemployeeid,

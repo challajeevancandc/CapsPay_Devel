@@ -28,7 +28,14 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
-		me.reloadGrid(me.lookupReference('clientEmployeeGrid'), me.lookupReference('clientEmployeeForm'));
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		me.resetFormFields(me.lookupReference('clientEmployeeForm'));
+		me.lookupReference('clientEmployeeGrid').getStore().clearFilter();
+		var clientEmployeeListStore = me.getStore('clientEmployeeList');
+		clientEmployeeListStore.getProxy().setExtraParams({
+			'clientId' : clientCmb.getValue()
+		});
+		clientEmployeeListStore.loadPage(1);
 		eorEmployeeBn.disable();
 	},
 	// Save Button
