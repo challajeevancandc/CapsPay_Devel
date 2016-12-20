@@ -217,13 +217,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			formFieldValues.locationCountry4 = cmbLocationId4.getSelectedRecord().get('country');
 		}
 		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
-		/*if (me.currentForm.isValid() && me.isValidate()) {
+		if (me.currentForm.isValid() && me.isValidate()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
 			}
-		}*/
+		}
 	},
 	checkChangeProjectLocation : function(selectedRecord) {
 		var me = this;
@@ -324,13 +324,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 								} else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid, currentForm);
-									// me.lookupReference(me.getView().gridReference).reload();
 									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 									var projectHeaderCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 									headerController.clearStoreData(false, true, true);
 									Helper.removeDependentTabItem('isProjectHeaderDependent');
 									headerController.getAllProjectComboList(record.clientId, 0);
-									// projectId = selectedRecord.projectId;
 									localStorage.setItem('projectId', record.projectId);
 									Helper.setProjectId(record.projectId);
 									projectHeaderCombo.setValue(record.projectId);
@@ -398,7 +396,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 
 		me.allComboReload();
 		me.resetFormFields(me.lookupReference('projectsForm'));
-		/* me.reloadGrid(me.lookupReference('projectsGrid'), me.lookupReference('projectsForm')); */
 
 		me.clearFields();
 		me.hideTrackingKeys();
@@ -540,7 +537,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	onProjectTypeSelect : function(cmb, record, eOpts) {
 		var me = this;
 		if (!Helper.isClientUser()) {
-			// me.lookupReference('defaultWorkZoneCmb').setValue(cmb.getValue());
 			var workZoneStore = me.getStore('defaultWorkZoneComboList');
 			workZoneStore.getProxy().setExtraParams({
 				'contractType' : cmb.getRawValue(),
