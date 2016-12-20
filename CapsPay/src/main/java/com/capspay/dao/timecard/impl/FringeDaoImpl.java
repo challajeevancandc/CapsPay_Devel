@@ -14,9 +14,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Isolation;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.timecard.FringeDto;
@@ -237,17 +234,6 @@ public class FringeDaoImpl implements FringeDao {
 		result = sessionTemplate.update("fringeSqlMap.refreshTimecardHeader", params);	
 		return result;
 	}
-	
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public TimecardFringeDto getFringeSummedList(Long projectEmployeeId, Integer contractId, Integer fringeLineId) {
-		logger.info("FringeDaoImpl -> getFringeSummedList");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("projectEmployeeId", projectEmployeeId);
-		params.put("contractId", contractId);
-		params.put("fringeLineId", fringeLineId);
-		return sessionTemplate.selectOne("fringeSqlMap.getFringeSummedList", params);	
-	}
-	
 	
 	@Override
 	public Integer checkTimecardIsErrored(Long timecardHeaderId) {
