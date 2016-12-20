@@ -1,11 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
-SET ANSI_NULLS ON
-
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_local_tax_deposit_residency] @P_Tax_State       VARCHAR(2),
                                                             @P_Check_Date_From DATE,
                                                             @P_Check_Date_To   DATE,
@@ -200,6 +192,9 @@ AS
                                                        AND sys_user.is_deleted = 0
       WHERE      ps.pay_year BETWEEN ISNULL(@P_Year, ps.pay_year) AND ISNULL(@P_Year, ps.pay_year)
                  AND tax_type.state = ISNULL(@P_Tax_State, tax_type.state)
+				 AND (@P_Check_Date_From IS NULL
+                       OR (Invg.Pay_date >= @P_Check_Date_From
+                           AND Invg.Pay_date <= @P_Check_Date_To))
                  AND pay.payment_status != 'V'
                  AND RIGHT(ps.pay_period_q, 1) = CASE @P_Quarter
                                                    WHEN 1 THEN
