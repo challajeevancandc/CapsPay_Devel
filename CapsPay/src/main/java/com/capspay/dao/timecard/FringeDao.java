@@ -53,7 +53,5 @@ public interface FringeDao {
 	public Integer refreshTimecardHeader(TimecardHeaderDto timecardHeaderDto);
 	
 	public Integer checkTimecardIsErrored(Long timecardHeaderId);
-	
-	public TimecardFringeDto getFringeSummedList(Long projectEmployeeId, Integer contractId, Integer fringeLineId);
 
 }

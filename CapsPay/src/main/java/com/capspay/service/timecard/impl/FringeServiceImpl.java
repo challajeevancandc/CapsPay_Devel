@@ -1,7 +1,5 @@
 package com.capspay.service.timecard.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
@@ -20,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.FringeDao;
@@ -515,54 +515,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 	
-	
-	public void processProjectCap(FringeRuleDetailDto fringeDetails) {
-
-		TimecardFringeDto tcf = new TimecardFringeDto();
-		tcf.setProjectEmployeeId(fringeDetails.getProjectEmployeeId());
-		tcf.setContractId(fringeDetails.getContractId());
-		tcf.setFringeLineId(fringeDetails.getFringeLineId());
-
-		// Read Project Total Fringes
-		
-		tcf = fringeDao.getFringeSummedList(tcf.getProjectEmployeeId(), tcf.getContractId(), tcf.getFringeLineId());
-
-		if (tcf != null) {	
-
-			fringeDetails.setFringeProjectAmount(tcf.getFringeAmount());
-			if (fringeDetails.getCapProject().compareTo(fringeDetails.getFringeProjectAmount()) <= 0) {
-				// Project Cap already reached
-				fringeDetails.setFringeAmount(new BigDecimal("0.00"));
-			}
-			else {
-				if (fringeDetails.getCapProject().compareTo(fringeDetails.getFringeProjectAmount().add(fringeDetails.getFringeAmount())) > 0) {
-
-					//Add Fringe to Project accumulator
-					fringeDetails.setFringeProjectAmount(fringeDetails.getFringeProjectAmount().add(fringeDetails.getFringeAmount()));
-
-				}
-				else {						
-					//reduce fringe to not exceed Project Cap
-					fringeDetails.setFringeAmount(fringeDetails.getCapProject().subtract(fringeDetails.getFringeProjectAmount()));
-					fringeDetails.setFringeProjectAmount(fringeDetails.getCapProject());					
-				}
-			}
-		}
-		
-		else {
-
-			if (fringeDetails.getCapProject().compareTo(fringeDetails.getFringeAmount()) <= 0) {
-				// Project Cap already reached
-				fringeDetails.setFringeAmount(fringeDetails.getCapProject());
-			} else {
-				fringeDetails.setFringeAmount(fringeDetails.getFringeAmount());
-
-			}
-		}
-		return;
-
-	}
-
 	public boolean saveTCFringe(FringeRuleDetailDto fringeDetails) {
 
 		boolean result = true;
@@ -1875,7 +1827,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				if (fringeDetails.getCapProject().compareTo(BigDecimal.ZERO) > 0) {
 					
 					//Project Cap
-					processProjectCap(fringeDetails);
+					//processProjectCap(fringeDetails);
 					
 				}
 				
