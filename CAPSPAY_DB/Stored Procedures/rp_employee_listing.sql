@@ -381,7 +381,7 @@ AS
              END AS work_days,
              SUM(CASE
                    WHEN isnull(is_actual_work, 0) != 0 THEN
-                     pay_units
+                     Actual_Work_Hours
                    ELSE
                      CASE
                        WHEN rate_units = 'H' THEN
@@ -406,6 +406,7 @@ AS
                          tcGross.work_end_date,
                          tcGross.is_actual_work,
                          tcGross.g_hours AS pay_units,
+						 tcGross.Actual_Work_Hours AS Actual_Work_Hours,
                          tcGross.g_gross AS pay_amount
               FROM       CapsPay.Pr_invoice_group inv_grp
               INNER JOIN CapsPay.Pr_invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
@@ -461,6 +462,7 @@ AS
                          expense.expense_date AS work_end_date,
                          0 AS Is_Actual_Work,
                          expense.expense_quantity AS pay_units,
+						 0 AS Actual_Work_Hours,
                          expense.expense_amount AS pay_amount
               FROM       CapsPay.Pr_invoice_group inv_grp
               INNER JOIN CapsPay.Pr_invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
@@ -516,7 +518,9 @@ AS
                          other.other_pay_date AS work_end_date,
                          0 AS Is_Actual_Work,
                          other.other_pay_quantity AS pay_units,
+						 0 AS Actual_Work_Hours,
                          other.other_pay_total_gross AS pay_amount
+						 
               FROM       CapsPay.Pr_invoice_group inv_grp
               INNER JOIN CapsPay.Pr_invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                                    AND inv.is_deleted = 0
@@ -562,7 +566,6 @@ AS
                          AND inv_grp.is_deleted = 0)zz
       GROUP  BY
         timecard_header_id
-
       --
       INSERT #tmpKeys
       SELECT     CASE
