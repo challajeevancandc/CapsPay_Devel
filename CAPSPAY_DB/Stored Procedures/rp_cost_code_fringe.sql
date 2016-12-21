@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe] @P_Office_Id             VARCHAR(MAX),
                                                  @P_Client_Id             VARCHAR(MAX),
                                                  @P_Project_Id            VARCHAR(MAX),
@@ -443,8 +448,8 @@ AS
            pay_multiplier               INT,
            calc_rate                    DECIMAL(20, 6),
            hourly_scale_rate            DECIMAL(20, 6),
-           pay_units                    DECIMAL(9, 2),
-           pay_amount                   DECIMAL(9, 2),
+           pay_units                    DECIMAL(20, 2),
+           pay_amount                   DECIMAL(20, 2),
            regular_hours                DECIMAL(16, 2),
            regular_earnings             DECIMAL(16, 2),
            overtime_hours               DECIMAL(16, 2),
@@ -453,14 +458,14 @@ AS
            vacation_earnings            DECIMAL(16, 2),
            holiday_hours                DECIMAL(16, 2),
            holiday_earnings             DECIMAL(16, 2),
-           pension_hours                DECIMAL(9, 2),
+           pension_hours                DECIMAL(20, 2),
            invoice_group_pay_date       DATE,
            work_start_date              DATE,
            work_end_date                DATE,
            work_state                   VARCHAR(20),
            idscheduleoccupation         BIGINT,
-           occ_code                     VARCHAR(20),
-           occ_description              VARCHAR(128),
+           occ_code                     VARCHAR(40),
+           occ_description              VARCHAR(200),
            idpay_type                   BIGINT,
            pay_type                     VARCHAR(20),
            pay_type_description         VARCHAR(40),
