@@ -200,6 +200,137 @@ AS
 
       IF @P_Show_Adjustment IS NULL
         SET @P_Show_Adjustment = 0 -- include
+
+
+
+		     -- Temp tables
+      --	tables created in called SP
+      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+        DROP TABLE #tmp_gross_lines
+
+      IF OBJECT_ID('tempdb..#tmp_tch_keys') IS NOT NULL
+        DROP TABLE #tmp_tch_keys
+
+      IF OBJECT_ID('tempdb..#tmp_fringes') IS NOT NULL
+        DROP TABLE #tmp_fringes
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results
+
+      IF OBJECT_ID('tempdb..#tmp_work_dates') IS NOT NULL
+        DROP TABLE #tmp_work_dates
+
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
+      IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NOT NULL
+        DROP TABLE #tmp_union_local_id
+
+      IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
+        DROP TABLE #tmp_contract_id
+
+      IF OBJECT_ID('tempdb..#tmp_work_state_id') IS NOT NULL
+        DROP TABLE #tmp_work_state_id
+
+      IF OBJECT_ID('tempdb..#tmp_rate_group_id') IS NOT NULL
+        DROP TABLE #tmp_rate_group_id
+
+	 IF OBJECT_ID('tempdb..#tmp_fringe_effective_date') IS NOT NULL
+        DROP TABLE #tmp_fringe_effective_date
+
+	 IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
+        DROP TABLE #generic_gross_dates_stuff
+
+	 IF OBJECT_ID('tempdb..#generic_dates_stuff') IS NOT NULL
+        DROP TABLE #generic_dates_stuff
+
+	 IF OBJECT_ID('tempdb..#generic_dates_stuff2') IS NOT NULL
+        DROP TABLE #generic_dates_stuff2
+
+	 IF OBJECT_ID('tempdb..#generic_dates_stuff3') IS NOT NULL
+        DROP TABLE #generic_dates_stuff3
+
+	 IF OBJECT_ID('tempdb..#generic_dates_stuff4') IS NOT NULL
+        DROP TABLE #generic_dates_stuff4
+
+	 IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
+        DROP TABLE #tmp_ded
+
+	 IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
+        DROP TABLE #tmp_inv_batches
+
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_union_local_id
+        (
+           union_local_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_union_local_id Select '
+               + REPLACE(@P_Union_Local_Id_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_contract_id
+        (
+           contract_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_contract_id Select '
+               + REPLACE(@P_Contract_Id_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_work_state_id
+        (
+           work_state_id VARCHAR(20)
+        )
+
+      SET @Sql='INSERT INTO #tmp_work_state_id Select '
+               + ''''
+               + REPLACE(@P_Work_State_From, ',', ''' UNION ALL SELECT ''')
+               + ''''
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_rate_group_id
+        (
+           rate_group_id CHAR(20)
+        )
+
+      SET @Sql='INSERT INTO #tmp_rate_group_id Select '
+               + ''''
+               + REPLACE(@P_Rate_Group_From, ',', ''' UNION ALL SELECT ''')
+               + ''''
+
+      EXEC sp_executesql
+        @Sql
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
@@ -217,14 +348,25 @@ AS
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Client: ', CONVERT(VARCHAR(Max), @P_Client_Id))
-            SET @V_Param_String = concat(@V_Param_String, ';    ')
+            SET @V_Param_String = concat(@V_Param_String, 'Client: ',(SELECT STUFF((SELECT DISTINCT
+                                                                                                   CONCAT(';', icl.am_customer_num)
+                                                                                            FROM   Capspay.Cl_Client icl
+                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                            ORDER  BY
+                                                                                             CONCAT(';', icl.am_customer_num)
+                                                                                            FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Project: ', @P_Project_Id)
-            SET @V_Param_String = concat(@V_Param_String, ';    ')
+            SET @V_Param_String = concat(@V_Param_String, 'Project: ', (SELECT DISTINCT
+                                                                                      STUFF((SELECT DISTINCT
+                                                                                                    CONCAT(';', icl.proj_name)
+                                                                                             FROM   Capspay.Cl_Project icl
+                                                                                             JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                             ORDER  BY
+                                                                                              CONCAT(';', icl.proj_name)
+                                                                                             FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @P_Invoice_Group_From IS NOT NULL
@@ -366,134 +508,7 @@ AS
       SET @V_Report_Title = 'Monthly Union Report'
 
       ----------------------------------------------------------------------------------------------------
-      -- Temp tables
-      --	tables created in called SP
-      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-        DROP TABLE #tmp_gross_lines
-
-      IF OBJECT_ID('tempdb..#tmp_tch_keys') IS NOT NULL
-        DROP TABLE #tmp_tch_keys
-
-      IF OBJECT_ID('tempdb..#tmp_fringes') IS NOT NULL
-        DROP TABLE #tmp_fringes
-
-      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
-        DROP TABLE #tmp_results
-
-      IF OBJECT_ID('tempdb..#tmp_work_dates') IS NOT NULL
-        DROP TABLE #tmp_work_dates
-
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
-
-      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id
-
-      IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NOT NULL
-        DROP TABLE #tmp_union_local_id
-
-      IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
-        DROP TABLE #tmp_contract_id
-
-      IF OBJECT_ID('tempdb..#tmp_work_state_id') IS NOT NULL
-        DROP TABLE #tmp_work_state_id
-
-      IF OBJECT_ID('tempdb..#tmp_rate_group_id') IS NOT NULL
-        DROP TABLE #tmp_rate_group_id
-
-	 IF OBJECT_ID('tempdb..#tmp_fringe_effective_date') IS NOT NULL
-        DROP TABLE #tmp_fringe_effective_date
-
-	 IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
-        DROP TABLE #generic_gross_dates_stuff
-
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff') IS NOT NULL
-        DROP TABLE #generic_dates_stuff
-
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff2') IS NOT NULL
-        DROP TABLE #generic_dates_stuff2
-
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff3') IS NOT NULL
-        DROP TABLE #generic_dates_stuff3
-
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff4') IS NOT NULL
-        DROP TABLE #generic_dates_stuff4
-
-	 IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
-        DROP TABLE #tmp_ded
-
-	 IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
-        DROP TABLE #tmp_inv_batches
-
-      CREATE TABLE #tmp_client_id
-        (
-           client_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
-      CREATE TABLE #tmp_project_id
-        (
-           project_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
-      CREATE TABLE #tmp_union_local_id
-        (
-           union_local_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_union_local_id Select '
-               + REPLACE(@P_Union_Local_Id_From, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
-      CREATE TABLE #tmp_contract_id
-        (
-           contract_id INT
-        )
-
-      SET @Sql='INSERT INTO #tmp_contract_id Select '
-               + REPLACE(@P_Contract_Id_From, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql
-        @Sql
-
-      CREATE TABLE #tmp_work_state_id
-        (
-           work_state_id VARCHAR(20)
-        )
-
-      SET @Sql='INSERT INTO #tmp_work_state_id Select '
-               + ''''
-               + REPLACE(@P_Work_State_From, ',', ''' UNION ALL SELECT ''')
-               + ''''
-
-      EXEC sp_executesql
-        @Sql
-
-      CREATE TABLE #tmp_rate_group_id
-        (
-           rate_group_id CHAR(20)
-        )
-
-      SET @Sql='INSERT INTO #tmp_rate_group_id Select '
-               + ''''
-               + REPLACE(@P_Rate_Group_From, ',', ''' UNION ALL SELECT ''')
-               + ''''
-
-      EXEC sp_executesql
-        @Sql
+ 
 
       SELECT *,
              row_number()
