@@ -1466,19 +1466,19 @@ AS
                                AND d.is_dga = gross.is_dga_vacation
                                AND d.fringe_effective_date = gross.fringe_effective_date
 
-      --deductions update
-      UPDATE #tmp_gross_results
-      SET    dues = d.union_dues,
-             [deductions_401k] = [d].[401k],
-             iap = iap_amount
-      FROM   #tmp_gross_results t
-             INNER JOIN #tmp_ded d ON d.batch_id = t.batch_id
-                                      AND d.eor_employee_id = t.eor_employee_id
-                                      AND d.invoice_num = t.invoice_num
-                                      AND d.schedule_occupation_id = t.schedule_occupation_id
-                                      AND d.is_negative_adjustment = t.is_negative_adjustment
-                                      AND d.fringe_effective_date = t.fringe_effective_date
-      WHERE  record_type = '01-empdtl'
+      ----deductions update
+      --UPDATE #tmp_gross_results
+      --SET    dues = d.union_dues,
+      --       [deductions_401k] = [d].[401k],
+      --       iap = iap_amount
+      --FROM   #tmp_gross_results t
+      --       INNER JOIN #tmp_ded d ON d.batch_id = t.batch_id
+      --                                AND d.eor_employee_id = t.eor_employee_id
+      --                                AND d.invoice_num = t.invoice_num
+      --                                AND d.schedule_occupation_id = t.schedule_occupation_id
+      --                                AND d.is_negative_adjustment = t.is_negative_adjustment
+      --                                AND d.fringe_effective_date = t.fringe_effective_date
+      --WHERE  record_type = '01-empdtl'
 
 SELECT     '02-feedtot' AS record_type,
                          CASE
@@ -1500,12 +1500,7 @@ SELECT     '02-feedtot' AS record_type,
                          cont.contract_name,
                          eor.corp_name,
                          cl.client_name,
-                         CASE
-                           WHEN @P_Aggregate_By = 'Rate Group' THEN
-                             NULL
-                           ELSE
-                             proj.proj_name
-                         END AS proj_name,
+						 proj.proj_name AS proj_name,
                          CASE
                            WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
                              ig.pay_date
@@ -1661,12 +1656,7 @@ SELECT     '02-feedtot' AS record_type,
                 cont.contract_name,
                 eor.corp_name,
                 cl.client_name,
-                CASE
-                  WHEN @P_Aggregate_By = 'Rate Group' THEN
-                    NULL
-                  ELSE
-                    proj.proj_name
-                END,
+                proj.proj_name,
                 CASE
                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
                     ig.pay_date
@@ -1712,12 +1702,7 @@ SELECT     '02-feedtot' AS record_type,
                        contract_name,
                        corp_name,
                        client_name,
-                       CASE
-                         WHEN @P_Aggregate_By = 'Rate Group' THEN
-                           NULL
-                         ELSE
-                           proj_name
-                       END AS proj_name,
+                       proj_name AS proj_name,
                        CASE
                          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
                            check_date
@@ -1779,12 +1764,7 @@ SELECT     '02-feedtot' AS record_type,
                contract_name,
                corp_name,
                client_name,
-               CASE
-                 WHEN @P_Aggregate_By = 'Rate Group' THEN
-                   NULL
-                 ELSE
-                   proj_name
-               END,
+               proj_name,
                CASE
                  WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
                    check_date
