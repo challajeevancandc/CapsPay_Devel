@@ -5035,6 +5035,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardDay.unionLocalId = crewTimecardData.unionLocalId;
 					timecardDay.unionId = crewTimecardData.unionId;
 					timecardDay.timecardHeaderId = crewTimecardData.timecardHeaderId;
+					
+					if (Ext.isNumeric(timecardDay.timeIn) && !Ext.isNumeric(timecardDay.timeOut)) {
+						timecardDay.timeIn = "";
+					}
 					// timecardDay.clientProductionJobNumberId
 					timecardDayList.push(timecardDay);
 				}
@@ -5958,22 +5962,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 
 					if (color == 1) {
-						return "<b style=\"font-weight: bold; color: blue;\">" + value + "</b>";
+						return "<b style=\"font-weight: bold; color: blue;\">" + Ext.util.Format.number(value, "0.00") + "</b>";
 					} else {
 						if (color == 2) {
-							return "<b style=\"font-weight: bold; color: red;\">" + value + "</b>";
+							return "<b style=\"font-weight: bold; color: red;\">" + Ext.util.Format.number(value, "0.00") + "</b>";
 
 						} else {
-							return value;
-
+							return Ext.util.Format.number(value, "0.00");
 						}
-
 					}
 				} else {
 					return "";
 				}
 			} else {
-				return value;
+				return Ext.util.Format.number(value, "0.00");
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
