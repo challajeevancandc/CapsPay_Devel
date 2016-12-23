@@ -2666,8 +2666,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
 		me.lookupReference('eorEmployeeI9Form').reset();
-		me.lookupReference('stateW4Cmb').reset();
-		
+		me.lookupReference('stateW4Cmb').reset();		
 		if (!me.lookupReference('garnishmentsTab').tab.isHidden()) {
 			me.onClearEorEmployeeGarnishmentBtnClick();
 			me.onClearEorEmployeeGarnishmentNoteBtnClick();
@@ -3842,6 +3841,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	onClearEorEmployeeDirectDepositBtnClick : function() {
 		var me = this;
 		me.lookupReference('eorEmployeeDirectDepositForm').reset();
+		// Manually reset the isDirectDepositCb value as it is not tied to any form.
+		me.lookupReference('isDirectDepositCb').setValue(false);
 		me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 		me.lookupReference('eorEmployeeDirectDepositGrid').getSelectionModel().deselectAll();
 	},
