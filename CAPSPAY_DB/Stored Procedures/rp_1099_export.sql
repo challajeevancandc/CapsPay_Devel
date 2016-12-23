@@ -4,7 +4,7 @@ CREATE PROCEDURE [CapsPay].[rp_1099_export] (@P_Eor_Id      VARCHAR(50) = 1,
 													  @P_Pay_Type_Id VARCHAR(MAX) = NULL,
                                                       @P_Ssn_From    VARCHAR(12) = '000000000',
                                                       @P_Ssn_To      VARCHAR(12) = '999999999',
-                                                      @P_Year        CHAR(4) = '2015',
+                                                      @P_Year        CHAR(4) = '2016',
                                                       @P_Rpt_Fmt     VARCHAR(50) = 'PDF',
                                                       @P_User_Id     VARCHAR(50) = 707,
                                                       @P_Is_Reissued VARCHAR(10) = '1',
@@ -15,7 +15,38 @@ AS
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  DECLARE @sql NVARCHAR(MAX);
 	  
+	  /*
 
+DECLARE @RC int
+DECLARE @P_Eor_Id varchar(50) = '1'
+DECLARE @P_Client_Id varchar(max)
+DECLARE @P_Project_Id varchar(max)
+DECLARE @P_Pay_Type_Id varchar(max)
+DECLARE @P_Ssn_From varchar(12) = '000000000'
+DECLARE @P_Ssn_To varchar(12) = '999999999'
+DECLARE @P_Year char(4) = '2016'
+DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
+DECLARE @P_User_Id varchar(50) = '707'
+DECLARE @P_Is_Reissued varchar(10)
+DECLARE @P_Is_Static varchar(10)
+
+-- TODO: Set parameter values here.
+
+EXECUTE @RC = [CapsPay].[rp_1099_export] 
+   @P_Eor_Id
+  ,@P_Client_Id
+  ,@P_Project_Id
+  ,@P_Pay_Type_Id
+  ,@P_Ssn_From
+  ,@P_Ssn_To
+  ,@P_Year
+  ,@P_Rpt_Fmt
+  ,@P_User_Id
+  ,@P_Is_Reissued
+  ,@P_Is_Static
+GO
+
+	  */
       CREATE TABLE #tmp_keys
         (
            eor_id          INT,
@@ -370,15 +401,15 @@ WHERE tce.Is_Deleted = 0
 			-- #tmp_agg.ssn,
 			-- CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN CONCAT(SUBSTRING(ISNULL([CapsPay].[Eo_Eor_Employee_Master].[SSN], ''), 1, 3), '-', SUBSTRING(ISNULL([CapsPay].[Eo_Eor_Employee_Master].[SSN], ''), 4,2), '-', SUBSTRING(ISNULL([CapsPay].[Eo_Eor_Employee_Master].[SSN], ''), 6, 4)) ELSE CONCAT(SUBSTRING(ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Fed_Id], ''), 1, 2), '-', SUBSTRING(ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Fed_Id], ''), 3, 7)) END as Payee_Taxpayer_Id,
 			CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN ISNULL([CapsPay].[Eo_Eor_Employee_Master].[SSN], SPACE(10)) ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Fed_Id], SPACE(10)) END as Payee_Taxpayer_Id,
-			CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN '1' ELSE '2' END AS tin_type,
+			CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN '2' ELSE '1' END AS tin_type,
 			SPACE(1) AS corrected_ind,
 		    CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN CONCAT(ISNULL([CapsPay].[Eo_Eor_Employee_Master].[First_Name], ''), ' ', ISNULL([CapsPay].[Eo_Eor_Employee_Master].[Middle_Initial], ''), ' ' , ISNULL([CapsPay].[Eo_Eor_Employee_Master].[Last_Name], '')) ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Corp_Name], '') END, '"') as pay_to,
-			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN SPACE(30) ELSE CONCAT(ISNULL([CapsPay].[Eo_Eor_Employee_Master].[Last_Name], ''), ', ', ISNULL([CapsPay].[Eo_Eor_Employee_Master].[First_Name], ''), ISNULL([CapsPay].[Eo_Eor_Employee_Master].[Middle_Initial], '')) END, '"') AS payee_2,
-		    CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN ISNULL([CapsPay].[Eo_Eor_Employee_Address].[Addr_Line_1], '') ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Addr_Line_1], '') END, '"') as addr_line_1,
-			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN ISNULL([CapsPay].[Eo_Eor_Employee_Address].[Addr_Line_2], '') ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Addr_Line_2], '') END, '"') as addr_line_2,
-			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN ISNULL([CapsPay].[Eo_Eor_Employee_Address].[city], '') ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[city], '') END, '"') as city,
-			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN ISNULL([CapsPay].[Eo_Eor_Employee_Address].[state], '') ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[state], '') END, '"') as state,
-			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN ISNULL([CapsPay].[Eo_Eor_Employee_Address].[zip], '') ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[zip], '') END, '"') as zip,
+			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN SPACE(30) ELSE CONCAT(ISNULL([CapsPay].[Eo_Eor_Employee_Master].[First_Name], ''), ' ', ISNULL([CapsPay].[Eo_Eor_Employee_Master].[Middle_Initial], ''), ' ', ISNULL([CapsPay].[Eo_Eor_Employee_Master].[last_name], '')) END, '"') AS payee_2,
+		    CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN COALESCE(mail_address.[Addr_Line_1], ISNULL([CapsPay].[Eo_Eor_Employee_Address].[Addr_Line_1], '')) ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Addr_Line_1], '') END, '"') as addr_line_1,
+			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN COALESCE(mail_address.[Addr_Line_2],ISNULL([CapsPay].[Eo_Eor_Employee_Address].[Addr_Line_2], '')) ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Addr_Line_2], '') END, '"') as addr_line_2,
+			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN COALESCE(mail_address.[City], ISNULL([CapsPay].[Eo_Eor_Employee_Address].[city], '')) ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[city], '') END, '"') as city,
+			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN COALESCE(mail_address.[State], ISNULL([CapsPay].[Eo_Eor_Employee_Address].[state], '')) ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[state], '') END, '"') as state,
+			CONCAT('"', CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN COALESCE(mail_address.[zip], ISNULL([CapsPay].[Eo_Eor_Employee_Address].[zip], '')) ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[zip], '') END, '"') as zip,
 			CONCAT('"', ISNULL([CapsPay].[Eo_Eor_Employee_Master].Email, SPACE(30)), '"') AS e_mail,
 			[CapsPay].[Eo_Eor_Employee].eor_employee_id,
 			#tmp_agg.box_1_amount,
@@ -423,13 +454,18 @@ WHERE tce.Is_Deleted = 0
 		   JOIN [CapsPay].[Eo_Eor_Employee_Address] 
 				ON [Eo_Eor_Employee].[Eor_Employee_Id] = [Eo_Eor_Employee_Address].[Eor_Employee_Id]
 				AND [Eo_Eor_Employee_Address].Is_Latest = 1
+				AND [Eo_Eor_Employee_Address].Addr_Type = 'P'
+		   LEFT JOIN [CapsPay].[Eo_Eor_Employee_Address] mail_address
+				ON [Eo_Eor_Employee].[Eor_Employee_Id] = [Eo_Eor_Employee_Address].[Eor_Employee_Id]
+				AND [Eo_Eor_Employee_Address].Is_Latest = 1
+				AND [Eo_Eor_Employee_Address].Addr_Type = 'M'
 			JOIN [CapsPay].[Aa_Eor] eor
 				ON EOR.Eor_Id = #tmp_agg.eor_id
 					AND eor.is_deleted = 0
 					AND eor.Is_Active = 1
 		   LEFT JOIN [CapsPay].[Eo_Eor_Loan_Out_Corp] 
 				ON [Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] = [Eo_Eor_Loan_Out_Corp].[Eor_Loan_Out_Corp_Id]
-			order by 23
+			order by 1, 23
 			
 			
 /*
