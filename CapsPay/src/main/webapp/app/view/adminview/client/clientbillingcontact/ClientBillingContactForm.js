@@ -169,34 +169,27 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 	}, {
 		xtype : 'textfield',
 		fieldLabel : 'Phone 1',
+		maskType : 'phone',
+		maskRe : /[+0-9]/,
 		maxWidth : 300,
 		name : 'phone1',
-		maxLength : 20,
-		minValue : 0,
-		hideTrigger : true,
-		keyNavEnabled : false,
-		mouseWheelEnabled : false
+		maxLength : 20
 	}, {
 		xtype : 'textfield',
 		fieldLabel : 'Phone 2',
 		maxWidth : 300,
 		name : 'phone2',
-		reference : 'phone2',
 		maxLength : 20,
-		minValue : 0,
-		hideTrigger : true,
-		keyNavEnabled : false,
-		mouseWheelEnabled : false
+		maskType : 'phone',
+		maskRe : /[+0-9]/
 	}, {
 		xtype : 'textfield',
 		fieldLabel : 'Fax',
 		maxWidth : 300,
-		name : 'fax',
+		name : 'fax',		
 		maxLength : 20,
-		minValue : 0,
-		hideTrigger : true,
-		keyNavEnabled : false,
-		mouseWheelEnabled : false
+		maskType : 'phone',
+		maskRe : /[+0-9]/
 	}, {
 		xtype : 'textfield',
 		fieldLabel : 'Email',
