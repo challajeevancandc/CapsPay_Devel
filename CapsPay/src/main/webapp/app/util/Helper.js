@@ -22,6 +22,7 @@ Ext.define('CapsPay.util.Helper', {
 	UPDATING_MSG : 'Updating...',
 	DELETING_MSG : "Deleting...",
 	CURRENT_YEAR: '',
+	SHOW_LOGGERS: false,
 	/* end */
 
 	config : {
@@ -704,6 +705,16 @@ Ext.define('CapsPay.util.Helper', {
 			}
 
 		}
+	},
+	
+	timecardInputConverter : function(value, record) {
+		if (Ext.isNumeric(record.get('timecardDayId')) 
+				&& (record.get('timecardDayId') <= 0 || (record.get('timecardDayId') > 0 && record.get('timeOut') == 0)) 
+				&& Ext.isNumeric(value) && value == 0
+		) {
+			value = "";
+		}
+		return !Ext.isNumeric(value) ? "" : Ext.util.Format.number(value, "0.00");
 	}
 
 });

@@ -252,9 +252,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'timeIn',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isNdb',
@@ -728,6 +726,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 	}, {
 		name : 'unionLocalId',
 		type : 'int'
-	}]
+	}],	
+	convertOnSet: false
 
 });
