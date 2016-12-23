@@ -11,7 +11,7 @@ CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50)
                                                       @P_Project_Id  VARCHAR(50) = NULL,
                                                       @P_Ssn_From    VARCHAR(12) = NULL,
                                                       @P_Ssn_To      VARCHAR(12) = NULL,
-                                                      @P_Year        CHAR(4) = '2016',
+                                                      @P_Year        CHAR(4) = NULL,
                                                       @P_Rpt_Fmt     VARCHAR(50) = 'PDF',
                                                       @P_User_Id     VARCHAR(50) = 707,
                                                       @P_Is_Reissued VARCHAR(10) = '1',
@@ -24,12 +24,12 @@ AS
 
 
 DECLARE @RC int
-DECLARE @P_Eor_Id varchar(50) = '1'
+DECLARE @P_Eor_Id varchar(50) = '3'
 DECLARE @P_Client_Id varchar(50)
 DECLARE @P_Project_Id varchar(50)
-DECLARE @P_Ssn_From varchar(12) = '218689282'
-DECLARE @P_Ssn_To varchar(12) = '230312773'
-DECLARE @P_Year char(4) = '2016'
+DECLARE @P_Ssn_From varchar(12) = '000-00-0000'
+DECLARE @P_Ssn_To varchar(12) = '000-00-0000'
+DECLARE @P_Year char(4) = '2016-01-01'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
 DECLARE @P_Is_Reissued varchar(10) = '1'
@@ -49,10 +49,28 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
   ,@P_Is_Reissued
   ,@P_Is_Static
 GO
+select * from capspay.sys_security_user where security_user_id = 707 and is_deleted = 0;
+
+
+update capspay.sys_security_user set is_enforce_password_expire = 1, last_pwd_updated_date = '2016-12-22 10:17:26.933', is_locked = 0, num_of_failed_attempts = 0, salt = '[B@738a7e58', password_hash='e8cbcd7dfe9f8bb96f4b35023e7ec389ff142d7d3c96d2bba45a81c3c62055977d531c0aba0e63b5964a5efe4ab63064d908bc8f166d0a99572e9887ac4c0738' where security_user_id = 707 and is_deleted = 0;
+
+select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_name = 'PAI';
+
 	  */
       DECLARE
-        @Ppaydate_From DATETIME,
-        @Ppaydate_To   DATETIME;
+        @Ppaydate_From DATETIME = '2016-01-01 00:00:00',
+        @Ppaydate_To   DATETIME = '2016-09-30 23:59:59';
+
+		IF @P_Year IS NOT NULL
+		BEGIN
+			SET @pPayDate_From = CONCAT(@P_Year,'-', '01', '-', '01 00:00:00');
+			SET @pPayDate_To = CONCAT(@P_Year,'-', '12', '-', '31 23:59:59')
+		END
+
+
+
+
+
       DECLARE
         @Ee_Record_Number INT,
         @Record_Number    INT,
@@ -86,6 +104,10 @@ GO
         @L_Box20_1               VARCHAR(20),
         @L_State_Record_Number_2 INT;
       DECLARE @Sql NVARCHAR(MAX)
+
+
+
+
 
       IF OBJECT_ID('tempdb..#tmp_ee_taxes') IS NOT NULL
         DROP TABLE #tmp_ee_taxes;
@@ -263,7 +285,8 @@ GO
                                         AND c.is_deleted = 0
       WHERE      ig.is_sent_to_accounting = 1
                  AND ig.is_finalized = 1
-                 AND YEAR(ig.pay_date) = @P_Year
+                 -- AND YEAR(ig.pay_date) = @P_Year
+				 AND ig.pay_date BETWEEN @Ppaydate_From AND @Ppaydate_to
                  AND (@P_Client_Id IS NULL
                        OR (c.client_id IN (SELECT *
                                            FROM   #tmp_client_id)))
@@ -307,11 +330,14 @@ GO
       WHERE      ig.eor_id = @P_Eor_Id
                  AND ig.is_finalized = 1
                  AND ig.is_sent_to_accounting = 1
-                 AND YEAR(ps.pay_date) = @P_Year
+                 -- AND YEAR(ps.pay_date) = @P_Year
+				 AND ps.pay_date BETWEEN @Ppaydate_From AND @Ppaydate_to
                  AND ig.eor_id = @P_Eor_Id
                  AND et.employee_type NOT LIKE '%CORP%'
-                 AND (@P_Ssn_From IS NULL
+                 AND ((@P_Ssn_From IS NULL
                        OR (emp_master.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
+				 -- OR (ee.eor_employee_id in (select ideor_employee from dbo.w2_external_reporting_item where pay_date = '2016-12-31')))
+				 or (emp_master.ssn in ('001461529', '001660069', '002727555', '005807970', '029422271', '029681035', '045762330')))
       GROUP      BY
         ig.eor_id,
         ps.pay_sheet_id,
@@ -1250,7 +1276,7 @@ GO
                              ELSE
                                CONCAT('0001', w2_code)
                            END AS sort_order
-                    FROM   W2_External_Reporting_Item
+                    FROM   dbo.W2_External_Reporting_Item
                     WHERE  amount IS NOT NULL
                            AND ISNUMERIC(w2_code) = 0
                            AND CONVERT(CHAR(4), YEAR(pay_date)) = @P_Year
@@ -2140,4 +2166,148 @@ GO
               w2.ideor_employee,
               w2.ee_record_number;
         END
+		
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_federal_static' and TABLE_SCHEMA = 'zz_tables')
+			DROP TABLE zz_tables.w2_federal_static
+		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_federal_static FROM #tmp_w2_federal w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		
+
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_state_static' and TABLE_SCHEMA = 'zz_tables')
+			DROP TABLE zz_tables.w2_state_static
+		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_state_static FROM #tmp_w2_state w2   JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_local_static' and TABLE_SCHEMA = 'zz_tables')
+			DROP TABLE zz_tables.w2_local_static
+		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_local_static FROM #tmp_w2_local w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+
+
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box10_static' and TABLE_SCHEMA = 'zz_tables')
+			DROP TABLE zz_tables.w2_box10_static
+		SELECT eemast.last_name, eemast.first_name, eemast.ssn, w2.*  INTO zz_tables.w2_box10_static FROM #tmp_box10_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box12_static' and TABLE_SCHEMA = 'zz_tables')
+			DROP TABLE zz_tables.w2_box12_static
+		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box12_static FROM #tmp_box12_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box14_static' and TABLE_SCHEMA = 'zz_tables')
+			DROP TABLE zz_tables.w2_box14_static
+		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box14_static FROM #tmp_box14_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box11_static' and TABLE_SCHEMA = 'zz_tables')
+			DROP TABLE zz_tables.w2_box11_static
+		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box11_static FROM #tmp_nqdc_wages w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		
+
+
+		/*
+
+
+
+INSERT INTO [dbo].[w2_external_reporting_item] (ssn, last_name, pay_date, description, production_company, w2_code, amount)
+CAPS	436750059	Alex Akhaga	 5,953.32 	
+CAPS	436786982	Christine Berthiaume	 5,953.38 	
+CAPS	439153919	Jennifer Clavo	 5,955.90 	
+CAPS	432273833	Laura Cottingim	 5,955.90 	
+CAPS	140823700	Kelly Crochet	 795.15 	
+CAPS	437814705	Elizabeth Drumm	 4,284.45 	
+CAPS	438948349	Rhonda Ford	 5,955.90 	
+CAPS	595423193	William Foster	 5,955.84 	
+CAPS	291445708	Susan Mock Gallup	 5,955.90 	
+CAPS	156500429	Matthew Goldman	 5,955.84 	
+CAPS	601453638	Vallerie Guillet 	 5,955.84 	
+CAPS	437734728	Sarah Hartzog	 10,913.34 	
+CAPS	523737061	Nicole Harvey	 5,953.32 	
+CAPS	433274454	Carrie Hood	 5,955.90 	
+CAPS	434799857	Tracy Jones	 5,953.32 	
+CAPS	434676214	Wes Keith	 5,953.38 	
+CAPS	152460826	Nancy Kohn	 5,953.38 	
+CAPS	562756657	Kristina Little	 6,461.76 	
+CAPS	434751499	Thea Mars	 5,953.38 	
+CAPS	437771333	Jeff Martinez	 5,953.32 	
+CAPS	435049622	Linda Martin-Patin	 5,955.90 	
+CAPS	564815403	Elyse Macaulay	 5,953.38 	
+CAPS	194726834	Kate Mason	 5,953.32 	
+CAPS	434818427	Margaret McConnell	 1,112.58 	
+CAPS	490825122	Andy Neubauer	 5,953.38 	
+CAPS	435150146	Michelle Nugent	 5,955.90 	
+CAPS	466870186	Rachel Ornelas 	 5,955.84 	
+CAPS	439715826	Monique Owumi	 5,953.38 	
+CAPS	594686236	Libra Pealer	 9,214.26 	
+CAPS	434714228	Dana Perry	 8,812.42 	
+CAPS	439825453	Tague Richardson	 5,955.90 	
+CAPS	426678903	Heather Roberts	 5,953.32 	
+CAPS	428118351	Dixie Rubin	 5,955.90 	
+CAPS	434706308	George Rucker	 2,660.97 	
+CAPS	189620506	Christine Santangelo	 12,173.40 	
+CAPS	260929755	Mary Schelfhaudt	 5,955.90 	
+CAPS	436670468	Kate Sarphie	 5,953.38 	
+CAPS	261298611	Elizabeth Schoenberg	 5,953.38 	
+CAPS	408538830	Myron Scott	 5,953.38 	
+CAPS	433137669	Reginald Toussaint	 5,955.90 	
+CAPS	435215077	Karl Washington	 5,953.38 	
+CAPS	423150532	Kelli Welch	 5,953.38 	
+CAPS	040807390	Christine White	 5,955.84 	
+CAPS	436617672	Nicole Williamson	 5,955.84 	
+CAPS	436176671	Gail Wilson	 5,955.90 	
+CAPS	433874380	Marion Wineinger	 1,112.58 	
+CAPS	423982810	George Wright	 5,955.84 	
+CAPS	590200469	Emilee Wunsch	 5,953.38 	
+CAPS	312-96-0908	Mamta Trivedi	6076.32	slim pic
+CAPS	439-65-2117	Chad Gray	6076.32	slim pic
+CAPS	616-84-0449	Peggy Murray	2531.8	slim pic
+CAPS	561-53-0380	Gabrielle Stein	6076.32	slim pic
+CAPS	115540034	Frances Borden	6076.32	
+CAPS	117786033	Anais Schindler	3038.16	
+CAPS	133807747	Genevieve Bozak	3038.16	
+CAPS	595925221	Alexandra Korfin	3038.16	
+CAPS	019743549	Matthew Corrigan	1012.72	
+CAPS	089680889	Thomas Hugues	18844.68	
+CAPS	089826045	Sarah Appelbaum	3038.16	
+PAI	120763784	Jessica Berry	3991.75	Jake Berry
+PAI	590535205	Britain Johnson-Berry	2338.17	Jake Berry
+PAI	347720524	Jordan Kurland	8364.44	Zeitgeist Artist Management
+PAI	566756910	Joe Goldberg	5556.19	Zeitgeist Artist Management
+PAI	334900620	John  Cregan	6320.34	Zeitgeist Artist Management
+PAI	606666443	Eric Chen	5222.96	Zeitgeist Artist Management
+PAI	241714355	Heather Mallorie Lynch	2061.56	Zeitgeist Artist Management
+
+
+
+
+
+		select * from [dbo].[w2_external_reporting_item] where pay_date = '2016-12-31' and show_name = 'PAI' order by ssn;
+
+
+		select * from zz_tables.w2_federal_static order by ssn
+		select * from zz_tables.w2_state_static order by ssn
+		select * from zz_tables.w2_local_static order by ssn
+		select * from zz_tables.w2_box10_static order by ssn
+		select * from zz_tables.w2_box11_static order by ssn
+		select * from zz_tables.w2_box12_static order by ssn
+		select * from zz_tables.w2_box14_static order by ssn
+
+
+		select * from zz_tables.w2_box12_static where ssn = '605404677'
+		select * from capspay.pr_deduction_class;
+select * from [CapsPay].[Pr_Deduction_Type] where is_deleted = 0 order by description;
+		select dt.*, d.* from 
+		capspay.pr_invoice_group ig
+		join capspay.pr_invoice inv 
+			on ig.invoice_group_id = inv.invoice_group_id
+			and ig.is_deleted = 0
+		join capspay.ps_pay_sheet ps
+			on ig.invoice_group_id = ps.invoice_group_id
+				and ps.is_deleted = 0
+		join capspay.tc_timecard_header tch
+			on ps.pay_sheet_id = tch.pay_sheet_id
+			and tch.is_deleted = 0
+		join capspay.tc_timecard_deduction d
+			on tch.timecard_header_id = d.timecard_header_id
+			and d.is_deleted = 0
+		join capspay.pr_deduction_type dt 
+			on dt.deduction_type_id = d.deduction_type_id
+				and dt.is_deleted = 0
+		where ps.pay_date between '2016-01-01' and '2016-09-30' 
+		and ps.ssn = '605404677'
+		*/
   END 
