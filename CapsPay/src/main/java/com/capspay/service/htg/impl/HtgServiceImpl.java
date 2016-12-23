@@ -2905,16 +2905,12 @@ public class HtgServiceImpl implements HtgService
 							pd.setPunchTime(pd.getPunchTime().subtract(diff));
 							pd.setEndTime(pd.getEndTime().subtract(diff));
 							punchData2.setStartTime(punchData2.getStartTime().add(diff));
-							punchData2.setIsCodGridChange(firstInGridChange);
+							punchData2.setIsCodGridChange(1);
 							punchData2.setPunchTime(diff);
 							dayPunchDataList.add(++i, punchData2);
 							firstInGridChange = 0;
 						} else {
-							if (pd.getIsCodGridChange() == 0) {
-								pd.setIsCodGridChange(firstInGridChange);
-							}
-							
-							firstInGridChange = 0;
+							pd.setIsCodGridChange(1);
 						}
 						
 						crewTimeCardHtgDetails.setIsCodChange(1);
@@ -3117,11 +3113,14 @@ public class HtgServiceImpl implements HtgService
 									otRule.setCurrentIndicator(i);
 									correctPunchList.remove(punchData);
 								}
+							} else {
+								// Meal
+								htgDayPunchData.setIsCalculated(1);
 							}
 							
 							if (codRule.getProcessOption().startsWith("NoPayButGuar")) {
 								punchData.setMultiplier(BigDecimal.ZERO);
-							} if (mult.compareTo(punchData.getMultiplier()) > 0) {
+							} else if (mult.compareTo(punchData.getMultiplier()) > 0) {
 								punchData.setMultiplier(mult);
 							}
 						
@@ -3169,6 +3168,9 @@ public class HtgServiceImpl implements HtgService
 									otRule.setCurrentIndicator(i);
 									correctPunchList.remove(punchData);
 								}
+							} else {
+								// Meal
+								htgDayPunchData.setIsCalculated(1);
 							}
 						
 						}
@@ -3229,6 +3231,9 @@ public class HtgServiceImpl implements HtgService
 									otRule.setCurrentIndicator(i);
 									correctPunchList.remove(punchData);
 								}
+							} else {
+								// Meal
+								htgDayPunchData.setIsCalculated(1);
 							}
 							
 							if (codNextDayRule.getProcessOption().startsWith("NoPayButGuar")) {
@@ -3280,6 +3285,9 @@ public class HtgServiceImpl implements HtgService
 									otRule.setCurrentIndicator(i);
 									correctPunchList.remove(punchData);
 								}
+							} else {
+								// Meal
+								htgDayPunchData.setIsCalculated(1);
 							}
 						}
 					
