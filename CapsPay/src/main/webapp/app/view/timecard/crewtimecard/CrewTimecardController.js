@@ -4869,7 +4869,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.isDeductionCalculated = 0;
 			}
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
-			crewTimecardData.isAllowPayBelowScale = me.crewTimecardData.isAllowPayBelowScale;
+			
 			// Client info
 			crewTimecardData.clientId = Helper.getClientId();
 			crewTimecardData.clientType = Helper.getClientType();
@@ -4901,6 +4901,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					crewTimecardData.unionLocalId = unionRecord.get('unionLocalId');
 					crewTimecardData.unionId = unionRecord.get('unionId');
 				}
+			}
+			if (me.crewTimecardData.unionId != crewTimecardData.unionId) {
+				crewTimecardData.isAllowPayBelowScale = 0;
+			} else {
+				crewTimecardData.isAllowPayBelowScale = me.crewTimecardData.isAllowPayBelowScale;
 			}
 
 			// timecard type
