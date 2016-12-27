@@ -338,7 +338,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							isAlreadyTaken = true;
 							// START STE Process
 							
-							System.out.println(gtnData.getLastName());
 							gtnData.setIsBilling(1);
 							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
 							

@@ -498,7 +498,6 @@ import com.symmetry.ste.FederalFilingStatus;
 			if (ytdGross.getIsSupplemental() == 1) {
 				grossYtdData.setTaxableSupplemental(ytdGross.getTaxable());
 			}
-			System.out.println(ytdGross.getTaxType());
 			gtnData.getCurrentPayGrossList().put(ytdGross.getTaxType(), grossYtdData);
 		}
 		logger.info("addCurrentPeriodGrossForEmployee - Completed");

@@ -180,4 +180,6 @@ public interface GtnCalculationDao {
 
 	List<GtnReissuePaymentDto> getReissueEmployeeDetails(Long invoiceGroupId);
 
+	void deletePsPaymentsByPaySheetId(Long paySheetId);
+
 }

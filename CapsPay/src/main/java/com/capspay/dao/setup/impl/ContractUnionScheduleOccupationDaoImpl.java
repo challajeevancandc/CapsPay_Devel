@@ -94,7 +94,6 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationListByColumns = new ArrayList<ContractUnionScheduleOccupationDto>();
 		StringBuilder buf = new StringBuilder();
 		buf.append(" AND t1.").append(occupationType).append(" LIKE '").append(occupationCode).append("%'");
-		System.out.println(buf.toString());
 		Map<String, String> params = new HashMap<String, String>();
 		params.put("whereClause", buf.toString());
 		contractUnionScheduleOccupationListByColumns = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationListByColumns", params);

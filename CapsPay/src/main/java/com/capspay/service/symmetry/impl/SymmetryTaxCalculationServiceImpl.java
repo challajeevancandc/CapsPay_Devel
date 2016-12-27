@@ -93,8 +93,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				logger.error(e.getMessage());
 			}
 			
-			//System.out.println(gtnData.getLastName());
-			
 			ste.setPayrollRunParameters(convertedPayDate, getAnnualPeriods(gtnData.getPayFrequncey()), period);	
 			
 			// Load federal wages
@@ -103,7 +101,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Set all applicable tax types from each location		
 			List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
-				//System.out.println(locationGrossDetail.getLocationCode());
 				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
 			}
 			
@@ -195,8 +192,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadPreTaxDeductions(ste, gtnData);
 			}
 			
-			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
-			System.out.println("Number in tax list: " + l.size());
+/*			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
 			
 			Iterator<TaxItem> iter = l.iterator();
 			
@@ -206,7 +202,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				System.out.println(tx.getUniqueTaxID());
 				//System.out.println(tx.getRate());
 			}
-			
+			*/
 			// calculate taxes
 			ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
 			

@@ -222,10 +222,10 @@ public class LoginServiceImpl implements LoginService {
 		
 		String userLoginType = environment.getProperty("USER_LOGIN_TYPE");
 		
-		if (StringUtils.isNotBlank(userLoginType) && (userDto.getClientId() != 0 && userLoginType.equals("1")) || (userDto.getClientId() == 0 && userLoginType.equals("2"))) {
+/*		if (StringUtils.isNotBlank(userLoginType) && (userDto.getClientId() != 0 && userLoginType.equals("1")) || (userDto.getClientId() == 0 && userLoginType.equals("2"))) {
 			userDto.setErrorMessage(ApplicationConstants.INVALID_SERVER_LOGIN);
 			return userDto;
-		} 
+		} */
 		
 		// Verify authentication- compare encrypted password with DB's encrypted password.
 		if (userDto.getPasswordHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {

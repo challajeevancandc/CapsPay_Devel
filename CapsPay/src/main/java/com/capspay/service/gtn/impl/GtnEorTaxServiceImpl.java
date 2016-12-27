@@ -252,8 +252,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							resetData(gtnData);
 							
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
-								
-								System.out.println(grossRow.getEorEmployeeId());
 								gtnData.setPayPeriod(grossRow.getPayPeriod());
 								gtnData.setPayMonth(grossRow.getPayMonth());
 								gtnData.setPayQuarter(grossRow.getPayQuarter());

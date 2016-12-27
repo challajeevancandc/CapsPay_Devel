@@ -450,10 +450,8 @@ public class EtcController extends ErrorHandlingController {
 			fileInputStream.read(b);
 			fileInputStream.close();
 		} catch (FileNotFoundException e) {
-			System.out.println("File Not Found.");
 			e.printStackTrace();
 		} catch (IOException e1) {
-			System.out.println("Error Reading The File.");
 			e1.printStackTrace();
 		}
 		return b;

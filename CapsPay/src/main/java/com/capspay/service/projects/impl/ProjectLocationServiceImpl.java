@@ -202,7 +202,6 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			if (coordinatorsEmails.size() > 0) {
 				ccmails = StringUtils.join(coordinatorsEmails, ',');
-				System.out.println("the mails are :"+ccmails);
 				emailService.sendEmail(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
 			}
 			

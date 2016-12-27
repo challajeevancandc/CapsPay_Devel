@@ -57,7 +57,6 @@ public class TaxPaymentServiceImpl extends ConcurrencyControllServiceUtility imp
 				cal.setTime(new Date());
 				Integer minutes = (cal.get(Calendar.HOUR) * 60 + cal.get(Calendar.MINUTE)) * 60 + cal.get(Calendar.SECOND);
 				String autoCheckNumber = cal.get(Calendar.YEAR) % 100 + "0" + (cal.get(Calendar.MONTH) + 1) + minutes;
-				System.out.println(autoCheckNumber);
 				taxPaymentDto.setCheckNumber(autoCheckNumber);
 			}
 			

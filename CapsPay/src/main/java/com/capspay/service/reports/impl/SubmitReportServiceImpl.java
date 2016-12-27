@@ -474,7 +474,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					filledParametersMap.put(parameter.getName(), ReportUtil.typeParameter(parameter.getValueClass(), parameter.getName(), parameterValue));
 				}
-				System.out.println(parameter.getName() + " :: " + parameterValue); 
 			}
 			
 			filledParametersMap.put("SUBREPORT_DIR", environment.getProperty("FILESERVER_RPTPATH"));
