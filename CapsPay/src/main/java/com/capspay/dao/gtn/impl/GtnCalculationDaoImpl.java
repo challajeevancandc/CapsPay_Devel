@@ -350,10 +350,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	@Override
 	public List<GtnEmployeePaymentDto> getEorEmployeePaymentList(final Long invoiceGroupId, final Integer eorEmployeeId) {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeePaymentList");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("eorEmployeeId", eorEmployeeId);
-		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeePaymentList", params);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeePaymentList", eorEmployeeId);
 	}
 	
 	
@@ -389,6 +386,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	@Override
 	public void deleteEmployeeCheckPayments(Long invoiceGroupId) {
 		sessionTemplate.update("gtnCalculationSqlMap.deleteEmployeeCheckPayments", invoiceGroupId);
+	}
+	
+	
+	@Override
+	public void deletePsPaymentsByPaySheetId(Long paySheetId) {
+		sessionTemplate.update("gtnCalculationSqlMap.deletePsPaymentsByPaySheetId", paySheetId);
 	}
 	
 	@Override

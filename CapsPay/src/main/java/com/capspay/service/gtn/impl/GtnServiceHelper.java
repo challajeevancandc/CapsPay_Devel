@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
+import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetail;
@@ -453,7 +454,6 @@ public class GtnServiceHelper {
 		if (nonSymmetryTaxList != null && !nonSymmetryTaxList.isEmpty()) {
 			
 			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
-				System.out.println(nonSymmetryTax.getTaxDescription() + nonSymmetryTax.getEmployeeTypeId());
 				
 				if (((nonSymmetryTax.getEmployeeTypeId() == -1 && nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0) // If Any employee Type
 						|| (nonSymmetryTax.getEmployeeTypeId() == gtnData.getEmployeeTypeId())  // Or matching employee Type
@@ -2005,5 +2005,24 @@ public class GtnServiceHelper {
 		}
 		
 		return stateWages;
+	}
+	
+	public static GtnEmployeePaymentDto saveToPaymentDto(int paymentNumber, final Long paySheetId,  final String paymentType, BigDecimal netAmount, BigDecimal limitAmount, int isExpense, 
+			final String bankName, final String bankRoute, final String accountType, final String BankAccount, 
+			int updateUser) {
+		logger.info("saveToPaymentDto - Started");
+		GtnEmployeePaymentDto employeePayment = new GtnEmployeePaymentDto();
+		employeePayment.setPaymentNumber(paymentNumber);
+		employeePayment.setPaySheetId(paySheetId);
+		employeePayment.setPaymentType(paymentType);
+		employeePayment.setNetAmount(netAmount);
+		employeePayment.setUpdatedBy(updateUser);
+		employeePayment.setLimitAmount(limitAmount);
+		employeePayment.setBankAccount(BankAccount);
+		employeePayment.setBankName(bankName);
+		employeePayment.setBankRoute(bankRoute);
+		employeePayment.setAccountType(accountType);
+		logger.info("saveToPaymentDto - Completed");
+		return employeePayment;
 	}
 }

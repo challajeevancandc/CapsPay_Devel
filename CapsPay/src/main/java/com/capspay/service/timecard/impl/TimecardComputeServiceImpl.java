@@ -2392,8 +2392,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			return;
 		}
 		
-		System.out.println(tcd.getGridDate());
-
 		// calculate RV
 		BigDecimal invadedHours = rvRule.getDailyBand1().subtract(restTime);
 		if (tcd.getRvHoursOverride().compareTo(BigDecimal.ZERO) > 0 && tcd.getRvHoursOverride().compareTo(rvRule.getDailyBand1()) != 0) {

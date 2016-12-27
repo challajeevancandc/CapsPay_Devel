@@ -67,7 +67,6 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			
 			for (EmployeeTotalsForPeriodDto employeeTotalsForPeriodDto : employeeTotalsForPeriodList) {
 
-				System.out.println(employeeTotalsForPeriodDto.getWageType());
 				if (employeeTotalsForPeriodDto.getWageType().equals("Gross")) {
 					deductionDto.setPeriodGross(employeeTotalsForPeriodDto.getPayAmount());
 

@@ -108,4 +108,6 @@ public interface GtnService {
 
 	GtnBatchInfoDto getBatchInfoByBatchIds(List<Long> batchIds) throws Exception;
 
+	void deletePsPaymentsByPaySheetId(Long paySheetId) throws Exception;
+
 }

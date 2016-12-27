@@ -636,7 +636,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		if (totalHours.compareTo(BigDecimal.ZERO) <= 0 && crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK)) {
 			totalHours = hourlyRate.multiply(new BigDecimal(numberOfTimeCards));
-			System.out.println("numberOfTimeCards " + hourlyRate.multiply(new BigDecimal(numberOfTimeCards)));
 		}
 		if (crewTimecardDto.getIsOnCallIndicator() == 0 
 				&& !crewTimecardDto.getTimecardType().equalsIgnoreCase("CREW2") 

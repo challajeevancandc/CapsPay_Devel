@@ -326,8 +326,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 			}
 			
-			System.out.println("Processing for " + existingssn); 
-			
 			// Calculating Deductions
 			 //this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 		}

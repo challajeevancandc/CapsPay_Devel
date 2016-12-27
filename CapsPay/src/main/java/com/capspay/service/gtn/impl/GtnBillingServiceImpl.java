@@ -1888,8 +1888,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		}
 		
 		feeTypeInvoiceFee.put(feeTypeId, fee.add(amount));
-		
-		System.out.println(fee.add(amount));
 	}
 
 }

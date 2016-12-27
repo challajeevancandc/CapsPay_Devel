@@ -562,7 +562,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		List<GtnEmployeePaymentDto> employeeCheckInfo = new ArrayList<GtnEmployeePaymentDto>();
 		
 		if (totalNet.compareTo(BigDecimal.ZERO) == 0) { 
-			employeeCheckInfo.add(saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+			employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
 		} else {
 			List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationService.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
 			
@@ -575,12 +575,12 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 					if (net.compareTo(BigDecimal.ZERO) > 0) {
 						
 						if (gtnEmployeePaymentDto.getLimitAmount().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getLimitAmount()) >= 0) {
-							employeeCheckInfo.add(saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getLimitAmount(), gtnEmployeePaymentDto.getLimitAmount(), 
+							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getLimitAmount(), gtnEmployeePaymentDto.getLimitAmount(), 
 									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
 							
 							net = net.subtract(gtnEmployeePaymentDto.getLimitAmount());
 						} else {
-							employeeCheckInfo.add(saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, net, gtnEmployeePaymentDto.getLimitAmount(), 
+							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, net, gtnEmployeePaymentDto.getLimitAmount(), 
 									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
 							net = BigDecimal.ZERO;
 						}
@@ -592,11 +592,11 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 				
 				if (net.compareTo(BigDecimal.ZERO) > 0) {
 				 	// Insert any remaining amount or initial zero amount as a Check @ Work Week level
-					employeeCheckInfo.add(saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+					employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
 				}
 			} else {
 				// No payment set up. Let print live check
-				employeeCheckInfo.add(saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+				employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
 			}
 		}
 		
@@ -607,25 +607,6 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		logger.info("checkForPayments - Completed");
 	}
 
-	// Temporary saved to Dto
-	public GtnEmployeePaymentDto saveToPaymentDto(int paymentNumber, final Long paySheetId,  final String paymentType, BigDecimal netAmount, BigDecimal limitAmount, int isExpense, 
-			final String bankName, final String bankRoute, final String accountType, final String BankAccount, 
-			int updateUser) {
-		logger.info("saveToPaymentDto - Started");
-		GtnEmployeePaymentDto employeePayment = new GtnEmployeePaymentDto();
-		employeePayment.setPaymentNumber(paymentNumber);
-		employeePayment.setPaySheetId(paySheetId);
-		employeePayment.setPaymentType(paymentType);
-		employeePayment.setNetAmount(netAmount);
-		employeePayment.setUpdatedBy(updateUser);
-		employeePayment.setLimitAmount(limitAmount);
-		employeePayment.setBankAccount(BankAccount);
-		employeePayment.setBankName(bankName);
-		employeePayment.setBankRoute(bankRoute);
-		employeePayment.setAccountType(accountType);
-		logger.info("saveToPaymentDto - Completed");
-		return employeePayment;
-	}
 	
 	private boolean insertOffsettingDeductions(final Long invoiceGroupId, final String ssn, final String employeeName, final Long timecardHeaderId, final BigDecimal recoupAmount, final String recoupeMessage, final Integer updateUser) {
 		try {
