@@ -5938,10 +5938,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	renderPunchTimes : function(value, metaData, record, recordIndex, colIndex) {
 		var me = this;
+		var dataIndex = metaData.column.dataIndex;
 		try {
 			if (Helper.getClientType() == 'VENUE' || (Helper.getCurrentClientData().isAllowEmployeePunch != null ? Helper.getCurrentClientData().isAllowEmployeePunch : 0) == 1) {
 				var color = 0;
-				var dataIndex = metaData.column.dataIndex;
+				
 				if (value != null) {
 					var punchTimeIn = (record.get('punchTimeIn') != null && record.get('punchTimeIn') != '') ? record.get('punchTimeIn') : 0;
 					var punchTimeOut = (record.get('punchTimeOut') != null && record.get('punchTimeOut') != '') ? record.get('punchTimeOut') : 0;
@@ -5965,6 +5966,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							}
 						}
 					}
+					
+					
 
 					if (color == 1) {
 						return "<b style=\"font-weight: bold; color: blue;\">" + Ext.util.Format.number(value, "0.00") + "</b>";
@@ -6419,10 +6422,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var headerJobTitle = me.lookupReference('jobTitleCombo').getRawValue().toUpperCase();
 				var isExempt = (gridJobTitle != null && !Ext.isEmpty(gridJobTitle)) ? (gridJobTitle.indexOf('EXEMPT') != -1) : (headerJobTitle.indexOf('EXEMPT') != -1);
 
+				var timeOutVal=record.get('timeOut');
 				if (record.get('workStatusDescription') == null || record.get('workStatusDescription') == ""
-						|| (Helper.getClientType() == "VENUE" && record.get('workStatusDescription').toUpperCase() == "HOLIDAY" && record.get('timeOut') != undefined && me.getFloatValue(record.get('timeOut')) != 0)) {
+						|| (Helper.getClientType() == "VENUE" && record.get('workStatusDescription').toUpperCase() == "HOLIDAY" && timeOutVal != undefined && me.getFloatValue(timeOutVal) != 0)) {
 
-					if (me.getFloatValue(record.get('timeOut')) != 0) {
+					if (me.getFloatValue(timeOutVal) != 0) {
 						var workStatusList = me.getStore('workStatusComboList');
 						var workStatusRecord = workStatusList.findRecord('workStatus', 'Work');
 						if (workStatusRecord != null) {
@@ -6535,10 +6539,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				 * me.getFloatValue(record.get('timeIn')) ) ) { errorList.push("Invalid Makeup/Wardbrobe In/Out times on day "+ dayOfWeek + " " + gridDate); isTimecardDayValid = false; } }
 				 */
 
-				if (me.getFloatValue(record.get('timeSetDismissal')) > 0 && me.getFloatValue(record.get('timeOut')) == 0) {
+				if (me.getFloatValue(record.get('timeSetDismissal')) > 0 && me.getFloatValue(timeOutVal) == 0) {
 					record.set('timeOut', record.get('timeSetDismissal'));
 				}
 
+				var timeInVal=record.get('timeIn');
 				if (me.lookupReference('unionLocalCombo').getRawValue() == "NON") {
 					if (me.getFloatValue(record.get('sickOrVacationHours')) > 0 && record.get('sickOrVacation').trim().length <= 0) {
 						errorList.push("Please fix the type Vacation " + dayOfWeek + " " + gridDate);
@@ -6548,7 +6553,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							errorList.push("Please enter valid sick/vacation hours " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
 						} else if (record.get('sickOrVacation') != 'B' && record.get('sickOrVacationHours').trim().length > 0
-								&& (me.getFloatValue(record.get('sickOrVacationHours')) + (me.getFloatValue(record.get('timeOut')) - me.getFloatValue(record.get('timeIn'))) - ((me.getFloatValue(record.get('meal2TimeIn')) - me.getFloatValue(record.get('meal2TimeOut'))) + (me
+								&& (me.getFloatValue(record.get('sickOrVacationHours')) + (me.getFloatValue(timeOutVal) - me.getFloatValue(timeInVal)) - ((me.getFloatValue(record.get('meal2TimeIn')) - me.getFloatValue(record.get('meal2TimeOut'))) + (me
 										.getFloatValue(record.get('meal1TimeIn')) - me.getFloatValue(record.get('meal1TimeOut'))))) > 8) {
 							errorList.push("Sum Of hours cannot be greater than 8 if it has sicktime/vacation " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
@@ -6556,26 +6561,28 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					// For BEREAVEMENT
 					if (record.get('sickOrVacation') == 'B' && !isExempt) {
-						if (me.getFloatValue(record.get('timeOut')) == 0 && me.getFloatValue(record.get('timeIn')) == 0 && workStatus) {
+						if (me.getFloatValue(timeOutVal) == 0 && me.getFloatValue(timeInVal) == 0 && workStatus) {
 							record.set('timeIn', '08');
 							record.set('timeOut', '16');
 						} else {
-							if (me.getFloatValue(record.get('timeOut')) - me.getFloatValue(record.get('timeIn')) > 8) {
+							if (me.getFloatValue(timeOutVal) - me.getFloatValue(timeInVal) > 8) {
 								errorList.push("Sum Of hours cannot be greater than 8 if it has BEREAVEMENT " + dayOfWeek + " " + gridDate);
 							}
 						}
 					}
 				}
 
-				if ((me.getFloatValue(record.get('timeIn')) > 0 && me.getFloatValue(record.get('timeOut')) == 0) || (record.get('timeIn').length > 0 && record.get('timeOut').length == 0) || (record.get('timeIn').length == 0 && record.get('timeOut').length > 0)
-						|| (me.getFloatValue(record.get('timeIn')) > me.getFloatValue(record.get('timeOut'))) || (me.getFloatValue(record.get('timeIn')) > 0 && me.getFloatValue(record.get('timeIn')) == me.getFloatValue(record.get('timeOut')))
-
+				if ((me.getFloatValue(timeInVal) > 0 && me.getFloatValue(timeOutVal) == 0) 
+						|| (timeInVal && timeInVal.length > 0 && timeOutVal && timeOutVal.length == 0) 
+						|| (timeInVal && timeInVal.length == 0 && timeOutVal && timeOutVal.length > 0)
+						|| (me.getFloatValue(timeInVal) > me.getFloatValue(timeOutVal)) 
+						|| (me.getFloatValue(timeInVal) > 0 && me.getFloatValue(timeInVal) == me.getFloatValue(timeOutVal))
 				) {
 					errorList.push("Invalid In/Out times on day " + dayOfWeek + " " + gridDate);
 					isTimecardDayValid = false;
 				}
 
-				if (me.getFloatValue(record.get('timeSetDismissal')) > me.getFloatValue(record.get('timeOut'))) {
+				if (me.getFloatValue(record.get('timeSetDismissal')) > me.getFloatValue(timeOutVal)) {
 					errorList.push("Invalid Set Dismissal on day " + dayOfWeek + " " + gridDate);
 					isTimecardDayValid = false;
 				}
@@ -6583,7 +6590,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var trackingKeydData = Helper.getCurrentProjectData();
 				if (isTimecardDayValid) {
 					if (Helper.getClientType() == "COMMERCIAL") {
-						if (me.getFloatValue(record.get('timeOut')) == 0 && workStatus != "HOL" && workStatus != "HOLNOPAY" && workStatus != "HOLPAY" && trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == "" || record.get('tk1Value') == null)) {
+						if (me.getFloatValue(timeOutVal) == 0 && workStatus != "HOL" && workStatus != "HOLNOPAY" && workStatus != "HOLPAY" && trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == "" || record.get('tk1Value') == null)) {
 							if (workStatus.toUpperCase() == "WORK" && record.get('workStatusDescription').toUpperCase() != "SHOOT") {
 								// must have AICP code if status is work ignore 'shoot' because of batch defaults
 								errorList.push("Enter " + trackingKeydData.tk1Name + " value or remove work status on day  " + dayOfWeek + " " + gridDate);
@@ -6632,7 +6639,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							}
 						}
 					} else {
-						if ((me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('timeOut')) == 0)
+						if ((me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0)
 								&& (record.get('workStatusDescription') == null || record.get('workStatusDescription') == "")
 								&& (me.getFloatValue(record.get('travelToLeave')) > 0 || me.getFloatValue(record.get('travelToArrive')) > 0 || me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 || me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0
 										|| me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 || me.getFloatValue(record.get('sagMakeUpWardFromOut')) > 0 || me.getFloatValue(record.get('travelFromArrive')) > 0 || me.getFloatValue(record.get('travelFromLeave')) > 0
@@ -6670,9 +6677,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				// starts from here
 
 				if ((me.getFloatValue(record.get('ndbTimeOut')) > 0 && me.getFloatValue(record.get('ndbTimeIn')) == 0) || (me.getFloatValue(record.get('ndbTimeOut')) > me.getFloatValue(record.get('ndbTimeIn')))
-						|| ((me.getFloatValue(record.get('ndbTimeOut')) < me.getFloatValue(record.get('timeIn'))) && me.getFloatValue(record.get('ndbTimeOut')) != 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0)
+						|| ((me.getFloatValue(record.get('ndbTimeOut')) < me.getFloatValue(timeInVal)) && me.getFloatValue(record.get('ndbTimeOut')) != 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0)
 						|| ((me.getFloatValue(record.get('ndbTimeOut')) < me.getFloatValue(record.get('sagMakeUpWardToIn'))) && me.getFloatValue(record.get('ndbTimeOut')) != 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) != 0)) {
-					if (me.getFloatValue(record.get('ndbTimeOut')) < me.getFloatValue(record.get('timeIn'))) {
+					if (me.getFloatValue(record.get('ndbTimeOut')) < me.getFloatValue(timeInVal)) {
 						// Employee starting work after NDB - Ignore
 					} else {
 						// NDB Mismatched In and Out Times
@@ -6687,7 +6694,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					errorList.push("Invalid Meal 1 Out/In times on day " + dayOfWeek + " " + gridDate);
 					isTimecardDayValid = false;
 				} else {
-					if (me.getFloatValue(record.get('meal1TimeOut')) < me.getFloatValue(record.get('timeIn')) && me.getFloatValue(record.get('meal1TimeOut')) != 0) {
+					if (me.getFloatValue(record.get('meal1TimeOut')) < me.getFloatValue(timeInVal) && me.getFloatValue(record.get('meal1TimeOut')) != 0) {
 						if ((me.timecardType == null || (me.timecardType != '7DSAG' && me.timecardType != '7S' && me.timecardType != 'CREW2' && me.timecardType != 'C2'))
 								|| (record.get('sagMakeUpWardFromIn').length > 0 && me.getFloatValue(record.get('sagMakeUpWardFromIn')) < me.getFloatValue(record.get('meal1TimeOut')))
 								|| (record.get('travelFromLeave').length > 0 && me.getFloatValue(record.get('travelFromLeave')) > me.getFloatValue(record.get('meal1TimeOut')))) {
@@ -6699,15 +6706,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				if ((me.getFloatValue(record.get('meal2TimeOut')) > 0 && me.getFloatValue(record.get('meal2TimeIn')) == 0) || (me.getFloatValue(record.get('meal2TimeOut')) == 0 && me.getFloatValue(record.get('meal2TimeIn')) > 0)
-						|| (me.getFloatValue(record.get('meal2TimeOut')) > me.getFloatValue(record.get('meal2TimeIn'))) || (me.getFloatValue(record.get('meal2TimeOut')) > me.getFloatValue(record.get('timeOut')))
-						|| (me.getFloatValue(record.get('meal2TimeOut')) < me.getFloatValue(record.get('timeIn')) && me.getFloatValue(record.get('meal2TimeOut')) != 0)) {
+						|| (me.getFloatValue(record.get('meal2TimeOut')) > me.getFloatValue(record.get('meal2TimeIn'))) || (me.getFloatValue(record.get('meal2TimeOut')) > me.getFloatValue(timeOutVal))
+						|| (me.getFloatValue(record.get('meal2TimeOut')) < me.getFloatValue(timeInVal) && me.getFloatValue(record.get('meal2TimeOut')) != 0)) {
 					// Meal 2 Mismatched In and Out Times
 					errorList.push("Invalid Meal 2 Out/In times on day " + dayOfWeek + " " + gridDate);
 					isTimecardDayValid = false;
 				}
 
-				if ((me.getFloatValue(record.get('meal2TimeOut')) > 0 && me.getFloatValue(record.get('timeOut')) == 0) || (me.getFloatValue(record.get('meal1TimeOut')) > me.getFloatValue(record.get('timeOut')))
-						|| (me.getFloatValue(record.get('meal2TimeIn')) > me.getFloatValue(record.get('timeOut'))) || (me.getFloatValue(record.get('meal1TimeIn')) > me.getFloatValue(record.get('timeOut')))) {
+				if ((me.getFloatValue(record.get('meal2TimeOut')) > 0 && me.getFloatValue(timeOutVal) == 0) || (me.getFloatValue(record.get('meal1TimeOut')) > me.getFloatValue(timeOutVal))
+						|| (me.getFloatValue(record.get('meal2TimeIn')) > me.getFloatValue(timeOutVal)) || (me.getFloatValue(record.get('meal1TimeIn')) > me.getFloatValue(timeOutVal))) {
 					// Meal 2 Mismatched In and Out Times
 					errorList.push("Invalid Out time on day " + dayOfWeek + " " + gridDate);
 					isTimecardDayValid = false;
@@ -6723,8 +6730,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if (me.timecardType != null && (me.timecardType == "7DSAG" || me.timecardType == "7S" || me.timecardType == "CREW2" || me.timecardType == "C2")) {
 					if ((record.get('sagMakeUpWardFromIn').length > 0 && record.get('sagMakeUpWardFromOut').length == 0) || (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > me.getFloatValue(record.get('sagMakeUpWardFromOut')))
 							|| (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromIn')) == me.getFloatValue(record.get('sagMakeUpWardFromOut')))
-							|| (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromIn')) <= me.getFloatValue(record.get('timeOut')))
-							|| (me.getFloatValue(record.get('sagMakeUpWardFromOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) <= me.getFloatValue(record.get('timeOut')))) {
+							|| (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromIn')) <= me.getFloatValue(timeOutVal))
+							|| (me.getFloatValue(record.get('sagMakeUpWardFromOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) <= me.getFloatValue(timeOutVal))) {
 						// Mismatched In and Out Times
 						errorList.push("Invalid Makeup/Wardbrobe From In/Out times on day " + dayOfWeek + " " + gridDate);
 						isTimecardDayValid = false;
@@ -6732,9 +6739,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 					if ((record.get('travelFromLeave').length > 0 && record.get('travelFromArrive').length == 0)
 							|| (me.getFloatValue(record.get('travelFromLeave')) > me.getFloatValue(record.get('travelFromArrive')) && me.getFloatValue(record.get('travelFromArrive')) != 0)
-							|| (me.getFloatValue(record.get('travelFromLeave')) > 0 && (me.getFloatValue(record.get('travelFromLeave')) == me.getFloatValue(record.get('travelFromArrive')) || me.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(record.get('timeOut')) || me
+							|| (me.getFloatValue(record.get('travelFromLeave')) > 0 && (me.getFloatValue(record.get('travelFromLeave')) == me.getFloatValue(record.get('travelFromArrive')) || me.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(timeOutVal) || me
 									.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(record.get('sagMakeUpWardFromOut'))))
-							|| (me.getFloatValue(record.get('travelFromArrive')) > 0 && (me.getFloatValue(record.get('travelFromArrive')) <= me.getFloatValue(record.get('timeOut')) || me.getFloatValue(record.get('travelFromLeave')) <= me.getFloatValue(record
+							|| (me.getFloatValue(record.get('travelFromArrive')) > 0 && (me.getFloatValue(record.get('travelFromArrive')) <= me.getFloatValue(timeOutVal) || me.getFloatValue(record.get('travelFromLeave')) <= me.getFloatValue(record
 									.get('sagMakeUpWardFromOut'))))) {
 						// Mismatched In and Out Times
 						errorList.push("Invalid Travel From Leave/Arrive times on day " + dayOfWeek + " " + gridDate);
@@ -6763,12 +6770,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				if (Helper.getClientType() == "VENUE") {
-					if (me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('timeOut')) == 0) {
+					if (me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0) {
 						workStatus = "";
 					}
 				}
 
-				if (workStatus.toUpperCase() == 'WORK' && me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('timeOut')) == 0) {
+				if (workStatus.toUpperCase() == 'WORK' && me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0) {
 					var gridJobTitle = record.get('jobTitle').trim().toUpperCase();
 					var headerJobTitle = me.lookupReference('jobTitleCombo').getRawValue().toUpperCase();
 					var isExempt = (gridJobTitle != null && !Ext.isEmpty(gridJobTitle)) ? (gridJobTitle.indexOf('EXEMPT') != -1) : (headerJobTitle.indexOf('EXEMPT') != -1);
@@ -6795,7 +6802,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				if (record.get('isHalfDay')) {
-					if (me.getFloatValue(record.get('timeIn')) != 0 || me.getFloatValue(record.get('timeOut')) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
+					if (me.getFloatValue(timeInVal) != 0 || me.getFloatValue(timeOutVal) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
 							|| me.getFloatValue(record.get('travelFromArrive')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToIn')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 || me.getFloatValue(record.get('sagMakeUpWardFromIn')) != 0
 							|| me.getFloatValue(record.get('sagMakeUpWardFromOut')) != 0 || me.getFloatValue(record.get('meal1TimeIn')) != 0 || me.getFloatValue(record.get('meal1TimeOut')) != 0 || me.getFloatValue(record.get('meal2TimeIn')) != 0
 							|| me.getFloatValue(record.get('meal2TimeOut')) != 0 || me.getFloatValue(record.get('ndbTimeIn')) != 0 || me.getFloatValue(record.get('ndbTimeOut')) != 0 || me.getFloatValue(record.get('unPaidTravelHoursTo')) != 0
@@ -6831,7 +6838,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					// Industries use/show time card defaults
 					var regExp = /^[0-9]*$/;
 					/* if ((workStatus != "" && workStatus.toUpperCase() == "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) { */
-					if ((workStatus != "") || me.getFloatValue(record.get('timeOut')) != 0) {
+					if ((workStatus != "") || me.getFloatValue(timeOutVal) != 0) {
 						if (trackingKeydData.tk1Name.startsWith('AICP')) {
 							if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || parseInt(record.get('tk1Value')) <= 0 || !regExp.test(record.get('tk1Value')))) {
 								isValid = false;
@@ -6893,7 +6900,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				
 				if (workStatus.toUpperCase() == "TRVD") {
 					if (Helper.getClientType() == "COMMERCIAL") {
-						if (me.getFloatValue(record.get('timeOut')) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
+						if (me.getFloatValue(timeOutVal) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
 								|| me.getFloatValue(record.get('travelFromArrive')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToIn')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 || me.getFloatValue(record.get('sagMakeUpWardFromIn')) != 0
 								|| me.getFloatValue(record.get('sagMakeUpWardFromOut')) != 0 || me.getFloatValue(record.get('meal1TimeIn')) != 0 || me.getFloatValue(record.get('meal1TimeOut')) != 0 || me.getFloatValue(record.get('meal2TimeIn')) != 0
 								|| me.getFloatValue(record.get('meal2TimeOut')) != 0 || me.getFloatValue(record.get('ndbTimeIn')) != 0 || me.getFloatValue(record.get('ndbTimeOut')) != 0) {
@@ -6911,7 +6918,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				if (workStatus.toUpperCase() == "CANC") {
-					if (me.getFloatValue(record.get('timeOut')) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
+					if (me.getFloatValue(timeOutVal) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
 							|| me.getFloatValue(record.get('travelFromArrive')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToIn')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 || me.getFloatValue(record.get('sagMakeUpWardFromIn')) != 0
 							|| me.getFloatValue(record.get('sagMakeUpWardFromOut')) != 0 || me.getFloatValue(record.get('meal1TimeIn')) != 0 || me.getFloatValue(record.get('meal1TimeOut')) != 0 || me.getFloatValue(record.get('meal2TimeIn')) != 0
 							|| me.getFloatValue(record.get('meal2TimeOut')) != 0 || me.getFloatValue(record.get('ndbTimeIn')) != 0 || me.getFloatValue(record.get('ndbTimeOut')) != 0) {
@@ -6932,7 +6939,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 				if (me.getFloatValue(record.get('travelHours')) != 0) {
 					if (workStatus.toUpperCase() != "WORK"
-							&& (me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('timeOut')) == 0 && me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
+							&& (me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0 && me.getFloatValue(timeInVal) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
 									&& me.getFloatValue(record.get('travelFromLeave')) == 0 && me.getFloatValue(record.get('travelFromArrive')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) == 0
 									&& me.getFloatValue(record.get('sagMakeUpWardFromIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) == 0 && me.getFloatValue(record.get('meal1TimeIn')) == 0 && me.getFloatValue(record.get('meal1TimeOut')) == 0
 									&& me.getFloatValue(record.get('meal2TimeIn')) == 0 && me.getFloatValue(record.get('meal2TimeOut')) == 0 && me.getFloatValue(record.get('ndbTimeIn')) == 0 && me.getFloatValue(record.get('ndbTimeOut')) == 0)) {
@@ -6943,7 +6950,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 				if (me.getFloatValue(record.get('unPaidTravelHoursTo')) != 0) {
 					if (workStatus.toUpperCase() != "WORK"
-							&& (me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('timeOut')) == 0 && me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
+							&& (me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0 && me.getFloatValue(timeInVal) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
 									&& me.getFloatValue(record.get('travelFromLeave')) == 0 && me.getFloatValue(record.get('travelFromArrive')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) == 0
 									&& me.getFloatValue(record.get('sagMakeUpWardFromIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) == 0 && me.getFloatValue(record.get('meal1TimeIn')) == 0 && me.getFloatValue(record.get('meal1TimeOut')) == 0
 									&& me.getFloatValue(record.get('meal2TimeIn')) == 0 && me.getFloatValue(record.get('meal2TimeOut')) == 0 && me.getFloatValue(record.get('ndbTimeIn')) == 0 && me.getFloatValue(record.get('ndbTimeOut')) == 0)) {
@@ -6954,7 +6961,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 				if (me.getFloatValue(record.get('unPaidTravelHoursTo')) != 0) {
 					if (workStatus.toUpperCase() != "WORK"
-							&& (me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('timeOut')) == 0 && me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
+							&& (me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0 && me.getFloatValue(timeInVal) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
 									&& me.getFloatValue(record.get('travelFromLeave')) == 0 && me.getFloatValue(record.get('travelFromArrive')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) == 0
 									&& me.getFloatValue(record.get('sagMakeUpWardFromIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) == 0 && me.getFloatValue(record.get('meal1TimeIn')) == 0 && me.getFloatValue(record.get('meal1TimeOut')) == 0
 									&& me.getFloatValue(record.get('meal2TimeIn')) == 0 && me.getFloatValue(record.get('meal2TimeOut')) == 0 && me.getFloatValue(record.get('ndbTimeIn')) == 0 && me.getFloatValue(record.get('ndbTimeOut')) == 0)) {
@@ -6965,7 +6972,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 				if (me.getFloatValue(record.get('unPaidTravelHoursFrom')) != 0) {
 					if (workStatus.toUpperCase() != "WORK"
-							&& (me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('timeOut')) == 0 && me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
+							&& (me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0 && me.getFloatValue(timeInVal) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
 									&& me.getFloatValue(record.get('travelFromLeave')) == 0 && me.getFloatValue(record.get('travelFromArrive')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) == 0
 									&& me.getFloatValue(record.get('sagMakeUpWardFromIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) == 0 && me.getFloatValue(record.get('meal1TimeIn')) == 0 && me.getFloatValue(record.get('meal1TimeOut')) == 0
 									&& me.getFloatValue(record.get('meal2TimeIn')) == 0 && me.getFloatValue(record.get('meal2TimeOut')) == 0 && me.getFloatValue(record.get('ndbTimeIn')) == 0 && me.getFloatValue(record.get('ndbTimeOut')) == 0)) {
@@ -6976,7 +6983,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 				if (me.getFloatValue(record.get('timeSetDismissal')) != 0) {
 					if (workStatus.toUpperCase() != "WORK"
-							&& (me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('timeOut')) == 0 && me.getFloatValue(record.get('timeIn')) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
+							&& (me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0 && me.getFloatValue(timeInVal) == 0 && me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) == 0
 									&& me.getFloatValue(record.get('travelFromLeave')) == 0 && me.getFloatValue(record.get('travelFromArrive')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) == 0
 									&& me.getFloatValue(record.get('sagMakeUpWardFromIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) == 0 && me.getFloatValue(record.get('meal1TimeIn')) == 0 && me.getFloatValue(record.get('meal1TimeOut')) == 0
 									&& me.getFloatValue(record.get('meal2TimeIn')) == 0 && me.getFloatValue(record.get('meal2TimeOut')) == 0 && me.getFloatValue(record.get('ndbTimeIn')) == 0 && me.getFloatValue(record.get('ndbTimeOut')) == 0)) {
@@ -7057,7 +7064,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				if (isTimecardDayValid) {
-					if (me.getFloatValue(record.get('timeOut')) > 0 || record.get('workStatusDescription').length > 0) {
+					if (me.getFloatValue(timeOutVal) > 0 || record.get('workStatusDescription').length > 0) {
 						numOfEnteredRows++;
 					}
 				}

@@ -1209,14 +1209,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'timeInColumn',
 					renderer : 'renderPunchTimes',
 					editor : {
-						xtype : 'customnumberfield',
-						selectOnFocus : true,
+						xtype : 'numberfield',
+						selectOnFocus : true,						
 						maxValue : 24,
-						minValue : 0, // prevents negative numbers
-						// Remove spinner buttons, and arrow key and mouse wheel listeners
+						minValue : 0,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false
+						mouseWheelEnabled : false						
 					},
 					width : 75
 				}, {
@@ -1275,9 +1274,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					renderer : 'renderPunchTimes',
 					hideable : false,
 					editor : {
-						xtype : 'customnumberfield',
-						selectOnFocus : true,
-						maxValue : 99
+						xtype : 'numberfield',
+						selectOnFocus : true,						
+						maxValue : 24,
+						minValue : 0,
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false						
 					},
 					width : 90
 				}, {
@@ -1289,10 +1292,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					renderer : 'renderPunchTimes',
 					hideable : false,
 					editor : {
-						xtype : 'customnumberfield',
-						selectOnFocus : true,
-						maxValue : 99
-					},
+						xtype : 'numberfield',
+						selectOnFocus : true,						
+						maxValue : 24,
+						minValue : 0,
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false						
+					},					
 					width : 80
 				}, {
 					xtype : 'checkcolumn',
@@ -1318,9 +1325,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					align : 'right',
 					reference : 'meal2TimeOutColumn',
 					editor : {
-						xtype : 'customnumberfield',
-						selectOnFocus : true,
-						maxValue : 99
+						xtype : 'numberfield',
+						selectOnFocus : true,						
+						maxValue : 24,
+						minValue : 0,
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false						
 					},
 					width : 90
 				}, {
@@ -1331,9 +1342,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					// flex : 1,
 					align : 'right',
 					editor : {
-						xtype : 'customnumberfield',
-						selectOnFocus : true,
-						maxValue : 99
+						xtype : 'numberfield',
+						selectOnFocus : true,						
+						maxValue : 24,
+						minValue : 0,
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false						
 					},
 					width : 80
 				}, {
@@ -1377,9 +1392,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'timeOutColumn',
 					renderer : 'renderPunchTimes',
 					editor : {
-						xtype : 'customnumberfield',
-						selectOnFocus : true,
-						maxValue : 99
+						xtype : 'numberfield',
+						selectOnFocus : true,						
+						maxValue : 24,
+						minValue : 0,
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false						
 					},
 					width : 60
 				}, {
