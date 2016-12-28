@@ -198,7 +198,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
 				// Delete old ps payments
 				gtnCalculationDao.deletePsPaymentsByPaySheetId(paySheetId);
-				checkForPayments(invoiceGroupId, paySheet.getEorEmployeeId().intValue(), paySheetId, 0, paySheet.getNetAmount(), updateUser);
+				checkForPayments(invoiceGroupId, paySheet.getEorEmployeeId().intValue(), paySheetId, paySheet.getCheckNumber(), 0, paySheet.getNetAmount(), updateUser);
 				
 			} catch (BeansException e) {
 				e.printStackTrace();
@@ -208,7 +208,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 		return eorTaxResultList;
 	}
     
-    public void checkForPayments(final Long invoiceGroupId, final Integer eorEmployeeId, final Long paySheetId, int isPayExpenseSepCheck, BigDecimal totalNet, int updateUser) throws Exception {
+    public void checkForPayments(final Long invoiceGroupId, final Integer eorEmployeeId, final Long paySheetId, Integer checkNumber, int isPayExpenseSepCheck, BigDecimal totalNet, int updateUser) throws Exception {
 		logger.info("checkForPayments - Started");
 		
 		int paymentNumber = 1;
@@ -263,7 +263,13 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 				payment.setPaymentStatus(gtnEmployeePaymentDto.getPaymentStatus());
 				payment.setPaymentNumber(gtnEmployeePaymentDto.getPaymentNumber());
 				payment.setAmount(gtnEmployeePaymentDto.getNetAmount());
-				payment.setCheckNumber("");
+			
+				if (checkNumber != null && checkNumber != 0) {
+					payment.setCheckNumber(EMPTY_STRING + checkNumber);
+				} else {
+					payment.setCheckNumber(EMPTY_STRING);	
+				}
+				
 				payment.setBankName(gtnEmployeePaymentDto.getBankName());
 				payment.setBankAccount(gtnEmployeePaymentDto.getBankAccount());
 				payment.setBankRoute(gtnEmployeePaymentDto.getBankRoute());
