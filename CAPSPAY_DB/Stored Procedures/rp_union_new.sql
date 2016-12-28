@@ -1,32 +1,32 @@
 CREATE PROCEDURE [CapsPay].[rp_union_new] @P_Office              TINYINT,
-                                         @P_Client_Id           VARCHAR(Max),
-                                         @P_Project_Id          VARCHAR(Max),
-                                         @P_Invoice_Group_From  BIGINT,
-                                         @P_Invoice_Group_To    BIGINT,
-                                         @P_Invoice_From        BIGINT,
-                                         @P_Invoice_To          BIGINT,
-                                         @P_Batch_From          BIGINT,
-                                         @P_Batch_To            BIGINT,
-                                         @P_Union_Local_Id_From VARCHAR(Max),
-                                         @P_Union_Local_Id_To   VARCHAR(Max),
-                                         @P_Contract_Id_From    VARCHAR(Max),
-                                         @P_Contract_Id_To      VARCHAR(Max),
-                                         @P_Work_State_From     VARCHAR(Max),
-                                         @P_Work_State_To       VARCHAR(Max),
-                                         @P_Rate_Group_From     VARCHAR(Max),
-                                         @P_Rate_Group_To       VARCHAR(Max),
-                                         @P_Invoice_Date_From   DATE,
-                                         @P_Invoice_Date_To     DATE,
-                                         @P_Check_Date_From     DATE,
-                                         @P_Check_Date_To       DATE,
-                                         @P_Work_Date_From      DATE,
-                                         @P_Work_Date_To        DATE,
-                                         @P_Sort_By             VARCHAR(50),
-                                         @P_Aggregate_By        VARCHAR(50),
-                                         @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
-                                         @P_Print_Params        VARCHAR(1),
-                                         @P_Eor_Id              TINYINT,
-                                         @P_User_Id             INT
+                                          @P_Client_Id           VARCHAR(Max),
+                                          @P_Project_Id          VARCHAR(Max),
+                                          @P_Invoice_Group_From  BIGINT,
+                                          @P_Invoice_Group_To    BIGINT,
+                                          @P_Invoice_From        BIGINT,
+                                          @P_Invoice_To          BIGINT,
+                                          @P_Batch_From          BIGINT,
+                                          @P_Batch_To            BIGINT,
+                                          @P_Union_Local_Id_From VARCHAR(Max),
+                                          @P_Union_Local_Id_To   VARCHAR(Max),
+                                          @P_Contract_Id_From    VARCHAR(Max),
+                                          @P_Contract_Id_To      VARCHAR(Max),
+                                          @P_Work_State_From     VARCHAR(Max),
+                                          @P_Work_State_To       VARCHAR(Max),
+                                          @P_Rate_Group_From     VARCHAR(Max),
+                                          @P_Rate_Group_To       VARCHAR(Max),
+                                          @P_Invoice_Date_From   DATE,
+                                          @P_Invoice_Date_To     DATE,
+                                          @P_Check_Date_From     DATE,
+                                          @P_Check_Date_To       DATE,
+                                          @P_Work_Date_From      DATE,
+                                          @P_Work_Date_To        DATE,
+                                          @P_Sort_By             VARCHAR(50),
+                                          @P_Aggregate_By        VARCHAR(50),
+                                          @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
+                                          @P_Print_Params        VARCHAR(1),
+                                          @P_Eor_Id              TINYINT,
+                                          @P_User_Id             INT
 AS
   BEGIN
       SET Nocount ON;
@@ -200,6 +200,7 @@ AS
 
       IF @P_Show_Adjustment IS NULL
         SET @P_Show_Adjustment = 0 -- include
+
       -- Temp tables
       --	tables created in called SP
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
@@ -533,8 +534,7 @@ AS
                         concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        iif((sched.is_exempt_ind = 1)
-                            AND iif(pt.description = 'DGA VACATION', 1, 0) = 0, 0, tcg.g_pension_hours) AS g_hours,
+                        iif(pt.description = 'DGA VACATION', tcg.g_pension_hours, tcg.g_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
                         loc.corp_name AS loan_out_corp_name,
@@ -672,8 +672,7 @@ AS
                         concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        iif((sched.is_exempt_ind = 1)
-                            AND iif(pt.description = 'DGA VACATION', 1, 0) = 0, 0, tcg.g_pension_hours) AS g_hours,
+                        iif(pt.description = 'DGA VACATION', tcg.g_pension_hours, tcg.g_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
                         loc.corp_name,
@@ -809,7 +808,7 @@ AS
                         concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        iif(sched.is_exempt_ind = 1, 0, tcg.expense_quantity) AS g_hours,
+                        tcg.expense_quantity AS g_hours,
                         tcg.expense_amount,
                         loc.fed_id,
                         loc.corp_name,
@@ -940,7 +939,7 @@ AS
                          concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                          sched_occ.schedule_occupation_id,
                          sched_occ.description AS job_desc,
-                         iif(sched.is_exempt_ind = 1, 0, tcg.other_pay_quantity) AS g_hours,
+                         tcg.other_pay_quantity AS g_hours,
                          tcg.other_pay_total_gross,
                          loc.fed_id,
                          loc.corp_name,
@@ -1249,13 +1248,6 @@ AS
         max_fringe_effective_date.fringe_effective_date,
         frl.fr_fringe_line_id
 
-      --UPDATE #tmp_gross_lines
-      --SET g_hours=ISNULL(tcfp.pension_hours,tcg.g_hours)
-      --FROM #tmp_gross_lines tcg
-      --INNER JOIN #tmp_fringe_pension_hours tcfp ON tcfp.batch_id = tcg.Batch_Id AND tcfp.benefit_group = tcg.benefit_group AND tcfp.Contract_Id = tcg.Contract_Id
-      --AND tcfp.eor_employee_id = tcg.Eor_Employee_Id AND tcfp.fringe_effective_date = tcg.fringe_effective_date AND tcfp.invoice_num = tcg.Invoice_Num
-      --AND tcfp.Is_Negative_Adjustment = tcg.is_negative_adjustment AND tcfp.rate_group = tcg.rate_group AND tcfp.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
-      --AND tcfp.Union_Local_Id = tcg.Union_Local_Id
       ---------------------------------------------------------------------------------------
       CREATE TABLE #tmp_work_dates
         (
@@ -1356,7 +1348,7 @@ AS
                                          WHERE  t1.aggregate_by = t2.aggregate_by
                                                 AND t1.eor_employee_id = t2.eor_employee_id
                                                 AND t1.schedule_occupation_id = t2.schedule_occupation_id
-                                                AND t1.fringe_effective_date = t2.fringe_effective_date
+                                                AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')
                                                 AND t1.dm = t2.dm
                                                 AND t1.dy = t2.dy
                                          GROUP  BY
@@ -1380,7 +1372,7 @@ AS
                            WHERE  t1.aggregate_by = t2.aggregate_by
                                   AND t1.eor_employee_id = t2.eor_employee_id
                                   AND t1.schedule_occupation_id = t2.schedule_occupation_id
-                                  AND t1.fringe_effective_date = t2.fringe_effective_date
+                                  AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')
                                   AND t1.dy = t2.dy
                            ORDER  BY
                             rk
@@ -1398,7 +1390,7 @@ AS
                     WHERE  t1.aggregate_by = t2.aggregate_by
                            AND t1.eor_employee_id = t2.eor_employee_id
                            AND t1.schedule_occupation_id = t2.schedule_occupation_id
-                           AND t1.fringe_effective_date = t2.fringe_effective_date
+                           AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')
                     ORDER  BY
                      rk
                     FOR Xml Path('')), 1, 1, '') AS returnval
@@ -1477,8 +1469,10 @@ AS
                          pb.batch_id,
                          ps.eor_employee_id,
                          max_tcg_sched_occ.schedule_occupation_id,
-                         iif(UPPER(ded_class.description) = 'UNION DUES', isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
-                         iif(UPPER(ded_class.description) = '401K', isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
+                         iif((UPPER(ded_class.description) = 'UNION DUES'
+                               OR ded_type.description = 'UNION DUES'), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
+                         iif((UPPER(ded_class.description) = '401K'
+                               OR ded_type.description = '401k'), isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
                          0.00 AS iap_amount,
                          isnull(tcha.is_negative_adjustment, 0),
                          0 AS is_dga,
@@ -1623,21 +1617,9 @@ AS
                                AND d.schedule_occupation_id = gross.schedule_occupation_id
                                AND d.is_negative_adjustment = gross.is_negative_adjustment
                                AND d.is_dga = gross.is_dga_vacation
-                               AND d.fringe_effective_date = gross.fringe_effective_date
+                               AND isnull(d.fringe_effective_date, '') = isnull(gross.fringe_effective_date, '')
 
-      ----deductions update
-      --UPDATE #tmp_gross_results
-      --SET    dues = d.union_dues,
-      --       [deductions_401k] = [d].[401k],
-      --       iap = iap_amount
-      --FROM   #tmp_gross_results t
-      --       INNER JOIN #tmp_ded d ON d.batch_id = t.batch_id
-      --                                AND d.eor_employee_id = t.eor_employee_id
-      --                                AND d.invoice_num = t.invoice_num
-      --                                AND d.schedule_occupation_id = t.schedule_occupation_id
-      --                                AND d.is_negative_adjustment = t.is_negative_adjustment
-      --                                AND d.fringe_effective_date = t.fringe_effective_date
-      --WHERE  record_type = '01-empdtl'
+      --WHERE (d.fringe_effective_date IS NOT NULL OR d.union_dues!=0 OR d.[401k]!=0 OR d.iap_amount!=0)
       SELECT          '02-feedtot' AS record_type,
                       CASE
                         WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
@@ -1965,7 +1947,7 @@ AS
              INNER JOIN #tmp_fringe_pension_hours tcfp ON tcfp.batch_id = tcg.batch_id
                                                           AND tcfp.benefit_group = tcg.benefit_group
                                                           AND tcfp.eor_employee_id = tcg.eor_employee_id
-                                                          AND tcfp.fringe_effective_date = tcg.fringe_effective_date
+                                                          AND isnull(tcfp.fringe_effective_date, '') = isnull(tcg.fringe_effective_date, '')
                                                           AND tcfp.invoice_num = tcg.invoice_num
                                                           AND tcfp.is_negative_adjustment = tcg.is_negative_adjustment
                                                           AND tcfp.rate_group = tcg.rate_group
@@ -1991,7 +1973,7 @@ AS
                                                                                         ELSE
                                                                                           CONVERT(VARCHAR(255), t.invoice_num)
                                                                                       END
-                                                    AND wd.fringe_effective_date = t.fringe_effective_date
+                                                    AND isnull(wd.fringe_effective_date, '') = isnull(t.fringe_effective_date, '')
       WHERE  record_type = '01-empdtl'
 
       --Results Output
