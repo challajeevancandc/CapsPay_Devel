@@ -533,8 +533,7 @@ AS
                         concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        iif((sched.is_exempt_ind = 1
-                              OR tcg.pay_type_code = 'FR-VAC')
+                        iif((sched.is_exempt_ind = 1)
                             AND iif(pt.description = 'DGA VACATION', 1, 0) = 0, 0, tcg.g_pension_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
@@ -673,8 +672,7 @@ AS
                         concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        iif((sched.is_exempt_ind = 1
-                              OR tcg.pay_type_code = 'FR-VAC')
+                        iif((sched.is_exempt_ind = 1)
                             AND iif(pt.description = 'DGA VACATION', 1, 0) = 0, 0, tcg.g_pension_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
