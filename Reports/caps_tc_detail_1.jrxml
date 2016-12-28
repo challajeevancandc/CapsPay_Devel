@@ -173,7 +173,8 @@ $P{detail_header_key}]]>
 			</rectangle>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="919621d2-6ee0-4b35-9eaf-7429adf015fc" key="textField" x="137" y="7" width="33" height="13">
-					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_g_In}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
+					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_g_In}.compareTo(new BigDecimal("0.00")) != 0) ||
+new Boolean($F{tc_timecard_detail_g_In}.compareTo(new BigDecimal("0.00")) == 0 && $F{tc_timecard_detail_g_Out}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineColor="#000000"/>

@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="caps_tc_detail_1_crew" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="732" leftMargin="30" rightMargin="30" topMargin="0" bottomMargin="0" uuid="eed13192-489c-4054-be06-3f182caba514">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.zoom" value="1.4641000000000006"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -192,7 +192,8 @@ $P{detail_header_key}]]>
 			</rectangle>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="c4b6b696-f6f4-4c81-bd5b-57a5d8142655" key="textField" x="120" y="7" width="25" height="13">
-					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_g_In}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
+					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_g_In}.compareTo(new BigDecimal("0.00")) != 0) ||
+new Boolean($F{tc_timecard_detail_g_In}.compareTo(new BigDecimal("0.00")) == 0 && $F{tc_timecard_detail_g_Out}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineColor="#000000"/>
