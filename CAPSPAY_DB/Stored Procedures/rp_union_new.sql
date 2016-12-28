@@ -200,10 +200,7 @@ AS
 
       IF @P_Show_Adjustment IS NULL
         SET @P_Show_Adjustment = 0 -- include
-
-
-
-		     -- Temp tables
+      -- Temp tables
       --	tables created in called SP
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
@@ -238,28 +235,28 @@ AS
       IF OBJECT_ID('tempdb..#tmp_rate_group_id') IS NOT NULL
         DROP TABLE #tmp_rate_group_id
 
-	 IF OBJECT_ID('tempdb..#tmp_fringe_effective_date') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_fringe_effective_date') IS NOT NULL
         DROP TABLE #tmp_fringe_effective_date
 
-	 IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
         DROP TABLE #generic_gross_dates_stuff
 
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_dates_stuff') IS NOT NULL
         DROP TABLE #generic_dates_stuff
 
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff2') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_dates_stuff2') IS NOT NULL
         DROP TABLE #generic_dates_stuff2
 
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff3') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_dates_stuff3') IS NOT NULL
         DROP TABLE #generic_dates_stuff3
 
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff4') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_dates_stuff4') IS NOT NULL
         DROP TABLE #generic_dates_stuff4
 
-	 IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
         DROP TABLE #tmp_ded
 
-	 IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
         DROP TABLE #tmp_inv_batches
 
       CREATE TABLE #tmp_client_id
@@ -331,6 +328,7 @@ AS
 
       EXEC sp_executesql
         @Sql
+
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
@@ -348,25 +346,25 @@ AS
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Client: ',(SELECT STUFF((SELECT DISTINCT
-                                                                                                   CONCAT(';', icl.am_customer_num)
-                                                                                            FROM   Capspay.Cl_Client icl
-                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
-                                                                                            ORDER  BY
-                                                                                             CONCAT(';', icl.am_customer_num)
-                                                                                            FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ')
+            SET @V_Param_String = concat(@V_Param_String, 'Client: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                            concat(';', icl.am_customer_num)
+                                                                                     FROM   Capspay.Cl_Client icl
+                                                                                     JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                     ORDER  BY
+                                                                                      concat(';', icl.am_customer_num)
+                                                                                     FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
             SET @V_Param_String = concat(@V_Param_String, 'Project: ', (SELECT DISTINCT
-                                                                                      STUFF((SELECT DISTINCT
-                                                                                                    CONCAT(';', icl.proj_name)
-                                                                                             FROM   Capspay.Cl_Project icl
-                                                                                             JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
-                                                                                             ORDER  BY
-                                                                                              CONCAT(';', icl.proj_name)
-                                                                                             FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
+                                                                               STUFF((SELECT DISTINCT
+                                                                                             concat(';', icl.proj_name)
+                                                                                      FROM   Capspay.Cl_Project icl
+                                                                                      JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                      ORDER  BY
+                                                                                       concat(';', icl.proj_name)
+                                                                                      FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @P_Invoice_Group_From IS NOT NULL
@@ -508,8 +506,6 @@ AS
       SET @V_Report_Title = 'Monthly Union Report'
 
       ----------------------------------------------------------------------------------------------------
- 
-
       SELECT *,
              row_number()
                OVER(
@@ -538,7 +534,8 @@ AS
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
                         iif((sched.is_exempt_ind = 1
-                              OR tcg.pay_type_code = 'FR-VAC') AND iif(pt.description = 'DGA VACATION', 1, 0)=0, 0, tcg.g_pension_hours) AS g_hours,
+                              OR tcg.pay_type_code = 'FR-VAC')
+                            AND iif(pt.description = 'DGA VACATION', 1, 0) = 0, 0, tcg.g_pension_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
                         loc.corp_name AS loan_out_corp_name,
@@ -677,7 +674,8 @@ AS
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
                         iif((sched.is_exempt_ind = 1
-                              OR tcg.pay_type_code = 'FR-VAC') AND iif(pt.description = 'DGA VACATION', 1, 0)=0, 0, tcg.g_pension_hours) AS g_hours,
+                              OR tcg.pay_type_code = 'FR-VAC')
+                            AND iif(pt.description = 'DGA VACATION', 1, 0) = 0, 0, tcg.g_pension_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
                         loc.corp_name,
@@ -1054,9 +1052,11 @@ AS
                                     OR (@P_Batch_To IS NOT NULL
                                         AND @P_Batch_To = @P_Batch_To)))) AS a
 
-     CREATE INDEX IX_#tmp_gross_lines ON #tmp_gross_lines(row_num,timecard_header_id,work_start_date,contract_id,union_local_id)
+      CREATE INDEX Ix_#tmp_gross_lines
+        ON #tmp_gross_lines(row_num, timecard_header_id, work_start_date, contract_id, union_local_id)
 
-	CREATE INDEX IX_#tmp_gross_lines_timecard_header_id ON #tmp_gross_lines(timecard_header_id)
+      CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
+        ON #tmp_gross_lines(timecard_header_id)
 
       --rate group and benefit group mapping
       UPDATE Tcg
@@ -1101,18 +1101,176 @@ AS
       SET    fringe_effective_date = tcgf.effective_date
       FROM   #tmp_gross_lines tcg
              INNER JOIN #tmp_fringe_effective_date tcgf ON tcgf.row_num = tcg.row_num
+
+      --tch keys	 
+      SELECT DISTINCT
+             timecard_header_id
+      INTO   #tmp_tch_keys
+      FROM   #tmp_gross_lines
+
+      CREATE INDEX Ix_#tmp_tch_keys_timecard_header_id
+        ON #tmp_tch_keys(timecard_header_id)
+
+      SELECT DISTINCT
+             t.invoice_num,
+             STUFF((SELECT DISTINCT
+                           concat(',', i.batch_id)
+                    FROM   #tmp_gross_lines i
+                    WHERE  i.invoice_num = t.invoice_num
+                    FOR Xml Path('')), 1, 1, '') AS batch_id
+      INTO   #tmp_inv_batches
+      FROM   #tmp_gross_lines t
+
+      SELECT          CASE
+                        WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+                          inv.invoice_num
+                        ELSE
+                          NULL
+                      END AS invoice_num,
+                      CASE
+                        WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+                          invb.batch_id
+                        ELSE
+                          NULL
+                      END AS batch_id,
+                      un.union_local_id,
+                      cont.contract_id,
+                      ps.eor_employee_id AS eor_employee_id,
+                      tcf.schedule_occupation_id AS Schedule_Occupation_Id,
+                      iif((frl.is_incl_vacation = 1
+                           AND frl.is_incl_holiday = 0
+                           AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
+                      SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Hour', tcf.fringe_quantity, NULL)) AS pension_hours,
+                      rg.rate_group AS rate_group,
+                      bg.benefit_group AS benefit_group,
+                      isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment,/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
+                      max_fringe_effective_date.fringe_effective_date AS fringe_effective_date,
+                      frl.fr_fringe_line_id
+      INTO            #tmp_fringe_pension_hours
+      FROM            #tmp_tch_keys tchk
+      INNER Loop JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
+                                                        AND tch.is_deleted = 0
+      INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                             AND pb.is_deleted = 0
+      INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                AND inv.is_deleted = 0
+      INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
+                                                     AND ig.is_deleted = 0
+      INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                     AND tcd.is_deleted = 0
+      INNER JOIN      Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
+                                               AND tcf.timecard_day_id = tcd.timecard_day_id
+                                               AND tcf.is_deleted = 0
+      INNER JOIN      Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                                    AND frl.is_deleted = 0
+      INNER JOIN      Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
+                                                        AND fr_type.is_deleted = 0
+      LEFT JOIN       Capspay.Su_Lookup lkp ON lkp.value = tcf.calc_by
+                                               AND lkp.lookup_name = 'RATE_TYPE'
+                                               AND lkp.is_deleted = 0
+      INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                 AND ps.is_deleted = 0
+      INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = COALESCE(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+                                                                  AND sched_occ.is_deleted = 0
+      INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                   AND sched.is_deleted = 0
+      INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                           AND un_cont.is_deleted = 0
+      INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = un_cont.contract_id
+                                                  AND cont.is_deleted = 0
+      INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+                                                   AND un.is_deleted = 0
+      LEFT JOIN       (SELECT     tcf.tc_fringe_id,
+                                  un_cont.union_contract_id,
+                                  MAX(rg.effective_date) AS max_effective_date
+                       FROM       #tmp_tch_keys tchk
+                       INNER JOIN Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tchk.timecard_header_id
+                                                           AND tcf.is_deleted = 0
+                       INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+                                                                 AND tcd.is_deleted = 0
+                       INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+                                                                              AND sched_occ.is_deleted = 0
+                       INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                               AND sched.is_deleted = 0
+                       INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                                       AND un_cont.is_deleted = 0
+                       INNER JOIN Capspay.Hg_Union_Contract_Benefit_Group rg ON rg.union_contract_id = un_cont.union_contract_id
+                                                                                AND rg.is_deleted = 0
+                       WHERE      tcd.g_date >= rg.effective_date
+                       GROUP      BY
+                        tcf.tc_fringe_id,
+                        un_cont.union_contract_id) max_rg ON max_rg.tc_fringe_id = tcf.tc_fringe_id
+      LEFT JOIN       Capspay.Hg_Union_Contract_Benefit_Group rg ON rg.union_contract_id = max_rg.union_contract_id
+                                                                    AND rg.is_deleted = 0
+                                                                    AND rg.effective_date = max_rg.max_effective_date
+      LEFT JOIN       Capspay.Cc_Benefit_Group bg ON bg.benefit_group_id = rg.benefit_group_id
+                                                     AND bg.is_deleted = 0
+      LEFT JOIN       #tmp_inv_batches invb ON invb.invoice_num = inv.invoice_num
+      LEFT JOIN       (SELECT     tcf.timecard_header_id,
+                                  tcd.timecard_day_id,
+                                  MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
+                       FROM       #tmp_tch_keys tchk
+                       INNER JOIN Capspay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
+                                                           AND tcf.is_deleted = 0
+                       INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+                                                                 AND tcd.is_deleted = 0
+                       INNER JOIN Capspay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+                       WHERE      tcd.g_date >= frld.effective_date
+                       GROUP      BY
+                        tcf.timecard_header_id,
+                        tcd.timecard_day_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
+                                                                             AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
+      LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                    AND tcha.is_deleted = 0
+      WHERE           frl.is_pay_to_employee = 0
+                      AND (fr_type.is_holiday = 0
+                           AND fr_type.is_vacation = 0)
+      GROUP           BY
+        CASE
+          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+            inv.invoice_num
+          ELSE
+            NULL
+        END,
+        CASE
+          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+            invb.batch_id
+          ELSE
+            NULL
+        END,
+        un.union_local_id,
+        cont.contract_id,
+        ps.eor_employee_id,
+        tcf.schedule_occupation_id,
+        iif((frl.is_incl_vacation = 1
+             AND frl.is_incl_holiday = 0
+             AND frl.is_incl_gross = 0), 1, 0),
+        rg.rate_group,
+        bg.benefit_group,
+        isnull(tcha.is_negative_adjustment, 0),
+        max_fringe_effective_date.fringe_effective_date,
+        frl.fr_fringe_line_id
+
+      --UPDATE #tmp_gross_lines
+      --SET g_hours=ISNULL(tcfp.pension_hours,tcg.g_hours)
+      --FROM #tmp_gross_lines tcg
+      --INNER JOIN #tmp_fringe_pension_hours tcfp ON tcfp.batch_id = tcg.Batch_Id AND tcfp.benefit_group = tcg.benefit_group AND tcfp.Contract_Id = tcg.Contract_Id
+      --AND tcfp.eor_employee_id = tcg.Eor_Employee_Id AND tcfp.fringe_effective_date = tcg.fringe_effective_date AND tcfp.invoice_num = tcg.Invoice_Num
+      --AND tcfp.Is_Negative_Adjustment = tcg.is_negative_adjustment AND tcfp.rate_group = tcg.rate_group AND tcfp.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
+      --AND tcfp.Union_Local_Id = tcg.Union_Local_Id
       ---------------------------------------------------------------------------------------
-
       CREATE TABLE #tmp_work_dates
-	 (rownum int IDENTITY PRIMARY KEY,
-	  Aggregate_by VARCHAR(250),
-	  eor_employee_id BIGINT,
-	  schedule_occupation_id BIGINT,
-	  min_work_date DATE,
-	  max_work_date DATE,
-	  fringe_effective_date DATE)
+        (
+           rownum                 INT IDENTITY PRIMARY KEY,
+           aggregate_by           VARCHAR(250),
+           eor_employee_id        BIGINT,
+           schedule_occupation_id BIGINT,
+           min_work_date          DATE,
+           max_work_date          DATE,
+           fringe_effective_date  DATE
+        )
 
-	 INSERT INTO #tmp_work_dates
+      INSERT INTO #tmp_work_dates
       SELECT DISTINCT
              CASE @P_Aggregate_By
                WHEN 'Invoice' THEN
@@ -1250,15 +1408,7 @@ AS
       FROM   #generic_dates_stuff3 t2
 
       ---------------------------------------------------------------------------------------
-      --tch keys	 
-	 SELECT DISTINCT
-             timecard_header_id
-		   INTO   #tmp_tch_keys
-      FROM   #tmp_gross_lines
-     
-	 CREATE INDEX IX_#tmp_tch_keys_timecard_header_id ON #tmp_tch_keys(Timecard_Header_Id)
-      
-	 --fringes and deductions
+      --fringes and deductions
       SELECT invoice_num,
              batch_id,
              eor_employee_id,
@@ -1306,7 +1456,8 @@ AS
                                                        AND tcd.is_deleted = 0
              LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                       AND tcha.is_deleted = 0
-             LEFT JOIN  (SELECT     tcf.Timecard_Header_Id,tcd.Timecard_Day_Id,
+             LEFT JOIN  (SELECT     tcf.timecard_header_id,
+                                    tcd.timecard_day_id,
                                     MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
                          FROM       #tmp_tch_keys tchk
                          INNER JOIN Capspay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
@@ -1316,8 +1467,9 @@ AS
                          INNER JOIN Capspay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
                          WHERE      tcd.g_date >= frld.effective_date
                          GROUP      BY
-                          tcf.Timecard_Header_Id,tcd.Timecard_Day_Id) AS max_fringe_effective_date ON max_fringe_effective_date.Timecard_Header_Id = tcf.Timecard_Header_Id
-					 AND max_fringe_effective_date.Timecard_Day_Id = tcf.Timecard_Day_Id
+                          tcf.timecard_header_id,
+                          tcd.timecard_day_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
+                                                                               AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
              WHERE      frl.is_pay_to_employee = 0
                         AND (fr_type.is_holiday = 0
                              AND fr_type.is_vacation = 0)
@@ -1379,16 +1531,6 @@ AS
         is_dga,
         fringe_effective_date
 
-      SELECT DISTINCT
-             t.invoice_num,
-             STUFF((SELECT DISTINCT
-                           concat(',', i.batch_id)
-                    FROM   #tmp_gross_lines i
-                    WHERE  i.invoice_num = t.invoice_num
-                    FOR Xml Path('')), 1, 1, '') AS batch_id
-      INTO   #tmp_inv_batches
-      FROM   #tmp_gross_lines t
-
       SELECT     gross.*,
                  d.union_dues AS dues,
                  [d].[401k] AS deductions_401k,
@@ -1440,7 +1582,9 @@ AS
                          benefit_group AS benefit_group,
                          CONVERT(VARCHAR(8000), NULL) AS work_dates,
                          is_negative_adjustment,
-                         tcg.fringe_effective_date
+                         tcg.fringe_effective_date,
+                         tcg.contract_id,
+                         tcg.union_local_id
                   FROM   #tmp_gross_lines tcg
                   GROUP  BY
                    invoice_num,
@@ -1472,7 +1616,9 @@ AS
                    rate_group,
                    benefit_group,
                    is_negative_adjustment,
-                   tcg.fringe_effective_date) gross
+                   tcg.fringe_effective_date,
+                   tcg.contract_id,
+                   tcg.union_local_id) gross
       INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
                                AND d.eor_employee_id = gross.eor_employee_id
                                AND d.invoice_num = gross.invoice_num
@@ -1494,204 +1640,203 @@ AS
       --                                AND d.is_negative_adjustment = t.is_negative_adjustment
       --                                AND d.fringe_effective_date = t.fringe_effective_date
       --WHERE  record_type = '01-empdtl'
-
-SELECT     '02-feedtot' AS record_type,
-                         CASE
-                           WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                             inv.invoice_num
-                           ELSE
-                             NULL
-                         END AS invoice_num,
-                         CASE
-                           WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                             invb.batch_id
-                           ELSE
-                             NULL
-                         END AS batch_id,
-                         proj.job_number,
-                         cont_type.contract_type,
-                         un.description AS union_name,
-                         un.union_id,
-                         cont.contract_name,
-                         eor.corp_name,
-                         cl.client_name,
-						 proj.proj_name AS proj_name,
-                         CASE
-                           WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                             ig.pay_date
-                           ELSE
-                             NULL
-                         END AS pay_date,
-                         ofc.process_center_name,
-                         cl.fein_number,
-                         NULL AS eor_employee_id,
-                         CONVERT(VARCHAR(20),NULL) AS ssn,
-                         CONVERT(VARCHAR(200),NULL) AS employee_name,
-                         NULL AS Schedule_Occupation_Id,
-                         CONVERT(VARCHAR(255),NULL) AS job_desc,
-                         0 AS pay_units,
-                         0 AS pay_amount,
-                         NULL AS fed_id,
-                         CONVERT(VARCHAR(200),NULL) AS loan_out_corp_name,
-                         CONVERT(DATE,NULL) AS work_start_date,
-                         CONVERT(DATE,NULL) AS work_end_date,
-                         iif((frl.is_incl_vacation = 1
-                              AND frl.is_incl_holiday = 0
-                              AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
-                         fr_type.fringe_sub_type,
-                         fr_type.description AS fringe_type_desc,
-                         iif(tcf.calc_by = '%', tcf.fringe_rate * 100, tcf.fringe_rate) AS display_rate,
-                         isnull(lkp.description, tcf.calc_by) AS display_rate_type,
-                         0 AS emp_days,
-                         SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Day', tcf.fringe_quantity, 0)) AS pension_days,
-                         SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Hour', tcf.fringe_quantity, 0)) AS pension_hours,
-                         SUM(iif(isnull(lkp.description, tcf.calc_by) = '%', tcf.fringe_quantity, 0)) AS pension_gross,
-                         SUM(tcf.fringe_quantity) AS Fringe_Quantity,
-                         SUM(tcf.fringe_amount) AS fringe_amount,
-                         rg.rate_group AS rate_group,
-                         bg.benefit_group AS benefit_group,
-                         CONVERT(VARCHAR(8000), NULL) AS work_dates,
-                         0 AS Is_Negative_Adjustment,/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
-                         CONVERT(DECIMAL(18, 2), 0) AS dues,
-                         CONVERT(DECIMAL(18, 2), 0) AS deductions_401k,
-                         CONVERT(DECIMAL(18, 2), 0) AS IAP,
-                         max_fringe_effective_date.fringe_effective_date AS fringe_effective_date
-					INTO #tmp_fringe_results
-              FROM       #tmp_tch_keys tchk
-		    INNER LOOP JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
-		    AND tch.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-		    AND pb.is_deleted = 0
-		    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                   AND inv.Is_Deleted=0
-              INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
-                                                        AND ig.is_deleted = 0             
-              INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                        AND tcd.is_deleted = 0
-              INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
-                                                  AND tcf.timecard_day_id = tcd.timecard_day_id
-                                                  AND tcf.is_deleted = 0
-              INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                       AND frl.is_deleted = 0
-              INNER JOIN Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
-                                                           AND fr_type.is_deleted = 0
-              LEFT JOIN  Capspay.Su_Lookup lkp ON lkp.value = tcf.calc_by
-                                                  AND lkp.lookup_name = 'RATE_TYPE'
-                                                  AND lkp.is_deleted = 0
-              INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                    AND ps.is_deleted = 0
-              INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
-                                                      AND occ.is_deleted = 0
-              INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
-                                                    AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
-                                                 AND cl.is_deleted = 0
-              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = COALESCE(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
-                                                                     AND sched_occ.is_deleted = 0
-              INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
-                                                      AND sched.is_deleted = 0
-              INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                              AND un_cont.is_deleted = 0
-              INNER JOIN Capspay.Hg_Contract cont ON cont.contract_id = un_cont.contract_id
-                                                     AND cont.is_deleted = 0
-              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
-                                                      AND un.is_deleted = 0
-              INNER JOIN Capspay.Ax_Office ofc ON ofc.office_id = ig.office_id
-                                                  AND ofc.is_deleted = 0
-              INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
-                                                        AND emp.is_deleted = 0
-              INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                                 AND emp_m.is_deleted = 0
-              INNER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
-                                                               AND cont_type.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
-                                                             AND loc.is_deleted = 0
-              INNER JOIN Capspay.Aa_Eor eor ON eor.eor_id = ig.eor_id
-                                               AND eor.is_deleted = 0
-              LEFT JOIN  (SELECT     tcf.tc_fringe_id,
-                                     un_cont.union_contract_id,
-                                     MAX(rg.effective_date) AS max_effective_date
-                          FROM       #tmp_tch_keys tchk
-                          INNER JOIN Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tchk.timecard_header_id
-                                                              AND tcf.is_deleted = 0
-                          INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
-                                                                    AND tcd.is_deleted = 0
-                          INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
-                                                                                 AND sched_occ.is_deleted = 0
-                          INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
-                                                                  AND sched.is_deleted = 0
-                          INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                                          AND un_cont.is_deleted = 0
-                          INNER JOIN Capspay.Hg_Union_Contract_Benefit_Group rg ON rg.union_contract_id = un_cont.union_contract_id
-                                                                                   AND rg.is_deleted = 0
-                          WHERE      tcd.g_date >= rg.effective_date
-                          GROUP      BY
-                           tcf.tc_fringe_id,
-                           un_cont.union_contract_id) max_rg ON max_rg.tc_fringe_id = tcf.tc_fringe_id
-              LEFT JOIN  Capspay.Hg_Union_Contract_Benefit_Group rg ON rg.union_contract_id = max_rg.union_contract_id
-                                                                       AND rg.is_deleted = 0
-                                                                       AND rg.effective_date = max_rg.max_effective_date
-              LEFT JOIN  Capspay.Cc_Benefit_Group bg ON bg.benefit_group_id = rg.benefit_group_id
-                                                        AND bg.is_deleted = 0
-              LEFT JOIN  #tmp_inv_batches invb ON invb.invoice_num = inv.invoice_num
-              LEFT JOIN  (SELECT     tcf.timecard_header_id,
-                                     tcd.timecard_day_id,
-                                     MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
-                          FROM       #tmp_tch_keys tchk
-                          INNER JOIN Capspay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
-                                                              AND tcf.is_deleted = 0
-                          INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
-                                                                    AND tcd.is_deleted = 0
-                          INNER JOIN Capspay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
-                          WHERE      tcd.g_date >= frld.effective_date
-                          GROUP      BY
-                           tcf.timecard_header_id,
-                           tcd.timecard_day_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
-                                                                                AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
-              WHERE      frl.is_pay_to_employee = 0
-                         AND (fr_type.is_holiday = 0
-                              AND fr_type.is_vacation = 0)
-              GROUP      BY
-                CASE
-                  WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                    inv.invoice_num
-                  ELSE
-                    NULL
-                END,
-                CASE
-                  WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                    invb.batch_id
-                  ELSE
-                    NULL
-                END,
-                proj.job_number,
-                cont_type.contract_type,
-                un.description,
-                un.union_id,
-                cont.contract_name,
-                eor.corp_name,
-                cl.client_name,
-                proj.proj_name,
-                CASE
-                  WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                    ig.pay_date
-                  ELSE
-                    NULL
-                END,
-                cl.fein_number,
-                ofc.process_center_name,
-                iif((frl.is_incl_vacation = 1
-                     AND frl.is_incl_holiday = 0
-                     AND frl.is_incl_gross = 0), 1, 0),
-                fr_type.fringe_sub_type,
-                fr_type.description,
-                iif(tcf.calc_by = '%', tcf.fringe_rate * 100, tcf.fringe_rate),
-                isnull(lkp.description, tcf.calc_by),
-                fr_type.is_401k,
-                iif(fr_type.fringe_sub_type LIKE '%IAP%', 1, 0),
-                rg.rate_group,
-                bg.benefit_group,
-                max_fringe_effective_date.fringe_effective_date
+      SELECT          '02-feedtot' AS record_type,
+                      CASE
+                        WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+                          inv.invoice_num
+                        ELSE
+                          NULL
+                      END AS invoice_num,
+                      CASE
+                        WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+                          invb.batch_id
+                        ELSE
+                          NULL
+                      END AS batch_id,
+                      proj.job_number,
+                      cont_type.contract_type,
+                      un.description AS union_name,
+                      un.union_id,
+                      cont.contract_name,
+                      eor.corp_name,
+                      cl.client_name,
+                      proj.proj_name AS proj_name,
+                      CASE
+                        WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+                          ig.pay_date
+                        ELSE
+                          NULL
+                      END AS pay_date,
+                      ofc.process_center_name,
+                      cl.fein_number,
+                      NULL AS eor_employee_id,
+                      CONVERT(VARCHAR(20), NULL) AS ssn,
+                      CONVERT(VARCHAR(200), NULL) AS employee_name,
+                      NULL AS Schedule_Occupation_Id,
+                      CONVERT(VARCHAR(255), NULL) AS job_desc,
+                      0 AS pay_units,
+                      0 AS pay_amount,
+                      NULL AS fed_id,
+                      CONVERT(VARCHAR(200), NULL) AS loan_out_corp_name,
+                      CONVERT(DATE, NULL) AS work_start_date,
+                      CONVERT(DATE, NULL) AS work_end_date,
+                      iif((frl.is_incl_vacation = 1
+                           AND frl.is_incl_holiday = 0
+                           AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
+                      fr_type.fringe_sub_type,
+                      fr_type.description AS fringe_type_desc,
+                      iif(tcf.calc_by = '%', tcf.fringe_rate * 100, tcf.fringe_rate) AS display_rate,
+                      isnull(lkp.description, tcf.calc_by) AS display_rate_type,
+                      0 AS emp_days,
+                      SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Day', tcf.fringe_quantity, 0)) AS pension_days,
+                      SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Hour', tcf.fringe_quantity, 0)) AS pension_hours,
+                      SUM(iif(isnull(lkp.description, tcf.calc_by) = '%', tcf.fringe_quantity, 0)) AS pension_gross,
+                      SUM(tcf.fringe_quantity) AS Fringe_Quantity,
+                      SUM(tcf.fringe_amount) AS fringe_amount,
+                      rg.rate_group AS rate_group,
+                      bg.benefit_group AS benefit_group,
+                      CONVERT(VARCHAR(8000), NULL) AS work_dates,
+                      0 AS Is_Negative_Adjustment,/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
+                      CONVERT(DECIMAL(18, 2), 0) AS dues,
+                      CONVERT(DECIMAL(18, 2), 0) AS deductions_401k,
+                      CONVERT(DECIMAL(18, 2), 0) AS IAP,
+                      max_fringe_effective_date.fringe_effective_date AS fringe_effective_date
+      INTO            #tmp_fringe_results
+      FROM            #tmp_tch_keys tchk
+      INNER Loop JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
+                                                        AND tch.is_deleted = 0
+      INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                             AND pb.is_deleted = 0
+      INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                AND inv.is_deleted = 0
+      INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
+                                                     AND ig.is_deleted = 0
+      INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                     AND tcd.is_deleted = 0
+      INNER JOIN      Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
+                                               AND tcf.timecard_day_id = tcd.timecard_day_id
+                                               AND tcf.is_deleted = 0
+      INNER JOIN      Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                                    AND frl.is_deleted = 0
+      INNER JOIN      Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
+                                                        AND fr_type.is_deleted = 0
+      LEFT JOIN       Capspay.Su_Lookup lkp ON lkp.value = tcf.calc_by
+                                               AND lkp.lookup_name = 'RATE_TYPE'
+                                               AND lkp.is_deleted = 0
+      INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                 AND ps.is_deleted = 0
+      INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
+                                                   AND occ.is_deleted = 0
+      INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
+                                                 AND proj.is_deleted = 0
+      INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
+                                              AND cl.is_deleted = 0
+      INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = COALESCE(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+                                                                  AND sched_occ.is_deleted = 0
+      INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                   AND sched.is_deleted = 0
+      INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                           AND un_cont.is_deleted = 0
+      INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = un_cont.contract_id
+                                                  AND cont.is_deleted = 0
+      INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+                                                   AND un.is_deleted = 0
+      INNER JOIN      Capspay.Ax_Office ofc ON ofc.office_id = ig.office_id
+                                               AND ofc.is_deleted = 0
+      INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
+                                                     AND emp.is_deleted = 0
+      INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                              AND emp_m.is_deleted = 0
+      INNER JOIN      Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
+                                                            AND cont_type.is_deleted = 0
+      LEFT JOIN       Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
+                                                          AND loc.is_deleted = 0
+      INNER JOIN      Capspay.Aa_Eor eor ON eor.eor_id = ig.eor_id
+                                            AND eor.is_deleted = 0
+      LEFT JOIN       (SELECT     tcf.tc_fringe_id,
+                                  un_cont.union_contract_id,
+                                  MAX(rg.effective_date) AS max_effective_date
+                       FROM       #tmp_tch_keys tchk
+                       INNER JOIN Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tchk.timecard_header_id
+                                                           AND tcf.is_deleted = 0
+                       INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+                                                                 AND tcd.is_deleted = 0
+                       INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+                                                                              AND sched_occ.is_deleted = 0
+                       INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                               AND sched.is_deleted = 0
+                       INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                                       AND un_cont.is_deleted = 0
+                       INNER JOIN Capspay.Hg_Union_Contract_Benefit_Group rg ON rg.union_contract_id = un_cont.union_contract_id
+                                                                                AND rg.is_deleted = 0
+                       WHERE      tcd.g_date >= rg.effective_date
+                       GROUP      BY
+                        tcf.tc_fringe_id,
+                        un_cont.union_contract_id) max_rg ON max_rg.tc_fringe_id = tcf.tc_fringe_id
+      LEFT JOIN       Capspay.Hg_Union_Contract_Benefit_Group rg ON rg.union_contract_id = max_rg.union_contract_id
+                                                                    AND rg.is_deleted = 0
+                                                                    AND rg.effective_date = max_rg.max_effective_date
+      LEFT JOIN       Capspay.Cc_Benefit_Group bg ON bg.benefit_group_id = rg.benefit_group_id
+                                                     AND bg.is_deleted = 0
+      LEFT JOIN       #tmp_inv_batches invb ON invb.invoice_num = inv.invoice_num
+      LEFT JOIN       (SELECT     tcf.timecard_header_id,
+                                  tcd.timecard_day_id,
+                                  MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
+                       FROM       #tmp_tch_keys tchk
+                       INNER JOIN Capspay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
+                                                           AND tcf.is_deleted = 0
+                       INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+                                                                 AND tcd.is_deleted = 0
+                       INNER JOIN Capspay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+                       WHERE      tcd.g_date >= frld.effective_date
+                       GROUP      BY
+                        tcf.timecard_header_id,
+                        tcd.timecard_day_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
+                                                                             AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
+      WHERE           frl.is_pay_to_employee = 0
+                      AND (fr_type.is_holiday = 0
+                           AND fr_type.is_vacation = 0)
+      GROUP           BY
+        CASE
+          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+            inv.invoice_num
+          ELSE
+            NULL
+        END,
+        CASE
+          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+            invb.batch_id
+          ELSE
+            NULL
+        END,
+        proj.job_number,
+        cont_type.contract_type,
+        un.description,
+        un.union_id,
+        cont.contract_name,
+        eor.corp_name,
+        cl.client_name,
+        proj.proj_name,
+        CASE
+          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+            ig.pay_date
+          ELSE
+            NULL
+        END,
+        cl.fein_number,
+        ofc.process_center_name,
+        iif((frl.is_incl_vacation = 1
+             AND frl.is_incl_holiday = 0
+             AND frl.is_incl_gross = 0), 1, 0),
+        fr_type.fringe_sub_type,
+        fr_type.description,
+        iif(tcf.calc_by = '%', tcf.fringe_rate * 100, tcf.fringe_rate),
+        isnull(lkp.description, tcf.calc_by),
+        fr_type.is_401k,
+        iif(fr_type.fringe_sub_type LIKE '%IAP%', 1, 0),
+        rg.rate_group,
+        bg.benefit_group,
+        max_fringe_effective_date.fringe_effective_date
 
       SELECT *
       INTO   #tmp_results
@@ -1755,7 +1900,9 @@ SELECT     '02-feedtot' AS record_type,
                        SUM(dues) AS dues,
                        SUM(deductions_401k) AS deductions_401k,
                        SUM(iap) AS IAP,
-                       tcg.fringe_effective_date
+                       tcg.fringe_effective_date,
+                       tcg.contract_id,
+                       tcg.union_local_id
              FROM      #tmp_gross_results tcg
              LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
              GROUP     BY
@@ -1804,11 +1951,29 @@ SELECT     '02-feedtot' AS record_type,
                benefit_group,
                work_dates,
                is_negative_adjustment,
-               tcg.fringe_effective_date
+               tcg.fringe_effective_date,
+               tcg.contract_id,
+               tcg.union_local_id
               UNION ALL
               --fringes
-              SELECT *
-		    FROM #tmp_fringe_results) AS a
+              SELECT *,
+                     NULL AS contract_id,
+                     NULL AS union_local_id
+              FROM   #tmp_fringe_results) AS a
+
+      UPDATE #tmp_results
+      SET    pay_units = isnull(tcfp.pension_hours, tcg.pay_units)
+      FROM   #tmp_results tcg
+             INNER JOIN #tmp_fringe_pension_hours tcfp ON tcfp.batch_id = tcg.batch_id
+                                                          AND tcfp.benefit_group = tcg.benefit_group
+                                                          AND tcfp.eor_employee_id = tcg.eor_employee_id
+                                                          AND tcfp.fringe_effective_date = tcg.fringe_effective_date
+                                                          AND tcfp.invoice_num = tcg.invoice_num
+                                                          AND tcfp.is_negative_adjustment = tcg.is_negative_adjustment
+                                                          AND tcfp.rate_group = tcg.rate_group
+                                                          AND tcfp.schedule_occupation_id = tcg.schedule_occupation_id
+                                                          AND tcfp.contract_id = tcg.contract_id
+                                                          AND tcfp.union_local_id = tcg.union_local_id
 
       --work dates mapping
       UPDATE #tmp_results
@@ -1959,27 +2124,27 @@ SELECT     '02-feedtot' AS record_type,
       IF OBJECT_ID('tempdb..#tmp_rate_group_id') IS NOT NULL
         DROP TABLE #tmp_rate_group_id
 
-	 IF OBJECT_ID('tempdb..#tmp_fringe_effective_date') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_fringe_effective_date') IS NOT NULL
         DROP TABLE #tmp_fringe_effective_date
 
-	 IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
         DROP TABLE #generic_gross_dates_stuff
 
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_dates_stuff') IS NOT NULL
         DROP TABLE #generic_dates_stuff
 
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff2') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_dates_stuff2') IS NOT NULL
         DROP TABLE #generic_dates_stuff2
 
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff3') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_dates_stuff3') IS NOT NULL
         DROP TABLE #generic_dates_stuff3
 
-	 IF OBJECT_ID('tempdb..#generic_dates_stuff4') IS NOT NULL
+      IF OBJECT_ID('tempdb..#generic_dates_stuff4') IS NOT NULL
         DROP TABLE #generic_dates_stuff4
 
-	 IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
         DROP TABLE #tmp_ded
 
-	 IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
         DROP TABLE #tmp_inv_batches
   END 
