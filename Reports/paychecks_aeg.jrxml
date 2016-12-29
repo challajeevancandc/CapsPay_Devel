@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.6500000000000066"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="16"/>
+	<property name="ireport.y" value="168"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -223,7 +223,7 @@
 				<textElement verticalAlignment="Top">
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Employer is " + $F{employer_name} + " " + $F{employer_address1} + ($F{employer_address2}==null || $F{employer_address2}.equals("")?"":" ")  + $F{employer_address2} + ", " + $F{employer_city} + ", " + $F{employer_state} + " " + $F{employer_zip} + " FEIN # " + $F{employer_fed_id}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Payroll Employer is " + $F{employer_name} + " " + $F{employer_address1} + ($F{employer_address2}==null || $F{employer_address2}.equals("")?"":" ")  + $F{employer_address2} + ", " + $F{employer_city} + ", " + $F{employer_state} + " " + $F{employer_zip} + " FEIN # " + $F{employer_fed_id}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="2d56a35f-918f-41b1-9fac-0557443df773" x="0" y="22" width="216" height="22"/>
@@ -905,7 +905,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Production company is:"]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Worksite Employer:"]]></textFieldExpression>
 			</textField>
 			<subreport>
 				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="572" height="269"/>
