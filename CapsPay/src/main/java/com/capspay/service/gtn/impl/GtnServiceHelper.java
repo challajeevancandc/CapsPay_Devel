@@ -1634,6 +1634,18 @@ public class GtnServiceHelper {
 		return ApplicationConstants.EMPTY_STRING;
 	}
 	
+	public static String getTransitCodeLocationCode(GtnGrossData gtnData, String state, String transitCode) {
+		for (GtnGrossDataDetail locCodeDto : gtnData.getLocationGrossDetails()) {
+			if (locCodeDto.getLocationCode().substring(0, 2).equals(state)
+					&& transitCode.equals(locCodeDto.getTransitCode())) {
+				// Transit Code found
+				return locCodeDto.getLocationCode();
+			}
+		}
+		return ApplicationConstants.EMPTY_STRING;
+	}
+	
+	
 	// Returns Er-POP location 
 	public static String getErPopLocation(GtnGrossData gtnData, String stateCode, String fullLocation, boolean isBasedOnWorkLocation) {
 		if (!isBasedOnWorkLocation && stateCode.equals(gtnData.getResStateCode())) {
