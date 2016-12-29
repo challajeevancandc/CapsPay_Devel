@@ -1468,10 +1468,10 @@ AS
                          pb.batch_id,
                          ps.eor_employee_id,
                          max_tcg_sched_occ.schedule_occupation_id,
-                         iif((UPPER(ded_class.description) = 'UNION DUES'
-                               OR ded_type.description = 'UNION DUES'), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
-                         iif((UPPER(ded_class.description) = '401K'
-                               OR ded_type.description = '401k'), isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
+                         iif((UPPER(ded_class.description) like '%UNION DUES%'
+                               OR ded_type.description like '%UNION DUES%'), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
+                         iif((UPPER(ded_class.description) like '%401K%'
+                               OR ded_type.description like '%401k%'), isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
                          0.00 AS iap_amount,
                          isnull(tcha.is_negative_adjustment, 0),
                          0 AS is_dga,
@@ -1562,7 +1562,7 @@ AS
                          CONVERT(VARCHAR(255), NULL) AS fringe_type_desc,
                          CONVERT(VARCHAR(255), NULL) AS display_rate,
                          CONVERT(VARCHAR(255), NULL) AS display_rate_type,
-                         SUM(DISTINCT isnull(hrc_range_work_days, 0))
+                         SUM(isnull(hrc_range_work_days, 0))
                          + COUNT(DISTINCT non_range_work_days) AS emp_days,
                          0 AS pension_days,
                          0 AS pension_hours,
