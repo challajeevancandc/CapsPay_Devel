@@ -1123,9 +1123,9 @@ public class HtgServiceImpl implements HtgService
 				} else if (PAY_CODE_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
 					tcg.setHours(tcg.getHours().divide(NUMBER_2, 2, RoundingMode.HALF_UP));
 					tcg.setPensionHours(tcg.getHours());
-				} else if (PENSION_CODE_FLAT.equalsIgnoreCase(cdRule.getPensionCode())) {
+				} else if (PENSION_CODE_FLAT.equalsIgnoreCase(cdRule.getPensionCode()) && pensionHours.compareTo(BigDecimal.ZERO) != 0) {
 					tcg.setPensionHours(pensionHours);
-					pensionHours = BigDecimal.ZERO;
+					pensionHours = BigDecimal.ZERO;					
 				}
 				
 				
