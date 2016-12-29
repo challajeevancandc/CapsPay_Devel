@@ -192,17 +192,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadPreTaxDeductions(ste, gtnData);
 			}
 			
-/*			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
+			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
 			
 			Iterator<TaxItem> iter = l.iterator();
 			
 			while(iter.hasNext())
 			{
 				TaxItem tx = (TaxItem) iter.next();
-				System.out.println(tx.getUniqueTaxID());
+				System.out.println(tx.getUniqueTaxID() + "--- " + tx.getTaxLimitPeriod() + " -- " + tx.getDescription() + " -- " + tx.getRate() + " -- " + tx.getTaxLimitAmount());
 				//System.out.println(tx.getRate());
 			}
-			*/
+			
 			// calculate taxes
 			ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
 			
@@ -1373,7 +1373,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						String transitCode = GtnServiceHelper.getTransitCode(gtnData, stateCode, countyCode, featureCode);
 						
 						if (StringUtils.isNotBlank(transitCode))  {
-							ste.setTransitTax(stateCode + DEFAULT_TAX_CODE, TransitTaxType.matchEnumVal(Integer.parseInt(transitCode)), false);		
+							ste.setTransitTax(GtnServiceHelper.getTransitCodeLocationCode(gtnData, stateCode, transitCode), TransitTaxType.matchEnumVal(Integer.parseInt(transitCode)), false);		
 						}
 					} else if (localTaxCode.contains("ER_POP-")) {
 						
