@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				dataIndex : 'clientName',
 				filterField : true,
 				// flex : 1,
-				minWidth : 320
+				minWidth : 220
 			}, {
 				text : 'Amt/Pct',
 				dataIndex : 'calculateRate',
@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 		}, {
 			xtype : 'form',
 			border : false,
-			height : 480,
+			height : 430,
 			reference : 'eorEmployeeDeductionForm',
 			url : 'eorEmployeeController/saveOrUpdateEorEmployeeDeduction',
 			items : [{
@@ -255,39 +255,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					listeners : {
 						change : 'isRestrictToClientChecked'
 					}
-				}]
-			}, {
-
-				xtype : 'fieldcontainer',
-				anchor : '100%',
-				layout : {
-					type : 'hbox',
-					align : 'stretch',
-					pack : 'start'
-				},
-				defaults : {
-					labelAlign : 'top',
-					width : '7%',
-					labelSeparator : ''
-				},
-				items : [{
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'Parent Client List',
-					valueField : 'clientId',
-					displayField : 'clientName',
-					queryMode : 'local',
-					// labelWidth : 120,
-					labelAlign : 'top',
-					hidden : true,
-					width : '30%',
-					maxWidth : 300,
-					// margin : '5 0 0 0',
-					bind : {
-						store : '{parentClientComboList}'
-					},
-					reference : 'parentClientCombo',
-					name : 'clientParentId'
+				}, {
+					xtype : 'tbspacer',
+					width : 100
 				}]
 			}, {
 				xtype : 'fieldcontainer',
@@ -705,6 +675,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					specialkey : 'onUnionEnter'
 				}
 			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Restrict to Client Parent',
+				inputValue : 1,
+				uncheckedValue : 0,
+				labelWidth : 150,
+				//margin : '0 0 0 10',
+				anchor : '20%',
+				maxWidth : 300,					
+				reference : 'restrictToParent',
+				// margin : '0 0 0 10',
+				name : 'isRestrictToClientParent',
+			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
 				layout : {
@@ -772,7 +754,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					fieldLabel : 'Update Date',
 					name : 'updateDatetime'
 				}]
-			}]
+			}
+			]
 		},
 
 		// Deduction Notes
