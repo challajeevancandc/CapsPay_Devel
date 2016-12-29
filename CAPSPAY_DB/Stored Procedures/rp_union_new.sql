@@ -200,7 +200,6 @@ AS
 
       IF @P_Show_Adjustment IS NULL
         SET @P_Show_Adjustment = 0 -- include
-
       -- Temp tables
       --	tables created in called SP
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
@@ -534,7 +533,7 @@ AS
                         concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        iif(pt.description = 'DGA VACATION', tcg.g_pension_hours, tcg.g_hours) AS g_hours,
+                        isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
                         loc.corp_name AS loan_out_corp_name,
@@ -586,7 +585,7 @@ AS
                                                                 AND emp_m.is_deleted = 0
              INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
                                                      AND occ.is_deleted = 0
-             INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+             INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
                                                                     AND sched_occ.is_deleted = 0
              INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                      AND sched.is_deleted = 0
@@ -672,7 +671,7 @@ AS
                         concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                         sched_occ.schedule_occupation_id,
                         sched_occ.description AS job_desc,
-                        iif(pt.description = 'DGA VACATION', tcg.g_pension_hours, tcg.g_hours) AS g_hours,
+                        isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
                         tcg.g_gross,
                         loc.fed_id,
                         loc.corp_name,
@@ -721,7 +720,7 @@ AS
                                                                 AND emp_m.is_deleted = 0
              INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
                                                      AND occ.is_deleted = 0
-             INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+             INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
                                                                     AND sched_occ.is_deleted = 0
              INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                      AND sched.is_deleted = 0
@@ -984,7 +983,7 @@ AS
                                                                  AND emp_m.is_deleted = 0
               INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                                                       AND occ.is_deleted = 0
-              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
                                                                      AND sched_occ.is_deleted = 0
               INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                       AND sched.is_deleted = 0
@@ -1942,7 +1941,7 @@ AS
               FROM   #tmp_fringe_results) AS a
 
       UPDATE #tmp_results
-      SET    pay_units = isnull(tcfp.pension_hours, tcg.pay_units)
+      SET    pay_units = tcfp.pension_hours
       FROM   #tmp_results tcg
              INNER JOIN #tmp_fringe_pension_hours tcfp ON tcfp.batch_id = tcg.batch_id
                                                           AND tcfp.benefit_group = tcg.benefit_group
@@ -1954,6 +1953,7 @@ AS
                                                           AND tcfp.schedule_occupation_id = tcg.schedule_occupation_id
                                                           AND tcfp.contract_id = tcg.contract_id
                                                           AND tcfp.union_local_id = tcg.union_local_id
+      WHERE  tcfp.pension_hours IS NOT NULL
 
       --work dates mapping
       UPDATE #tmp_results
