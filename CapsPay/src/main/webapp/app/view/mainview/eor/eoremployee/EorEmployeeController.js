@@ -1922,7 +1922,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var eorEmployeeI9Form = me.currentEorEmployeeI9List();
 
 			if (!Ext.Object.equals(me.prevEorEmployeeI9, eorEmployeeI9Form)) {
-				currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
+				if (me.listAIsEmpty() && me.listBIsEmpty() && me.listCIsEmpty()) {
+					currentForm.eorEmployeeI9Dto = me.prevEorEmployeeI9;
+					currentForm.eorEmployeeI9Dto.updateCount = me.lookupReference('eorEmployeeI9Form').getValues().updateCount;
+					currentForm.eorEmployeeI9Dto.deleted = 1;
+					me.prevEorEmployeeI9 = null;
+				} else {
+					currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
+				}
 			}
 		} else if (!me.listAIsEmpty() || !me.listBIsEmpty() || !me.listCIsEmpty()) {
 			currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();

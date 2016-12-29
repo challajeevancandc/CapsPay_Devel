@@ -742,14 +742,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					} else {
 						eorEmployeeI9.setUpdateCount(eorEmployeeI9.getUpdateCount() + 1);
 					}
-					eorEmployeeI9.setDeleted(0);
+					if (eorEmployeeI9.getDeleted() == null) {
+						eorEmployeeI9.setDeleted(0);
+					}
 					eorEmployeeI9.setUpdateDatetime(new Date());
 					eorEmployeeI9.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 					eorEmployeeI9.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					eorEmployeeI9 = this.eorEmployeeDao.saveOrUpdateEorEmployeeI9(eorEmployeeI9);
 					BeanUtils.copyProperties(eorEmployeeI9, eorEmployeeDataDto.getEorEmployeeI9Dto());
 				}
-
 			}
 			return eorEmployeeDataDto;
 
