@@ -43,8 +43,8 @@ public class EorEmployeeDeduction implements Serializable {
 	@Column(name = "Client_Id")
 	private Integer clientId;
 	
-	@Column(name = "Client_Parent_Id")
-	private Integer clientParentId;
+	@Column(name = "Is_Restrict_To_Client_Parent")
+	private Integer isRestrictToClientParent;
 	
 	@Column(name = "Invoice_Group_Id")
 	private Long invoiceGroupId;
@@ -216,14 +216,6 @@ public class EorEmployeeDeduction implements Serializable {
 
 	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
-	}
-
-	public Integer getClientParentId() {
-		return clientParentId;
-	}
-
-	public void setClientParentId(Integer clientParentId) {
-		this.clientParentId = clientParentId;
 	}
 
 	public Long getInvoiceGroupId() {
@@ -513,5 +505,13 @@ public class EorEmployeeDeduction implements Serializable {
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
+	public Integer getIsRestrictToClientParent() {
+		return isRestrictToClientParent;
+	}
+
+	public void setIsRestrictToClientParent(Integer isRestrictToClientParent) {
+		this.isRestrictToClientParent = isRestrictToClientParent;
+	}
+
 }

@@ -910,19 +910,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				}
 			}
 		},
-		
-		parentClientComboList : {
-			model : 'CapsPay.model.client.ClientTKCombo',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'clientsController/getClientParentList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
 
 		unionList : {
 			model : 'CapsPay.model.eor.EorEmployeeDeductionUnion',

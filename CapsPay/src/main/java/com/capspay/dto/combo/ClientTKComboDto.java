@@ -9,7 +9,6 @@ public class ClientTKComboDto implements Serializable {
 	private Integer clientId;
 	private String clientName;
 	private String amCustomerNum;
-	private Integer clientParentId;
 	private String tk1Name;
 	private String tk2Name;
 	private String tk3Name;
@@ -63,14 +62,6 @@ public class ClientTKComboDto implements Serializable {
 
 	public void setAmCustomerNum(String amCustomerNum) {
 		this.amCustomerNum = amCustomerNum;
-	}
-
-	public Integer getClientParentId() {
-		return clientParentId;
-	}
-
-	public void setClientParentId(Integer clientParentId) {
-		this.clientParentId = clientParentId;
 	}
 
 	public String getTk1Name() {

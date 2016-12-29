@@ -304,7 +304,6 @@
 		          ul.Union_Id AS unionId,
 		          t1.is_billable_deduction AS isBillableDeduction,
 		          t1.client_id AS clientId,
-		          t1.Client_Parent_Id AS clientParentId,
 		          t1.tk1_val AS tk1Value,
 		          t1.tk2_val AS tk2Value,
 		          t1.tk3_val AS tk3Value,
@@ -349,7 +348,8 @@
 		          COALESCE(t4.deduction_type, '') AS deductionType,
 		          COALESCE(t1.description, t4.description, '') AS deductionDescription,
 		          t3.user_id AS userId,
-		          t5.contract_id AS contractId
+		          t5.contract_id AS contractId,
+		          t1.Is_Restrict_To_Client_Parent isRestrictToClientParent
 		FROM      Capspay.Eo_Eor_Employee_Deduction t1
 		LEFT JOIN Capspay.Pr_Vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
 		LEFT JOIN Capspay.Sys_Security_User t3 ON t3.security_user_id = t1.updated_by

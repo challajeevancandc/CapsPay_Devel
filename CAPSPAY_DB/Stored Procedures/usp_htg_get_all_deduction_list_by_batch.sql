@@ -57,8 +57,9 @@ AS
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'C'
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'PC'
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = emp.pay_frequency)
-                                                                       AND (COALESCE(emp_ded.client_id, 0) = 0
-                                                                             OR emp_ded.client_id = cl.client_id OR emp_ded.Client_Parent_Id = cl.Client_Parent_Id)
+                                                                       AND (COALESCE(emp_ded.client_id, 0) = 0 
+                                                                             OR emp_ded.client_id = cl.client_id
+																			 OR (emp_ded.Client_Id = cl.Client_Parent_Id AND emp_ded.Is_Restrict_To_Client_Parent = 1))
                                                                        AND emp_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON emp_ded.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_deleted = 0
@@ -209,7 +210,8 @@ AS
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'PC'
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = emp.pay_frequency)
                                                                        AND (COALESCE(emp_ded.client_id, 0) = 0
-                                                                             OR emp_ded.client_id = cl.client_id OR emp_ded.Client_Parent_Id = cl.Client_Parent_Id)
+                                                                             OR emp_ded.client_id = cl.client_id
+																			 OR (emp_ded.Client_Id = cl.Client_Parent_Id AND emp_ded.Is_Restrict_To_Client_Parent = 1))
                                                                        AND emp_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON emp_ded.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_deleted = 0
