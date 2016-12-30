@@ -1276,7 +1276,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					editor : {
 						xtype : 'numberfield',
 						selectOnFocus : true,						
-						maxValue : 24,
+						maxValue : 99,
 						minValue : 0,
 						hideTrigger : true,
 						keyNavEnabled : false,
@@ -1294,7 +1294,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					editor : {
 						xtype : 'numberfield',
 						selectOnFocus : true,						
-						maxValue : 24,
+						maxValue : 99,
 						minValue : 0,
 						hideTrigger : true,
 						keyNavEnabled : false,
@@ -1327,7 +1327,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					editor : {
 						xtype : 'numberfield',
 						selectOnFocus : true,						
-						maxValue : 24,
+						maxValue : 99,
 						minValue : 0,
 						hideTrigger : true,
 						keyNavEnabled : false,
@@ -1344,7 +1344,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					editor : {
 						xtype : 'numberfield',
 						selectOnFocus : true,						
-						maxValue : 24,
+						maxValue : 99,
 						minValue : 0,
 						hideTrigger : true,
 						keyNavEnabled : false,
@@ -1394,7 +1394,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					editor : {
 						xtype : 'numberfield',
 						selectOnFocus : true,						
-						maxValue : 24,
+						maxValue : 99,
 						minValue : 0,
 						hideTrigger : true,
 						keyNavEnabled : false,
