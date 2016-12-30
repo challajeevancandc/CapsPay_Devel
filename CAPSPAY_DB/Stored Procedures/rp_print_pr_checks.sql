@@ -2961,8 +2961,8 @@ AS
                          note_vacation_paid,
                          note_holiday_paid,
                          is_features,
-					work_site_employer_address,
-					 productioncompany,
+					     work_site_employer_address,
+					     productioncompany,
                          controlling_employer_address)
             SELECT idclient,
                    invoice_group_id,
@@ -3075,8 +3075,8 @@ AS
                    note_vacation_paid,
                    note_holiday_paid,
                    is_features,
-			    work_site_employer_address,
-			    productioncompany,
+			       work_site_employer_address,
+			       productioncompany,
                    controlling_employer_address
             FROM   #tworkingclone
             WHERE  check_pages_total >= @V_Counter;
