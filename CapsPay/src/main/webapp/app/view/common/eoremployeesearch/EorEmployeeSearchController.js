@@ -172,7 +172,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 			if (!Helper.isClientUser()) {
 				me.getEorEmployeeList(params);
 			} else {
-				me.getExternalEorEmployee(params);
+				me.parentViewController.getExternalEorEmployee(ssn, me.getView());
 			}
 
 		} else if (searchType == "SSN4LastName") {
