@@ -726,7 +726,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pInvoice_to">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy}.equals("Invoice") ?
+    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Invoice") ?
         $F{invoice_num}
         :
         $P{pInvoice_to}
@@ -757,7 +757,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pInvoice_from">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy}.equals("Invoice") ?
+    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Invoice") ?
         $F{invoice_num}
         :
         $P{pInvoice_from}
