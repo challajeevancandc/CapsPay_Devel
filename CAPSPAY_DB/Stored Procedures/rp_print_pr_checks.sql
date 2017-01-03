@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
@@ -1299,6 +1303,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                 AND ig.is_deleted = 0
                                                 AND ig.is_finalized = 1
+									   AND ig.Is_Checks_Printed = 1
       INNER JOIN #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
                                                    AND emp_ps.pay_date >= ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
                                                    AND emp_ps.finalized_date >= ig.finalized_date
@@ -1353,6 +1358,7 @@ AS
       INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = tax_ps.invoice_group_id
                                                      AND ig.is_deleted = 0
                                                      AND ig.is_finalized = 1
+										   AND ig.Is_Checks_Printed = 1
       INNER JOIN      #tmp_emp_paysheet_tax ps ON ps.eor_employee_id = tax_ps.eor_employee_id
                                                   AND ps.pay_date >= tax_ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
                                                   AND ps.finalized_date >= ig.finalized_date
@@ -1408,6 +1414,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = tc_ded_ps.invoice_group_id
                                                 AND ig.is_deleted = 0
                                                 AND ig.is_finalized = 1
+									   AND ig.Is_Checks_Printed = 1
       INNER JOIN #tmp_emp_paysheet_ded ps ON ps.eor_employee_id = tc_ded_ps.eor_employee_id
                                              AND ps.pay_date >= tc_ded_ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
                                              AND ps.finalized_date >= ig.finalized_date
@@ -1433,6 +1440,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ded_ps.invoice_group_id
                                                 AND ig.is_deleted = 0
                                                 AND ig.is_finalized = 1
+									   AND ig.Is_Checks_Printed = 1
       INNER JOIN #tmp_emp_paysheet_tax ps ON ps.eor_employee_id = ded_ps.eor_employee_id
                                              AND ps.pay_date >= ded_ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
                                              AND ps.finalized_date >= ig.finalized_date
@@ -2378,6 +2386,7 @@ AS
       WHERE      ded.eor_employee_garnishment_id IS NOT NULL
                  AND ((ps.pay_sheet_id <> ded_ps.pay_sheet_id
                        AND ded_ig.is_finalized = 1
+				   AND ded_ig.Is_Checks_Printed =  1
                        AND ig.finalized_date >= ded_ig.finalized_date
                        AND YEAR(ig.finalized_date) = YEAR(ded_ig.finalized_date)
                        AND ps.pay_date >= ded_ps.pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year					)					
@@ -2409,6 +2418,7 @@ AS
       WHERE      ded.eor_employee_minor_trust_fund_id IS NOT NULL
                  AND ((ps.pay_sheet_id <> ded_ps.pay_sheet_id
                        AND ded_ig.is_finalized = 1
+				   AND ded_ig.Is_Checks_Printed =  1
                        AND ig.finalized_date >= ded_ig.finalized_date
                        AND YEAR(ig.finalized_date) = YEAR(ded_ig.finalized_date)
                        AND ps.pay_date >= ded_ps.pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year					)					
@@ -3472,4 +3482,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END;
 
-GO 
+GO
