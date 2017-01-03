@@ -146,9 +146,9 @@ AS
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
 										   
-              INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
-                                                                      AND proj_loc.is_deleted = 0
-              LEFT JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
+              --LEFT JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
+              --                                                        AND proj_loc.is_deleted = 0
+              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(tcg.Location_Id, tch.Location_Id)
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                              AND emp.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
@@ -232,7 +232,7 @@ AS
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
-              LEFT JOIN      Capspay.Su_Location loc ON loc.location_id = isnull(tce.location_id, tch.location_id)
+              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = isnull(tce.location_id, tch.location_id)
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                              AND emp.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id

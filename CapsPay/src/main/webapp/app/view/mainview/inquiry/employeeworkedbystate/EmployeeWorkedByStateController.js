@@ -29,6 +29,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}
 		});
 	},
+	
+	onGridRecordSelect : function() {
+		
+	},
 
 	onRowDoubleClick : function() {
 		var me = this;
