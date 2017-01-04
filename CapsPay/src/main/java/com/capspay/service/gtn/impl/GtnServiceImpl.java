@@ -383,7 +383,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		ig.setUpdateCount(ig.getUpdateCount() + 1);
 		ig.setUpdatedBy(updateUser);
 		ig.setStatus(status);
-		ig.setPayDate(payDate);
+		
+		if (ig.getIsAdjustedPreCloseW2() == null ||  ig.getIsAdjustedPreCloseW2() == 0 || StringUtils.isBlank(ig.getPayDate())) {
+			ig.setPayDate(payDate);
+		} 
 		ig.setIsFinalized(isFinalized);
 		
 		if (isFinalized == 1) {
