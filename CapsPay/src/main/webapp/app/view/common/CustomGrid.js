@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	// filtering -> true- enable false-disable
 	titleText : '',
 	enableCellEditing : false,
+	enableDDCellEditing : false,
 	enableRowEditing : false,
 	enableGridNewBtn : false,
 	enableGridDuplicateBtn : false,
@@ -208,6 +209,34 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 				// errorSummary: false,
 				// revertInvalid: true,
 				pluginId : 'cellplugin'
+			}));
+
+		}
+		// Add cell editing plugin
+		if (me.enableDDCellEditing) {
+			me.plugins.push(Ext.create('Ext.grid.plugin.CellEditing', {
+				clicksToEdit : 1,
+				// errorSummary: false,
+				// revertInvalid: true,
+				pluginId : 'cellplugin',
+				listeners : {
+					'beforeedit' : function(editor, context) {
+						var selectedList = editor.grid.getSelection();
+						var currentRecord = context.record;
+						var returnType = false;
+						for(var i = 0; i < selectedList.length; i++) {
+							var selRecord = selectedList[i];
+							if(selRecord.get('checkNumber') == currentRecord.get('checkNumber')) {
+								returnType = true;
+								break;
+							}
+						}
+						return returnType;
+					},
+					afteredit: function(editor, ctx, rec, index) {
+						ctx.record.set('effectiveDate', Ext.util.Format.date(ctx.record.get('effectiveDate'), 'Y-m-d'));
+					}
+				}
 			}));
 
 		}

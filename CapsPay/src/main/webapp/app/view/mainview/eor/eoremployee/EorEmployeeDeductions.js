@@ -685,7 +685,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				maxWidth : 300,					
 				reference : 'restrictToParent',
 				// margin : '0 0 0 10',
-				name : 'isRestrictToClientParent',
+				name : 'isRestrictToClientParent'
 			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
