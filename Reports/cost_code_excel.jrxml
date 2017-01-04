@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="cost_code_excel" pageWidth="1296" pageHeight="612" orientation="Landscape" columnWidth="1256" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d2a56b61-3f6b-47c5-a456-0a16f7ee3b62">
 	<property name="ireport.zoom" value="2.253944402704733"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="32"/>
+	<property name="ireport.x" value="792"/>
+	<property name="ireport.y" value="0"/>
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -180,7 +180,7 @@ $P{pOffice}
 		<variableExpression><![CDATA[$F{LineTotal}]]></variableExpression>
 	</variable>
 	<variable name="costcode_group_subtotal_Eff_Rate" class="java.math.BigDecimal" resetType="Group" resetGroup="CostCode" calculation="Sum">
-		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}/$F{eff_rate_denominator}]]></variableExpression>
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}]]></variableExpression>
 	</variable>
 	<variable name="category_group_subtotal_regularUnits" class="java.math.BigDecimal" resetType="Group" resetGroup="CategoryType" calculation="Sum">
 		<variableExpression><![CDATA[$F{RegularUnits}]]></variableExpression>
@@ -252,7 +252,7 @@ $P{pOffice}
 		<variableExpression><![CDATA[$F{LineTotal}]]></variableExpression>
 	</variable>
 	<variable name="category_group_subtotal_Eff_Rate" class="java.math.BigDecimal" resetType="Group" resetGroup="CategoryType" calculation="Sum">
-		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}/$F{eff_rate_denominator}]]></variableExpression>
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}]]></variableExpression>
 	</variable>
 	<variable name="aggregateByValue_group_subtotal_regularUnits" class="java.math.BigDecimal" resetType="Group" resetGroup="AggregateByValue" calculation="Sum">
 		<variableExpression><![CDATA[$F{RegularUnits}]]></variableExpression>
@@ -266,7 +266,7 @@ $P{pOffice}
 	<variable name="aggregateByValue_group_subtotal_OT_Amount" class="java.math.BigDecimal" resetType="Group" resetGroup="AggregateByValue" calculation="Sum">
 		<variableExpression><![CDATA[$F{OvertimeAmount}]]></variableExpression>
 	</variable>
-	<variable name="aggregateByValue_group_subtotal_Other_Hours" class="java.math.BigDecimal" resetType="Group" resetGroup="AggregateByValue" incrementType="Group" incrementGroup="AggregateByValue" calculation="Sum">
+	<variable name="aggregateByValue_group_subtotal_Other_Hours" class="java.math.BigDecimal" resetType="Group" resetGroup="AggregateByValue" calculation="Sum">
 		<variableExpression><![CDATA[$F{OtherUnit}]]></variableExpression>
 	</variable>
 	<variable name="aggregateByValue_group_subtotal_Other_Amount" class="java.math.BigDecimal" resetType="Group" resetGroup="AggregateByValue" calculation="Sum">
@@ -324,7 +324,7 @@ $P{pOffice}
 		<variableExpression><![CDATA[$F{LineTotal}]]></variableExpression>
 	</variable>
 	<variable name="aggregateByValue_group_subtotal_Eff_Rate" class="java.math.BigDecimal" resetType="Group" resetGroup="AggregateByValue" calculation="Sum">
-		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}/$F{eff_rate_denominator}]]></variableExpression>
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}]]></variableExpression>
 	</variable>
 	<variable name="clientName_group_subtotal_regularUnits" class="java.math.BigDecimal" resetType="Group" resetGroup="Client_Name" calculation="Sum">
 		<variableExpression><![CDATA[$F{RegularUnits}]]></variableExpression>
@@ -397,7 +397,7 @@ $P{pOffice}
 		<variableExpression><![CDATA[$F{LineTotal}]]></variableExpression>
 	</variable>
 	<variable name="clientName_group_subtotal_Eff_Rate" class="java.math.BigDecimal" resetType="Group" resetGroup="Client_Name" calculation="Sum">
-		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}/$F{eff_rate_denominator}]]></variableExpression>
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}]]></variableExpression>
 	</variable>
 	<variable name="report_total_regularUnits" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{RegularUnits}]]></variableExpression>
@@ -469,7 +469,22 @@ $P{pOffice}
 		<variableExpression><![CDATA[$F{LineTotal}]]></variableExpression>
 	</variable>
 	<variable name="report_total_Eff_Rate" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}/$F{eff_rate_denominator}]]></variableExpression>
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_numerator}]]></variableExpression>
+	</variable>
+	<variable name="category_group_subtotal_eff_rate_denominator" class="java.math.BigDecimal" resetType="Group" resetGroup="CategoryType" calculation="Sum">
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_denominator}]]></variableExpression>
+	</variable>
+	<variable name="costcode_group_subtotal_eff_rate_denominator" class="java.math.BigDecimal" resetType="Group" resetGroup="CostCode" calculation="Sum">
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_denominator}]]></variableExpression>
+	</variable>
+	<variable name="aggregateByValue_group_subtotal_eff_rate_denominator" class="java.math.BigDecimal" resetType="Group" resetGroup="AggregateByValue" calculation="Sum">
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_denominator}]]></variableExpression>
+	</variable>
+	<variable name="clientName_group_subtotal_eff_rate_denominator" class="java.math.BigDecimal" resetType="Group" resetGroup="Client_Name" calculation="Sum">
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_denominator}]]></variableExpression>
+	</variable>
+	<variable name="report_total_eff_rate_denominator" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{eff_rate_denominator} == 0 ? 0.00 :$F{eff_rate_denominator}]]></variableExpression>
 	</variable>
 	<group name="Client_Name">
 		<groupExpression><![CDATA[$F{ClientName}]]></groupExpression>
@@ -480,7 +495,9 @@ $P{pOffice}
 			<band height="12">
 				<printWhenExpression><![CDATA[!$P{pRadioButton}.equals( "true" )]]></printWhenExpression>
 				<textField>
-					<reportElement uuid="7166310f-c5ba-4972-ba0f-51a49ee78959" x="2" y="1" width="218" height="10"/>
+					<reportElement uuid="7166310f-c5ba-4972-ba0f-51a49ee78959" x="2" y="1" width="218" height="10">
+						<printWhenExpression><![CDATA[$F{Category} != null]]></printWhenExpression>
+					</reportElement>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -652,7 +669,7 @@ $P{pOffice}
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{clientName_group_subtotal_Eff_Rate}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{clientName_group_subtotal_eff_rate_denominator}.compareTo(BigDecimal.ZERO) == 0 ? 0.00:$V{clientName_group_subtotal_Eff_Rate}.divide($V{clientName_group_subtotal_eff_rate_denominator}, 2, RoundingMode.HALF_UP)]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -685,7 +702,7 @@ $P{pOffice}
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{costcode_group_subtotal_regularUnits}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{aggregateByValue_group_subtotal_regularUnits}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
 					<reportElement uuid="1688e680-7b98-40c0-979e-db0ecf0e7976" x="505" y="1" width="34" height="10"/>
@@ -846,7 +863,7 @@ $P{pOffice}
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{aggregateByValue_group_subtotal_Eff_Rate}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{aggregateByValue_group_subtotal_eff_rate_denominator}.compareTo(BigDecimal.ZERO) == 0 ? 0.00:$V{aggregateByValue_group_subtotal_Eff_Rate}.divide($V{aggregateByValue_group_subtotal_eff_rate_denominator}, 2, RoundingMode.HALF_UP)]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -856,7 +873,9 @@ $P{pOffice}
 		<groupHeader>
 			<band height="14">
 				<textField>
-					<reportElement uuid="f1074859-8375-410f-94d7-1feab88154e2" x="1" y="1" width="170" height="12"/>
+					<reportElement uuid="f1074859-8375-410f-94d7-1feab88154e2" x="1" y="1" width="170" height="12">
+						<printWhenExpression><![CDATA[$F{Category} != null]]></printWhenExpression>
+					</reportElement>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
@@ -868,7 +887,9 @@ $P{pOffice}
 			<band height="12">
 				<printWhenExpression><![CDATA[!$P{pRadioButton}.equals( "true" )]]></printWhenExpression>
 				<textField>
-					<reportElement uuid="66ea950d-e6c8-4d33-9306-823238f8906f" x="1" y="1" width="218" height="10"/>
+					<reportElement uuid="66ea950d-e6c8-4d33-9306-823238f8906f" x="1" y="1" width="218" height="10">
+						<printWhenExpression><![CDATA[$F{Category} != null]]></printWhenExpression>
+					</reportElement>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -1040,7 +1061,7 @@ $P{pOffice}
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{category_group_subtotal_Eff_Rate}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{category_group_subtotal_eff_rate_denominator}.compareTo(BigDecimal.ZERO) == 0 ? 0.00:$V{category_group_subtotal_Eff_Rate}.divide($V{category_group_subtotal_eff_rate_denominator}, 2, RoundingMode.HALF_UP)]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -1054,7 +1075,7 @@ $P{pOffice}
 			<band height="11">
 				<printWhenExpression><![CDATA[!$P{pRadioButton}.equals( "true" )]]></printWhenExpression>
 				<textField>
-					<reportElement uuid="fcc9617c-5718-4872-95fa-3dc69a443366" x="121" y="0" width="38" height="10"/>
+					<reportElement uuid="fcc9617c-5718-4872-95fa-3dc69a443366" x="121" y="1" width="38" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -1226,7 +1247,7 @@ $P{pOffice}
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{costcode_group_subtotal_Eff_Rate}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{costcode_group_subtotal_eff_rate_denominator}.compareTo(BigDecimal.ZERO) == 0 ? 0.00:$V{costcode_group_subtotal_Eff_Rate}.divide($V{costcode_group_subtotal_eff_rate_denominator}, 2, RoundingMode.HALF_UP)]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -1542,7 +1563,7 @@ $P{pOffice}
 			</staticText>
 			<textField>
 				<reportElement uuid="e21d2559-9a6f-4421-b7ea-1d0175edab06" x="63" y="38" width="202" height="10">
-					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals( "Employee" ) && !($F{CPJN}.equals( "" )) ]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$P{pAggregateBy}.equals( "Employee" ) && !($F{CPJN}.equals( "" ))]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
@@ -1827,7 +1848,7 @@ $P{pOffice}
 				<textFieldExpression><![CDATA[$F{parameters}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="bcfadfe5-6d46-4e73-8e14-1c7cdf1b30de" x="2" y="2" width="100" height="10">
+				<reportElement uuid="bcfadfe5-6d46-4e73-8e14-1c7cdf1b30de" x="2" y="1" width="100" height="10">
 					<printWhenExpression><![CDATA[!$P{pRadioButton}.equals( "true" )]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -2049,7 +2070,7 @@ $P{pOffice}
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{report_total_Eff_Rate}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{report_total_eff_rate_denominator}.compareTo(BigDecimal.ZERO) == 0 ? 0.00:$V{report_total_Eff_Rate}.divide($V{report_total_eff_rate_denominator}, 2, RoundingMode.HALF_UP)]]></textFieldExpression>
 			</textField>
 		</band>
 	</summary>
