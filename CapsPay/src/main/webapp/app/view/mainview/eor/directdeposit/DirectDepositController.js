@@ -30,10 +30,12 @@ Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDepositController', {
 		var me = this;
 		var bankId = me.lookupReference('gridBankCmb').getValue();
 		var directDepositStore = me.getStore('directDepositList');
+		directDepositStore.removeAll();
+		directDepositStore.clearFilter();
 		directDepositStore.getProxy().setExtraParams({
 			'bankId' : bankId
 		});
-		directDepositStore.load();
+		directDepositStore.loadPage(1);
 	},
 	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
