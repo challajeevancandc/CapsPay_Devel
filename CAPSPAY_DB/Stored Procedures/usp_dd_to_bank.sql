@@ -15,10 +15,6 @@ AS
                                             AND Ig.is_deleted = 0
       INNER JOIN Capspay.Ps_Payment pp ON Pp.pay_sheet_id = Ps.pay_sheet_id
                                           AND Pp.is_deleted = 0
-      INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Ig.invoice_group_id
-                                           AND Inv.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
-                                        AND Pb.is_deleted = 0
       WHERE      Ig.is_sent_to_accounting = 1
                  AND Pp.is_sent_to_bank = 0
                  AND Pp.cleared_datetime IS NULL
@@ -29,7 +25,7 @@ AS
       SELECT     Pp.check_number AS checkNumber,
                  Ps.payee AS employeeName,
                  Ps.ssn AS ssn,
-                 Ig.client_id AS customerNumber,
+                 cl.Am_Customer_Num AS customerNumber,
                  Ig.invoice_group_id AS invoiceGroupId,
                  Inv.invoice_num AS invoiceId,
                  Pb.batch_id AS batchId,
@@ -46,7 +42,8 @@ AS
                                            AND Inv.is_deleted = 0
       INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
                                         AND Pb.is_deleted = 0
-      WHERE      Ig.is_sent_to_accounting = 1
+      INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
+	 WHERE      Ig.is_sent_to_accounting = 1
                  AND Pp.is_sent_to_bank = 0
                  AND Pp.cleared_datetime IS NULL
                  AND isnull(Pp.payment_status, '') = ''
