@@ -13,23 +13,23 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
-import com.capspay.dao.eor.DirectDepositDao;
-import com.capspay.dto.eor.DirectDepositDto;
+import com.capspay.dao.eor.DirectDepositAutomationDao;
+import com.capspay.dto.eor.DirectDepositAutomationDto;
 import com.capspay.utils.ApplicationConstants;
 
 @Repository
-public class DirectDepositDaoImpl implements DirectDepositDao {
+public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
 	@PersistenceContext
 	private EntityManager entityManager;
 
-	private static final Logger logger = LoggerFactory.getLogger(DirectDepositDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutomationDaoImpl.class);
 
 	@Override
-	public List<DirectDepositDto> getDirectDepositList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit) {
-		logger.info("DirectDepositDaoImpl -> getDirectDepositList");
+	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit) {
+		logger.info("DirectDepositAutomationDaoImpl -> getDirectDepositAutomationList");
 		String orderCols = ApplicationConstants.EMPTY_STRING;
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		
@@ -71,8 +71,8 @@ public class DirectDepositDaoImpl implements DirectDepositDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		parameters.put("orderCols", orderCols);
-		List<DirectDepositDto> directDepositList = sessionTemplate.selectList("directDepositSqlMap.getDirectDepositList", parameters);
-		return directDepositList;
+		List<DirectDepositAutomationDto> directDepositAutomationList = sessionTemplate.selectList("directDepositAutomationSqlMap.getDirectDepositAutomationList", parameters);
+		return directDepositAutomationList;
 	}
 		
 }

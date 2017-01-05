@@ -1,0 +1,40 @@
+package com.capspay.controller.eor;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.DirectDepositAutomationDto;
+import com.capspay.service.eor.DirectDepositAutomationService;
+import com.capspay.utils.ResponseList;
+
+@RestController
+public class DirectDepositAutomationController extends ErrorHandlingController {
+
+	private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutomationController.class);
+
+	@Autowired
+	DirectDepositAutomationService directDepositAutomationService;
+
+	@RequestMapping(value = "/directDepositAutomation/getDirectDepositAutomationList", method = RequestMethod.GET)
+	@ResponseBody
+	public ResponseList<List<DirectDepositAutomationDto>> getDirectDepositAutomationList(Integer bankId, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize) throws Exception {
+		logger.info("DirectDepositAutomationController -> getDirectDepositAutomationList - START");
+		List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationService.getDirectDepositAutomationList(bankId, startIndex, sortColumn, sortOrder, pageSize);
+		int totalRecords = 0;
+		if (directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
+			totalRecords = directDepositAutomationList.get(0).getTotalCount();
+		}
+		ResponseList<List<DirectDepositAutomationDto>> response = new ResponseList<List<DirectDepositAutomationDto>>(directDepositAutomationList, totalRecords, true);
+		logger.info("DirectDepositAutomationController -> getDirectDepositAutomationList - END");
+		return response;
+	}
+	
+}
