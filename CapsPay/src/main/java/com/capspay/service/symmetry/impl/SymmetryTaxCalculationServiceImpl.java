@@ -1449,6 +1449,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						if (!fullLocation.substring(0, 2).equals("08")) {
 							
 							if (fullLocation.substring(0, 2).equals("36")) {
+								if (gtnData.getFedSupplementalWages().compareTo(BigDecimal.ZERO) == 0) {
+									ste.setCalculationMethod(gtnData.getResLocationCode(), CalcMethod.ANNUALIZED, CalcMethod.NONE);
+								} else {
+									ste.setCalculationMethod(gtnData.getResLocationCode(), CalcMethod.ANNUALIZED, CalcMethod.FLAT);
+								}
+								ste.setNexus(gtnData.getResLocationCode(), true);
 								ste.setCityParameters(gtnData.getResLocationCode(), false, true, 0, new Money(0.0));
 							} else {
 								boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());
