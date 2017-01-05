@@ -397,7 +397,16 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (!gtnService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
 				return ERRORED;
 			}
+
+			// Process Minor Trust Funds
+			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf");
+			gtnService.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
 			
+			// Process Garnishment 
+			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcGarnishment");
+			if (!garnishmentService.processEmployeeGarnishments(invoiceGroupId, payDate, updateUser)) {
+				return ERRORED;
+			}
 			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "UpdateTaxIds");
@@ -417,17 +426,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setUpdateUser(updateUser);
 			postGtnDto.setProcedureReturnCode(0);
 			postGtnDto.setErrorMessage(EMPTY_STRING);
-			
-			// Process Minor Trust Funds
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf");
-			gtnService.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
-			
-			// Process Garnishment 
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcGarnishment");
-			if (!garnishmentService.processEmployeeGarnishments(invoiceGroupId, payDate, updateUser)) {
-				return ERRORED;
-			}
-			
 			
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
 			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcProration");
