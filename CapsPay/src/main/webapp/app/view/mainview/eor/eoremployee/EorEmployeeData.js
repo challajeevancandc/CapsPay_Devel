@@ -500,7 +500,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Ethnicity',
-						forceSelection : true,
 						margin : '5 0 0 0',
 						maxWidth : 320,
 						bind : {
