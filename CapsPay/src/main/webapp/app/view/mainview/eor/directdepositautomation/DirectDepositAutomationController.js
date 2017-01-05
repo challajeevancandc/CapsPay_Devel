@@ -1,14 +1,14 @@
 /**
- * view controller of DirectDeposit view
+ * view controller of DirectDepositAutomation view
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDepositController', {
+Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutomationController', {
 	extend : 'Ext.app.ViewController',
 	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	alias : 'controller.eor-directdeposit-viewctrl',
+	alias : 'controller.eor-directdepositautomation-viewctrl',
 	
 	directDepositAfterViewRender : function() {
 		// Write code here to populate default values in view after view render
@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDepositController', {
 	onBankSelect : function() {
 		var me = this;
 		var bankId = me.lookupReference('gridBankCmb').getValue();
-		var directDepositStore = me.getStore('directDepositList');
+		var directDepositStore = me.getStore('directDepositAutomationList');
 		directDepositStore.removeAll();
 		directDepositStore.clearFilter();
 		directDepositStore.getProxy().setExtraParams({
@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDepositController', {
 	
 	onGenerateDDFileBtnClick : function() {
 		var me = this;
-		var selectedRecord = me.lookupReference('directdepositGrid').getSelectionModel().getSelection();
+		var selectedRecord = me.lookupReference('directDepositAutomationGrid').getSelectionModel().getSelection();
 		if (selectedRecord.length == 0) {
 			Helper.showMessage('Error', 'No Checks have been selected.', null, Ext.MessageBox.ERROR);
 			return;

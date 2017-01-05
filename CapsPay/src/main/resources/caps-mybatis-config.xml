@@ -174,7 +174,7 @@
 		<mapper resource="mybatis/venueInterfaceTimecardSqlMap.xml"/>
 		<mapper resource="mybatis/venueInterfaceAuditSqlMap.xml"/>
 		
-		<mapper resource="mybatis/directDepositSqlMap.xml"/>
+		<mapper resource="mybatis/directDepositAutomationSqlMap.xml"/>
 		
 		
 	</mappers>

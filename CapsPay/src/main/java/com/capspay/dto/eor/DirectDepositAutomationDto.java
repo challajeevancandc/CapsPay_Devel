@@ -2,7 +2,7 @@ package com.capspay.dto.eor;
 
 import java.io.Serializable;
 
-public class DirectDepositDto implements Serializable {
+public class DirectDepositAutomationDto implements Serializable {
 
 	private static final long serialVersionUID = -8085933707292857088L;
 

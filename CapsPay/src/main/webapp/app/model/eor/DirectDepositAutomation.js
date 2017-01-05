@@ -4,7 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.model.eor.DirectDeposit', {
+Ext.define('CapsPay.model.eor.DirectDepositAutomation', {
 	extend : 'Ext.data.Model',
 	fields : [{
 		name : 'invoiceId',

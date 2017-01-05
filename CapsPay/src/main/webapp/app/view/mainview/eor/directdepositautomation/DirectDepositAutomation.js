@@ -1,21 +1,21 @@
 /**
- * Main's EOR - DirectDeposit view
+ * Main's EOR - DirectDepositAutomation view
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDeposit', {
+Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutomation', {
 	extend : 'Ext.container.Container',
-	xtype : 'eor-directdeposit',
-	title : 'Direct Deposit',
-	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.directdeposit.DirectDepositModel', 'CapsPay.view.mainview.eor.directdeposit.DirectDepositController', 'Ext.grid.plugin.CellEditing'],
-	controller : 'eor-directdeposit-viewctrl',
+	xtype : 'eor-directdepositautomation',
+	title : 'Direct Deposit Automation',
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutomationModel', 'CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutomationController', 'Ext.grid.plugin.CellEditing'],
+	controller : 'eor-directdepositautomation-viewctrl',
 	viewModel : {
-		type : 'eor-directdeposit-viewmodel'
+		type : 'eor-directdepositautomation-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
-	gridReference : 'directdepositGrid',
-	formReference : 'directdepositForm',
+	gridReference : 'directDepositAutomationGrid',
+	formReference : 'directDepositAutomationForm',
 	// End
 	layout : {
 		type : 'border',
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDeposit', {
 	items : [{
 		xtype : 'customgrid',
 		region : 'center',
-		reference : 'directdepositGrid',
+		reference : 'directDepositAutomationGrid',
 		tbar : [{
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDeposit', {
         },
 		// for paging
 		enablePaging : {
-			storeName : '{directDepositList}'
+			storeName : '{directDepositAutomationList}'
 		},
 		columns : [{
 			text : 'Check #',
@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDeposit', {
 			}
 		}],
 		bind : { 
-			store : '{directDepositList}'
+			store : '{directDepositAutomationList}'
 		}, 
 		flex : 1,
 		split : true

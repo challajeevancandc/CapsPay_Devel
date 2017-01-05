@@ -1,16 +1,16 @@
 /**
- * This class is the view model for the DirectDeposit view of EOR section in main app.
+ * This class is the view model for the DirectDepositAutomation view of EOR section in main app.
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDepositModel', {
+Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutomationModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.eor-directdeposit-viewmodel',
-	requires : ['CapsPay.model.eor.DirectDeposit'],
+	alias : 'viewmodel.eor-directdepositautomation-viewmodel',
+	requires : ['CapsPay.model.eor.DirectDepositAutomation'],
 	stores : {
-		directDepositList : {
-			model : 'CapsPay.model.eor.DirectDeposit',
+		directDepositAutomationList : {
+			model : 'CapsPay.model.eor.DirectDepositAutomation',
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.mainview.eor.directdeposit.DirectDepositModel', {
 			remoteFilter : true,
 			proxy : {
 				type : 'ajax',
-				url : 'directDepositController/getDirectDepositList',
+				url : 'directDepositAutomation/getDirectDepositAutomationList',
 				simpleSortMode : true,
 				startParam : 'startIndex',
 				limitParam : 'pageSize',

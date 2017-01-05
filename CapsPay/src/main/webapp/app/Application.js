@@ -247,7 +247,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.eor.consolidate.Consolidate',
               'CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
               'CapsPay.view.mainview.eor.invoicing.Invoice',
-              'CapsPay.view.mainview.eor.directdeposit.DirectDeposit',
+              'CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutomation',
               'CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment',
               'CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 			  /*Reports*/

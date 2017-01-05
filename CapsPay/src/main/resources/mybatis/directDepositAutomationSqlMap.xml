@@ -2,9 +2,9 @@
  
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="directDepositSqlMap">
+<mapper namespace="directDepositAutomationSqlMap">
 
-     <select id="getDirectDepositList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.DirectDepositDto">
+     <select id="getDirectDepositAutomationList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.DirectDepositAutomationDto">
 		EXEC CAPSPAY.Usp_dd_to_bank #{bankId}, #{orderCols}, #{pageOffset};
     </select>
     
