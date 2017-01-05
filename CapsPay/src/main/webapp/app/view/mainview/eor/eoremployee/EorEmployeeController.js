@@ -423,13 +423,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('cmbSuiState').disable();
 		}
 		var rfLookIRSStatus = me.lookupReference('rfLookIRSStatus');
-		if (!Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && !Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
-			rfLookIRSStatus.disable();
+		if (!Permission.getIsMasterAdmin()) {
+			if (!Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && !Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
+				rfLookIRSStatus.disable();
+			}
+			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
+				rfLookIRSStatus.disable();
+			}
 		}
-		if (Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
-			rfLookIRSStatus.disable();
-		}
-		
 		if (!Permission.isUserAuthorized('EorEmployeeDeduction_RW', null) && !Permission.isUserAuthorized('EorEmployeeDeduction_RO', null)) {
 			me.lookupReference('deductionsTab').tab.hide();
 		}
