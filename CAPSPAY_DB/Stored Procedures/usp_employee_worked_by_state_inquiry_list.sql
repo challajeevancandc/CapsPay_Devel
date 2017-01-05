@@ -246,7 +246,7 @@ AS
               WHERE           tce.is_deleted = 0
                               AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
-                                    OR @P_Work_State = ISNULL(tce.Work_State,loc.loc_state))
+                                    OR @P_Work_State = ISNULL(loc.loc_state,tce.Work_State))
                               AND (@P_Office_Id IS NULL
                                     OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
                               AND (@P_All_Work_Dates = 1
