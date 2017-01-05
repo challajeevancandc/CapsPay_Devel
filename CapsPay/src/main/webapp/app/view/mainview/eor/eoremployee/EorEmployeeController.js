@@ -1927,6 +1927,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					currentForm.eorEmployeeI9Dto.updateCount = me.lookupReference('eorEmployeeI9Form').getValues().updateCount;
 					currentForm.eorEmployeeI9Dto.deleted = 1;
 					me.prevEorEmployeeI9 = null;
+					me.eorEmployeeI9Detail = null;
 				} else {
 					currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
 				}
