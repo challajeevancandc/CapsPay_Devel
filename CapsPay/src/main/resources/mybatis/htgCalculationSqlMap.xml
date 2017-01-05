@@ -961,7 +961,6 @@
 		JOIN   CapsPay.hg_ot_rule_detail ot_detail WITH (NOLOCK) ON ot_detail.ot_rule_detail_id = ot_mult_det.ot_rule_detail_id
 		WHERE  ot_detail.Is_Deleted = 0
 		 	   AND ot_mult_det.rule_hours != 0
-		 	   AND ot_mult_det.Rule_Multiplier != 0
 		       AND ot_detail.ot_rule_detail_id = #{otRuleDetailId}
 	</select>
 	
@@ -977,7 +976,6 @@
 		JOIN   CapsPay.Hg_Ot_Rule_Header htgh ON htgh.Ot_Rule_Header_Id = ot_detail.Ot_Rule_Header_Id
 		WHERE  ot_detail.Is_Deleted = 0
 		 	   AND ot_mult_det.rule_hours != 0
-		 	   AND ot_mult_det.Rule_Multiplier != 0
 		 	   AND ot_detail.Day_Code = #{dayTypeCode}
 		       AND htgh.Ot_Rule_Header_Id = #{otRuleHeaderId};
 		        
