@@ -261,6 +261,7 @@ AS
                         occ_updated_on DESC,
                         projectemployeeid;
 
+	   IF OBJECT_ID('tempdb..#tmp_emp_details') IS NOT NULL
         SET @temp = ( SELECT    COUNT(*) AS tmp
                       FROM      #tmp_emp_details
                     );
