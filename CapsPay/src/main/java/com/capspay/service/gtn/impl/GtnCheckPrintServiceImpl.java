@@ -281,8 +281,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				processedJobs.add(job);
 			}
 		}
-		gtnCalculationService.updateZeroNetCheckAsCleared(getInvoiceGroupList(jobs, GtnConstants.PROCESSED));
-		
 		logger.info("printChecks - Completed");
 		return processedJobs;
 	}

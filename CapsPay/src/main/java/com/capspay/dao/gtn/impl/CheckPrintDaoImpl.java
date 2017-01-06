@@ -126,10 +126,4 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		sessionTemplate.update("checkPrintSqlMap.updateInvoiceGroupsForCheck", checkPrintingDtos);
 	}
 
-	@Override
-	public void updateZeroNetCheckAsCleared(List<GtnCheckPrintingDto> invoiceGroupList) throws Exception {
-		logger.info("CheckPrintDaoImpl -> updateZeroNetCheckAsCleared");
-		sessionTemplate.update("checkPrintSqlMap.updateZeroNetCheckAsCleared", invoiceGroupList);
-	}
-
 }

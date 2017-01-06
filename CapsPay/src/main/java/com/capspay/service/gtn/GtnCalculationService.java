@@ -128,7 +128,5 @@ public interface GtnCalculationService {
 	List<GtnReissuePaymentDto> getReissueEmployeeDetails(Long invoiceGroupId);
 
 	String getConsolidatedInvoiceNumber(Integer eorId);
-	
-	void updateZeroNetCheckAsCleared(List<GtnCheckPrintingDto> invoiceGroups) throws Exception;
 
 }
