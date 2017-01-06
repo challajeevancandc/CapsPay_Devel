@@ -49,5 +49,9 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			Helper.showMessage('Error', 'No Checks have been selected.', null, Ext.MessageBox.ERROR);
 			return;
 		}
+		if (me.lookupReference('effectiveDate').getValue() == null) {
+			Helper.showMessage('Error', 'Effective Date must be selected.', null, Ext.MessageBox.ERROR);
+			return;
+		}
 	}
 });
