@@ -2,6 +2,9 @@ package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
+import static com.capspay.utils.GtnConstants.RUNNING;
+import static com.capspay.utils.GtnConstants.PROCESSED;
+import static com.capspay.utils.GtnConstants.ERRORED;
 
 import java.util.List;
 
@@ -10,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.InvoiceDao;
@@ -102,15 +106,31 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	}
 	
 	@Override
-	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser) {
+	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser) throws Exception {
 		logger.info("InvoiceServiceImpl -> remapFringes");
 		PostGtnDto postGtnDto = new PostGtnDto(); 
 		try {
-			postGtnDto = invoiceDao.remapFringes(invoiceGroupId, updateUser);	
+			
+			updateInvoiceGroupStatus(invoiceGroupId, updateUser, RUNNING);
+			
+			// remap Fringes
+			postGtnDto = invoiceDao.remapFringes(invoiceGroupId, updateUser);
+			
+			if (postGtnDto.getProcedureReturnCode() < 0) {
+				updateInvoiceGroupStatus(invoiceGroupId, updateUser, ERRORED);
+			} else {
+				updateInvoiceGroupStatus(invoiceGroupId, updateUser, PROCESSED);
+			}
+			
 			return postGtnDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	private void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String status) {
+		invoiceDao.updateInvoiceGroupStatus(invoiceGroupId, updateUser, status);
 	}
 }

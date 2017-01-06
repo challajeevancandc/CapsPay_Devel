@@ -553,6 +553,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onRemapFringesBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0];
+		
+		var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord);
+		var invoiceStore = me.getStore('invoiceList').getAt(selectionIndex);
+		invoiceStore.set('invoiceGroupStatus', 'RUNNING');
+		invoiceStore.commit();
 
 		if (selectedRecord) {
 			var paramsObject = {
