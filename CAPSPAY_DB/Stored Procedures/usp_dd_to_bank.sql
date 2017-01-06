@@ -1,6 +1,7 @@
 CREATE PROCEDURE Capspay.usp_dd_to_bank (@P_Bank_Id    TINYINT,
                                          @P_Order_By   VARCHAR(100),
-                                         @P_Pageoffset BIGINT)
+                                         @P_Pageoffset BIGINT,
+								 @P_Filter_Param VARCHAR(200))
 AS
   BEGIN
   SET NOCOUNT ON;
@@ -21,6 +22,7 @@ AS
                  AND isnull(Pp.payment_status, '') = ''
                  AND ig.bank_id = @P_Bank_Id
                  AND Pp.payment_type = 'D'
+			  AND ps.Pay_Date=CONVERT(DATE,GETDATE())
 
       SELECT     Pp.check_number AS checkNumber,
                  Ps.payee AS employeeName,
@@ -30,7 +32,6 @@ AS
                  Inv.invoice_num AS invoiceId,
                  Pb.batch_id AS batchId,
                  Pp.amount AS checkAmount,
-                 CONVERT(DATE, GETDATE()) AS effectiveDate,
                  @Total_Rec_Count AS totalCount
       INTO #tmp_results
 	 FROM       Capspay.Pr_Invoice_Group ig
@@ -49,8 +50,9 @@ AS
                  AND isnull(Pp.payment_status, '') = ''
                  AND ig.bank_id = @P_Bank_Id
                  AND Pp.payment_type = 'D'
+			  AND ps.Pay_Date=CONVERT(DATE,GETDATE())
       
-	 SET @V_SQL='Select * From #tmp_results '+IIF(@P_Order_By IS NOT NULL, 'Order By '+@P_Order_By+' Offset '+Convert(Varchar,@P_Pageoffset)+' Rows Fetch Next 100 Rows Only ','Order By checkNumber Desc Offset '+Convert(Varchar,@P_Pageoffset)+' Rows Fetch Next 100 Rows Only')
+	 SET @V_SQL='Select * From #tmp_results Where 1=1 '+IIF(@P_Order_By IS NOT NULL, 'Order By '+@P_Order_By+' Offset '+Convert(Varchar,@P_Pageoffset)+' Rows Fetch Next 500 Rows Only ','Order By checkNumber Desc Offset '+Convert(Varchar,@P_Pageoffset)+' Rows Fetch Next 100 Rows Only')
 	 
 	 EXEC sp_executesql @V_SQL
   END
