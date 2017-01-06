@@ -52,7 +52,7 @@ AS
                  + CONVERT(VARCHAR, @P_Bank_Id)
                  + '
                  AND Pp.payment_type = ''D''
-			  AND ps.Pay_Date=''12/21/2016'' ) as a Where 1=1 '
+			  AND ps.Pay_Date=CONVERT(DATE, GETDATE())  ) as a Where 1=1 '
                  + @P_Filter_Param
 
       EXEC sp_executesql

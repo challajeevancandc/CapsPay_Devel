@@ -14,7 +14,7 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String checkAmount;
 	private String employeeName;
 	private String ssn;
-	private String customerNumber;
+	private String amCustomerNumber;
 	private int isSentToAccounting;
 	private Integer eorId;
 	private String effectiveDate;
@@ -84,12 +84,12 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.ssn = ssn;
 	}
 
-	public String getCustomerNumber() {
-		return customerNumber;
+	public String getAmCustomerNumber() {
+		return amCustomerNumber;
 	}
 
-	public void setCustomerNumber(String customerNumber) {
-		this.customerNumber = customerNumber;
+	public void setAmCustomerNumber(String amCustomerNumber) {
+		this.amCustomerNumber = amCustomerNumber;
 	}
 
 	public int getIsSentToAccounting() {

@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 	},
 	items : [{
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		region : 'center',
 		reference : 'directDepositAutomationGrid',
 		tbar : [{
@@ -49,10 +50,17 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				listConfig : {
 					minWidth : 350
 				},
-				name : 'bankId',
 				listeners : { 
 					select : 'onBankSelect' 
 				}
+			},{
+				xtype : 'datefield',
+				fieldLabel : 'Effective Date',
+				labelWidth : 90,
+				maxWidth : 200,
+				margin : '0 0 0 10',
+				format : 'Y-m-d',
+				name : 'effectiveDate'
 			}, {
 				xtype : 'button',
 				text : 'Generate DD File',
@@ -63,10 +71,8 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				} 
 			}]
 		}],
-		
-		enableDDCellEditing : true,		
 		selType:'checkboxmodel',
-        selModel: {
+		selModel: {
             checkOnly: true,
             mode: "MULTI"
         },
@@ -75,48 +81,58 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			storeName : '{directDepositAutomationList}'
 		},
 		columns : [{
+			text : 'Sent',
+			dataIndex : 'isSent',
+			minWidth : 100,
+			hidden : true
+		},{
 			text : 'Check #',
 			dataIndex : 'checkNumber',
-			minWidth : 100
+			minWidth : 100,
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Employee',
 			dataIndex : 'employeeName',
-			minWidth : 100
+			minWidth : 200,
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Employee #',
 			dataIndex : 'ssn',
-			minWidth : 100
+			minWidth : 100,
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Cust #',
-			dataIndex : 'customerNumber',
-			minWidth : 100
+			dataIndex : 'amCustomerNumber',
+			minWidth : 100,
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Inv Grp',
 			dataIndex : 'invoiceGroupId',
-			minWidth : 100
+			minWidth : 100,
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Invoice Number',
 			dataIndex : 'invoiceId',
-			minWidth : 100
+			flex : 1,
+			minWidth : 100,
+			filterField : true
 		}, {
 			text : 'Batch #',
 			dataIndex : 'batchId',
-			minWidth : 100
+			minWidth : 100,
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Check Amount',
 			dataIndex : 'checkAmount',
-			minWidth : 100
-		}, {
-			text : 'Effective Date',
-			dataIndex : 'effectiveDate',
+			flex : 1,
 			minWidth : 100,
-			editor : {
-				xtype : 'datefield',
-				allowBlank : false,
-				format : 'Y-m-d',
-				submitFormat : 'Y-m-d',
-				name : 'effectiveDate'
-			}
+			filterField : true
 		}],
 		bind : { 
 			store : '{directDepositAutomationList}'
