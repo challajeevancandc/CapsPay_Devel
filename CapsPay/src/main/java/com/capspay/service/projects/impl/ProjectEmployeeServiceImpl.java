@@ -314,6 +314,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								}
 							} else {
 								projectEmployee.setClientEmployeeId(duplicateClientEmployee.getClientEmployeeId());
+								employeeId = duplicateClientEmployee.getClientEmployeeId();
 							}
 							
 						} else {
@@ -326,6 +327,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 
 				if (employeeId == null || employeeId <= 0) {
+					// client Employee
 					projectEmployeeDto.setUpdateCount(-2);
 					projectEmployeeDto.setMessage("Employee not found");
 					return projectEmployeeDto;
