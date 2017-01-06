@@ -161,19 +161,19 @@
     </select>
     
     <select id="checkForExistingEmployee" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
-        SELECT TOP 1
-          cl.Eor_Id AS eorId,
-		  Last_Name AS lastName, 
-		  First_Name AS firstName,
-		  Eor_Employee_Id AS eorEmployeeId,
-		  Employee_Id AS emEmployeeId
-
-		FROM    CapsPay.Em_Employee em WITH (NOLOCK) 
-		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = em.Client_Id
-		WHERE   em.Client_Id = #{clientId}
-		        AND em.Am_Employee_Num = #{amEmployeeNumber}
-		        AND ISNULL(em.Eor_Employee_Id, 0) = #{eorEmployeeId}
-		        AND em.Is_Deleted = 0 AND cl.Is_Deleted = 0;
+	    SELECT TOP 1
+	            cl.Eor_Id AS eorId,
+	            Last_Name AS lastName,
+	            First_Name AS firstName,
+	            Eor_Employee_Id AS eorEmployeeId,
+	            Employee_Id AS clientEmployeeId
+	    FROM    CapsPay.Em_Employee em WITH ( NOLOCK )
+	            INNER JOIN CapsPay.Cl_Client cl WITH ( NOLOCK ) ON cl.Client_Id = em.Client_Id
+	    WHERE   em.Client_Id = #{clientId}
+	            AND em.Am_Employee_Num = #{amEmployeeNumber}
+	            AND ISNULL(em.Eor_Employee_Id, 0) = ISNULL(#{eorEmployeeId}, 0)
+	            AND em.Is_Deleted = 0
+	            AND cl.Is_Deleted = 0;
     </select>
     
     <select id="checkClientEmployeeInUse" parameterType="java.lang.Integer" resultType="java.lang.Integer">
