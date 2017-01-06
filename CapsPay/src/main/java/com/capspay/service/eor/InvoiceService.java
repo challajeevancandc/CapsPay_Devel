@@ -18,6 +18,6 @@ public interface InvoiceService {
 	
 	public Integer achDebitApprove(Long invoiceGroupId, Integer updateUser);
 	
-	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser);
+	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser) throws Exception;
 	
 }
