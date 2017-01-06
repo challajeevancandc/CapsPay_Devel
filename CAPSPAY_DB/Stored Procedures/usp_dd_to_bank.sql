@@ -27,7 +27,7 @@ AS
       SELECT     Pp.check_number AS checkNumber,
                  Ps.payee AS employeeName,
                  Ps.ssn AS ssn,
-                 cl.Am_Customer_Num AS customerNumber,
+                 cl.Am_Customer_Num AS amCustomerNumber,
                  Ig.invoice_group_id AS invoiceGroupId,
                  Inv.invoice_num AS invoiceId,
                  Pb.batch_id AS batchId,
