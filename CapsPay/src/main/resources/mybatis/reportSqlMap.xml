@@ -122,8 +122,7 @@
 	  FROM      ${sourceTable} t1
 	  WHERE     t1.Is_Deleted = 0
 	            ${searchValue}
-	  ORDER BY ${orderBy}
-	            OFFSET 0 ROWS FETCH NEXT 3000 ROWS ONLY;
+	  ORDER BY ${orderBy};
     </select>
     
     <select id="getSqlDataLimit" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
