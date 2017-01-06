@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_employee_check_inquiry] @P_Eor_Employee_Id   INT,
                                                         @P_Check_Num         INT,
@@ -227,9 +230,10 @@ AS
                    GROUP  BY
                     pp.pay_sheet_id,
                     tps.check_number),
-               Pay_sheet_check_amount_eft_amount(pay_sheet_id, checknumber, checkamount, eftamount, ps_amount)
+               Pay_sheet_check_amount_eft_amount(pay_sheet_id, checknumber, payment_type, checkamount, eftamount, ps_amount)
                AS (SELECT     pp.pay_sheet_id,
                               pp.check_number AS checkNumber,
+                              pp.payment_type,
                               SUM(iif(pp.payment_type = 'C', pp.amount, 0)) AS checkAmount,
                               SUM(iif(pp.payment_type = 'D', pp.amount, 0)) AS eftAmount,
                               SUM(pp.amount) AS ps_Amount
@@ -240,6 +244,7 @@ AS
                                                        AND pp.check_number = zz.check_number
                    GROUP      BY
                     pp.pay_sheet_id,
+                    pp.payment_type,
                     pp.check_number),
                Pay_sheet_void_check_amount(pay_sheet_id, checknumber, voidamount, voiddate)
                AS (SELECT     pp.pay_sheet_id,
@@ -318,6 +323,7 @@ AS
           LEFT OUTER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
           LEFT OUTER JOIN Pay_sheet_check_amount_eft_amount ps_ca_efa ON ps_ca_efa.pay_sheet_id = ps.pay_sheet_id
                                                                          AND ps_ca_efa.checknumber = zz.check_number
+                                                                         AND ps_ca_efa.payment_type = pp.payment_type
           LEFT OUTER JOIN Pay_sheet_void_check_amount ps_void ON ps_void.pay_sheet_id = ps.pay_sheet_id
                                                                  AND ps_void.checknumber = zz.check_number
           WHERE           pp.is_deleted = 0
@@ -393,4 +399,4 @@ AS
         DROP TABLE #tmp_results
   END
 
-GO
+Go 
