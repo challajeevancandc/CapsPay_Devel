@@ -25,9 +25,9 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/directDepositAutomation/getDirectDepositAutomationList", method = RequestMethod.GET)
 	@ResponseBody
-	public ResponseList<List<DirectDepositAutomationDto>> getDirectDepositAutomationList(Integer bankId, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize) throws Exception {
+	public ResponseList<List<DirectDepositAutomationDto>> getDirectDepositAutomationList(Integer bankId, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize, String filter) throws Exception {
 		logger.info("DirectDepositAutomationController -> getDirectDepositAutomationList - START");
-		List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationService.getDirectDepositAutomationList(bankId, startIndex, sortColumn, sortOrder, pageSize);
+		List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationService.getDirectDepositAutomationList(bankId, startIndex, sortColumn, sortOrder, pageSize, filter);
 		int totalRecords = 0;
 		if (directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
 			totalRecords = directDepositAutomationList.get(0).getTotalCount();
