@@ -60,7 +60,8 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				maxWidth : 200,
 				margin : '0 0 0 10',
 				format : 'Y-m-d',
-				name : 'effectiveDate'
+				name : 'effectiveDate',
+				reference : 'effectiveDate'
 			}, {
 				xtype : 'button',
 				text : 'Generate DD File',
