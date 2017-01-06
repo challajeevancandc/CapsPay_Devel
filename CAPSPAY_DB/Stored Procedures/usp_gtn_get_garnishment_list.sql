@@ -1,9 +1,11 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-GO
+SET Ansi_nulls ON
+Go
+
+SET Quoted_identifier ON
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
-                                                          @P_Pay_Date         DATE
+                                                         @P_Pay_Date         DATE
 AS
   BEGIN
       SET Nocount ON;
@@ -23,10 +25,8 @@ AS
           IF OBJECT_ID('tempdb..#zz_final_garn') IS NOT NULL
             DROP TABLE #zz_final_garn
 
-		  IF OBJECT_ID('tempdb..#zz_final_garn_dist') IS NOT NULL
+          IF OBJECT_ID('tempdb..#zz_final_garn_dist') IS NOT NULL
             DROP TABLE #zz_final_garn_dist
-
-		  
 
           SELECT          DISTINCT
                           emp.eor_employee_id AS eorEmployeeId,
@@ -85,7 +85,7 @@ AS
                           emp_garn.eor_employee_garnishment_id AS eorEmployeeGarnishmentId,
                           emp_garn.priority AS priority,
                           garn_type.garnishment_type AS garnishmentType,
-					 garn_type.garnishment_type_id AS garnishmentTypeId,
+                          garn_type.garnishment_type_id AS garnishmentTypeId,
                           CASE
                             WHEN garn_type.garnishment_type = 'CHILD_SUPPORT' THEN
                               concat(COALESCE(emp_garn.case_identifier, ''), ' ', COALESCE(emp_garn.order_identifier, ''))
@@ -114,6 +114,9 @@ AS
                           CASE
                             WHEN COALESCE(emp_garn.pay_cycle, '') > ' ' THEN
                               CASE
+                                WHEN garn_type.garnishment_type_id = 4
+                                      OR garn_type.garnishment_type_id = 3 THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                                 WHEN emp_garn.pay_cycle = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
                                 WHEN emp_garn.pay_cycle = 'BW'
@@ -132,6 +135,9 @@ AS
                               END
                             ELSE
                               CASE
+                                WHEN garn_type.garnishment_type_id = 4
+                                      OR garn_type.garnishment_type_id = 3 THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                                 WHEN emp.pay_frequency = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
                                 WHEN emp.pay_frequency = 'BW'
@@ -181,7 +187,7 @@ AS
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Garnishment emp_garn ON emp.eor_employee_id = emp_garn.eor_employee_id
                                                                           AND emp.pay_frequency = emp_garn.pay_cycle
-																		  AND COALESCE(emp_garn.Expiry_Date, '2099-12-31')  > @P_Pay_Date
+                                                                          AND COALESCE(emp_garn.expiry_date, '2099-12-31') > @P_Pay_Date
           LEFT JOIN       Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
                                                                    AND garn_type.is_deleted = 0
           LEFT JOIN       Capspay.Pr_Garnishment_Type credit_garn_type ON credit_garn_type.garnishment_type_id = emp_garn.credit_garnishment_type_id
@@ -244,7 +250,7 @@ AS
                           emp_garn.eor_employee_garnishment_id AS eorEmployeeGarnishmentId,
                           emp_garn.priority AS priority,
                           garn_type.garnishment_type AS garnishmentType,
-					 garn_type.garnishment_type_id AS garnishmentTypeId,
+                          garn_type.garnishment_type_id AS garnishmentTypeId,
                           CASE
                             WHEN garn_type.garnishment_type = 'CHILD_SUPPORT' THEN
                               concat(COALESCE(emp_garn.case_identifier, ''), ' ', COALESCE(emp_garn.order_identifier, ''))
@@ -273,6 +279,9 @@ AS
                           CASE
                             WHEN COALESCE(emp_garn.pay_cycle, '') > ' ' THEN
                               CASE
+                                WHEN garn_type.garnishment_type_id = 4
+                                      OR garn_type.garnishment_type_id = 3 THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                                 WHEN emp_garn.pay_cycle = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
                                 WHEN emp_garn.pay_cycle = 'BW'
@@ -291,6 +300,9 @@ AS
                               END
                             ELSE
                               CASE
+                                WHEN garn_type.garnishment_type_id = 4
+                                      OR garn_type.garnishment_type_id = 3 THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                                 WHEN emp.pay_frequency = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
                                 WHEN emp.pay_frequency = 'BW'
@@ -340,7 +352,7 @@ AS
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Garnishment emp_garn ON emp.eor_employee_id = emp_garn.eor_employee_id
                                                                           AND emp.pay_frequency = emp_garn.pay_cycle
-																		  AND COALESCE(emp_garn.Expiry_Date, '2099-12-31')  > @P_Pay_Date
+                                                                          AND COALESCE(emp_garn.expiry_date, '2099-12-31') > @P_Pay_Date
           LEFT JOIN       Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
                                                                    AND garn_type.is_deleted = 0
           LEFT JOIN       Capspay.Pr_Garnishment_Type credit_garn_type ON credit_garn_type.garnishment_type_id = emp_garn.credit_garnishment_type_id
@@ -382,25 +394,25 @@ AS
             emp_garn.eor_employee_garnishment_id,
             ps.pay_sheet_id
 
-		  SELECT *
-		  INTO   #zz_final_garn
-		  FROM   #temp_garn
-		  UNION ALL
-		  SELECT *
-		  FROM   #temp_garn_irs_support 
+          SELECT *
+          INTO   #zz_final_garn
+          FROM   #temp_garn
+          UNION ALL
+          SELECT *
+          FROM   #temp_garn_irs_support
 
-	     SELECT DISTINCT
-		  t1.eorEmployeeId, t1.garnishmentTypeId
-	     INTO #zz_final_garn_dist
-		 FROM #zz_final_garn t1
+          SELECT DISTINCT
+                 t1.eoremployeeid,
+                 t1.garnishmenttypeid
+          INTO   #zz_final_garn_dist
+          FROM   #zz_final_garn t1
 
           SELECT     garn.*,
                      COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
-                     (grs.totalgross - COALESCE(tax.totaltax, 0) - COALESCE(canadaTax, 0)) AS disposibleIncome,
+                     (grs.totalgross - COALESCE(tax.totaltax, 0) - COALESCE(canadatax, 0)) AS disposibleIncome,
                      COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount,
-				 ISNULL(emp_garn_credit.amount,0) AS garnishmentCreditAmount,
-				 emp_garn_max.maximumGarnishmentPercent
-
+                     isnull(emp_garn_credit.amount, 0) AS garnishmentCreditAmount,
+                     emp_garn_max.maximumgarnishmentpercent
           FROM       #zz_final_garn garn
           INNER JOIN (SELECT     sheet.eor_employee_id,
                                  SUM(tcg.g_gross) AS totalGross
@@ -417,7 +429,7 @@ AS
                                  AND tcg.is_taxable = 1
                       GROUP      BY
                        sheet.eor_employee_id) grs ON grs.eor_employee_id = garn.eoremployeeid
-          LEFT JOIN (SELECT     sheet.eor_employee_id,
+          LEFT JOIN  (SELECT     sheet.eor_employee_id,
                                  SUM(tax.amount) AS totalTax
                       FROM       Capspay.Ps_Eor_Tax tax
                       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
@@ -432,25 +444,25 @@ AS
                                  AND tax.is_employee_tax = 1
                       GROUP      BY
                        sheet.eor_employee_id) tax ON tax.eor_employee_id = garn.eoremployeeid
-
-		LEFT JOIN (SELECT     sheet.eor_employee_id,
-                                 SUM(tcd.Amount) AS canadaTax
+          LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                 SUM(tcd.amount) AS canadaTax
                       FROM       Capspay.Tc_Timecard_Deduction tcd
                       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                AND tcha.is_deleted = 0
                       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
-				  INNER JOIN CapsPay.Pr_Deduction_Type pd ON pd.Deduction_Type_Id = tcd.Deduction_Type_Id AND pd.Is_Deleted = 0
+                      INNER JOIN Capspay.Pr_Deduction_Type pd ON pd.deduction_type_id = tcd.deduction_type_id
+                                                                 AND pd.is_deleted = 0
                       WHERE      tcd.is_deleted = 0
                                  AND tch.is_deleted = 0
                                  AND isnull(tcha.is_negative_adjustment, 0) = 0
                                  AND sheet.is_deleted = 0
-                                 AND sheet.invoice_group_id = @P_Invoice_Group_Id                                 
-						   AND pd.Deduction_Class_Id = 13
+                                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
+                                 AND pd.deduction_class_id = 13
                       GROUP      BY
                        sheet.eor_employee_id) can_tax ON can_tax.eor_employee_id = garn.eoremployeeid
-
-          LEFT JOIN  (SELECT     sheet.eor_employee_id,t1.eorEmployeeGarnishmentId, 
+          LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                 t1.eoremployeegarnishmentid,
                                  SUM(pd.amount) AS ytdGarnishmentAmount
                       FROM       Capspay.Ps_Deduction pd
                       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
@@ -462,7 +474,9 @@ AS
                                  AND ig.is_deleted = 0
                                  AND ig.is_sent_to_accounting = 1
                       GROUP      BY
-                       sheet.eor_employee_id, t1.eorEmployeeGarnishmentId) ytd ON ytd.eor_employee_id = garn.eoremployeeid AND ytd.eorEmployeeGarnishmentId = garn.eorEmployeeGarnishmentId
+                       sheet.eor_employee_id,
+                       t1.eoremployeegarnishmentid) ytd ON ytd.eor_employee_id = garn.eoremployeeid
+                                                           AND ytd.eoremployeegarnishmentid = garn.eoremployeegarnishmentid
           LEFT JOIN  (SELECT     sheet.eor_employee_id,
                                  SUM(sheet.net_amount) AS periodNetAmount
                       FROM       Capspay.Ps_Pay_Sheet sheet
@@ -486,24 +500,30 @@ AS
                                            AND sheet.pay_period_sa = t1.workperiod))
                       GROUP      BY
                        sheet.eor_employee_id) periodNet ON periodNet.eor_employee_id = garn.eoremployeeid
-          LEFT JOIN  (SELECT t1.eorEmployeeId, t1.garnishmentTypeId,
-                             SUM(garn_cred.amount) AS amount
-                      FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
-				  INNER JOIN #zz_final_garn_dist t1 ON t1.eorEmployeeId = garn_cred.Eor_Employee_Id AND t1.garnishmentTypeId = garn_cred.garnishment_type_id
-				  WHERE garn_cred.Is_Deleted = 0 
-				  GROUP BY  t1.eorEmployeeId, t1.garnishmentTypeId
-		) emp_garn_credit ON garn.eorEmployeeId = emp_garn_credit.eorEmployeeId AND garn.garnishmentTypeId = emp_garn_credit.garnishmentTypeId
-		INNER JOIN (SELECT t1.eorEmployeeId, t1.garnishmentTypeId,
-                             MAX(t1.ccpaMax) AS maximumGarnishmentPercent
-                      FROM #zz_final_garn t1 				  
-				  GROUP BY  t1.eorEmployeeId, t1.garnishmentTypeId
-	     ) emp_garn_max  ON emp_garn_max.eorEmployeeId = garn.eorEmployeeId AND emp_garn_max.garnishmentTypeId = garn.garnishmentTypeId
+          LEFT JOIN  (SELECT     t1.eoremployeeid,
+                                 t1.garnishmenttypeid,
+                                 SUM(garn_cred.amount) AS amount
+                      FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
+                      INNER JOIN #zz_final_garn_dist t1 ON t1.eoremployeeid = garn_cred.eor_employee_id
+                                                           AND t1.garnishmenttypeid = garn_cred.garnishment_type_id
+                      WHERE      garn_cred.is_deleted = 0
+                      GROUP      BY
+                       t1.eoremployeeid,
+                       t1.garnishmenttypeid) emp_garn_credit ON garn.eoremployeeid = emp_garn_credit.eoremployeeid
+                                                                AND garn.garnishmenttypeid = emp_garn_credit.garnishmenttypeid
+          INNER JOIN (SELECT t1.eoremployeeid,
+                             t1.garnishmenttypeid,
+                             MAX(t1.ccpamax) AS maximumGarnishmentPercent
+                      FROM   #zz_final_garn t1
+                      GROUP  BY
+                       t1.eoremployeeid,
+                       t1.garnishmenttypeid) emp_garn_max ON emp_garn_max.eoremployeeid = garn.eoremployeeid
+                                                             AND emp_garn_max.garnishmenttypeid = garn.garnishmenttypeid
           ORDER      BY
             garn.eoremployeeid,
             -- garn.garnishmenttype,
-            garn.priority;		
+            garn.priority;
       END Try
-
 
       BEGIN Catch
           SET @V_Error = error_number()
@@ -511,5 +531,4 @@ AS
 
           RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
       END Catch
-  END
-GO
+  END 
