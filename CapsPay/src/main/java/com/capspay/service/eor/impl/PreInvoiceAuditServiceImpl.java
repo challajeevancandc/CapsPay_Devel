@@ -135,7 +135,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
 			String status = gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser);
 			if (PROCESSED.equalsIgnoreCase(status)) {
-				if (!paymentService.processReissuePayments(invoiceGroupId, updateUser)) {
+				if (!paymentService.processReissuePayments(invoiceGroupId, updateUser, 0)) {
 					status = ERRORED;
 				}
 			}
@@ -408,7 +408,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// process employee payment
 			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "ProcessPayment");
-			if (!paymentService.processEmployeePayments(invoiceGroupId, updateUser)) {
+			if (!paymentService.processEmployeePayments(invoiceGroupId, updateUser, isFinalized)) {
 				return ERRORED;
 			}
 			

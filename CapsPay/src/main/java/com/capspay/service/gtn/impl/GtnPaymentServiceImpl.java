@@ -57,7 +57,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public boolean processEmployeePayments(Long invoiceGroupId, Integer updateUser) throws Exception {
+	public boolean processEmployeePayments(Long invoiceGroupId, Integer updateUser, int isFinalized) throws Exception {
 		logger.info("processEmployeePayments - Started");
 		List<GtnPaymentDto> paymentList = gtnCalculationService.getPaymentList(invoiceGroupId);
 		
@@ -505,7 +505,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         			
         			if (net.compareTo(BigDecimal.ZERO) > 0 || (net.compareTo(BigDecimal.ZERO) == 0 && prevIsVoidCheck ==0)) {
         				// Insert Calculated Payment
-        				checkForPayments(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevPaySheetId, prevIsPayExpenseSepCheck, net, updateUser);
+        				checkForPayments(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevPaySheetId, prevIsPayExpenseSepCheck, net, updateUser, isFinalized);
         			} else if (net.compareTo(BigDecimal.ZERO) < 0 && !ADJUSTMENT_TYPE_VOID.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
         				if (net.compareTo(deductions) < 0) {
         					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
@@ -533,7 +533,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public boolean processReissuePayments(Long invoiceGroupId, Integer updateUser) throws Exception {
+	public boolean processReissuePayments(Long invoiceGroupId, Integer updateUser, int isFinalized) throws Exception {
 		logger.info("processReissuePayments - started");
 		List<GtnReissuePaymentDto> reissuePayments = gtnCalculationService.getReissueEmployeeDetails(invoiceGroupId);
 		
@@ -542,7 +542,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			for (GtnReissuePaymentDto gtnReissuePaymentDto : reissuePayments) {
 				checkForPayments(invoiceGroupId, gtnReissuePaymentDto.getEorEmployeeId(), gtnReissuePaymentDto.getSsn(),
 						gtnReissuePaymentDto.getEmployeeName(), gtnReissuePaymentDto.getPaySheetId(),
-						gtnReissuePaymentDto.getIsPayExpenseSepCheck(), gtnReissuePaymentDto.getTotalNet(), updateUser);
+						gtnReissuePaymentDto.getIsPayExpenseSepCheck(), gtnReissuePaymentDto.getTotalNet(), updateUser, isFinalized);
 			}
 		}
 		logger.info("processReissuePayments - Completed");
@@ -555,14 +555,14 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	}
 	
 	private void checkForPayments(final Long invoiceGroupId, final Integer eorEmployeeId, 
-			final String ssn, final String employeeName, final Long paySheetId, int isPayExpenseSepCheck, BigDecimal totalNet, int updateUser) throws Exception {
+			final String ssn, final String employeeName, final Long paySheetId, int isPayExpenseSepCheck, BigDecimal totalNet, int updateUser, int isFinalized) throws Exception {
 		logger.info("checkForPayments - Started");
 		
 		int paymentNumber = 1;
 		List<GtnEmployeePaymentDto> employeeCheckInfo = new ArrayList<GtnEmployeePaymentDto>();
 		
 		if (totalNet.compareTo(BigDecimal.ZERO) == 0) { 
-			employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+			employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, isFinalized));
 		} else {
 			List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationService.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
 			
@@ -576,12 +576,12 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						
 						if (gtnEmployeePaymentDto.getLimitAmount().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getLimitAmount()) >= 0) {
 							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getLimitAmount(), gtnEmployeePaymentDto.getLimitAmount(), 
-									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, isFinalized));
 							
 							net = net.subtract(gtnEmployeePaymentDto.getLimitAmount());
 						} else {
 							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, net, gtnEmployeePaymentDto.getLimitAmount(), 
-									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, isFinalized));
 							net = BigDecimal.ZERO;
 						}
 						
@@ -592,11 +592,11 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 				
 				if (net.compareTo(BigDecimal.ZERO) > 0) {
 				 	// Insert any remaining amount or initial zero amount as a Check @ Work Week level
-					employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+					employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, isFinalized));
 				}
 			} else {
 				// No payment set up. Let print live check
-				employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+				employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, isFinalized));
 			}
 		}
 		

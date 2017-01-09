@@ -2021,7 +2021,7 @@ public class GtnServiceHelper {
 	
 	public static GtnEmployeePaymentDto saveToPaymentDto(int paymentNumber, final Long paySheetId,  final String paymentType, BigDecimal netAmount, BigDecimal limitAmount, int isExpense, 
 			final String bankName, final String bankRoute, final String accountType, final String BankAccount, 
-			int updateUser) {
+			int updateUser, int isFinalized) {
 		logger.info("saveToPaymentDto - Started");
 		GtnEmployeePaymentDto employeePayment = new GtnEmployeePaymentDto();
 		employeePayment.setPaymentNumber(paymentNumber);
@@ -2034,6 +2034,8 @@ public class GtnServiceHelper {
 		employeePayment.setBankName(bankName);
 		employeePayment.setBankRoute(bankRoute);
 		employeePayment.setAccountType(accountType);
+		employeePayment.setIsFinalize(isFinalized);
+		
 		logger.info("saveToPaymentDto - Completed");
 		return employeePayment;
 	}
