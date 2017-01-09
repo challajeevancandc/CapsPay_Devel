@@ -75,6 +75,17 @@ public class SickTimeAccrualRulesServiceImpl implements SickTimeAccrualRulesServ
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesComboList() throws Exception {
+		logger.info("SickTimeAccrualRulesServiceImpl -> getSickTimeAccrualRulesComboList");
+		try {
+			return sickTimeAccrualRulesDao.getSickTimeAccrualRulesComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	public void setSickTimeAccrualRulesDao(SickTimeAccrualRulesDao sickTimeAccrualRulesDao) {
 		this.sickTimeAccrualRulesDao = sickTimeAccrualRulesDao;

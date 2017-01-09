@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.SickTimeAccrualRulesDao;
+import com.capspay.dto.rules.SickTimeAccrualRulesDto;
 import com.capspay.model.rules.SickTimeAccrualRules;
 
 /**
@@ -27,6 +30,9 @@ public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessiontemplate;
+	
 	/**
 	 * Get Sick Time Accrual Rules list
 	 */
@@ -56,6 +62,12 @@ public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
 			e.printStackTrace();
 		}
 		return sickTimeAccrualRules;
+	}
+	
+	@Override
+	public List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesComboList() {
+		logger.info("SickTimeAccrualRulesDaoImpl -> getSickTimeAccrualRulesComboList");
+		return sessiontemplate.selectList("clientSickTimeAccrualRuleSqlMap.getSickTimeAccrualRulesComboList");
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

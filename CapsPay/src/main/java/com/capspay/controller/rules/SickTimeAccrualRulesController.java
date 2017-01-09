@@ -56,6 +56,13 @@ public class SickTimeAccrualRulesController  extends ErrorHandlingController {
 		return this.sickTimeAccrualRulesService.saveOrUpdateSickTimeAccrualRules(sickTimeAccrualRulesDto);
 	}
 
+	@RequestMapping(value = "/sickTimeAccrualRulesController/getSickTimeAccrualRulesComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesComboList() throws Exception {
+		logger.info("SickTimeAccrualRulesComboController -> getSickTimeAccrualRulesComboList");
+		return sickTimeAccrualRulesService.getSickTimeAccrualRulesComboList();
+	}
+	
 	public void setSickTimeAccrualRulesService(SickTimeAccrualRulesService sickTimeAccrualRulesService) {
 		this.sickTimeAccrualRulesService = sickTimeAccrualRulesService;
 	}

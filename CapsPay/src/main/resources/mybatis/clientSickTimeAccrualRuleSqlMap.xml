@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientSickTimeAccrualRuleSqlMap">
+
+    <select id="getSickTimeAccrualRulesComboList" resultType="com.capspay.dto.rules.SickTimeAccrualRulesDto">
+		SELECT s.rule_id AS sickTimeAccrualRuleId,
+		       s.rule_name AS ruleName
+		FROM   Capspay.Sick_Time_Accrual_Rule s
+		WHERE  s.is_deleted = 0
+		       AND s.is_active = 1
+		ORDER  BY
+		  s.rule_name
+    </select>
+    
+    <select id="getClientSickTimeAccrualRulesList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.ClientSickTimeAccrualRulesDto">
+		SELECT     cs.client_sick_time_accrual_rule_id AS clientSickTimeAccrualRuleId,
+		           cs.sick_time_rule_id AS sickTimeAccrualRuleId,
+		           st.Rule_Name AS ruleName,
+		           cs.client_id AS clientId,
+		           cs.max_accrual_per_year AS maximumAccrualPerYear,
+		           cs.updated_on AS updateDatetime,
+		           cs.updated_by AS updateUser,
+		           cs.update_count AS updateCount,
+		           su.User_Id AS userId
+		FROM       Capspay.Client_Sick_Time_Accrual_Rule cs
+		INNER JOIN Capspay.Sys_Security_User su ON su.security_user_id = cs.updated_by
+		INNER JOIN CapsPay.Sick_Time_Accrual_Rule st ON st.Rule_Id = cs.sick_time_rule_id
+		WHERE      cs.client_id = #{clientId}
+		           AND cs.is_deleted = 0 
+    </select>
+    
+</mapper>

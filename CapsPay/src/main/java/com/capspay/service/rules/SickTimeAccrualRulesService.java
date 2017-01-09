@@ -9,4 +9,6 @@ public interface SickTimeAccrualRulesService {
 	List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesList() throws Exception;
 
 	SickTimeAccrualRulesDto saveOrUpdateSickTimeAccrualRules(SickTimeAccrualRulesDto sickTimeAccrualRulesDto) throws Exception;
+	
+	List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesComboList() throws Exception;
 }
