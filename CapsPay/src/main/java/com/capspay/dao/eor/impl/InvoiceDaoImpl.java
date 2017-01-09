@@ -199,14 +199,4 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return postGtnDto;
 	}
 
-	@Override
-	public void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String status) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("updateUser", updateUser);
-		params.put("status", status);
-		sessionTemplate.selectOne("invoiceSqlMap.updateInvoiceGroupStatus", params);
-		
-	}
-	
 }

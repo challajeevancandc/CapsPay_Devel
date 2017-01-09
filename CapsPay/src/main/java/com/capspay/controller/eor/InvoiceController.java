@@ -1,5 +1,9 @@
 package com.capspay.controller.eor;
 
+import static com.capspay.utils.GtnConstants.ERRORED;
+import static com.capspay.utils.GtnConstants.PROCESSED;
+import static com.capspay.utils.GtnConstants.RUNNING;
+
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -17,6 +21,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.service.eor.InvoiceService;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.utils.ResponseList;
 
 @RestController
@@ -26,6 +31,9 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@Autowired
 	InvoiceService invoiceService;
+	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
 
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
 	@ResponseBody
@@ -73,7 +81,19 @@ public class InvoiceController extends ErrorHandlingController {
 	public @ResponseBody
 	PostGtnDto remapFringes(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser) throws Exception {
 		logger.info("InvoiceController -> remapFringes");
-		return invoiceService.remapFringes(invoiceGroupId, updateUser);
+		PostGtnDto postGtnDto = new PostGtnDto();
+		gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, RUNNING);
+		
+		//Remap Fringe TK values
+		postGtnDto = invoiceService.remapFringes(invoiceGroupId, updateUser);
+		
+		if (postGtnDto.getProcedureReturnCode() < 0) {
+			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, ERRORED);
+		} else {
+			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, PROCESSED);
+		}
+		
+		return postGtnDto;
 	}
 	
 }
