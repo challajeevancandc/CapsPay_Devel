@@ -3,8 +3,6 @@ CREATE TABLE CapsPay.Client_Sick_Time_Accrual_Rule
  Sick_Time_Rule_Id INT,
  Client_Id INT,
  Max_Accrual_Per_Year INT, 
- Created_On DATETIME DEFAULT GETDATE(),
- Created_By INT,
  Update_On DATETIME DEFAULT GETDATE(),
  Updated_By INT,
  Update_Count INT,
