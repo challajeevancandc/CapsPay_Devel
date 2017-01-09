@@ -1,9 +1,9 @@
 CREATE TABLE CapsPay.Client_Sick_Time_Accrual_Rule
-(Client_Sick_Time_Accrual_Rule_Id INT,
+(Client_Sick_Time_Accrual_Rule_Id INT IDENTITY(1,1),
  Sick_Time_Rule_Id INT,
  Client_Id INT,
  Max_Accrual_Per_Year INT, 
- Update_On DATETIME DEFAULT GETDATE(),
+ Updated_On DATETIME DEFAULT GETDATE(),
  Updated_By INT,
  Update_Count INT,
  Is_Deleted BIT DEFAULT 0)
