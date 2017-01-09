@@ -2157,7 +2157,8 @@ AS
             SET    direct_deposit_memo_amount = (SELECT SUM(direct_deposit_amount)
                                                  FROM   #tworkingclone2
                                                  WHERE  #tworkingclone2.payment_type = 'D'
-                                                        AND #tworkingclone2.pay_sheet_id = #tworking.pay_sheet_id)
+                                                        AND #tworkingclone2.pay_sheet_id = #tworking.pay_sheet_id
+											 AND ISNULL(#tworkingclone2.void_status,0)=ISNULL(#tworking.void_status,0))
             WHERE  payment_type = 'C';
 
             UPDATE #tworking
@@ -2176,7 +2177,7 @@ AS
       ELSE
         BEGIN
             WITH Ps_dd_bank_detials ( pay_sheet_id, amount, split )
-                 AS (SELECT t1.pay_sheet_id,
+                 AS (SELECT ISNULL(t1.pay_sheet_reprint_id,t1.pay_sheet_id) AS pay_sheet_id,
                             SUM(t1.direct_deposit_amount) AS amount,
                             STUFF((SELECT CONCAT(t2.dd_bank_name, ' : ', t2.direct_deposit_amount, '<br>')
                                    FROM   #tworkingclone2 t2
