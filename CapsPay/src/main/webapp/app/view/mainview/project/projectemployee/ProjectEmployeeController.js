@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		/*var eorEmployeeId = me.lookupReference('projectEmployeeGrid').getSelectionModel().getSelection()[0].data.eorEmployeeId;*/
 		var eorEmployeeId = me.lookupReference('txtEorEmployeeId').getValue();
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-		if (eorEmployeeId) {
+		if (eorEmployeeId && eorEmployeeId != 0) {
 			// get the tabitem and remove it from tabpanel after eor change
 			var employeeTab = Ext.ComponentQuery.query('eor-eoremployee', tabPanel)[0];
 			if (employeeTab != undefined) {
