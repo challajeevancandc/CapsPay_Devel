@@ -137,7 +137,7 @@ AS
                     emp_m.Last_Name,
                     emp_m.First_Name,
                     emp_m.Middle_Initial,
-                    concat(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name) AS Payee,
+                    IIF(emp.Employee_Type_Id=2,CONCAT(ISNULL(loc_corp.Corp_Name,''),' /FSO ',emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),CONCAT(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name)) AS Payee,
                     res_address.eor_employee_address_id AS eor_employee_address_res_id,
                     mail_address.eor_employee_address_id AS eor_employee_address_mail_id,
                     ps.eor_employee_w4_fed_id,
@@ -163,7 +163,8 @@ AS
                                                                     AND mail_address.is_deleted = 0
                                                                     AND mail_address.is_latest = 1
                                                                     AND mail_address.addr_type = 'M'
-          WHERE     ps.is_deleted = 0
+          LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND loc_corp.Is_Deleted=0
+		WHERE     ps.is_deleted = 0
 
           --Updating temp table with reissued pay_sheet_id
           UPDATE #tmp_keys

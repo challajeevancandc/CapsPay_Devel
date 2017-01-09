@@ -323,7 +323,7 @@ AS
           LEFT OUTER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
           LEFT OUTER JOIN Pay_sheet_check_amount_eft_amount ps_ca_efa ON ps_ca_efa.pay_sheet_id = ps.pay_sheet_id
                                                                          AND ps_ca_efa.checknumber = zz.check_number
-                                                                         AND ps_ca_efa.payment_type = pp.payment_type
+                                                                         AND ISNULL(ps_ca_efa.payment_type,'') = ISNULL(pp.payment_type,'')
           LEFT OUTER JOIN Pay_sheet_void_check_amount ps_void ON ps_void.pay_sheet_id = ps.pay_sheet_id
                                                                  AND ps_void.checknumber = zz.check_number
           WHERE           pp.is_deleted = 0
