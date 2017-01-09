@@ -1407,7 +1407,8 @@ AS
              CONVERT(DECIMAL(18, 2), SUM(iap_amount)) AS iap_amount,
              is_negative_adjustment,
              is_dga,
-             fringe_effective_date
+             fringe_effective_date,
+		   CONVERT(DECIMAL(18, 2), SUM(leg_edu)) AS leg_edu
       INTO   #tmp_ded
       FROM   (
              --fringes
@@ -1422,7 +1423,8 @@ AS
                         iif((frl.is_incl_vacation = 1
                              AND frl.is_incl_holiday = 0
                              AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
-                        max_fringe_effective_date.fringe_effective_date
+                        max_fringe_effective_date.fringe_effective_date,
+				    0 AS leg_edu
              FROM       Capspay.Pr_Invoice inv
              INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                AND pb.is_deleted = 0
@@ -1468,14 +1470,15 @@ AS
                          pb.batch_id,
                          ps.eor_employee_id,
                          max_tcg_sched_occ.schedule_occupation_id,
-                         iif((UPPER(ded_class.description) like '%UNION DUES%'
-                               OR ded_type.description like '%UNION DUES%'), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
+                         iif(((UPPER(ded_class.description) like '%UNION DUES%'
+                               OR ded_type.description like '%UNION DUES%') AND ISNULL(ded_type.Deduction_Type,'') NOT LIKE '%LEGEDUC%'), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
                          iif((UPPER(ded_class.description) like '%401K%'
                                OR ded_type.description like '%401k%'), isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
                          0.00 AS iap_amount,
                          isnull(tcha.is_negative_adjustment, 0),
                          0 AS is_dga,
-                         max_fringe_effective_date.fringe_effective_date
+                         max_fringe_effective_date.fringe_effective_date,
+                         iif(ISNULL(ded_type.Deduction_Type,'') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu
               FROM       #tmp_tch_keys tchk
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tchk.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
@@ -1525,7 +1528,8 @@ AS
       SELECT     gross.*,
                  d.union_dues AS dues,
                  [d].[401k] AS deductions_401k,
-                 iap_amount AS IAP
+                 iap_amount AS IAP,
+			  d.leg_edu AS leg_edu
       INTO       #tmp_gross_results
       FROM       (SELECT '01-empdtl' AS record_type,
                          invoice_num AS invoice_num,
@@ -1618,7 +1622,7 @@ AS
                                AND d.is_dga = gross.is_dga_vacation
                                AND isnull(d.fringe_effective_date, '') = isnull(gross.fringe_effective_date, '')
 
-      --WHERE (d.fringe_effective_date IS NOT NULL OR d.union_dues!=0 OR d.[401k]!=0 OR d.iap_amount!=0)
+      
       SELECT          '02-feedtot' AS record_type,
                       CASE
                         WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
@@ -1881,7 +1885,8 @@ AS
                        SUM(iap) AS IAP,
                        tcg.fringe_effective_date,
                        tcg.contract_id,
-                       tcg.union_local_id
+                       tcg.union_local_id,
+				   SUM(tcg.leg_edu) AS leg_edu
              FROM      #tmp_gross_results tcg
              LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
              GROUP     BY
@@ -1937,7 +1942,8 @@ AS
               --fringes
               SELECT *,
                      NULL AS contract_id,
-                     NULL AS union_local_id
+                     NULL AS union_local_id,
+				 0 AS leg_edu
               FROM   #tmp_fringe_results) AS a
 
       UPDATE #tmp_results
@@ -2050,7 +2056,8 @@ AS
              benefit_group,
              iif(record_type = 'fringe', NULL, work_dates) AS work_dates,
              fringe_effective_date,
-             @V_Param_String AS parameters
+             @V_Param_String AS parameters,
+		   leg_edu
       FROM   #tmp_results
       WHERE  (@P_Rate_Group_From IS NULL
                OR rate_group IN (SELECT rate_group_id
