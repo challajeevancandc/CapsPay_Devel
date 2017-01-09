@@ -215,7 +215,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 		List<GtnEmployeePaymentDto> employeeCheckInfo = new ArrayList<GtnEmployeePaymentDto>();
 		
 		if (totalNet.compareTo(BigDecimal.ZERO) == 0) { 
-			employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+			employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, 1));
 		} else {
 			List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationDao.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
 			
@@ -229,12 +229,12 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						
 						if (gtnEmployeePaymentDto.getLimitAmount().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getLimitAmount()) >= 0) {
 							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getLimitAmount(), gtnEmployeePaymentDto.getLimitAmount(), 
-									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, 1));
 							
 							net = net.subtract(gtnEmployeePaymentDto.getLimitAmount());
 						} else {
 							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, net, gtnEmployeePaymentDto.getLimitAmount(), 
-									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, 1));
 							net = BigDecimal.ZERO;
 						}
 						
@@ -245,11 +245,11 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 				
 				if (net.compareTo(BigDecimal.ZERO) > 0) {
 				 	// Insert any remaining amount or initial zero amount as a Check @ Work Week level
-					employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+					employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, 1));
 				}
 			} else {
 				// No payment set up. Let print live check
-				employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+				employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, 1));
 			}
 		}
 		
@@ -281,6 +281,11 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 				payment.setCreatedOn(DateUtil.getFullDate());
 				payment.setUpdatedOn(DateUtil.getFullDate());
 				payment.setUpdatedBy(gtnEmployeePaymentDto.getUpdatedBy());
+				
+				if (gtnEmployeePaymentDto.getIsFinalize() == 1 && payment.getAmount() != null && payment.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+					payment.setPaymentStatus("C");
+					payment.setClearedDateTime(new Date());
+				}
 				
 				if (payment.getBankId() == null || payment.getBankId() == 0) {
 					payment.setBankId(null);

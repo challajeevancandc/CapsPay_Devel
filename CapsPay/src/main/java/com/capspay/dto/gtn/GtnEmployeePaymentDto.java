@@ -59,6 +59,8 @@ public class GtnEmployeePaymentDto implements Serializable {
 	private int sequence;
 	
 	private BigDecimal netAmount = BigDecimal.ZERO;
+	
+	private int isFinalize = 0;
 
 	public Long getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -266,6 +268,14 @@ public class GtnEmployeePaymentDto implements Serializable {
 
 	public void setNetAmount(BigDecimal netAmount) {
 		this.netAmount = netAmount;
+	}
+
+	public int getIsFinalize() {
+		return isFinalize;
+	}
+
+	public void setIsFinalize(int isFinalize) {
+		this.isFinalize = isFinalize;
 	}
 
 }
