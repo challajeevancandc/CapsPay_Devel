@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var me = this;
 		var eorEmployeeId = me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.eorEmployeeId;
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-		if (eorEmployeeId) {
+		if (eorEmployeeId && eorEmployeeId != 0) {
 			// get the tabitem and remove it from tabpanel after eor change
 			var employeeTab = Ext.ComponentQuery.query('eor-eoremployee', tabPanel)[0];
 			if (employeeTab != undefined) {
