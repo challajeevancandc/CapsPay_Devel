@@ -33,6 +33,4 @@ public interface InvoiceDao {
 	
 	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser);
 
-	public void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String status);
-	
 }
