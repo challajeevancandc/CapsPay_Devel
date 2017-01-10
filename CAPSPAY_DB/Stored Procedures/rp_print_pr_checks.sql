@@ -2189,7 +2189,7 @@ AS
                      WHERE  t1.payment_type = 'D'
                             AND void_status = 0
                      GROUP  BY
-                      t1.pay_sheet_id)
+                      ISNULL(t1.pay_sheet_reprint_id,t1.pay_sheet_id))
             UPDATE #tworking
             SET    direct_deposit_memo_amount = clone.amount,
                    direct_deposit_split = CASE
