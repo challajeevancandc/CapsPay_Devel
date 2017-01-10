@@ -1,0 +1,1 @@
+UPDATE CapsPay.Rp_Report SET file_name='alpha_deduction_register_aeg.jasper', is_crystal=0 WHERE report_id=616
