@@ -199,6 +199,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 	},
 
 	performConsolidateGtnProcess : function(viewController, paramsObject, currentForm, currentGrid) {
+		var me = this;
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : 'gtnController/performConsolidateGtnProcess',
@@ -208,7 +209,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
-					viewController.reloadGrid(currentGrid, currentForm);
+					if (me.lookupReference('consolidateListGrid')) {
+						me.reloadGrid(me.lookupReference('consolidateListGrid'), me.lookupReference('consolidateForm'));
+					}
 					Helper.showMessage('Info', "Batch(es) " + result.batchList + " are now Invoice Group " + result.invoiceGroupId, null, Ext.MessageBox.ALERT);
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
