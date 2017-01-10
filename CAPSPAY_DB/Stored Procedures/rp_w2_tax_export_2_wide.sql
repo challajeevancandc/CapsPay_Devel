@@ -23,19 +23,101 @@ AS
 	  /*
 
 
+SELECT eor_employee_id from capspay.eo_eor_employee where is_deleted = 0 and eor_employee_master_id = 1580672;
+select ps.employee_type_id, ps.eor_employee_id, ps.ssn, dt.description, sum(d.amount) amount, sum(amount_calculated_on) amount_calculated_on
+from capspay.pr_invoice_group ig (NOLOCK)
+join capspay.ps_pay_sheet ps  (NOLOCK)
+	on ig.invoice_group_id = ps.invoice_group_id
+	and ig.is_sent_to_accounting = 1
+	and YEAR(ps.pay_date) = 2016
+join capspay.tc_timecard_header tch (NOLOCK)
+	ON tch.pay_sheet_id = ps.pay_sheet_id
+	AND tch.is_deleted = 0
+join capspay.tc_timecard_deduction d (NOLOCK)
+	on tch.timecard_header_id = d.timecard_header_id
+	and d.is_deleted = 0
+JOIN capspay.pr_deduction_type dt (NOLOCK)
+	ON d.deduction_type_id = dt.deduction_type_id
+	and dt.is_deleted = 0 
+	and dt.deduction_type = 'TAX-LOUISIANA'
+group by ps.employee_type_id, ps.eor_employee_id, ps.ssn, dt.description
+
+
+						select ps.eor_employee_id ,
+							ps.ssn,
+							left(pt.description, 35) as description, 
+							pt.Pay_Type as mastertax_code,
+							SUM(ISNULL(tcg.g_gross, 0)) AS amount,
+							0 AS wages
+						FROM   capspay.pr_invoice_group ig
+								Join capspay.ps_pay_sheet ps  (NOLOCK)
+								on ig.invoice_group_id = ps.invoice_group_id
+								and ig.is_sent_to_accounting = 1
+								and YEAR(ps.pay_date) = 2016
+							join capspay.tc_timecard_header tch (NOLOCK)
+								ON tch.pay_sheet_id = ps.pay_sheet_id
+								AND tch.is_deleted = 0
+							join capspay.tc_timecard_gross tcg (NOLOCK)
+								on tch.timecard_header_id = tcg.timecard_header_id
+								and tcg.is_deleted = 0
+							JOIN capspay.pr_pay_type pt (NOLOCK)
+								ON tcg.pay_type_id = pt.pay_type_id
+								and pt.is_deleted = 0 
+								and pt.pay_type = '426'
+							group by ps.eor_employee_id, 
+								ps.ssn, 
+								pt.description, 
+								pt.pay_type, 
+								YEAR(ps.pay_date)
+
+
+						select c.client_name,
+							ps.eor_employee_id ,
+							ps.ssn,
+							left(pt.description, 35) as description, 
+							pt.Pay_Type as mastertax_code,
+							SUM(ISNULL(tcg.g_gross, 0)) AS amount,
+							0 AS wages
+						FROM   capspay.pr_invoice_group ig
+								Join capspay.ps_pay_sheet ps  (NOLOCK)
+								on ig.invoice_group_id = ps.invoice_group_id
+								and ig.is_sent_to_accounting = 1
+								and YEAR(ps.pay_date) = 2016
+							join capspay.tc_timecard_header tch (NOLOCK)
+								ON tch.pay_sheet_id = ps.pay_sheet_id
+								AND tch.is_deleted = 0
+							join capspay.tc_timecard_gross tcg (NOLOCK)
+								on tch.timecard_header_id = tcg.timecard_header_id
+								and tcg.is_deleted = 0
+							JOIN capspay.pr_pay_type pt (NOLOCK)
+								ON tcg.pay_type_id = pt.pay_type_id
+								and pt.is_deleted = 0 
+								and pt.pay_type = '192'
+							JOIN capspay.pa_batch ba on ba.batch_id = tch.batch_id
+								and ba.is_deleted = 0
+							JOIN capspay.cl_project p on ba.project_id = p.project_id
+								and p.is_deleted = 0
+							JOIN capspay.cl_client c on p.client_id = c.client_id
+								and c.is_deleted = 0
+							group by c.client_name, ps.eor_employee_id, 
+								ps.ssn, 
+								pt.description, 
+								pt.pay_type, 
+								YEAR(ps.pay_date)
+
+
+
 DECLARE @RC int
-DECLARE @P_Eor_Id varchar(50) = '3'
+DECLARE @P_Eor_Id varchar(50) = '1'
 DECLARE @P_Client_Id varchar(50)
 DECLARE @P_Project_Id varchar(50)
-DECLARE @P_Ssn_From varchar(12) = '000-00-0000'
-DECLARE @P_Ssn_To varchar(12) = '000-00-0000'
-DECLARE @P_Year char(4) = '2016-01-01'
+DECLARE @P_Ssn_From varchar(12) = '434153312'
+DECLARE @P_Ssn_To varchar(12) = '434153312'
+DECLARE @P_Year char(4) = '2016'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
 DECLARE @P_Is_Reissued varchar(10) = '1'
 DECLARE @P_Is_Static varchar(10) = '0'
-
--- TODO: Set parameter values here.
 
 EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide] 
    @P_Eor_Id
@@ -48,18 +130,10 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
   ,@P_User_Id
   ,@P_Is_Reissued
   ,@P_Is_Static
-GO
-select * from capspay.sys_security_user where security_user_id = 707 and is_deleted = 0;
-
-
-update capspay.sys_security_user set is_enforce_password_expire = 1, last_pwd_updated_date = '2016-12-22 10:17:26.933', is_locked = 0, num_of_failed_attempts = 0, salt = '[B@738a7e58', password_hash='e8cbcd7dfe9f8bb96f4b35023e7ec389ff142d7d3c96d2bba45a81c3c62055977d531c0aba0e63b5964a5efe4ab63064d908bc8f166d0a99572e9887ac4c0738' where security_user_id = 707 and is_deleted = 0;
-
-select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_name = 'PAI';
-
 	  */
       DECLARE
         @Ppaydate_From DATETIME = '2016-01-01 00:00:00',
-        @Ppaydate_To   DATETIME = '2016-09-30 23:59:59';
+        @Ppaydate_To   DATETIME = '2016-12-31 23:59:59';
 
 		IF @P_Year IS NOT NULL
 		BEGIN
@@ -107,6 +181,11 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
 
 
 
+      IF OBJECT_ID('tempdb..#tmp_la_sit') IS NOT NULL
+        DROP TABLE #tmp_ee_taxes;
+
+      IF OBJECT_ID('tempdb..#tmp_la_sit_exclude') IS NOT NULL
+        DROP TABLE #tmp_ee_taxes;
 
 
       IF OBJECT_ID('tempdb..#tmp_ee_taxes') IS NOT NULL
@@ -330,15 +409,18 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
       WHERE      ig.eor_id = @P_Eor_Id
                  AND ig.is_finalized = 1
                  AND ig.is_sent_to_accounting = 1
-                 -- AND YEAR(ps.pay_date) = @P_Year
-				 AND ps.pay_date BETWEEN @Ppaydate_From AND @Ppaydate_to
+                 AND YEAR(ps.pay_date) = @P_Year
+				 -- AND ps.pay_date BETWEEN @Ppaydate_From AND @Ppaydate_to
                  AND ig.eor_id = @P_Eor_Id
                  AND et.employee_type NOT LIKE '%CORP%'
                  AND ((@P_Ssn_From IS NULL
                        OR (emp_master.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
 				 -- OR (ee.eor_employee_id in (select ideor_employee from dbo.w2_external_reporting_item where pay_date = '2016-12-31')))
-				 or (emp_master.ssn in ('001461529', '001660069', '002727555', '005807970', '029422271', '029681035', '045762330')))
-      GROUP      BY
+				 -- or (emp_master.ssn in ('435028981', '464960243', '434153312', '478042710', '663673430', '032548540', '439337658', '434390697', '257278289', '612336885', '561750867', '070920564', '453940871', '438451976'))
+				  -- or (emp_master.ssn in ('430693038', '639287736', '556951879', '569735605', '024589671', '486572742'))
+				  -- or (emp_master.ssn in ('225237659', '558792566', '497801693','430693038', '639287736', '556951879', '569735605', '024589671', '486572742', '626191416', '548939220', '430693038', '412451394', '489640073', '517212228', '249501960', '556951879', '603907617', '342809854', '277566759', '156668175', '620109754', '366709123'))
+				 )
+				 GROUP      BY
         ig.eor_id,
         ps.pay_sheet_id,
         ee.eor_employee_id,
@@ -732,6 +814,39 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
               emp_master.ssn,
               YEAR(ps.pay_date);
 
+
+/* louisiana sit tax fit */
+
+			SELECT tax_type_id, tax_type
+			INTO #tmp_la_sit
+			FROM capspay.pr_tax_type 
+			WHERE is_deleted = 0
+				AND state = 'LA'
+				AND Mastertax_Code = 'LASIT'
+				AND is_employer = 0;
+
+
+            SELECT DISTINCT tax.ps_eor_tax_id
+			INTO #tmp_la_sit_exclude
+            FROM       #tmp_all_keys k
+				join capspay.ps_pay_sheet ps  (NOLOCK)
+					on k.idpay_sheet = ps.pay_sheet_id
+				join capspay.tc_timecard_header tch (NOLOCK)
+					ON tch.pay_sheet_id = ps.pay_sheet_id
+					AND tch.is_deleted = 0
+				join capspay.tc_timecard_deduction d (NOLOCK)
+					on tch.timecard_header_id = d.timecard_header_id
+					and d.is_deleted = 0
+				JOIN capspay.pr_deduction_type dt (NOLOCK)
+					ON d.deduction_type_id = dt.deduction_type_id
+					and dt.is_deleted = 0 
+					and dt.deduction_type = 'TAX-LOUISIANA-W2'
+				JOIN capspay.ps_eor_tax tax (NOLOCK)
+					ON tax.timecard_header_id = tch.timecard_header_id
+						AND tax.is_deleted = 0
+				JOIN #tmp_la_sit ON #tmp_la_sit.tax_type_id = tax.tax_type_id
+					AND tax.amount = 0
+
             SELECT     ee.eor_employee_id AS ideor_employee,
                        emp_master.ssn,
                        YEAR(ps.pay_date) AS tax_year,
@@ -775,6 +890,7 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
                                                  AND tt.is_deleted = 0
                                                  AND tax.is_employee_tax = 1
             WHERE      tax.country = 'US'
+				AND tax.ps_eor_tax_id NOT IN (SELECT ps_eor_tax_id FROM #tmp_la_sit_exclude)
             GROUP      BY
               tax.state,
               tax.country,
@@ -789,6 +905,75 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
               tt.is_fed,
               tt.is_state,
               tt.is_local;
+
+			  -- SELECT * FROM capspay.pr_deduction_type where deduction_type = 'TAX-LOUISIANA'
+
+
+
+
+
+
+            INSERT INTO       #tmp_ee_taxes
+				(ideor_employee,
+                 ssn,
+                 tax_year,
+                 record_type,
+                 tax_state,
+                 tax_country,
+                 tax_type,
+                 mastertax_code,
+				 tax_class,
+                 tax_description,
+                 taxable_wages,
+                 gross_wages,
+                 tax_amount
+				)
+            SELECT     ps.eor_employee_id AS ideor_employee,
+                       ps.ssn,
+                       YEAR(ps.pay_date) AS tax_year,
+                       'TAXES     ' AS record_type,
+                       ISNULL('L6', SPACE(2)) AS tax_state,
+                       ISNULL('US', SPACE(10)) AS tax_country,
+                       LEFT(CONCAT('SIT-', ISNULL(dt.description, '')), 50) as tax_type,
+                       LEFT(ISNULL(dt.deduction_type, ''), 30) as mastertax_code,
+                       'EE-STATE' AS tax_class,
+                       dt.description AS tax_description,
+                       SUM(ISNULL(amount_calculated_on, 0)) AS taxable_wages,
+                       SUM(ISNULL(amount_calculated_on, 0)) AS gross_wages,
+                       SUM(ISNULL(d.amount, 0)) AS tax_amount
+            FROM       #tmp_all_keys k
+				join capspay.ps_pay_sheet ps  (NOLOCK)
+					on k.idpay_sheet = ps.pay_sheet_id
+				join capspay.tc_timecard_header tch (NOLOCK)
+					ON tch.pay_sheet_id = ps.pay_sheet_id
+					AND tch.is_deleted = 0
+				join capspay.tc_timecard_deduction d (NOLOCK)
+					on tch.timecard_header_id = d.timecard_header_id
+					and d.is_deleted = 0
+				JOIN capspay.pr_deduction_type dt (NOLOCK)
+					ON d.deduction_type_id = dt.deduction_type_id
+					and dt.is_deleted = 0 
+					and dt.deduction_type = 'TAX-LOUISIANA-W2'
+				group by ps.eor_employee_id, ps.ssn, dt.description, dt.deduction_type, YEAR(ps.pay_date);
+
+
+--			SELECT * FROM #tmp_ee_taxes;
+/*
+			SELECT * 
+            FROM       #tmp_all_keys k
+				join capspay.ps_pay_sheet ps  (NOLOCK)
+					on k.idpay_sheet = ps.pay_sheet_id
+				join capspay.tc_timecard_header tch (NOLOCK)
+					ON tch.pay_sheet_id = ps.pay_sheet_id
+					AND tch.is_deleted = 0
+				join capspay.tc_timecard_deduction d (NOLOCK)
+					on tch.timecard_header_id = d.timecard_header_id
+					and d.is_deleted = 0
+				JOIN capspay.pr_deduction_type dt (NOLOCK)
+					ON d.deduction_type_id = dt.deduction_type_id
+					and dt.is_deleted = 0 
+					and dt.deduction_type = 'TAX-LOUISIANA-W2'
+*/
 
             SELECT     ee.eor_employee_id AS ideor_employee,
                        emp_master.ssn,
@@ -1104,8 +1289,8 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
             INTO   #tmp_box14_items
             FROM   (SELECT ideor_employee,
                            ssn,
-                           CONCAT(sdi_state, 'SDI') AS tax_description,
-                           mastertax_code,
+                           LEFT(CONCAT(sdi_state, 'SDI', SPACE(30)), 20) AS tax_description,
+                           LEFT(mastertax_code, 20) AS mastertax_code,
                            SUM(sdi_amount) amount,
                            SUM(sdi_wages) wages
                     FROM   #tmp_w2_raw
@@ -1194,8 +1379,8 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
                     UNION ALL
                     SELECT ideor_employee,
                            ssn,
-                           deduction_description AS tax_description,
-                           deduction_class_description AS mastertax_code,
+                           LEFT(CONCAT(deduction_description, SPACE(35)), 20) AS tax_description,
+                           LEFT(CONCAT(deduction_class_description, SPACE(30)), 20) AS mastertax_code,
                            SUM(ISNULL(deduction_amount, 0)) amount,
                            SUM(ISNULL(deduction_wages, 0)) wages
                     FROM   #tmp_deductions
@@ -1224,12 +1409,99 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
                       mastertax_code,
                       box15
                     HAVING
-                      SUM(box16) > 0) t_box14_items
+                      SUM(box16) > 0
+					  union all
+						select k.ideor_employee,
+							ps.ssn,
+							'Medical Fringe Benefit' as description, 
+							LEFT('Medical Fringe Benefit', 20) as mastertax_code,
+							SUM(ISNULL(tcg.g_gross, 0)) AS amount,
+							0 AS wages
+						FROM   #tmp_all_keys k
+								Join capspay.ps_pay_sheet ps  (NOLOCK)
+								on k.idpay_sheet = ps.pay_sheet_id
+							join capspay.tc_timecard_header tch (NOLOCK)
+								ON tch.pay_sheet_id = ps.pay_sheet_id
+								AND tch.is_deleted = 0
+							join capspay.tc_timecard_gross tcg (NOLOCK)
+								on tch.timecard_header_id = tcg.timecard_header_id
+								and tcg.is_deleted = 0
+							JOIN capspay.pr_pay_type pt (NOLOCK)
+								ON tcg.pay_type_id = pt.pay_type_id
+								and pt.is_deleted = 0 
+								and pt.pay_type = '413'
+							group by k.ideor_employee, 
+								ps.ssn, 
+								pt.description,
+								YEAR(ps.pay_date)
+					  
+					  union all
+						select k.ideor_employee,
+							ps.ssn,
+							'Medical Fringe Benefit' as description, 
+							LEFT('Medical Fringe Benefit', 20) as mastertax_code,
+							SUM(ISNULL(tcg.g_gross, 0)) AS amount,
+							0 AS wages
+						FROM   #tmp_all_keys k
+								Join capspay.ps_pay_sheet ps  (NOLOCK)
+								on k.idpay_sheet = ps.pay_sheet_id
+							join capspay.tc_timecard_header tch (NOLOCK)
+								ON tch.pay_sheet_id = ps.pay_sheet_id
+								AND tch.is_deleted = 0
+							join capspay.tc_timecard_gross tcg (NOLOCK)
+								on tch.timecard_header_id = tcg.timecard_header_id
+								and tcg.is_deleted = 0
+							JOIN capspay.pr_pay_type pt (NOLOCK)
+								ON tcg.pay_type_id = pt.pay_type_id
+								and pt.is_deleted = 0 
+								and pt.pay_type = '426'
+							group by k.ideor_employee, 
+								ps.ssn, 
+								pt.description,
+								YEAR(ps.pay_date)
+					  union all
+						select k.ideor_employee,
+							ps.ssn,
+							'Medical Fringe Benefit' as description, 
+							LEFT('Medical Fringe Benefit', 20) as mastertax_code,
+							SUM(ISNULL(tcg.g_gross, 0)) AS amount,
+							0 AS wages
+						FROM   #tmp_all_keys k
+								Join capspay.ps_pay_sheet ps  (NOLOCK)
+								on k.idpay_sheet = ps.pay_sheet_id
+							join capspay.tc_timecard_header tch (NOLOCK)
+								ON tch.pay_sheet_id = ps.pay_sheet_id
+								AND tch.is_deleted = 0
+							join capspay.tc_timecard_gross tcg (NOLOCK)
+								on tch.timecard_header_id = tcg.timecard_header_id
+								and tcg.is_deleted = 0
+							JOIN capspay.pr_pay_type pt (NOLOCK)
+								ON tcg.pay_type_id = pt.pay_type_id
+								and pt.is_deleted = 0 
+								and pt.pay_type IN ('192')
+							JOIN capspay.pa_batch ba
+								ON tch.batch_id = ba.batch_id
+								AND ba.is_deleted = 0
+							JOIN capspay.cl_project p
+								ON ba.project_id = p.project_id
+								AND p.is_deleted = 0
+							JOIN CAPSPAY.cl_client c
+								ON p.client_id = c.client_id
+								AND c.is_deleted = 0
+								AND (c.client_name like '%green day%' OR c.client_name like '%EBPM%')
+							group by k.ideor_employee, 
+								ps.ssn, 
+								pt.description,
+								YEAR(ps.pay_date)
+					 ) t_box14_items
+								
             ORDER  BY
               ssn,
               ideor_employee,
               mastertax_code,
               tax_description;
+
+	        
 
             SELECT ideor_employee,
                    ssn,
@@ -1381,7 +1653,10 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
                                      INNER JOIN CapsPay.Eo_Eor_Employee_Address ee ON #tmpkeys2.ideor_employee = ee.eor_employee_id
                                                                                       AND ee.is_deleted = 0
                                                                                       AND (ISNULL(ee.addr_line_1, '') != ''
-                                                                                           AND ee.addr_type = 'M')
+                                                                                           AND ee.addr_type = 'M'
+																						   AND ee.is_latest = 1
+																						   AND ee.is_mailing_active = 1
+																						   )
                                      GROUP      BY
                                       #tmpkeys2.ideor_employee) mail ON res.ideor_employee = mail.ideor_employee) addr
             JOIN   #tmpkeys3 ON #tmpkeys3.ideor_employee = addr.ideor_employee
@@ -1585,7 +1860,9 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
             FROM   #tmp_w2_final
                    JOIN CapsPay.Aa_Eor_State eor_state ON #tmp_W2_Final.box15_state_1 = eor_state.state
                                                           AND #tmp_W2_Final.ideor = eor_state.eor_id;
-
+            
+			UPDATE #tmp_w2_final SET box15_state_id_1 = '7699853002', box15_state_1 = 'LA' WHERE box15_state_1 = 'L6';
+			UPDATE #tmp_w2_final SET box15_state_id_2 = '7699853002', box15_state_2 = 'LA' WHERE box15_state_2 = 'L6';
             UPDATE #tmp_w2_final
             SET    #tmp_w2_final.box12a_amount = #tmp_Box12_Items.amount,
                    #tmp_w2_final.box12a_code = #tmp_Box12_Items.w2_code
@@ -2054,6 +2331,11 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
             FROM   #tmp_w2_final
                    JOIN #any_work_dates ON #tmp_W2_Final.ideor_employee = #any_Work_Dates.ideor_employee;
 
+
+
+			UPDATE #tmp_w2_final SET box3 = 118500.00 WHERE box3 between 118490 and 118510 and box4 = 7347;
+			-- UPDATE #tmp_w2_final SET box14a_amount = 106742 WHERE box14a_amount between 106742 and 106742 and box14a_amount = 960.68 and box14a_code = 'CASDI';
+
             SELECT ideor,
                    ideor_employee,
                    ssn,
@@ -2166,148 +2448,47 @@ select * from w2_external_reporting_item where pay_date = '2016-12-31' and show_
               w2.ideor_employee,
               w2.ee_record_number;
         END
+
+
+
+--		select * from #tmp_la_sit_exclude;
+
+		
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit' and TABLE_SCHEMA = 'zz_tables')
+			DROP TABLE zz_tables.w2_federal_static
+		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_federal_static FROM #tmp_w2_federal w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit_exclude' and TABLE_SCHEMA = 'zz_tables')
+			DROP TABLE zz_tables.w2_federal_static
+		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_federal_static FROM #tmp_w2_federal w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 		
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_federal_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_federal_static
-		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_federal_static FROM #tmp_w2_federal w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_federal_static FROM #tmp_w2_federal w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 		
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_state_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_state_static
-		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_state_static FROM #tmp_w2_state w2   JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_state_static FROM #tmp_w2_state w2   JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_local_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_local_static
-		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_local_static FROM #tmp_w2_local w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_local_static FROM #tmp_w2_local w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box10_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box10_static
-		SELECT eemast.last_name, eemast.first_name, eemast.ssn, w2.*  INTO zz_tables.w2_box10_static FROM #tmp_box10_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		-- SELECT eemast.last_name, eemast.first_name, eemast.ssn, w2.*  INTO zz_tables.w2_box10_static FROM #tmp_box10_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box12_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box12_static
-		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box12_static FROM #tmp_box12_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box12_static FROM #tmp_box12_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box14_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box14_static
-		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box14_static FROM #tmp_box14_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box14_static FROM #tmp_box14_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box11_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box11_static
-		SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box11_static FROM #tmp_nqdc_wages w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
-		
-
-
-		/*
-
-
-
-INSERT INTO [dbo].[w2_external_reporting_item] (ssn, last_name, pay_date, description, production_company, w2_code, amount)
-CAPS	436750059	Alex Akhaga	 5,953.32 	
-CAPS	436786982	Christine Berthiaume	 5,953.38 	
-CAPS	439153919	Jennifer Clavo	 5,955.90 	
-CAPS	432273833	Laura Cottingim	 5,955.90 	
-CAPS	140823700	Kelly Crochet	 795.15 	
-CAPS	437814705	Elizabeth Drumm	 4,284.45 	
-CAPS	438948349	Rhonda Ford	 5,955.90 	
-CAPS	595423193	William Foster	 5,955.84 	
-CAPS	291445708	Susan Mock Gallup	 5,955.90 	
-CAPS	156500429	Matthew Goldman	 5,955.84 	
-CAPS	601453638	Vallerie Guillet 	 5,955.84 	
-CAPS	437734728	Sarah Hartzog	 10,913.34 	
-CAPS	523737061	Nicole Harvey	 5,953.32 	
-CAPS	433274454	Carrie Hood	 5,955.90 	
-CAPS	434799857	Tracy Jones	 5,953.32 	
-CAPS	434676214	Wes Keith	 5,953.38 	
-CAPS	152460826	Nancy Kohn	 5,953.38 	
-CAPS	562756657	Kristina Little	 6,461.76 	
-CAPS	434751499	Thea Mars	 5,953.38 	
-CAPS	437771333	Jeff Martinez	 5,953.32 	
-CAPS	435049622	Linda Martin-Patin	 5,955.90 	
-CAPS	564815403	Elyse Macaulay	 5,953.38 	
-CAPS	194726834	Kate Mason	 5,953.32 	
-CAPS	434818427	Margaret McConnell	 1,112.58 	
-CAPS	490825122	Andy Neubauer	 5,953.38 	
-CAPS	435150146	Michelle Nugent	 5,955.90 	
-CAPS	466870186	Rachel Ornelas 	 5,955.84 	
-CAPS	439715826	Monique Owumi	 5,953.38 	
-CAPS	594686236	Libra Pealer	 9,214.26 	
-CAPS	434714228	Dana Perry	 8,812.42 	
-CAPS	439825453	Tague Richardson	 5,955.90 	
-CAPS	426678903	Heather Roberts	 5,953.32 	
-CAPS	428118351	Dixie Rubin	 5,955.90 	
-CAPS	434706308	George Rucker	 2,660.97 	
-CAPS	189620506	Christine Santangelo	 12,173.40 	
-CAPS	260929755	Mary Schelfhaudt	 5,955.90 	
-CAPS	436670468	Kate Sarphie	 5,953.38 	
-CAPS	261298611	Elizabeth Schoenberg	 5,953.38 	
-CAPS	408538830	Myron Scott	 5,953.38 	
-CAPS	433137669	Reginald Toussaint	 5,955.90 	
-CAPS	435215077	Karl Washington	 5,953.38 	
-CAPS	423150532	Kelli Welch	 5,953.38 	
-CAPS	040807390	Christine White	 5,955.84 	
-CAPS	436617672	Nicole Williamson	 5,955.84 	
-CAPS	436176671	Gail Wilson	 5,955.90 	
-CAPS	433874380	Marion Wineinger	 1,112.58 	
-CAPS	423982810	George Wright	 5,955.84 	
-CAPS	590200469	Emilee Wunsch	 5,953.38 	
-CAPS	312-96-0908	Mamta Trivedi	6076.32	slim pic
-CAPS	439-65-2117	Chad Gray	6076.32	slim pic
-CAPS	616-84-0449	Peggy Murray	2531.8	slim pic
-CAPS	561-53-0380	Gabrielle Stein	6076.32	slim pic
-CAPS	115540034	Frances Borden	6076.32	
-CAPS	117786033	Anais Schindler	3038.16	
-CAPS	133807747	Genevieve Bozak	3038.16	
-CAPS	595925221	Alexandra Korfin	3038.16	
-CAPS	019743549	Matthew Corrigan	1012.72	
-CAPS	089680889	Thomas Hugues	18844.68	
-CAPS	089826045	Sarah Appelbaum	3038.16	
-PAI	120763784	Jessica Berry	3991.75	Jake Berry
-PAI	590535205	Britain Johnson-Berry	2338.17	Jake Berry
-PAI	347720524	Jordan Kurland	8364.44	Zeitgeist Artist Management
-PAI	566756910	Joe Goldberg	5556.19	Zeitgeist Artist Management
-PAI	334900620	John  Cregan	6320.34	Zeitgeist Artist Management
-PAI	606666443	Eric Chen	5222.96	Zeitgeist Artist Management
-PAI	241714355	Heather Mallorie Lynch	2061.56	Zeitgeist Artist Management
-
-
-
-
-
-		select * from [dbo].[w2_external_reporting_item] where pay_date = '2016-12-31' and show_name = 'PAI' order by ssn;
-
-
-		select * from zz_tables.w2_federal_static order by ssn
-		select * from zz_tables.w2_state_static order by ssn
-		select * from zz_tables.w2_local_static order by ssn
-		select * from zz_tables.w2_box10_static order by ssn
-		select * from zz_tables.w2_box11_static order by ssn
-		select * from zz_tables.w2_box12_static order by ssn
-		select * from zz_tables.w2_box14_static order by ssn
-
-
-		select * from zz_tables.w2_box12_static where ssn = '605404677'
-		select * from capspay.pr_deduction_class;
-select * from [CapsPay].[Pr_Deduction_Type] where is_deleted = 0 order by description;
-		select dt.*, d.* from 
-		capspay.pr_invoice_group ig
-		join capspay.pr_invoice inv 
-			on ig.invoice_group_id = inv.invoice_group_id
-			and ig.is_deleted = 0
-		join capspay.ps_pay_sheet ps
-			on ig.invoice_group_id = ps.invoice_group_id
-				and ps.is_deleted = 0
-		join capspay.tc_timecard_header tch
-			on ps.pay_sheet_id = tch.pay_sheet_id
-			and tch.is_deleted = 0
-		join capspay.tc_timecard_deduction d
-			on tch.timecard_header_id = d.timecard_header_id
-			and d.is_deleted = 0
-		join capspay.pr_deduction_type dt 
-			on dt.deduction_type_id = d.deduction_type_id
-				and dt.is_deleted = 0
-		where ps.pay_date between '2016-01-01' and '2016-09-30' 
-		and ps.ssn = '605404677'
-		*/
+		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box11_static FROM #tmp_nqdc_wages w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
   END 
