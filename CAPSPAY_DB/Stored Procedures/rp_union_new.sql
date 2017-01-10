@@ -402,7 +402,13 @@ AS
 
       IF @P_Union_Local_Id_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Union: ', CONVERT(VARCHAR(Max), @P_Union_Local_Id_From))
+            SET @V_Param_String = concat(@V_Param_String, 'Union: ', (SELECT STUFF((SELECT DISTINCT
+                                                                                         concat(';', ulc.union_id)
+                                                                                  FROM   Capspay.Ax_Union_Local ulc
+                                                                                  JOIN   #tmp_union_local_id tu ON tu.union_local_id = ulc.union_local_id
+                                                                                  ORDER  BY
+                                                                                   concat(';', ulc.union_id)
+                                                                                  FOR Xml Path ('')), 1, 1, '') AS union_id), ';    ')
         END
 
       IF @P_Contract_Id_From IS NOT NULL
