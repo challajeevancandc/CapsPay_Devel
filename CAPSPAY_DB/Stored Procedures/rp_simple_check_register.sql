@@ -671,7 +671,7 @@ AS
       FROM   #tmp_scr_chk_dep
       WHERE  is_reissue = 0
               OR (is_reissue = 1
-                  AND payment_status != 'V')
+                  AND ISNULL(payment_status,'') != 'V')
       GROUP  BY
         #tmp_Scr_Chk_Dep.pay_sheet_id,
         CASE
