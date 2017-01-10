@@ -87,6 +87,9 @@ $P{pPrintParams}]]>
 	<variable name="report_ded_amount_total" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{ndedamt}]]></variableExpression>
 	</variable>
+	<variable name="jobtrans" class="java.lang.String">
+		<variableExpression><![CDATA[$F{caggregateby}.equals( "Job" ) ? $F{cjobno} : ($F{cjobno} + "/" + $F{cinvtrans} )]]></variableExpression>
+	</variable>
 	<group name="caggregate">
 		<groupExpression><![CDATA[$F{caggregate}+$F{ccustprodno}]]></groupExpression>
 		<groupHeader>
@@ -137,7 +140,7 @@ $P{pPrintParams}]]>
 		<groupExpression><![CDATA[$F{cdeddesc}]]></groupExpression>
 		<groupHeader>
 			<band height="12">
-				<printWhenExpression><![CDATA[$F{ccustno}.equals("AEGL10") ]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$F{ccustno}.equals("AEGL10")]]></printWhenExpression>
 				<staticText>
 					<reportElement uuid="9bb93d78-ca65-434b-b301-1a079d5be2dd" x="1" y="1" width="89" height="10"/>
 					<textElement>
@@ -285,7 +288,9 @@ $P{pPrintParams}]]>
 				<textFieldExpression><![CDATA[$F{am_ccompany}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="5a0f49c9-1b03-47f3-975b-c1b93ad113b8" x="1" y="26" width="143" height="12"/>
+				<reportElement uuid="5a0f49c9-1b03-47f3-975b-c1b93ad113b8" x="1" y="26" width="143" height="12">
+					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -401,12 +406,11 @@ $P{pPrintParams}]]>
 				<textFieldExpression><![CDATA[$F{company}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="106bcfd0-dcde-4989-9022-c110f27d5b12" x="40" y="3" width="212" height="10"/>
+				<reportElement uuid="106bcfd0-dcde-4989-9022-c110f27d5b12" x="45" y="3" width="207" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{caggregateby}.equals( "Job" ) ? $F{cjobno} : $F{cjobno} + "/" + $F{cinvtrans}
-]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{caggregateby}.equals( "Job" ) ? $F{cjobno} : $F{cinvtrans}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="d47671d9-1b1e-4427-a162-dca3db53f133" x="304" y="13" width="137" height="10"/>
@@ -469,6 +473,13 @@ $P{pPrintParams}]]>
 					<pen lineWidth="0.75"/>
 				</graphicElement>
 			</line>
+			<staticText>
+				<reportElement uuid="024a1c5a-78ee-4872-a29f-e51d209d138d" x="40" y="3" width="5" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[/]]></text>
+			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
