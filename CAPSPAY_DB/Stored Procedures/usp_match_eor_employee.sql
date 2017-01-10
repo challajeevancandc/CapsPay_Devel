@@ -21,6 +21,8 @@ AS
 
         DECLARE @V_Project_Employee_Count INT = 0;
         DECLARE @V_Cient_Employee_Count INT = 0;
+        DECLARE @V_Cient_Employee_Id INT = 0;
+        DECLARE @V_Eor_Employee_Id INT = 0;
     
         IF OBJECT_ID('tempdb..#tmp_tch') IS NOT NULL
             DROP TABLE #tmp_tch;
@@ -160,29 +162,34 @@ AS
      -- update other Timecards with old Client Emp
 
         IF OBJECT_ID('tempdb..#tmp_tch_old') IS NOT NULL
-            UPDATE  CapsPay.Tc_Timecard_Header
-            SET     Eor_Employee_Id = ( SELECT DISTINCT
-                                            Eor_Employee_Id
-                                    FROM    #tmp_tch WITH ( NOLOCK )
-                                    WHERE   Project_Employee_Id = @P_New_Project_Employee_Id
-                                  )
-            FROM    CapsPay.Tc_Timecard_Header tch
-                    INNER JOIN #tmp_tch_old tto ON tto.Timecard_Header_Id = tch.Timecard_Header_Id
-				AND tch.Is_Deleted = 0; 
+            SET @V_Eor_Employee_Id = ( SELECT DISTINCT
+                                                Eor_Employee_Id
+                                       FROM     #tmp_tch WITH ( NOLOCK )
+                                       WHERE    Project_Employee_Id = @P_New_Project_Employee_Id
+                                     );
+
+        UPDATE  CapsPay.Tc_Timecard_Header
+        SET     Eor_Employee_Id = @V_Eor_Employee_Id
+        FROM    CapsPay.Tc_Timecard_Header tch
+                INNER JOIN #tmp_tch_old tto ON tto.Timecard_Header_Id = tch.Timecard_Header_Id
+                                               AND tch.Is_Deleted = 0; 
 
     -- update other project employee with old Client Emp
 
         IF OBJECT_ID('tempdb..#tmp_tch_old') IS NOT NULL
-            UPDATE  CapsPay.Em_Project_Employee
-            SET     Employee_Id = ( SELECT DISTINCT
-                                            Employee_Id
-                                    FROM    CapsPay.Em_Project_Employee WITH ( NOLOCK )
-                                    WHERE   Is_Deleted = 0
-                                            AND Project_Employee_Id = @P_New_Project_Employee_Id
-                                  )
-            FROM    CapsPay.Em_Project_Employee prj_emp
-                    INNER JOIN #tmp_tch_old tto ON prj_emp.Project_Employee_Id = tto.Project_Employee_Id
-            WHERE   prj_emp.Is_Deleted = 0;
+            SET @V_Cient_Employee_Id = ( SELECT DISTINCT
+                                                Employee_Id
+                                         FROM   CapsPay.Em_Project_Employee
+                                                WITH ( NOLOCK )
+                                         WHERE  Is_Deleted = 0
+                                                AND Project_Employee_Id = @P_New_Project_Employee_Id
+                                       );
+
+        UPDATE  CapsPay.Em_Project_Employee
+        SET     Employee_Id = @V_Cient_Employee_Id
+        FROM    CapsPay.Em_Project_Employee prj_emp
+                INNER JOIN #tmp_tch_old tto ON prj_emp.Project_Employee_Id = tto.Project_Employee_Id
+        WHERE   prj_emp.Is_Deleted = 0;
 
     -- Ticket #1995 
     -- Delete old client employee/project employee/Occupation
