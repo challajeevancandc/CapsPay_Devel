@@ -406,11 +406,11 @@ $P{pPrintParams}]]>
 				<textFieldExpression><![CDATA[$F{company}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="106bcfd0-dcde-4989-9022-c110f27d5b12" x="45" y="3" width="207" height="10"/>
+				<reportElement uuid="106bcfd0-dcde-4989-9022-c110f27d5b12" x="45" y="3" width="206" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{caggregateby}.equals( "Job" ) ? $F{cjobno} : $F{cinvtrans}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{cinvtrans}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="d47671d9-1b1e-4427-a162-dca3db53f133" x="304" y="13" width="137" height="10"/>
