@@ -2181,7 +2181,7 @@ AS
                             SUM(t1.direct_deposit_amount) AS amount,
                             STUFF((SELECT CONCAT(t2.dd_bank_name, ' : ', t2.direct_deposit_amount, '<br>')
                                    FROM   #tworkingclone2 t2
-                                   WHERE  t2.pay_sheet_id = t1.pay_sheet_id
+                                   WHERE  t2.pay_sheet_id = ISNULL(t1.pay_sheet_reprint_id,t1.pay_sheet_id)
                                           AND t2.payment_type = 'D'
                                           AND t2.void_status = 0
                                    FOR XML PATH(''), TYPE).value('.', 'VARCHAR(MAX)'), 1, 0, '') AS split
