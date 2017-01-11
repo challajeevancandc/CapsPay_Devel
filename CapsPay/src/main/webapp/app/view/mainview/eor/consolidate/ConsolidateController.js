@@ -187,6 +187,10 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 				json[i] = batches.getSelection()[i].get('batchId');
 			}
 		}
+		var selectedRecords = batches.getSelection();
+		for (var i = 0; i < selectedRecords.length; i++ ) {
+			batches.getStore().remove(selectedRecords[i]);
+		}
 		if (selectedId != null && selectedId != "") {
 			var paramsObject = {
 				batchIds : selectedId,
