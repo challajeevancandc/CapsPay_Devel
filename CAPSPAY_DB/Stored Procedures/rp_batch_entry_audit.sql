@@ -1160,7 +1160,7 @@ AS
                                                                                                                  WHEN ISNULL(Tks.tk4_name, '') = '' THEN
                                                                                                                    ''
                                                                                                                  ELSE
-                                                                                                                   CONCAT(Tks.tk4_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk4_Val,'')='',tcg.tk6_val,tcga.tk4_Val) + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                   CONCAT(Tks.tk4_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk4_Val,'')='',tcg.tk4_val,tcga.tk4_Val) + REPLICATE('^', 20), 20), '</b>')
                                                                                                                END, CASE
                                                                                                                       WHEN ISNULL(Tks.tk5_name, '') = '' THEN
                                                                                                                         ''
@@ -1335,7 +1335,7 @@ AS
                                                                                                                  WHEN ISNULL(Tks.tk4_name, '') = '' THEN
                                                                                                                    ''
                                                                                                                  ELSE
-                                                                                                                   CONCAT(Tks.tk4_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk4_Val,'')='',tcg.tk6_val,tcga.tk4_Val) + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                   CONCAT(Tks.tk4_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk4_Val,'')='',tcg.tk4_val,tcga.tk4_Val) + REPLICATE('^', 20), 20), '</b>')
                                                                                                                END, CASE
                                                                                                                       WHEN ISNULL(Tks.tk5_name, '') = '' THEN
                                                                                                                         ''
