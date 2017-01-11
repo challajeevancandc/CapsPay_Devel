@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.996500000000009"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="432"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -222,7 +222,7 @@
 				<textElement verticalAlignment="Top">
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Payroll Employer is " + $F{employer_name} + " " + $F{employer_address1} + ($F{employer_address2}==null || $F{employer_address2}.equals("")?"":" ")  + $F{employer_address2} + ", " + $F{employer_city} + ", " + $F{employer_state} + " " + $F{employer_zip} + " FEIN # " + $F{employer_fed_id}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Payroll Employer is " + $F{employer_name} + " " + $F{employer_address1} + ($F{employer_address2}==null || $F{employer_address2}.equals("")?"":" ")  + $F{employer_address2} + ", " + $F{employer_city} + ", " + $F{employer_state} + " " + $F{employer_zip} + " FEIN # " + $F{employer_fed_id} + ($F{work_state}.contains("OR")? " BIN # 770203-95":"")]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="768509c6-d055-41bc-ade5-5057c5e39fde" x="0" y="22" width="216" height="22"/>
