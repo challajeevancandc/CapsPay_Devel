@@ -517,7 +517,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode 
 						deductionType, //  benefitType
 						true, // allowSupplementalElection 
-						false, // prorateUsingStateWages
+						true, // prorateUsingStateWages
 						new Money(preTaxDeductions.get(deductionType)), // Current amount
 						Money.zero(),  // YTD
 						Money.zero(),  // limit
