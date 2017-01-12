@@ -37,7 +37,7 @@
 	
 	<select id="countChecks" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="com.capspay.dto.gtn.BankCheckNumberDto">
 	  SELECT  COALESCE(COUNT(DISTINCT pp.ps_payment_id), 0) AS checksCount,
-	          SUM(ps.net_amount) AS sumNetAmount
+	          SUM(pp.amount) AS sumNetAmount
 	  FROM    Capspay.Ps_Pay_Sheet ps WITH (NOLOCK)
 	          INNER JOIN Capspay.Ps_Payment pp WITH (NOLOCK) ON pp.pay_sheet_id = ps.pay_sheet_id
 	                                              AND pp.is_deleted = 0
