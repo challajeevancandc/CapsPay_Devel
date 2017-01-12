@@ -2544,7 +2544,8 @@ AS
                                      isnull(tcga.tk8_val, tcg.tk8_val) AS tk8_val,
                                      isnull(tcga.tk9_val, tcg.tk9_val) AS tk9_val,
                                      isnull(tcga.tk10_val, tcg.tk10_val) AS tk10_val,
-                                     isnull(tcg.client_prod_job_num_id, 0) AS client_prod_job_num_id
+                                     isnull(tcg.client_prod_job_num_id, 0) AS client_prod_job_num_id,
+							  tcg.Schedule_Occupation_Id
                      FROM            #tmp_gross_lines tcg
                      INNER JOIN      #tmp_work_billing1 b1 ON tcg.timecard_header_id = b1.timecard_header_id
                                                               AND tcg.is_deleted = 0
@@ -2558,6 +2559,7 @@ AS
                     --GROUP  BY
                     -- tcg.timecard_header_id
                     ) rate ON tch.timecard_header_id = rate.timecard_header_id
+				AND ISNULL(rate.Schedule_Occupation_Id,0) = ISNULL(tcb.Schedule_Occupation_Id,0)
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Tax
                       (timecard_header_id,
