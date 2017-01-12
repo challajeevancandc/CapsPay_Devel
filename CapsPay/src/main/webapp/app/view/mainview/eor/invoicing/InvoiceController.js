@@ -556,8 +556,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		
 		var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord);
 		var invoiceStore = me.getStore('invoiceList').getAt(selectionIndex);
-		invoiceStore.set('invoiceGroupStatus', 'RUNNING');
-		invoiceStore.commit();
 
 		if (selectedRecord) {
 			var paramsObject = {
@@ -572,6 +570,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn) {
 					if (btn === 'yes') {
+						invoiceStore.set('invoiceGroupStatus', 'RUNNING');
+						invoiceStore.commit();
 						me.sendAjaxRequestForRemapFringes('invoiceController/remapFringes', paramsObject);
 						me.enableDisablebuttons(null);
 					} else {
