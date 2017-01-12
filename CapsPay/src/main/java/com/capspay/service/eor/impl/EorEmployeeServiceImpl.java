@@ -868,6 +868,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDeduction.getUnionLocalId() == null || eorEmployeeDeduction.getUnionLocalId() == 0) {
 				eorEmployeeDeduction.setUnionLocalId(null);
 			}
+			if (eorEmployeeDeduction.getIsRestrictToClientParent() == null || eorEmployeeDeduction.getIsRestrictToClientParent() == 0) {
+				eorEmployeeDeduction.setIsRestrictToClientParent(0);
+			}
 			eorEmployeeDeduction = this.eorEmployeeDao.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeduction);
 			BeanUtils.copyProperties(eorEmployeeDeduction, eorEmployeeDeductionDto);
 	
