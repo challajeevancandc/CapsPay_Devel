@@ -615,11 +615,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				    		tcg.setTcFringePayoutId(null);
 				    	}
 						
-						tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
-
-						tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
-
-						totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
+				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
+				    		tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+				    		tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
+							totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
+				    	}
+						
 						/*if (!tcg.getPayTypeCode().equals("MP")) {
 							totalHours = totalHours.add(tcg.getHours());
 						}*/
