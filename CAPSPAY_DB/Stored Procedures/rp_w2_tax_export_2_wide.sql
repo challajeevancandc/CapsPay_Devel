@@ -6,7 +6,7 @@ SET QUOTED_IDENTIFIER ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50) = 1,
+ALTER PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50) = 1,
                                                       @P_Client_Id   VARCHAR(50) = NULL,
                                                       @P_Project_Id  VARCHAR(50) = NULL,
                                                       @P_Ssn_From    VARCHAR(12) = NULL,
@@ -21,6 +21,28 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  /*
+
+	  select * from capspay.ps_payment where check_number = 600237963;
+	  update capspay.ps_payment set payment_status = 'C', cleared_datetime = '2017-01-10', updated_by = 707, updated_on = GETDATE() WHERE ps_payment_id = 4985979;
+SELECT ps.check_number, ps.pay_date, a.state
+FROM capspay.pr_invoice_group ig
+join capspay.ps_pay_sheet ps
+	on ig.invoice_group_id = ps.invoice_group_id
+	and ig.is_deleted = 0
+	and ps.is_deleted = 0
+	and ig.is_sent_to_accounting = 1
+join capspay.tc_timecard_header tch
+	on tch.pay_sheet_id = ps.pay_sheet_id
+	and tch.is_deleted = 0
+LEFT join capspay.eo_eor_employee_address a
+	on ps.[Eor_Employee_Address_Res_Id] = a.eor_employee_address_id
+where ps.pay_date between '2016-01-01' and '2016-12-31'
+order by a.state asc
+
+
+LEFT JOIN [Eor_Employee_Address_Mail_Id]
+
+
 
 
 SELECT eor_employee_id from capspay.eo_eor_employee where is_deleted = 0 and eor_employee_master_id = 1580672;
@@ -106,13 +128,56 @@ group by ps.employee_type_id, ps.eor_employee_id, ps.ssn, dt.description
 								YEAR(ps.pay_date)
 
 
+SELECT * FROM capspay.eo_eor_employee_master eem
+	join capspay.eo_eor_employee ee
+		on eem.eor_employee_master_id = ee.eor_employee_master_id
+		and eem.is_deleted = 0
+		and ee.is_deleted = 0
+where last_name = 'LEVINE' AND first_name = 'ADAM';
+029422271
+select * from capspay.ps_pay_sheet where pay_sheet_id in (2721359, 3226083);
+select timecard_header_id from capspay.tc_timecard_header where pay_sheet_id in (2721359, 3226083);
+
+select * from capspay.ps_eor_tax where timecard_header_id in (3504402, 3933095) and is_deleted = 0 and tax_type_id in (4529);
+update capspay.ps_eor_tax set state = '' where ps_eor_tax_id = 56216332;
+
+
+update capspay.ps_eor_tax set  state = '' where state is null and is_deleted = 0;
+
+UPDATE 
+capspay.ps_eor_tax
+SET state = ''
+select count(*)
+
+UPDATE 
+capspay.ps_eor_tax
+SET ps_eor_tax.state = ''
+FROM capspay.pr_invoice_group ig
+JOIN capspay.ps_pay_sheet ps
+	on ig.invoice_group_id = ps.invoice_group_id
+	and ig.is_sent_to_accounting = 1
+	and ps.pay_date between '2016-01-01' and '2016-12-31'
+	and ig.is_deleted = 0
+	and ps.is_deleted = 0
+JOIN capspay.tc_timecard_header tch
+	ON ps.pay_sheet_id = tch.pay_sheet_id
+	and tch.is_deleted = 0
+	and ps.is_deleted = 0
+JOIN capspay.ps_eor_tax tax
+	on tax.timecard_header_id = tch.timecard_header_id
+	and tax.is_deleted = 0
+	and tax.state is null
+
+548621040
+012522961
+265735396
 
 DECLARE @RC int
-DECLARE @P_Eor_Id varchar(50) = '1'
+DECLARE @P_Eor_Id varchar(50) = '3'
 DECLARE @P_Client_Id varchar(50)
 DECLARE @P_Project_Id varchar(50)
-DECLARE @P_Ssn_From varchar(12) = '434153312'
-DECLARE @P_Ssn_To varchar(12) = '434153312'
+DECLARE @P_Ssn_From varchar(12) = '012522961'
+DECLARE @P_Ssn_To varchar(12) = '012522961'
 DECLARE @P_Year char(4) = '2016'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
@@ -130,6 +195,10 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
   ,@P_User_Id
   ,@P_Is_Reissued
   ,@P_Is_Static
+
+  update capspay.Pr_Deduction_Type set w2_code = '14' where deduction_type_id = 858;
+  select * from 
+
 	  */
       DECLARE
         @Ppaydate_From DATETIME = '2016-01-01 00:00:00',
@@ -770,7 +839,8 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                                pcg.g_gross
                              ELSE
                                0
-                           END) AS taxable_gross_wages
+                           END) AS taxable_gross_wages,
+					  ISNULL(loc.country, 'US') AS country
             INTO       #tmp_gross_wages
             FROM       #tmp_all_keys k
             JOIN       Capspay.Ps_Pay_Sheet ps ON k.idpay_sheet = ps.pay_sheet_id
@@ -783,11 +853,271 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                                                      AND ee.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
                                                                     AND emp_master.is_deleted = 0
+			LEFT JOIN  Capspay.Su_Location loc ON pcg.location_id = loc.location_id
+				AND loc.is_deleted = 0
             GROUP      BY
               pcg.work_state,
               ee.eor_employee_id,
               emp_master.ssn,
-              YEAR(ps.pay_date);
+              YEAR(ps.pay_date),
+			  ISNULL(loc.country, 'US') 
+
+ 				select ps.pay_sheet_id, sum(tax.amount_calculated_on) federal_calculated_on
+				into #federal_tax
+			    FROM #tmp_all_keys k
+				JOIN capspay.ps_pay_sheet ps
+					on k.idpay_sheet = ps.pay_sheet_id
+				JOIN capspay.tc_timecard_header tch
+					ON ps.pay_sheet_id = tch.pay_sheet_id
+					and tch.is_deleted = 0
+					and ps.is_deleted = 0
+				JOIN capspay.ps_eor_tax tax
+					on tax.timecard_header_id = tch.timecard_header_id
+					and tax.is_deleted = 0
+				JOIN capspay.pr_tax_type tt
+					on tax.tax_type_id = tt.tax_type_id
+					and tt.is_deleted = 0
+					and tt.is_fed = 1
+					and tt.is_employer = 0
+					and tt.description like '% Income Tax'
+				JOIN capspay.aa_employee_type et on ps.employee_type_id = et.employee_type_id
+					and et.is_deleted = 0
+					and et.employee_type != 'CORP'
+				group by ps.pay_sheet_id
+			
+
+				select ps.pay_sheet_id, sum(tax.amount_calculated_on) state_calculated_on
+				into #state_tax
+			    FROM #tmp_all_keys k
+				JOIN capspay.ps_pay_sheet ps
+					on k.idpay_sheet = ps.Pay_Sheet_Id
+				JOIN capspay.tc_timecard_header tch
+					ON ps.pay_sheet_id = tch.pay_sheet_id
+					and tch.is_deleted = 0
+					and ps.is_deleted = 0
+				JOIN capspay.ps_eor_tax tax
+					on tax.timecard_header_id = tch.timecard_header_id
+					and tax.is_deleted = 0
+				JOIN capspay.pr_tax_type tt
+					on tax.tax_type_id = tt.tax_type_id
+					and tt.is_deleted = 0
+					and tt.is_state = 1
+					and tt.is_employer = 0
+					and tt.description like '% State Tax'
+				JOIN capspay.aa_employee_type et on ps.employee_type_id = et.employee_type_id
+					and et.is_deleted = 0
+					and et.employee_type != 'CORP'
+				group by ps.pay_sheet_id
+
+
+				select f.pay_sheet_id 
+				into #tmp_fed_tax_list
+				from #federal_tax f 
+				left join #state_tax s on f.pay_sheet_id = s.pay_sheet_id
+				where ISNULL(f.federal_calculated_on, 0) > ISNULL(s.state_calculated_on, 0)
+
+				-- select * from #tmp_fed_tax_list
+
+		  SELECT     k.Pay_Sheet_Id,
+						ee.eor_employee_id AS ideor_employee,
+                       emp_master.ssn,
+                       YEAR(ps.pay_date) AS tax_year,
+                       'FOREIGN GROSS WAGES     ' AS record_type,
+                       pcg.work_state,
+                       SUM(CASE
+                             WHEN pcg.is_taxable = 1 THEN
+                               pcg.g_gross
+                             ELSE
+                               0
+                           END) AS taxable_gross_wages,
+					  ISNULL(loc.country, 'US') AS country
+            INTO       #tmp_foreign_gross_wages
+            FROM       #tmp_fed_tax_list k
+            JOIN       Capspay.Ps_Pay_Sheet ps ON k.pay_sheet_id = ps.pay_sheet_id
+                                                  AND ps.is_deleted = 0
+            JOIN       Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                         AND tch.is_deleted = 0
+            JOIN       Capspay.Tc_Timecard_Gross pcg ON tch.timecard_header_id = pcg.timecard_header_id
+                                                        AND pcg.is_deleted = 0
+            JOIN       Capspay.Eo_Eor_Employee ee ON ee.eor_employee_id = ps.eor_employee_id
+                                                     AND ee.is_deleted = 0
+            INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
+                                                                    AND emp_master.is_deleted = 0
+			LEFT JOIN  Capspay.Su_Location loc ON pcg.location_id = loc.location_id
+				AND loc.is_deleted = 0
+			WHERE ISNULL(loc.country, 'US') != 'US'
+            GROUP      BY
+				k.Pay_Sheet_Id, 
+              pcg.work_state,
+              ee.eor_employee_id,
+              emp_master.ssn,
+              YEAR(ps.pay_date),
+			  ISNULL(loc.country, 'US') 
+
+			  SELECT ideor_employee, 
+				SUM(taxable_gross_wages) foreign_gross_wages
+			  INTO #tmp_foreign_taxable_wages
+			  FROM #tmp_foreign_gross_wages
+			  GROUP BY ideor_employee
+			  /*
+
+			  foreign
+			  500011281
+			  
+			  select tt.description, tax.*
+			  from capspay.ps_pay_sheet ps
+			  join capspay.tc_timecard_header tch
+				on ps.pay_sheet_id = tch.pay_sheet_id
+				and tch.is_deleted =0
+				and ps.is_deleted = 0
+				and ps.check_number = 500027337
+				join capspay.ps_eor_tax tax
+					on tch.timecard_header_id = tax.timecard_header_id
+					and tax.is_deleted = 0
+				join capspay.pr_tax_type tt
+					on tax.tax_type_id = tt.tax_type_id
+					and tt.is_deleted = 0
+
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	  select * 
+	  from
+	  (
+            SELECT     ps.pay_date,
+			ee.eor_employee_id AS ideor_employee,
+			ps.check_number,
+                       emp_master.ssn,
+                       YEAR(ps.pay_date) AS tax_year,
+                       'GROSS WAGES     ' AS record_type,
+                       pcg.work_state,
+                       SUM(CASE
+                             WHEN pcg.is_taxable = 1 THEN
+                               pcg.g_gross
+                             ELSE
+                               0
+                           END) AS taxable_gross_wages,
+					  ISNULL(loc.country, 'US') AS country,
+					  eea.state
+			FROM	   Capspay.pr_invoice_group ig
+            JOIN       Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                                  AND ps.is_deleted = 0
+												  and ig.is_deleted = 0
+												  and ps.pay_date between '2016-01-01' and '2016-12-31'
+            JOIN       Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                         AND tch.is_deleted = 0
+            JOIN       Capspay.Tc_Timecard_Gross pcg ON tch.timecard_header_id = pcg.timecard_header_id
+                                                        AND pcg.is_deleted = 0
+            JOIN       Capspay.Eo_Eor_Employee ee ON ee.eor_employee_id = ps.eor_employee_id
+                                                     AND ee.is_deleted = 0
+            INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
+                                                                    AND emp_master.is_deleted = 0
+			LEFT JOIN  Capspay.Su_Location loc ON pcg.location_id = loc.location_id
+				AND loc.is_deleted = 0
+			LEFT JOIN capspay.eo_eor_employee_address eea on eea.eor_employee_address_id = ps.[Eor_Employee_Address_Res_Id]
+			  -- where ps.ssn = '012522961'
+			where ISNULL(loc.country, 'US') != 'US'
+            GROUP      BY
+				eea.state,
+			  ps.check_number,
+              pcg.work_state,
+              ee.eor_employee_id,
+              emp_master.ssn,
+              YEAR(ps.pay_date),
+			  ISNULL(loc.country, 'US') ,
+			  ps.pay_date
+			order by ps.pay_date, ps.check_number
+			  ) t1
+			  where country != 'US' ANd TAXABLE_GROSS_WAGES != 0
+			  order by ssn
+			  check_number in (500011281, 500013208, 500014613, 500015736, 500024496
+
+
+			  1.)  get a list of checks where the federal taxable wages do not match the sum of the state taxable wages
+
+
+			  
+
+				select ig.eor_id, ps.check_number, ps.pay_sheet_id, sum(tax.amount_calculated_on) federal_calculated_on
+				into #federal_tax
+			    FROM capspay.pr_invoice_group ig
+				JOIN capspay.ps_pay_sheet ps
+					on ig.invoice_group_id = ps.invoice_group_id
+					and ig.is_sent_to_accounting = 1
+					and ps.pay_date between '2016-01-01' and '2016-12-31'
+					and ig.is_deleted = 0
+					and ps.is_deleted = 0
+				JOIN capspay.tc_timecard_header tch
+					ON ps.pay_sheet_id = tch.pay_sheet_id
+					and tch.is_deleted = 0
+					and ps.is_deleted = 0
+				JOIN capspay.ps_eor_tax tax
+					on tax.timecard_header_id = tch.timecard_header_id
+					and tax.is_deleted = 0
+				JOIN capspay.pr_tax_type tt
+					on tax.tax_type_id = tt.tax_type_id
+					and tt.is_deleted = 0
+					and tt.is_fed = 1
+					and tt.is_employer = 0
+					and tt.description like '% Income Tax'
+				JOIN capspay.aa_employee_type et on ps.employee_type_id = et.employee_type_id
+					and et.is_deleted = 0
+					and et.employee_type != 'CORP'
+				group by ig.eor_id, ps.check_number, ps.pay_sheet_id
+
+
+				
+
+				select ig.eor_id, ps.check_number, ps.pay_sheet_id, sum(tax.amount_calculated_on) state_calculated_on
+				into #state_tax
+			    FROM capspay.pr_invoice_group ig
+				JOIN capspay.ps_pay_sheet ps
+					on ig.invoice_group_id = ps.invoice_group_id
+					and ig.is_sent_to_accounting = 1
+					and ps.pay_date between '2016-01-01' and '2016-12-31'
+					and ig.is_deleted = 0
+					and ps.is_deleted = 0
+				JOIN capspay.tc_timecard_header tch
+					ON ps.pay_sheet_id = tch.pay_sheet_id
+					and tch.is_deleted = 0
+					and ps.is_deleted = 0
+				JOIN capspay.ps_eor_tax tax
+					on tax.timecard_header_id = tch.timecard_header_id
+					and tax.is_deleted = 0
+				JOIN capspay.pr_tax_type tt
+					on tax.tax_type_id = tt.tax_type_id
+					and tt.is_deleted = 0
+					and tt.is_state = 1
+					and tt.is_employer = 0
+					and tt.description like '% State Tax'
+				JOIN capspay.aa_employee_type et on ps.employee_type_id = et.employee_type_id
+					and et.is_deleted = 0
+					and et.employee_type != 'CORP'
+				group by ig.eor_id, ps.check_number, ps.pay_sheet_id
+
+
+				select f.pay_sheet_id 
+				into #tmp_fed_tax_list
+				from #federal_tax f 
+				left join #state_tax s on f.pay_sheet_id = s.pay_sheet_id
+				where ISNULL(f.federal_calculated_on, 0) > ISNULL(s.state_calculated_on, 0)
+
+
+select * from #federal_tax f left join #state_tax s on f.pay_sheet_id = s.pay_sheet_id
+where ISNULL(f.federal_calculated_on, 0) < ISNULL(s.state_calculated_on, 0)
+
+-- 550949
+select count(*) from #federal_tax
+select count(*) from #state_tax
+
+			  2.)  Get a list of pretax deductions
+			  3.)  Get a list of checks and the gross wages associates with them for multistate work locations that have pretax deductions
+			  
+
+
+
+
+			  */
+			  
 
             SELECT     ee.eor_employee_id AS ideor_employee,
                        emp_master.ssn,
@@ -847,12 +1177,13 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 				JOIN #tmp_la_sit ON #tmp_la_sit.tax_type_id = tax.tax_type_id
 					AND tax.amount = 0
 
-            SELECT     ee.eor_employee_id AS ideor_employee,
+
+            SELECT     ee.eor_employee_id,
                        emp_master.ssn,
-                       YEAR(ps.pay_date) AS tax_year,
+                       ps.pay_date,
                        'TAXES     ' AS record_type,
-                       ISNULL(tax.state, SPACE(2)) AS tax_state,
-                       ISNULL(tax.country, SPACE(10)) AS tax_country,
+                       ISNULL(tax.state, SPACE(2)) AS state,
+                       ISNULL(tax.country, SPACE(10)) AS country,
                        tt.tax_type,
                        tt.mastertax_code,
                        CONCAT(CASE
@@ -870,11 +1201,16 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                                      ELSE
                                        'OTHER'
                                    END) AS tax_class,
-                       tt.description AS tax_description,
-                       SUM(ISNULL(tax.amount_calculated_on, 0)) AS taxable_wages,
-                       SUM(ISNULL(tax.taxable_amount, 0)) AS gross_wages,
-                       SUM(ISNULL(tax.amount, 0)) AS tax_amount
-            INTO       #tmp_ee_taxes
+                       tt.description,
+                       ISNULL(tax.amount_calculated_on, 0) amount_calculated_on,
+                       ISNULL(tax.taxable_amount, 0) taxable_amount,
+                       ISNULL(tax.amount, 0) AS amount,
+	                  is_employer,
+					  is_employee_tax,
+					  is_fed,
+					  is_state,
+					  is_local
+            INTO       #tmp_ee_taxes_raw
             FROM       #tmp_all_keys k
             JOIN       Capspay.Ps_Pay_Sheet ps ON k.idpay_sheet = ps.pay_sheet_id
                                                   AND ps.is_deleted = 0
@@ -889,23 +1225,61 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
             INNER JOIN Capspay.Pr_Tax_Type tt ON tax.tax_type_id = tt.tax_type_id
                                                  AND tt.is_deleted = 0
                                                  AND tax.is_employee_tax = 1
-            WHERE      tax.country = 'US'
+            WHERE      ISNULL(tax.country, '') = 'US'
 				AND tax.ps_eor_tax_id NOT IN (SELECT ps_eor_tax_id FROM #tmp_la_sit_exclude)
-            GROUP      BY
-              tax.state,
-              tax.country,
-              ee.eor_employee_id,
-              emp_master.ssn,
-              YEAR(ps.pay_date),
-              tt.tax_type,
-              tt.description,
-              tt.mastertax_code,
-              tt.is_employer,
-              tax.is_employee_tax,
-              tt.is_fed,
-              tt.is_state,
-              tt.is_local;
+				AND ISNULL(tax.state, '') NOT IN ('AK', 'FL', 'NV', 'NH','SD', 'TN', 'TX', 'WA', 'WY')
 
+
+
+            SELECT     eor_employee_id AS ideor_employee,
+                       ssn,
+                       YEAR(pay_date) AS tax_year,
+                       'TAXES     ' AS record_type,
+                       ISNULL(state, SPACE(2)) AS tax_state,
+                       ISNULL(country, SPACE(10)) AS tax_country,
+                       tax_type,
+                       mastertax_code,
+                       CONCAT(CASE
+                                WHEN is_employer = 1 THEN
+                                  'ER-'
+                                ELSE
+                                  'EE-'
+                              END, CASE
+                                     WHEN is_fed = 1 THEN
+                                       'FEDERAL'
+                                     WHEN is_state = 1 THEN
+                                       'STATE'
+                                     WHEN is_local = 1 THEN
+                                       'LOCAL'
+                                     ELSE
+                                       'OTHER'
+                                   END) AS tax_class,
+                       description AS tax_description,
+                       SUM(ISNULL(amount_calculated_on, 0)) AS taxable_wages,
+                       SUM(ISNULL(taxable_amount, 0)) AS gross_wages,
+                       SUM(ISNULL(amount, 0)) AS tax_amount
+            INTO       #tmp_ee_taxes
+            FROM       #tmp_ee_taxes_raw
+            GROUP      BY
+              ISNULL(state, SPACE(2)),
+              country,
+              eor_employee_id,
+              ssn,
+              YEAR(pay_date),
+              tax_type,
+              description,
+              mastertax_code,
+              is_employer,
+              is_employee_tax,
+              is_fed,
+              is_state,
+              is_local
+
+--			SELECT * from #tmp_ee_taxes_raw;
+--			SELECT * from #tmp_ee_taxes;
+
+			  -- HAVING SUM(ISNULL(tax.amount, 0)) != 0;
+			  
 			  -- SELECT * FROM capspay.pr_deduction_type where deduction_type = 'TAX-LOUISIANA'
 
 
@@ -1276,6 +1650,47 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
               ideor_employee,
               box15;
 
+			  
+			  SELECT keys.ideor_employee, a.state
+			  INTO #tmp_resident_state
+			  FROM 
+			  (
+			  SELECT k.ideor_employee, 
+				MAX(idpay_sheet) idpay_sheet
+			  FROM #tmp_all_keys k
+			  GROUP BY ideor_employee
+			  ) keys
+			  JOIN capspay.ps_pay_sheet ps
+				on keys.idpay_sheet = ps.pay_sheet_id
+				and ps.is_deleted = 0
+			  JOIN capspay.eo_eor_employee_address a
+				on a.eor_employee_address_id = ps.eor_employee_address_res_id
+
+			  -- SELECT SSN FROM capspay.Ps_Pay_Sheet where pay_sheet_id = 2581824;
+			  SELECT #fed.ideor_employee, #fed.box1, #state.box16, (ISNULL(#fed.box1, 0) - ISNULL(#state.box16, 0)) as maximum_adjustment
+			  INTO #tmp_res_state_adjustment
+			  FROM
+			  #tmp_w2_federal #fed
+			  LEFT JOIN
+			  (
+			  SELECT ideor_employee, SUM(ISNULL(box16, 0)) as box16
+			  FROM #tmp_w2_state 
+			  GROUP BY ideor_employee
+			  ) #state
+			  on #state.ideor_employee = #fed.ideor_employee
+			  -- WHERE #state.box16 < #fed.box1;
+
+			  UPDATE #tmp_w2_state
+				SET #tmp_w2_state.box16 = #tmp_w2_state.box16 + (CASE WHEN #tmp_foreign_taxable_wages.foreign_gross_wages > #tmp_res_state_adjustment.maximum_adjustment THEN #tmp_res_state_adjustment.maximum_adjustment ELSE #tmp_foreign_taxable_wages.foreign_gross_wages END)
+			  FROM #tmp_w2_state
+			  JOIN #tmp_resident_state
+				on #tmp_w2_state.box15 = #tmp_resident_state.State
+				and #tmp_w2_state.ideor_employee = #tmp_resident_state.ideor_employee
+			  JOIN #tmp_foreign_taxable_wages
+				ON #tmp_foreign_taxable_wages.ideor_employee = #tmp_w2_state.ideor_employee
+			  JOIN #tmp_res_state_adjustment 
+				on #tmp_w2_state.ideor_employee = #tmp_res_state_adjustment.ideor_employee;
+
             SELECT ideor_employee,
                    ssn,
                    tax_description,
@@ -1397,19 +1812,16 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                            ssn,
                            'NY Wages' AS tax_description,
                            'NY Wages' AS mastertax_code,
-                           SUM(ISNULL(box16, 0)) amount,
-                           SUM(ISNULL(box16, 0)) wages
-                    FROM   #tmp_w2_raw
-                    WHERE  box15 = 'NY'
-                           AND box16 IS NOT NULL
+                           SUM(ISNULL(taxable_gross_wages, 0)) amount,
+                           SUM(ISNULL(taxable_gross_wages, 0)) wages
+                    FROM   #tmp_gross_wages
+                    WHERE  work_state = 'NY'
+                           AND taxable_gross_wages IS NOT NULL
                     GROUP  BY
                       ideor_employee,
-                      ssn,
-                      tax_description,
-                      mastertax_code,
-                      box15
+                      ssn
                     HAVING
-                      SUM(box16) > 0
+                      SUM(taxable_gross_wages) > 0
 					  union all
 						select k.ideor_employee,
 							ps.ssn,
@@ -2449,8 +2861,34 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
               w2.ee_record_number;
         END
 
+-- select * from #tmp_all_keys;
+-- SELECT * FROM #tmp_ee_taxes
+-- SELECT * FROM #tmp_w2_raw
+-- SELECT * FROM #tmp_w2_state
+-- SELECT * FROM #tmp_gross_wages
+/*
+select ig.eor_id, ps.pay_date, tax.*
+from capspay.pr_invoice_group ig
+join capspay.ps_pay_sheet ps
+	on ig.invoice_group_id = ps.invoice_group_id
+		and ig.is_deleted = 0
+		and ps.is_deleted = 0
+		and ig.is_sent_to_accounting = 1
+join capspay.tc_timecard_header tch
+	on ps.pay_sheet_id = tch.pay_sheet_id
+	and tch.is_deleted = 0
+join capspay.ps_eor_tax tax
+	on tax.timecard_header_id = tch.timecard_header_id
+	and tax.is_deleted = 0
+join capspay.pr_tax_type tt
+	on tax.tax_type_id = tt.tax_type_id
+	and tt.is_deleted = 0
+where tt.state = 'TX' AND tt.mastertax_code = 'TXSIT'
+order by ps.pay_date;
 
 
+
+*/
 --		select * from #tmp_la_sit_exclude;
 
 		
