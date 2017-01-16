@@ -2,11 +2,21 @@ package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,11 +29,17 @@ import com.capspay.utils.JsonUtil;
 @Transactional
 @Service(value = "directDepositAutomationService")
 public class DirectDepositAutomationServiceImpl implements DirectDepositAutomationService {
-private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutomationServiceImpl.class);
+
+	private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutomationServiceImpl.class);
+	
+	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd_HH_mm_ss");
+
+	@Autowired
+	DirectDepositAutomationDao directDepositAutomationDao;
 	
 	@Autowired
-	DirectDepositAutomationDao directDepositAutomationDao; 
-	
+	Environment environment;
+
 	@Override
 	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filter) throws Exception {
 		logger.info("DirectDepositAutomationServiceImpl -> getDirectDepositAutomationList");
@@ -36,7 +52,7 @@ private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutoma
 			throw e;
 		}
 	}
-	
+
 	private StringBuilder getFilterParams(String filterParam) {
 
 		StringBuilder filterParams = new StringBuilder();
@@ -68,5 +84,47 @@ private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutoma
 			filterParams.append(EMPTY_STRING);
 		}
 		return filterParams;
+	}
+
+	@Override
+	public DirectDepositAutomationDto generateDDFile(List<DirectDepositAutomationDto> directDepositData) throws Exception {
+		logger.info("DirectDepositAutomationServiceImpl -> generateDDFile");
+		
+		DirectDepositAutomationDto directDepositAutomation = new DirectDepositAutomationDto();
+		if (directDepositData != null) {
+			String uniqueFileName = directDepositData.get(0).getBankId() + "_" + sdf.format(new Date()) + ".txt";
+			String directoryName = environment.getProperty("DD_FILESERVER_OUTPATH");
+			BufferedWriter bfw = null;
+			BigDecimal totalChecksAmount = BigDecimal.ZERO;
+			String checkNumbersSentToBank = EMPTY_STRING;
+			
+			try {
+				bfw = new BufferedWriter(new FileWriter(new File(directoryName, uniqueFileName)));
+				
+				for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
+					String directDepositRecord = directDepositAutomationDto.getCheckNumber().toString() + "" + directDepositAutomationDto.getInvoiceId() + "" + directDepositAutomationDto.getBatchId() + "\t" + directDepositAutomationDto.getSsn() + "\t" + directDepositAutomationDto.getEmployeeName();
+					bfw.write(directDepositRecord);
+					bfw.write("\r\n");
+					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount());
+					checkNumbersSentToBank = (StringUtils.isNotBlank(checkNumbersSentToBank) ? checkNumbersSentToBank + ", " : "") + directDepositAutomationDto.getCheckNumber();
+				}
+			} catch (IOException e) {
+				e.printStackTrace();
+			} finally {
+				IOUtils.closeQuietly(bfw);
+			}
+			directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
+			directDepositAutomation.setGeneratedFileName(uniqueFileName);
+			directDepositAutomation.setCheckCount(directDepositData.size());
+			directDepositAutomation.setCheckNumbersSentToBank(checkNumbersSentToBank);
+		}
+		
+		return directDepositAutomation;
+	}
+
+	@Override
+	public void updateChecksAsSentToBank(String checkNumbersSentToBank) throws Exception {
+		logger.info("DirectDepositAutomationServiceImpl -> updateChecksAsSentToBank");
+		directDepositAutomationDao.updateChecksAsSentToBank(checkNumbersSentToBank);
 	}
 }

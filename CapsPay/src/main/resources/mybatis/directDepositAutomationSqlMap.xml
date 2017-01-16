@@ -5,7 +5,29 @@
 <mapper namespace="directDepositAutomationSqlMap">
 
      <select id="getDirectDepositAutomationList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.DirectDepositAutomationDto">
-		EXEC CAPSPAY.Usp_dd_to_bank #{bankId}, #{orderCols}, #{pageOffset}, #{filterParams};
+		EXEC capspay.usp_dd_to_bank #{bankId}, #{orderCols}, #{pageOffset}, #{filterParams};
     </select>
+    
+    <update id="updateChecksAsSentToBank" parameterType="java.lang.String">
+    
+		DECLARE @sql NVARCHAR(MAX);
+		
+		IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
+		    DROP TABLE #tmp;
+		
+		CREATE TABLE #tmp ( chk_number INT );
+			   
+		SET @sql = 'INSERT  INTO #tmp Select ''' + REPLACE(#{checkNumbersSentToBank}, ',', ''' Union ALL Select ''') + '''';
+		EXEC sp_executesql @Sql;
+		
+		UPDATE  CapsPay.Ps_Payment
+		SET     Is_Sent_To_Bank = 1
+		FROM    CapsPay.Ps_Payment pp
+		        JOIN #tmp ON pp.Check_Number = #tmp.chk_number; 
+		
+		IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
+		    DROP TABLE #tmp;
+		    
+    </update>
     
 </mapper>

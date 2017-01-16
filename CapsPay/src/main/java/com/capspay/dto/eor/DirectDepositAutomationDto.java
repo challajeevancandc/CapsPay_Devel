@@ -1,6 +1,7 @@
 package com.capspay.dto.eor;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 public class DirectDepositAutomationDto implements Serializable {
 
@@ -9,9 +10,9 @@ public class DirectDepositAutomationDto implements Serializable {
 	private Long invoiceGroupId;
 	private int invoiceId;
 	private int bankId;
-	private int batchId;
+	private long batchId;
 	private Integer checkNumber;
-	private String checkAmount;
+	private BigDecimal checkAmount;
 	private String employeeName;
 	private String ssn;
 	private String amCustomerNumber;
@@ -19,7 +20,11 @@ public class DirectDepositAutomationDto implements Serializable {
 	private Integer eorId;
 	private String effectiveDate;
 	private int totalCount;
-
+	private String generatedFileName;
+	private int checkCount = 0;
+	private BigDecimal totalChecksAmount;
+	private String checkNumbersSentToBank;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -44,11 +49,11 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.bankId = bankId;
 	}
 
-	public int getBatchId() {
+	public long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(int batchId) {
+	public void setBatchId(long batchId) {
 		this.batchId = batchId;
 	}
 
@@ -60,11 +65,11 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.checkNumber = checkNumber;
 	}
 
-	public String getCheckAmount() {
+	public BigDecimal getCheckAmount() {
 		return checkAmount;
 	}
 
-	public void setCheckAmount(String checkAmount) {
+	public void setCheckAmount(BigDecimal checkAmount) {
 		this.checkAmount = checkAmount;
 	}
 
@@ -122,6 +127,38 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setTotalCount(int totalCount) {
 		this.totalCount = totalCount;
+	}
+
+	public String getGeneratedFileName() {
+		return generatedFileName;
+	}
+
+	public void setGeneratedFileName(String generatedFileName) {
+		this.generatedFileName = generatedFileName;
+	}
+
+	public int getCheckCount() {
+		return checkCount;
+	}
+
+	public void setCheckCount(int checkCount) {
+		this.checkCount = checkCount;
+	}
+
+	public BigDecimal getTotalChecksAmount() {
+		return totalChecksAmount;
+	}
+
+	public void setTotalChecksAmount(BigDecimal totalChecksAmount) {
+		this.totalChecksAmount = totalChecksAmount;
+	}
+
+	public String getCheckNumbersSentToBank() {
+		return checkNumbersSentToBank;
+	}
+
+	public void setCheckNumbersSentToBank(String checkNumbersSentToBank) {
+		this.checkNumbersSentToBank = checkNumbersSentToBank;
 	}
 
 }

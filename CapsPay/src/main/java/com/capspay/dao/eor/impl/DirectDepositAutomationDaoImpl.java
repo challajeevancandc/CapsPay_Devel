@@ -4,9 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,9 +18,6 @@ import com.capspay.utils.ApplicationConstants;
 public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-
-	@PersistenceContext
-	private EntityManager entityManager;
 
 	private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutomationDaoImpl.class);
 
@@ -74,6 +68,12 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 		parameters.put("filterParams", filterParams);
 		List<DirectDepositAutomationDto> directDepositAutomationList = sessionTemplate.selectList("directDepositAutomationSqlMap.getDirectDepositAutomationList", parameters);
 		return directDepositAutomationList;
+	}
+
+	@Override
+	public void updateChecksAsSentToBank(String checkNumbersSentToBank) {
+		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
+		sessionTemplate.update("directDepositAutomationSqlMap.updateChecksAsSentToBank", checkNumbersSentToBank);
 	}
 		
 }
