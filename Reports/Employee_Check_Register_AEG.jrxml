@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Employee_Check_Register_AEG" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="44e41346-3bd8-4648-ac46-6901017278da">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.x" value="41"/>
+	<property name="ireport.y" value="3"/>
 	<parameter name="pClient_from" class="java.lang.String"/>
 	<parameter name="pProject_from" class="java.lang.String"/>
 	<parameter name="pCPJob_from" class="java.lang.String"/>
@@ -23,9 +23,9 @@
 	<parameter name="pCheckDate_to" class="java.lang.String"/>
 	<parameter name="pAggregateBy" class="java.lang.String"/>
 	<parameter name="pOrderBy" class="java.lang.String"/>
-	<parameter name="pPrintParams" class="java.lang.String"/>
-	<parameter name="peor" class="java.lang.String"/>
-	<parameter name="pUserId" class="java.lang.String"/>
+	<parameter name="pPrintParams" class="java.lang.Boolean"/>
+	<parameter name="peor" class="java.lang.Integer"/>
+	<parameter name="pUserId" class="java.lang.Integer"/>
 	<parameter name="pOffice" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_check_register_aeg
@@ -274,7 +274,7 @@ $P{pUserId}]]>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[($F{cssn}.replace( $F{cssn}.substring( 0, 4 ), "*****" ))+ $F{cssn}.substring(4,4)]]></textFieldExpression>
+					<textFieldExpression><![CDATA[($F{cssn}.replace( $F{cssn}.substring( 0, 5 ), "*****" ))]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement uuid="9d221502-b9ef-4e68-93ce-e59926705277" x="286" y="1" width="35" height="10"/>
@@ -943,14 +943,14 @@ $P{pUserId}]]>
 			<staticText>
 				<reportElement uuid="dd90fe22-b4df-4c9f-9988-f95786389c6b" x="5" y="2" width="38" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Batch:]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="2d95ce3a-7f0a-4546-9f23-a90026bc3a99" x="5" y="12" width="38" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Job Name:]]></text>
 			</staticText>
@@ -971,12 +971,12 @@ $P{pUserId}]]>
 			<staticText>
 				<reportElement uuid="777ec238-6eab-4475-8c25-2b2c6f49d11f" x="5" y="22" width="38" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Type:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="d08a09d4-36ef-41ab-92bb-de7acc1bf259" x="387" y="2" width="127" height="10"/>
+				<reportElement uuid="d08a09d4-36ef-41ab-92bb-de7acc1bf259" x="388" y="2" width="127" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -999,42 +999,42 @@ $P{pUserId}]]>
 			<staticText>
 				<reportElement uuid="9e08c21a-6e68-45c6-8975-7c8df791f519" x="610" y="2" width="49" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Invoice #:]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="2e0132a6-7f51-4e3f-8641-57ca45b15441" x="610" y="12" width="49" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Invoice Date:]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="0d7d9ee5-e90a-4065-b0f4-da08b90bc67f" x="610" y="22" width="49" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Check Date:]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="7656452f-b3b4-4ce5-a77e-51603933fc6c" x="341" y="2" width="45" height="10"/>
+				<reportElement uuid="7656452f-b3b4-4ce5-a77e-51603933fc6c" x="341" y="2" width="46" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Job Number:]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="4fbbf5e3-ff20-430f-9d36-213b9e39f8fe" x="341" y="12" width="45" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Work Dates:]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="51981252-e629-4e73-b56b-6e2064323664" x="341" y="22" width="45" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Company:]]></text>
 			</staticText>
