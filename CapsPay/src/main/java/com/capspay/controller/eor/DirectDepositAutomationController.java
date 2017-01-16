@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -37,4 +38,18 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 		return response;
 	}
 	
+	
+	@RequestMapping(value = "/directDepositAutomationController/generateDDFile", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData) throws Exception {
+		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto(); 
+		
+		directDepositAutomationDto = directDepositAutomationService.generateDDFile(directDepositData);
+		
+		if (directDepositAutomationDto != null) {
+			//update ps_payment
+			directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbersSentToBank());
+		}
+		return directDepositAutomationDto;
+	}
 }

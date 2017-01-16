@@ -8,4 +8,6 @@ public interface DirectDepositAutomationDao {
 
 	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filterParams);
 	
+	public void updateChecksAsSentToBank(String checkNumbersSentToBank);
+	
 }
