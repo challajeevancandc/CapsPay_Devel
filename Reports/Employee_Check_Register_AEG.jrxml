@@ -848,7 +848,7 @@ $P{pUserId}]]>
 					<text><![CDATA[Amount]]></text>
 				</staticText>
 				<line>
-					<reportElement uuid="1ffe6e58-00f7-4ca7-8f90-60fecea944a2" stretchType="RelativeToBandHeight" x="622" y="0" width="1" height="22"/>
+					<reportElement uuid="1ffe6e58-00f7-4ca7-8f90-60fecea944a2" stretchType="RelativeToBandHeight" x="622" y="0" width="1" height="23"/>
 				</line>
 				<staticText>
 					<reportElement uuid="5b4e9131-17f1-4a7e-86f7-8ffe4e66a7d9" x="341" y="0" width="107" height="12"/>
@@ -858,13 +858,13 @@ $P{pUserId}]]>
 					<text><![CDATA[ DEDUCTIONS]]></text>
 				</staticText>
 				<line>
-					<reportElement uuid="5c124034-a980-4cda-960a-720bc4b57e95" stretchType="RelativeToBandHeight" x="485" y="0" width="1" height="22"/>
+					<reportElement uuid="5c124034-a980-4cda-960a-720bc4b57e95" stretchType="RelativeToBandHeight" x="485" y="0" width="1" height="23"/>
 				</line>
 				<line>
-					<reportElement uuid="f29c0e4c-c174-426a-9361-f76a655e52e9" x="299" y="0" width="1" height="22"/>
+					<reportElement uuid="f29c0e4c-c174-426a-9361-f76a655e52e9" x="299" y="0" width="1" height="23"/>
 				</line>
 				<line>
-					<reportElement uuid="0c52f6f9-b445-446c-96af-d7f56ebdefca" x="0" y="0" width="1" height="22"/>
+					<reportElement uuid="0c52f6f9-b445-446c-96af-d7f56ebdefca" x="0" y="0" width="1" height="23"/>
 				</line>
 				<line>
 					<reportElement uuid="7d0162fd-0228-4b6a-936b-abbe8389d437" stretchType="RelativeToBandHeight" x="752" y="0" width="1" height="23"/>
