@@ -1,17 +1,28 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_time_card_day_list] @P_Tch_Id VARCHAR(255)
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
-      BEGIN TRY
+      DECLARE @Is_Overriden_Tch BIT=0
+
+      BEGIN Try
           IF @P_Tch_Id = 0
             RETURN;
+
+          IF EXISTS(SELECT 1
+                    FROM   Capspay.Tc_Timecard_Header
+                    WHERE  is_deleted = 0
+                           AND timecard_header_overriden_from_id = @P_Tch_Id)
+            SET @Is_Overriden_Tch=1
 
           ---Results
           SELECT          DISTINCT
@@ -171,7 +182,8 @@ AS
                           tcd.sick_or_vacation_hrs AS sickOrVacationHours
           FROM            Capspay.Tc_Timecard_Day tcd
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcd.timecard_header_id = tch.timecard_header_id
-                                                            AND tch.is_deleted = 0
+                                                            AND (tch.is_deleted = 0
+                                                                  OR @Is_Overriden_Tch = 1)
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
@@ -184,7 +196,7 @@ AS
           LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = tcd.location_id
                                                      AND loc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_id = proj.project_id
-                                                                  AND proj_loc.project_location_id = ISNULL(tcd.project_location_id, tch.project_location_id)
+                                                                  AND proj_loc.project_location_id = isnull(tcd.project_location_id, tch.project_location_id)
                                                                   AND proj_loc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Su_Work_Status ws ON tcd.work_status = ws.work_status_desc
                                                        AND proj.contract_type_id = ws.contract_type_id
@@ -216,15 +228,16 @@ AS
                                                                                                 COALESCE(cont_type.contract_type, '') DESC,
                                                                                                 iscale_rate.effective_date DESC))
           WHERE           tcd.timecard_header_id = @P_Tch_Id
-                          AND tcd.is_deleted = 0
+                          AND (tcd.is_deleted = 0
+                                OR @Is_Overriden_Tch = 1)
           ORDER           BY
-		  tcd.Updated_On,
+            tcd.updated_on,
             tcd.timecard_day_id
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
 
-GO
+Go 
