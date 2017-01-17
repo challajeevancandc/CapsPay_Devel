@@ -72,6 +72,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 	},
 
 	generateDDFile : function(directDepositList) {
+		var me = this;
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : 'directDepositAutomationController/generateDDFile',
