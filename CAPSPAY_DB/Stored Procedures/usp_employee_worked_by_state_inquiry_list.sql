@@ -1,22 +1,25 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_employee_worked_by_state_inquiry_list] @P_Eor_Employee_Id INT,
-                                                                       @P_Office_Id       INT,
-                                                                       @P_Work_State      VARCHAR(5),
-                                                                       @P_All_Chk_Dates   BIT,
-                                                                       @P_Chk_Date_From   DATE,
-                                                                       @P_Chk_Date_To     DATE,
-                                                                       @P_All_Work_Dates  BIT,
-                                                                       @P_Work_Date_From  DATE,
-                                                                       @P_Work_Date_To    DATE,
-                                                                       @P_Order_By        VARCHAR(100),
-                                                                       @P_Consolidated_By VARCHAR(2),--1 Show Daily Totals, 2 Show Weekly totals
-                                                                       @P_Week_Start_Day  INT,--1 Saturday, 2 Sunday
-                                                                       @P_Pageoffset      SMALLINT,
-                                                                       @P_Pagelimit       SMALLINT
+                                                                      @P_Office_Id       INT,
+                                                                      @P_Work_State      VARCHAR(5),
+                                                                      @P_All_Chk_Dates   BIT,
+                                                                      @P_Chk_Date_From   DATE,
+                                                                      @P_Chk_Date_To     DATE,
+                                                                      @P_All_Work_Dates  BIT,
+                                                                      @P_Work_Date_From  DATE,
+                                                                      @P_Work_Date_To    DATE,
+                                                                      @P_Order_By        VARCHAR(100),
+                                                                      @P_Consolidated_By VARCHAR(2),--1 Show Daily Totals, 2 Show Weekly totals
+                                                                      @P_Week_Start_Day  INT,--1 Saturday, 2 Sunday
+                                                                      @P_Pageoffset      SMALLINT,
+                                                                      @P_Pagelimit       SMALLINT
 AS
   BEGIN
       SET Nocount ON;
@@ -112,7 +115,7 @@ AS
                               tcg.work_start_date AS workStartDate,
                               tcg.work_end_date AS workEndDate,
                               1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)) AS workDays,
-                              ISNULL(tcg.Work_State,loc.loc_state) AS workState,
+                              isnull(tcg.work_state, loc.loc_state) AS workState,
                               SUM(CASE
                                     WHEN tcg.is_expense = 0 THEN
                                       tcg.g_hours
@@ -145,10 +148,9 @@ AS
                                                                AND tch.is_deleted = 0
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
-										   
               --LEFT JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
               --                                                        AND proj_loc.is_deleted = 0
-              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(tcg.Location_Id, tch.Location_Id)
+              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(tcg.location_id, tch.location_id)
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                              AND emp.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
@@ -162,7 +164,7 @@ AS
               WHERE           tcg.is_deleted = 0
                               AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
-                                    OR @P_Work_State = ISNULL(tcg.Work_State,loc.loc_state))
+                                    OR @P_Work_State = isnull(tcg.work_state, loc.loc_state))
                               AND (@P_Office_Id IS NULL
                                     OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
                               AND (@P_All_Work_Dates = 1
@@ -177,7 +179,7 @@ AS
                 tcg.work_start_date,
                 Tcg.work_end_date,
                 1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)),
-                ISNULL(tcg.Work_State,loc.loc_state),
+                isnull(tcg.work_state, loc.loc_state),
                 COALESCE(ig.is_check_numbers_assigned, 0),
                 CASE
                   WHEN pb.batch_type = 'Adjustment'
@@ -204,8 +206,8 @@ AS
                               tce.expense_date AS workStartDate,
                               tce.expense_date AS workEndDate,
                               1 AS workDays,
-                              ISNULL(tce.Work_State,loc.loc_state) AS workState,
-                              SUM(IIF(tce.is_expense=0,tce.expense_quantity,0)) AS payUnits,
+                              isnull(loc.loc_state, tce.work_state) AS workState,
+                              SUM(iif(tce.is_expense = 0, tce.expense_quantity, 0)) AS payUnits,
                               SUM(tce.expense_amount) AS grossAmount,
                               SUM(CASE
                                     WHEN tce.is_taxable = 1 THEN
@@ -246,7 +248,7 @@ AS
               WHERE           tce.is_deleted = 0
                               AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
-                                    OR @P_Work_State = ISNULL(loc.loc_state,tce.Work_State))
+                                    OR @P_Work_State = isnull(loc.loc_state, tce.work_state))
                               AND (@P_Office_Id IS NULL
                                     OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
                               AND (@P_All_Work_Dates = 1
@@ -258,7 +260,7 @@ AS
               GROUP           BY
                 COALESCE(emp_m.ssn, 0),
                 tce.expense_date,
-                ISNULL(tce.Work_State,loc.loc_state),
+                isnull(loc.loc_state, tce.work_state),
                 COALESCE(ig.is_check_numbers_assigned, 0),
                 CASE
                   WHEN pb.batch_type = 'Adjustment'
@@ -285,8 +287,8 @@ AS
                               tco.other_pay_date AS workStartDate,
                               tco.other_pay_date AS workEndDate,
                               1 AS workDays,
-                              ISNULL(tco.Work_State,loc.loc_state) AS workState,
-                              SUM(IIF(tco.is_expense=0,tco.other_pay_quantity,0)) AS payUnits,
+                              isnull(tco.work_state, loc.loc_state) AS workState,
+                              SUM(iif(tco.is_expense = 0, tco.other_pay_quantity, 0)) AS payUnits,
                               SUM(tco.other_pay_total_gross) AS grossAmount,
                               SUM(CASE
                                     WHEN tco.is_taxable = 1 THEN
@@ -327,7 +329,7 @@ AS
               WHERE           tco.is_deleted = 0
                               AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
-                                    OR @P_Work_State = ISNULL(tco.Work_State,loc.loc_state))
+                                    OR @P_Work_State = isnull(tco.work_state, loc.loc_state))
                               AND (@P_Office_Id IS NULL
                                     OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
                               AND (@P_All_Work_Dates = 1
@@ -339,7 +341,7 @@ AS
               GROUP           BY
                 COALESCE(emp_m.ssn, 0),
                 tco.other_pay_date,
-                ISNULL(tco.Work_State,loc.loc_state),
+                isnull(tco.work_state, loc.loc_state),
                 COALESCE(ig.is_check_numbers_assigned, 0),
                 CASE
                   WHEN pb.batch_type = 'Adjustment'
@@ -362,7 +364,7 @@ AS
                  + '=1,workstartdate,startofweek) AS workstartdate,IIF('
                  + @P_Consolidated_By
                  +
-'=1,workenddate,endofweek) AS workenddate,Sum(workdays),workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,max(checkNumbersAssigned),max(isAdjustment),null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, IIF('
+'=1,workenddate,endofweek) AS workenddate,Sum(workdays) as workdays,workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,max(checkNumbersAssigned),max(isAdjustment),null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, IIF('
            + @P_Consolidated_By
            + '=1,workstartdate,startofweek),IIF('
            + @P_Consolidated_By
@@ -400,4 +402,4 @@ AS
       id
 END
 
-GO
+Go 
