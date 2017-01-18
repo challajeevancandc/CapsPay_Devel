@@ -622,6 +622,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 										timecardGrossDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
 										timecardGrossDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
+									} else if (hourTimecardDto.getPayRate().equals(timecardGrossDto.getPayRate()) && hourTimecardDto.getContractUnionScheduleOccupationId().equals(timecardGrossDto.getContractUnionScheduleOccupationId())) {
+										timecardGrossDto.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
+										timecardGrossDto.setOccupationId(hourTimecardDto.getOccupationId());
 									} else {
 										// Create EmOccupation
 										timecardGrossDto.setOccupationId(null);

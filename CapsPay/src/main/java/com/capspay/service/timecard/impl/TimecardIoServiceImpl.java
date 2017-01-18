@@ -927,8 +927,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	public void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateTimecardNotes");
 		Note note = new Note();
-		note.setUpdateDatetime(new Date());
-		BeanUtils.copyProperties(note, noteDto);
+		//BeanUtils.copyProperties(note, noteDto); 
 		
 		if (note.getTextId() == null || note.getTextId() < 1) {
 			note.setTextId(null);
@@ -936,7 +935,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		} else {
 			note.setUpdateCount(noteDto.getUpdateCount() + 1);
 		}
+		note.setUpdateDatetime(new Date());
 		note.setParentTable("TCH");
+		note.setDeleted(noteDto.getDeleted());
+		note.setParentKey(noteDto.getParentKey());
+		note.setNote(noteDto.getNote());
+		note.setIsShowOnInvoice(noteDto.getIsShowOnInvoice());
+		note.setUpdateUser(noteDto.getUpdateUser());
+		
 		timecardDao.saveOrUpdateTimecardNotes(note);
 	}
 	
