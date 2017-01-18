@@ -43,7 +43,7 @@ order by a.state asc
 LEFT JOIN [Eor_Employee_Address_Mail_Id]
 
 
-
+UPDATE capspay.pr_deduction_type set w2_code  = null where deduction_type_id = 1119;
 
 SELECT eor_employee_id from capspay.eo_eor_employee where is_deleted = 0 and eor_employee_master_id = 1580672;
 select ps.employee_type_id, ps.eor_employee_id, ps.ssn, dt.description, sum(d.amount) amount, sum(amount_calculated_on) amount_calculated_on
@@ -138,6 +138,32 @@ where last_name = 'LEVINE' AND first_name = 'ADAM';
 select * from capspay.ps_pay_sheet where pay_sheet_id in (2721359, 3226083);
 select timecard_header_id from capspay.tc_timecard_header where pay_sheet_id in (2721359, 3226083);
 
+UPDATE capspay.ps_eor_tax
+	set amount_calculated_on = -118500.00
+	where ps_eor_tax_id = 67593121
+
+SELECT ig.pay_date, ps.check_number, tt.description, tax.ps_eor_tax_id, tax.timecard_header_id, tax.country, tax.state, tax.amount, tax.amount_calculated_on, tax.taxable_amount, tax.created_on
+FROM capspay.pr_invoice_group ig
+join capspay.ps_pay_sheet ps
+	on ig.invoice_group_id = ps.invoice_group_id
+	and ig.is_sent_to_accounting = 1
+join capspay.tc_timecard_header tch
+	on ps.pay_sheet_id = tch.pay_sheet_id
+	and ps.is_deleted = 0
+	and tch.is_deleted = 0
+	and ps.ssn = '098965282'
+	AND ps.is_deleted = 0 
+	and tch.is_deleted = 0
+	and ps.pay_date between '2016-01-01' and '2016-12-31'
+join capspay.ps_eor_tax tax
+	on tax.timecard_header_id = tch.timecard_header_id
+	and tax.is_deleted = 0
+join capspay.pr_tax_type tt
+	on tt.tax_type_id = tax.tax_type_id
+	and tt.is_deleted = 0
+-- 	and tt.tax_type_id = 4528;
+ORDER by tt.description, tax.ps_eor_tax_id;
+
 select * from capspay.ps_eor_tax where timecard_header_id in (3504402, 3933095) and is_deleted = 0 and tax_type_id in (4529);
 update capspay.ps_eor_tax set state = '' where ps_eor_tax_id = 56216332;
 
@@ -148,6 +174,96 @@ UPDATE
 capspay.ps_eor_tax
 SET state = ''
 select count(*)
+
+
+-O Positive LLC “Pepsi” #36016
+-Pulse LLC “Project Lemonade” #CZZAA081
+-Smuggler “AFI Dad” #6455
+-The Reserve Creative Group “Ragu” #MMC6
+-Wonderland Films “Coca Cola” #36641
+
+select * from capspay.cl_project where proj_name like '%36016%'
+union all
+select * from capspay.cl_project where proj_name like '%CZZAA081%'
+union all
+select * from capspay.cl_project where proj_name like '%afi dad%'
+union all
+select * from capspay.cl_project where proj_name like '%mmc6%'
+union all
+select * from capspay.cl_project where proj_name like '%36641%'
+
+'%Popeyes April #0221%'
+'“Popeye’s” August 2016',
+'“Popeye’s” In House Non-Union',
+'“Popeye’s” November 2016');
+
+Artistic Endeavors 
+select * from capspay.cl_project where proj_name in ('POPEYES APRIL 2016#0221', 
+'%Popeyes%'
+'“Popeye’s” August 2016',
+'“Popeye’s” In House Non-Union',
+'“Popeye’s” November 2016');
+select * from capspay.cl_client where client_id in (7616, 8126) and is_deleted = 0;
+
+select DISTINCT ps.ssn
+from
+capspay.pr_invoice_group ig
+join capspay.pr_invoice inv
+	on ig.invoice_group_id = inv.invoice_group_id
+		and ig.is_deleted = 0
+		and inv.is_deleted = 0
+		and ig.is_sent_to_accounting = 1
+		and ig.pay_date between '2016-01-01' and '2016-12-31'
+join capspay.ps_pay_sheet ps
+	on ps.invoice_group_id = ig.invoice_group_id
+	and ps.is_deleted = 0
+join capspay.pa_batch ba
+	on ba.invoice_id = inv.invoice_id
+	and ba.is_deleted = 0
+join capspay.cl_project proj
+	on ba.project_id = proj.project_id
+	and proj.is_deleted = 0
+	and proj.project_id in  (
+43832,
+41883,
+43757,
+45010,
+44401,
+50182,
+50181,
+45512,
+53327) and proj.is_deleted = 0
+join capspay.tc_timecard_header tch
+	on tch.batch_id = ba.batch_id
+	and tch.is_deleted  = 0
+join capspay.ps_eor_tax tax on tch.timecard_header_id = tax.timecard_header_id
+	and tax.is_deleted = 0
+join capspay.pr_tax_type tt on tax.tax_type_id = tt.tax_type_id
+and tt.is_deleted = 0
+and tt.is_employer = 0
+and tt.is_state = 1
+and tt.state = 'LA'
+
+437690407
+321804719
+413068835
+388049426
+436061581
+437987333
+561750867
+242455514
+437370120
+259774803
+434895522
+404080279
+433335119
+425135681
+008722946
+434812848
+376482940
+	
+
+
 
 UPDATE 
 capspay.ps_eor_tax
@@ -166,18 +282,19 @@ JOIN capspay.tc_timecard_header tch
 JOIN capspay.ps_eor_tax tax
 	on tax.timecard_header_id = tch.timecard_header_id
 	and tax.is_deleted = 0
-	and tax.state is null
+	and tax.state is nulL
 
-548621040
-012522961
-265735396
+548-62-1040 -- PAI multi-state (18 states), high wage earner with box 12 401k, NY wages, non-tax states of FL, TN
+012-52-2961 -- pai foreign wages, multi-state (8 states) and wages in non-tax states of AZ, NV, SD, TX; foreign wages add to home state of CA
+265-73-5396 -- caps all florida non-tax wages, no state income taxes
+016-60-3849
 
 DECLARE @RC int
-DECLARE @P_Eor_Id varchar(50) = '3'
+DECLARE @P_Eor_Id varchar(50) = '1'
 DECLARE @P_Client_Id varchar(50)
 DECLARE @P_Project_Id varchar(50)
-DECLARE @P_Ssn_From varchar(12) = '012522961'
-DECLARE @P_Ssn_To varchar(12) = '012522961'
+DECLARE @P_Ssn_From varchar(12) = '376482940'
+DECLARE @P_Ssn_To varchar(12) = '376482940'
 DECLARE @P_Year char(4) = '2016'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
@@ -862,6 +979,10 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
               YEAR(ps.pay_date),
 			  ISNULL(loc.country, 'US') 
 
+			  
+
+
+
  				select ps.pay_sheet_id, sum(tax.amount_calculated_on) federal_calculated_on
 				into #federal_tax
 			    FROM #tmp_all_keys k
@@ -904,6 +1025,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 					and tt.is_state = 1
 					and tt.is_employer = 0
 					and tt.description like '% State Tax'
+					and tt.state not in ('PR', 'VI')
 				JOIN capspay.aa_employee_type et on ps.employee_type_id = et.employee_type_id
 					and et.is_deleted = 0
 					and et.employee_type != 'CORP'
@@ -970,7 +1092,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 				on ps.pay_sheet_id = tch.pay_sheet_id
 				and tch.is_deleted =0
 				and ps.is_deleted = 0
-				and ps.check_number = 500027337
+				and ps.SSN = 
 				join capspay.ps_eor_tax tax
 					on tch.timecard_header_id = tax.timecard_header_id
 					and tax.is_deleted = 0
@@ -980,10 +1102,10 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-	  select * 
+	  select distinct eor_id, pay_date, ssn
 	  from
 	  (
-            SELECT     ps.pay_date,
+            SELECT     ig.eor_id, ps.pay_date,
 			ee.eor_employee_id AS ideor_employee,
 			ps.check_number,
                        emp_master.ssn,
@@ -1014,9 +1136,10 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 			LEFT JOIN  Capspay.Su_Location loc ON pcg.location_id = loc.location_id
 				AND loc.is_deleted = 0
 			LEFT JOIN capspay.eo_eor_employee_address eea on eea.eor_employee_address_id = ps.[Eor_Employee_Address_Res_Id]
-			  -- where ps.ssn = '012522961'
-			where ISNULL(loc.country, 'US') != 'US'
+			  where -- ps.ssn = '548621040' AND 
+			  ISNULL(loc.country, 'US') != 'US'
             GROUP      BY
+				ig.eor_id,
 				eea.state,
 			  ps.check_number,
               pcg.work_state,
@@ -1025,10 +1148,14 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
               YEAR(ps.pay_date),
 			  ISNULL(loc.country, 'US') ,
 			  ps.pay_date
-			order by ps.pay_date, ps.check_number
+-- 			order by ps.pay_date, ps.check_number
 			  ) t1
+			  order by eor_id, ssn, pay_date;
+
 			  where country != 'US' ANd TAXABLE_GROSS_WAGES != 0
+
 			  order by ssn
+
 			  check_number in (500011281, 500013208, 500014613, 500015736, 500024496
 
 
@@ -1178,6 +1305,31 @@ select count(*) from #state_tax
 					AND tax.amount = 0
 
 
+            SELECT DISTINCT tax.ps_eor_tax_id
+			INTO #tmp_la_sit_exclude2
+            FROM       #tmp_all_keys k
+				JOIN capspay.ps_pay_sheet ps  (NOLOCK)
+					ON k.idpay_sheet = ps.pay_sheet_id
+				JOIN capspay.tc_timecard_header tch (NOLOCK)
+					ON tch.pay_sheet_id = ps.pay_sheet_id
+					AND tch.is_deleted = 0
+				JOIN capspay.pa_batch ba (NOLOCK)
+					ON ba.batch_id = tch.batch_id
+						AND ba.is_deleted = 0
+						AND ba.project_id IN (43832, 41883, 43757, 45010, 44401, 50182, 50181, 45512, 53327) AND ba.is_deleted = 0
+				JOIN capspay.ps_eor_tax tax (NOLOCK)
+					ON tax.timecard_header_id = tch.timecard_header_id
+						AND tax.is_deleted = 0
+				JOIN capspay.pr_tax_type tt (NOLOCK)
+					ON tt.tax_type_id = tax.tax_type_id
+					AND tt.is_deleted = 0
+					AND tt.is_employer = 0
+					AND tt.state = 'LA'
+					AND tt.Mastertax_Code LIKE '%SIT%'
+					AND YEAR(ps.pay_date) = 2016;
+
+			INSERT INTO #tmp_la_sit_exclude SELECT Ps_Eor_Tax_id FROM #tmp_la_sit_exclude2 WHERE Ps_Eor_Tax_Id NOT IN (SELECT DISTINCT Ps_Eor_Tax_Id FROM #tmp_la_sit_exclude);
+
             SELECT     ee.eor_employee_id,
                        emp_master.ssn,
                        ps.pay_date,
@@ -1227,9 +1379,60 @@ select count(*) from #state_tax
                                                  AND tax.is_employee_tax = 1
             WHERE      ISNULL(tax.country, '') = 'US'
 				AND tax.ps_eor_tax_id NOT IN (SELECT ps_eor_tax_id FROM #tmp_la_sit_exclude)
-				AND ISNULL(tax.state, '') NOT IN ('AK', 'FL', 'NV', 'NH','SD', 'TN', 'TX', 'WA', 'WY')
+				AND ISNULL(tax.state, '') NOT IN ('AK', 'FL', 'NV', 'NH','SD', 'TN', 'TX', 'WA', 'WY', 'VI', 'PR')
 
 
+
+
+            INSERT INTO       #tmp_ee_taxes_raw
+            SELECT     ee.eor_employee_id,
+                       emp_master.ssn,
+                       ps.pay_date,
+                       'TAXES     ' AS record_type,
+                       ISNULL('L6', 'L6') AS state,
+                       ISNULL(tax.country, SPACE(10)) AS country,
+                       tt.tax_type,
+                       tt.mastertax_code,
+                       CONCAT(CASE
+                                WHEN tt.is_employer = 1 THEN
+                                  'ER-'
+                                ELSE
+                                  'EE-'
+                              END, CASE
+                                     WHEN tt.is_fed = 1 THEN
+                                       'FEDERAL'
+                                     WHEN tt.is_state = 1 THEN
+                                       'STATE'
+                                     WHEN tt.is_local = 1 THEN
+                                       'LOCAL'
+                                     ELSE
+                                       'OTHER'
+                                   END) AS tax_class,
+                       tt.description,
+                       ISNULL(tax.amount_calculated_on, 0) amount_calculated_on,
+                       ISNULL(tax.taxable_amount, 0) taxable_amount,
+                       ISNULL(tax.amount, 0) AS amount,
+	                  is_employer,
+					  is_employee_tax,
+					  is_fed,
+					  is_state,
+					  is_local
+            FROM       #tmp_all_keys k
+            JOIN       Capspay.Ps_Pay_Sheet ps ON k.idpay_sheet = ps.pay_sheet_id
+                                                  AND ps.is_deleted = 0
+            INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                         AND tch.is_deleted = 0
+            INNER JOIN Capspay.Ps_Eor_Tax tax ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                 AND tax.is_deleted = 0
+			INNER JOIN #tmp_la_sit_exclude2 ex2 on ex2.ps_eor_tax_id = tax.ps_eor_tax_id
+						AND tax.is_deleted = 0
+            INNER JOIN Capspay.Eo_Eor_Employee ee ON ee.eor_employee_id = ps.eor_employee_id
+                                                     AND ee.is_deleted = 0
+            INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
+                                                                    AND emp_master.is_deleted = 0
+            INNER JOIN Capspay.Pr_Tax_Type tt ON tax.tax_type_id = tt.tax_type_id
+                                                 AND tt.is_deleted = 0
+                                                 AND tax.is_employee_tax = 1
 
             SELECT     eor_employee_id AS ideor_employee,
                        ssn,
@@ -1279,7 +1482,8 @@ select count(*) from #state_tax
 --			SELECT * from #tmp_ee_taxes;
 
 			  -- HAVING SUM(ISNULL(tax.amount, 0)) != 0;
-			  
+			  -- select * from CAPSPay.PR_DEDUCTION_TYPE where deduction_class_id = 12 and is_deleted = 0
+			  -- select * from capspay.Pr_Deduction_Class
 			  -- SELECT * FROM capspay.pr_deduction_type where deduction_type = 'TAX-LOUISIANA'
 
 
@@ -1328,7 +1532,8 @@ select count(*) from #state_tax
 					ON d.deduction_type_id = dt.deduction_type_id
 					and dt.is_deleted = 0 
 					and dt.deduction_type = 'TAX-LOUISIANA-W2'
-				group by ps.eor_employee_id, ps.ssn, dt.description, dt.deduction_type, YEAR(ps.pay_date);
+				group by ps.eor_employee_id, ps.ssn, dt.description, dt.deduction_type, YEAR(ps.pay_date)
+				HAVING SUM(ISNULL(d.amount, 0)) != 0;
 
 
 --			SELECT * FROM #tmp_ee_taxes;
@@ -1383,6 +1588,7 @@ select count(*) from #state_tax
               dt.w2_code,
               dt.description,
               dc.description
+			HAVING SUM(tcd.amount) != 0
             UNION ALL
             SELECT     ee.eor_employee_id AS ideor_employee,
                        emp_master.ssn,
@@ -1428,7 +1634,7 @@ select count(*) from #state_tax
               dc.deduction_class_id,
               ISNULL(dt.w2_code, '14'),
               dc.description
-
+			  HAVING SUM(tcd.amount) != 0
             SELECT     ee.eor_employee_id,
                        emp_master.ssn,
                        YEAR(ps.pay_date) AS tax_year,
@@ -1452,6 +1658,7 @@ select count(*) from #state_tax
                                                      AND ee.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
                                                                     AND emp_master.is_deleted = 0
+            WHERE pd.amount != 0;
 
             SELECT     ee.eor_employee_id,
                        emp_master.ssn,
@@ -1473,6 +1680,7 @@ select count(*) from #state_tax
                                                      AND ee.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
                                                                     AND emp_master.is_deleted = 0
+		    WHERE pd.amount != 0
 
             SELECT ideor_employee,
                    ssn,
@@ -2748,6 +2956,25 @@ select count(*) from #state_tax
 			UPDATE #tmp_w2_final SET box3 = 118500.00 WHERE box3 between 118490 and 118510 and box4 = 7347;
 			-- UPDATE #tmp_w2_final SET box14a_amount = 106742 WHERE box14a_amount between 106742 and 106742 and box14a_amount = 960.68 and box14a_code = 'CASDI';
 
+
+			/*
+			SELECT DISTINCT ideor_employee INTO #ca_ee_list FROM #tmp_gross_wages WHERE work_state = 'CA';
+			SELECT DISTINCT ideor_employee 
+			into #ee_remove_list
+			from #tmp_w2_final
+			WHERE (box15_state_1 = 'CA' OR box15_state_2 = 'CA')
+
+			
+			DELETE 
+			FROM #tmp_w2_final
+			FROM #tmp_w2_final 
+			JOIN #ee_remove_list on #tmp_w2_final.ideor_employee = #ee_remove_list.ideor_employee;
+			*/
+			/*
+			DELETE 
+			FROM #tmp_w2_final WHERE ideor_employee NOT IN (SELECT DISTINCT ideor_employee FROM #ee_remove_list);
+			 */
+			
             SELECT ideor,
                    ideor_employee,
                    ssn,
@@ -2854,6 +3081,7 @@ select count(*) from #state_tax
                    first_worked,
                    first_worked_in_california
             FROM   #tmp_w2_final w2
+--			INTO w2_2016_final
             WHERE  (w2.ee_record_number % 2) = 1
             ORDER  BY
               w2.ssn,
