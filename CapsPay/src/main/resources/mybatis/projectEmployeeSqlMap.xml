@@ -94,8 +94,7 @@
 		WHERE   Project_Employee_Id = #{projectEmployeeId}
 		        AND Is_Deleted = 0
 		        AND Schedule_Occupation_Id = #{contractUnionScheduleOccupationId}
-		        AND Occupation_Id != #{occupationId}
-		        AND Pay_Rate = #{payRate};
+		        AND Occupation_Id != #{occupationId};
     </select>
     
     <select id="checkOccupationInUse" parameterType="java.util.Map" resultType="java.lang.String">

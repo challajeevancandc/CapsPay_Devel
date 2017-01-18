@@ -28,7 +28,7 @@ public class ProjectEmployeeOccupation implements Serializable {
 	@Column(name = "Schedule_Occupation_Id")
 	private Integer contractUnionScheduleOccupationId;
 	
-	@Column(name = "Effective_Date")
+	@Column(name = "Effective_Date", updatable = false)
 	private String effectiveDate;
 	
 	@Column(name = "Pay_Rate")

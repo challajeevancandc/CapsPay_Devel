@@ -1,6 +1,5 @@
 package com.capspay.dao.timecard;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import com.capspay.dto.projects.BatchDefaultsDto;
@@ -26,7 +25,7 @@ public interface HourTimecardDao {
 	
 	public BatchDefaultsDto getBatchDefaultsByBatchId(Long batchId);
 	
-	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, BigDecimal payRate);
+	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId);
 	
 	public ProjectEmployeeOccupationDto createNewOccupation(HourTimecardGrossDto hourTimecardGrossDto, ProjectEmployeeDto projectEmployeeDto);
 	
