@@ -1,5 +1,6 @@
 package com.capspay.dao.projects.impl;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -149,12 +150,13 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	}
 	
 	@Override
-	public Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer occupationId) {
+	public Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer occupationId, BigDecimal payRate) {
 		logger.info("ProjectEmployeeDaoImpl -> CheckIsExistingOccupation");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectEmployeeId", projectEmployeeId);
 		params.put("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);
 		params.put("occupationId", occupationId);
+		params.put("payRate", payRate);
 		return sessionTemplate.selectOne("projectEmployeeSqlMap.CheckIsExistingOccupation", params);
 	}
 	
@@ -175,8 +177,6 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 		params.put("projectEmployeeExpenseId", projectEmployeeExpenseId);
 		return sessionTemplate.selectOne("projectEmployeeSqlMap.checkForDuplicateExpense", params);
 	}
-	
-	
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

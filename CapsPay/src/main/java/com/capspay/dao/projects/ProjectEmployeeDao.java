@@ -1,5 +1,6 @@
 package com.capspay.dao.projects;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import com.capspay.dto.projects.ProjectEmployeeDto;
@@ -34,7 +35,7 @@ public interface ProjectEmployeeDao {
     
     void updateEmProjectEmployeeByPrimaryKey(Integer projectEmployeeId, Integer updateUser);
     
-    Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer occupationId);
+    Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer occupationId, BigDecimal payRate);
     
     String checkOccupationInUse(Integer projectEmployeeId, Integer occupationId);
     

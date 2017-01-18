@@ -299,7 +299,8 @@
 		FROM    CapsPay.em_occupation occ WITH (NOLOCK) 
 		WHERE   occ.is_deleted = 0
 		        AND occ.project_employee_id = #{projectEmployeeId}
-		        AND occ.schedule_occupation_id = #{contractUnionScheduleOccupationId}		      
+		        AND occ.schedule_occupation_id = #{contractUnionScheduleOccupationId}		     
+		        AND occ.Pay_Rate = #{payRate}
 		ORDER BY occ.effective_date DESC; 
      </select>
      
