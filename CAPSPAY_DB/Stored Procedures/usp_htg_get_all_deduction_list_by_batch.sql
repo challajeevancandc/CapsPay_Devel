@@ -64,7 +64,7 @@ AS
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = emp.pay_frequency)
                                                                        AND ((COALESCE(emp_ded.client_id, 0) = 0 
                                                                              OR (emp_ded.client_id = cl.client_id AND emp_ded.Is_Restrict_To_Client_Parent = 0))
-																			 OR (ISNULL(emp_ded.Client_Id,0)=0 OR  (emp_ded.Client_Id = cl.Client_Parent_Id AND emp_ded.Is_Restrict_To_Client_Parent = 1)))
+																			 OR (ISNULL(emp_ded.Client_Id,0)=0 OR  (emp_ded.Client_Id = ISNULL(cl.Client_Parent_Id,cl.Client_Id) AND emp_ded.Is_Restrict_To_Client_Parent = 1)))
                                                                        AND emp_ded.is_deleted = 0          
 		LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON emp_ded.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_deleted = 0
@@ -231,7 +231,7 @@ AS
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = emp.pay_frequency)
                                                                        AND ((COALESCE(emp_ded.client_id, 0) = 0 
                                                                              OR (emp_ded.client_id = cl.client_id AND emp_ded.Is_Restrict_To_Client_Parent = 0))
-																			 OR (ISNULL(emp_ded.Client_Id,0)=0 OR  (emp_ded.Client_Id = cl.Client_Parent_Id AND emp_ded.Is_Restrict_To_Client_Parent = 1)))
+																			 OR (ISNULL(emp_ded.Client_Id,0)=0 OR  (emp_ded.Client_Id = ISNULL(cl.Client_Parent_Id,cl.Client_Id) AND emp_ded.Is_Restrict_To_Client_Parent = 1)))
                                                                        AND emp_ded.is_deleted = 0
           INNER JOIN #tmp_eoremp_deds temp_ded ON temp_ded.Eor_Employee_Deduction_Id=emp_ded.Eor_Employee_Deduction_Id
 		LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON emp_ded.invoice_group_id = ig.invoice_group_id
