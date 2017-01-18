@@ -115,7 +115,7 @@
 			</staticText>
 			<staticText>
 				<reportElement uuid="4cc2121a-5572-4efd-9c25-b3417b3edc42" x="180" y="0" width="40" height="11"/>
-				<textElement textAlignment="Center">
+				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Location]]></text>
@@ -193,7 +193,7 @@
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="5456e670-d49f-4b75-b871-354c3ab0ddff" x="180" y="0" width="40" height="9"/>
-				<textElement textAlignment="Center">
+				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_state}]]></textFieldExpression>
