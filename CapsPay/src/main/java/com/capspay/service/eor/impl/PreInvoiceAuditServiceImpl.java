@@ -316,7 +316,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "StartInvoiceReports");
 		
-		submitReportService.generateReports(preInvoiceAudit, true);		
+		//submitReportService.generateReports(preInvoiceAudit, true);		
 		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "EndInvoiceReports");
 	}
 	

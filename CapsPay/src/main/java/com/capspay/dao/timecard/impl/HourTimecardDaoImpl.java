@@ -1,6 +1,5 @@
 package com.capspay.dao.timecard.impl;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -73,13 +72,11 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
-	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, BigDecimal payRate) {
+	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) {
 		logger.info("HourTimecardDaoImpl -> getOccupationDetail");
 		Map<String, Object> params  = new HashMap<String, Object>();
-		params.put("projectEmployeeId", projectEmployeeId);
-		params.put("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);
-		params.put("payRate", payRate);
-		
+		params.put("projectEmployeeId",projectEmployeeId);
+		params.put("contractUnionScheduleOccupationId",contractUnionScheduleOccupationId);
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getOccupationDetail", params);
 	}
 

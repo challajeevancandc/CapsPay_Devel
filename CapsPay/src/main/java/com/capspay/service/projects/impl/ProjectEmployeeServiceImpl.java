@@ -395,7 +395,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								BeanUtils.copyProperties(occupationDto, projectEmployeeOccupation);
 								if ((occupationDto.getContractUnionScheduleOccupationId() != null || occupationDto.getContractUnionScheduleOccupationId() > 0) && !isOccDeleted) {
 									projectEmployeeOccupation.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
-									existingOcc = (Integer) this.projectEmployeeDao.CheckIsExistingOccupation(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getContractUnionScheduleOccupationId(), occupationDto.getOccupationId(), occupationDto.getPayRate());
+									existingOcc = (Integer) this.projectEmployeeDao.CheckIsExistingOccupation(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getContractUnionScheduleOccupationId(), occupationDto.getOccupationId());
 								}
 								if (existingOcc > 0) {
 									projectEmployeeDto.setUpdateCount(-7);

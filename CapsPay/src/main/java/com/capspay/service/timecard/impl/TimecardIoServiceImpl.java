@@ -786,7 +786,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		for (CrewTimecardDayDto tcd : timecardDayList) {
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) && StringUtils.isNotBlank(tcd.getOccupationCode()) && !tcd.getOccupationCode().equalsIgnoreCase(crewTimecardDto.getOccupationCode())) {
-				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId(), tcd.getPayRate());
+				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId());
 				
 				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
 					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
@@ -853,7 +853,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 			ProjectEmployeeOccupationDto projectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 			// Check for existing project occupation
-			projectEmployeeOccupationDto = timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), crewTimecardDto.getContractUnionScheduleOccupationId(), crewTimecardDto.getNegotiationRate());
+			projectEmployeeOccupationDto = timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), crewTimecardDto.getContractUnionScheduleOccupationId());
 
 			if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
 				crewTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
@@ -885,7 +885,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		for (CrewTimecardDayDto tcd : timecardDayList) {
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) && StringUtils.isNotBlank(tcd.getOccupationCode()) && !tcd.getOccupationCode().equalsIgnoreCase(crewTimecardDto.getOccupationCode())) {
-				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId(), tcd.getPayRate());
+				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId());
 				
 				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
 					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
@@ -927,7 +927,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	public void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateTimecardNotes");
 		Note note = new Note();
-		//BeanUtils.copyProperties(note, noteDto); 
+		BeanUtils.copyProperties(note, noteDto);
 		
 		if (note.getTextId() == null || note.getTextId() < 1) {
 			note.setTextId(null);
@@ -937,12 +937,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		note.setUpdateDatetime(new Date());
 		note.setParentTable("TCH");
-		note.setDeleted(noteDto.getDeleted());
-		note.setParentKey(noteDto.getParentKey());
-		note.setNote(noteDto.getNote());
-		note.setIsShowOnInvoice(noteDto.getIsShowOnInvoice());
-		note.setUpdateUser(noteDto.getUpdateUser());
-		
 		timecardDao.saveOrUpdateTimecardNotes(note);
 	}
 	
