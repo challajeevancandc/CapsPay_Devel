@@ -119,14 +119,14 @@ $P{pPrintParams}]]>
 					</textElement>
 					<textFieldExpression><![CDATA["*** Total for Prod/Job #("+$F{ccustprodno}+"):"]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField pattern="#,##0.00">
 					<reportElement uuid="0edee544-ec55-460d-8d48-7ef938b33e8c" x="287" y="6" width="42" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{caggregate_amount_total}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField pattern="#,##0.00">
 					<reportElement uuid="3219710e-edd6-49a3-b76d-eb590fd095e8" x="359" y="6" width="65" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" size="8" isBold="true"/>
@@ -234,14 +234,14 @@ $P{pPrintParams}]]>
 					</textElement>
 					<textFieldExpression><![CDATA["**Deduction: ("+$F{cdeddesc} + ") Totals:"]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField pattern="#,##0.00">
 					<reportElement uuid="602504d7-ba3d-404e-869a-94dbd1cb138e" x="287" y="11" width="42" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{deduction_amount_total}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField pattern="#,##0.00">
 					<reportElement uuid="fca99add-fa03-4222-88ed-eca73d4c62d4" x="359" y="11" width="65" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" size="8" isBold="true"/>
@@ -491,14 +491,14 @@ $P{pPrintParams}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cempname}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="bc3cc1f8-94fa-43b8-ad29-03a6368fa11e" x="275" y="1" width="53" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ndedamt}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="fa8f66b1-1b08-4fd6-a18d-30ad30dbc88f" x="359" y="1" width="65" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
@@ -535,7 +535,7 @@ $P{pPrintParams}]]>
 				</textElement>
 				<text><![CDATA[REPORT TOTAL:]]></text>
 			</staticText>
-			<textField>
+			<textField pattern="#,##0.00">
 				<reportElement uuid="0cd032ff-bf60-4a09-839b-6664e52c2b68" x="287" y="2" width="42" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8" isBold="true"/>
