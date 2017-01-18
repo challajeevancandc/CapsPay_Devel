@@ -307,7 +307,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			} else if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
 				
 				oneDaySagHeaderDto.setProjectEmployeeId(projectEmployeeForTimecardDto.getProjectEmployeeId());
-				projectEmployeeOccupationDto = timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), oneDaySagHeaderDto.getContractUnionScheduleOccupationId());
+				projectEmployeeOccupationDto = timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), oneDaySagHeaderDto.getContractUnionScheduleOccupationId(), oneDaySagHeaderDto.getNegotiationRate());
 				
 				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
 					oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
