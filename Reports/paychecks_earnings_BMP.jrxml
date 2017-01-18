@@ -115,7 +115,7 @@
 			</staticText>
 			<staticText>
 				<reportElement uuid="721f3fcc-c1df-4c0f-9797-1a49bbbff29a" x="180" y="0" width="40" height="11"/>
-				<textElement>
+				<textElement textAlignment="Center">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Location]]></text>
@@ -150,8 +150,8 @@
 + " - " +
 (new SimpleDateFormat("MM/dd/yyyy")).format($F{work_end_date})]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="d41971ce-e05d-4b5f-8e6d-86295f34c0b0" x="140" y="0" width="40" height="9"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="d41971ce-e05d-4b5f-8e6d-86295f34c0b0" stretchType="RelativeToTallestObject" x="140" y="0" width="40" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -193,7 +193,7 @@
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="c14ac2cb-54e0-4c5d-b69e-7758979ce222" x="180" y="0" width="40" height="9"/>
-				<textElement>
+				<textElement textAlignment="Center">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_state}]]></textFieldExpression>
