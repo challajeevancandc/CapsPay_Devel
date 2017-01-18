@@ -218,20 +218,17 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 								Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
 								return;
 							}
+							
 							if (rdVoidCheck.getValue() == true && (selectedRecord[i].get('paymentType') != 'D') && (selectedRecord[i].get('paymentStatus') != null) && (selectedRecord[i].get('paymentStatus') != "")) {
 								Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
 								return;
 							}
+							
 							if (adjustmentType != 'REISSUE_CHECK' && selectedRecord[i].get('eorStatus') == 'Closed') {
 								Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
 								return;
 							}
 
-							// Added for W2 requirement
-							if (payDateYear < previousYear) {
-								Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
-								return;
-							}
 							if (processingYear != payDateYear) {
 								Ext.Msg.alert("Error", "Cannot perform void/adjustment for multiple years.");
 								return;
