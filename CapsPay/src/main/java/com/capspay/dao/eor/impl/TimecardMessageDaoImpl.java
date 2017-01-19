@@ -43,8 +43,18 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 		try {
 			sessionTemplate.update("timecardMessageSqlMap.deleteTimecardMessage", params);
 		} catch (Exception e) {
-			logger.info(e.getLocalizedMessage());
-			e.printStackTrace();
+			result = false;
+		}
+		return result;
+	}
+	
+	@Override
+	public boolean deleteTimecardFringeMessage(Map<String, Object> params) {
+		logger.info("TimecardMessageDaoImpl -> deleteTimecardMessageData");
+		boolean result = true;
+		try {
+			sessionTemplate.update("timecardMessageSqlMap.deleteTimecardFringeMessage", params);
+		} catch (Exception e) {
 			result = false;
 		}
 		return result;

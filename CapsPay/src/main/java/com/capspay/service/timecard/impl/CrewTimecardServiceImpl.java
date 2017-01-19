@@ -406,11 +406,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard");
 		crewTimecardDto.setIsSucces(1);
-		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
 		
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
 		// Save time card details if everything okay.
 		if (crewTimecardDto.getIsSucces() == 1) {
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+			
 			// Insert Or Update ClientEmployee - Assign clientEmployeeId
 			if ((crewTimecardDto.getEmployeeId() == null || crewTimecardDto.getEmployeeId() <= 0)) {
 				// First time card for this client - create client employee, project employee and occupation
@@ -423,17 +424,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			// Delete existing Gross lines and TK values		
 			if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
 				timecardIoService.deleteTimecardGross(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
-				timecardIoService.deleteTrackingKeysetValues(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
 			}
 			
 			// Save time card header, day and gross information
 			boolean isExempt = crewTimeCardHtgDetails.getIsExemptIndicator() == 1;
 			crewTimecardDto.setSumToTotal(crewTimeCardHtgDetails.getSumToTotal());
 			timecardIoService.saveTimecard(crewTimecardDto, isExempt, crewTimeCardHtgDetails.getIsShowDailyRate() == 1, crewTimeCardHtgDetails.getIsPaidFullWeek() == 1);
-			
 			// update pay codes from payment type mapping setup
 			timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
-			
 			int dayRange = 6;
 			
 			if (StringUtils.isBlank(crewTimecardDto.getTimecardType())  || crewTimecardDto.getTimecardType().startsWith("1D")) {
@@ -1262,16 +1260,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			// Delete all error or warning message
 			params = new HashMap<String, Object>();
 			params.put("timecardHeaderId", tch.getTimecardHeaderId());
-			params.put("batchId", 0);
-			params.put("processType", "*");
 			params.put("updateUser", tch.getUpdateUser());
 			timecardMessageDao.deleteTimecardMessage(params);	
 		}
 		
-		// Read Batch Information
-		
-		//crewTimeCardHtgDetails = htgCalculationDao.getBatchInformation(tch.getBatchId());
 		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
+		
+		// Load holiday details
 		updateHolidays(tch, false);
 		
 		if (tch.getIsSucces() == 0) {
@@ -1279,7 +1274,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		//Load special rule details
-		
 		HtgSpecialRuleDto htgSpecialRuleDto = htgCalculationDao.getHtgSpecialRules(tch.getBatchId());
 		
 		crewTimeCardHtgDetails.setProjectCategory(htgSpecialRuleDto.getProjectCategory());
@@ -1426,9 +1420,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 		}
 		
-		
-		
-		//
 		if (contractIds == null || contractIds.isEmpty()) {
 			// No Contract Found
 			tch.setIsSucces(0);

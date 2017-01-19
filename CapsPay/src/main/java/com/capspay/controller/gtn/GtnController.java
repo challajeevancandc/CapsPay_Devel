@@ -52,7 +52,7 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/performPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto performPreInvoice(Long batchId, Integer updateUser) throws Exception {
-		preInvoiceAuditService.updateTimecardGrossDefaults(batchId); 
+		// preInvoiceAuditService.updateTimecardGrossDefaults(batchId); 
 		return preInvoiceAuditService.performGtnProcess(batchId, updateUser);
 	}
 	

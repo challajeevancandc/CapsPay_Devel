@@ -314,10 +314,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
 		
-		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "StartInvoiceReports");
+		/*gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "StartInvoiceReports");
 		
 		submitReportService.generateReports(preInvoiceAudit, true);		
-		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "EndInvoiceReports");
+		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "EndInvoiceReports");*/
 	}
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
@@ -361,7 +361,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			// Calculate Billing Taxes
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes");
+			/*gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes");
 			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser)) {
 				return ERRORED;
 			}
@@ -397,7 +397,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (!gtnService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
 				return ERRORED;
 			}
-			
+			*/
 			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "UpdateTaxIds");
@@ -419,7 +419,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setErrorMessage(EMPTY_STRING);
 			
 			// Process Minor Trust Funds
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf");
+			/*gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf");
 			gtnService.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
 			
 			// Process Garnishment 
@@ -449,7 +449,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {
 				throw new Exception("POST GTN Error: " + postGtnDto.getErrorMessage());
-			}
+			}*/
 			
 			logger.info("-------------------------------------------------------");
 			logger.info("Completed GTN process for invoice group " + invoiceGroupId);
