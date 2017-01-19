@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			remoteFilter : true,
 			proxy : {
 				type : 'ajax',
-				url : 'directDepositAutomation/getDirectDepositAutomationList',
+				url : 'directDepositAutomationController/getDirectDepositAutomationList',
 				simpleSortMode : true,
 				startParam : 'startIndex',
 				limitParam : 'pageSize',

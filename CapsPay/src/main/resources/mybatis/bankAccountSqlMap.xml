@@ -84,7 +84,8 @@
 		        t1.bank_no AS bankNumber,
 		        CONCAT(t1.bank_no, ' - ', t1.bank_name, ' - ', t1.bank_account) AS bankName,
 		        t1.city AS city,
-		        t1.bank_account AS bankAccountNumber
+		        t1.bank_account AS bankAccountNumber,
+		        t1.bank_route AS bankRouteNumber
 		FROM    capspay.aa_bank t1
 		WHERE   is_deleted = 0
 		        AND eor_id = #{eorId}
