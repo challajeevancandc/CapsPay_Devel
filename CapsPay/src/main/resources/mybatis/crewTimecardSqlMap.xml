@@ -418,4 +418,8 @@
 	<select id="getTotalWindowData" parameterType="java.lang.Long" resultType="com.capspay.dto.common.KeyValuePairDto">
 		EXEC Capspay.usp_get_timecard_totals #{timecardHeaderId};
 	</select>    
+	
+	<update id="unDeleteTimecards" parameterType = "java.util.Map">     
+	    EXEC Capspay.usp_undelete_timecard #{timecardHeaderId}, #{updateUser}, null, #{return}	     
+    </update> 
 </mapper>

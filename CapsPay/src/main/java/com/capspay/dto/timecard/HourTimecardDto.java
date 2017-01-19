@@ -155,6 +155,8 @@ public class HourTimecardDto implements Serializable {
 	private Long invoiceGroupId;
 	
 	private int isEnableFringes;
+	private Long timecardHeaderOverridenFromId;
+	private Integer isOverride;
 
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
@@ -1166,6 +1168,22 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsEnableFringes(int isEnableFringes) {
 		this.isEnableFringes = isEnableFringes;
+	}
+
+	public Long getTimecardHeaderOverridenFromId() {
+		return timecardHeaderOverridenFromId;
+	}
+
+	public void setTimecardHeaderOverridenFromId(Long timecardHeaderOverridenFromId) {
+		this.timecardHeaderOverridenFromId = timecardHeaderOverridenFromId;
+	}
+
+	public Integer getIsOverride() {
+		return isOverride;
+	}
+
+	public void setIsOverride(Integer isOverride) {
+		this.isOverride = isOverride;
 	}
 
 }

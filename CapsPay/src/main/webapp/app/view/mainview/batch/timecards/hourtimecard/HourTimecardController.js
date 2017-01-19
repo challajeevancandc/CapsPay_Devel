@@ -569,7 +569,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onRevertToCrewBtnClick : function() {
 		// TO-DO revert to crew
 		var me = this;
-		var timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
+		var timecardHeaderId = null;
+		if (me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId')) {
+			timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId');
+		} else {
+			timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
+		}		
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 		var timecardController = timecardView.getController();
 		timecardController.closeTimecardScreenIfExists();
@@ -585,17 +590,57 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			oneDaySagTimecardController.loadSagOrExtraExistingTimecard(timecardHeaderId, '1DSAG');
 		} else {
 			// open Crew Timecard view
-			timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "CREW", 0);
+			
+			if (me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId')) {
+				var paramsObject = {
+					timecardHeaderId : me.hourcardHeaderDetail.get('timecardHeaderId'),
+					timecardHeaderOverridenFromId : me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId'),
+					updateUser : Helper.getLoginUserId()
+				};
+				Helper.showProgressWin('Loading...', 'Please wait...');
+				Ext.Ajax.request({
+					url : serviceUrl,
+					timeout : 360000, // 120 seconds
+					method : 'POST',
+					params : paramsObject,
+					success : function(response) {
+						try {
+							// open Crew Timecard view
+							timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "CREW", 0);
+							var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+							var crewTimecardController = crewTimecardView.getController();
+							// Load crewtimecard detail
+							crewTimecardController.timecardType = 'CREW';
+							crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
+						} catch (ex) {
+							// Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+							if (ex.Message) {
+								Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+							}
+						}
+					},
+					failure : function(response) {
+						if (response.responseText) {
+							Ext.Msg.alert('Error', response.responseText);
+						} else {
+							// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+						}
+					}
+				});
+			} else {
+				timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "CREW", 0);
 
-			var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
-			var crewTimecardController = crewTimecardView.getController();
-			// Load crewtimecard detail
-			Helper.showProgressWin('Loading...', 'Please wait...');
-			crewTimecardController.timecardType = 'CREW';
-			crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
+				var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+				var crewTimecardController = crewTimecardView.getController();
+				// Load crewtimecard detail
+				Helper.showProgressWin('Loading...', 'Please wait...');
+				crewTimecardController.timecardType = 'CREW';
+				crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
+			}
 		}
 	},
-
+	
 	onContractNameSelect : function(combo, record) {
 		var me = this;
 		// me.clearComboStore(true, true, true, true, true);
@@ -1385,7 +1430,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var hourcardGross = me.modifiedRecords[i].getData();// me.lookupReference('hourcardGrid').getStore().getAt(i).getData();
 			delete hourcardGross['id'];
 
-			if (me.keepHourcardGrossList == true) {
+			if (me.keepHourcardGrossList == true || me.isOverride) {
 				hourcardGross.timecardDayId = 0;
 				hourcardGross.timecardGrossId = 0;
 				hourcardGross.timecardHeaderId = 0;
@@ -1399,6 +1444,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		hourTimecardDto.prevTypeCardTypeId = me.prevTypeCardTypeId;
 		if (me.prevTypeCardTypeId != null) {
 			hourTimecardDto.rateUnits = me.rateUnits;
+		}
+		if (me.isOverride) {
+			hourTimecardDto.timecardHeaderOverridenFromId = hourTimecardDto.timecardHeaderId;
+			hourTimecardDto.timecardHeaderId = 0;
+			hourTimecardDto.isOverride = 1;
 		}
 		delete hourTimecardDto['id'];
 		hourTimecardDto.isEnableFringes = me.isEnableFringes == true ? 0 : 1;

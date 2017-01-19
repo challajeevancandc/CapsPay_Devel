@@ -167,12 +167,13 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public Integer deleteTimecards(Integer updateUser, String timecardHeaderIds) {
+	public Integer deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden) {
 		logger.info("TimecardDaoImpl -> deleteTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderIds", timecardHeaderIds);
 		params.put("updateUser", updateUser);
 		params.put("return", 0);
+		params.put("isOverriden", isOverriden);
 		return sessionTemplate.update("timecardSqlMap.deleteTimecards", params);
 	}
 

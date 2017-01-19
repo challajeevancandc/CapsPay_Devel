@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
@@ -24,6 +25,7 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.RecalcFringeDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -45,6 +47,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@Autowired
 	private TimecardIoService timecardIoService;
+	
+	@Autowired
+	TimecardService timecardService;
 	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
@@ -253,6 +258,19 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		try {
 			return crewTimecardService.getBatchDefaultList(batchId, occupationId);
 		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/crewTimecardController/unDeleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	TimecardDto unDeleteTimecards(Integer updateUser, String timecardHeaderId, String timecardHeaderOverridenFromId) throws Exception {
+		logger.info("TimecardController -> unDeleteTimecards");
+		try {
+			crewTimecardService.unDeleteTimecards(updateUser, timecardHeaderOverridenFromId);
+			return timecardService.deleteTimecards(updateUser, timecardHeaderId, 0);
+		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

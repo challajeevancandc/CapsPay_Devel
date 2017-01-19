@@ -18,6 +18,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -39,7 +40,10 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	private TimecardIoService timecardIoService;
-
+	
+	@Autowired
+	private TimecardService timecardService;
+ 
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
 	TimecardHeaderDto getHourTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
@@ -78,6 +82,9 @@ public class HourTimecardController extends ErrorHandlingController {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
 		Boolean result = true;
 		try {
+			if (hourTimecardDto.getIsOverride() == 1) {
+				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
+			}
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			

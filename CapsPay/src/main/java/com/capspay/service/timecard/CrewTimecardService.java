@@ -44,4 +44,6 @@ public interface CrewTimecardService {
 	List<com.capspay.dto.setup.HolidayDateDto> getHolidayDateList(String clientType, String timecardType, 
 			Integer contractId, String unionId, String startOfWeek, String endOfWeek,
 			Long timecardHeaderId, Integer projectEmployeeId);
+	
+	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId) throws Exception;
 }

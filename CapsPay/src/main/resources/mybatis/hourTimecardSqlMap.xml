@@ -306,6 +306,7 @@
      <select id="getTimecardHeaderDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardHeaderDto">
      
 		SELECT  tch.timecard_header_id AS timecardHeaderId,
+				tch.Timecard_Header_Overriden_From_Id AS timecardHeaderOverridenFromId,
 		        tch.batch_id AS batchId,
 		        proj.project_id AS projectId,
 		        tch.project_employee_id AS projectEmployeeId,

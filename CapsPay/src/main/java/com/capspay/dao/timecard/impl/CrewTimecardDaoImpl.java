@@ -150,6 +150,16 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		return sessionTemplate.selectList("crewTimecardSqlMap.getTotalWindowData", timecardHeaderId);
 	}
 	
+	@Override
+	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId) {
+		logger.info("TimecardDaoImpl -> deleteTimecards");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updateUser", updateUser);
+		params.put("return", 0);
+		sessionTemplate.update("crewTimecardSqlMap.unDeleteTimecards", params);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

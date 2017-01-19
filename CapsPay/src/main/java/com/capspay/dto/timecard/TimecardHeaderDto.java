@@ -94,6 +94,8 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer clientEmployeeId;
 
 	List<HourTimecardGrossDto> hourTimecardGrossList;
+	
+	private Long timecardHeaderOverridenFromId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -742,6 +744,14 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setClientEmployeeId(Integer clientEmployeeId) {
 		this.clientEmployeeId = clientEmployeeId;
+	}
+
+	public Long getTimecardHeaderOverridenFromId() {
+		return timecardHeaderOverridenFromId;
+	}
+
+	public void setTimecardHeaderOverridenFromId(Long timecardHeaderOverridenFromId) {
+		this.timecardHeaderOverridenFromId = timecardHeaderOverridenFromId;
 	}
 
 }

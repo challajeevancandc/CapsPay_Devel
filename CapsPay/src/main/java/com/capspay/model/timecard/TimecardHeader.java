@@ -201,6 +201,9 @@ public class TimecardHeader implements Serializable {
     
     @Column(name = "Eor_Employee_Id")
 	private Integer eorEmployeeId;
+    
+    @Column(name = "Timecard_Header_Overriden_From_Id")
+    private Long timecardHeaderOverridenFromId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -688,6 +691,14 @@ public class TimecardHeader implements Serializable {
 
 	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public Long getTimecardHeaderOverridenFromId() {
+		return timecardHeaderOverridenFromId;
+	}
+
+	public void setTimecardHeaderOverridenFromId(Long timecardHeaderOverridenFromId) {
+		this.timecardHeaderOverridenFromId = timecardHeaderOverridenFromId;
 	}
 
 }

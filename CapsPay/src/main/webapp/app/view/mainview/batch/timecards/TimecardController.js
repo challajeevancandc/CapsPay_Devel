@@ -1986,7 +1986,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (selectedId != null && selectedId != "") {
 			var paramsObject = {
 				timecardHeaderIds : selectedId,
-				updateUser : Helper.getLoginUserId()
+				updateUser : Helper.getLoginUserId(),
+				isOverriden : 0
 			};
 			me.sendAjaxRequestForDeleteTimecard('timecardController/deleteTimecards', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), true, '');
 		}
