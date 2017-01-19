@@ -2019,6 +2019,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return holidayList;
 	}
 	
+	@Override
+	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId) throws Exception {
+		logger.info("TimecardServiceImpl -> deleteTimecards");
+		crewTimecardDao.unDeleteTimecards(updateUser, timecardHeaderId);
+	}
+	
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {
 		this.crewTimecardDao = crewTimecardDao;
 	}

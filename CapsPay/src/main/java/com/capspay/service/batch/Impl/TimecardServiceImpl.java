@@ -297,11 +297,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds) throws Exception {
+	public TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden) throws Exception {
 		logger.info("TimecardServiceImpl -> deleteTimecards");
 		TimecardDto timecardDto = new TimecardDto();
 		Integer isDeleted = 0;
-		isDeleted = timecardDao.deleteTimecards(updateUser, timecardHeaderIds);
+		isDeleted = timecardDao.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		if (isDeleted != null && isDeleted == 1) {
 			timecardDto.setErrorMessage("deleted");
 		} else {

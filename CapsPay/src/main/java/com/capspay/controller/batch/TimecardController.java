@@ -162,10 +162,10 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds) throws Exception {
+	TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden) throws Exception {
 		logger.info("TimecardController -> deleteTimecards");
 		try {
-			return timecardService.deleteTimecards(updateUser, timecardHeaderIds);
+			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

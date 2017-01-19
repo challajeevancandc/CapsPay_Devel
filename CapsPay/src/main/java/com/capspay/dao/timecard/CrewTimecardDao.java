@@ -40,4 +40,6 @@ public interface CrewTimecardDao {
 	List<KeyValuePairDto> getTotalWindowData(Long timecardHeaderId);
 
 	List<CrewTimecardHeaderDto> getCrewTimecardHeaderDetailListByBatch(Long batchId);
+	
+	void unDeleteTimecards(Integer updateUser, String timecardHeaderId);
 }

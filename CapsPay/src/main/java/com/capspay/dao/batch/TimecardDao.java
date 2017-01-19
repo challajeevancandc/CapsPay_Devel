@@ -32,7 +32,7 @@ public interface TimecardDao {
 	
 	public Integer reviewBatch(Long batchId, Integer updateUser);
 	
-	public Integer deleteTimecards(Integer updateUser, String timecardHeaderIds);
+	public Integer deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden);
 	
 	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId);
 	

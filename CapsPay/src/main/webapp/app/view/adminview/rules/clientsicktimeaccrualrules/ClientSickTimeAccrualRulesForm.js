@@ -51,6 +51,7 @@ Ext.define('CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTi
 			listConfig : {
 				minWidth : 150
 			},
+			allowBlank : false,
 			valueField : 'sickTimeAccrualRuleId',
 			displayField : 'ruleName',
 			reference : 'sickTimeAccrualRuleName',
@@ -62,6 +63,7 @@ Ext.define('CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTi
 			maxLength : 4,
 			minValue : 0, // prevents negative numbers
 			maxWidth : 250,
+			allowBlank : false,
 			decimalPrecision : 0,
 			name : 'maximumAccrualPerYear'
 		}]

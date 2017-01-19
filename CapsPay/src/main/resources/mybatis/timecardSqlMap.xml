@@ -251,7 +251,7 @@
      
      <update id="deleteTimecards" parameterType = "java.util.Map">
      
-	    EXEC Capspay.usp_delete_timecard  #{timecardHeaderIds}, #{updateUser}, null, #{return}
+	    EXEC Capspay.usp_delete_timecard  #{timecardHeaderIds}, #{updateUser}, null, #{return}, #{isOverriden}
 	     
      </update> 
      
