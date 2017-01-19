@@ -92,7 +92,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 		
 		DirectDepositAutomationDto directDepositAutomation = new DirectDepositAutomationDto();
 		if (directDepositData != null) {
-			String uniqueFileName = directDepositData.get(0).getBankId() + "_" + sdf.format(new Date()) + ".txt";
+			String uniqueFileName = directDepositData.get(0).getBankName().replace(" ", "_") + "_" + sdf.format(new Date()) + ".txt";
 			String directoryName = environment.getProperty("DD_FILESERVER_OUTPATH");
 			BufferedWriter bfw = null;
 			BigDecimal totalChecksAmount = BigDecimal.ZERO;
@@ -100,13 +100,17 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			
 			try {
 				bfw = new BufferedWriter(new FileWriter(new File(directoryName, uniqueFileName)));
-				
+				Integer i = 1;
 				for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
-					String directDepositRecord = directDepositAutomationDto.getCheckNumber().toString() + "" + directDepositAutomationDto.getInvoiceId() + "" + directDepositAutomationDto.getBatchId() + "\t" + directDepositAutomationDto.getSsn() + "\t" + directDepositAutomationDto.getEmployeeName();
+					String directDepositRecord = "622"
+							+ directDepositAutomationDto.getEmployeeBankRouteNumber() + directDepositAutomationDto.getEmployeeBankAccountNumber() + "\t" 
+							+ StringUtils.leftPad(directDepositAutomationDto.getCheckAmount().toString().replace(".", ""), 10, "0")  + directDepositAutomationDto.getSsn() + "\t" 
+							+ directDepositAutomationDto.getEmployeeName() + "\t" + directDepositAutomationDto.getEmployerBankRouteNumber() + StringUtils.leftPad(i.toString(), 7, "0");
 					bfw.write(directDepositRecord);
 					bfw.write("\r\n");
 					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount());
 					checkNumbersSentToBank = (StringUtils.isNotBlank(checkNumbersSentToBank) ? checkNumbersSentToBank + ", " : "") + directDepositAutomationDto.getCheckNumber();
+					i++;
 				}
 			} catch (IOException e) {
 				e.printStackTrace();

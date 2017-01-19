@@ -24,7 +24,7 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 	@Autowired
 	DirectDepositAutomationService directDepositAutomationService;
 
-	@RequestMapping(value = "/directDepositAutomation/getDirectDepositAutomationList", method = RequestMethod.GET)
+	@RequestMapping(value = "/directDepositAutomationController/getDirectDepositAutomationList", method = RequestMethod.GET)
 	@ResponseBody
 	public ResponseList<List<DirectDepositAutomationDto>> getDirectDepositAutomationList(Integer bankId, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize, String filter) throws Exception {
 		logger.info("DirectDepositAutomationController -> getDirectDepositAutomationList - START");
@@ -52,4 +52,5 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 		}
 		return directDepositAutomationDto;
 	}
+	
 }

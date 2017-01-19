@@ -24,6 +24,11 @@ public class DirectDepositAutomationDto implements Serializable {
 	private int checkCount = 0;
 	private BigDecimal totalChecksAmount;
 	private String checkNumbersSentToBank;
+	private String employeeBankRouteNumber;
+	private String employeeBankAccountNumber;
+	private String employerBankRouteNumber;
+	private String bankName;
+	private String corpName;
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -159,6 +164,46 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setCheckNumbersSentToBank(String checkNumbersSentToBank) {
 		this.checkNumbersSentToBank = checkNumbersSentToBank;
+	}
+
+	public String getEmployeeBankRouteNumber() {
+		return employeeBankRouteNumber;
+	}
+
+	public void setEmployeeBankRouteNumber(String employeeBankRouteNumber) {
+		this.employeeBankRouteNumber = employeeBankRouteNumber;
+	}
+
+	public String getEmployeeBankAccountNumber() {
+		return employeeBankAccountNumber;
+	}
+
+	public void setEmployeeBankAccountNumber(String employeeBankAccountNumber) {
+		this.employeeBankAccountNumber = employeeBankAccountNumber;
+	}
+
+	public String getEmployerBankRouteNumber() {
+		return employerBankRouteNumber;
+	}
+
+	public void setEmployerBankRouteNumber(String employerBankRouteNumber) {
+		this.employerBankRouteNumber = employerBankRouteNumber;
+	}
+
+	public String getBankName() {
+		return bankName;
+	}
+
+	public void setBankName(String bankName) {
+		this.bankName = bankName;
+	}
+
+	public String getCorpName() {
+		return corpName;
+	}
+
+	public void setCorpName(String corpName) {
+		this.corpName = corpName;
 	}
 
 }

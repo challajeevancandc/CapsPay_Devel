@@ -11,6 +11,7 @@ public class BankAccountComboDto implements Serializable {
 	private String city;
 	private String bankName;
 	private String bankAccountNumber;
+	private String bankRouteNumber;
 
 	public Integer getBankAccountId() {
 		return bankAccountId;
@@ -50,6 +51,14 @@ public class BankAccountComboDto implements Serializable {
 
 	public void setBankAccountNumber(String bankAccountNumber) {
 		this.bankAccountNumber = bankAccountNumber;
+	}
+
+	public String getBankRouteNumber() {
+		return bankRouteNumber;
+	}
+
+	public void setBankRouteNumber(String bankRouteNumber) {
+		this.bankRouteNumber = bankRouteNumber;
 	}
 
 }

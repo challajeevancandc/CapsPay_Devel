@@ -32,8 +32,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			var directDepositStore = me.getStore('directDepositAutomationList');
 			directDepositStore.removeAll();
 			directDepositStore.getProxy().setExtraParams({
-				'bankId' : bankId,
-				'paymentType' : 'D'
+				'bankId' : bankId
 			});
 			directDepositStore.loadPage(1);
 			directDepositStore.clearFilter();
@@ -66,6 +65,11 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.ssn = selectedRecords[i].get('ssn');
 				directDepositData.employeeName = selectedRecords[i].get('employeeName');
 				directDepositData.checkAmount = selectedRecords[i].get('checkAmount');
+				directDepositData.employeeBankRouteNumber = selectedRecords[i].get('employeeBankRouteNumber');
+				directDepositData.employeeBankAccountNumber = selectedRecords[i].get('employeeBankAccountNumber');
+				directDepositData.employerBankRouteNumber = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankRouteNumber');
+				directDepositData.bankName = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankNumber');
+				
 				directDepositList.push(directDepositData);
 			}
 			me.generateDDFile(directDepositList);
