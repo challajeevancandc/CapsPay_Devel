@@ -32,7 +32,8 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			var directDepositStore = me.getStore('directDepositAutomationList');
 			directDepositStore.removeAll();
 			directDepositStore.getProxy().setExtraParams({
-				'bankId' : bankId
+				'bankId' : bankId,
+				'paymentType' : 'D'
 			});
 			directDepositStore.loadPage(1);
 			directDepositStore.clearFilter();
