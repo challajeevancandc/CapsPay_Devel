@@ -15,8 +15,6 @@ public interface TimecardIoService {
 
 	void verifyAndCreateProjectEmployee(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
 	
-	void deleteTrackingKeysetValues(Long timecardHeaderId, Integer updateUser) throws Exception;
-
 	void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception;
 
 }

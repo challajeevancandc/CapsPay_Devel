@@ -134,12 +134,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 			Map<String, Object> params = new HashMap<String, Object>();
 			params.put("timecardHeaderId", timecardHeaderId);
-			params.put("batchId", 0);
 			params.put("processType", "Fringe");
 			params.put("updateUser", userId);
 			
 			// Delete timeCardMessages
-			timecardMessageDao.deleteTimecardMessage(params);	
+			timecardMessageDao.deleteTimecardFringeMessage(params);	
 			
 			//Delete both employer and employee fringe records
 			if (calculateEmployeeFringes) {

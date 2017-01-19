@@ -725,6 +725,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	public void deleteTimecardGross(final Long timecardHeaderId, final Integer updateUser) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> deleteTimecardGross");
 		timecardDao.deleteTimecardGross(timecardHeaderId, updateUser);
+		timecardDao.deleteTrackingKeysetValues(timecardHeaderId, updateUser);
 	}
 
 	@Override
@@ -914,12 +915,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 			}
 		}
-	}
-
-	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void deleteTrackingKeysetValues(Long timecardHeaderId, Integer updateUser) {
-		timecardDao.deleteTrackingKeysetValues(timecardHeaderId, updateUser);
 	}
 	
 	@Override

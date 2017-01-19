@@ -14,4 +14,6 @@ public interface TimecardMessageDao {
 	
 	List<TimeCardMessageDto> getTimecardMessagesList(Integer timecardHeaderId);
 
+	boolean deleteTimecardFringeMessage(Map<String, Object> params);
+
 }
