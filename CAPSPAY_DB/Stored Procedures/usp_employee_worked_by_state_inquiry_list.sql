@@ -91,7 +91,8 @@ AS
              endofweek,
              workstartdate,
              workenddate,
-             COUNT(DISTINCT workstartdate) AS workDays,
+             --COUNT(DISTINCT workstartdate) AS workDays,
+		   SUM(workdays) AS workDays,
              workstate,
              SUM(payunits) AS payUnits,
              ROUND(SUM(grossamount), 2) AS grossAmount,
@@ -114,7 +115,7 @@ AS
                               END AS endOfWeek,
                               tcg.work_start_date AS workStartDate,
                               tcg.work_end_date AS workEndDate,
-                              1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)) AS workDays,
+                              1 + (DATEDIFF(Day, Tcg.Work_Start_Date, tcg.Work_End_Date)) AS workDays,
                               isnull(tcg.work_state, loc.loc_state) AS workState,
                               SUM(CASE
                                     WHEN tcg.is_expense = 0 THEN
@@ -178,7 +179,7 @@ AS
                 COALESCE(emp_m.ssn, 0),
                 tcg.work_start_date,
                 Tcg.work_end_date,
-                1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)),
+                1 + (DATEDIFF(Day, Tcg.Work_Start_Date, tcg.Work_End_Date)),
                 isnull(tcg.work_state, loc.loc_state),
                 COALESCE(ig.is_check_numbers_assigned, 0),
                 CASE
