@@ -28,10 +28,23 @@ AS
            bankname                  VARCHAR(35),
            eorid                     TINYINT,
            corpcode                  VARCHAR(8),
-           corpname                  VARCHAR(45),
            paymenttypeindication     VARCHAR(1),
            totalcount                INT,
-           checkdate                 DATE
+           checkdate                 DATE,
+		 achEntryDetailRecordType VARCHAR(1),
+		 achFileHeaderImmediateDestination VARCHAR(10),
+		 achFileHeaderImmediateOrigin VARCHAR(10),
+		 achFileHeaderImmediateDestinationName VARCHAR(23),
+		 achFileHeaderImmediateOriginName VARCHAR(23),
+		 achBatchHeaderRecordType VARCHAR(1),
+		 achBatchHeaderServiceClassCode VARCHAR(3),
+		 achBatchHeaderCompanyName VARCHAR(16),
+		 achBatchHeaderDiscretionaryData VARCHAR(2),
+		 achBatchHeaderCompanyId VARCHAR(10),
+		 achBatchHeaderCompanyEntryDescription VARCHAR(10),
+		 achBatchHeaderImmediateOriginDfi VARCHAR(8),
+		 transactionCode VARCHAR(2),
+		 achBatchHeaderStandardEntryClassCode VARCHAR(3)
         )
 
       SET @V_Sql='Insert Into #tmp_results Select *
@@ -50,7 +63,6 @@ AS
 			  bank.Bank_Name AS bankName,
 			  eor.Eor_Id AS eorId,
 			  eor.Corp_Code AS corpCode,
-			  eor.Corp_Name AS corpName,
 			  IIF(pp.Payment_Status=''V'',''C'',''I'') AS paymentTypeIndication,
 			  0 AS totalCount,
 			  ps.Pay_Date as checkDate,
@@ -64,10 +76,10 @@ AS
 			  bank.ach_batch_header_company_name AS achBatchHeaderCompanyName,
 			  bank.ach_batch_header_discretionary_data AS achBatchHeaderDiscretionaryData,
 			  bank.ach_batch_header_company_id AS achBatchHeaderCompanyId,
-			  bank.ach_batch_header_service_class_code AS achBatchHeaderServiceClassCode,
 			  bank.ach_batch_header_company_entry_description AS achBatchHeaderCompanyEntryDescription,
-			  isnull(bank.ach_batch_header_immediate_origin_dfi, '') AS achBatchHeaderImmediateOriginDfi,
-			  bank_type.transaction_code AS transactionCode
+			  isnull(bank.ach_batch_header_immediate_origin_dfi, '''') AS achBatchHeaderImmediateOriginDfi,
+			  bank_type.transaction_code AS transactionCode,
+			  bank.Ach_Batch_Header_Standard_Entry_Class_Code as achBatchHeaderStandardEntryClassCode
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                             AND Ig.is_deleted = 0
@@ -78,28 +90,27 @@ AS
 	 INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
 	 AND Pb.is_deleted = 0
 	 INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
-	 Left JOIN CapsPay.Aa_Bank bank ON bank.Bank_Id = ig.bank_id AND bank.Is_Deleted=0
+	 LEFT JOIN CapsPay.Aa_Bank bank ON bank.Bank_Id = ig.bank_id AND bank.Is_Deleted=0
 	 INNER JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = ig.Eor_Id AND eor.Is_Deleted=0
       LEFT JOIN  Capspay.Aa_Ach_Banking_Type bank_type ON bank_type.bank_account_type = pp.acct_type
                                                     AND bank_type.transaction_type = ''C''
 	 WHERE      Ig.is_sent_to_accounting = 1
-			  AND ig.eor_id=@P_Eor_Id
+			  AND ig.eor_id='+CONVERT(VARCHAR,@P_Eor_Id)+'
                  AND Pp.is_sent_to_bank = 0
                  AND Pp.cleared_datetime IS NULL
                  AND isnull(Pp.payment_status, '''') = ''''
                  AND ig.bank_id = '
                  + CONVERT(VARCHAR, @P_Bank_Id)
-                 + '
-                 AND Pp.payment_type = '''
+                 + ' AND Pp.payment_type = '''
                  + @P_Payment_Type
-                 + ''' AND ps.Pay_Date=CONVERT(DATE, '+GETDATE()+')  ) as a Where 1=1 '
+                 + ''' AND ps.Pay_Date='''+CONVERT(VARCHAR(50),CONVERT(DATE,'12/22/2016'))+'''  ) as a Where 1=1 '
                  + @P_Filter_Param
-
+PRINT @V_Sql
       EXEC sp_executesql
         @V_Sql
 
       UPDATE #tmp_results
-      SET    totalcount = (SELECT COUNT(*) #tmp_results)
+      SET    totalcount = (SELECT COUNT(*) FROM #tmp_results)
 
       SET @V_Sql='Select * From #tmp_results '
                  + iif(@P_Order_By IS NOT NULL, 'Order By '+@P_Order_By+' Offset '+CONVERT(VARCHAR, @P_Pageoffset), 'Order By checkNumber Desc Offset '+CONVERT( VARCHAR, @P_Pageoffset))
