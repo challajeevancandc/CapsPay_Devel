@@ -567,68 +567,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 
 	onRevertToCrewBtnClick : function() {
-		// TO-DO revert to crew
 		var me = this;
-		var timecardHeaderId = null;
+		var timecardHeaderId = null;		
 		if (me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId')) {
 			timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId');
+			me.unDeleteTimecardWhenRevertToCrew(timecardHeaderId);
 		} else {
 			timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
-		}		
-		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-		var timecardController = timecardView.getController();
-		timecardController.closeTimecardScreenIfExists();
-		if (me.prevTypeCardTypeId == 1) {
-			/*open 1DSAG Timecard view*/
-			timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "1DSAG", "1DSAG", 0);
-			// Get crewtimecard controller
-			var oneDaySagTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
-			var oneDaySagTimecardController = oneDaySagTimecardView.getController();
-			// Load crewtimecard detail
-			Helper.showProgressWin('Loading...', 'Please wait...');
-			// crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
-			oneDaySagTimecardController.loadSagOrExtraExistingTimecard(timecardHeaderId, '1DSAG');
-		} else {
-			// open Crew Timecard view
-			
-			if (me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId')) {
-				var paramsObject = {
-					timecardHeaderId : me.hourcardHeaderDetail.get('timecardHeaderId'),
-					timecardHeaderOverridenFromId : me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId'),
-					updateUser : Helper.getLoginUserId()
-				};
+			var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+			var timecardController = timecardView.getController();
+			timecardController.closeTimecardScreenIfExists();
+			if (me.prevTypeCardTypeId == 1) {
+				/*open 1DSAG Timecard view*/
+				timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "1DSAG", "1DSAG", 0);
+				// Get crewtimecard controller
+				var oneDaySagTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+				var oneDaySagTimecardController = oneDaySagTimecardView.getController();
+				// Load crewtimecard detail
 				Helper.showProgressWin('Loading...', 'Please wait...');
-				Ext.Ajax.request({
-					url : serviceUrl,
-					timeout : 360000, // 120 seconds
-					method : 'POST',
-					params : paramsObject,
-					success : function(response) {
-						try {
-							// open Crew Timecard view
-							timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "CREW", 0);
-							var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
-							var crewTimecardController = crewTimecardView.getController();
-							// Load crewtimecard detail
-							crewTimecardController.timecardType = 'CREW';
-							crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
-						} catch (ex) {
-							// Hide the progress bar upon success of operation
-							Ext.MessageBox.hide();
-							if (ex.Message) {
-								Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-							}
-						}
-					},
-					failure : function(response) {
-						if (response.responseText) {
-							Ext.Msg.alert('Error', response.responseText);
-						} else {
-							// Ext.Msg.alert('Whoops', 'Something wrong happened!');
-						}
-					}
-				});
+				// crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
+				oneDaySagTimecardController.loadSagOrExtraExistingTimecard(timecardHeaderId, '1DSAG');
 			} else {
+				// open Crew Timecard view
 				timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "CREW", 0);
 
 				var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
@@ -638,7 +598,65 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				crewTimecardController.timecardType = 'CREW';
 				crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
 			}
-		}
+		}				
+	},
+	
+	unDeleteTimecardWhenRevertToCrew : function(timecardHeaderId) {
+		var me = this;
+		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+		var timecardController = timecardView.getController();
+		timecardController.closeTimecardScreenIfExists();
+		var paramsObject = {
+			timecardHeaderId : me.hourcardHeaderDetail.get('timecardHeaderId'),
+			timecardHeaderOverridenFromId : me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId'),
+			updateUser : Helper.getLoginUserId()
+		};
+		Helper.showProgressWin('Loading...', 'Please wait...');
+		Ext.Ajax.request({
+			url : 'crewTimecardController/unDeleteTimecards',
+			timeout : 360000, // 120 seconds
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					if (me.prevTypeCardTypeId == 1) {
+						/*open 1DSAG Timecard view*/
+						timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "1DSAG", "1DSAG", 0);
+						// Get crewtimecard controller
+						var oneDaySagTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+						var oneDaySagTimecardController = oneDaySagTimecardView.getController();
+						// Load crewtimecard detail
+						oneDaySagTimecardController.loadSagOrExtraExistingTimecard(timecardHeaderId, '1DSAG');
+					} else {
+						// open Crew Timecard view
+						timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "CREW", 0);
+
+						var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+						var crewTimecardController = crewTimecardView.getController();
+						// Load crewtimecard detail
+						crewTimecardController.timecardType = 'CREW';
+						crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
+					}
+					// set compute flag to auto refresh timecard screen
+					Helper.setComputeFlag(true);
+				} catch (ex) {
+					Helper.setComputeFlag(false);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				Helper.setComputeFlag(false);
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	
 	onContractNameSelect : function(combo, record) {
