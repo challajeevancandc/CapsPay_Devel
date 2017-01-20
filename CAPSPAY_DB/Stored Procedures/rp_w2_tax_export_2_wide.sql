@@ -21,7 +21,12 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  /*
-
+	  select * from capspay.aa_bank where is_deleted = 0;
+	    select * from capspay.eo_eor_employee_master where ssn like '09564%' -- peters, jody
+		select * from capspay.eo_eor_employee_master where first_name = 'JODY' AND last_name = 'PETERS';
+		SELECT * FROM capspay.eo_eor_employee where eor_employee_master_id = 1719611
+	    select * from [dbo].[w2_external_reporting_item] where year(pay_date) = 2016 and ideor_employee is null;
+		update [dbo].[w2_external_reporting_item] set ideor_employee = 1582228 where ssn = '095649604' and ideor_employee is null;
 
 		select * from capspay.cl_project where project_id IN (41883, 43757, 43832, 44401, 45010, 45512, 50181, 50182, 53327) 
 
@@ -794,7 +799,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 					and tt.is_state = 1
 					and tt.is_employer = 0
 					and tt.description like '% State Tax'
-					and tt.state not in ('PR', 'VI')
+					-- and tt.state not in ('PR', 'VI')
 				JOIN capspay.aa_employee_type et on ps.employee_type_id = et.employee_type_id
 					and et.is_deleted = 0
 					and et.employee_type != 'CORP'
@@ -1079,7 +1084,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                                                  AND tax.is_employee_tax = 1
             WHERE      ISNULL(tax.country, '') = 'US'
 				AND tax.ps_eor_tax_id NOT IN (SELECT ps_eor_tax_id FROM #la_sit_tax_id)
-				AND ISNULL(tax.state, '') NOT IN ('AK', 'FL', 'NV', 'NH','SD', 'TN', 'TX', 'WA', 'WY', 'VI', 'PR')
+				AND ISNULL(tax.state, '') NOT IN ('AK', 'FL', 'NV', 'NH','SD', 'TN', 'TX', 'WA', 'WY')
 
 
 
@@ -2566,13 +2571,42 @@ join capspay.pr_tax_type tt (NOLOCK)
 
 
 			UPDATE #tmp_w2_final SET box3 = 118500.00 WHERE (box3 between 118400 and 118600) and (box4 = 7347) ;
+
+
+			DELETE 
+			FROM #tmp_w2_final
+			WHERE ee_state = 'PR'
+			AND box15_state_1 = 'PR'
+			AND ISNULL(box15_state_2, '') = '';
+			
+			DELETE 
+			FROM #tmp_w2_final
+			WHERE ee_state = 'VI'
+			AND box15_state_1 = 'VI'
+			AND ISNULL(box15_state_2, '') = '';
+
+			DELETE 
+			FROM #tmp_w2_final
+			WHERE ee_state = 'PR'
+			AND box15_state_2 = 'PR'
+			AND ISNULL(box15_state_1, '') = '';
+
+			DELETE 
+			FROM #tmp_w2_final
+			WHERE ee_state = 'VI'
+			AND box15_state_2 = 'VI'
+			AND ISNULL(box15_state_1, '') = '';
+
+
 			-- UPDATE #tmp_w2_final SET box14a_amount = 106742 WHERE box14a_amount between 106742 and 106742 and box14a_amount = 960.68 and box14a_code = 'CASDI';
 
 
 			/*
 			SELECT DISTINCT ideor_employee INTO #ca_ee_list FROM #tmp_gross_wages WHERE work_state = 'CA';
 			*/
-/*			
+			
+			/* non-CA wages */
+			/*
 			SELECT DISTINCT ideor_employee 
 			into #ee_remove_list
 			from #tmp_w2_final
@@ -2582,11 +2616,17 @@ join capspay.pr_tax_type tt (NOLOCK)
 			FROM #tmp_w2_final
 			FROM #tmp_w2_final 
 			JOIN #ee_remove_list on #tmp_w2_final.ideor_employee = #ee_remove_list.ideor_employee;
-*/			
-			/*
+			*/
+			/*  CA only wages */
+/*			
+			SELECT DISTINCT ideor_employee 
+			into #ee_remove_list
+			from #tmp_w2_final
+			WHERE (box15_state_1 = 'CA' OR box15_state_2 = 'CA')
+
 			DELETE 
 			FROM #tmp_w2_final WHERE ideor_employee NOT IN (SELECT DISTINCT ideor_employee FROM #ee_remove_list);
-			 */
+*/			
             SELECT ideor,
                    ideor_employee,
                    ssn,
