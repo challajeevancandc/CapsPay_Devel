@@ -1,8 +1,9 @@
 CREATE PROCEDURE Capspay.usp_dd_pos_to_bank (@P_Bank_Id      TINYINT,
-                                            @P_Payment_Type VARCHAR(1),
-                                            @P_Order_By     VARCHAR(100),
-                                            @P_Pageoffset   BIGINT,
-                                            @P_Filter_Param VARCHAR(200))
+                                             @P_Payment_Type VARCHAR(1),
+                                             @P_Order_By     VARCHAR(100),
+                                             @P_Pageoffset   BIGINT,
+                                             @P_Filter_Param VARCHAR(200),
+                                             @P_Eor_Id       TINYINT)
 AS
   BEGIN
       SET Nocount ON;
@@ -13,24 +14,24 @@ AS
 
       CREATE TABLE #tmp_results
         (
-           checkNumber      BIGINT,
-           employeeName     VARCHAR(300),
-           ssn              VARCHAR(15),
-           amCustomerNumber VARCHAR(20),
-           invoicegroupId   BIGINT,
-           invoiceId        BIGINT,
-           batchId          BIGINT,
-           checkamount      DECIMAL(18, 2),
-		 employeeBankRouteNumber VARCHAR(15),
-		 employeeBankAccountNumber VARCHAR(20),
-		 payee Varchar(200),
-		 bankName Varchar(35),
-		 eorId TINYINT,
-		 corpCode VARCHAR(8),
-		 corpName VARCHAR(45),
-		 paymentTypeIndication VARCHAR(1),
-           totalcount       INT,
-		 checkDate DATE
+           checknumber               BIGINT,
+           employeename              VARCHAR(300),
+           ssn                       VARCHAR(15),
+           amcustomernumber          VARCHAR(20),
+           invoicegroupid            BIGINT,
+           invoiceid                 BIGINT,
+           batchid                   BIGINT,
+           checkamount               DECIMAL(18, 2),
+           employeebankroutenumber   VARCHAR(15),
+           employeebankaccountnumber VARCHAR(20),
+           payee                     VARCHAR(200),
+           bankname                  VARCHAR(35),
+           eorid                     TINYINT,
+           corpcode                  VARCHAR(8),
+           corpname                  VARCHAR(45),
+           paymenttypeindication     VARCHAR(1),
+           totalcount                INT,
+           checkdate                 DATE
         )
 
       SET @V_Sql='Insert Into #tmp_results Select *
@@ -52,7 +53,21 @@ AS
 			  eor.Corp_Name AS corpName,
 			  IIF(pp.Payment_Status=''V'',''C'',''I'') AS paymentTypeIndication,
 			  0 AS totalCount,
-			  ps.Pay_Date as checkDate
+			  ps.Pay_Date as checkDate,
+			  bank.ach_entry_detail_record_type AS achEntryDetailRecordType,
+			  bank.ach_file_header_immediate_destination AS achFileHeaderImmediateDestination,
+			  bank.ach_file_header_immediate_origin AS achFileHeaderImmediateOrigin,
+			  bank.ach_file_header_immediate_destination_name AS achFileHeaderImmediateDestinationName,
+			  bank.ach_file_header_immediate_origin_name AS achFileHeaderImmediateOriginName,
+			  bank.ach_batch_header_record_type AS achBatchHeaderRecordType,
+			  bank.ach_batch_header_service_class_code AS achBatchHeaderServiceClassCode,
+			  bank.ach_batch_header_company_name AS achBatchHeaderCompanyName,
+			  bank.ach_batch_header_discretionary_data AS achBatchHeaderDiscretionaryData,
+			  bank.ach_batch_header_company_id AS achBatchHeaderCompanyId,
+			  bank.ach_batch_header_service_class_code AS achBatchHeaderServiceClassCode,
+			  bank.ach_batch_header_company_entry_description AS achBatchHeaderCompanyEntryDescription,
+			  isnull(bank.ach_batch_header_immediate_origin_dfi, '') AS achBatchHeaderImmediateOriginDfi,
+			  bank_type.transaction_code AS transactionCode
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                             AND Ig.is_deleted = 0
@@ -65,7 +80,10 @@ AS
 	 INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
 	 Left JOIN CapsPay.Aa_Bank bank ON bank.Bank_Id = ig.bank_id AND bank.Is_Deleted=0
 	 INNER JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = ig.Eor_Id AND eor.Is_Deleted=0
+      LEFT JOIN  Capspay.Aa_Ach_Banking_Type bank_type ON bank_type.bank_account_type = pp.acct_type
+                                                    AND bank_type.transaction_type = ''C''
 	 WHERE      Ig.is_sent_to_accounting = 1
+			  AND ig.eor_id=@P_Eor_Id
                  AND Pp.is_sent_to_bank = 0
                  AND Pp.cleared_datetime IS NULL
                  AND isnull(Pp.payment_status, '''') = ''''
@@ -74,7 +92,7 @@ AS
                  + '
                  AND Pp.payment_type = '''
                  + @P_Payment_Type
-                 + ''' AND ps.Pay_Date=CONVERT(DATE, ''12/22/2016'')  ) as a Where 1=1 '
+                 + ''' AND ps.Pay_Date=CONVERT(DATE, '+GETDATE()+')  ) as a Where 1=1 '
                  + @P_Filter_Param
 
       EXEC sp_executesql
@@ -84,10 +102,8 @@ AS
       SET    totalcount = (SELECT COUNT(*) #tmp_results)
 
       SET @V_Sql='Select * From #tmp_results '
-                 + iif(@P_Order_By IS NOT NULL, 'Order By '+@P_Order_By+' Offset '+CONVERT(VARCHAR, @P_Pageoffset), 'Order By checkNumber Desc Offset '+CONVERT(
-                 VARCHAR
-                 ,
-                 @P_Pageoffset))+' Rows Fetch Next 500 Rows Only '
+                 + iif(@P_Order_By IS NOT NULL, 'Order By '+@P_Order_By+' Offset '+CONVERT(VARCHAR, @P_Pageoffset), 'Order By checkNumber Desc Offset '+CONVERT( VARCHAR, @P_Pageoffset))
+                 + ' Rows Fetch Next 500 Rows Only '
 
       EXEC sp_executesql
         @V_Sql
