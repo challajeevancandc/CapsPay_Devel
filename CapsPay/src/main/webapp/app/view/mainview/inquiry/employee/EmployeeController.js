@@ -77,10 +77,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		if (drillId == '1') {
 			// Load target batch work batch
 			headerBatchCombo.setValue(batchNumber);
+			headerBatchCombo.setRawValue(batchNumber);
 			localStorage.setItem('batchId', batchNumber);
 			Helper.removeDependentTabItem('isBatchHeaderDependent');
 			Helper.setBatchId(batchNumber);
-			// Helper.setBatchType(batchType);
 			var field = headerBatchCombo;
 			headerController.loadClientAndProject(field);
 		} else if (drillId == '2') {
