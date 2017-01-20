@@ -2,6 +2,7 @@ package com.capspay.dto.eor;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 
 public class DirectDepositAutomationDto implements Serializable {
 
@@ -18,7 +19,7 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String amCustomerNumber;
 	private int isSentToAccounting;
 	private Integer eorId;
-	private String effectiveDate;
+	private Date effectiveDate;
 	private int totalCount;
 	private String generatedFileName;
 	private int checkCount = 0;
@@ -29,6 +30,21 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String employerBankRouteNumber;
 	private String bankName;
 	private String corpName;
+	private String achBatchControlRecordType;
+	private String achFileHeaderImmediateDestination; 
+	private String achFileHeaderImmediateOrigin;
+	private String achFileHeaderImmediateOriginName;
+	private String achFileHeaderImmediateDestinationName; 
+	private String achBatchHeaderRecordType;
+	private String achBatchHeaderServiceClassCode;
+	private String achBatchHeaderCompanyName;
+	private String achBatchHeaderDiscretionaryData;
+	private String achBatchHeaderCompanyId;
+	private String achBatchHeaderCompanyEntryDescription;
+	private String achBatchHeaderImmediateOriginDfi;
+	private String transactionCode;
+	private String achEntryDetailRecordType;
+	private String achBatchHeaderStandardEntryClassCode;
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -118,11 +134,11 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.eorId = eorId;
 	}
 
-	public String getEffectiveDate() {
+	public Date getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(String effectiveDate) {
+	public void setEffectiveDate(Date effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
@@ -204,6 +220,128 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setCorpName(String corpName) {
 		this.corpName = corpName;
+	}
+
+	public String getAchBatchControlRecordType() {
+		return achBatchControlRecordType;
+	}
+
+	public void setAchBatchControlRecordType(String achBatchControlRecordType) {
+		this.achBatchControlRecordType = achBatchControlRecordType;
+	}
+
+	public String getAchFileHeaderImmediateDestination() {
+		return achFileHeaderImmediateDestination;
+	}
+
+	public void setAchFileHeaderImmediateDestination(String achFileHeaderImmediateDestination) {
+		this.achFileHeaderImmediateDestination = achFileHeaderImmediateDestination;
+	}
+
+	public String getAchFileHeaderImmediateOrigin() {
+		return achFileHeaderImmediateOrigin;
+	}
+
+	public void setAchFileHeaderImmediateOrigin(String achFileHeaderImmediateOrigin) {
+		this.achFileHeaderImmediateOrigin = achFileHeaderImmediateOrigin;
+	}
+
+	public String getAchFileHeaderImmediateOriginName() {
+		return achFileHeaderImmediateOriginName;
+	}
+
+	public void setAchFileHeaderImmediateOriginName(String achFileHeaderImmediateOriginName) {
+		this.achFileHeaderImmediateOriginName = achFileHeaderImmediateOriginName;
+	}
+
+	public String getAchFileHeaderImmediateDestinationName() {
+		return achFileHeaderImmediateDestinationName;
+	}
+
+	public void setAchFileHeaderImmediateDestinationName(String achFileHeaderImmediateDestinationName) {
+		this.achFileHeaderImmediateDestinationName = achFileHeaderImmediateDestinationName;
+	}
+
+	public String getAchBatchHeaderRecordType() {
+		return achBatchHeaderRecordType;
+	}
+
+	public void setAchBatchHeaderRecordType(String achBatchHeaderRecordType) {
+		this.achBatchHeaderRecordType = achBatchHeaderRecordType;
+	}
+
+	public String getAchBatchHeaderServiceClassCode() {
+		return achBatchHeaderServiceClassCode;
+	}
+
+	public void setAchBatchHeaderServiceClassCode(
+			String achBatchHeaderServiceClassCode) {
+		this.achBatchHeaderServiceClassCode = achBatchHeaderServiceClassCode;
+	}
+
+	public String getAchBatchHeaderCompanyName() {
+		return achBatchHeaderCompanyName;
+	}
+
+	public void setAchBatchHeaderCompanyName(String achBatchHeaderCompanyName) {
+		this.achBatchHeaderCompanyName = achBatchHeaderCompanyName;
+	}
+
+	public String getAchBatchHeaderDiscretionaryData() {
+		return achBatchHeaderDiscretionaryData;
+	}
+
+	public void setAchBatchHeaderDiscretionaryData(String achBatchHeaderDiscretionaryData) {
+		this.achBatchHeaderDiscretionaryData = achBatchHeaderDiscretionaryData;
+	}
+
+	public String getAchBatchHeaderCompanyId() {
+		return achBatchHeaderCompanyId;
+	}
+
+	public void setAchBatchHeaderCompanyId(String achBatchHeaderCompanyId) {
+		this.achBatchHeaderCompanyId = achBatchHeaderCompanyId;
+	}
+
+	public String getAchBatchHeaderCompanyEntryDescription() {
+		return achBatchHeaderCompanyEntryDescription;
+	}
+
+	public void setAchBatchHeaderCompanyEntryDescription(String achBatchHeaderCompanyEntryDescription) {
+		this.achBatchHeaderCompanyEntryDescription = achBatchHeaderCompanyEntryDescription;
+	}
+
+	public String getAchBatchHeaderImmediateOriginDfi() {
+		return achBatchHeaderImmediateOriginDfi;
+	}
+
+	public void setAchBatchHeaderImmediateOriginDfi(String achBatchHeaderImmediateOriginDfi) {
+		this.achBatchHeaderImmediateOriginDfi = achBatchHeaderImmediateOriginDfi;
+	}
+
+	public String getTransactionCode() {
+		return transactionCode;
+	}
+
+	public void setTransactionCode(String transactionCode) {
+		this.transactionCode = transactionCode;
+	}
+
+	public String getAchEntryDetailRecordType() {
+		return achEntryDetailRecordType;
+	}
+
+	public void setAchEntryDetailRecordType(String achEntryDetailRecordType) {
+		this.achEntryDetailRecordType = achEntryDetailRecordType;
+	}
+
+	public String getAchBatchHeaderStandardEntryClassCode() {
+		return achBatchHeaderStandardEntryClassCode;
+	}
+
+	public void setAchBatchHeaderStandardEntryClassCode(
+			String achBatchHeaderStandardEntryClassCode) {
+		this.achBatchHeaderStandardEntryClassCode = achBatchHeaderStandardEntryClassCode;
 	}
 
 }
