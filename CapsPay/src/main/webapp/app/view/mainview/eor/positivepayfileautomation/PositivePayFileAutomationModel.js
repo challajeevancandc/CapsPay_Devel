@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 			remoteFilter : true,
 			proxy : {
 				type : 'ajax',
-				url : 'directDepositAutomation/getDirectDepositAutomationList',
+				url : 'positivePayAutomationController/getPositivePayAutomationDataList',
 				simpleSortMode : true,
 				startParam : 'startIndex',
 				limitParam : 'pageSize',
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 				}
 			}
 		},
-		
+
 		bankAccountList : {
 			model : 'CapsPay.model.eor.BankAccount',
 			autoLoad : false,

@@ -16,22 +16,16 @@ Ext.define('CapsPay.model.eor.PositivePayFileAutomation', {
 		name : 'ssn',
 		type : 'string'
 	}, {
-		name : 'bankAccountNumber',
-		type : 'string'
-	},{
-		name : 'eorName',
-		type : 'string'
-	},{
-		name : 'bankRouteNumber',
-		type : 'string'
-	},{
-		name : 'paymentType',
-		type : 'string'
-	},{
-		name : 'checkDate',
+		name : 'employeeBankAccountNumber',
 		type : 'string'
 	}, {
-		name : 'employerBankRouteNumber',
+		name : 'employeeBankRouteNumber',
+		type : 'string'
+	}, {
+		name : 'paymentTypeIndication',
+		type : 'string'
+	}, {
+		name : 'checkDate',
 		type : 'string'
 	}, {
 		name : 'employeeName',
