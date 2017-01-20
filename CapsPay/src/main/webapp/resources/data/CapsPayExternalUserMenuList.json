@@ -8,7 +8,7 @@
 	{'text':"Pre-Invoice/Audit",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-preinvoiceaudit',securableName : "PreInvAudit", categoryName : 'eor-category', isEorHeaderDependent : true},
 	{'text':"Invoicing",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-invoice',securableName : "Invoicing", categoryName : 'eor-category', isEorHeaderDependent : true},
 	{'text':"Direct Deposit Automation",'leaf':true,'iconCls':"book-icon",'xtype':'eor-directdepositautomation',securableName : "DirectDepositAutomation", categoryName : 'eor-category', isEorHeaderDependent : true},
-	{'text':"Positive Pay File Automation",'leaf':true,'iconCls':"book-icon",'xtype':'eor-positivepayfileautomation',securableName : "PositivePayFileAutomation", categoryName : 'eor-category', isEorHeaderDependent : true},
+	{'text':"Positive Pay Automation",'leaf':true,'iconCls':"book-icon",'xtype':'eor-positivepayautomation',securableName : "PositivePayAutomation", categoryName : 'eor-category', isEorHeaderDependent : true},
 	{'text':"Agent Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'main-eor-agentmaintenance',securableName : "AxAgent", categoryName : 'eor-category', isEorHeaderDependent : true},
 	{'text':"Void/Adjustment",'leaf':true,'iconCls':"book-icon",'xtype':'eor-voidadjustment',securableName : "VoidAdjustments", categoryName : 'eor-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
 

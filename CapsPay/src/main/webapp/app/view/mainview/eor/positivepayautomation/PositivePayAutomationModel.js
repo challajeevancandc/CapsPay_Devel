@@ -1,16 +1,16 @@
 /**
- * This class is the view model for the DirectDepositAutomation view of EOR section in main app.
+ * This class is the view model for the PositivePayAutomation view of EOR section in main app.
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileAutomationModel', {
+Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomationModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.eor-positivepayfileautomation-viewmodel',
-	requires : ['CapsPay.model.eor.PositivePayFileAutomation'],
+	alias : 'viewmodel.eor-positivepayautomation-viewmodel',
+	requires : ['CapsPay.model.eor.PositivePayAutomation'],
 	stores : {
-		positivePayFileAutomationList : {
-			model : 'CapsPay.model.eor.PositivePayFileAutomation',
+		positivePayAutomationList : {
+			model : 'CapsPay.model.eor.PositivePayAutomation',
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
