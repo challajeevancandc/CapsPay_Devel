@@ -13,23 +13,24 @@ AS
 
       CREATE TABLE #tmp_results
         (
-           checknumber      BIGINT,
-           employeename     VARCHAR(300),
+           checkNumber      BIGINT,
+           employeeName     VARCHAR(300),
            ssn              VARCHAR(15),
            amCustomerNumber VARCHAR(20),
-           invoicegroupid   BIGINT,
+           invoicegroupId   BIGINT,
            invoiceId        BIGINT,
-           batchid          BIGINT,
+           batchId          BIGINT,
            checkamount      DECIMAL(18, 2),
-		 employeeBankRoute VARCHAR(15),
-		 employeeBankAccount VARCHAR(20),
+		 employeeBankRouteNumber VARCHAR(15),
+		 employeeBankAccountNumber VARCHAR(20),
 		 payee Varchar(200),
 		 bankName Varchar(35),
 		 eorId TINYINT,
 		 corpCode VARCHAR(8),
 		 corpName VARCHAR(45),
 		 paymentTypeIndication VARCHAR(1),
-           totalcount       INT
+           totalcount       INT,
+		 checkDate DATE
         )
 
       SET @V_Sql='Insert Into #tmp_results Select *
@@ -42,15 +43,16 @@ AS
                  Inv.invoice_num AS invoiceId,
                  Pb.batch_id AS batchId,
                  Pp.amount AS checkAmount,
-			  pp.Bank_Route AS employeeBankRoute,
-			  pp.Bank_Acct AS employeeBankAccount,
+			  pp.Bank_Route AS employeeBankRouteNumber,
+			  pp.Bank_Acct AS employeeBankAccountNumber,
 			  ps.Payee AS payee,
 			  bank.Bank_Name AS bankName,
 			  eor.Eor_Id AS eorId,
 			  eor.Corp_Code AS corpCode,
 			  eor.Corp_Name AS corpName,
 			  IIF(pp.Payment_Status=''V'',''C'',''I'') AS paymentTypeIndication,
-			  0 AS totalCount
+			  0 AS totalCount,
+			  ps.Pay_Date as checkDate
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                             AND Ig.is_deleted = 0
