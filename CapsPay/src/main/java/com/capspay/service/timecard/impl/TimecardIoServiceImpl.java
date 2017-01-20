@@ -792,16 +792,16 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
 					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 					tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-				} else {
-					BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
-					detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
-					detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
-					detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
-					detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
-					detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
-					tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
-					tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
-				}
+				} 
+				
+				BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
+				detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
+				detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
+				detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+				detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
+				detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
+				tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
+				tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 			}
 		}
 	}
@@ -860,24 +860,25 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				crewTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 				crewTimecardDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
 				crewTimecardDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-			} else {
-				BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, crewTimecardDto);
-				detailProjectEmployeeOccupationDto.setEffectiveDate(crewTimecardDto.getStartOfWeek());
-				detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
-				detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
-				detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
-				
-				// Update prod fee details
-				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-					detailProjectEmployeeOccupationDto.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
-					detailProjectEmployeeOccupationDto.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
-					detailProjectEmployeeOccupationDto.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
-				}
-				
-				detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
-				crewTimecardDto.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
-				crewTimecardDto.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+			} 
+			
+			BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, crewTimecardDto);
+			detailProjectEmployeeOccupationDto.setEffectiveDate(crewTimecardDto.getStartOfWeek());
+			detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+			detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
+			detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
+			
+			// Update prod fee details
+			if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+				detailProjectEmployeeOccupationDto.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
+				detailProjectEmployeeOccupationDto.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
+				detailProjectEmployeeOccupationDto.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
 			}
+			
+			detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
+			crewTimecardDto.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
+			crewTimecardDto.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+		
 		}
 		
 		// Check for day level occupation if exists
@@ -890,7 +891,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
 					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 					tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-				} else {
+				} // else {
 					// Create EmOccupation
 					detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 					BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
@@ -899,7 +900,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					
 					detailProjectEmployeeOccupationDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
 					detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
-					detailProjectEmployeeOccupationDto.setPayRate(tcd.getPayRate());
+					detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
 					detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
 					
 					// Update prod fee details
@@ -912,7 +913,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
 					tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
 					tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
-				}
 			}
 		}
 	}
