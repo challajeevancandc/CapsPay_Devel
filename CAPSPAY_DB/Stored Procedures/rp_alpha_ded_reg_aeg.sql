@@ -1,11 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
-SET ANSI_NULLS ON
-
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_alpha_ded_reg_aeg] @Pinvoicegroup_From VARCHAR(50),
                                                   @Pinvoicegroup_To   VARCHAR(50),
                                                   @Pclient_From       VARCHAR(50),
@@ -580,7 +572,7 @@ AS
                            AND i.ideor_employee = o.ideor_employee
                     FOR XML PATH('')), 1, 1, '') AS invoice_number,
              STUFF((SELECT DISTINCT
-                           concat(',', i.idbatch)
+                           concat(', ', i.idbatch)
                     FROM   #tearnings1 i
                     WHERE  --i.idpay_sheet = o.idpay_sheet
                            --AND 
