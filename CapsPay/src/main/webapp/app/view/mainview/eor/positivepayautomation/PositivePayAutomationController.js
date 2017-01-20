@@ -1,16 +1,16 @@
 /**
- * view controller of DirectDepositAutomation view
+ * view controller of PositivePayAutomation view
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileAutomationController', {
+Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomationController', {
 	extend : 'Ext.app.ViewController',
 	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	alias : 'controller.eor-positivepayfileautomation-viewctrl',
+	alias : 'controller.eor-positivepayautomation-viewctrl',
 
-	positivePayFileAfterViewRender : function() {
+	positivePayAfterViewRender : function() {
 		var me = this;
 		me.populateBankAccount();
 	},
@@ -29,13 +29,13 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 		var me = this;
 		var bankId = me.lookupReference('gridBankCmb').getValue();
 		if (bankId) {
-			var positivePayFileStore = me.getStore('positivePayFileAutomationList');
-			positivePayFileStore.removeAll();
-			positivePayFileStore.getProxy().setExtraParams({
+			var positivePayStore = me.getStore('positivePayAutomationList');
+			positivePayStore.removeAll();
+			positivePayStore.getProxy().setExtraParams({
 				'bankId' : bankId
 			});
-			positivePayFileStore.loadPage(1);
-			positivePayFileStore.clearFilter();
+			positivePayStore.loadPage(1);
+			positivePayStore.clearFilter();
 		}
 	},
 
@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 
 	onGeneratePositivePayFileBtnClick : function() {
 		var me = this;
-		var selectedRecords = me.lookupReference('positivePayFileAutomationGrid').getSelection();
+		var selectedRecords = me.lookupReference('positivePayAutomationGrid').getSelection();
 		var positivePayFileList = [];
 
 		if (me.lookupReference('effectiveDate').getValue() == null) {

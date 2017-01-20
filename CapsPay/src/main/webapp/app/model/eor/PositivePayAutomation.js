@@ -1,10 +1,10 @@
 /**
- * Main->Eor-PositivePayFile model
+ * Main->Eor-PositivePay model
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.model.eor.PositivePayFileAutomation', {
+Ext.define('CapsPay.model.eor.PositivePayAutomation', {
 	extend : 'Ext.data.Model',
 	fields : [{
 		name : 'invoiceId',

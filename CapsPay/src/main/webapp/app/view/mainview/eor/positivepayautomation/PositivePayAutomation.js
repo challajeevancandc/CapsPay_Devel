@@ -1,21 +1,21 @@
 /**
- * Main's EOR - PositivePayFileAutomation view
+ * Main's EOR - PositivePayAutomation view
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileAutomation', {
+Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomation', {
 	extend : 'Ext.container.Container',
-	xtype : 'eor-positivepayfileautomation',
-	title : 'Positive Pay File Automation',
-	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileAutomationModel', 'CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileAutomationController', 'Ext.grid.plugin.CellEditing'],
-	controller : 'eor-positivepayfileautomation-viewctrl',
+	xtype : 'eor-positivepayautomation',
+	title : 'Positive Pay Automation',
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomationModel', 'CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomationController', 'Ext.grid.plugin.CellEditing'],
+	controller : 'eor-positivepayautomation-viewctrl',
 	viewModel : {
-		type : 'eor-positivepayfileautomation-viewmodel'
+		type : 'eor-positivepayautomation-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
-	gridReference : 'positivePayFileAutomationGrid',
-	formReference : 'positivePayFileAutomationForm',
+	gridReference : 'positivePayAutomationGrid',
+	formReference : 'positivePayAutomationForm',
 	// End
 	layout : {
 		type : 'border',
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		region : 'center',
-		reference : 'positivePayFileAutomationGrid',
+		reference : 'positivePayAutomationGrid',
 		tbar : [{
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
@@ -79,9 +79,15 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 		},
 		// for paging
 		enablePaging : {
-			storeName : '{positivePayFileAutomationList}'
+			storeName : '{positivePayAutomationList}'
 		},
 		columns : [{
+			text : 'Inv Grp',
+			dataIndex : 'invoiceGroupId',
+			minWidth : 100,
+			flex : 1,
+			hidden : true
+		}, {
 			text : 'Employee #',
 			dataIndex : 'ssn',
 			minWidth : 100,
@@ -111,29 +117,22 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 			minWidth : 200,
 			flex : 1,
 			filterField : true
-		}, {
-			text : 'Inv Grp',
-			dataIndex : 'invoiceGroupId',
-			minWidth : 100,
-			flex : 1,
-			hidden : true
-		}, {
+		},{
 			text : 'Employee Route Number',
 			dataIndex : 'employerBankRouteNumber',
 			minWidth : 100,
 			flex : 1,
-			filterField : true,
-			hidden : true
+			filterField : true
 		} /*
 			 * , { text : 'Bank Account Number', dataIndex : 'employeeBankAccountNumber', minWidth : 100, flex : 1, filterField : true },{ text : 'Bank Route Number', dataIndex : 'employeeBankRouteNumber', minWidth : 100, flex : 1, filterField : true }
 			 */],
 		bind : {
-			store : '{positivePayFileAutomationList}'
+			store : '{positivePayAutomationList}'
 		},
 		flex : 1,
 		split : true
 	}],
 	listeners : {
-		afterrender : 'positivePayFileAfterViewRender'
+		afterrender : 'positivePayAfterViewRender'
 	}
 });
