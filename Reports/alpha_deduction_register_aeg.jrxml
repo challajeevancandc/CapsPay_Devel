@@ -281,9 +281,9 @@ $P{pPrintParams}]]>
 	<pageHeader>
 		<band height="39" splitType="Stretch">
 			<textField>
-				<reportElement uuid="7c66c0e8-1436-41ec-a97c-9ba9784a24c3" x="1" y="3" width="205" height="12"/>
+				<reportElement uuid="7c66c0e8-1436-41ec-a97c-9ba9784a24c3" x="1" y="3" width="150" height="12"/>
 				<textElement>
-					<font fontName="Times New Roman" isBold="true"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{am_ccompany}]]></textFieldExpression>
 			</textField>
@@ -297,7 +297,7 @@ $P{pPrintParams}]]>
 				<textFieldExpression><![CDATA[$F{am_creportuser}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="72ac4230-c9be-4c6f-b8c3-2dca7b061217" x="125" y="1" width="316" height="18"/>
+				<reportElement uuid="72ac4230-c9be-4c6f-b8c3-2dca7b061217" x="151" y="1" width="260" height="18"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="14" isBold="true"/>
 				</textElement>
