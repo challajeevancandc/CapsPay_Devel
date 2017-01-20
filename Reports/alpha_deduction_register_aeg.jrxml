@@ -165,7 +165,7 @@ $P{pPrintParams}]]>
 					<text><![CDATA[Deduction:]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="e48a3a17-d1fa-4c48-8a22-bcc0e5d79a8a" x="50" y="3" width="262" height="10"/>
+					<reportElement uuid="e48a3a17-d1fa-4c48-8a22-bcc0e5d79a8a" x="51" y="3" width="373" height="10"/>
 					<textElement>
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
@@ -357,14 +357,14 @@ $P{pPrintParams}]]>
 				<text><![CDATA[Type:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="f7833e93-ffc7-4269-aacf-fe2571276b74" x="39" y="13" width="212" height="10"/>
+				<reportElement uuid="f7833e93-ffc7-4269-aacf-fe2571276b74" x="40" y="13" width="212" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cjobname}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="2308221b-05e7-40fb-b302-a3ab30feb861" x="39" y="23" width="212" height="10"/>
+				<reportElement uuid="2308221b-05e7-40fb-b302-a3ab30feb861" x="40" y="23" width="212" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -392,28 +392,28 @@ $P{pPrintParams}]]>
 				<text><![CDATA[Company:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="d16d4f92-efa3-4689-96e3-c924426a6b8d" x="303" y="3" width="137" height="10"/>
+				<reportElement uuid="d16d4f92-efa3-4689-96e3-c924426a6b8d" x="304" y="3" width="137" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cpono}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="86ef9543-c833-49dd-95c8-b74e4426832a" x="303" y="23" width="137" height="10"/>
+				<reportElement uuid="86ef9543-c833-49dd-95c8-b74e4426832a" x="304" y="23" width="137" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{company}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="106bcfd0-dcde-4989-9022-c110f27d5b12" x="42" y="3" width="206" height="10"/>
+				<reportElement uuid="106bcfd0-dcde-4989-9022-c110f27d5b12" x="43" y="3" width="206" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cinvtrans}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="d47671d9-1b1e-4427-a162-dca3db53f133" x="303" y="13" width="137" height="10"/>
+				<reportElement uuid="d47671d9-1b1e-4427-a162-dca3db53f133" x="304" y="13" width="137" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -474,7 +474,7 @@ $P{pPrintParams}]]>
 				</graphicElement>
 			</line>
 			<staticText>
-				<reportElement uuid="024a1c5a-78ee-4872-a29f-e51d209d138d" x="39" y="3" width="3" height="10"/>
+				<reportElement uuid="024a1c5a-78ee-4872-a29f-e51d209d138d" x="40" y="3" width="3" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -485,7 +485,7 @@ $P{pPrintParams}]]>
 	<detail>
 		<band height="11" splitType="Stretch">
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="269ccb08-187f-495e-a9f0-0c778a364910" x="18" y="0" width="119" height="10"/>
+				<reportElement uuid="269ccb08-187f-495e-a9f0-0c778a364910" x="18" y="1" width="119" height="10"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
@@ -506,7 +506,7 @@ $P{pPrintParams}]]>
 				<textFieldExpression><![CDATA[$F{nytdpaid}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="6479bf24-6c0a-40fa-b5cf-e5383b25ed73" x="191" y="0" width="47" height="10"/>
+				<reportElement uuid="6479bf24-6c0a-40fa-b5cf-e5383b25ed73" x="191" y="1" width="47" height="10"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
