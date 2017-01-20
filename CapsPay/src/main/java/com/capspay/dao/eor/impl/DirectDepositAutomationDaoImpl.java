@@ -22,7 +22,7 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 	private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutomationDaoImpl.class);
 
 	@Override
-	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filterParams) {
+	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filterParams, Integer eorId) {
 		logger.info("DirectDepositAutomationDaoImpl -> getDirectDepositAutomationList");
 		String orderCols = ApplicationConstants.EMPTY_STRING;
 		Map<String, Object> parameters = new HashMap<String, Object>();
@@ -66,6 +66,7 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 		parameters.put("pageLimit", pageLimit);
 		parameters.put("orderCols", orderCols);
 		parameters.put("filterParams", filterParams);
+		parameters.put("eorId", eorId);
 		List<DirectDepositAutomationDto> directDepositAutomationList = sessionTemplate.selectList("directDepositAutomationSqlMap.getDirectDepositAutomationList", parameters);
 		return directDepositAutomationList;
 	}

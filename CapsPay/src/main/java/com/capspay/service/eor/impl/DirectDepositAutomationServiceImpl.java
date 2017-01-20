@@ -1,6 +1,12 @@
 package com.capspay.service.eor.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.UNDER_SCORE;
+import static com.capspay.utils.ApplicationConstants.STR_PERIOD;
+import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
+
+
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -33,6 +39,8 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 	private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutomationServiceImpl.class);
 	
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd_HH_mm_ss");
+	SimpleDateFormat yymmddhhmm = new SimpleDateFormat("yyMMddHHmm");
+	SimpleDateFormat yymmdd = new SimpleDateFormat("yyMMdd");
 
 	@Autowired
 	DirectDepositAutomationDao directDepositAutomationDao;
@@ -41,11 +49,11 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 	Environment environment;
 
 	@Override
-	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filter) throws Exception {
+	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filter, Integer eorId) throws Exception {
 		logger.info("DirectDepositAutomationServiceImpl -> getDirectDepositAutomationList");
 		try {
 			StringBuilder filterParams = getFilterParams(filter);
-			List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationDao.getDirectDepositAutomationList(bankId, pageOffset, sortColumn, sortOrder, pageLimit, filterParams.toString());
+			List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationDao.getDirectDepositAutomationList(bankId, pageOffset, sortColumn, sortOrder, pageLimit, filterParams.toString(), eorId);
 			return directDepositAutomationList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -92,26 +100,62 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 		
 		DirectDepositAutomationDto directDepositAutomation = new DirectDepositAutomationDto();
 		if (directDepositData != null) {
-			String uniqueFileName = directDepositData.get(0).getBankName().replace(" ", "_") + "_" + sdf.format(new Date()) + ".txt";
+			String uniqueFileName = directDepositData.get(0).getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
 			String directoryName = environment.getProperty("DD_FILESERVER_OUTPATH");
+			DirectDepositAutomationDto ddInfo = directDepositData.get(0);
 			BufferedWriter bfw = null;
 			BigDecimal totalChecksAmount = BigDecimal.ZERO;
 			String checkNumbersSentToBank = EMPTY_STRING;
+			String directDepositRecordHeaderLine1 = EMPTY_STRING;
+			String directDepositRecordHeaderLine2 = EMPTY_STRING;
+			/*String directDepositRecordFooterLine1 = EMPTY_STRING;
+			String directDepositRecordFooterLine2 = EMPTY_STRING;
+			String directDepositRecordFooterLine3 = EMPTY_STRING;*/
 			
 			try {
 				bfw = new BufferedWriter(new FileWriter(new File(directoryName, uniqueFileName)));
 				Integer i = 1;
+				
+				directDepositRecordHeaderLine1 = "101" + StringUtils.leftPad(ddInfo.getAchFileHeaderImmediateDestination(), 10, EMPTY_STRING)
+						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOrigin(), 10, EMPTY_STRING) + yymmddhhmm.format(new Date()) + "A094101" + StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateDestinationName().toUpperCase(), 23, EMPTY_STRING)
+						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOriginName(), 23, EMPTY_STRING);
+
+				directDepositRecordHeaderLine2 = ddInfo.getAchBatchHeaderRecordType()
+						+ ddInfo.getAchBatchHeaderServiceClassCode()
+						+ "    "
+						+ StringUtils.leftPad(ddInfo.getAchBatchHeaderCompanyName(), 16, EMPTY_STRING)
+						+ StringUtils.leftPad(ddInfo.getAchBatchHeaderDiscretionaryData(), 16, EMPTY_STRING)
+						+ ddInfo.getAchBatchHeaderCompanyId() + ddInfo.getAchBatchHeaderStandardEntryClassCode()
+						+ ddInfo.getAchBatchHeaderCompanyEntryDescription() + yymmdd.format(new Date())
+						+ yymmdd.format(ddInfo.getEffectiveDate()) + "    1"
+						+ "07192328"/*ddInfo.getAchBatchHeaderImmediateOriginDfi()*/ + "0000001";
+				
+				// Write header lines to File
+				bfw.write(StringUtils.rightPad(directDepositRecordHeaderLine1, 94, EMPTY_STRING));
+				bfw.write("\r\n");
+				bfw.write(StringUtils.rightPad(directDepositRecordHeaderLine2, 94, EMPTY_STRING));
+				bfw.write("\r\n");
+				
+				// write data to file
 				for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
-					String directDepositRecord = "622"
-							+ directDepositAutomationDto.getEmployeeBankRouteNumber() + directDepositAutomationDto.getEmployeeBankAccountNumber() + "\t" 
-							+ StringUtils.leftPad(directDepositAutomationDto.getCheckAmount().toString().replace(".", ""), 10, "0")  + directDepositAutomationDto.getSsn() + "\t" 
-							+ directDepositAutomationDto.getEmployeeName() + "\t" + directDepositAutomationDto.getEmployerBankRouteNumber() + StringUtils.leftPad(i.toString(), 7, "0");
-					bfw.write(directDepositRecord);
+					String directDepositRecord = directDepositAutomationDto.getAchEntryDetailRecordType() //6
+							+ directDepositAutomationDto.getTransactionCode()
+							+ directDepositAutomationDto.getEmployeeBankRouteNumber()
+							+ StringUtils.rightPad(directDepositAutomationDto.getEmployeeBankAccountNumber(), 17, EMPTY_STRING)
+							+ StringUtils.leftPad(directDepositAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING),10, "0")
+							+ StringUtils.rightPad(directDepositAutomationDto.getSsn(), 15, EMPTY_STRING)
+							+ StringUtils.rightPad(directDepositAutomationDto.getEmployeeName(), 22, EMPTY_STRING) + "  0"
+							+ "07192328"/*directDepositAutomationDto.getAchBatchHeaderImmediateOriginDfi()*/
+							+ StringUtils.leftPad(i.toString(), 7, "0");
+					bfw.write(StringUtils.rightPad(directDepositRecord, 94, EMPTY_STRING));
 					bfw.write("\r\n");
 					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount());
-					checkNumbersSentToBank = (StringUtils.isNotBlank(checkNumbersSentToBank) ? checkNumbersSentToBank + ", " : "") + directDepositAutomationDto.getCheckNumber();
+					checkNumbersSentToBank = (StringUtils.isNotBlank(checkNumbersSentToBank) ? checkNumbersSentToBank + STR_COMMA_SPACE : EMPTY_STRING)+ directDepositAutomationDto.getCheckNumber();
 					i++;
 				}
+				
+				//TODO: Write footer lines to File
+				
 			} catch (IOException e) {
 				e.printStackTrace();
 			} finally {

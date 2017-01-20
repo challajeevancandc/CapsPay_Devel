@@ -28,11 +28,13 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 	onBankSelect : function() {
 		var me = this;
 		var bankId = me.lookupReference('gridBankCmb').getValue();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		if (bankId) {
 			var directDepositStore = me.getStore('directDepositAutomationList');
 			directDepositStore.removeAll();
 			directDepositStore.getProxy().setExtraParams({
-				'bankId' : bankId
+				'bankId' : bankId,
+				'eorId' : eorId
 			});
 			directDepositStore.loadPage(1);
 			directDepositStore.clearFilter();
@@ -46,8 +48,10 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		var me = this;
 		var selectedRecords = me.lookupReference('directDepositAutomationGrid').getSelection();
 		var directDepositList = [];
+		var effectiveDate = me.lookupReference('effectiveDate');
+		var selctedBank = me.lookupReference('gridBankCmb').getSelectedRecord();
 
-		if (me.lookupReference('effectiveDate').getValue() == null) {
+		if (effectiveDate.getValue() == null) {
 			Helper.showMessage('Error', 'Effective Date must be selected.', null, Ext.MessageBox.ERROR);
 			return;
 		}
@@ -67,8 +71,26 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.checkAmount = selectedRecords[i].get('checkAmount');
 				directDepositData.employeeBankRouteNumber = selectedRecords[i].get('employeeBankRouteNumber');
 				directDepositData.employeeBankAccountNumber = selectedRecords[i].get('employeeBankAccountNumber');
-				directDepositData.employerBankRouteNumber = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankRouteNumber');
-				directDepositData.bankName = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankNumber');
+				directDepositData.employerBankRouteNumber = selctedBank.get('bankRouteNumber');
+				directDepositData.bankName = selctedBank.get('bankNumber');
+				
+				directDepositData.achBatchControlRecordType = selectedRecords[i].get('achBatchControlRecordType');
+				directDepositData.achFileHeaderImmediateDestination = selectedRecords[i].get('achFileHeaderImmediateDestination');
+				directDepositData.achFileHeaderImmediateOrigin = selectedRecords[i].get('achFileHeaderImmediateOrigin');
+				directDepositData.achFileHeaderImmediateOriginName = selectedRecords[i].get('achFileHeaderImmediateOriginName');
+				directDepositData.achFileHeaderImmediateDestinationName = selectedRecords[i].get('achFileHeaderImmediateDestinationName');
+				directDepositData.achBatchHeaderRecordType = selectedRecords[i].get('achBatchHeaderRecordType');
+				directDepositData.achBatchHeaderServiceClassCode = selectedRecords[i].get('achBatchHeaderServiceClassCode');
+				directDepositData.achBatchHeaderCompanyName = selectedRecords[i].get('achBatchHeaderCompanyName');
+				directDepositData.achBatchHeaderDiscretionaryData = selectedRecords[i].get('achBatchHeaderDiscretionaryData');
+				directDepositData.achBatchHeaderCompanyId = selectedRecords[i].get('achBatchHeaderCompanyId');
+				directDepositData.achBatchHeaderCompanyEntryDescription = selectedRecords[i].get('achBatchHeaderCompanyEntryDescription');
+				directDepositData.achBatchHeaderImmediateOriginDfi = selectedRecords[i].get('achBatchHeaderImmediateOriginDfi');
+				directDepositData.transactionCode = selectedRecords[i].get('transactionCode');
+				directDepositData.achEntryDetailRecordType = selectedRecords[i].get('achEntryDetailRecordType');
+				directDepositData.achBatchHeaderStandardEntryClassCode = selectedRecords[i].get('achBatchHeaderStandardEntryClassCode');
+				directDepositData.effectiveDate = Ext.util.Format.date(new Date(effectiveDate.getValue()), Helper.getDefaultDateFormat());
+				
 				
 				directDepositList.push(directDepositData);
 			}
