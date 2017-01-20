@@ -50,10 +50,10 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 				listConfig : {
 					minWidth : 350
 				},
-				listeners : { 
-					select : 'onBankSelect' 
+				listeners : {
+					select : 'onBankSelect'
 				}
-			},{
+			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Effective Date',
 				labelWidth : 90,
@@ -68,45 +68,26 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 				margin : '0 0 0 10',
 				reference : 'generatePositivePayFilebtn',
 				listeners : {
-					click : 'onGeneratePositivePayFileBtnClick' 
-				} 
+					click : 'onGeneratePositivePayFileBtnClick'
+				}
 			}]
 		}],
-		selType:'checkboxmodel',
-		selModel: {
-            checkOnly: true,
-            mode: "MULTI"
-        },
+		selType : 'checkboxmodel',
+		selModel : {
+			checkOnly : true,
+			mode : "MULTI"
+		},
 		// for paging
 		enablePaging : {
 			storeName : '{positivePayFileAutomationList}'
 		},
 		columns : [{
-			text : 'Employee Route Number',
-			dataIndex : 'employerBankRouteNumber',
-			minWidth : 100,
-			flex : 1,
-			filterField : true,
-			hidden : true
-		},{
-			text : 'Bank Account Number',
-			dataIndex : 'bankAccountNumber',
+			text : 'Employee #',
+			dataIndex : 'ssn',
 			minWidth : 100,
 			flex : 1,
 			filterField : true
-		},{
-			text : 'Bank Route Number',
-			dataIndex : 'bankRouteNumber',
-			minWidth : 100,
-			flex : 1,
-			filterField : true
-		},{
-			text : 'Eor Name',
-			dataIndex : 'eorName',
-			minWidth : 100,
-			flex : 1,
-			filterField : true
-		},{
+		}, {
 			text : 'Check #',
 			dataIndex : 'checkNumber',
 			minWidth : 100,
@@ -118,15 +99,9 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 			flex : 1,
 			minWidth : 100,
 			filterField : true
-		},{
+		}, {
 			text : 'Check Date',
 			dataIndex : 'checkDate',
-			minWidth : 100,
-			flex : 1,
-			filterField : true
-		},{
-			text : 'Payment Type',
-			dataIndex : 'paymentType',
 			minWidth : 100,
 			flex : 1,
 			filterField : true
@@ -136,43 +111,25 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 			minWidth : 200,
 			flex : 1,
 			filterField : true
-		}/*{
-			text : 'Batch #',
-			dataIndex : 'batchId',
-			minWidth : 100,
-			hidden : true
-		}, {
-			text : 'Employee #',
-			dataIndex : 'ssn',
-			minWidth : 100,
-			flex : 1,
-//			filterField : true,
-			hidden : true
-		}, {
-			text : 'Cust #',
-			dataIndex : 'amCustomerNumber',
-			minWidth : 100,
-			flex : 1,
-//			filterField : true,
-			hidden : true
 		}, {
 			text : 'Inv Grp',
 			dataIndex : 'invoiceGroupId',
 			minWidth : 100,
 			flex : 1,
-//			filterField : true,
 			hidden : true
 		}, {
-			text : 'Invoice Number',
-			dataIndex : 'invoiceId',
-			flex : 1,
+			text : 'Employee Route Number',
+			dataIndex : 'employerBankRouteNumber',
 			minWidth : 100,
-//			filterField : true,
+			flex : 1,
+			filterField : true,
 			hidden : true
-		}*/],
-		bind : { 
+		} /*
+			 * , { text : 'Bank Account Number', dataIndex : 'employeeBankAccountNumber', minWidth : 100, flex : 1, filterField : true },{ text : 'Bank Route Number', dataIndex : 'employeeBankRouteNumber', minWidth : 100, flex : 1, filterField : true }
+			 */],
+		bind : {
 			store : '{positivePayFileAutomationList}'
-		}, 
+		},
 		flex : 1,
 		split : true
 	}],

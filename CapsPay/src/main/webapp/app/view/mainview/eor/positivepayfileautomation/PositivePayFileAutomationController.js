@@ -32,8 +32,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 			var positivePayFileStore = me.getStore('positivePayFileAutomationList');
 			positivePayFileStore.removeAll();
 			positivePayFileStore.getProxy().setExtraParams({
-				'bankId' : bankId,
-				'paymentType' : 'C'
+				'bankId' : bankId
 			});
 			positivePayFileStore.loadPage(1);
 			positivePayFileStore.clearFilter();
@@ -59,13 +58,15 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 		} else {
 			for (var i = 0; i < selectedRecords.length; i++ ) {
 				var positivePayFileData = {};
-				positivePayFileData.batchId = selectedRecords[i].get('batchId');
-				positivePayFileData.bankId = me.lookupReference('gridBankCmb').getValue();
+				
+				positivePayFileData.employeeBankAccountNumber =  me.lookupReference('gridBankCmb').getSelectedRecord().get('bankAccountNumber');
+				positivePayFileData.employeeBankRouteNumber = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankRouteNumber');
 				positivePayFileData.checkNumber = selectedRecords[i].get('checkNumber');
-				positivePayFileData.invoiceId = selectedRecords[i].get('invoiceId');
-				positivePayFileData.ssn = selectedRecords[i].get('ssn');
-				positivePayFileData.employeeName = selectedRecords[i].get('employeeName');
 				positivePayFileData.checkAmount = selectedRecords[i].get('checkAmount');
+				positivePayFileData.checkDate = selectedRecords[i].get('checkDate');
+				positivePayFileData.paymentTypeIndication = selectedRecords[i].get('paymentTypeIndication');
+				positivePayFileData.payee = selectedRecords[i].get('payee');
+				positivePayFileData.bankName = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankNumber');
 				positivePayFileList.push(positivePayFileData);
 			}
 			me.generatePositivePayFile(positivePayFileList);
@@ -76,13 +77,13 @@ Ext.define('CapsPay.view.mainview.eor.positivepayfileautomation.PositivePayFileA
 		var me = this;
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
-			url : 'positivePayFileAutomationController/generatePositivePayFile',
+			url : 'positivePayAutomationController/generatePositivePayFile',
 			timeout : 6000000,
 			method : 'POST',
 			headers : {
 				"Accept" : "application/json"
 			},
-			jsonData : directDepositList,
+			jsonData : positivePayFileList,
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
