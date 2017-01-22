@@ -85,7 +85,7 @@ AS
                  -- AND pcg.idclient = 8161
                  -- AND ig.idInvoice_group = 142266
                  AND tch.timecard_type_id != 5
-                 AND sheet.pay_date BETWEEN '2016-01-01' AND '2016-12-31'
+                 AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND tcg.work_start_date >= '2015-01-01'
                  AND loc.state IN ('WA', 'CA')
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
@@ -147,7 +147,7 @@ AS
                  -- AND pcg.idclient = 8161
                  -- AND ig.idInvoice_group = 142266
                  AND tch.timecard_type_id = 5
-                 AND sheet.pay_date BETWEEN '2016-01-01' AND '2016-12-31'
+                 AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND tcg.work_start_date >= '2015-01-01'
                  AND loc.state IN ('WA', 'CA')
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
@@ -210,7 +210,7 @@ AS
                  -- AND ig.idInvoice_group = 142266
                  AND tch.timecard_type_id = 5
                  AND pt.pay_type IN ('SICK', '91', '432', '328', '004')
-                 AND sheet.pay_date BETWEEN '2016-01-01' AND '2016-12-31'
+                 AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND tcg.work_start_date >= '2015-01-01'
                  AND loc.state IN ('WA', 'CA');
 
@@ -360,8 +360,10 @@ AS
                 COALESCE(t2.total_sick_time_availble, 0) AS totalSickTimeAvailable,
                 COALESCE(t2.total_sick_time_taken, 0) AS totalSickTimeTaken,
                 COALESCE(t2.prev_year_sick_time_available, 0) AS prevYearSickTimeAvailable,
-                COALESCE(t2.partial_hours, 0) AS partialHours
+                COALESCE(t2.partial_hours, 0) AS partialHours,
+			    COALESCE(t3.Max_Accrual_Per_Year, 0) AS clientMaxAccrualPerYear
       FROM      Capspay.sick_time_accrual_caps_weekly_data t1
+	  LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule t3 ON t3.Client_Id = t1.Client_Id AND t3.Is_Deleted = 0
       LEFT JOIN Capspay.sick_time_accrual_processed_data t2 ON t1.client_id = t2.client_id
                                                                AND t1.eor_employee_id = t2.eor_employee_id
                                                                AND t1.work_state = t2.work_state
