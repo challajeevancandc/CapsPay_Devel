@@ -1467,6 +1467,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourTimecardDto.timecardHeaderOverridenFromId = hourTimecardDto.timecardHeaderId;
 			hourTimecardDto.timecardHeaderId = 0;
 			hourTimecardDto.isOverride = 1;
+		} else {
+			hourTimecardDto.isOverride = 0;
 		}
 		delete hourTimecardDto['id'];
 		hourTimecardDto.isEnableFringes = me.isEnableFringes == true ? 0 : 1;
