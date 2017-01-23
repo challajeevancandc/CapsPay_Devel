@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="positivePayAutomationSqlMap">
+
+     <select id="getPositivePayAutomationList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.PositivePayAutomationFileDto">
+		EXEC capspay.usp_dd_pos_to_bank #{bankId}, 'C', #{orderCols}, #{pageOffset}, #{filterParams}, #{eorId} ;
+    </select>
+    
+</mapper>

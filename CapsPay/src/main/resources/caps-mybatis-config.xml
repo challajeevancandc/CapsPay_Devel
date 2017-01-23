@@ -176,6 +176,7 @@
 		
 		<mapper resource="mybatis/directDepositAutomationSqlMap.xml"/>
 		<mapper resource="mybatis/clientSickTimeAccrualRuleSqlMap.xml"/>
+		<mapper resource="mybatis/positivePayAutomationSqlMap.xml"/>
 		
 		
 	</mappers>

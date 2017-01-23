@@ -28,11 +28,13 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 	onBankSelect : function() {
 		var me = this;
 		var bankId = me.lookupReference('gridBankCmb').getValue();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		if (bankId) {
 			var positivePayStore = me.getStore('positivePayAutomationList');
 			positivePayStore.removeAll();
 			positivePayStore.getProxy().setExtraParams({
-				'bankId' : bankId
+				'bankId' : bankId,
+				'eorId' : eorId
 			});
 			positivePayStore.loadPage(1);
 			positivePayStore.clearFilter();
@@ -63,7 +65,8 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 				positivePayFileData.employeeBankRouteNumber = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankRouteNumber');
 				positivePayFileData.checkNumber = selectedRecords[i].get('checkNumber');
 				positivePayFileData.checkAmount = selectedRecords[i].get('checkAmount');
-				positivePayFileData.checkDate = selectedRecords[i].get('checkDate');
+				//positivePayFileData.checkDate = selectedRecords[i].get('checkDate');
+				positivePayFileData.checkDate = Ext.util.Format.date(new Date(selectedRecords[i].get('checkDate')), Helper.getDefaultDateFormat());
 				positivePayFileData.paymentTypeIndication = selectedRecords[i].get('paymentTypeIndication');
 				positivePayFileData.payee = selectedRecords[i].get('payee');
 				positivePayFileData.bankName = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankNumber');
