@@ -1747,6 +1747,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (!me.lookupReference('dspTotalGross')) {
 				return;
 			}
+			me.selectedRecordId = [];
 			me.getTimecardList();
 			// Get Tabpanel Object
 			/*
