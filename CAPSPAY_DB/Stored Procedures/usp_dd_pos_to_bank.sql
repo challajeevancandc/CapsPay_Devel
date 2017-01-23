@@ -44,7 +44,9 @@ AS
 		 achBatchHeaderCompanyEntryDescription VARCHAR(10),
 		 achBatchHeaderImmediateOriginDfi VARCHAR(8),
 		 transactionCode VARCHAR(2),
-		 achBatchHeaderStandardEntryClassCode VARCHAR(3)
+		 achBatchHeaderStandardEntryClassCode VARCHAR(3),
+		 achFileHeaderRecordType VARCHAR(1),
+		 achFileHeaderPriorityCode VARCHAR(2)
         )
 
       SET @V_Sql='Insert Into #tmp_results Select *
@@ -79,7 +81,9 @@ AS
 			  bank.ach_batch_header_company_entry_description AS achBatchHeaderCompanyEntryDescription,
 			  isnull(bank.ach_batch_header_immediate_origin_dfi, '''') AS achBatchHeaderImmediateOriginDfi,
 			  bank_type.transaction_code AS transactionCode,
-			  bank.Ach_Batch_Header_Standard_Entry_Class_Code as achBatchHeaderStandardEntryClassCode
+			  bank.Ach_Batch_Header_Standard_Entry_Class_Code as achBatchHeaderStandardEntryClassCode,
+			  bank.Ach_File_Header_Record_Type AS achFileHeaderRecordType,
+			  bank.Ach_File_Header_Priority_Code AS achFileHeaderPriorityCode
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                             AND Ig.is_deleted = 0
