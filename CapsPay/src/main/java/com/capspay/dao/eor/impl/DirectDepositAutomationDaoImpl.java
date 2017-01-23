@@ -72,9 +72,9 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 	}
 
 	@Override
-	public void updateChecksAsSentToBank(String checkNumbersSentToBank) {
+	public void updateChecksAsSentToBank(List<Integer> checkNumbers) {
 		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
-		sessionTemplate.update("directDepositAutomationSqlMap.updateChecksAsSentToBank", checkNumbersSentToBank);
+		sessionTemplate.update("directDepositAutomationSqlMap.updateChecksAsSentToBank", checkNumbers);
 	}
 		
 }

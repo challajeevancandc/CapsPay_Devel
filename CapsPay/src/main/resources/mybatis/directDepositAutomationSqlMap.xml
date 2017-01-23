@@ -8,26 +8,12 @@
 		EXEC capspay.usp_dd_pos_to_bank #{bankId}, 'D', #{orderCols}, #{pageOffset}, #{filterParams}, #{eorId} ;
     </select>
     
-    <update id="updateChecksAsSentToBank" parameterType="java.lang.String">
-    
-		DECLARE @sql NVARCHAR(MAX);
-		
-		IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
-		    DROP TABLE #tmp;
-		
-		CREATE TABLE #tmp ( chk_number INT );
-			   
-		SET @sql = 'INSERT  INTO #tmp Select ''' + REPLACE(#{checkNumbersSentToBank}, ',', ''' Union ALL Select ''') + '''';
-		EXEC sp_executesql @Sql;
-		
-		UPDATE  CapsPay.Ps_Payment
-		SET     Is_Sent_To_Bank = 1
-		FROM    CapsPay.Ps_Payment pp
-		        JOIN #tmp ON pp.Check_Number = #tmp.chk_number; 
-		
-		IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
-		    DROP TABLE #tmp;
-		    
+    <update id="updateChecksAsSentToBank" parameterType="java.util.List">
+	    <foreach collection="list" item="checkNumber"  separator=";">
+			UPDATE  CapsPay.ps_payment
+			SET     is_sent_to_bank = 1
+			WHERE check_number = #{checkNumber};    
+	    </foreach>
     </update>
     
 </mapper>

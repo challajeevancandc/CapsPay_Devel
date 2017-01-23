@@ -2,7 +2,9 @@ package com.capspay.dto.eor;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 public class DirectDepositAutomationDto implements Serializable {
 
@@ -24,13 +26,12 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String generatedFileName;
 	private int checkCount = 0;
 	private BigDecimal totalChecksAmount;
-	private String checkNumbersSentToBank;
 	private String employeeBankRouteNumber;
 	private String employeeBankAccountNumber;
 	private String employerBankRouteNumber;
 	private String bankName;
 	private String corpName;
-	private String achBatchControlRecordType;
+	private String achFileHeaderRecordType;
 	private String achFileHeaderImmediateDestination; 
 	private String achFileHeaderImmediateOrigin;
 	private String achFileHeaderImmediateOriginName;
@@ -45,6 +46,9 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String transactionCode;
 	private String achEntryDetailRecordType;
 	private String achBatchHeaderStandardEntryClassCode;
+	private String achFileHeaderPriorityCode;
+	private List<Integer> checkNumbers = new ArrayList<Integer>();;
+	
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -174,14 +178,6 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.totalChecksAmount = totalChecksAmount;
 	}
 
-	public String getCheckNumbersSentToBank() {
-		return checkNumbersSentToBank;
-	}
-
-	public void setCheckNumbersSentToBank(String checkNumbersSentToBank) {
-		this.checkNumbersSentToBank = checkNumbersSentToBank;
-	}
-
 	public String getEmployeeBankRouteNumber() {
 		return employeeBankRouteNumber;
 	}
@@ -222,12 +218,12 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.corpName = corpName;
 	}
 
-	public String getAchBatchControlRecordType() {
-		return achBatchControlRecordType;
+	public String getAchFileHeaderRecordType() {
+		return achFileHeaderRecordType;
 	}
 
-	public void setAchBatchControlRecordType(String achBatchControlRecordType) {
-		this.achBatchControlRecordType = achBatchControlRecordType;
+	public void setAchFileHeaderRecordType(String achFileHeaderRecordType) {
+		this.achFileHeaderRecordType = achFileHeaderRecordType;
 	}
 
 	public String getAchFileHeaderImmediateDestination() {
@@ -274,8 +270,7 @@ public class DirectDepositAutomationDto implements Serializable {
 		return achBatchHeaderServiceClassCode;
 	}
 
-	public void setAchBatchHeaderServiceClassCode(
-			String achBatchHeaderServiceClassCode) {
+	public void setAchBatchHeaderServiceClassCode(String achBatchHeaderServiceClassCode) {
 		this.achBatchHeaderServiceClassCode = achBatchHeaderServiceClassCode;
 	}
 
@@ -339,9 +334,24 @@ public class DirectDepositAutomationDto implements Serializable {
 		return achBatchHeaderStandardEntryClassCode;
 	}
 
-	public void setAchBatchHeaderStandardEntryClassCode(
-			String achBatchHeaderStandardEntryClassCode) {
+	public void setAchBatchHeaderStandardEntryClassCode(String achBatchHeaderStandardEntryClassCode) {
 		this.achBatchHeaderStandardEntryClassCode = achBatchHeaderStandardEntryClassCode;
+	}
+
+	public String getAchFileHeaderPriorityCode() {
+		return achFileHeaderPriorityCode;
+	}
+
+	public void setAchFileHeaderPriorityCode(String achFileHeaderPriorityCode) {
+		this.achFileHeaderPriorityCode = achFileHeaderPriorityCode;
+	}
+
+	public List<Integer> getCheckNumbers() {
+		return checkNumbers;
+	}
+
+	public void setCheckNumbers(List<Integer> checkNumbers) {
+		this.checkNumbers = checkNumbers;
 	}
 
 }

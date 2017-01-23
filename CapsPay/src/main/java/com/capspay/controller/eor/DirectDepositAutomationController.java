@@ -27,14 +27,13 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 	@RequestMapping(value = "/directDepositAutomationController/getDirectDepositAutomationList", method = RequestMethod.GET)
 	@ResponseBody
 	public ResponseList<List<DirectDepositAutomationDto>> getDirectDepositAutomationList(Integer bankId, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize, String filter, Integer eorId) throws Exception {
-		logger.info("DirectDepositAutomationController -> getDirectDepositAutomationList - START");
+		logger.info("DirectDepositAutomationController -> getDirectDepositAutomationList");
 		List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationService.getDirectDepositAutomationList(bankId, startIndex, sortColumn, sortOrder, pageSize, filter, eorId);
 		int totalRecords = 0;
 		if (directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
 			totalRecords = directDepositAutomationList.get(0).getTotalCount();
 		}
 		ResponseList<List<DirectDepositAutomationDto>> response = new ResponseList<List<DirectDepositAutomationDto>>(directDepositAutomationList, totalRecords, true);
-		logger.info("DirectDepositAutomationController -> getDirectDepositAutomationList - END");
 		return response;
 	}
 	
@@ -48,7 +47,7 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 		
 		if (directDepositAutomationDto != null) {
 			//update ps_payment
-			directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbersSentToBank());
+			directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 		}
 		return directDepositAutomationDto;
 	}
