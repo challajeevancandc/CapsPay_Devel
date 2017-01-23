@@ -62,6 +62,9 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 					
 					BigDecimal totalCreditAmount = BigDecimal.ZERO;
 					
+					// total Garnishment including SUPPORT, STATE
+					BigDecimal totalGarnishment = BigDecimal.ZERO;
+					
 					BigDecimal totalStateGarnishment = BigDecimal.ZERO;
 					BigDecimal totalOtherGarnishment = BigDecimal.ZERO;
 					BigDecimal totalSupportGarnishment = BigDecimal.ZERO;
@@ -125,7 +128,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								}
 								
 								if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-									if (totalStateGarnishment.compareTo(maxGarnishmentAmt) > 0) {
+									if (totalStateGarnishment.compareTo(maxGarnishmentAmt) > 0 || totalGarnishment.compareTo(maxGarnishmentAmt) > 0) {
 										// Already maxed out garnishment
 										garnishmentAmount = BigDecimal.ZERO;
 									} else if (totalStateGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
@@ -135,7 +138,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									
 									totalStateGarnishment = totalStateGarnishment.add(garnishmentAmount);
 								} else {
-									if (totalOtherGarnishment.compareTo(maxGarnishmentAmt) > 0) {
+									if (totalOtherGarnishment.compareTo(maxGarnishmentAmt) > 0 || totalGarnishment.compareTo(maxGarnishmentAmt) > 0) {
 										// Already maxed out garnishment
 										garnishmentAmount = BigDecimal.ZERO;
 									} else if (totalOtherGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
@@ -226,6 +229,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
 									netAmount = netAmount.subtract(garnishmentAmount);
 									
+									totalGarnishment = totalGarnishment.add(garnishmentAmount);
+									
 									// update amount due
 									garnishmentDto.setAmountDue(garnishmentDto.getAmountDue().subtract(garnishmentAmount));
 									
@@ -315,7 +320,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									 }
 									 
 									 if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
-										 if (totalSupportGarnishment.compareTo(garnishmentMaxAmount) > 0) {
+										 if (totalSupportGarnishment.compareTo(garnishmentMaxAmount) > 0 || totalGarnishment.compareTo(garnishmentMaxAmount) > 0) {
 												// Already maxed out garnishment
 												garnishmentAmount = BigDecimal.ZERO;
 										} else if (totalSupportGarnishment.add(garnishmentAmount).compareTo(garnishmentMaxAmount) > 0) {
@@ -419,6 +424,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								// Proceed only if it has garnishment amount
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
 									netAmount = netAmount.subtract(garnishmentAmount);
+									totalGarnishment = totalGarnishment.add(garnishmentAmount);
 									// update amount due
 									GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
 									employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
