@@ -1413,8 +1413,7 @@ AS
              CONVERT(DECIMAL(18, 2), SUM(iap_amount)) AS iap_amount,
              is_negative_adjustment,
              is_dga,
-             fringe_effective_date,
-		   CONVERT(DECIMAL(18, 2), SUM(leg_edu)) AS leg_edu
+             fringe_effective_date
       INTO   #tmp_ded
       FROM   (
              --fringes
@@ -1429,8 +1428,7 @@ AS
                         iif((frl.is_incl_vacation = 1
                              AND frl.is_incl_holiday = 0
                              AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
-                        max_fringe_effective_date.fringe_effective_date,
-				    0 AS leg_edu
+                        max_fringe_effective_date.fringe_effective_date
              FROM       Capspay.Pr_Invoice inv
              INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                AND pb.is_deleted = 0
@@ -1483,8 +1481,7 @@ AS
                          0.00 AS iap_amount,
                          isnull(tcha.is_negative_adjustment, 0),
                          0 AS is_dga,
-                         max_fringe_effective_date.fringe_effective_date,
-                         iif(ISNULL(ded_type.Deduction_Type,'') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu
+                         max_fringe_effective_date.fringe_effective_date
               FROM       #tmp_tch_keys tchk
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tchk.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
@@ -1534,8 +1531,7 @@ AS
       SELECT     gross.*,
                  d.union_dues AS dues,
                  [d].[401k] AS deductions_401k,
-                 iap_amount AS IAP,
-			  d.leg_edu AS leg_edu
+                 iap_amount AS IAP
       INTO       #tmp_gross_results
       FROM       (SELECT '01-empdtl' AS record_type,
                          invoice_num AS invoice_num,
@@ -1782,7 +1778,7 @@ AS
                         tcf.timecard_header_id,
                         tcd.timecard_day_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
                                                                              AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
-      WHERE           frl.is_pay_to_employee = 0
+      WHERE           (frl.is_pay_to_employee = 0 OR (frl.Is_Pay_To_Employee=1 AND fr_type.Fringe_Type='LEGEDUC')) 
                       AND (fr_type.is_holiday = 0
                            AND fr_type.is_vacation = 0)
       GROUP           BY
@@ -1891,8 +1887,7 @@ AS
                        SUM(iap) AS IAP,
                        tcg.fringe_effective_date,
                        tcg.contract_id,
-                       tcg.union_local_id,
-				   SUM(tcg.leg_edu) AS leg_edu
+                       tcg.union_local_id
              FROM      #tmp_gross_results tcg
              LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
              GROUP     BY
@@ -1948,8 +1943,7 @@ AS
               --fringes
               SELECT *,
                      NULL AS contract_id,
-                     NULL AS union_local_id,
-				 0 AS leg_edu
+                     NULL AS union_local_id
               FROM   #tmp_fringe_results) AS a
 
       UPDATE #tmp_results
@@ -2062,8 +2056,7 @@ AS
              benefit_group,
              iif(record_type = 'fringe', NULL, work_dates) AS work_dates,
              fringe_effective_date,
-             @V_Param_String AS parameters,
-		   leg_edu
+             @V_Param_String AS parameters
       FROM   #tmp_results
       WHERE  (@P_Rate_Group_From IS NULL
                OR rate_group IN (SELECT rate_group_id
