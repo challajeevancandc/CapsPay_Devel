@@ -198,7 +198,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_state}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="42077e38-9846-4534-bab1-08d2b8303e01" x="220" y="0" width="177" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
