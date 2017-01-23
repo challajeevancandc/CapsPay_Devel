@@ -2,11 +2,8 @@ package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.UNDER_SCORE;
 import static com.capspay.utils.ApplicationConstants.STR_PERIOD;
-import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
-
-
+import static com.capspay.utils.ApplicationConstants.UNDER_SCORE;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -105,7 +102,6 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			DirectDepositAutomationDto ddInfo = directDepositData.get(0);
 			BufferedWriter bfw = null;
 			BigDecimal totalChecksAmount = BigDecimal.ZERO;
-			String checkNumbersSentToBank = EMPTY_STRING;
 			String directDepositRecordHeaderLine1 = EMPTY_STRING;
 			String directDepositRecordHeaderLine2 = EMPTY_STRING;
 			/*String directDepositRecordFooterLine1 = EMPTY_STRING;
@@ -116,7 +112,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				bfw = new BufferedWriter(new FileWriter(new File(directoryName, uniqueFileName)));
 				Integer i = 1;
 				
-				directDepositRecordHeaderLine1 = "101" + StringUtils.leftPad(ddInfo.getAchFileHeaderImmediateDestination(), 10, EMPTY_STRING)
+				directDepositRecordHeaderLine1 = ddInfo.getAchFileHeaderRecordType() + ddInfo.getAchFileHeaderPriorityCode()  + StringUtils.leftPad(ddInfo.getAchFileHeaderImmediateDestination(), 10, EMPTY_STRING)
 						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOrigin(), 10, EMPTY_STRING) + yymmddhhmm.format(new Date()) + "A094101" + StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateDestinationName().toUpperCase(), 23, EMPTY_STRING)
 						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOriginName(), 23, EMPTY_STRING);
 
@@ -150,7 +146,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					bfw.write(StringUtils.rightPad(directDepositRecord, 94, EMPTY_STRING));
 					bfw.write("\r\n");
 					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount());
-					checkNumbersSentToBank = (StringUtils.isNotBlank(checkNumbersSentToBank) ? checkNumbersSentToBank + STR_COMMA_SPACE : EMPTY_STRING)+ directDepositAutomationDto.getCheckNumber();
+					directDepositAutomation.getCheckNumbers().add(directDepositAutomationDto.getCheckNumber());
 					i++;
 				}
 				
@@ -164,15 +160,14 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
 			directDepositAutomation.setGeneratedFileName(uniqueFileName);
 			directDepositAutomation.setCheckCount(directDepositData.size());
-			directDepositAutomation.setCheckNumbersSentToBank(checkNumbersSentToBank);
 		}
 		
 		return directDepositAutomation;
 	}
 
 	@Override
-	public void updateChecksAsSentToBank(String checkNumbersSentToBank) throws Exception {
+	public void updateChecksAsSentToBank(List<Integer> checkNumbers) throws Exception {
 		logger.info("DirectDepositAutomationServiceImpl -> updateChecksAsSentToBank");
-		directDepositAutomationDao.updateChecksAsSentToBank(checkNumbersSentToBank);
+		directDepositAutomationDao.updateChecksAsSentToBank(checkNumbers);
 	}
 }

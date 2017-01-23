@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.employerBankRouteNumber = selctedBank.get('bankRouteNumber');
 				directDepositData.bankName = selctedBank.get('bankNumber');
 				
-				directDepositData.achBatchControlRecordType = selectedRecords[i].get('achBatchControlRecordType');
+				directDepositData.achFileHeaderRecordType = selectedRecords[i].get('achFileHeaderRecordType');
 				directDepositData.achFileHeaderImmediateDestination = selectedRecords[i].get('achFileHeaderImmediateDestination');
 				directDepositData.achFileHeaderImmediateOrigin = selectedRecords[i].get('achFileHeaderImmediateOrigin');
 				directDepositData.achFileHeaderImmediateOriginName = selectedRecords[i].get('achFileHeaderImmediateOriginName');
@@ -89,6 +89,8 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.transactionCode = selectedRecords[i].get('transactionCode');
 				directDepositData.achEntryDetailRecordType = selectedRecords[i].get('achEntryDetailRecordType');
 				directDepositData.achBatchHeaderStandardEntryClassCode = selectedRecords[i].get('achBatchHeaderStandardEntryClassCode');
+				directDepositData.achFileHeaderPriorityCode = selectedRecords[i].get('achFileHeaderPriorityCode');
+				
 				directDepositData.effectiveDate = Ext.util.Format.date(new Date(effectiveDate.getValue()), Helper.getDefaultDateFormat());
 				
 				
