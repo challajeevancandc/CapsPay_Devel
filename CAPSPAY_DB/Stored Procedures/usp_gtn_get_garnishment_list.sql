@@ -1,8 +1,7 @@
-SET Ansi_nulls ON
-Go
-
-SET Quoted_identifier ON
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
                                                          @P_Pay_Date         DATE
@@ -410,7 +409,7 @@ AS
           SELECT     garn.*,
                      COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
                      (grs.totalgross - COALESCE(tax.totaltax, 0) - COALESCE(canadatax, 0)) AS disposibleIncome,
-                     COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount,
+                     COALESCE(periodCalcAmt.calculatedGarnishmentPeriodAmount, 0) AS calculatedGarnishmentPeriodAmount,
                      isnull(emp_garn_credit.amount, 0) AS garnishmentCreditAmount,
                      emp_garn_max.maximumgarnishmentpercent
           FROM       #zz_final_garn garn
@@ -478,28 +477,24 @@ AS
                        t1.eoremployeegarnishmentid) ytd ON ytd.eor_employee_id = garn.eoremployeeid
                                                            AND ytd.eoremployeegarnishmentid = garn.eoremployeegarnishmentid
           LEFT JOIN  (SELECT     sheet.eor_employee_id,
-                                 SUM(sheet.net_amount) AS periodNetAmount
-                      FROM       Capspay.Ps_Pay_Sheet sheet
+						   t1.eorEmployeeGarnishmentId,
+						   t1.workPeriod,
+                                 SUM(pd.Amount) AS calculatedGarnishmentPeriodAmount
+                      FROM  CapsPay.Ps_Deduction pd 
+				  INNER JOIN  Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
                       INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
                       INNER JOIN Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = sheet.eor_employee_id
-                      INNER JOIN #temp_garn t1 ON t1.eoremployeeid = sheet.eor_employee_id
-                      WHERE      sheet.is_deleted = 0
+                      INNER JOIN #temp_garn t1 ON t1.eoremployeeid = sheet.eor_employee_id AND t1.eorEmployeeGarnishmentId = pd.Eor_Employee_Garnishment_Id
+                      WHERE      sheet.is_deleted = 0 AND pd.Is_Deleted = 0
                                  AND eo.is_deleted = 0
                                  AND ig.is_deleted = 0
                                  AND sheet.invoice_group_id != @P_Invoice_Group_Id
-                                 AND ig.is_sent_to_accounting = 1
-                                 AND ((eo.pay_frequency = 'W'
-                                       AND sheet.pay_period_w = t1.workperiod)
-                                       OR (eo.pay_frequency = 'M'
-                                           AND sheet.pay_period_w = t1.workperiod)
-                                       OR (eo.pay_frequency = 'BW'
-                                           AND sheet.pay_period_bw = t1.workperiod)
-                                       OR (eo.pay_frequency = 'SM'
-                                           AND sheet.pay_period_sm = t1.workperiod)
-                                       OR (eo.pay_frequency = 'SA'
-                                           AND sheet.pay_period_sa = t1.workperiod))
+                                 AND ig.Is_Checks_Printed = 1						   
+						   AND t1.workPeriod = pd.Work_Period                                 
                       GROUP      BY
-                       sheet.eor_employee_id) periodNet ON periodNet.eor_employee_id = garn.eoremployeeid
+                       sheet.eor_employee_id, t1.eorEmployeeGarnishmentId, t1.workPeriod) periodCalcAmt ON periodCalcAmt.eor_employee_id = garn.eoremployeeid 
+								AND periodCalcAmt.eorEmployeeGarnishmentId = garn.eorEmployeeGarnishmentId
+								AND periodCalcAmt.workPeriod = garn.workPeriod
           LEFT JOIN  (SELECT     t1.eoremployeeid,
                                  t1.garnishmenttypeid,
                                  SUM(garn_cred.amount) AS amount
