@@ -941,7 +941,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var form = me.lookupReference('hourcardForm');
 		if (me.isValidContent() && form.isValid()) {
-			if (me.payTypeInformation != null && me.payTypeInformation.payType == me.lookupReference('payTypeTxtField').getValue()) {
+			if ((me.payTypeInformation != null && me.payTypeInformation.payType == me.lookupReference('payTypeTxtField').getValue()) || me.lookupReference('payTypeDescription').getValue() == "UNMAPPED") {
 
 				var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 				if (me.lookupReference('workLocationCombo').getSelectedRecord() != null) {
@@ -2002,6 +2002,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 				me.lookupReference('overrideSickTimeHours').getValue() ? me.lookupReference('sickTimeHoursField').enable() : me.lookupReference('sickTimeHoursField').disable();
 			});
+		} else if (me.lookupReference('payTypeDescription').getValue() == "UNMAPPED") {
+			me.lookupReference('payTypeTxtField').setValue('---');
 		} else {
 			me.lookupReference('payTypeIdTxtField').setValue('');
 			me.lookupReference('payTypeTxtField').setValue('');
