@@ -93,7 +93,7 @@ public class GtnGarnishmentDto implements Serializable {
 	
 	private BigDecimal disposibleIncome;
 	
-	private BigDecimal periodNetAmount;
+	private BigDecimal calculatedGarnishmentPeriodAmount;
 	
 	private BigDecimal garnishmentCreditAmount = BigDecimal.ZERO;
 	
@@ -429,14 +429,6 @@ public class GtnGarnishmentDto implements Serializable {
 		this.disposibleIncome = disposibleIncome;
 	}
 
-	public BigDecimal getPeriodNetAmount() {
-		return periodNetAmount;
-	}
-
-	public void setPeriodNetAmount(BigDecimal periodNetAmount) {
-		this.periodNetAmount = periodNetAmount;
-	}
-
 	public String getReceived668D() {
 		return received668D;
 	}
@@ -475,6 +467,14 @@ public class GtnGarnishmentDto implements Serializable {
 
 	public void setRemainingGarnishmentAmount(BigDecimal remainingGarnishmentAmount) {
 		this.remainingGarnishmentAmount = remainingGarnishmentAmount;
+	}
+
+	public BigDecimal getCalculatedGarnishmentPeriodAmount() {
+		return calculatedGarnishmentPeriodAmount;
+	}
+
+	public void setCalculatedGarnishmentPeriodAmount(BigDecimal calculatedGarnishmentPeriodAmount) {
+		this.calculatedGarnishmentPeriodAmount = calculatedGarnishmentPeriodAmount;
 	}
 
 }
