@@ -97,17 +97,22 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							if (garnishmentDto.getPayPeriodExemptAmount().compareTo(BigDecimal.ZERO) > 0) {
 								garnishmentAmount = netAmount.subtract(garnishmentDto.getPayPeriodExemptAmount());
 								
-								if (garnishmentAmount.compareTo(BigDecimal.ZERO) < 0) {
-									garnishmentAmount = BigDecimal.ZERO;											
+								if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0								
+										&& garnishmentAmount.compareTo(garnishmentDto.getPayPeriodAmount().subtract(garnishmentDto.getCalculatedGarnishmentPeriodAmount())) > 0) {
+									garnishmentAmount = garnishmentDto.getPayPeriodAmount().subtract(garnishmentDto.getCalculatedGarnishmentPeriodAmount());
 								}
 							} else {
 								if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0) {
-									garnishmentAmount = garnishmentDto.getPayPeriodAmount();
+									garnishmentAmount = garnishmentDto.getPayPeriodAmount().subtract(garnishmentDto.getCalculatedGarnishmentPeriodAmount());
 								} else {
 									garnishmentAmount = maxGarnishmentAmt;
 								}
 							}
 							
+							// extra check to handle negative amount during period garnishment amount
+							if (garnishmentAmount.compareTo(BigDecimal.ZERO) < 0) {
+								garnishmentAmount = BigDecimal.ZERO;											
+							}
 							
 							BigDecimal amountDue = garnishmentDto.getAmountDue();
 							
