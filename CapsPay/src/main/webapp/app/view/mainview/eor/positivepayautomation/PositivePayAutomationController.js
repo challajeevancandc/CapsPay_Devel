@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 		var bankId = me.lookupReference('gridBankCmb').getValue();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		if (bankId) {
+			me.lookupReference('effectiveDate').setValue(new Date());
 			var positivePayStore = me.getStore('positivePayAutomationList');
 			positivePayStore.removeAll();
 			positivePayStore.getProxy().setExtraParams({
@@ -79,6 +80,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 	generatePositivePayFile : function(positivePayFileList) {
 		var me = this;
 		Ext.Ajax.setTimeout(6000000);
+		me.showProgressWindow('Generating, please wait...', 'Generating...');
 		Ext.Ajax.request({
 			url : 'positivePayAutomationController/generatePositivePayFile',
 			timeout : 6000000,
