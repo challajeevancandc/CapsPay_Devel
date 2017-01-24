@@ -205,14 +205,14 @@
 			<band height="20">
 				<printWhenExpression><![CDATA[!$F{record_type}.equals("02-feedtot")]]></printWhenExpression>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="ebd55d6b-9ce6-4025-a979-a008980e1f2e" x="302" y="2" width="49" height="12"/>
+					<reportElement uuid="ebd55d6b-9ce6-4025-a979-a008980e1f2e" x="313" y="2" width="38" height="12"/>
 					<textElement textAlignment="Right" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{SumHours}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="10a1736b-9e0f-420b-8cc5-abb349f96bcc" x="182" y="2" width="142" height="12"/>
+					<reportElement uuid="10a1736b-9e0f-420b-8cc5-abb349f96bcc" x="171" y="2" width="142" height="12"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -263,7 +263,7 @@
 					</graphicElement>
 				</line>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="0124c1a0-692f-44c5-aec7-c998101ce579" x="296" y="4" width="55" height="12"/>
+					<reportElement uuid="0124c1a0-692f-44c5-aec7-c998101ce579" x="313" y="4" width="38" height="12"/>
 					<textElement textAlignment="Right" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -843,6 +843,7 @@
 	</detail>
 	<summary>
 		<band height="141" splitType="Stretch">
+			<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
 			<line>
 				<reportElement uuid="bdaa4934-6792-4036-abdd-b70cd26a0152" x="1" y="121" width="535" height="1"/>
 				<graphicElement>
