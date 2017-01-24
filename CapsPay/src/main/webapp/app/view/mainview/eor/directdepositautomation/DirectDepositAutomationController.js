@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		if (bankId) {
 			var directDepositStore = me.getStore('directDepositAutomationList');
+			me.lookupReference('effectiveDate').setValue(new Date());
 			directDepositStore.removeAll();
 			directDepositStore.getProxy().setExtraParams({
 				'bankId' : bankId,
@@ -102,6 +103,8 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 
 	generateDDFile : function(directDepositList) {
 		var me = this;
+		// Showing the progress bar
+		me.showProgressWindow('Generating, please wait...', 'Generating...');
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : 'directDepositAutomationController/generateDDFile',
