@@ -1519,10 +1519,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			tcd.setGridDayNumber(day);
 			tcd.setGridConsecutiveDay(day);
 			
-			if (day > 7) {
-				day = 1; 
+			if (day < 7) {
+				day++; 
 			} else {
-				day++;
+				day = 1;
 			}
 		}
 	}

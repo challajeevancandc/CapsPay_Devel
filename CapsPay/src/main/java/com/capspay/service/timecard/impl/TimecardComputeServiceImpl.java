@@ -245,8 +245,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setIsOverrideSickTimeHours(0);
 			timecardGross.setIsHideRate(0);
 			timecardGross.setDayNumber(1);
-			timecardDay.setGridDayNumber(1);
-			timecardDay.setGridConsecutiveDay(1);
+			if (htgDetails.getIsSundayDay7() == 0) {
+				timecardDay.setGridDayNumber(1);
+				timecardDay.setGridConsecutiveDay(1);
+			}
 			timecardGross.setSickTimeHours(new BigDecimal(8));
 
 			ArrayList<TimecardGrossDto> timeCardGrossList = new ArrayList<TimecardGrossDto>();
@@ -363,9 +365,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					dayNumber = 1;
 					consecutiveDayNumber = 1;
 				}
-				
-				tcd.setGridDayNumber(dayNumber);
-				tcd.setGridConsecutiveDay(consecutiveDayNumber);
+				if (htgDetails.getIsSundayDay7() == 0) {
+					tcd.setGridDayNumber(dayNumber);
+					tcd.setGridConsecutiveDay(consecutiveDayNumber);
+				}
 				htgDetails.setIsPreviousDayIdle(0);
 				htgDetails.setConsecutiveIdleDays(0);
 				
@@ -408,9 +411,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							dayNumber++;
 						}
 					}
-					
-					tcd.setGridConsecutiveDay(consecutiveDayNumber);
-					tcd.setGridDayNumber(dayNumber);
+					if (htgDetails.getIsSundayDay7() == 0) {
+						tcd.setGridConsecutiveDay(consecutiveDayNumber);
+						tcd.setGridDayNumber(dayNumber);
+					}
 					
 					if (cdRule.getIsCountsToConsecIdle() == 1) {
 						htgDetails.setConsecutiveIdleDays(htgDetails.getConsecutiveIdleDays() + 1);
@@ -442,7 +446,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							htgDetails.setConsecutiveIdleDays(0);
 						}
 
-						if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
+						if (StringUtils.isNotBlank(tcd.getWorkStatus()) && htgDetails.getIsSundayDay7() == 0) {
 							tcd.setGridConsecutiveDay(consecutiveDayNumber);
 							tcd.setGridDayNumber(dayNumber);
 						}
@@ -2211,12 +2215,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Clear day number and consecutive day counter
 			for (int i = 0; i < timecardDayCount; i++) {
 				CrewTimecardDayDto t = crewTimecardDto.getTimecardDayList().get(i);
-				t.setGridDayNumber(0);
-				t.setGridConsecutiveDay(0);
+				if (htgDetails.getIsSundayDay7() == 0) {
+					t.setGridDayNumber(0);
+					t.setGridConsecutiveDay(0);
+				}
 			}
-
-			tcd.setGridDayNumber(0);
-			tcd.setGridConsecutiveDay(0);
+			if (htgDetails.getIsSundayDay7() == 0) {
+				tcd.setGridDayNumber(0);
+				tcd.setGridConsecutiveDay(0);
+			}
 			return 0;
 		} else {
 			// There are overlapping time cards

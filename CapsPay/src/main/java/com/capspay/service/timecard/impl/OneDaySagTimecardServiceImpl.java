@@ -722,7 +722,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				timecardDay.setMeal2TimeOut(oneDaySagHeaderDto.getMeal2Start());
 				timecardDay.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
 				timecardDay.setOtherAdjustment(oneDaySagHeaderDto.getAdjustment());
-				timecardDay.setGridWorkDayNumber(htgResultDetails.getIsSundayDay7() == 0 ? 1 : 7);
+				timecardDay.setGridWorkDayNumber(tcd.getGridConsecutiveDay());
 				timecardDay.setIsPhotoDouble(oneDaySagHeaderDto.getIsPhotoDouble());
 				
 				if (timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0) {
