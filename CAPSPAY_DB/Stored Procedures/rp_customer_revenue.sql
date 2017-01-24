@@ -1,32 +1,32 @@
-SET QUOTED_IDENTIFIER ON
+SET Quoted_identifier ON
 
-GO
+Go
 
-SET ANSI_NULLS ON
+SET Ansi_nulls ON
 
-GO
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_customer_revenue] @P_Corp              TINYINT,
-                                                 @P_Office_Id         TINYINT,
-                                                 @P_Parent_Client_Id  VARCHAR(MAX),
-                                                 @P_Client_Id         VARCHAR(MAX),
-                                                 @P_Project_Id        VARCHAR(MAX),
-                                                 @P_Invoice_From      BIGINT,
-                                                 @P_Invoice_To        BIGINT,
-                                                 @P_Invoice_Date_From DATE,
-                                                 @P_Invoice_Date_To   DATE,
-                                                 @P_State_List        VARCHAR(150),
-                                                 @P_Wc_Percent        DECIMAL(18, 2),
-                                                 @P_Aggregate_By      VARCHAR(50),
-                                                 @P_Break_By          VARCHAR(50),
-                                                 @P_Eor_Id            TINYINT,
-                                                 @P_User_Id           INT
+                                                @P_Office_Id         TINYINT,
+                                                @P_Parent_Client_Id  VARCHAR(Max),
+                                                @P_Client_Id         VARCHAR(Max),
+                                                @P_Project_Id        VARCHAR(Max),
+                                                @P_Invoice_From      BIGINT,
+                                                @P_Invoice_To        BIGINT,
+                                                @P_Invoice_Date_From DATE,
+                                                @P_Invoice_Date_To   DATE,
+                                                @P_State_List        VARCHAR(150),
+                                                @P_Wc_Percent        DECIMAL(18, 2),
+                                                @P_Aggregate_By      VARCHAR(50),
+                                                @P_Break_By          VARCHAR(50),
+                                                @P_Eor_Id            TINYINT,
+                                                @P_User_Id           INT
 AS
     SPROC:
 
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @V_Office_Id VARCHAR(255)
       DECLARE @V_User_Name VARCHAR(255)
@@ -34,9 +34,9 @@ AS
       DECLARE @V_Exsql VARCHAR(8000)
       DECLARE @V_Wcpct VARCHAR(8000)
       DECLARE @V_Param_String VARCHAR(8000)
-      DECLARE @V_Sql NVARCHAR(MAX);
+      DECLARE @V_Sql NVARCHAR(Max);
 
-      IF ISNULL(@P_Eor_Id, '') = '57' -- running from report designer, not Application
+      IF isnull(@P_Eor_Id, '') = '57' -- running from report designer, not Application
         BEGIN
             SET @P_Corp = '3'
             SET @P_Office_Id = NULL
@@ -139,7 +139,7 @@ AS
                           FROM   Capspay.Ax_Office
                           WHERE  office_id = @P_Office_Id
                                  AND is_deleted = 0)
-      SET @V_User_Name = (SELECT CONCAT(ISNULL(usr.first_name, ''), ' ', ISNULL(usr.last_name, ''))
+      SET @V_User_Name = (SELECT concat(isnull(usr.first_name, ''), ' ', isnull(usr.last_name, ''))
                           FROM   Capspay.Sys_Security_User usr
                           WHERE  usr.security_user_id = @P_User_Id)
 
@@ -154,7 +154,7 @@ AS
             SELECT DISTINCT
                    @P_Parent_Client_Id AS client_id
             FROM   Capspay.Cl_Client
-            WHERE  client_parent_id IN (SELECT Client_Parent_Id
+            WHERE  client_parent_id IN (SELECT client_parent_id
                                         FROM   Capspay.Cl_Client
                                         WHERE  client_parent_id IN (SELECT *
                                                                     FROM   #tmp_parent_client_id))
@@ -162,7 +162,7 @@ AS
             SELECT DISTINCT
                    client_id
             FROM   Capspay.Cl_Client
-            WHERE  client_parent_id IN (SELECT Client_Parent_Id
+            WHERE  client_parent_id IN (SELECT client_parent_id
                                         FROM   Capspay.Cl_Client
                                         WHERE  client_parent_id IN (SELECT *
                                                                     FROM   #tmp_parent_client_id))
@@ -296,6 +296,7 @@ AS
               UNION
               SELECT '4270-00-00',
                      'SDI') AS TabAl -- s/b other local/state taxes
+
       --  -----------------------------------
       --  check parameters
       --  -----------------------------------
@@ -319,7 +320,7 @@ AS
       --  check WC percentage
       SET @V_Wcpct = CAST(0 AS DECIMAL(5, 2))
 
-      IF ISNULL(@P_Wc_Percent, '0') != '0'
+      IF isnull(@P_Wc_Percent, '0') != '0'
         SET @V_Wcpct = ((CAST(@P_Wc_Percent AS DECIMAL(10, 2))) / 100)
 
       IF @P_Break_By IS NULL
@@ -334,71 +335,71 @@ AS
       SET @V_Param_String = ''
 
       IF @P_Corp IS NOT NULL
-        SET @V_Param_String = CONCAT(@V_Param_String, 'Corp: ', (SELECT corp_name
+        SET @V_Param_String = concat(@V_Param_String, 'Corp: ', (SELECT corp_name
                                                                  FROM   Capspay.Aa_Eor
                                                                  WHERE  eor_id = @P_Corp), ';    ')
 
       IF @P_Office_Id IS NOT NULL
-        SET @V_Param_String = CONCAT(@V_Param_String, 'Office: ', (SELECT Process_Center_Name
-                                                                 FROM   Capspay.Ax_Office
-                                                                 WHERE  Office_Id = @P_Office_Id), ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Office: ', (SELECT process_center_name
+                                                                   FROM   Capspay.Ax_Office
+                                                                   WHERE  office_id = @P_Office_Id), ';    ')
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = CONCAT(@V_Param_String, 'Client : ', (SELECT STUFF((SELECT DISTINCT
-                                                                                             CONCAT(';', icl.Am_Customer_Num)
+            SET @V_Param_String = concat(@V_Param_String, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+                                                                                             concat(';', icl.am_customer_num)
                                                                                       FROM   Capspay.Cl_Client icl
                                                                                       JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
                                                                                       ORDER  BY
-                                                                                       CONCAT(';', icl.Am_Customer_Num)
-                                                                                      FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ')
+                                                                                       concat(';', icl.am_customer_num)
+                                                                                      FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = CONCAT(@V_Param_String, 'Project : ', (SELECT DISTINCT
+            SET @V_Param_String = concat(@V_Param_String, 'Project : ', (SELECT DISTINCT
                                                                                 STUFF((SELECT DISTINCT
-                                                                                              CONCAT(';', icl.proj_name)
+                                                                                              concat(';', icl.proj_name)
                                                                                        FROM   Capspay.Cl_Project icl
                                                                                        JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
                                                                                        ORDER  BY
-                                                                                        CONCAT(';', icl.proj_name)
-                                                                                       FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
+                                                                                        concat(';', icl.proj_name)
+                                                                                       FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
         END
 
       IF @P_Invoice_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice: ', @P_Invoice_From)
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice: ', @P_Invoice_From)
 
             IF @P_Invoice_To IS NOT NULL
                AND @P_Invoice_To != @P_Invoice_From
-              SET @V_Param_String = CONCAT(@V_Param_String, ' to ', @P_Invoice_To, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_To, ';    ')
             ELSE
-              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Date: ', FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            SET @V_Param_String = concat(@V_Param_String, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
 
             IF @P_Invoice_Date_To IS NOT NULL
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @V_Param_String = CONCAT(@V_Param_String, ' to ', FORMAT(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
+              SET @V_Param_String = concat(@V_Param_String, ';    ')
         END
 
       IF @P_State_List IS NOT NULL
-        SET @V_Param_String = CONCAT(@V_Param_String, 'Work State(s): ', @P_State_List, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Work State(s): ', @P_State_List, ';    ')
 
       IF @P_Wc_Percent IS NOT NULL
-        SET @V_Param_String = CONCAT(@V_Param_String, 'WC Percent: ', @P_Wc_Percent, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'WC Percent: ', @P_Wc_Percent, ';    ')
 
       IF @P_Aggregate_By IS NOT NULL
-        SET @V_Param_String = CONCAT(@V_Param_String, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
       IF @P_Break_By IS NOT NULL
-        SET @V_Param_String = CONCAT(@V_Param_String, 'Break By: ', @P_Break_By, ';    ')
+        SET @V_Param_String = concat(@V_Param_String, 'Break By: ', @P_Break_By, ';    ')
 
       IF(@P_State_List IS NOT NULL)
         BEGIN
@@ -427,7 +428,7 @@ AS
                     FROM       Capspay.Tc_Timecard_Header tch
                     INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
-                    LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tcg.project_location_id, tch.project_location_id)
+                    LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tcg.project_location_id, tch.project_location_id)
                                                                        AND proj_loc.is_deleted = 0
                     INNER JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                           AND loc.is_deleted = 0
@@ -443,7 +444,7 @@ AS
                     FROM       Capspay.Tc_Timecard_Header tch
                     INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                          AND tce.is_deleted = 0
-                    LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tce.project_location_id, tch.project_location_id)
+                    LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
                                                                        AND proj_loc.is_deleted = 0
                     INNER JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                                           AND loc.is_deleted = 0
@@ -472,12 +473,12 @@ AS
             SELECT     DISTINCT
                        ig.invoice_group_id,
                        cl.client_id AS client_id,
-                       ISNULL(ps.pay_sheet_id, 0) AS Pay_sheet_id,
+                       isnull(ps.pay_sheet_id, 0) AS Pay_sheet_id,
                        emp.eor_employee_id AS ideor_employee,
                        empMaster.ssn AS SSN,
-                       CONCAT('xxx-xx-', SUBSTRING(empMaster.ssn, 6, 4)) AS SSN_masked,
+                       concat('xxx-xx-', SUBSTRING(empMaster.ssn, 6, 4)) AS SSN_masked,
                        empMaster.ssn AS employee_number,
-                       CONCAT((ISNULL(CONCAT(empMaster.last_name, ', '), '')), ISNULL(empMaster.first_name, ''), (ISNULL(CONCAT(' ', empMaster.middle_initial), ''))) AS employee_name,
+                       concat((isnull(concat(empMaster.last_name, ', '), '')), isnull(empMaster.first_name, ''), (isnull(concat(' ', empMaster.middle_initial), ''))) AS employee_name,
                        loan_out.corp_name AS corp_name,
                        loan_out.fed_id AS corp_number,
                        emp_type.description AS employee_type
@@ -498,7 +499,7 @@ AS
             LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON ps.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
             LEFT JOIN  #tmp_gross_work_states tcg ON ps.pay_sheet_id = tcg.pay_sheet_id
             INNER JOIN Capspay.Ax_Office office ON ig.office_id = office.office_id
-            WHERE      (ig.eor_id = ISNULL(@P_Corp, ig.eor_id)
+            WHERE      (ig.eor_id = isnull(@P_Corp, ig.eor_id)
                         AND (@P_Office_Id IS NULL
                               OR (office.office_id = @V_Office_Id))
                         AND ((@P_Client_Id IS NULL
@@ -543,7 +544,7 @@ AS
             INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
             INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
             INNER JOIN Capspay.Ax_Office office ON ig.office_id = office.office_id
-            WHERE      (ig.eor_id = ISNULL(@P_Corp, ig.eor_id)
+            WHERE      (ig.eor_id = isnull(@P_Corp, ig.eor_id)
                         AND (@P_Office_Id IS NULL
                               OR (office.office_id = @V_Office_Id))
                         AND ((@P_Client_Id IS NULL
@@ -573,12 +574,12 @@ AS
             INSERT #tmp_keys
             SELECT     ig.invoice_group_id,
                        MAX(cl.client_id) AS client_id,
-                       ISNULL(ps.pay_sheet_id, 0) AS Pay_sheet_id,
+                       isnull(ps.pay_sheet_id, 0) AS Pay_sheet_id,
                        MAX(emp.eor_employee_id) AS ideor_employee,
                        MAX(empMaster.ssn) AS SSN,
-                       CONCAT('xxx-xx-', SUBSTRING(MAX(empMaster.ssn), 6, 4)) AS SSN_masked,
+                       concat('xxx-xx-', SUBSTRING(MAX(empMaster.ssn), 6, 4)) AS SSN_masked,
                        MAX(empMaster.ssn) AS employee_number,
-                       CONCAT((ISNULL(CONCAT(MAX(empMaster.last_name), ', '), '')), ISNULL(MAX(empMaster.first_name), ''), (ISNULL(CONCAT(' ', MAX(empMaster.middle_initial)), ''))) AS employee_name,
+                       concat((isnull(concat(MAX(empMaster.last_name), ', '), '')), isnull(MAX(empMaster.first_name), ''), (isnull(concat(' ', MAX(empMaster.middle_initial)), ''))) AS employee_name,
                        MAX(loan_out.corp_name) AS corp_name,
                        MAX(loan_out.fed_id) AS corp_number,
                        MAX(emp_type.description) AS employee_type
@@ -598,7 +599,7 @@ AS
                                                          AND tch.is_deleted = 0
             LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON ps.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
             INNER JOIN Capspay.Ax_Office office ON ig.office_id = office.office_id
-            WHERE      (ig.eor_id = ISNULL(@P_Corp, ig.eor_id)
+            WHERE      (ig.eor_id = isnull(@P_Corp, ig.eor_id)
                         AND (@P_Office_Id IS NULL
                               OR (office.office_id = @V_Office_Id))
                         AND ((@P_Client_Id IS NULL
@@ -643,7 +644,7 @@ AS
             INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
             INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
             INNER JOIN Capspay.Ax_Office office ON ig.office_id = office.office_id
-            WHERE      (ig.eor_id = ISNULL(@P_Corp, ig.eor_id)
+            WHERE      (ig.eor_id = isnull(@P_Corp, ig.eor_id)
                         AND (@P_Office_Id IS NULL
                               OR (office.office_id = @V_Office_Id))
                         AND ((@P_Client_Id IS NULL
@@ -674,11 +675,12 @@ AS
                          tcg.work_state,
                          tcg.g_gross AS pay_amount,
                          tcg.pay_type_id
-              FROM    CapsPay.Tc_Timecard_Gross tcg
-		    INNER JOIN  Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted = 0
+              FROM       Capspay.Tc_Timecard_Gross tcg
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                  AND proj_loc.is_deleted = 0
-              LEFT JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcg.location_id)
+              LEFT JOIN  Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcg.location_id)
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tch.is_deleted = 0
@@ -692,11 +694,11 @@ AS
                          tcg.g_gross AS pay_amount,
                          tcg.pay_type_id
               FROM       Capspay.Tc_Timecard_Gross tcg
-              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                                                          AND tch.is_deleted = 0
-              LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tcg.project_location_id, tch.project_location_id)
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tch.is_deleted = 0
+              LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tcg.project_location_id, tch.project_location_id)
                                                                  AND proj_loc.is_deleted = 0
-              LEFT JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
+              LEFT JOIN  Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tcg.is_deleted = 0
@@ -708,14 +710,14 @@ AS
               UNION ALL
               SELECT     tch.pay_sheet_id,
                          loc.loc_state AS work_state,
-                         ROUND(tce.expense_amount,2) AS pay_amount,
+                         ROUND(tce.expense_amount, 2) AS pay_amount,
                          tce.pay_type_id
               FROM       Capspay.Tc_Expense tce
-              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
-                                                   AND tch.is_deleted = 0
-              LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tce.project_location_id, tch.project_location_id)
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
+                                                           AND tch.is_deleted = 0
+              LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
                                                                  AND proj_loc.is_deleted = 0
-              LEFT JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
+              LEFT JOIN  Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tce.is_deleted = 0
@@ -729,11 +731,11 @@ AS
                          tco.other_pay_total_gross AS pay_amount,
                          tco.pay_type_id
               FROM       Capspay.Tc_Other_Pay tco
-              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id
-                                                     AND tch.is_deleted = 0
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
+                                                           AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id
                                                                  AND proj_loc.is_deleted = 0
-              LEFT JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
+              LEFT JOIN  Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tco.is_deleted = 0
@@ -783,6 +785,7 @@ AS
       FROM   #tmp_keys
       GROUP  BY
         #tmp_Keys.idinvoice_group -- ,client_id
+
       CREATE INDEX Ix_tmpinv_idi
         ON #tmpinv(idinvoice_group)
 
@@ -795,7 +798,6 @@ AS
       FROM   #tmp_keys
       GROUP  BY
         #tmp_Keys.idinvoice_group --,client_id
-
       CREATE INDEX Ix_tmpinv2_idi
         ON #tmpinv2(idinvoice_group)
 
@@ -820,6 +822,73 @@ AS
       CREATE INDEX Ix_tmpinv1_idc
         ON #tmpinv1(client_id)
 
+      SELECT     DISTINCT
+                 tch.timecard_header_id
+      INTO       #tmp_tch_keys
+      FROM       #tmp_keys
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
+                                                   AND tch.is_deleted = 0
+
+      --  fringes
+      SELECT     tch.pay_sheet_id,
+                 SUM(isnull(fee.fringe_amount, 0)) AS amount
+      INTO       #tmp_fringes
+      FROM       #tmp_tch_keys
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Tch_Keys.timecard_header_id = tch.timecard_header_id
+                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Tc_Fringe fee ON tch.timecard_header_id = fee.timecard_header_id
+                                          AND fee.is_deleted = 0
+      INNER JOIN Capspay.Fr_Fringe_Line frLine ON fee.fr_fringe_line_id = frLine.fr_fringe_line_id
+                                                  AND frLine.is_bill_to_client = 1
+      INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
+                                                  AND frType.is_deleted = 0
+      WHERE      (frType.is_holiday = 0
+                  AND frType.is_vacation = 0)
+      GROUP      BY
+        tch.pay_sheet_id
+
+      CREATE INDEX Ix_#tmp_fringes
+        ON #tmp_fringes(pay_sheet_id)
+        Include(Amount)
+
+      --  Billable Deductions
+      SELECT     tch.pay_sheet_id,
+                 SUM(dedfee.amount) AS amount
+      INTO       #tmp_billable_deductions
+      FROM       #tmp_tch_keys
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Tch_Keys.timecard_header_id = tch.timecard_header_id
+                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Vw_Timecard_Billing dedfee ON tch.timecard_header_id = dedfee.timecard_header_id
+                                                       AND 0 = dedfee.is_deleted
+      INNER JOIN Capspay.Pr_Deduction_Type dedType ON dedfee.deduction_type_id = dedType.deduction_type_id
+                                                      AND 1 = dedType.is_billable_deduction
+      GROUP      BY
+        tch.pay_sheet_id
+
+      CREATE INDEX Ix_#tmp_billable_deductions
+        ON #tmp_billable_deductions(pay_sheet_id)
+        Include(Amount)
+
+      --  postage
+      SELECT     tch.pay_sheet_id,
+                 SUM(dedfee.amount) AS amount
+      INTO       #tmp_postage
+      FROM       #tmp_tch_keys
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Tch_Keys.timecard_header_id = tch.timecard_header_id
+                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Vw_Timecard_Billing dedfee ON tch.timecard_header_id = dedfee.timecard_header_id
+                                                       AND 0 = dedfee.is_deleted
+      WHERE      dedfee.description LIKE 'Pos%'
+      GROUP      BY
+        tch.pay_sheet_id
+
+      CREATE INDEX Ix_#tmp_postage
+        ON #tmp_postage(pay_sheet_id)
+        Include(Amount)
+
+      --SELECT * FROM #tmp_fringes
+      --SELECT * FROM #tmp_billable_deductions
+      --SELECT * FROM #tmp_postage
       --  -----------------------------------
       --  Billing 
       --  -----------------------------------
@@ -840,43 +909,55 @@ AS
                  tcg.work_state AS state,
                  SUM(CASE
                        WHEN payType.is_taxable = 0 THEN
-                         ISNULL(tcg.pay_amount, 0)
+                         isnull(tcg.pay_amount, 0)
                        ELSE
                          0
                      END) AS nontaxable_gross,
                  SUM(CASE
-                       WHEN ISNULL(payType.is_artist, 0) = 0
-                            AND ISNULL(IIF(ps.employee_type_id = 2, 1, 0), 0) = 0
+                       WHEN isnull(payType.is_artist, 0) = 0
+                            AND isnull(iif(ps.employee_type_id = 2, 1, 0), 0) = 0
                             AND payType.is_taxable = 1 THEN
-                         ISNULL(tcg.pay_amount, 0)
+                         isnull(tcg.pay_amount, 0)
                        ELSE
                          0
                      END) AS taxable_gross,
                  SUM(CASE
-                       WHEN ISNULL(payType.is_artist, 0) = 0
-                            AND ISNULL(IIF(ps.employee_type_id = 2, 1, 0), 0) = 1
+                       WHEN isnull(payType.is_artist, 0) = 0
+                            AND isnull(iif(ps.employee_type_id = 2, 1, 0), 0) = 1
                             AND payType.is_taxable = 1 THEN
-                         ISNULL(tcg.pay_amount, 0)
+                         isnull(tcg.pay_amount, 0)
                        ELSE
                          0
                      END) AS corp_gross,
                  SUM(CASE
-                       WHEN ISNULL(payType.is_artist, 0) = 1 THEN
-                         ISNULL(tcg.pay_amount, 0)
+                       WHEN isnull(payType.is_artist, 0) = 1 THEN
+                         isnull(tcg.pay_amount, 0)
                        ELSE
                          0
                      END) AS artist_gross,
-                 SUM(ISNULL(tcg.pay_amount, 0)) AS total_gross
+                 SUM(isnull(tcg.pay_amount, 0)) AS total_gross
       FROM       #tmp_keys
       INNER JOIN #tmp_gross_lines tcg ON #tmp_Keys.pay_sheet_id = tcg.pay_sheet_id
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tcg.pay_sheet_id
                                             AND ps.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type payType ON tcg.pay_type_id = payType.pay_type_id
+      LEFT JOIN  #tmp_fringes f ON f.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN  #tmp_billable_deductions bd ON bd.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN  #tmp_postage post ON post.pay_sheet_id = ps.pay_sheet_id
       GROUP      BY
         #tmp_Keys.idinvoice_group,
         #tmp_Keys.pay_sheet_id,
         tcg.work_state
 
+      ----updating fringes, billable deductions and postage to taxable and corp gross columns
+      --UPDATE #tmptx
+      --SET taxable_gross=IIF(IIF(ps.employee_type_id = 2, 1, 0) = 0,ISNULL(f.amount,0)+ISNULL(bd.amount,0)+ISNULL(post.amount,0),0),
+      --corp_gross=IIF(IIF(ps.employee_type_id = 2, 1, 0) = 1,ISNULL(f.amount,0)+ISNULL(bd.amount,0)+ISNULL(post.amount,0),0)
+      --FROM #tmptx t
+      --INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = t.pay_sheet_id AND ps.Is_Deleted=0
+      --LEFT JOIN #tmp_fringes f ON f.Pay_Sheet_Id = ps.Pay_Sheet_Id
+      --LEFT JOIN #tmp_billable_deductions bd ON bd.Pay_Sheet_Id = ps.Pay_Sheet_Id
+      --LEFT JOIN #tmp_postage post ON post.Pay_Sheet_Id = ps.Pay_Sheet_Id
       --  Billed Taxes, WC and Fees
       INSERT #tmptx
              (idinvoice_group,
@@ -889,11 +970,11 @@ AS
       SELECT     #tmp_Keys.idinvoice_group,
                  #tmp_Keys.pay_sheet_id,
                  CASE
-                   WHEN ISNULL(billing.tk_work_state, '') != '' THEN
+                   WHEN isnull(billing.tk_work_state, '') != '' THEN
                      billing.tk_work_state
                    ELSE
                      (CASE
-                        WHEN ISNULL(billing.work_state, '') != '' THEN
+                        WHEN isnull(billing.work_state, '') != '' THEN
                           billing.work_state
                         ELSE
                           billing.state
@@ -901,14 +982,14 @@ AS
                  END AS wk_state,
                  SUM(CASE
                        WHEN billing.line_type = 'W'
-                             OR ISNULL(OHType.overhead_type, 'OTHER') = 'WC' THEN
-                         ISNULL(billing.amount, 0)
+                             OR isnull(OHType.overhead_type, 'OTHER') = 'WC' THEN
+                         isnull(billing.amount, 0)
                        ELSE
                          0
                      END) AS wc_fee,
                  SUM(CASE
                        WHEN billing.line_type = 'W'
-                             OR ISNULL(OHType.overhead_type, 'OTHER') = 'WC' THEN
+                             OR isnull(OHType.overhead_type, 'OTHER') = 'WC' THEN
                          (CASE
                             WHEN billing.amount_billed_on IS NOT NULL THEN
                               CAST((CAST(billing.amount_billed_on AS DECIMAL(20, 2)) * CAST(@V_Wcpct AS DECIMAL(20, 10)))AS DECIMAL(20, 2))
@@ -920,15 +1001,15 @@ AS
                      END) AS wc_cost,
                  SUM(CASE
                        WHEN billing.line_type = 'T'
-                             OR ISNULL(OHType.overhead_type, 'OTHER') IN('FICA', 'MED', 'FUI', 'SUI', 'SDI') THEN
-                         ISNULL(billing.amount, 0)
+                             OR isnull(OHType.overhead_type, 'OTHER') IN('FICA', 'MED', 'FUI', 'SUI', 'SDI') THEN
+                         isnull(billing.amount, 0)
                        ELSE
                          0
                      END) AS tax_fee,
                  SUM(CASE
                        WHEN RTRIM(LTRIM(billing.line_type)) IN('F', 'R')
-                            AND ISNULL(RTRIM(LTRIM(OHType.overhead_type)), 'OTHER') = 'HAND' THEN
-                         ISNULL(billing.amount, 0)
+                            AND isnull(RTRIM(LTRIM(OHType.overhead_type)), 'OTHER') = 'HAND' THEN
+                         isnull(billing.amount, 0)
                        ELSE
                          0
                      END) AS other_fee
@@ -943,11 +1024,11 @@ AS
       LEFT JOIN  #tmp_gl_overhead_type OHType ON acc.gl_acct = OHType.acct_id
       WHERE      (@P_State_List IS NULL
                    OR (CASE
-                         WHEN ISNULL(billing.tk_work_state, '') != '' THEN
+                         WHEN isnull(billing.tk_work_state, '') != '' THEN
                            billing.tk_work_state
                          ELSE
                            (CASE
-                              WHEN ISNULL(billing.work_state, '') != '' THEN
+                              WHEN isnull(billing.work_state, '') != '' THEN
                                 billing.work_state
                               ELSE
                                 billing.state
@@ -958,11 +1039,11 @@ AS
         #tmp_Keys.idinvoice_group,
         #tmp_Keys.pay_sheet_id,
         CASE
-          WHEN ISNULL(billing.tk_work_state, '') != '' THEN
+          WHEN isnull(billing.tk_work_state, '') != '' THEN
             billing.tk_work_state
           ELSE
             (CASE
-               WHEN ISNULL(billing.work_state, '') != '' THEN
+               WHEN isnull(billing.work_state, '') != '' THEN
                  billing.work_state
                ELSE
                  billing.state
@@ -979,20 +1060,20 @@ AS
       SELECT     #tmpinv.idinvoice_group,
                  0,
                  SUM(CASE
-                       WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'WC' THEN
-                         ISNULL(billing.amount, 0)
+                       WHEN isnull(OHType.overhead_type, 'OTHER') = 'WC' THEN
+                         isnull(billing.amount, 0)
                        ELSE
                          0
                      END) AS wc_fee,
                  SUM(CASE
-                       WHEN ISNULL(OHType.overhead_type, 'OTHER') IN('FICA', 'MED', 'FUI', 'SUI', 'SDI') THEN
-                         ISNULL(billing.amount, 0)
+                       WHEN isnull(OHType.overhead_type, 'OTHER') IN('FICA', 'MED', 'FUI', 'SUI', 'SDI') THEN
+                         isnull(billing.amount, 0)
                        ELSE
                          0
                      END) AS tax_fee,
                  SUM(CASE
-                       WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'HAND' THEN
-                         ISNULL(billing.amount, 0)
+                       WHEN isnull(OHType.overhead_type, 'OTHER') = 'HAND' THEN
+                         isnull(billing.amount, 0)
                        ELSE
                          0
                      END) AS other_fee
@@ -1024,7 +1105,7 @@ AS
       SELECT     #tmp_Keys.idinvoice_group,
                  #tmp_Keys.pay_sheet_id,
                  eor_tax.state,
-                 SUM(ISNULL(eor_tax.amount, 0)) AS tax_cost
+                 SUM(isnull(eor_tax.amount, 0)) AS tax_cost
       FROM       #tmp_keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmp_Keys.pay_sheet_id
       INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON tch.timecard_header_id = eor_tax.timecard_header_id
@@ -1069,16 +1150,16 @@ AS
                   ELSE
                     tx.state
                 END AS state,
-                SUM(ISNULL(tx.taxable_gross, 0)) AS taxable_gross,
-                SUM(ISNULL(tx.nontaxable_gross, 0)) AS nontaxable_gross,
-                SUM(ISNULL(tx.corp_gross, 0)) AS corp_gross,
-                SUM(ISNULL(tx.artist_gross, 0)) AS artist_gross,
-                SUM(ISNULL(tx.billable_deductions, 0)) AS billable_deductions,
-                SUM(ISNULL(tx.tax_fee, 0)) AS tax_fee,
-                SUM(ISNULL(tx.wc_fee, 0)) AS wc_fee,
-                SUM(ISNULL(tx.other_fee, 0)) AS other_fee,
-                SUM(ISNULL(tx.tax_cost, 0)) AS tax_cost,
-                SUM(ISNULL(tx.wc_cost, 0)) AS wc_cost
+                SUM(isnull(tx.taxable_gross, 0)) AS taxable_gross,
+                SUM(isnull(tx.nontaxable_gross, 0)) AS nontaxable_gross,
+                SUM(isnull(tx.corp_gross, 0)) AS corp_gross,
+                SUM(isnull(tx.artist_gross, 0)) AS artist_gross,
+                SUM(isnull(tx.billable_deductions, 0)) AS billable_deductions,
+                SUM(isnull(tx.tax_fee, 0)) AS tax_fee,
+                SUM(isnull(tx.wc_fee, 0)) AS wc_fee,
+                SUM(isnull(tx.other_fee, 0)) AS other_fee,
+                SUM(isnull(tx.tax_cost, 0)) AS tax_cost,
+                SUM(isnull(tx.wc_cost, 0)) AS wc_cost
       INTO      #tmpagg
       FROM      #tmp_keys
       LEFT JOIN #tmptx tx ON #tmp_Keys.idinvoice_group = tx.idinvoice_group
@@ -1197,7 +1278,7 @@ AS
                  MAX(cl.client_id) AS client_id,
                  MAX(cl.am_customer_num) AS am_customer_num,
                  CASE
-                   WHEN ISNULL(MAX(clAddr.production_company), '') != '' THEN
+                   WHEN isnull(MAX(clAddr.production_company), '') != '' THEN
                      MAX(clAddr.production_company)
                    ELSE
                      COALESCE(MAX(#tmpcli.fixed_client_name), MAX(cl.client_name))
@@ -1205,27 +1286,27 @@ AS
                  MAX(con.contract_name) AS client_type,
                  MAX(cliYear1.first_invoice) AS first_invoice,
                  CASE
-                   WHEN ISNULL(txs.state, '') = '' THEN
+                   WHEN isnull(txs.state, '') = '' THEN
                      ' N/A'
                    ELSE
                      txs.state
                  END AS state,
                  REPLACE(STUFF((SELECT DISTINCT
-                                       CONCAT(',', proj_name)
+                                       concat(',', proj_name)
                                 FROM   Capspay.Cl_Project cp
                                 WHERE  MAX(pb.project_id) = cp.project_id
                                        AND cp.is_deleted = 0
                                 ORDER  BY
-                                 CONCAT(',', proj_name)
-                                FOR XML PATH ('')), 1, 1, ''), '&amp;', '&') AS Proj_Name,
+                                 concat(',', proj_name)
+                                FOR Xml Path ('')), 1, 1, ''), '&amp;', '&') AS Proj_Name,
                  STUFF((SELECT DISTINCT
-                               CONCAT(',', job_number)
+                               concat(',', job_number)
                         FROM   Capspay.Cl_Project proj
                         WHERE  MAX(pb.project_id) = proj.project_id
                                AND proj.is_deleted = 0
                         ORDER  BY
-                         CONCAT(',', job_number)
-                        FOR XML PATH ('')), 1, 1, '') AS job_number,
+                         concat(',', job_number)
+                        FOR Xml Path ('')), 1, 1, '') AS job_number,
                  MAX(txs.ideor_employee) AS ideor_employee,
                  MAX(txs.ssn) AS SSN,
                  MAX(txs.ssn_masked) AS SSN_masked,
@@ -1236,26 +1317,26 @@ AS
                  MAX(txs.employee_type) AS employee_type,
                  MAX(ig.invoice_group_id) AS idInvoice_group,
                  STUFF((SELECT DISTINCT
-                               CONCAT(',', invoice_num)
+                               concat(',', invoice_num)
                         FROM   Capspay.Pr_Invoice prinv
                         WHERE  MAX(ig.invoice_group_id) = prinv.invoice_group_id
                                AND prinv.is_deleted = 0
                         ORDER  BY
-                         CONCAT(',', invoice_num)
-                        FOR XML PATH ('')), 1, 1, '') AS invoice_numbers,
+                         concat(',', invoice_num)
+                        FOR Xml Path ('')), 1, 1, '') AS invoice_numbers,
                  YEAR(MAX(ig.pay_date)) AS pay_year,
                  MONTH(MAX(ig.pay_date)) AS pay_month,
                  DATEPART(Qq, MAX(ig.pay_date)) AS pay_quarter,
-                 (ISNULL(MAX(txs.taxable_gross), 0)) AS taxable_gross,
-                 (ISNULL(MAX(txs.nontaxable_gross), 0)) AS nontaxable_gross,
-                 (ISNULL(MAX(txs.corp_gross), 0)) AS corp_gross,
-                 (ISNULL(MAX(txs.artist_gross), 0)) AS artist_gross,
-                 (ISNULL(MAX(txs.billable_deductions), 0)) AS billable_deductions,
-                 (ISNULL(MAX(txs.tax_fee), 0)) AS tax_fee,
-                 (ISNULL(MAX(txs.wc_fee), 0)) AS wc_fee,
-                 (ISNULL(MAX(txs.other_fee), 0)) AS other_fee,
-                 (ISNULL(MAX(txs.tax_cost), 0)) AS tax_cost,
-                 (ISNULL(MAX(txs.wc_cost), 0)) AS wc_cost,
+                 (isnull(MAX(txs.taxable_gross), 0)) AS taxable_gross,
+                 (isnull(MAX(txs.nontaxable_gross), 0)) AS nontaxable_gross,
+                 (isnull(MAX(txs.corp_gross), 0)) AS corp_gross,
+                 (isnull(MAX(txs.artist_gross), 0)) AS artist_gross,
+                 (isnull(MAX(txs.billable_deductions), 0)) AS billable_deductions,
+                 (isnull(MAX(txs.tax_fee), 0)) AS tax_fee,
+                 (isnull(MAX(txs.wc_fee), 0)) AS wc_fee,
+                 (isnull(MAX(txs.other_fee), 0)) AS other_fee,
+                 (isnull(MAX(txs.tax_cost), 0)) AS tax_cost,
+                 (isnull(MAX(txs.wc_cost), 0)) AS wc_cost,
                  COUNT(DISTINCT proj.project_id) AS project_count
       FROM       #tmpagg txs
       INNER JOIN Capspay.Pr_Invoice_Group ig ON txs.idinvoice_group = ig.invoice_group_id
@@ -1549,7 +1630,7 @@ AS
              office_name,
              am_customer_num,
              client_name,
-             FORMAT(first_invoice, 'MM/dd/yyyy') AS first_invoice,
+             format(first_invoice, 'MM/dd/yyyy') AS first_invoice,
              REPLACE(project_name, '&amp;', '&') AS project_name,
              invoice_numbers,
              ideor_employee,
@@ -1631,8 +1712,8 @@ AS
       IF OBJECT_ID('tempdb..#tmp_Work_States') IS NOT NULL
         DROP TABLE #tmp_work_states
 
-	   	  IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-      DROP TABLE #tmp_gross_lines
+      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+        DROP TABLE #tmp_gross_lines
   END
 
-GO 
+Go 
