@@ -1,4 +1,9 @@
-CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE  PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
                                               @P_Invoice_Group_Id BIGINT,
                                               @P_Invoice_Num      BIGINT,
                                               @P_Batch_Id         BIGINT,
@@ -272,7 +277,7 @@ AS
                     INNER JOIN Capspay.Aa_Bank_Check_Num_Audit chkaud ON Chkaud.invoice_group_id = Tig.invoice_group_id
                                                               AND Chkaud.is_deleted = 0
                     INNER JOIN Capspay.Aa_Bank bnk ON Bnk.bank_id = Chkaud.bank_id
-                                                      AND Bnk.is_deleted = 0;
+                                                      -- AND Bnk.is_deleted = 0;
 
             CREATE INDEX Ix_tmp_ig_chks
             ON #tmp_ig_chks(invoice_group_id);
@@ -611,4 +616,4 @@ AS
         BEGIN CATCH
             THROW;
         END CATCH;
-    END; 
+    END;
