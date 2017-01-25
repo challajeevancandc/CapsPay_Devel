@@ -3136,6 +3136,7 @@ public class HtgServiceImpl implements HtgService
 							
 							otRuleDetailMultipliers = codRule.getOtRuleMultiplierDetailList();
 							otRuleMultiplier = otRuleDetailMultipliers.get(i);
+							punchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
 							
 							// If not actual work, don't allocate through OT rule
 							if (htgDayPunchData.getIsActualWork() == 1 || otRule.getIsOtOnElapsed() == 1) {
