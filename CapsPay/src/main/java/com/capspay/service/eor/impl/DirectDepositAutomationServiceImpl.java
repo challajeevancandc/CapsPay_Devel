@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_PERIOD;
 import static com.capspay.utils.ApplicationConstants.UNDER_SCORE;
+import static com.capspay.utils.ApplicationConstants.STR_ZERO;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -101,17 +102,20 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			String directoryName = environment.getProperty("DD_FILESERVER_OUTPATH");
 			DirectDepositAutomationDto ddInfo = directDepositData.get(0);
 			BufferedWriter bfw = null;
+			Long sumOfRoutingNumbers = 0L; 
 			BigDecimal totalChecksAmount = BigDecimal.ZERO;
 			String directDepositRecordHeaderLine1 = EMPTY_STRING;
 			String directDepositRecordHeaderLine2 = EMPTY_STRING;
-			/*String directDepositRecordFooterLine1 = EMPTY_STRING;
+			String directDepositRecordFooterLine1 = EMPTY_STRING;
 			String directDepositRecordFooterLine2 = EMPTY_STRING;
-			String directDepositRecordFooterLine3 = EMPTY_STRING;*/
+			String directDepositRecordFooterLine3 = EMPTY_STRING;
+			
 			
 			try {
 				bfw = new BufferedWriter(new FileWriter(new File(directoryName, uniqueFileName)));
 				Integer i = 1;
 				
+				// Header lines
 				directDepositRecordHeaderLine1 = ddInfo.getAchFileHeaderRecordType() + ddInfo.getAchFileHeaderPriorityCode()  + StringUtils.leftPad(ddInfo.getAchFileHeaderImmediateDestination(), 10, EMPTY_STRING)
 						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOrigin(), 10, EMPTY_STRING) + yymmddhhmm.format(new Date()) + "A094101" + StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateDestinationName().toUpperCase(), 23, EMPTY_STRING)
 						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOriginName(), 23, EMPTY_STRING);
@@ -123,34 +127,71 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						+ StringUtils.leftPad(ddInfo.getAchBatchHeaderDiscretionaryData(), 16, EMPTY_STRING)
 						+ ddInfo.getAchBatchHeaderCompanyId() + ddInfo.getAchBatchHeaderStandardEntryClassCode()
 						+ ddInfo.getAchBatchHeaderCompanyEntryDescription() + yymmdd.format(new Date())
-						+ yymmdd.format(ddInfo.getEffectiveDate()) + "    1"
-						+ "07192328"/*ddInfo.getAchBatchHeaderImmediateOriginDfi()*/ + "0000001";
+						+ yymmdd.format(ddInfo.getEffectiveDate()) + "   1"
+						+ ddInfo.getAchBatchHeaderImmediateOriginDfi() + "0000001";
 				
-				// Write header lines to File
+				
 				bfw.write(StringUtils.rightPad(directDepositRecordHeaderLine1, 94, EMPTY_STRING));
 				bfw.write("\r\n");
 				bfw.write(StringUtils.rightPad(directDepositRecordHeaderLine2, 94, EMPTY_STRING));
 				bfw.write("\r\n");
 				
-				// write data to file
+				// DD lines 
 				for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
-					String directDepositRecord = directDepositAutomationDto.getAchEntryDetailRecordType() //6
+					String directDepositRecord = directDepositAutomationDto.getAchEntryDetailRecordType() 
 							+ directDepositAutomationDto.getTransactionCode()
 							+ directDepositAutomationDto.getEmployeeBankRouteNumber()
 							+ StringUtils.rightPad(directDepositAutomationDto.getEmployeeBankAccountNumber(), 17, EMPTY_STRING)
-							+ StringUtils.leftPad(directDepositAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING),10, "0")
+							+ StringUtils.leftPad(directDepositAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING),10, STR_ZERO)
 							+ StringUtils.rightPad(directDepositAutomationDto.getSsn(), 15, EMPTY_STRING)
-							+ StringUtils.rightPad(directDepositAutomationDto.getEmployeeName(), 22, EMPTY_STRING) + "  0"
-							+ "07192328"/*directDepositAutomationDto.getAchBatchHeaderImmediateOriginDfi()*/
-							+ StringUtils.leftPad(i.toString(), 7, "0");
-					bfw.write(StringUtils.rightPad(directDepositRecord, 94, EMPTY_STRING));
-					bfw.write("\r\n");
+							+ (StringUtils.rightPad(directDepositAutomationDto.getEmployeeName(), 22, EMPTY_STRING)).substring(0, 22) + "  0"
+							+ directDepositAutomationDto.getAchBatchHeaderImmediateOriginDfi()
+							+ StringUtils.leftPad(i.toString(), 7, STR_ZERO);
+					
 					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount());
 					directDepositAutomation.getCheckNumbers().add(directDepositAutomationDto.getCheckNumber());
+					if (directDepositAutomationDto.getAchEntryDetailRecordType().equals("6")) {
+						sumOfRoutingNumbers = Long.parseLong(directDepositAutomationDto.getEmployeeBankRouteNumber()) + sumOfRoutingNumbers;
+					}
 					i++;
+					bfw.write(StringUtils.rightPad(directDepositRecord, 94, EMPTY_STRING));
+					bfw.write("\r\n");
 				}
+				// Footer lines
+				directDepositRecordFooterLine1 = ddInfo.getAchEntryDetailRecordType() 
+						+ "27" // TODO: Change to transaction code
+						+ ddInfo.getEmployerBankRouteNumber() 
+						+ StringUtils.rightPad(ddInfo.getEmployerBankRouteNumber(), 17, EMPTY_STRING)
+						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO)
+						+ StringUtils.rightPad(ddInfo.getAchBatchHeaderCompanyId(), 15, EMPTY_STRING)
+						+ StringUtils.rightPad(ddInfo.getCorpName(), 22, EMPTY_STRING) + EMPTY_SPACE + EMPTY_SPACE + STR_ZERO
+						+ ddInfo.getAchBatchHeaderImmediateOriginDfi() 
+						+ StringUtils.leftPad(i.toString(), 7, STR_ZERO);
+
+				directDepositRecordFooterLine2 = ddInfo.getAchBatchControlRecordType()
+						+ ddInfo.getAchBatchControlServiceClassCode()
+						+ StringUtils.leftPad(directDepositData.size() + EMPTY_STRING, 6, STR_ZERO)
+						+ StringUtils.leftPad(StringUtils.right(sumOfRoutingNumbers.toString(), 10), 10, STR_ZERO)
+						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // TODO: Change to sum_of_27_37_debits(12)
+						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // TODO: Change to sum_of_22_32_creidts(12)
+						+ StringUtils.rightPad(ddInfo.getAchBatchHeaderCompanyId(), 16, EMPTY_STRING)
+						+ StringUtils.rightPad(EMPTY_SPACE, 19, EMPTY_STRING)
+						+ ddInfo.getAchBatchHeaderImmediateOriginDfi() + "0000001";
 				
-				//TODO: Write footer lines to File
+				directDepositRecordFooterLine3 = ddInfo.getAchFileControlRecordType()
+						+ "000001"
+						+ StringUtils.leftPad(((int)((float)(directDepositData.size()/10))) + EMPTY_STRING , 6, STR_ZERO)
+						+ StringUtils.leftPad(directDepositData.size() + EMPTY_STRING, 8, STR_ZERO)
+						+ StringUtils.leftPad(StringUtils.right(sumOfRoutingNumbers.toString(), 10), 10, STR_ZERO)
+						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // TODO: Change to sum_of_27_37_debits(12)
+						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // TODO: Change to sum_of_22_32_creidts(12)
+						;
+				
+				bfw.write(StringUtils.rightPad(directDepositRecordFooterLine1, 94, EMPTY_STRING));
+				bfw.write("\r\n");
+				bfw.write(StringUtils.rightPad(directDepositRecordFooterLine2, 94, EMPTY_STRING));
+				bfw.write("\r\n");
+				bfw.write(StringUtils.rightPad(directDepositRecordFooterLine3, 94, EMPTY_STRING));
 				
 			} catch (IOException e) {
 				e.printStackTrace();

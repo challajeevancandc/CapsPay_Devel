@@ -76,5 +76,6 @@ public class ApplicationConstants {
 	public static final String FOREIGN = "FOREIGN";
 	
 	public static final String PHOTODBL = "PHOTODBL";
+	public static final String STR_ZERO = "0";
 	
 }

@@ -51,6 +51,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		var directDepositList = [];
 		var effectiveDate = me.lookupReference('effectiveDate');
 		var selctedBank = me.lookupReference('gridBankCmb').getSelectedRecord();
+		var corpName = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getSelectedRecord().get('corpName');
 
 		if (effectiveDate.getValue() == null) {
 			Helper.showMessage('Error', 'Effective Date must be selected.', null, Ext.MessageBox.ERROR);
@@ -83,7 +84,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.achBatchHeaderRecordType = selectedRecords[i].get('achBatchHeaderRecordType');
 				directDepositData.achBatchHeaderServiceClassCode = selectedRecords[i].get('achBatchHeaderServiceClassCode');
 				directDepositData.achBatchHeaderCompanyName = selectedRecords[i].get('achBatchHeaderCompanyName');
-				directDepositData.achBatchHeaderDiscretionaryData = selectedRecords[i].get('achBatchHeaderDiscretionaryData');
+				directDepositData.achBatchHeaderDiscretionaryData =	 selectedRecords[i].get('achBatchHeaderDiscretionaryData');
 				directDepositData.achBatchHeaderCompanyId = selectedRecords[i].get('achBatchHeaderCompanyId');
 				directDepositData.achBatchHeaderCompanyEntryDescription = selectedRecords[i].get('achBatchHeaderCompanyEntryDescription');
 				directDepositData.achBatchHeaderImmediateOriginDfi = selectedRecords[i].get('achBatchHeaderImmediateOriginDfi');
@@ -91,6 +92,10 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.achEntryDetailRecordType = selectedRecords[i].get('achEntryDetailRecordType');
 				directDepositData.achBatchHeaderStandardEntryClassCode = selectedRecords[i].get('achBatchHeaderStandardEntryClassCode');
 				directDepositData.achFileHeaderPriorityCode = selectedRecords[i].get('achFileHeaderPriorityCode');
+				directDepositData.achBatchControlRecordType = selectedRecords[i].get('achBatchControlRecordType');
+				directDepositData.achBatchControlServiceClassCode = selectedRecords[i].get('achBatchControlServiceClassCode');
+				directDepositData.achFileControlRecordType = selectedRecords[i].get('achFileControlRecordType');
+				directDepositData.corpName = corpName;
 				
 				directDepositData.effectiveDate = Ext.util.Format.date(new Date(effectiveDate.getValue()), Helper.getDefaultDateFormat());
 				
