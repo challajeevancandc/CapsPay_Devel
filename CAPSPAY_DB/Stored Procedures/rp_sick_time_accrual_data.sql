@@ -51,11 +51,11 @@ AS
                  s_data.eor_employee_id,
                  s_data.work_state,
                  s_data.city,
-                 SUM(s_data.total_worked_hours) AS total_worked_hours,
+                 SUM(s_data.total_worked_hours + s_data.partial_hours) AS total_worked_hours,
                  SUM(s_data.num_worked_days) AS total_worked_days,
-                 SUM(s_data.total_sick_time_availble
-                     + s_data.prev_year_sick_time_available) total_sick_time_availble,
+                 SUM(s_data.total_sick_time_availble) AS  total_sick_time_availble,
                  SUM(s_data.total_sick_time_taken) total_sick_time_taken,
+				 SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
                  s_data.is_eligible
       INTO       #tmp_employee_sick_time_data
       FROM       Capspay.Sick_Time_Accrual_Processed_Data s_data
@@ -89,10 +89,10 @@ AS
                  tmp_sdata.work_state AS workState,
                  tmp_sdata.city AS city,
                  tmp_sdata.total_worked_hours AS workedHours,
-                 tmp_sdata.total_worked_days AS workedDays,
-                 tmp_sdata.total_sick_time_availble AS totalSickTimeAvailable,
+				 tmp_sdata.total_sick_time_availble AS totalHoursAccrued,
+				 (tmp_sdata.total_sick_time_availble+tmp_sdata.prev_year_sick_time_available)-tmp_sdata.total_sick_time_taken AS totalSickTimeAvailable,
                  tmp_sdata.total_sick_time_taken AS totalSickTimeTaken,
-                 (tmp_sdata.total_sick_time_availble - tmp_sdata.total_sick_time_taken) AS remainingSickTime,
+                 tmp_sdata.prev_year_sick_time_available AS remainingSickTime,
                  emp_master.last_name AS lastName,
                  emp_master.first_name AS firstName,
                  cl.client_name AS clientName,
