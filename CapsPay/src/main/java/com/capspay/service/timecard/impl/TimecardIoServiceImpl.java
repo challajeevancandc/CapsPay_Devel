@@ -1,5 +1,7 @@
 package com.capspay.service.timecard.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Calendar;
@@ -370,6 +372,15 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					}
 				}
 				
+				if (timecardDayDto.getIsCodRuleChangeDay() == 1) {
+					timecardDay.setWorkStatus(EMPTY_STRING);
+					timecardDay.setWorkStatus(EMPTY_STRING);
+					timecardDayDto.setWorkStatus(EMPTY_STRING);
+					timecardDayDto.setWorkStatus(EMPTY_STRING);
+					timecardDay.setDeleted(0);
+					timecardDayDto.setDeleted(0);
+				}
+				
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 				numberOfTimeCards = numberOfTimeCards + 1;
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
@@ -548,7 +559,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 									if (crewTimecardDto.getIsScaleOT() == 0) {
 										tcg.setCalcPayRate(crewTimecardDto.getHourlyPayRate());	
 									}
-									
 									tcg.setHourlyPayRate(crewTimecardDto.getHourlyPayRate());
 								}
 							}
@@ -635,15 +645,17 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				timecardDao.saveOrUpdateTimecardDay(timecardDay);
 			}
 		}
+		
 		if (totalHours.compareTo(BigDecimal.ZERO) <= 0 && crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK)) {
 			totalHours = hourlyRate.multiply(new BigDecimal(numberOfTimeCards));
 		}
+		
 		if (crewTimecardDto.getIsOnCallIndicator() == 0 
 				&& !crewTimecardDto.getTimecardType().equalsIgnoreCase("CREW2") 
 				&& crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK) 
 				&& !isPaidFullWeek
 				&& crewTimecardDto.getGuaranteeHours().compareTo(totalHours) > 0) {
-			crewTimecardDto.getMessageList().add(new MessageDto(0, "TOTAL HOURS ("+totalHours+") ARE LESS THAN GUARANTEED WEEKLY HOURS ("+crewTimecardDto.getGuaranteeHours()+")"));
+			crewTimecardDto.getMessageList().add(new MessageDto(0, "TOTAL HOURS (" + totalHours	+ ") ARE LESS THAN GUARANTEED WEEKLY HOURS (" + crewTimecardDto.getGuaranteeHours() + ")"));
 		}
 		// save One time deductions
 		if (crewTimecardDto.getDeductions() != null && !crewTimecardDto.getDeductions().isEmpty()) {

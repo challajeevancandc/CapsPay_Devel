@@ -544,22 +544,50 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					return;
 				}
 				htgDetails.getOtRules().put(tcd.getGridDate(), otRule);
-				
 
+				HtgCodRule codRule = null;
 				// Load COD Rule - only when there is time entered
 				if (!tch.getTimecardTypeId().equals(1) && htgDetails.getTimecardTypeId() != 1) {
 					if (tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0 ) {
 						
-						htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i));
+						codRule = loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i);
+						htgDetails.getCodRules().put(tcd.getGridDate(), codRule);
 						
 						// Load COD Rule for next day
 						if (i < 6) {
-							htgDetails.getCodNextDayRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), otRule, false, i + 1));
+							HtgCodRule codNextDayRule = loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), otRule, false, i + 1);
+							htgDetails.getCodNextDayRules().put(tcd.getGridDate(), codNextDayRule);
+							
+							if (codNextDayRule != null && codRule == null) {
+								codRule = codNextDayRule;
+							}
 						}
 					}
 				}
-
+				
 				// TODO: Line #7052 - Add logic of pay additional day
+				if (codRule != null && "PayAddlDay".equals(codRule.getProcessOption()) 
+						&& i < 6 
+						&& !TC_STATUS_WORK.equalsIgnoreCase(timecardDayList.get(i + 1).getWorkStatus())
+						&& codRule.getIsChangeOut() == 1 
+						&& codRule.getOutTimeOfDay().compareTo(tcd.getTimeOut()) < 0
+						&& (StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
+							|| ("MX".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && (codRule.getElapsedHours().compareTo(BigDecimal.ZERO) == 0 
+																|| codRule.getElapsedHours().compareTo(codRule.getOutTimeOfDay().subtract(tcd.getTimeIn())) > 0))
+							|| ("MN".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && (codRule.getElapsedHours().compareTo(BigDecimal.ZERO) == 0 
+													|| codRule.getElapsedHours().compareTo(codRule.getOutTimeOfDay().subtract(tcd.getTimeIn())) <= 0)))) {
+					
+					CrewTimecardDayDto nextDay = timecardDayList.get(i + 1);
+					nextDay.setWorkStatus(TC_STATUS_WORK);
+					nextDay.setWorkStatusDescription(TC_STATUS_WORK);
+					nextDay.setGridDayNumber(tcd.getGridDayNumber() + 1);
+					nextDay.setIsCodRuleChangeDay(1);
+					nextDay.setTimecardGrossList(new ArrayList<TimecardGrossDto>());
+					
+					// Load CD Rule 
+					htgDetails.getCdRules().put(nextDay.getGridDate(), getCdRule(tch, htgDetails, nextDay, i, tcd.getGridConsecutiveDay() + 1, tcd.getGridDayNumber() + 1, firstDataEntryDay, false, nextDay.getGridDate()));
+				}
+				
 
 				// Check for Pay PROD Fee
 				if (htgDetails.getIsPayProdFee() == 1) {
@@ -859,9 +887,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i);
 						}
 						//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
-
 						htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
-
+						
 						if (originalTch.getTimecardTypeId() != null && originalTch.getTimecardTypeId().equals(1)) {
 							List<TimecardGrossDto> grossList = tch.getTimecardDayList().get(0).getTimecardGrossList();
 							if (grossList != null && !grossList.isEmpty()) {
