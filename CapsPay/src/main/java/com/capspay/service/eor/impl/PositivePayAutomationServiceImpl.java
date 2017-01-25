@@ -97,9 +97,12 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 			try {
 				bfw = new BufferedWriter(new FileWriter(new File(directoryName, uniqueFileName)));
 				for (PositivePayAutomationFileDto positivePayAutomationDto : positivePayFileData) {
-					String positivePayFileRecord = StringUtils.rightPad(positivePayAutomationDto.getEmployeeBankAccountNumber(), 10, EMPTY_STRING) + "\t" + StringUtils.rightPad(positivePayAutomationDto.getEmployeeBankRouteNumber(), 9, EMPTY_STRING) + "\t"
-							+ StringUtils.leftPad(positivePayAutomationDto.getCheckNumber().toString(), 10, "0") + "\t" + StringUtils.rightPad(positivePayAutomationDto.getCheckAmount().toString(), 8, "") 
-							+ checkDateFormat.format(positivePayAutomationDto.getCheckDate()) + "\t" + positivePayAutomationDto.getPaymentTypeIndication() + "\t"
+					String positivePayFileRecord = StringUtils.rightPad(positivePayAutomationDto.getEmployeeBankAccountNumber(), 18, EMPTY_STRING) 
+							+ StringUtils.rightPad(positivePayAutomationDto.getEmployeeBankRouteNumber(), 17, EMPTY_STRING)
+							+ StringUtils.rightPad(StringUtils.leftPad(positivePayAutomationDto.getCheckNumber().toString(), 10, "0"), 18, EMPTY_STRING) 
+							+ StringUtils.rightPad(positivePayAutomationDto.getCheckAmount().toString(), 8, "") 
+							+ StringUtils.rightPad(checkDateFormat.format(positivePayAutomationDto.getCheckDate()), 18, EMPTY_STRING) 
+							+ StringUtils.rightPad(positivePayAutomationDto.getPaymentTypeIndication(), 9, EMPTY_STRING)
 							+ "\"" + positivePayAutomationDto.getPayee() + "\"";
 					bfw.write(positivePayFileRecord);
 					bfw.write("\r\n");
