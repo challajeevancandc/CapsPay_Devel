@@ -139,6 +139,12 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									} else if (totalStateGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
 										// partial garnishment
 										garnishmentAmount = maxGarnishmentAmt.subtract(totalStateGarnishment);
+										
+										if (totalGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
+											garnishmentAmount = maxGarnishmentAmt.subtract(totalGarnishment);
+										}
+									} else if (totalGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
+										garnishmentAmount = maxGarnishmentAmt.subtract(totalGarnishment);
 									}
 									
 									totalStateGarnishment = totalStateGarnishment.add(garnishmentAmount);
@@ -149,6 +155,12 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									} else if (totalOtherGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
 										// partial garnishment
 										garnishmentAmount = maxGarnishmentAmt.subtract(totalOtherGarnishment);
+										
+										if (totalGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
+											garnishmentAmount = maxGarnishmentAmt.subtract(totalGarnishment);
+										}
+									} else if (totalGarnishment.add(garnishmentAmount).compareTo(maxGarnishmentAmt) > 0) {
+										garnishmentAmount = maxGarnishmentAmt.subtract(totalGarnishment);
 									}
 									
 									totalOtherGarnishment = totalOtherGarnishment.add(garnishmentAmount);
