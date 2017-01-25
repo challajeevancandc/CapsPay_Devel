@@ -186,13 +186,6 @@ AS
       IF isnull(@P_Aggregate_By, '') = ''
         SET @P_Aggregate_By = 'Invoice'
 
-      --  default to ytd 
-      IF isnull(@P_Invoice_Date_From, '') = ''
-        BEGIN
-            SET @P_Invoice_Date_From = concat(format(GETDATE(), 'yyyy'), '-01-01')
-            SET @P_Invoice_Date_To = CONVERT(DATE, GETDATE())
-        END
-
       --  check for invoice
       IF isnull(@P_Invoice_From, '') != ''
          AND @P_Invoice_From = @P_Invoice_To
