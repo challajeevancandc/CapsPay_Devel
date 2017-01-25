@@ -5,7 +5,7 @@
 <mapper namespace="positivePayAutomationSqlMap">
 
      <select id="getPositivePayAutomationList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.PositivePayAutomationFileDto">
-		EXEC capspay.usp_dd_pos_to_bank #{bankId}, 'C', #{orderCols}, #{pageOffset}, #{filterParams}, #{eorId} ;
+		EXEC capspay.usp_dd_pos_to_bank #{bankId}, 'C', #{orderCols}, #{pageOffset}, #{pageLimit}, #{filterParams}, #{eorId} ;
     </select>
     
 </mapper>
