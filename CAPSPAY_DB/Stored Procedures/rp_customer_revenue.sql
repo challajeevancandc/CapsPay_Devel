@@ -7,20 +7,20 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[rp_customer_revenue] @P_Corp              TINYINT,
-                                                @P_Office_Id         TINYINT,
-                                                @P_Parent_Client_Id  VARCHAR(Max),
-                                                @P_Client_Id         VARCHAR(Max),
-                                                @P_Project_Id        VARCHAR(Max),
-                                                @P_Invoice_From      BIGINT,
-                                                @P_Invoice_To        BIGINT,
-                                                @P_Invoice_Date_From DATE,
-                                                @P_Invoice_Date_To   DATE,
-                                                @P_State_List        VARCHAR(150),
-                                                @P_Wc_Percent        DECIMAL(18, 2),
-                                                @P_Aggregate_By      VARCHAR(50),
-                                                @P_Break_By          VARCHAR(50),
-                                                @P_Eor_Id            TINYINT,
-                                                @P_User_Id           INT
+                                                 @P_Office_Id         TINYINT,
+                                                 @P_Parent_Client_Id  VARCHAR(Max),
+                                                 @P_Client_Id         VARCHAR(Max),
+                                                 @P_Project_Id        VARCHAR(Max),
+                                                 @P_Invoice_From      BIGINT,
+                                                 @P_Invoice_To        BIGINT,
+                                                 @P_Invoice_Date_From DATE,
+                                                 @P_Invoice_Date_To   DATE,
+                                                 @P_State_List        VARCHAR(150),
+                                                 @P_Wc_Percent        DECIMAL(18, 2),
+                                                 @P_Aggregate_By      VARCHAR(50),
+                                                 @P_Break_By          VARCHAR(50),
+                                                 @P_Eor_Id            TINYINT,
+                                                 @P_User_Id           INT
 AS
     SPROC:
 
@@ -101,6 +101,12 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_parent_client_id') IS NOT NULL
         DROP TABLE #tmp_parent_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+        DROP TABLE #tmp_gross_lines
+
+      IF OBJECT_ID('tempdb..#tmp_tch_keys') IS NOT NULL
+        DROP TABLE #tmp_tch_keys
 
       CREATE TABLE #tmp_client_id
         (
@@ -295,8 +301,22 @@ AS
                      'SUI'
               UNION
               SELECT '4270-00-00',
-                     'SDI') AS TabAl -- s/b other local/state taxes
-
+                     'SDI'
+              UNION
+              SELECT '4010-00-00',
+                     'Other'
+              UNION
+              SELECT '1160-00-00',
+                     'Other'
+              UNION
+              SELECT '8351-00-00',
+                     'Other'
+              UNION
+              SELECT '2495-NY-00',
+                     'Other'
+              UNION
+              SELECT '4015-00-00',
+                     'Other') AS TabAl -- s/b other local/state taxes
       --  -----------------------------------
       --  check parameters
       --  -----------------------------------
@@ -683,26 +703,7 @@ AS
               LEFT JOIN  Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcg.location_id)
                                                     AND loc.is_deleted = 0
               INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
-              WHERE      tch.is_deleted = 0
-                         AND (@P_State_List IS NULL
-                               OR (tcg.work_state IN (SELECT paramvalue
-                                                      FROM   #tmp_work_states)))
-              UNION ALL
-              --Hour card expenses with no timecard day
-              SELECT     tch.pay_sheet_id,
-                         tcg.work_state,
-                         tcg.g_gross AS pay_amount,
-                         tcg.pay_type_id
-              FROM       Capspay.Tc_Timecard_Gross tcg
-              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           AND tch.is_deleted = 0
-              LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tcg.project_location_id, tch.project_location_id)
-                                                                 AND proj_loc.is_deleted = 0
-              LEFT JOIN  Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
-                                                    AND loc.is_deleted = 0
-              INNER JOIN #tmp_keys ON #tmp_Keys.pay_sheet_id = tch.pay_sheet_id
               WHERE      tcg.is_deleted = 0
-                         AND tcg.timecard_day_id IS NULL
                          AND (@P_State_List IS NULL
                                OR (tcg.work_state IN (SELECT paramvalue
                                                       FROM   #tmp_work_states)))
@@ -775,7 +776,6 @@ AS
       CREATE INDEX Ix_tmpcli_idc
         ON #tmpcli(client_id)
 
-      --  select * from #tmpCli
       --	------------------------------------
       --  Invoice keys
       --	------------------------------------
@@ -785,7 +785,6 @@ AS
       FROM   #tmp_keys
       GROUP  BY
         #tmp_Keys.idinvoice_group -- ,client_id
-
       CREATE INDEX Ix_tmpinv_idi
         ON #tmpinv(idinvoice_group)
 
@@ -798,6 +797,7 @@ AS
       FROM   #tmp_keys
       GROUP  BY
         #tmp_Keys.idinvoice_group --,client_id
+
       CREATE INDEX Ix_tmpinv2_idi
         ON #tmpinv2(idinvoice_group)
 
@@ -830,9 +830,17 @@ AS
                                                    AND tch.is_deleted = 0
 
       --  fringes
-      SELECT     tch.pay_sheet_id,
-                 SUM(isnull(fee.fringe_amount, 0)) AS amount
-      INTO       #tmp_fringes
+      INSERT #tmptx
+             (idinvoice_group,
+              pay_sheet_id,
+              state,
+              taxable_gross,
+              corp_gross)
+      SELECT     ps.invoice_group_id,
+                 tch.pay_sheet_id,
+                 isnull(loc.state, '') AS state,
+                 SUM(iif(iif(ps.employee_type_id = 2, 1, 0) = 0, fee.fringe_amount, 0)) AS taxable_gross,
+                 SUM(iif(iif(ps.employee_type_id = 2, 1, 0) = 1, fee.fringe_amount, 0)) AS corp_gross
       FROM       #tmp_tch_keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Tch_Keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -842,19 +850,29 @@ AS
                                                   AND frLine.is_bill_to_client = 1
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
                                                   AND frType.is_deleted = 0
+      INNER JOIN Capspay.Su_Location loc ON loc.location_id = tch.location_id
+                                            AND loc.is_deleted = 0
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                            AND ps.is_deleted = 0
       WHERE      (frType.is_holiday = 0
                   AND frType.is_vacation = 0)
       GROUP      BY
-        tch.pay_sheet_id
-
-      CREATE INDEX Ix_#tmp_fringes
-        ON #tmp_fringes(pay_sheet_id)
-        Include(Amount)
+        ps.invoice_group_id,
+        tch.pay_sheet_id,
+        isnull(loc.state, '')
 
       --  Billable Deductions
-      SELECT     tch.pay_sheet_id,
-                 SUM(dedfee.amount) AS amount
-      INTO       #tmp_billable_deductions
+      INSERT #tmptx
+             (idinvoice_group,
+              pay_sheet_id,
+              state,
+              taxable_gross,
+              corp_gross)
+      SELECT     ps.invoice_group_id,
+                 tch.pay_sheet_id,
+                 COALESCE(dedfee.work_state, loc.state, '') AS state,
+                 SUM(iif(iif(ps.employee_type_id = 2, 1, 0) = 0, dedfee.amount, 0)) AS taxable_gross,
+                 SUM(iif(iif(ps.employee_type_id = 2, 1, 0) = 1, dedfee.amount, 0)) AS corp_gross
       FROM       #tmp_tch_keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Tch_Keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -862,33 +880,15 @@ AS
                                                        AND 0 = dedfee.is_deleted
       INNER JOIN Capspay.Pr_Deduction_Type dedType ON dedfee.deduction_type_id = dedType.deduction_type_id
                                                       AND 1 = dedType.is_billable_deduction
+      INNER JOIN Capspay.Su_Location loc ON loc.location_id = tch.location_id
+                                            AND loc.is_deleted = 0
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                            AND ps.is_deleted = 0
       GROUP      BY
-        tch.pay_sheet_id
+        ps.invoice_group_id,
+        tch.pay_sheet_id,
+        COALESCE(dedfee.work_state, loc.state, '')
 
-      CREATE INDEX Ix_#tmp_billable_deductions
-        ON #tmp_billable_deductions(pay_sheet_id)
-        Include(Amount)
-
-      --  postage
-      SELECT     tch.pay_sheet_id,
-                 SUM(dedfee.amount) AS amount
-      INTO       #tmp_postage
-      FROM       #tmp_tch_keys
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Tch_Keys.timecard_header_id = tch.timecard_header_id
-                                                   AND tch.is_deleted = 0
-      INNER JOIN Capspay.Vw_Timecard_Billing dedfee ON tch.timecard_header_id = dedfee.timecard_header_id
-                                                       AND 0 = dedfee.is_deleted
-      WHERE      dedfee.description LIKE 'Pos%'
-      GROUP      BY
-        tch.pay_sheet_id
-
-      CREATE INDEX Ix_#tmp_postage
-        ON #tmp_postage(pay_sheet_id)
-        Include(Amount)
-
-      --SELECT * FROM #tmp_fringes
-      --SELECT * FROM #tmp_billable_deductions
-      --SELECT * FROM #tmp_postage
       --  -----------------------------------
       --  Billing 
       --  -----------------------------------
@@ -941,23 +941,11 @@ AS
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tcg.pay_sheet_id
                                             AND ps.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type payType ON tcg.pay_type_id = payType.pay_type_id
-      LEFT JOIN  #tmp_fringes f ON f.pay_sheet_id = ps.pay_sheet_id
-      LEFT JOIN  #tmp_billable_deductions bd ON bd.pay_sheet_id = ps.pay_sheet_id
-      LEFT JOIN  #tmp_postage post ON post.pay_sheet_id = ps.pay_sheet_id
       GROUP      BY
         #tmp_Keys.idinvoice_group,
         #tmp_Keys.pay_sheet_id,
         tcg.work_state
 
-      ----updating fringes, billable deductions and postage to taxable and corp gross columns
-      --UPDATE #tmptx
-      --SET taxable_gross=IIF(IIF(ps.employee_type_id = 2, 1, 0) = 0,ISNULL(f.amount,0)+ISNULL(bd.amount,0)+ISNULL(post.amount,0),0),
-      --corp_gross=IIF(IIF(ps.employee_type_id = 2, 1, 0) = 1,ISNULL(f.amount,0)+ISNULL(bd.amount,0)+ISNULL(post.amount,0),0)
-      --FROM #tmptx t
-      --INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = t.pay_sheet_id AND ps.Is_Deleted=0
-      --LEFT JOIN #tmp_fringes f ON f.Pay_Sheet_Id = ps.Pay_Sheet_Id
-      --LEFT JOIN #tmp_billable_deductions bd ON bd.Pay_Sheet_Id = ps.Pay_Sheet_Id
-      --LEFT JOIN #tmp_postage post ON post.Pay_Sheet_Id = ps.Pay_Sheet_Id
       --  Billed Taxes, WC and Fees
       INSERT #tmptx
              (idinvoice_group,
@@ -1008,7 +996,8 @@ AS
                      END) AS tax_fee,
                  SUM(CASE
                        WHEN RTRIM(LTRIM(billing.line_type)) IN('F', 'R')
-                            AND isnull(RTRIM(LTRIM(OHType.overhead_type)), 'OTHER') = 'HAND' THEN
+                            AND (isnull(RTRIM(LTRIM(OHType.overhead_type)), 'OTHER') = 'HAND'
+                                  OR OHType.overhead_type = 'OTHER') THEN
                          isnull(billing.amount, 0)
                        ELSE
                          0
@@ -1072,7 +1061,8 @@ AS
                          0
                      END) AS tax_fee,
                  SUM(CASE
-                       WHEN isnull(OHType.overhead_type, 'OTHER') = 'HAND' THEN
+                       WHEN (isnull(OHType.overhead_type, 'OTHER') = 'HAND'
+                              OR OHType.overhead_type = 'OTHER') THEN
                          isnull(billing.amount, 0)
                        ELSE
                          0
@@ -1120,6 +1110,15 @@ AS
         #tmp_Keys.pay_sheet_id,
         eor_tax.state
 
+  /*updating fringes, billable deductions and postage to taxable and corp gross columns*/
+      --UPDATE #tmptx
+      --SET taxable_gross=ISNULL(taxable_gross,0)+IIF(IIF(ps.employee_type_id = 2, 1, 0) = 0,ISNULL(f.amount,0)+ISNULL(bd.amount,0)+ISNULL(post.amount,0),0),
+      --corp_gross=ISNULL(corp_gross,0)+IIF(IIF(ps.employee_type_id = 2, 1, 0) = 1,ISNULL(f.amount,0)+ISNULL(bd.amount,0)+ISNULL(post.amount,0),0)
+      --FROM #tmptx t
+      --INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = t.pay_sheet_id AND ps.Is_Deleted=0
+      --LEFT JOIN #tmp_fringes f ON f.Pay_Sheet_Id = ps.Pay_Sheet_Id AND f.State=ISNULL(t.state,'')
+      --LEFT JOIN #tmp_billable_deductions bd ON bd.Pay_Sheet_Id = ps.Pay_Sheet_Id AND bd.State=ISNULL(t.state,'')
+      --LEFT JOIN #tmp_postage post ON post.Pay_Sheet_Id = ps.Pay_Sheet_Id AND post.State=ISNULL(t.state,'')
       --  -----------------------------------
       --  aggregated results
       --  -----------------------------------
