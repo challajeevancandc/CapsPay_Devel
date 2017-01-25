@@ -1,17 +1,17 @@
 /**
- * Admin's rules - Client Sick Time Accrual Rules viewmodel
+ * Admin's client - Client Sick Time Accrual Rules viewmodel
  * 
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesModel', {
+Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.rules.ClientSickTimeAccrualRules'],
-	alias : 'viewmodel.rules-clientsicktimeaccrualrules-viewmodel',
+	requires : ['CapsPay.model.client.ClientSickTimeAccrualRules'],
+	alias : 'viewmodel.client-clientsicktimeaccrualrules-viewmodel',
 	stores : {
 		/* ClientSickTimeAccrualRules store declaration */
 		clientSickTimeAccrualRulesList : {
-			model : 'CapsPay.model.rules.ClientSickTimeAccrualRules',
+			model : 'CapsPay.model.client.ClientSickTimeAccrualRules',
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {

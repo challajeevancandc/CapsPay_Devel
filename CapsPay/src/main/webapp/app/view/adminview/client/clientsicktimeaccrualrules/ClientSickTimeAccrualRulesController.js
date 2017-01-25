@@ -4,9 +4,9 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesController', {
+Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesController', {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.rules-clientsicktimeaccrualrules-viewctrl',
+	alias : 'controller.client-clientsicktimeaccrualrules-viewctrl',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */

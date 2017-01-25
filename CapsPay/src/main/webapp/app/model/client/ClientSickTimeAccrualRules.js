@@ -4,7 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.model.rules.ClientSickTimeAccrualRules', {
+Ext.define('CapsPay.model.client.ClientSickTimeAccrualRules', {
 	extend : 'Ext.data.Model',
 	idProperty : 'clientSickTimeAccrualRuleId',
 	fields : [{

@@ -1,18 +1,18 @@
 /**
- * Admin's rules - Client Sick Time Accrual Rules view
+ * Admin's client - Client Sick Time Accrual Rules view
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTimeAccrualRules', {
+Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickTimeAccrualRules', {
 	extend : 'Ext.container.Container',
-	xtype : 'rules-clientsicktimeaccrualrules',
+	xtype : 'client-clientsicktimeaccrualrules',
 	title : 'Client Sick Time Rule',
-	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesController', 'CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesModel',
-			'CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesForm'],
-	controller : 'rules-clientsicktimeaccrualrules-viewctrl',
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesController', 'CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesModel',
+			'CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesForm'],
+	controller : 'client-clientsicktimeaccrualrules-viewctrl',
 	viewModel : {
-		type : 'rules-clientsicktimeaccrualrules-viewmodel'
+		type : 'client-clientsicktimeaccrualrules-viewmodel'
 	},
 	// added property to get the grid object and form xtype
 	// dynamically
@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTi
 		region : 'center',
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based upon model data type
-		modelName : 'CapsPay.model.rules.ClientSickTimeAccrualRules',
+		modelName : 'CapsPay.model.client.ClientSickTimeAccrualRules',
 		reference : 'clientSickTimeAccrualRulesGrid',
 		// titleText : 'Sick Time Rule',
 		columns : [{
@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTi
 		},
 		flex : 1
 	}, {
-		xtype : 'rules-clientsicktimeaccrualrulesform',
+		xtype : 'client-clientsicktimeaccrualrulesform',
 		region : 'south',
 		url : 'clientSickTimeAccrualRulesController/saveOrUpdateClientSickTimeAccrualRules',
 		flex : 1,
