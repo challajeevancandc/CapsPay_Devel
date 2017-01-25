@@ -547,25 +547,23 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 				HtgCodRule codRule = null;
 				// Load COD Rule - only when there is time entered
-				if (!tch.getTimecardTypeId().equals(1) && htgDetails.getTimecardTypeId() != 1) {
-					if (tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0 ) {
+				if (tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0 ) {
+					
+					codRule = loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i);
+					htgDetails.getCodRules().put(tcd.getGridDate(), codRule);
+					
+					// Load COD Rule for next day if time card is not One Day SAG
+					if (!tch.getTimecardTypeId().equals(1) && htgDetails.getTimecardTypeId() != 1 && i < 6) {
+						HtgCodRule codNextDayRule = loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), otRule, false, i + 1);
+						htgDetails.getCodNextDayRules().put(tcd.getGridDate(), codNextDayRule);
 						
-						codRule = loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i);
-						htgDetails.getCodRules().put(tcd.getGridDate(), codRule);
-						
-						// Load COD Rule for next day
-						if (i < 6) {
-							HtgCodRule codNextDayRule = loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), otRule, false, i + 1);
-							htgDetails.getCodNextDayRules().put(tcd.getGridDate(), codNextDayRule);
-							
-							if (codNextDayRule != null && codRule == null) {
-								codRule = codNextDayRule;
-							}
+						if (codNextDayRule != null && codRule == null) {
+							codRule = codNextDayRule;
 						}
 					}
 				}
 				
-				// TODO: Line #7052 - Add logic of pay additional day
+				// Logic for Pay additional Day from COD Rule setup
 				if (codRule != null && "PayAddlDay".equals(codRule.getProcessOption()) 
 						&& i < 6 
 						&& !TC_STATUS_WORK.equalsIgnoreCase(timecardDayList.get(i + 1).getWorkStatus())
