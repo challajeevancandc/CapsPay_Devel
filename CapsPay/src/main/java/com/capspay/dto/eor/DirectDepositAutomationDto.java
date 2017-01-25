@@ -47,6 +47,10 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String achEntryDetailRecordType;
 	private String achBatchHeaderStandardEntryClassCode;
 	private String achFileHeaderPriorityCode;
+	private String achBatchControlRecordType;
+	private String achBatchControlServiceClassCode;
+	private String achFileControlRecordType;
+	
 	private List<Integer> checkNumbers = new ArrayList<Integer>();;
 	
 	
@@ -352,6 +356,31 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setCheckNumbers(List<Integer> checkNumbers) {
 		this.checkNumbers = checkNumbers;
+	}
+
+	public String getAchBatchControlRecordType() {
+		return achBatchControlRecordType;
+	}
+
+	public void setAchBatchControlRecordType(String achBatchControlRecordType) {
+		this.achBatchControlRecordType = achBatchControlRecordType;
+	}
+
+	public String getAchBatchControlServiceClassCode() {
+		return achBatchControlServiceClassCode;
+	}
+
+	public void setAchBatchControlServiceClassCode(
+			String achBatchControlServiceClassCode) {
+		this.achBatchControlServiceClassCode = achBatchControlServiceClassCode;
+	}
+
+	public String getAchFileControlRecordType() {
+		return achFileControlRecordType;
+	}
+
+	public void setAchFileControlRecordType(String achFileControlRecordType) {
+		this.achFileControlRecordType = achFileControlRecordType;
 	}
 
 }
