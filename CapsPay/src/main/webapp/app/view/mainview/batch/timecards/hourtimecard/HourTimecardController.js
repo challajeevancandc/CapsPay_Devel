@@ -246,10 +246,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.renderColor();
 					}					
 					me.loadDetail(hourcardDetail);					
-					if (hourcardDetail.prevTypeCardTypeId != null) {
-						/* if (hourcardDetail.prevTypeCardTypeId == 3) { */
+					if (hourcardDetail.prevTypeCardTypeId != null && me.isOpen()) {
 						me.prevTypeCardTypeId = hourcardDetail.prevTypeCardTypeId;
 						me.lookupReference('revertToCrewButton').show();
+						if (hourcardDetail.prevTypeCardTypeId == 1) {
+							me.lookupReference('revertToCrewButton').setText('Revert to 1DSAG');
+						}
 					}
 					me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
 					me.checkNegTimecard(hourcardDetail);
@@ -283,6 +285,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					me.lookupReference('revertToCrewButton').show();
 					me.loadDetail(hourcardDetail);
 					me.prevTypeCardTypeId = hourcardDetail.timecardTypeId;
+					if (me.prevTypeCardTypeId == 1) {
+						me.lookupReference('revertToCrewButton').setText('Revert to 1DSAG');
+					}
 					me.rateUnits = hourcardDetail.rateUnit;
 					me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
 				}
