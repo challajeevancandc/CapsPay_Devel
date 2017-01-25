@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,// Helper.getDefaultPageSize(),
+			pageSize : 500,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
 			proxy : {
