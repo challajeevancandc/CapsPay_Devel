@@ -36,7 +36,8 @@
 	{'text':"Client Fees",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfee',securableName : "ClClientFee", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbenefitgroup',securableName : "ClClientBenefitGrp", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientsalesperson',securableName : "ClClientSalesperson", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
-	{'text':"Client Prod Job Number",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientprodjobnumber',securableName : "ClClientProdJobNum", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true}
+	{'text':"Client Prod Job Number",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientprodjobnumber',securableName : "ClClientProdJobNum", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientsicktimeaccrualrules',securableName : "ClientSickTimeAccrual", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true}
 	]
 },
 {'text':"Project",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'project-category',
@@ -95,8 +96,7 @@
 	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofday",securableName : "HgChangeOfDay", categoryName : 'rules-category'},
 	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofdayassignment",securableName : "HgChangeOfDayAssignment", categoryName : 'rules-category'},
 	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment",securableName : "HgProdFeeAssignment", categoryName : 'rules-category'},
-	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category'},
-	{'text':"Client Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-clientsicktimeaccrualrules",securableName : "ClientSickTimeAccrual", categoryName : 'rules-category', isEorHeaderDependent : true, isClientHeaderDependent : true}
+	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category'}
 	]
 },
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'setup-category',

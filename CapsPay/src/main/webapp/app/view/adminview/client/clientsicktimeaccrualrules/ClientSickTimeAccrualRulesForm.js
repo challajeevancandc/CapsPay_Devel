@@ -1,13 +1,13 @@
 /**
- * Admin's rules - Client Sick Time Accrual Rules form
+ * Admin's client - Client Sick Time Accrual Rules form
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesForm', {
+Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickTimeAccrualRulesForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : ['CapsPay.view.common.CustomForm'],
-	xtype : 'rules-clientsicktimeaccrualrulesform',
+	xtype : 'client-clientsicktimeaccrualrulesform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 

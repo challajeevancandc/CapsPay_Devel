@@ -117,6 +117,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplier',
               'CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactDetail',
               'CapsPay.view.adminview.client.clientfees.ClientFee',
+              'CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickTimeAccrualRules',
 			  
 			   /*OT rules view*/
               'CapsPay.view.adminview.rules.otrules.OtRule',
@@ -148,7 +149,6 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment',
               /*Sick Time Rules view*/
               'CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRules',
-              'CapsPay.view.adminview.rules.clientsicktimeaccrualrules.ClientSickTimeAccrualRules',
 			  
 			  /* Setup views*/
               'CapsPay.view.adminview.setup.contracts.Contracts',
