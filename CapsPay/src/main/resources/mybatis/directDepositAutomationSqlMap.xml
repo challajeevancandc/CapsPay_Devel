@@ -5,7 +5,7 @@
 <mapper namespace="directDepositAutomationSqlMap">
 
      <select id="getDirectDepositAutomationList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.DirectDepositAutomationDto">
-		EXEC capspay.usp_dd_pos_to_bank #{bankId}, 'D', #{orderCols}, #{pageOffset}, #{filterParams}, #{eorId} ;
+		EXEC capspay.usp_dd_pos_to_bank #{bankId}, 'D', #{orderCols}, #{pageOffset}, #{pageLimit}, #{filterParams}, #{eorId} ;
     </select>
     
     <update id="updateChecksAsSentToBank" parameterType="java.util.List">
