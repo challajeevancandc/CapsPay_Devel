@@ -165,13 +165,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.lookupReference('lastNameTextField').show();
 					me.lookupReference('firstNameField').hide();
 					me.lookupReference('firstNameTextField').show();
-					me.getCrewTimecardDefaultsSettingByExternalSsn(ssn, employeeSearchWindow);
+					me.getCrewTimecardDefaultsSettingByExternalSsn(params, employeeSearchWindow);
 				} else if (eorEmployeeExternalSearchStore.getCount() == 1) {
 					var selectedRecord = eorEmployeeExternalSearchStore.getAt(0);
 					me.isExternalUser = 0;
 					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 					// #1541: External Users cannot enter new employee into 2 different projects
-					me.lookupReference('ssnField').setValue(ssn);
+					me.lookupReference('ssnField').setValue(params);
 					
 					me.lookupReference('lastNameTextField').hide();
 					me.lookupReference('lastNameField').show();
@@ -1748,6 +1748,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							eorEmployeeSearchWindow.destroy();
 						}
 						var crewTimecardData = Ext.decode(operation._response.responseText);
+						if (crewTimecardData.ssn == null) {
+							crewTimecardData.ssn = ssn;
+							me.lookupReference('ssnField').setValue(ssn);
+						}
 						me.crewTimecardData = crewTimecardData;
 						// load crew timecard
 						me.loadTimecard(crewTimecardData, 'Read');
