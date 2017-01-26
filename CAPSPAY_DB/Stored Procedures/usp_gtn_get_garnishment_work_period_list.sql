@@ -1,5 +1,6 @@
-SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 -- =============================================
 -- Author:	 Patil
@@ -89,14 +90,9 @@ BEGIN
 			 WHERE pd.Is_Deleted = 0
 				AND sheet.Is_Deleted = 0 
 				AND ig.Is_Deleted = 0
-				AND ig.Is_Sent_To_Accounting = 1	
+				AND ig.Is_Check_Numbers_Assigned = 1	
 				AND pd.work_period = t1.work_period		  
 			 GROUP BY sheet.Eor_Employee_Id, t1.work_period
     ) ytd ON ytd.Eor_Employee_Id = t1.Eor_Employee_Id AND t1.work_period = ytd.work_period
 	
 END
-
-
-
-
-GO
