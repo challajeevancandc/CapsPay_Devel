@@ -1185,6 +1185,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						me.lookupReference('eorEmployeeI9Form').loadRecord(eorEmployeeI9Record);
 						me.setEorEmployeeI9(eorEmployeeI9Record.data);
 						me.checkCDocument(eorEmployeeI9Record.data);
+					} else {
+						me.prevEorEmployeeI9 = null;
 					}
 					Ext.MessageBox.hide();
 				} catch (ex) {
