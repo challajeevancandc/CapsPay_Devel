@@ -1,6 +1,5 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
@@ -26,6 +25,10 @@ AS
 
           IF OBJECT_ID('tempdb..#zz_final_garn_dist') IS NOT NULL
             DROP TABLE #zz_final_garn_dist
+			
+          IF OBJECT_ID('tempdb..#zz_final_garn_dist_garnishment') IS NOT NULL
+            DROP TABLE #zz_final_garn_dist_garnishment					
+			
 
           SELECT          DISTINCT
                           emp.eor_employee_id AS eorEmployeeId,
@@ -400,10 +403,18 @@ AS
           SELECT *
           FROM   #temp_garn_irs_support
 
+
           SELECT DISTINCT
                  t1.eoremployeeid,
                  t1.garnishmenttypeid
           INTO   #zz_final_garn_dist
+          FROM   #zz_final_garn t1
+
+		
+          SELECT DISTINCT
+                 t1.eoremployeeid,
+                 t1.eorEmployeeGarnishmentId
+          INTO   #zz_final_garn_dist_garnishment
           FROM   #zz_final_garn t1
 
           SELECT     garn.*,
@@ -466,12 +477,12 @@ AS
                       FROM       Capspay.Ps_Deduction pd
                       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
                       INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
-                      INNER JOIN #temp_garn t1 ON t1.eoremployeeid = sheet.eor_employee_id
+                      INNER JOIN #zz_final_garn_dist_garnishment t1 ON t1.eoremployeeid = sheet.eor_employee_id
                                                   AND t1.eoremployeegarnishmentid = pd.eor_employee_garnishment_id
                       WHERE      pd.is_deleted = 0
                                  AND sheet.is_deleted = 0
                                  AND ig.is_deleted = 0
-                                 AND ig.is_sent_to_accounting = 1
+								 AND ig.Is_Checks_Printed = 1                                 
                       GROUP      BY
                        sheet.eor_employee_id,
                        t1.eoremployeegarnishmentid) ytd ON ytd.eor_employee_id = garn.eoremployeeid
@@ -527,3 +538,4 @@ AS
           RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
       END Catch
   END 
+GO
