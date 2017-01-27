@@ -317,7 +317,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if (producerStartOfWeekDayNumber != null) {
 			c.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			// Reset dates if they are on producer start of week
-			if (producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK)) {
+			if (producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK)) { //  && htgDetails.getIsSundayDay7() == 0
 				tcd.setGridConsecutiveDay(0);
 				tcd.setGridDayNumber(0);
 				isProdStartWeekApplied = true;
@@ -328,7 +328,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// if producer start of week not applied. Determine start of week
 		if (!isProdStartWeekApplied && tch.getDayOverride() == 0) {
 			determineStartOfWeek(tch, htgDetails, firstDataEntryDay);
-		} else if (tch.getDayOverride() != 0) {
+		} else if (tch.getDayOverride() != 0 && htgDetails.getIsSundayDay7() == 0) {
 			tcd.setGridConsecutiveDay(tch.getDayOverride() - 1);
 			tcd.setGridDayNumber(tch.getDayOverride() - 1);
 			startIndex = firstDataEntryDay;
@@ -2273,7 +2273,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				
 				// If first day, previous time cards last day is down or idle, check cd rule whether to count number or not
-				if (dayInd == 0) {
+				if (dayInd == 0 && htgDetails.getIsSundayDay7() == 0) {
 					HtgCdRule downCdRule = getCdRule(crewTimecardDto, htgDetails, tcd, dayInd, prevTcd.getConsecutiveDayNum(), prevTcd.getWorkDayNum(), dayInd, true, gridDate);
 					if (downCdRule.getIsCountsToConsec() == 1) {
 						tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum() + 1);
@@ -2286,19 +2286,21 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					} else {
 						tcd.setGridDayNumber(prevTcd.getWorkDayNum());
 					}
-				} else {
+				} else if (htgDetails.getIsSundayDay7() == 0) {
 					tcd.setGridDayNumber(prevTcd.getWorkDayNum());
 					tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
 				}
 				
-			} else if (prevTcd.getDayGap() == 0) {
+			} else if (prevTcd.getDayGap() == 0 && htgDetails.getIsSundayDay7() == 0) {
 				// No Gap between days
 				tcd.setGridDayNumber(prevTcd.getWorkDayNum());
 				tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
 			} else if (prevTcd.getDayGap() <= -2) {
 				// Two day gap - Always break the week
-				tcd.setGridDayNumber(0);
-				tcd.setGridConsecutiveDay(0);
+				if (htgDetails.getIsSundayDay7() == 0) {
+					tcd.setGridDayNumber(0);
+					tcd.setGridConsecutiveDay(0);
+				}
 				htgDetails.setConsecutiveIdleDays(prevTcd.getDayGap() * -1);
 				htgDetails.setIdleDays(prevTcd.getDayGap() * -1);
 			}
