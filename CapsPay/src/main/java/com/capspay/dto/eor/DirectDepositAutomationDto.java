@@ -11,9 +11,9 @@ public class DirectDepositAutomationDto implements Serializable {
 	private static final long serialVersionUID = -8085933707292857088L;
 
 	private Long invoiceGroupId;
-	private int invoiceId;
+	private String invoiceIds;
 	private int bankId;
-	private long batchId;
+	private String batchIds;
 	private Integer checkNumber;
 	private BigDecimal checkAmount;
 	private String employeeName;
@@ -43,13 +43,15 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String achBatchHeaderCompanyId;
 	private String achBatchHeaderCompanyEntryDescription;
 	private String achBatchHeaderImmediateOriginDfi;
-	private String transactionCode;
+	private String employeeTransactionCode;
+	private String employerTransactionCode;
 	private String achEntryDetailRecordType;
 	private String achBatchHeaderStandardEntryClassCode;
 	private String achFileHeaderPriorityCode;
 	private String achBatchControlRecordType;
 	private String achBatchControlServiceClassCode;
 	private String achFileControlRecordType;
+	private String employerBankAccountNumber;
 	
 	private List<Integer> checkNumbers = new ArrayList<Integer>();;
 	
@@ -62,12 +64,12 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
-	public int getInvoiceId() {
-		return invoiceId;
+	public String getInvoiceIds() {
+		return invoiceIds;
 	}
 
-	public void setInvoiceId(int invoiceId) {
-		this.invoiceId = invoiceId;
+	public void setInvoiceIds(String invoiceIds) {
+		this.invoiceIds = invoiceIds;
 	}
 
 	public int getBankId() {
@@ -78,12 +80,12 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.bankId = bankId;
 	}
 
-	public long getBatchId() {
-		return batchId;
+	public String getBatchIds() {
+		return batchIds;
 	}
 
-	public void setBatchId(long batchId) {
-		this.batchId = batchId;
+	public void setBatchIds(String batchIds) {
+		this.batchIds = batchIds;
 	}
 
 	public Integer getCheckNumber() {
@@ -318,12 +320,20 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.achBatchHeaderImmediateOriginDfi = achBatchHeaderImmediateOriginDfi;
 	}
 
-	public String getTransactionCode() {
-		return transactionCode;
+	public String getEmployeeTransactionCode() {
+		return employeeTransactionCode;
 	}
 
-	public void setTransactionCode(String transactionCode) {
-		this.transactionCode = transactionCode;
+	public void setEmployeeTransactionCode(String employeeTransactionCode) {
+		this.employeeTransactionCode = employeeTransactionCode;
+	}
+
+	public String getEmployerTransactionCode() {
+		return employerTransactionCode;
+	}
+
+	public void setEmployerTransactionCode(String employerTransactionCode) {
+		this.employerTransactionCode = employerTransactionCode;
 	}
 
 	public String getAchEntryDetailRecordType() {
@@ -381,6 +391,14 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setAchFileControlRecordType(String achFileControlRecordType) {
 		this.achFileControlRecordType = achFileControlRecordType;
+	}
+
+	public String getEmployerBankAccountNumber() {
+		return employerBankAccountNumber;
+	}
+
+	public void setEmployerBankAccountNumber(String employerBankAccountNumber) {
+		this.employerBankAccountNumber = employerBankAccountNumber;
 	}
 
 }

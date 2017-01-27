@@ -74,6 +74,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.employeeBankRouteNumber = selectedRecords[i].get('employeeBankRouteNumber');
 				directDepositData.employeeBankAccountNumber = selectedRecords[i].get('employeeBankAccountNumber');
 				directDepositData.employerBankRouteNumber = selctedBank.get('bankRouteNumber');
+				directDepositData.employerBankAccountNumber = selectedRecords[i].get('employerBankAccountNumber');
 				directDepositData.bankName = selctedBank.get('bankNumber');
 				
 				directDepositData.achFileHeaderRecordType = selectedRecords[i].get('achFileHeaderRecordType');
@@ -88,13 +89,15 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.achBatchHeaderCompanyId = selectedRecords[i].get('achBatchHeaderCompanyId');
 				directDepositData.achBatchHeaderCompanyEntryDescription = selectedRecords[i].get('achBatchHeaderCompanyEntryDescription');
 				directDepositData.achBatchHeaderImmediateOriginDfi = selectedRecords[i].get('achBatchHeaderImmediateOriginDfi');
-				directDepositData.transactionCode = selectedRecords[i].get('transactionCode');
+				directDepositData.employeeTransactionCode = selectedRecords[i].get('employeeTransactionCode');
 				directDepositData.achEntryDetailRecordType = selectedRecords[i].get('achEntryDetailRecordType');
 				directDepositData.achBatchHeaderStandardEntryClassCode = selectedRecords[i].get('achBatchHeaderStandardEntryClassCode');
 				directDepositData.achFileHeaderPriorityCode = selectedRecords[i].get('achFileHeaderPriorityCode');
 				directDepositData.achBatchControlRecordType = selectedRecords[i].get('achBatchControlRecordType');
 				directDepositData.achBatchControlServiceClassCode = selectedRecords[i].get('achBatchControlServiceClassCode');
 				directDepositData.achFileControlRecordType = selectedRecords[i].get('achFileControlRecordType');
+				directDepositData.employerTransactionCode = selectedRecords[i].get('employerTransactionCode');
+				
 				directDepositData.corpName = corpName;
 				
 				directDepositData.effectiveDate = Ext.util.Format.date(new Date(effectiveDate.getValue()), Helper.getDefaultDateFormat());

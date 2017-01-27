@@ -117,14 +117,14 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			flex : 1,
 			filterField : true
 		}, {
-			text : 'Invoice Number',
-			dataIndex : 'invoiceId',
+			text : 'Invoice Numbers',
+			dataIndex : 'invoiceIds',
 			flex : 1,
 			minWidth : 100,
 			filterField : true
 		}, {
 			text : 'Batch #',
-			dataIndex : 'batchId',
+			dataIndex : 'batchIds',
 			minWidth : 100,
 			flex : 1,
 			filterField : true
