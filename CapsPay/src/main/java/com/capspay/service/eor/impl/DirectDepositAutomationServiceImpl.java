@@ -36,7 +36,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 
 	private static final Logger logger = LoggerFactory.getLogger(DirectDepositAutomationServiceImpl.class);
 	
-	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd_HH_mm_ss");
+	SimpleDateFormat sdf = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss");
 	SimpleDateFormat yymmddhhmm = new SimpleDateFormat("yyMMddHHmm");
 	SimpleDateFormat yymmdd = new SimpleDateFormat("yyMMdd");
 
@@ -98,7 +98,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 		
 		DirectDepositAutomationDto directDepositAutomation = new DirectDepositAutomationDto();
 		if (directDepositData != null) {
-			String uniqueFileName = directDepositData.get(0).getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
+			String uniqueFileName = (directDepositData.get(0).getEorId() == 1 ? "CAPS_" : "PAI_") + directDepositData.get(0).getEmployerBankAccountNumber() + UNDER_SCORE + "DD" + UNDER_SCORE + sdf.format(new Date()) + ".txt";
 			String directoryName = environment.getProperty("DD_FILESERVER_OUTPATH");
 			DirectDepositAutomationDto ddInfo = directDepositData.get(0);
 			BufferedWriter bfw = null;
@@ -113,7 +113,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			
 			try {
 				bfw = new BufferedWriter(new FileWriter(new File(directoryName, uniqueFileName)));
-				Integer i = 1;
+				Integer sequenceNumber = 1;
 				
 				// Header lines
 				directDepositRecordHeaderLine1 = ddInfo.getAchFileHeaderRecordType() 
@@ -154,14 +154,14 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 							+ StringUtils.rightPad(directDepositAutomationDto.getSsn(), 15, EMPTY_STRING)
 							+ (StringUtils.rightPad(directDepositAutomationDto.getEmployeeName(), 22, EMPTY_STRING)).substring(0, 22) + "  0"
 							+ directDepositAutomationDto.getAchBatchHeaderImmediateOriginDfi()
-							+ StringUtils.leftPad(i.toString(), 7, STR_ZERO);
+							+ StringUtils.leftPad(sequenceNumber.toString(), 7, STR_ZERO);
 					
 					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount());
 					directDepositAutomation.getCheckNumbers().add(directDepositAutomationDto.getCheckNumber());
 					if (directDepositAutomationDto.getAchEntryDetailRecordType().equals("6")) {
 						sumOfRoutingNumbers = Long.parseLong(directDepositAutomationDto.getEmployeeBankRouteNumber()) + sumOfRoutingNumbers;
 					}
-					i++;
+					sequenceNumber++;
 					bfw.write(StringUtils.rightPad(directDepositRecord, 94, EMPTY_STRING));
 					bfw.write("\r\n");
 				}
@@ -175,7 +175,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						+ StringUtils.rightPad(ddInfo.getAchBatchHeaderCompanyId(), 15, EMPTY_STRING)
 						+ StringUtils.rightPad(ddInfo.getCorpName(), 22, EMPTY_STRING) + EMPTY_SPACE + EMPTY_SPACE + STR_ZERO
 						+ ddInfo.getAchBatchHeaderImmediateOriginDfi() 
-						+ StringUtils.leftPad(i.toString(), 7, STR_ZERO);
+						+ StringUtils.leftPad(sequenceNumber.toString(), 7, STR_ZERO);
 
 				directDepositRecordFooterLine2 = ddInfo.getAchBatchControlRecordType()
 						+ ddInfo.getAchBatchControlServiceClassCode()

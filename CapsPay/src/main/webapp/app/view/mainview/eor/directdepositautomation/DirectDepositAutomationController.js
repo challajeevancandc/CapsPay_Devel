@@ -76,6 +76,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.employerBankRouteNumber = selctedBank.get('bankRouteNumber');
 				directDepositData.employerBankAccountNumber = selectedRecords[i].get('employerBankAccountNumber');
 				directDepositData.bankName = selctedBank.get('bankNumber');
+				directDepositData.eorId = Helper.getEorId();
 				
 				directDepositData.achFileHeaderRecordType = selectedRecords[i].get('achFileHeaderRecordType');
 				directDepositData.achFileHeaderImmediateDestination = selectedRecords[i].get('achFileHeaderImmediateDestination');
