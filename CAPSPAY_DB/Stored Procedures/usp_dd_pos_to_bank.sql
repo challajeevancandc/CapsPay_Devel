@@ -1,17 +1,17 @@
 CREATE PROCEDURE Capspay.usp_dd_pos_to_bank (@P_Bank_Id      TINYINT,
-                                            @P_Payment_Type VARCHAR(1),
-                                            @P_Order_By     VARCHAR(100),
-                                            @P_Page_Offset  BIGINT,
-								    @P_Page_Limit	INT,
-                                            @P_Filter_Param VARCHAR(200),
-                                            @P_Eor_Id       TINYINT)
+                                             @P_Payment_Type VARCHAR(1),
+                                             @P_Order_By     VARCHAR(100),
+                                             @P_Page_Offset  BIGINT,
+                                             @P_Page_Limit   INT,
+                                             @P_Filter_Param VARCHAR(200),
+                                             @P_Eor_Id       TINYINT)
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @Total_Rec_Count INT
-      DECLARE @V_Sql NVARCHAR(4000)
+      DECLARE @V_Sql NVARCHAR(Max)
 
       CREATE TABLE #tmp_results
         (
@@ -20,8 +20,8 @@ AS
            ssn                                   VARCHAR(15),
            amcustomernumber                      VARCHAR(20),
            invoicegroupid                        BIGINT,
-           invoiceid                             BIGINT,
-           batchid                               BIGINT,
+           invoiceids                            VARCHAR(8000),
+           batchids                              VARCHAR(8000),
            checkamount                           DECIMAL(18, 2),
            employeebankroutenumber               VARCHAR(15),
            employeebankaccountnumber             VARCHAR(20),
@@ -44,7 +44,8 @@ AS
            achbatchheadercompanyid               VARCHAR(10),
            achbatchheadercompanyentrydescription VARCHAR(10),
            achbatchheaderimmediateorigindfi      VARCHAR(8),
-           transactioncode                       VARCHAR(2),
+           employeetransactioncode               VARCHAR(2),
+           employertransactioncode               VARCHAR(2),
            achbatchheaderstandardentryclasscode  VARCHAR(3),
            achfileheaderrecordtype               VARCHAR(1),
            achfileheaderprioritycode             VARCHAR(2),
@@ -53,15 +54,15 @@ AS
            achfilecontrolrecordtype              VARCHAR(1)
         )
 
-      SET @V_Sql='Insert Into #tmp_results Select *
-	 From (
-	 SELECT     Pp.check_number AS checkNumber,
+      SET @V_Sql='Insert Into #tmp_results Select *'
+      SET @V_Sql=@V_Sql + N'From (
+	 SELECT     distinct Pp.check_number AS checkNumber,
                  concat(Ps.first_name, '' '', Ps.middle_initial, '' '', Ps.last_name) AS employeeName,
                  Ps.ssn AS ssn,
                  cl.Am_Customer_Num AS amCustomerNumber,
                  Ig.invoice_group_id AS invoiceGroupId,
-                 Inv.invoice_num AS invoiceId,
-                 Pb.batch_id AS batchId,
+                 '''' AS invoiceIds,
+                 '''' AS batchIds,
                  Pp.amount AS checkAmount,
 			  pp.Bank_Route AS employeeBankRouteNumber,
 			  pp.Bank_Acct AS employeeBankAccountNumber,
@@ -84,7 +85,8 @@ AS
 			  bank.ach_batch_header_company_id AS achBatchHeaderCompanyId,
 			  bank.ach_batch_header_company_entry_description AS achBatchHeaderCompanyEntryDescription,
 			  isnull(bank.ach_batch_header_origin_dfi, '''') AS achBatchHeaderImmediateOriginDfi,
-			  isnull(bank_type.transaction_code,22) AS transactionCode,/*if account type is null, by default considering account type as checking*/
+			  isnull(employee_bank_type.transaction_code,22) AS employeetransactionCode,/*if account type is null, by default considering account type as checking*/
+			  isnull(employer_bank_type.transaction_code,22) AS employertransactionCode,/*if account type is null, by default considering account type as checking*/
 			  bank.Ach_Batch_Header_Standard_Entry_Class_Code as achBatchHeaderStandardEntryClassCode,
 			  bank.Ach_File_Header_Record_Type AS achFileHeaderRecordType,
 			  bank.Ach_File_Header_Priority_Code AS achFileHeaderPriorityCode,
@@ -96,15 +98,13 @@ AS
                                             AND Ig.is_deleted = 0
       INNER JOIN Capspay.Ps_Payment pp ON Pp.pay_sheet_id = Ps.pay_sheet_id
                                           AND Pp.is_deleted = 0
-      INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Ig.invoice_group_id
-	 AND Inv.is_deleted = 0
-	 INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
-	 AND Pb.is_deleted = 0
 	 INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
 	 LEFT JOIN CapsPay.Aa_Bank bank ON bank.Bank_Id = ig.bank_id AND bank.Is_Deleted=0
 	 INNER JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = ig.Eor_Id AND eor.Is_Deleted=0
-      LEFT JOIN  Capspay.Aa_Ach_Banking_Type bank_type ON bank_type.bank_account_type = pp.acct_type
-                                                    AND bank_type.transaction_type = ''C''
+	 LEFT JOIN  Capspay.Aa_Ach_Banking_Type employee_bank_type ON employee_bank_type.bank_account_type = pp.acct_type
+                                                    AND employee_bank_type.transaction_type = ''C''
+	 LEFT JOIN  Capspay.Aa_Ach_Banking_Type employer_bank_type ON employer_bank_type.bank_account_type = bank.acct_type
+                                                    AND employer_bank_type.transaction_type = ''D''
 	 WHERE      Ig.is_sent_to_accounting = 1
 			  AND ISNULL(pp.amount,0)!=0
 			  AND ig.eor_id='
@@ -120,10 +120,51 @@ AS
                  + CONVERT(VARCHAR(50), CONVERT(DATE, GETDATE()))
                  + '''  ) as a Where 1=1 ' + @P_Filter_Param
 
-      PRINT @V_Sql
-
       EXEC sp_executesql
         @V_Sql
+
+      CREATE INDEX Ix_#tmp_results
+        ON #tmp_results(checknumber)
+        Include(Batchids, Invoiceids)
+
+      SELECT DISTINCT
+             o.checknumber,
+             STUFF((SELECT     DISTINCT
+                               concat(',', pb.batch_id)
+                    FROM       #tmp_results i
+                    INNER JOIN Capspay.Ps_Pay_Sheet ps ON i.checknumber = ps.check_number
+                                                          AND ps.is_deleted = 0
+                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                                 AND tch.is_deleted = 0
+                    INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                      AND pb.is_deleted = 0
+                    WHERE      i.checknumber = o.checknumber
+                    FOR Xml Path('')), 1, 1, '') AS batchids,
+             STUFF((SELECT     DISTINCT
+                               concat(',', inv.invoice_num)
+                    FROM       #tmp_results i
+                    INNER JOIN Capspay.Ps_Pay_Sheet ps ON i.checknumber = ps.check_number
+                                                          AND ps.is_deleted = 0
+                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                                 AND tch.is_deleted = 0
+                    INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                      AND pb.is_deleted = 0
+                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                         AND inv.is_deleted = 0
+                    WHERE      i.checknumber = o.checknumber
+                    FOR Xml Path('')), 1, 1, '') AS invoiceIds
+      INTO   #tmp_bank_invoice_num
+      FROM   #tmp_results o
+
+      CREATE INDEX Ix_#tmp_bank_invoice_num
+        ON #tmp_bank_invoice_num(checknumber)
+        Include(Batchids, Invoiceids)
+
+      UPDATE T
+      SET    T.batchids = c.batchids,
+             T.invoiceids = c.invoiceids
+      FROM   #tmp_results t
+             INNER JOIN #tmp_bank_invoice_num AS c ON c.checknumber = t.checknumber
 
       UPDATE #tmp_results
       SET    totalcount = (SELECT COUNT(*)
@@ -131,8 +172,10 @@ AS
 
       SET @V_Sql='Select * From #tmp_results '
                  + iif(@P_Order_By IS NOT NULL, 'Order By '+@P_Order_By+' Offset '+CONVERT(VARCHAR, @P_Page_Offset), 'Order By checkNumber Desc Offset '+CONVERT( VARCHAR, @P_Page_Offset))
-                 + ' Rows Fetch Next '+CONVERT(VARCHAR,@P_Page_Limit)+' Rows Only '
-PRINT @V_Sql
+                 + ' Rows Fetch Next '
+                 + CONVERT(VARCHAR, @P_Page_Limit)
+                 + ' Rows Only '
+
       EXEC sp_executesql
         @V_Sql
   END 
