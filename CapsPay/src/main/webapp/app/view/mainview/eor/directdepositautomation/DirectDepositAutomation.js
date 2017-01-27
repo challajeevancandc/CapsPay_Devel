@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			dataIndex : 'amCustomerNumber',
 			minWidth : 100,
 			flex : 1,
-			hidden : true
+			filterField : true
 		}, {
 			text : 'Inv Grp',
 			dataIndex : 'invoiceGroupId',

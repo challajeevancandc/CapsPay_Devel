@@ -42,8 +42,8 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 		if ("ssn".equalsIgnoreCase(sortColumn)) {
 			orderCols = "ssn "+ sortOrder; 
 		}
-		if ("customerNumber".equalsIgnoreCase(sortColumn)) {
-			orderCols = "customerNumber "+ sortOrder; 
+		if ("amCustomerNumber".equalsIgnoreCase(sortColumn)) {
+			orderCols = "amCustomerNumber "+ sortOrder; 
 		}
 		if ("invoiceGroupId".equalsIgnoreCase(sortColumn)) {
 			orderCols = "invoiceGroupId "+ sortOrder; 
