@@ -7,8 +7,8 @@
 Ext.define('CapsPay.model.eor.PositivePayAutomation', {
 	extend : 'Ext.data.Model',
 	fields : [{
-		name : 'invoiceId',
-		type : 'int'
+		name : 'invoiceIds',
+		type : 'string'
 	}, {
 		name : 'invoiceGroupId',
 		type : 'int'
