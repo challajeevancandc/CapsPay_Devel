@@ -116,8 +116,13 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				Integer i = 1;
 				
 				// Header lines
-				directDepositRecordHeaderLine1 = ddInfo.getAchFileHeaderRecordType() + ddInfo.getAchFileHeaderPriorityCode()  + StringUtils.leftPad(ddInfo.getAchFileHeaderImmediateDestination(), 10, EMPTY_STRING)
-						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOrigin(), 10, EMPTY_STRING) + yymmddhhmm.format(new Date()) + "A094101" + StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateDestinationName().toUpperCase(), 23, EMPTY_STRING)
+				directDepositRecordHeaderLine1 = ddInfo.getAchFileHeaderRecordType() 
+						+ ddInfo.getAchFileHeaderPriorityCode()  
+						+ StringUtils.leftPad(ddInfo.getAchFileHeaderImmediateDestination(), 10, EMPTY_STRING)
+						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOrigin(), 10, EMPTY_STRING) 
+						+ yymmddhhmm.format(new Date()) 
+						+ "A094101" 
+						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateDestinationName().toUpperCase(), 23, EMPTY_STRING)
 						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOriginName(), 23, EMPTY_STRING);
 
 				directDepositRecordHeaderLine2 = ddInfo.getAchBatchHeaderRecordType()
@@ -125,9 +130,12 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						+ "    "
 						+ StringUtils.leftPad(ddInfo.getAchBatchHeaderCompanyName(), 16, EMPTY_STRING)
 						+ StringUtils.leftPad(ddInfo.getAchBatchHeaderDiscretionaryData(), 16, EMPTY_STRING)
-						+ ddInfo.getAchBatchHeaderCompanyId() + ddInfo.getAchBatchHeaderStandardEntryClassCode()
-						+ ddInfo.getAchBatchHeaderCompanyEntryDescription() + yymmdd.format(new Date())
-						+ yymmdd.format(ddInfo.getEffectiveDate()) + "   1"
+						+ ddInfo.getAchBatchHeaderCompanyId() 
+						+ ddInfo.getAchBatchHeaderStandardEntryClassCode()
+						+ ddInfo.getAchBatchHeaderCompanyEntryDescription() 
+						+ yymmdd.format(new Date())
+						+ yymmdd.format(ddInfo.getEffectiveDate()) 
+						+ "   1"
 						+ ddInfo.getAchBatchHeaderImmediateOriginDfi() + "0000001";
 				
 				
@@ -139,7 +147,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				// DD lines 
 				for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
 					String directDepositRecord = directDepositAutomationDto.getAchEntryDetailRecordType() 
-							+ directDepositAutomationDto.getTransactionCode()
+							+ directDepositAutomationDto.getEmployeeTransactionCode() 
 							+ directDepositAutomationDto.getEmployeeBankRouteNumber()
 							+ StringUtils.rightPad(directDepositAutomationDto.getEmployeeBankAccountNumber(), 17, EMPTY_STRING)
 							+ StringUtils.leftPad(directDepositAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING),10, STR_ZERO)
@@ -157,11 +165,12 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					bfw.write(StringUtils.rightPad(directDepositRecord, 94, EMPTY_STRING));
 					bfw.write("\r\n");
 				}
+				
 				// Footer lines
 				directDepositRecordFooterLine1 = ddInfo.getAchEntryDetailRecordType() 
-						+ "27" // TODO: Change to transaction code
+						+ ddInfo.getEmployerTransactionCode()
 						+ ddInfo.getEmployerBankRouteNumber() 
-						+ StringUtils.rightPad(ddInfo.getEmployerBankRouteNumber(), 17, EMPTY_STRING)
+						+ StringUtils.rightPad(ddInfo.getEmployerBankAccountNumber(), 17, EMPTY_STRING) 
 						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO)
 						+ StringUtils.rightPad(ddInfo.getAchBatchHeaderCompanyId(), 15, EMPTY_STRING)
 						+ StringUtils.rightPad(ddInfo.getCorpName(), 22, EMPTY_STRING) + EMPTY_SPACE + EMPTY_SPACE + STR_ZERO

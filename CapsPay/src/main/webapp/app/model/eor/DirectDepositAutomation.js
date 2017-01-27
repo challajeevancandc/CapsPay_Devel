@@ -7,8 +7,8 @@
 Ext.define('CapsPay.model.eor.DirectDepositAutomation', {
 	extend : 'Ext.data.Model',
 	fields : [{
-		name : 'invoiceId',
-		type : 'int'
+		name : 'invoiceIds',
+		type : 'string'
 	}, {
 		name : 'invoiceGroupId',
 		type : 'int'
@@ -25,8 +25,8 @@ Ext.define('CapsPay.model.eor.DirectDepositAutomation', {
 		name : 'checkNumber',
 		type : 'string'
 	}, {
-		name : 'batchId',
-		type : 'int'
+		name : 'batchIds',
+		type : 'string'
 	}, {
 		name : 'checkAmount',
 		type : 'string'
