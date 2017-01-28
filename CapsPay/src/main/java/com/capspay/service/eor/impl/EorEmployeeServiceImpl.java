@@ -682,9 +682,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						}
 					}
 				}
-				if (eorEmployeeDataDto.getEorEmployeeI9Dto() != null) {
+				
+				EorEmployeeI9Dto eorEmployeeI9Info = eorEmployeeDataDto.getEorEmployeeI9Dto();
+				
+				if (eorEmployeeI9Info != null && (StringUtils.isNotBlank(eorEmployeeI9Info.getDocumentA())
+						|| StringUtils.isNotBlank(eorEmployeeI9Info.getDocumentB())
+						|| StringUtils.isNotBlank(eorEmployeeI9Info.getDocumentC()))) {
+					
 					EorEmployeeI9 eorEmployeeI9 = new EorEmployeeI9();
-					BeanUtils.copyProperties(eorEmployeeDataDto.getEorEmployeeI9Dto(), eorEmployeeI9);
+					BeanUtils.copyProperties(eorEmployeeI9Info, eorEmployeeI9);
 					
 					if (StringUtils.isBlank(eorEmployeeI9.getExpiryDateA())) {
 						eorEmployeeI9.setExpiryDateA(null);
@@ -740,6 +746,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeI9.setUpdateCount(0);
 						eorEmployeeI9.setCreateDatetime(new Date());
 					} else {
+						if (eorEmployeeI9.getUpdateCount() == null) {
+							eorEmployeeI9.setUpdateCount(0);
+						}
 						eorEmployeeI9.setUpdateCount(eorEmployeeI9.getUpdateCount() + 1);
 					}
 					if (eorEmployeeI9.getDeleted() == null) {
