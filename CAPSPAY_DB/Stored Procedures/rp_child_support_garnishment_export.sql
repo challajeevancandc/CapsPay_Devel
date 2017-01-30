@@ -1,10 +1,15 @@
 CREATE PROCEDURE Capspay.rp_child_support_garnishment_export (@P_Client_Id         INT,
                                                               @P_Invoice_Date_From DATE,
-                                                              @P_Invoice_Date_To   DATE)
+                                                              @P_Invoice_Date_To   DATE,
+                                                              @P_Rpt_Format        VARCHAR(10),
+                                                              @P_User_Id           INT,
+                                                              @P_Eor_Id            TINYINT)
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+
+      DECLARE @V_Delimiter VARCHAR(10)= ','
 
       IF OBJECT_ID('tempdb..#tmp_garnishment') IS NOT NULL
         DROP TABLE #tmp_garnishment
@@ -13,7 +18,7 @@ AS
         (
            record_type                VARCHAR(1),
            state_code                 VARCHAR(50),
-           case_identifier            VARCHAR(20),
+           case_identifier            VARCHAR(60),
            fips_code                  VARCHAR(5),
            ssn                        VARCHAR(12),
            first_name                 VARCHAR(50),
@@ -44,35 +49,29 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                 AND ig.is_deleted = 0
       WHERE      pd.is_deleted = 0
+                 AND ig.eor_id = @P_Eor_Id
                  AND garn.employee_ganishment_description LIKE '%CHILD_SUPPORT%'
                  AND garn.garnishment_type_id = 5
                  AND ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
                  AND (@P_Client_Id IS NULL
                        OR ig.client_id = @P_Client_Id)
 
-      SELECT 'H',
-             'CAPS_Apr03_Apr09',
-             'CSV',
-             NULL,
-             NULL,
-             NULL,
-             NULL,
-             NULL,
-             NULL,
-             NULL
-      UNION ALL
-      SELECT *
-      FROM   #tmp_garnishment
-      UNION ALL
-      SELECT 'T',
-             CONVERT(VARCHAR, COUNT(*)),
-             CONVERT(VARCHAR, SUM(garn_amount)),
-             NULL,
-             NULL,
-             NULL,
-             NULL,
-             NULL,
-             NULL,
-             NULL
-      FROM   #tmp_garnishment
+      SELECT record_type,
+             data_record
+      FROM  (SELECT 'H' AS Record_Type,
+                    concat('CAPS_Apr03_Apr09', @V_Delimiter, 'CSV') AS data_record
+             UNION ALL
+             SELECT record_type,
+                    concat(state_code, @V_Delimiter, case_identifier, @V_Delimiter, fips_code, @V_Delimiter, ssn, @V_Delimiter, first_name, @V_Delimiter, last_name, @V_Delimiter,
+                    CONVERT(VARCHAR(100), garn_amount)
+                    ,
+                    @V_Delimiter, CONVERT(VARCHAR, medical_coverage_indicator), @V_Delimiter, CONVERT(VARCHAR, employment_indicator))
+             FROM   #tmp_garnishment
+             UNION ALL
+             SELECT 'T' AS record_type,
+                    concat(CONVERT(VARCHAR, COUNT(*)), @V_Delimiter, CONVERT(VARCHAR, SUM(garn_amount)))
+             FROM   #tmp_garnishment) AS a
+
+      IF OBJECT_ID('tempdb..#tmp_garnishment') IS NOT NULL
+        DROP TABLE #tmp_garnishment
   END 
