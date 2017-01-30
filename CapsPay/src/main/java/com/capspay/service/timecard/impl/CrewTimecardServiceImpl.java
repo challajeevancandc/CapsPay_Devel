@@ -550,8 +550,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 			timecardHeaderDto.setNegotiationRate(timecardHeaderDto.getScaleRate());
 			// timecardHeaderDto.setPayRate(timecardHeaderDto.getScaleRate());
-			if (timecardHeaderDto.getScaleRateUnit() != null
-					&& timecardHeaderDto.getScaleRateUnit().compareTo(" ") <= 0) {
+			if (StringUtils.isBlank(timecardHeaderDto.getScaleRateUnit())) {
 				timecardHeaderDto.setRateUnit("HOUR");
 			} else {
 				timecardHeaderDto.setRateUnit(timecardHeaderDto.getScaleRateUnit());
@@ -559,7 +558,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardHeaderDto.setHourlyPayRate(timecardHeaderDto.getHourlyScaleRate());
 		} else {
 			timecardHeaderDto.setNegotiationRate(timecardHeaderDto.getPayRate());
-			if (timecardHeaderDto.getRateUnit() != null && timecardHeaderDto.getRateUnit().compareTo(" ") <= 0) {
+			if (StringUtils.isBlank(timecardHeaderDto.getRateUnit())) {
 				timecardHeaderDto.setRateUnit("HOUR");
 			} else {
 				timecardHeaderDto.setRateUnit(timecardHeaderDto.getRateUnit());
