@@ -39,11 +39,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					if (record.get('isChecksPrinted') === 1) {
 						return 'bw-grid-cp';
 					} else {
-						if ((record.get('occupationCode') != null) && (record.get('occupationCode') == '***')) {
-							return 'bw-grid-adjustment-cp';
-						} else {
-							return 'bw-grid-open';
-						}
+						return 'bw-grid-open';
 					}
 				}
 			}
