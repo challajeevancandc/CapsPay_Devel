@@ -56,20 +56,18 @@ AS
                  AND (@P_Client_Id IS NULL
                        OR ig.client_id = @P_Client_Id)
 
-      SELECT record_type,
+      SELECT 
              data_record
-      FROM  (SELECT 'H' AS Record_Type,
-                    concat('CAPS_Apr03_Apr09', @V_Delimiter, 'CSV') AS data_record
+      FROM  (SELECT  concat('H' , @V_Delimiter,
+                   'CAPS_Apr03_Apr09', @V_Delimiter, 'CSV') AS data_record
              UNION ALL
-             SELECT record_type,
-                    concat(state_code, @V_Delimiter, case_identifier, @V_Delimiter, fips_code, @V_Delimiter, ssn, @V_Delimiter, first_name, @V_Delimiter, last_name, @V_Delimiter,
-                    CONVERT(VARCHAR(100), garn_amount)
-                    ,
+             SELECT concat(record_type,@V_Delimiter, state_code, @V_Delimiter, case_identifier, @V_Delimiter, fips_code, @V_Delimiter, ssn, @V_Delimiter, first_name, @V_Delimiter, last_name, @V_Delimiter,
+                    CONVERT(VARCHAR(100), garn_amount),
                     @V_Delimiter, CONVERT(VARCHAR, medical_coverage_indicator), @V_Delimiter, CONVERT(VARCHAR, employment_indicator))
              FROM   #tmp_garnishment
              UNION ALL
-             SELECT 'T' AS record_type,
-                    concat(CONVERT(VARCHAR, COUNT(*)), @V_Delimiter, CONVERT(VARCHAR, SUM(garn_amount)))
+             SELECT concat('T', @V_Delimiter,
+                    CONVERT(VARCHAR, COUNT(*)), @V_Delimiter, CONVERT(VARCHAR, SUM(garn_amount)))
              FROM   #tmp_garnishment) AS a
 
       IF OBJECT_ID('tempdb..#tmp_garnishment') IS NOT NULL
