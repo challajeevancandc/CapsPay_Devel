@@ -168,17 +168,19 @@ FROM   (
                        tcg.is_override_sick_time_hours,
                        tcg.sick_time_hours
        FROM            Capspay.Tc_Timecard_Header tch
-       INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                      AND tcd.is_deleted = 0
-       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                        AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                        AND tcg.is_deleted = 0
        INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                               AND pb.is_deleted = 0
        INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                   AND proj.is_deleted = 0
+										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (@P_Project_Id))
        INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                AND cl.is_deleted = 0
+									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (@P_Client_Id))
+									         INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                      AND tcd.is_deleted = 0
+       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                        AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                        AND tcg.is_deleted = 0
        LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                  AND inv.is_deleted = 0
        LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
@@ -335,14 +337,16 @@ FROM   (
                        tcg.is_override_sick_time_hours,
                        tcg.sick_time_hours
        FROM            Capspay.Tc_Timecard_Header tch
-       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                        AND tcg.is_deleted = 0
        INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                               AND pb.is_deleted = 0
        INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                   AND proj.is_deleted = 0
+										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (@P_Project_Id))
        INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                AND cl.is_deleted = 0
+									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (@P_Client_Id))
+       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                        AND tcg.is_deleted = 0
        LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                  AND inv.is_deleted = 0
        LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
@@ -500,14 +504,16 @@ FROM   (
                        0 AS is_override_sick_time_hours,
                        0 AS sick_time_hours
        FROM            Capspay.Tc_Timecard_Header tch
-       INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
-                                                 AND tce.is_deleted = 0
        INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                               AND pb.is_deleted = 0
        INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                   AND proj.is_deleted = 0
+										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (@P_Project_Id))
        INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                AND cl.is_deleted = 0
+									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (@P_Client_Id))
+       INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                                                 AND tce.is_deleted = 0
        LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                  AND inv.is_deleted = 0
        LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
@@ -665,14 +671,16 @@ FROM   (
                         0 AS is_override_sick_time_hours,
                         0 AS sick_time_hours
         FROM            Capspay.Tc_Timecard_Header tch
-        INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
-                                                    AND tco.is_deleted = 0
         INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                AND pb.is_deleted = 0
-        INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
-                                                   AND proj.is_deleted = 0
-        INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
-                                                AND cl.is_deleted = 0
+       INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
+                                                  AND proj.is_deleted = 0
+										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (@P_Project_Id))
+       INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
+                                               AND cl.is_deleted = 0
+									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (@P_Client_Id))
+        INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                                                    AND tco.is_deleted = 0
         LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                   AND inv.is_deleted = 0
         LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
@@ -729,7 +737,8 @@ FROM   (
                         AND (@P_Union_Local_Id_From IS NULL
                               OR (un.union_local_id BETWEEN @P_Union_Local_Id_From AND @P_Union_Local_Id_To))
                         AND (@P_Contract_Id_From IS NULL
-                              OR (cont.contract_id BETWEEN @P_Contract_Id_From AND @P_Contract_Id_To))) AS a 
+                              OR (cont.contract_id BETWEEN @P_Contract_Id_From AND @P_Contract_Id_To))) AS a
+
 
           INSERT INTO #stt_earnings_clone1
                       (pay_card_gross_id,

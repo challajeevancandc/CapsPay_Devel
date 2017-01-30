@@ -297,9 +297,9 @@ SELECT
 	paysht.Pay_Sheet_Id AS idpay_sheet,
 	prgroup.Invoice_Group_Id AS idinvoice_group,
 	tched.Timecard_Header_Id AS idPay_Card,
-	batch.Batch_Id AS idBatch,
+	pb.Batch_Id AS idBatch,
 	inv.Invoice_ID AS idInvoice,
-	batch.batch_type,
+	pb.batch_type,
 	inv.invoice_num,
 	prgroup.pay_date AS invoice_date,
 	fringe.tk1_val,
@@ -360,7 +360,7 @@ SELECT
 	ax.addr_country AS office_addr_country,
 	ax.phone AS office_phone,	
 	prgroup.Client_Id AS idClient,	
-	clc.Client_Name,
+	cl.Client_Name,
 	prgroup.Project_Id as idProject,
 	proj.Proj_Name,
 	proj.job_number,
@@ -371,18 +371,20 @@ SELECT
 	frl.Fr_Fringe_Rule_Id AS idfr_fringe_rule,
 	frl.pay_type_code,
 	fringe.fringe_effective_date,
-	COALESCE(proj.Cost_Group_Id, clc.Cost_Group_Id) idcost_group
+	COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id) idcost_group
 FROM CapsPay.Tc_Timecard_Header tched
-	INNER JOIN CapsPay.Pa_Batch batch
-		ON tched.Batch_Id = batch.Batch_Id
+	INNER JOIN CapsPay.Pa_Batch pb
+		ON tched.Batch_Id = pb.Batch_Id
 			AND tched.Is_Deleted = 0
-			AND batch.Is_Deleted = 0
-	INNER JOIN CapsPay.Cl_Project proj
-		ON batch.Project_Id = proj.Project_Id
-	INNER JOIN CapsPay.Cl_Client clc 
-		ON proj.Client_Id = clc.Client_Id
+			AND pb.Is_Deleted = 0
+       INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
+                                                  AND proj.is_deleted = 0
+										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (@P_Project_Id))
+       INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
+                                               AND cl.is_deleted = 0
+									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (@P_Client_Id))
 	INNER JOIN CapsPay.Pr_Invoice inv
-		ON batch.Invoice_Id = inv.Invoice_Id
+		ON pb.Invoice_Id = inv.Invoice_Id
 			AND inv.Is_Deleted = 0
 	INNER JOIN CapsPay.Pr_Invoice_Group prgroup
 		ON inv.Invoice_Group_Id = prgroup.Invoice_Group_Id
@@ -428,9 +430,9 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
 	AND (@P_Invoice_Group_Id_From IS NULL OR (prgroup.Invoice_Group_Id >= @P_Invoice_Group_Id_From AND prgroup.Invoice_Group_Id <= @P_Invoice_Group_Id_To))
  	AND (@P_Invoice_Id_From IS NULL OR (inv.Invoice_Id >= @P_Invoice_Id_From AND inv.Invoice_Id <= @P_Invoice_Id_To))
  	AND (@P_Invoice_Number_From IS NULL OR (inv.Invoice_Num >= @P_Invoice_Number_From AND inv.Invoice_Num <= @P_Invoice_Number_To))
-	AND (@P_Batch_Id_From IS NULL OR (batch.Batch_Id >= @P_Batch_Id_From AND batch.Batch_Id <= @P_Batch_Id_to))
+	AND (@P_Batch_Id_From IS NULL OR (pb.Batch_Id >= @P_Batch_Id_From AND pb.Batch_Id <= @P_Batch_Id_to))
  	AND (@P_Client_Id IS NULL
-                                  OR (clc.client_id IN (SELECT *
+                                  OR (cl.client_id IN (SELECT *
                                                        FROM   #tmp_client_id)))
                             AND (@P_Project_Id IS NULL
                                   OR (proj.project_id IN (SELECT *
