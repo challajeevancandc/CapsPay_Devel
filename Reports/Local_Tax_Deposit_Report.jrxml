@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Local_Tax_Deposit_Report" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="5177f6b0-e566-48b6-b590-741644c01dd3">
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="384"/>
+	<property name="ireport.y" value="144"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -153,7 +153,7 @@ $P{pUserId}]]>
 		<variableExpression><![CDATA[$F{nlwttaxable}]]></variableExpression>
 	</variable>
 	<variable name="taxState_group_subtotal_nlwt" class="java.math.BigDecimal" resetType="Group" resetGroup="taxState" calculation="Sum">
-		<variableExpression><![CDATA[!$F{crectype}.equals( "02-paydtl" ) ? $F{nlwt} : 0.00]]></variableExpression>
+		<variableExpression><![CDATA[$F{crectype}.equals( "01-chkdtl" ) ? $F{nlwt} : 0.00]]></variableExpression>
 	</variable>
 	<variable name="taxState_group_pay_subtotal_nlwt" class="java.math.BigDecimal" resetType="Group" resetGroup="taxState" calculation="Sum">
 		<variableExpression><![CDATA[$F{crectype}.equals("02-paydtl") ? $F{nlwt} : 0.00]]></variableExpression>
@@ -198,7 +198,7 @@ $P{pUserId}]]>
 			</band>
 		</groupFooter>
 	</group>
-	<group name="taxState" isStartNewPage="true">
+	<group name="taxState" isStartNewPage="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA["Tax: " + $F{cltaxstate} + " - " + $F{cltaxcode}]]></groupExpression>
 		<groupHeader>
 			<band height="35">
@@ -207,7 +207,7 @@ $P{pUserId}]]>
 					<reportElement uuid="9b7549c0-a7d5-43e2-abbb-26c7cfd4d92b" x="1" y="1" width="280" height="11" backcolor="#000000"/>
 				</rectangle>
 				<textField>
-					<reportElement uuid="5dc4eecd-4d54-4f10-9e8f-aa031ff25fe5" x="0" y="0" width="280" height="11" forecolor="#FFFFFF"/>
+					<reportElement uuid="5dc4eecd-4d54-4f10-9e8f-aa031ff25fe5" x="1" y="1" width="280" height="11" forecolor="#FFFFFF"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
@@ -252,6 +252,12 @@ $P{pUserId}]]>
 					</textElement>
 					<text><![CDATA[EE Local Tax]]></text>
 				</staticText>
+				<line>
+					<reportElement uuid="e1189c88-7fbd-410a-882e-16bfc7a8aa07" x="0" y="0" width="538" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.5" lineColor="#666666"/>
+					</graphicElement>
+				</line>
 			</band>
 		</groupHeader>
 		<groupFooter>
@@ -315,22 +321,28 @@ $P{pUserId}]]>
 		<groupExpression><![CDATA[$F{employee_type}]]></groupExpression>
 		<groupHeader>
 			<band height="17">
-				<printWhenExpression><![CDATA[!$F{employee_type}.equals("ZZ") || $P{pAggregateBy}.equals("Corp")]]></printWhenExpression>
+				<printWhenExpression><![CDATA[!$F{employee_type}.equals("ZZ") || !$P{pAggregateBy}.equals("Corp")]]></printWhenExpression>
 				<rectangle>
-					<reportElement uuid="f9a07ba3-7bc8-4ac6-af56-2be533996d72" x="0" y="0" width="113" height="13" backcolor="#CCCCCC"/>
+					<reportElement uuid="f9a07ba3-7bc8-4ac6-af56-2be533996d72" x="0" y="2" width="113" height="14" backcolor="#CCCCCC"/>
 				</rectangle>
 				<textField>
-					<reportElement uuid="7cbd718f-9471-4c1d-b4c8-dedf9b55815a" x="1" y="1" width="113" height="13"/>
+					<reportElement uuid="7cbd718f-9471-4c1d-b4c8-dedf9b55815a" x="1" y="3" width="112" height="13"/>
 					<textElement>
 						<font isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{employee_type}]]></textFieldExpression>
 				</textField>
+				<line>
+					<reportElement uuid="980328ee-8309-4e59-be05-8e8d3ea95585" x="0" y="1" width="538" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.5" lineColor="#666666"/>
+					</graphicElement>
+				</line>
 			</band>
 		</groupHeader>
 		<groupFooter>
 			<band height="14">
-				<printWhenExpression><![CDATA[!$F{employee_type}.equals( "ZZ" ) || !$F{crectype}.equals("ZZ-liabdet")]]></printWhenExpression>
+				<printWhenExpression><![CDATA[!$F{employee_type}.equals("ZZ") ]]></printWhenExpression>
 				<staticText>
 					<reportElement uuid="f32734a4-c838-4627-9433-e9d7217efb9c" x="1" y="2" width="32" height="10"/>
 					<textElement>
@@ -388,28 +400,28 @@ $P{pUserId}]]>
 				<staticText>
 					<reportElement uuid="5da14dd4-8f4a-4b6a-91fe-5946d4e94f63" x="1" y="1" width="51" height="10"/>
 					<textElement>
-						<font fontName="Times New Roman" size="8" isBold="true"/>
+						<font fontName="Times New Roman" size="8" isBold="true" isUnderline="true"/>
 					</textElement>
 					<text><![CDATA[Check]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="f8c6efab-ada8-4049-8e0b-c288593f98fb" x="55" y="0" width="36" height="10"/>
+					<reportElement uuid="f8c6efab-ada8-4049-8e0b-c288593f98fb" x="55" y="0" width="37" height="10"/>
 					<textElement>
-						<font fontName="Times New Roman" size="8" isBold="true"/>
+						<font fontName="Times New Roman" size="8" isBold="true" isUnderline="true"/>
 					</textElement>
 					<text><![CDATA[Settlement]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="e0f3a733-23eb-47fb-883a-e37bb2871e9e" x="95" y="0" width="37" height="10"/>
 					<textElement>
-						<font fontName="Times New Roman" size="8" isBold="true"/>
+						<font fontName="Times New Roman" size="8" isBold="true" isUnderline="true"/>
 					</textElement>
 					<text><![CDATA[Liability]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="f76ab2bf-1002-4fd8-9c8e-1b83d12ed411" x="333" y="0" width="43" height="10"/>
 					<textElement>
-						<font fontName="Times New Roman" size="8"/>
+						<font fontName="Times New Roman" size="8" isBold="true" isUnderline="true"/>
 					</textElement>
 					<text><![CDATA[Chk Total]]></text>
 				</staticText>
@@ -645,7 +657,8 @@ $P{pUserId}]]>
 		<groupExpression><![CDATA[$F{ssn}]]></groupExpression>
 		<groupHeader>
 			<band height="11">
-				<printWhenExpression><![CDATA[$P{pAggregateBy}.equals( "Employee" )]]></printWhenExpression>
+				<printWhenExpression><![CDATA[($P{pAggregateBy}.equals( "Employee" ) || $P{pAggregateBy}.equals( "Employee with Check" ))
+ && $F{crectype}.equals( "01-chkdtl" )]]></printWhenExpression>
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="e7f15291-20a7-4969-bf3e-17bf44d807e0" x="7" y="1" width="63" height="10"/>
 					<textElement verticalAlignment="Bottom">
@@ -717,7 +730,7 @@ $P{pUserId}]]>
 				<line>
 					<reportElement uuid="cf1abb47-5fb4-4d55-9cfe-e7ac41549e64" x="7" y="2" width="524" height="1"/>
 					<graphicElement>
-						<pen lineWidth="1.0"/>
+						<pen lineWidth="0.5"/>
 					</graphicElement>
 				</line>
 			</band>
@@ -821,7 +834,7 @@ $P{pUserId}]]>
 	</pageHeader>
 	<detail>
 		<band height="12" splitType="Stretch">
-			<printWhenExpression><![CDATA[!$F{crectype}.equals( "01-chkdtl" )]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{crectype}.equals("01-chkdtl") && !($P{pAggregateBy}.equals( "Employee" ) || $P{pAggregateBy}.equals("Employee Type") || $P{pAggregateBy}.equals("Corp"))]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="9b4d9d62-9ce7-432d-8817-de6b7a2f8adf" x="7" y="0" width="43" height="10"/>
 				<textElement>
@@ -858,9 +871,9 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{nlwt}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement uuid="eaa0d11b-2e03-4cee-a04e-32edac385680" x="125" y="10" width="407" height="1"/>
+				<reportElement uuid="eaa0d11b-2e03-4cee-a04e-32edac385680" x="125" y="10" width="408" height="1"/>
 				<graphicElement>
-					<pen lineWidth="0.5" lineStyle="Dashed"/>
+					<pen lineWidth="0.5" lineStyle="Dashed" lineColor="#666666"/>
 				</graphicElement>
 			</line>
 		</band>
@@ -873,19 +886,32 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField pattern="MM/dd/yy">
 				<reportElement uuid="a59c9b45-dc4f-4f0c-ab31-7f0f8b707fd5" x="55" y="0" width="36" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{check_date}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="aadcc45f-97be-4f93-8073-9d61ab946a9e" x="95" y="0" width="37" height="10"/>
+			<textField pattern="MM/dd/yy">
+				<reportElement uuid="aadcc45f-97be-4f93-8073-9d61ab946a9e" x="95" y="0" width="53" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{liability_date}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="c035eaaa-03f1-497f-be31-defdabc95e01" x="0" y="10" width="538" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Dashed" lineColor="#666666"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="aaffc5c8-bebf-484d-8375-a828390d4313" x="287" y="0" width="89" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nlwt}]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="11">
@@ -897,8 +923,14 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{payment_comment}]]></textFieldExpression>
 			</textField>
+			<line>
+				<reportElement uuid="9979381d-5a2f-4ab5-b4c3-8d417fe2ee11" x="0" y="10" width="538" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Dashed" lineColor="#666666"/>
+				</graphicElement>
+			</line>
 		</band>
-		<band height="13">
+		<band height="12">
 			<printWhenExpression><![CDATA[$F{crectype}.equals( "04-adjdtl" )]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="5f2086a1-b7e1-4bfd-b044-38f2f75eeac7" x="7" y="1" width="43" height="10"/>
@@ -935,6 +967,12 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nlwtgross}]]></textFieldExpression>
 			</textField>
+			<line>
+				<reportElement uuid="84ac8a9a-d2f9-40ca-968c-ca9597afb0b3" x="0" y="11" width="538" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Dashed" lineColor="#666666"/>
+				</graphicElement>
+			</line>
 		</band>
 		<band height="11">
 			<printWhenExpression><![CDATA[$F{crectype}.equals( "ZZ-liabdet" )]]></printWhenExpression>
