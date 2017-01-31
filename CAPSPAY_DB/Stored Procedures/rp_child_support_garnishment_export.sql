@@ -10,6 +10,16 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @V_Delimiter VARCHAR(10)= ','
+      DECLARE @V_Eor_Name VARCHAR(100)=(SELECT TOP 1 corp_code
+        FROM   Capspay.Aa_Eor
+        WHERE  eor_id = @P_Eor_Id
+               AND is_deleted = 0)
+      DECLARE @V_Profile_Name VARCHAR(100)=(SELECT UPPER(@V_Eor_Name) + '_'
+               + LEFT(DATENAME(Month, @P_Invoice_Date_From), 3)
+               + CONVERT(VARCHAR, format(DAY(@P_Invoice_Date_From), '00'))
+               + '_'
+               + LEFT(DATENAME(Month, @P_Invoice_Date_To), 3)
+               + CONVERT(VARCHAR, format(DAY(@P_Invoice_Date_To), '00')))
 
       IF OBJECT_ID('tempdb..#tmp_garnishment') IS NOT NULL
         DROP TABLE #tmp_garnishment
@@ -56,19 +66,18 @@ AS
                  AND (@P_Client_Id IS NULL
                        OR ig.client_id = @P_Client_Id)
 
-      SELECT 
-             data_record
-      FROM  (SELECT  concat('H' , @V_Delimiter,
-                   'CAPS_Apr03_Apr09', @V_Delimiter, 'CSV') AS data_record
-             UNION ALL
-             SELECT concat(record_type,@V_Delimiter, state_code, @V_Delimiter, case_identifier, @V_Delimiter, fips_code, @V_Delimiter, ssn, @V_Delimiter, first_name, @V_Delimiter, last_name, @V_Delimiter,
-                    CONVERT(VARCHAR(100), garn_amount),
-                    @V_Delimiter, CONVERT(VARCHAR, medical_coverage_indicator), @V_Delimiter, CONVERT(VARCHAR, employment_indicator))
-             FROM   #tmp_garnishment
-             UNION ALL
-             SELECT concat('T', @V_Delimiter,
-                    CONVERT(VARCHAR, COUNT(*)), @V_Delimiter, CONVERT(VARCHAR, SUM(garn_amount)))
-             FROM   #tmp_garnishment) AS a
+      SELECT data_record
+      FROM   (SELECT concat('H', @V_Delimiter, @V_Profile_Name, @V_Delimiter, 'CSV') AS data_record
+              UNION ALL
+              SELECT concat(record_type, @V_Delimiter, state_code, @V_Delimiter, case_identifier, @V_Delimiter, fips_code, @V_Delimiter, ssn, @V_Delimiter, first_name, @V_Delimiter, last_name,
+                     @V_Delimiter,
+                     CONVERT
+                     (
+                            VARCHAR(100), garn_amount), @V_Delimiter, CONVERT(VARCHAR, medical_coverage_indicator), @V_Delimiter, CONVERT(VARCHAR, employment_indicator))
+              FROM   #tmp_garnishment
+              UNION ALL
+              SELECT concat('T', @V_Delimiter, CONVERT(VARCHAR, COUNT(*)), @V_Delimiter, CONVERT(VARCHAR, SUM(garn_amount)))
+              FROM   #tmp_garnishment) AS a
 
       IF OBJECT_ID('tempdb..#tmp_garnishment') IS NOT NULL
         DROP TABLE #tmp_garnishment
