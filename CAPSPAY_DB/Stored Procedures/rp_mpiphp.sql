@@ -447,7 +447,7 @@ AS
              INNER JOIN [CapsPay].hg_union_contract_benefit_group unContBenefit
                      ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_Id
                         AND unContBenefit.Is_Deleted = 0
-             LEFT JOIN [CapsPay].cc_benefit_group BenefitGroup
+             INNER JOIN [CapsPay].cc_benefit_group BenefitGroup		   
                     ON unContBenefit.Benefit_Group_Id = BenefitGroup.Benefit_Group_Id
                        AND BenefitGroup.Is_Deleted = 0
              LEFT JOIN #qual_period
@@ -504,7 +504,9 @@ AS
              AND (@P_Job_From IS NULL
                    OR (proj.job_number IN (SELECT job_id
                                          FROM   #tmp_job_id)))
-             AND frType.fringe_sub_type LIKE '%IAP%'
+		   AND BenefitGroup.Benefit_Group='MPIPHP'
+
+
       GROUP  BY
         tcHeader.Pay_Sheet_Id,
         proj.Proj_Name,
@@ -593,7 +595,7 @@ AS
              INNER JOIN [CapsPay].hg_union_contract_benefit_group unContBenefit
                      ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_Id
                         AND unContBenefit.Is_Deleted = 0
-             LEFT JOIN [CapsPay].cc_benefit_group BenefitGroup
+             INNER JOIN [CapsPay].cc_benefit_group BenefitGroup
                     ON unContBenefit.Benefit_Group_Id = BenefitGroup.Benefit_Group_Id
                        AND BenefitGroup.Is_Deleted = 0
              LEFT JOIN #qual_period
@@ -650,7 +652,7 @@ AS
              AND (@P_Job_From IS NULL
                    OR (proj.job_number IN (SELECT job_id
                                          FROM   #tmp_job_id)))
-             AND frType.fringe_sub_type LIKE '%IAP%'
+		   AND BenefitGroup.Benefit_Group='MPIPHP'
 
       UPDATE #mpip_keys
       SET    #mpip_keys.ssn = ps.ssn
