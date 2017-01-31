@@ -677,7 +677,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			recoupDeduction.setUpdateUser(updateUser);
 			recoupDeduction.setInvoiceGroupId(invoiceGroupId);
 			
-			eorEmployeeService.saveOrUpdateEorEmployeeDeduction(recoupDeduction);
+			eorEmployeeService.saveOrUpdateEorEmployeeDeduction(recoupDeduction, true);
 			
 			TimecardDeductionDto tcd = new TimecardDeductionDto();
 			tcd.setDeductionTypeId(deductionTypeId);

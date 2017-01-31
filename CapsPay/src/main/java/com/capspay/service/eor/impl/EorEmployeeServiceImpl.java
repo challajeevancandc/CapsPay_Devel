@@ -850,7 +850,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDeduction.getEorEmployeeDeductionId() == null || eorEmployeeDeduction.getEorEmployeeDeductionId() <= 0) {
 				eorEmployeeDeduction.setEorEmployeeDeductionId(null);
 				eorEmployeeDeduction.setUpdateCount(0);
-				eorEmployeeDeduction.setDeleted(0);
+				if (!skipConcurrencyCheck) {
+					eorEmployeeDeduction.setDeleted(0);
+				}
 				eorEmployeeDeduction.setCreateDatetime(new Date());
 			} else {
 				eorEmployeeDeduction.setUpdateCount(eorEmployeeDeductionDto.getUpdateCount() + 1);
