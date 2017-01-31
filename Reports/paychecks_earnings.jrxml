@@ -150,8 +150,8 @@
 + " - " +
 (new SimpleDateFormat("MM/dd/yyyy")).format($F{work_end_date})]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="e079615c-8834-444b-9de8-4f8cccda39a1" stretchType="RelativeToTallestObject" x="140" y="0" width="40" height="9"/>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e079615c-8834-444b-9de8-4f8cccda39a1" x="140" y="0" width="40" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -198,7 +198,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_state}]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement uuid="067ff745-7ec1-45eb-843c-19123650f35e" x="220" y="0" width="177" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
