@@ -900,6 +900,40 @@ AS
           
              
                   END
+
+                  IF @P_Is_Finalize IS NOT NULL
+                    AND @P_Is_Finalize = 1
+                    BEGIN 
+                        IF OBJECT_ID('tempdb..#zz_eor_employee_deduction') IS NOT NULL
+                            DROP TABLE #zz_eor_employee_deduction;
+
+                        SELECT     DISTINCT
+                                eor_ded.eor_employee_id,
+                                eor_ded.eor_employee_deduction_id AS Eor_Employee_Deduction_Id
+                        INTO    #zz_eor_employee_deduction
+                        FROM    Capspay.Pr_Invoice_Group ig
+                                INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
+                                                              AND ps.is_deleted = 0
+                                INNER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_id = ps.eor_employee_id
+                                                              AND eor_ded.invoice_group_id = @P_Invoice_Group_Id
+                                                              AND eor_ded.is_deleted = 1
+                                INNER JOIN Capspay.Pr_Deduction_Type pr ON eor_ded.deduction_type_id = pr.deduction_type_id
+                                                              AND pr.is_deleted = 0
+                                INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
+                                                              AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
+                                                              AND su.is_deleted = 0
+                        WHERE   ig.invoice_group_id = @P_Invoice_Group_Id
+                                AND ig.Is_Finalized = 1;   
+
+                        UPDATE  Capspay.Eo_Eor_Employee_Deduction
+                        SET     is_deleted = 0,
+                                updated_on = GETDATE(),
+                                updated_by = @P_User_Id
+                        FROM    Capspay.Eo_Eor_Employee_Deduction eor_ded,
+                                #zz_eor_employee_deduction zz
+                        WHERE   eor_ded.eor_employee_deduction_id = zz.eor_employee_deduction_id
+                                AND eor_ded.is_deleted = 1; 
+                    END;
           
           RETURN;
       END TRY
