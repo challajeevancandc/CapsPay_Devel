@@ -49,4 +49,6 @@ public interface PreInvoiceAuditDao {
 	void updateTimecardsWithPaySheetByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception;
 
 	void deleteInvoiceMessage(Long invoiceGroupId);
+	
+	void createRecoupDeduction(Long invoiceGroupId, Integer updateUser) throws Exception;
 }

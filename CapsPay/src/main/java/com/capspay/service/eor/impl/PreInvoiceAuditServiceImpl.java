@@ -293,6 +293,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
 		} else {
+			// undelete recoup Deductions
+			if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+				preInvoiceAuditDao.createRecoupDeduction(invoiceGroupId, updateUser);
+			}
 			result.setStatus(PROCESSED);
 		}
 		

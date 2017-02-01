@@ -125,4 +125,8 @@
 	<select id="unConsolidateInvoiceGroup" parameterType="java.util.HashMap" statementType="CALLABLE">
 	 	EXEC Capspay.usp_unconsol_invoice_group #{invoiceGroupId}, #{updateUser}, #{procedureReturnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer};
 	</select>
+	
+	<update id="createRecoupDeduction" parameterType = "java.util.Map">
+		EXEC Capspay.usp_recoup_deduction #{invoiceGroupId}, #{updateUser};
+	</update>
 </mapper>

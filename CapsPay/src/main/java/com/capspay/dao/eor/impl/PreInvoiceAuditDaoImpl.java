@@ -264,10 +264,22 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		
 		sessionTemplate.update("preInvoiceAuditSqlMap.updateTimecardsWithPaySheetByInvoiceGroup", params);
 	}
+	
+	@Override
+	public void createRecoupDeduction(Long invoiceGroupId, Integer updateUser) throws Exception {
+		logger.info("PreInvoiceAuditDaoImpl -> createREcoupDeduction");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		
+		sessionTemplate.update("preInvoiceAuditSqlMap.createRecoupDeduction", params);
+		
+	}
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 
 }
