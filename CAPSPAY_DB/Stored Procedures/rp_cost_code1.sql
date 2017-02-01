@@ -2588,22 +2588,21 @@ AS
                         GROUP  BY
                          aggregateby) i ON i.aggregateby = w.aggregateby
 
-      SELECT *
-      INTO   #tworkingclone
-      FROM   #tworking
+	   SELECT DISTINCT aggregateby,invoice_id,
+			 STUFF((SELECT DISTINCT
+						  concat(',', batch_id)
+				    FROM   #tworking i
+				    WHERE  i.aggregateby = o.aggregateby
+				    AND i.invoice_id=o.invoice_id
+				    FOR Xml Path ('')), 1, 1, '') AS batch_id_group
+				    INTO #tmp_concat_batches
+	   FROM   #tworking o
 
       UPDATE #tworking
       SET    batch_id_group = i.batch_id_group
       FROM   #tworking w
-             INNER JOIN(SELECT aggregateby,
-                               STUFF((SELECT DISTINCT
-                                             concat(',', batch_id)
-                                      FROM   #tworkingclone twc
-                                      WHERE  #tworkingclone.aggregateby = twc.aggregateby
-                                      FOR Xml Path ('')), 1, 1, '') AS batch_id_group
-                        FROM   #tworkingclone
-                        GROUP  BY
-                         aggregateby) i ON i.aggregateby = w.aggregateby
+             INNER JOIN #tmp_concat_batches i ON i.aggregateby = w.aggregateby
+				    AND w.invoice_id=i.invoice_id
 
       --	for features, indicator for Hol Accrual	
       INSERT #tmpids
