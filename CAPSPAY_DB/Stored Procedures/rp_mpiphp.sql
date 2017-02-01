@@ -1932,7 +1932,7 @@ AS
                @SWGV_field_delimiter,
                'Weeks Worked', @SWGV_field_delimiter, 'Pay Period Begin', @SWGV_field_delimiter, 'Pay Period End', @SWGV_field_delimiter, 'Scale Wage Rate', @SWGV_field_delimiter, 'Hours',
                @SWGV_field_delimiter,
-               'IAP Dollars', @SWGV_field_delimiter, 'Union Code', @SWGV_field_delimiter, 'Occupation Code', @SWGV_field_delimiter, 'Schedule', @SWGV_field_delimiter, 'Rate Group',
+               'Dollars', @SWGV_field_delimiter, 'Union Code', @SWGV_field_delimiter, 'Occupation Code', @SWGV_field_delimiter, 'Schedule', @SWGV_field_delimiter, 'Rate Group',
                @SWGV_field_delimiter
                ,
                'Rate Group Extension', @SWGV_field_delimiter, 'Code', @SWGV_field_delimiter, 'Employee Ientifier', @SWGV_field_delimiter, 'Filler') AS mpi_record
