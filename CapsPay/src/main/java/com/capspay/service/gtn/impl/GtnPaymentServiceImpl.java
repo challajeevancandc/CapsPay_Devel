@@ -665,7 +665,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			recoupDeduction.setCalculateBy(FLAT_CALCULATION);
 			recoupDeduction.setCalculateOn(FLAT_CALCULATION);
 			recoupDeduction.setPriority(1);
-			
+			recoupDeduction.setEffectiveDate(DateUtil.getCurrentDate());
 			recoupDeduction.setBankAccount(EMPTY_STRING);
 			recoupDeduction.setBankRoute(EMPTY_STRING);
 			recoupDeduction.setDeleted(1);
