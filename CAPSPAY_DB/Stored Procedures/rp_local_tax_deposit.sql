@@ -352,7 +352,7 @@ AS
         (
            ideor                BIGINT,
            pay_sheet_id         BIGINT,
-           check_number         INT,
+           check_number         VARCHAR(200),
            idpay_card           BIGINT,
            pay_sheet_id_reprint BIGINT,
            pay_year_month       INT,
@@ -372,7 +372,7 @@ AS
       CREATE TABLE #tmpkeysps
         (
            pay_sheet_id  BIGINT,
-           check_number  INT,
+           check_number  VARCHAR(200),
            employee_type VARCHAR(20),
            is_adjustment TINYINT DEFAULT 0,
            PRIMARY KEY (pay_sheet_id)
@@ -396,7 +396,7 @@ AS
            pmt_year_month  INT,
            liability_date  DATETIME,
            payment_comment VARCHAR(255),
-           check_number    VARCHAR(50),
+           check_number    VARCHAR(200),
            check_date      DATETIME
         );
 
@@ -423,7 +423,7 @@ AS
            state           VARCHAR(2),
            zip             VARCHAR(10),
            phone1          VARCHAR(20),
-           check_number    VARCHAR(20),
+           check_number    VARCHAR(200),
            check_date      DATETIME,
            check_status    CHAR(1),
            is_void         TINYINT,
