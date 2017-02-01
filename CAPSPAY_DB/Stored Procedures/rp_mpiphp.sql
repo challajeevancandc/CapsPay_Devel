@@ -1803,19 +1803,37 @@ AS
 			 INNER join [CapsPay].tc_timecard_header tcHeader
 				on tcHeader.timecard_header_id = #mpip_keys2.timecard_header_id
 				AND tcHeader.is_deleted = 0
-			 --INNER JOIN [CapsPay].tc_timecard_day tcDay
-				--	on tcHeader.timecard_header_id = tcDay.timecard_header_id
-				--		and tcDay.Is_Deleted = 0
+			 INNER JOIN [CapsPay].tc_timecard_day tcDay
+					on tcHeader.timecard_header_id = tcDay.timecard_header_id
+						and tcDay.Is_Deleted = 0
     --                    AND tcHeader.Is_Deleted = 0
              INNER JOIN [CapsPay].tc_fringe billing
                      ON tcHeader.Timecard_header_Id = billing.Timecard_header_Id
---					 and tcDay.Timecard_Day_Id = billing.Timecard_Day_Id
+					 and tcDay.Timecard_Day_Id = billing.Timecard_Day_Id
                         AND billing.Is_Deleted = 0
              INNER JOIN [CapsPay].fr_fringe_line frLine
                      ON billing.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id
              INNER JOIN [CapsPay].fr_fringe_type frType
                      ON frLine.Fr_Fringe_type_Id = frType.Fr_Fringe_type_Id
-                     AND frType.fringe_sub_type LIKE '%IAP%'
+             INNER JOIN [CapsPay].hg_schedule_occupation hgScheduleOcc
+                     ON COALESCE(billing.Schedule_Occupation_Id, tcDay.Schedule_Occupation_Id) = hgScheduleOcc.Schedule_Occupation_Id
+             INNER JOIN [CapsPay].hg_schedule hgSchedule
+                     ON hgScheduleOcc.Schedule_Id = hgSchedule.Schedule_Id
+             INNER JOIN [CapsPay].hg_union_contract unCont
+                     ON hgSchedule.Union_Contract_Id = unCont.Union_Contract_Id
+             INNER JOIN [CapsPay].ax_union_local unLocal
+                     ON unCont.Union_Local_Id = unLocal.Union_Local_Id
+             INNER JOIN [CapsPay].hg_contract cont
+                     ON unCont.Contract_Id = cont.Contract_Id
+			 INNER JOIN [Capspay].Hg_Contract_Type ct 
+					ON ct.contract_type_id = cont.contract_type_id
+             INNER JOIN [CapsPay].hg_union_contract_benefit_group unContBenefit
+                     ON unCont.Union_Contract_Id = unContBenefit.Union_Contract_Id
+                        AND unContBenefit.Is_Deleted = 0
+             INNER JOIN [CapsPay].cc_benefit_group BenefitGroup
+                    ON unContBenefit.Benefit_Group_Id = BenefitGroup.Benefit_Group_Id
+                       AND BenefitGroup.Is_Deleted = 0
+				   WHERE BenefitGroup.Benefit_Group='MPIPHP'
 			group by tcHeader.timecard_header_id
 
 
