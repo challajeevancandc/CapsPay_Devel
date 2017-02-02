@@ -334,7 +334,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		me.otRuleId = null;
 		me.currentEffectiveDate = null;
 		me.lookupReference('effectiveDateList').getStore().removeAll();
-		me.reloadGrid(me.lookupReference('otRulesGrid'), me.lookupReference('otRulesForm'));
+		me.lookupReference('otRulesGrid').getStore().clearFilter();
+		me.lookupReference('otRulesGrid').getStore().load();
 		me.lookupReference('otRulesForm').reset();
 
 		me.createInitialDetailRecord();
