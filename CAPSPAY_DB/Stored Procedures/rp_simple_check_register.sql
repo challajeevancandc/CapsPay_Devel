@@ -579,7 +579,7 @@ AS
                                                             AND Deduction.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                AND Tcha.is_deleted = 0
-      GROUP      BY
+	 GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
         isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), 0)
 
@@ -945,10 +945,7 @@ AS
         Chk.check_number,
         payment_order
 
-      --chk.payment_number,
-      --chk.ps_payment_id
-      --chk.payment_number,
-      --chk.ps_payment_id
+
       -- Make all values zero if payment status is Void
       UPDATE #tmp_scr
       SET    #tmp_scr.calcd_net = 0,
@@ -965,7 +962,9 @@ AS
              #tmp_scr.nontaxable_gross = 0
       WHERE  #tmp_Scr.is_reissued_to = 0
              AND #tmp_Scr.payment_status = 'V'
-             AND #tmp_Scr.check_amount = 0;
+             AND #tmp_Scr.check_amount = 0
+		   AND Payment_type='C'
+		   
 
       --	---------------------------------    
       --	calc the net and flag variances (with some exceptions)
