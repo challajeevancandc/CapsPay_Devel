@@ -2,9 +2,7 @@ CREATE PROCEDURE [capspay].[rp_local_tax_deposit](@Pcorp             VARCHAR(50)
                                                   @Ptaxstate         VARCHAR(2),-- Tax state    
                                                   @Plocaltax         VARCHAR(50),-- Local - city or municipality selection
                                                   @Pclient_From      VARCHAR(50),
-                                                  @Pclient_To        VARCHAR(50),
                                                   @Pproject_From     VARCHAR(50),
-                                                  @Pproject_To       VARCHAR(50),
                                                   @Pssn_From         VARCHAR(50),
                                                   @Pssn_To           VARCHAR(50),
                                                   @Pcheckdate_From   VARCHAR(50),
