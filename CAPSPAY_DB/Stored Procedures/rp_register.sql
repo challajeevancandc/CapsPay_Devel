@@ -1665,7 +1665,12 @@ AS
                   FROM   #tmp_iwr_keys) AS iwr_keys
       INNER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = iwr_keys.pay_sheet_id
                                           AND pp.is_deleted = 0
-      WHERE      isnull(PP.payment_status, '') != 'V'
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON pp.timecard_header_void_id = Tcha.timecard_header_id
+                                                               AND Tcha.is_deleted = 0
+      WHERE      (pp.ps_payment_void_from_id IS NULL
+                   OR (pp.payment_status = 'V'
+                       AND ISNULL(Tcha.adjustment_type,'') != 'CREDIT_DEBIT')
+				   )
       GROUP      BY
         iwr_keys.pay_sheet_id
 
@@ -1938,7 +1943,8 @@ AS
                                                                AND Tcha.is_deleted = 0
       WHERE      (Payment.ps_payment_void_from_id IS NULL
                    OR (Payment.payment_status = 'V'
-                       AND Tcha.adjustment_type != 'CREDIT_DEBIT'))
+                       AND ISNULL(Tcha.adjustment_type,'') != 'CREDIT_DEBIT')
+				   )
       GROUP      BY
         #tmp_Iwr_Keys.pay_sheet_id
 
@@ -2051,9 +2057,11 @@ AS
                 #tmp_Iwrc_Tab.ded_rate,
                 isnull(#tmp_Iwrc_Tab.ded_gross, 0) AS ded_gross
       FROM      #tmp_iwr_register
-      LEFT JOIN #tmp_chk_seq ON #tmp_Iwr_Register.pay_sheet_id = #tmp_Chk_Seq.pay_sheet_id
+      LEFT JOIN #tmp_chk_seq ON #tmp_Iwr_Register.pay_sheet_id = #tmp_Chk_Seq.pay_sheet_id	 
+	 AND #tmp_Iwr_Register.ps_payment_id = #tmp_Chk_Seq.ps_payment_id
       LEFT JOIN #tmp_iwrc_tab ON #tmp_Iwr_Register.pay_sheet_id = #tmp_Iwrc_Tab.pay_sheet_id
-                                 AND #tmp_Iwr_Register.ps_payment_id = #tmp_Chk_Seq.ps_payment_id
+	 
+                                 
       ORDER     BY
         #tmp_Iwr_Register.order_by_1,
         #tmp_Iwr_Register.order_by_2,
