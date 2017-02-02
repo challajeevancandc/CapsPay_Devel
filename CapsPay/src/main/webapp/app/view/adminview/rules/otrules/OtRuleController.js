@@ -161,6 +161,12 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 							multiplierCount++;
 						});
 						me.nextMultiplier = multiplierCount;
+					} else {
+						otMultiplierForm.reset();
+						me.lookupReference('dayCode5Form').reset();
+						me.lookupReference('dayCode6Form').reset();
+						me.lookupReference('dayCode7Form').reset();
+						me.lookupReference('dayCodeHForm').reset();
 					}
 
 					console.log('Multipliers Used:', multiplierCount);
@@ -223,7 +229,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				if (rMultiplier)
 					rMultiplier.setVisible(true);
 			}
-			var dayCodes = ['5', '6', '7', 'H']
+			var dayCodes = ['5', '6', '7', 'H'];
 
 			for (var i = 0; i < dayCodes.length; i++ ) {
 				var dayCodeFormId = 'dayCode' + dayCodes[i] + 'Form';
@@ -295,8 +301,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	updateDetailId : function(formValues, isNewRecordWithSameOtRuleId) {
 		var otRuleHeaderDetailDtoList = formValues.otRuleHeaderDto.otRuleHeaderDetailDtoList;
 		for (var i = 0; i < otRuleHeaderDetailDtoList.length; i++ ) {
-			otRuleHeaderDetailDtoList[i].otRuleDetailId = null;
 			if (isNewRecordWithSameOtRuleId) {
+				otRuleHeaderDetailDtoList[i].otRuleDetailId = null;
+				for (var j = 0; j < otRuleHeaderDetailDtoList[i].otRuleMultiplierDetailList.length; j++ ) {
+					otRuleHeaderDetailDtoList[i].otRuleMultiplierDetailList[j].ruleMultiplierDetailId = null;
+				}
 				otRuleHeaderDetailDtoList[i].otRuleHeaderId = null;
 				formValues.otRuleHeaderDto.otRuleHeaderId = null;
 			}
@@ -320,8 +329,16 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+
+		me.formFieldValues = '';
+		me.otRuleId = null;
+		me.currentEffectiveDate = null;
 		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.reloadGrid(me.lookupReference('otRulesGrid'), me.lookupReference('otRulesForm'));
+		me.lookupReference('otRulesForm').reset();
+
+		me.createInitialDetailRecord();
+
 	},
 
 	prepareRequestObject : function() {
@@ -412,7 +429,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 							ruleMultiplier : rMultiplier.getValue(),
 							ruleHours : rHours.getValue(),
 							ruleSortIndex : cnt
-						}
+						};
 
 						multiplierList.push(newMultiplier);
 					}
