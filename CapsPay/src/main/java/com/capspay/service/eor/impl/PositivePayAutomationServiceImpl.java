@@ -25,8 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.PositivePayAutomationDao;
 import com.capspay.dto.eor.PositivePayAutomationFileDto;
 import com.capspay.service.eor.PositivePayAutomationService;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
+import com.capspay.utils.SftpService;
 
 @Transactional
 @Service(value = "positivePayAutomationService")
@@ -42,6 +44,12 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 	
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	SftpService sftpService;
+	
+	@Autowired
+	EmailService emailService;
 
 	@Override
 	public List<PositivePayAutomationFileDto> getPositivePayAutomationDataList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filter, Integer eorId) throws Exception {
@@ -94,8 +102,12 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 			BufferedWriter bfw = null;
 			BigDecimal totalChecksAmount = BigDecimal.ZERO;
 			
+			boolean isSuccess = false; 
+			File sourceFileName = null;
+			
 			try {
-				bfw = new BufferedWriter(new FileWriter(new File(directoryName, uniqueFileName)));
+				sourceFileName = new File(directoryName, uniqueFileName);
+				bfw = new BufferedWriter(new FileWriter(sourceFileName));
 				for (PositivePayAutomationFileDto positivePayAutomationDto : positivePayFileData) {
 					String positivePayFileRecord = StringUtils.rightPad(positivePayAutomationDto.getEmployeeBankAccountNumber(), 18, EMPTY_STRING) 
 							+ StringUtils.rightPad(positivePayAutomationDto.getEmployeeBankRouteNumber(), 17, EMPTY_STRING)
@@ -109,14 +121,35 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 					totalChecksAmount = totalChecksAmount.add(positivePayAutomationDto.getCheckAmount());
 					positivePayFileDto.getCheckNumbers().add(positivePayAutomationDto.getCheckNumber());
 				}
+				
+				isSuccess = true;
 			} catch (IOException e) {
 				e.printStackTrace();
 			} finally {
 				IOUtils.closeQuietly(bfw);
 			}
-			positivePayFileDto.setTotalChecksAmount(totalChecksAmount);
-			positivePayFileDto.setGeneratedFileName(uniqueFileName);
-			positivePayFileDto.setCheckCount(positivePayFileData.size());
+			
+			if (isSuccess) {
+				// Send file to VL traders using SFTP
+				try {
+					sftpService.sendFile(environment.getProperty("POS_PAY_USER_NAME"),
+							environment.getProperty("POS_PAY_USER_PASSWD"),
+							environment.getProperty("VLTRADER_SFTP_URL"),
+							Integer.parseInt(environment.getProperty("VLTRADER_SFTP_PORT")), 
+							environment.getProperty("DD_DIRECTORY"), sourceFileName);
+				} catch (Exception e) {
+					isSuccess = false;
+					e.printStackTrace();
+				}
+			}
+			
+			if (isSuccess) {
+				positivePayFileDto.setTotalChecksAmount(totalChecksAmount);
+				positivePayFileDto.setGeneratedFileName(uniqueFileName);
+				positivePayFileDto.setCheckCount(positivePayFileData.size());
+			} else {
+				positivePayFileDto = null;
+			}
 		}
 		
 		return positivePayFileDto;
