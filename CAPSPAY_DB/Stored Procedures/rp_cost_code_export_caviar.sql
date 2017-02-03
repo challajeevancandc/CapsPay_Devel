@@ -16,22 +16,24 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
 /*
-
-
-	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000482199',
-	@P_Invoice_Number_To  = '1000482199',
+1000648518
+1000651638
+1000646028
+1000646270
+	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000648518',
+	@P_Invoice_Number_To  = '1000648518',
 	@P_Rpt_Format = 'TXT',
 	@P_User_Id = 707,
 	@P_Eor_Id = 1; 
 
-	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000482199',
-	@P_Invoice_Number_To  = '1000482199',
+	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000651638',
+	@P_Invoice_Number_To  = '1000651638',
 	@P_Rpt_Format = 'TXT',
 	@P_User_Id = 707,
 	@P_Eor_Id = 1; 
 
-	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000572428',
-	@P_Invoice_Number_To  = '1000572428',
+	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000650018',
+	@P_Invoice_Number_To  = '1000650018',
 	@P_Rpt_Format = 'TXT',
 	@P_User_Id = 707,
 	@P_Eor_Id= 1; 
@@ -114,7 +116,17 @@ AS
            fringe_section_category   VARCHAR(50),
            cattype                   VARCHAR(10),
 		   employee_phone			 VARCHAR(20),
-		   employee_birthdate        DATETIME
+		   employee_birthdate        DATETIME,
+		   class_abs                 INT,
+		   class_flag                CHAR(1),
+		   transaction_amount_abs	 DECIMAL(18, 2),
+		   transaction_amount_flag   CHAR(1),
+		   earnings_units_abs        DECIMAL(18, 2),
+		   earnings_units_flag       CHAR(1),
+		   rate_abs                  DECIMAL(18, 2),
+		   rate_flag                 CHAR(1),
+		   transaction_amount_2_abs	 DECIMAL(18, 2),
+		   transaction_amount_2_flag CHAR(1),
         )
 
       CREATE TABLE #texport
@@ -346,7 +358,17 @@ AS
                    week_ending_date,
                    original_week_ending_date,
                    fringe_section_category,
-                   cattype)
+                   cattype,
+				   class_abs,
+				   class_flag,
+				   transaction_amount_abs,
+				   transaction_amount_flag,
+				   earnings_units_abs,
+				   earnings_units_flag,
+				   rate_abs,
+				   rate_flag,
+				   transaction_amount_2_abs,
+				   transaction_amount_2_flag)
       SELECT    record_type,
                 invoice_number,
                 invoice_date,
@@ -371,7 +393,7 @@ AS
                  END) AS tk1,
                 fringe_code,
                 social_security,
-                formatted_social_security,
+                SUBSTRING(formatted_social_security+SPACE(11), 1, 7) + 'xxxx',
                 masked_social_security,
                 idEor_employee,
                 employee_name,
@@ -432,7 +454,17 @@ AS
                    ELSE
                      'PAYROLL FRINGES'
                  END) AS fringe_section_category,
-                isnull(cattype, ' ')
+                isnull(cattype, ' '),
+			    CASE WHEN overtime_amount > 0 THEN 0 ELSE 1 END,
+				' ',
+				ABS(ISNULL(transaction_amount, 0)),
+				CASE WHEN ISNULL(transaction_amount, 0) < 0 THEN '}' ELSE '0' END,
+				ABS(ISNULL(earnings_units, 0)),
+				CASE WHEN ISNULL(earnings_units, 0) < 0 THEN '}' ELSE '0' END,
+				ABS(ISNULL(rate, 0)),
+				CASE WHEN ISNULL(rate, 0) < 0 THEN '}' ELSE '0' END,
+				ABS(ISNULL(transaction_amount, 0)),
+				CASE WHEN ISNULL(transaction_amount, 0) < 0 THEN '}' ELSE '0' END
       FROM      #tworking
       LEFT JOIN Cl_Client ON Cl_Client.Client_Id = #tworking.idclient;
 
@@ -496,7 +528,18 @@ AS
              cattype,
 			 MIN(ISNULL(rate, 0.00)) as rate,
 			 employee_phone,
-			 employee_birthdate
+			 employee_birthdate,
+			 max(class_abs) as class_abs,
+			 max(class_flag) as class_flag,
+			 sum(earnings_units) as earnings_units,
+			 sum(transaction_amount_abs) as transaction_amount_abs,
+			 max(transaction_amount_flag) as transaction_amount_flag,
+			 sum(earnings_units_abs) earnings_units_abs,
+			 MAX(earnings_units_flag) as earnings_units_flag,
+			 MAX(rate_abs) as rate_abs,
+			 MAX(rate_flag) as rate_flag,
+			 SUM(transaction_amount_2_abs) transaction_amount_2_abs,
+			 MAX(transaction_amount_2_flag) transaction_amount_2_flag
       INTO   #tresultearnings
       FROM   #tresult
       WHERE  record_type = 'Earnings'
@@ -548,7 +591,18 @@ AS
              employee_zip,
 			 MIN(ISNULL(rate, 0.00)) as rate,
 			 employee_phone,
-			 employee_birthdate
+			 employee_birthdate,
+			 max(class_abs) as class_abs,
+			 max(class_flag) as class_flag,
+			 sum(earnings_units) as earnings_units,
+			 sum(transaction_amount_abs) as transaction_amount_abs,
+			 max(transaction_amount_flag) as transaction_amount_flag,
+			 sum(earnings_units_abs) earnings_units_abs,
+			 MAX(earnings_units_flag) as earnings_units_flag,
+			 MAX(rate_abs) as rate_abs,
+			 MAX(rate_flag) as rate_flag,
+			 SUM(transaction_amount_2_abs) transaction_amount_2_abs,
+			 MAX(transaction_amount_2_flag) transaction_amount_2_flag
       INTO   #tresultfringes
       FROM   #tresult
       WHERE  isnull((record_type), '') <> 'Earnings'
@@ -591,41 +645,50 @@ AS
              ELSE
                LEFT(CONVERT(VARCHAR, #tresultearnings.invoice_date, 1)+SPACE(8), 8)
              END), 
-			 #tresultearnings.pono,
+			 SUBSTRING(ISNULL(#tresultearnings.pono, '')+SPACE(10), 1, 7),
+			 SUBSTRING(CONCAT(
 			 isnull(RTRIM(LTRIM(#tresultearnings.cattype)), ' '), 
 			 ': ',
-			 [CapsPay].rpad(UPPER(isnull((#tresultearnings.occupation), '')), 30, ' '), @Swgv_Field_Delimiter, 
+			 isnull(#tresultearnings.occupation, '') + SPACE(30)),
+			  1, 10),
 			 '12',
 			 RIGHT('0000' + isnull((#tresultearnings.tk1), '0000') , 4),
-			 isnull((#tresultearnings.masked_social_security), ''), 
-			left(isnull(CONVERT(VARCHAR, #tresultearnings.employee_name), SPACE(25)), 25),
+			 SUBSTRING(isnull((#tresultearnings.formatted_social_security), SPACE(11)), 1, 11),
+			substring(isnull(CONVERT(VARCHAR, #tresultearnings.employee_name), SPACE(25))+SPACE(25), 1, 25),
 			'00010',
-			CASE WHEN isnull(#tresultearnings.transaction_amount, 0) < 0 THEN '}' ELSE '0' END,
-			#tresultearnings.rate,
-			'/HR',
+			CASE WHEN isnull(#tresultearnings.transaction_amount, 0) < 0 THEN '}' ELSE '' END,
+			/*  SELECT SUBSTRING(FORMAT(ISNULL(80000000, 0), '00000'), 1, 5)  
+			 SELECT SUBSTRING(FORMAT(ISNULL(-80000000, 0), '00000'), 1, 5)  
+				SELECT SUBSTRING(FORMAT(ISNULL(0, 0), '00000'), 1, 5)  
+				SELECT SUBSTRING(FORMAT(ISNULL(NULL, 0), '00000'), 1, 5)  
+				SELECT CONVERT(VARCHAR(20), ISNULL(40.0, 0))
+				SELECT RIGHT(CONCAT('00000000', REPLACE(FORMAT(ISNULL(40.255, 0), '000000000000.00'), '.', '')), 8)
+			*/
+			-- SUBSTRING(CONVERT(VARCHAR(20), ISNULL(#tresultearnings.earnings_units, 0)), 1, 8),
+			RIGHT(CONCAT('00000000', REPLACE(FORMAT(ISNULL(#tresultearnings.earnings_units, 0), '000000000000.00'), '.', '')), 7),
+			CASE WHEN isnull(#tresultearnings.transaction_amount, 0) < 0 THEN '}' ELSE '' END,
+			SUBSTRING(CONCAT(CONVERT(VARCHAR(20), ISNULL(#tresultearnings.rate, 0)), '/HR', SPACE(15)), 1, 8),
+			CASE WHEN isnull(#tresultearnings.transaction_amount, 0) < 0 THEN '}' ELSE '' END,
 			'000000000',
-			RIGHT(
-			 REPLACE(
-			 '000000000' +
-             CONVERT(
-				VARCHAR(MAX), ROUND(isnull(#tresultearnings.transaction_amount, 0), 2)
-			 ), '.', ''), 9)
-			 ,
+		    CASE WHEN isnull(#tresultearnings.transaction_amount, 0) < 0 THEN '}' ELSE '0' END,
+			-- SUBSTRING(FORMAT(isnull(#tresultearnings.transaction_amount, 0), '00000000'), 1, 9), 
+			RIGHT(CONCAT('0000000000', REPLACE(FORMAT(ISNULL(#tresultearnings.transaction_amount, 0), '000000000000.00'), '.', '')), 9),
+			CASE WHEN isnull(#tresultearnings.transaction_amount, 0) < 0 THEN '}' ELSE '' END,
 			RIGHT('0000000000' + isnull(CONVERT(VARCHAR, #tresultearnings.check_number), ''), 10), 
 			 (CASE                                                                                                                                                                                            
 				WHEN
 					#tresultearnings.check_date IS NULL THEN SPACE(8)
-				ELSE format(#tresultearnings.check_date, 'MM/dd/yyyy')
+				ELSE format(#tresultearnings.check_date, 'MM/dd/yy')
              END), 
-			 LEFT(isnull((#tresultearnings.employee_address1), SPACE(50)) + SPACE(50), 50), 
-			 LEFT(isnull((#tresultearnings.employee_address2), SPACE(50)) + SPACE(50), 50), 
-			 LEFT(isnull((#tresultearnings.employee_city), SPACE(50)) + SPACE(50), 50), 
-			 LEFT(isnull((#tresultearnings.employee_state), SPACE(2)) + SPACE(2), 2), 
-             LEFT(isnull((#tresultearnings.employee_zip), SPACE(15)) + SPACE(15), 15), 
+			 SUBSTRING(isnull((#tresultearnings.employee_address1), SPACE(50)) + SPACE(50), 1, 50), 
+			 SUBSTRING(isnull((#tresultearnings.employee_address2), SPACE(50)) + SPACE(50), 1, 50), 
+			 SUBSTRING(isnull((#tresultearnings.employee_city), SPACE(50)) + SPACE(50), 1, 50), 
+			 SUBSTRING(isnull((#tresultearnings.employee_state), SPACE(2)) + SPACE(2), 1, 2), 
+             SUBSTRING(LEFT(isnull(#tresultearnings.employee_zip, SPACE(15)), 5) + SPACE(15), 1, 15), 
 			 SPACE(31),
-			 LEFT(isnull((#tresultearnings.employee_phone), SPACE(16)) + SPACE(16), 16), 
-			 LEFT(isnull((YEAR(#tresultearnings.employee_birthdate)), SPACE(4)) + SPACE(4), 4), 
-			 SPACE(162),
+			 SUBSTRING(isnull((#tresultearnings.employee_phone), SPACE(16)) + SPACE(16), 1, 16), 
+			 SUBSTRING(convert(char(4), isnull((YEAR(#tresultearnings.employee_birthdate)), SPACE(4))) + SPACE(4), 1, 4), 
+			 SPACE(160),
 			 '"')
       FROM   #tresultearnings
       ORDER  BY
@@ -647,41 +710,40 @@ AS
              ELSE
                LEFT(CONVERT(VARCHAR, #tresultfringes.invoice_date, 1)+SPACE(8), 8)
              END), 
-			 #tresultfringes.pono,
+			 SUBSTRING(ISNULL(#tresultfringes.pono, '')+SPACE(10), 1, 7),
 			 isnull(RTRIM(LTRIM(#tresultfringes.cattype)), ' '), 
 			 ': ',
-			 [CapsPay].rpad(UPPER(isnull((#tresultfringes.occupation), '')), 30, ' '), @Swgv_Field_Delimiter, 
+			 substring(isnull(#tresultfringes.occupation, '') + SPACE(30), 1, 7), 
 			 '12',
 			 RIGHT('0000' + isnull((#tresultfringes.tk1), '0000') , 4),
-			 isnull((#tresultfringes.masked_social_security), ''), 
-			left(isnull(CONVERT(VARCHAR, #tresultfringes.employee_name), SPACE(25)), 25),
+			SUBSTRING(isnull((#tresultfringes.formatted_social_security), SPACE(11)), 1, 11),
+			SUBSTRING(isnull(CONVERT(VARCHAR, #tresultfringes.employee_name), SPACE(25)) + SPACE(25), 1, 25),
 			'00010',
 			CASE WHEN isnull(#tresultfringes.transaction_amount, 0) < 0 THEN '}' ELSE '0' END,
-			#tresultfringes.rate,
-			'/HR',
+			SUBSTRING('00000', 1, 5),
+			CASE WHEN isnull(#tresultfringes.transaction_amount, 0) < 0 THEN '}' ELSE '0' END,
+			-- SUBSTRING(CONVERT(VARCHAR(20), ISNULL(#tresultfringes.rate, 0)) + '/HR' + SPACE(15), 1, 8),
+			SUBSTRING(CONCAT(CONVERT(VARCHAR(20), ISNULL(#tresultfringes.rate, 0)), '/HR', SPACE(15)), 1, 8),
 			'000000000',
-			RIGHT(
-			 REPLACE(
-			 '000000000' +
-             CONVERT(
-				VARCHAR(MAX), ROUND(isnull(#tresultfringes.transaction_amount, 0), 2)
-			 ), '.', ''), 9)
-			 ,
+			CASE WHEN isnull(#tresultfringes.transaction_amount, 0) < 0 THEN '}' ELSE '0' END,
+--			SUBSTRING(FORMAT(isnull(#tresultfringes.transaction_amount, 0), '000000000'), 1, 9),
+			RIGHT(CONCAT('0000000000', REPLACE(FORMAT(ISNULL(#tresultfringes.transaction_amount, 0), '000000000000.00'), '.', '')), 9),
+		    CASE WHEN isnull(#tresultfringes.transaction_amount, 0) < 0 THEN '}' ELSE '' END,
 			RIGHT('0000000000' + isnull(CONVERT(VARCHAR, #tresultfringes.check_number), ''), 10), 
 			 (CASE                                                                                                                                                                                            
 				WHEN
 					#tresultfringes.check_date IS NULL THEN SPACE(8)
-				ELSE format(#tresultfringes.check_date, 'MM/dd/yyyy')
+				ELSE format(#tresultfringes.check_date, 'MM/dd/yy')
              END), 
-			 LEFT(isnull((#tresultfringes.employee_address1), SPACE(50)) + SPACE(50), 50), 
-			 LEFT(isnull((#tresultfringes.employee_address2), SPACE(50)) + SPACE(50), 50), 
-			 LEFT(isnull((#tresultfringes.employee_city), SPACE(50)) + SPACE(50), 50), 
-			 LEFT(isnull((#tresultfringes.employee_state), SPACE(2)) + SPACE(2), 2), 
-             LEFT(isnull((#tresultfringes.employee_zip), SPACE(15)) + SPACE(15), 15), 
+			 SUBSTRING(isnull((#tresultfringes.employee_address1), SPACE(50)) + SPACE(60), 1, 50), 
+			 SUBSTRING(isnull((#tresultfringes.employee_address2), SPACE(50)) + SPACE(60), 1, 50), 
+			 SUBSTRING(isnull((#tresultfringes.employee_city), SPACE(50)) + SPACE(60), 1, 50), 
+			 SUBSTRING(isnull((#tresultfringes.employee_state), SPACE(2)) + SPACE(10), 1, 2), 
+             SUBSTRING(LEFT(isnull((#tresultfringes.employee_zip), SPACE(15)), 5) + SPACE(20), 1, 15), 
 			 SPACE(31),
-			 LEFT(isnull((#tresultfringes.employee_phone), SPACE(16)) + SPACE(16), 16), 
-			 LEFT(isnull((YEAR(#tresultfringes.employee_birthdate)), SPACE(4)) + SPACE(4), 4), 
-			 SPACE(162),
+			 SUBSTRING(isnull((#tresultfringes.employee_phone), SPACE(16)) + SPACE(16), 1, 16), 
+			 SUBSTRING(CONVERT(CHAR(4), isnull((YEAR(#tresultfringes.employee_birthdate)), SPACE(4))) + SPACE(4), 1, 4), 
+			 SPACE(160),
 			 '"')
       FROM   #tresultfringes
       ORDER  BY
@@ -693,7 +755,7 @@ AS
       INSERT #texport
              (record_order,
               data_record)
-      SELECT 2 AS record_order, '"<<<<<EOF>>>>>"'
+      SELECT 3 AS record_order, '"<<<<<EOF>>>>>"'
 
 
       SELECT data_record
@@ -702,6 +764,11 @@ AS
         record_order,
         rec_id
 
+--	SELECT * FROM #tresult;
+-- SELECT * FROM #tresultearnings;
+--	SELECT * FROM #tresultfringes;
+
+		
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
