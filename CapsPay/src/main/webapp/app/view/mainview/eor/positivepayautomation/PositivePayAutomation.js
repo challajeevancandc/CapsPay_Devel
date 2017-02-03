@@ -117,12 +117,6 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			minWidth : 200,
 			flex : 1,
 			filterField : true
-		},{
-			text : 'Employee Route Number',
-			dataIndex : 'employerBankRouteNumber',
-			minWidth : 100,
-			flex : 1,
-			filterField : true
 		} /*
 			 * , { text : 'Bank Account Number', dataIndex : 'employeeBankAccountNumber', minWidth : 100, flex : 1, filterField : true },{ text : 'Bank Route Number', dataIndex : 'employeeBankRouteNumber', minWidth : 100, flex : 1, filterField : true }
 			 */],
