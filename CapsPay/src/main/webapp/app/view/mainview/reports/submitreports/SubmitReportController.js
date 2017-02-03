@@ -101,7 +101,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					};
 					break;
 				case 'LOOKUPRADIO':
-					fields = me.createRadioGroup(paramsList[i], i);
+					if (paramsList[i].get('parameterName') == 'pEmployeeTypeRB') {
+						fields = me.createEmployeeTypeRadioGroup(paramsList[i], i);
+					} else {
+						fields = me.createRadioGroup(paramsList[i], i);
+					}
 					break;
 				case 'GENERICTEXT':
 					fields = me.createGenericTextField(paramsList[i], i);
@@ -109,7 +113,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				case 'SEARCHRANGE':
 					if (paramsList[i].get('parameterName') == 'pSSN') {
 						fields = me.createSSNTextFieldRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
-					}if (paramsList[i].get('parameterName') == 'pLastName' || paramsList[i].get('parameterName') == 'pPayType' || paramsList[i].get('parameterName') == 'pPayPeriod') {
+					} else if (paramsList[i].get('parameterName') == 'pLastName' || paramsList[i].get('parameterName') == 'pPayType' || paramsList[i].get('parameterName') == 'pPayPeriod') {
 						fields = me.createTextFieldSearch(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					} else {
 						fields = me.createTextFieldRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
@@ -890,6 +894,23 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		}
 	},
 
+	createEmployeeTypeRadioGroup : function(record, i, defaultValues) {
+		var radioGrp = Ext.create('Ext.form.FieldSet', {
+			title : record.get('parameterPrompt'),
+			autoHeight : true,
+			// layout : 'hbox',
+			items : [{
+				xtype : 'radiogroup',
+				columns: 7,
+	            vertical: true,
+				reference : 'rdGrp' + i
+			}]
+		});
+
+		this.requestRadioGroupItems(record, 'rdGrp' + i);
+		return radioGrp;
+	},
+	
 	createRadioGroup : function(record, i, defaultValues) {
 		var radioGrp = Ext.create('Ext.form.FieldSet', {
 			title : record.get('parameterPrompt'),
