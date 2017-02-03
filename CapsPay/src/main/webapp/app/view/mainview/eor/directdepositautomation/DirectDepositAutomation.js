@@ -129,6 +129,13 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			flex : 1,
 			filterField : true
 		}, {
+			text : 'Check Date',
+			dataIndex : 'checkDate',
+			flex : 1,
+			minWidth : 100,
+			filterField : true
+		
+		}, {
 			text : 'Check Amount',
 			dataIndex : 'checkAmount',
 			flex : 1,

@@ -52,6 +52,8 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String achBatchControlServiceClassCode;
 	private String achFileControlRecordType;
 	private String employerBankAccountNumber;
+	private String checkDate;
+	
 	
 	private List<Integer> checkNumbers = new ArrayList<Integer>();;
 	
@@ -399,6 +401,14 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setEmployerBankAccountNumber(String employerBankAccountNumber) {
 		this.employerBankAccountNumber = employerBankAccountNumber;
+	}
+
+	public String getCheckDate() {
+		return checkDate;
+	}
+
+	public void setCheckDate(String checkDate) {
+		this.checkDate = checkDate;
 	}
 
 }
