@@ -27,8 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.DirectDepositAutomationDao;
 import com.capspay.dto.eor.DirectDepositAutomationDto;
 import com.capspay.service.eor.DirectDepositAutomationService;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
+import com.capspay.utils.SftpService;
 
 @Transactional
 @Service(value = "directDepositAutomationService")
@@ -45,6 +47,12 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 	
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	SftpService sftpService;
+	
+	@Autowired
+	EmailService emailService;
 
 	@Override
 	public List<DirectDepositAutomationDto> getDirectDepositAutomationList(Integer bankId, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit, String filter, Integer eorId) throws Exception {
@@ -110,9 +118,12 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			String directDepositRecordFooterLine2 = EMPTY_STRING;
 			String directDepositRecordFooterLine3 = EMPTY_STRING;
 			
+			boolean isSuccess = false; 
+			File sourceFileName = null;
 			
 			try {
-				bfw = new BufferedWriter(new FileWriter(new File(directoryName, uniqueFileName)));
+				sourceFileName = new File(directoryName, uniqueFileName);
+				bfw = new BufferedWriter(new FileWriter(sourceFileName));
 				Integer sequenceNumber = 1;
 				
 				// Header lines
@@ -120,6 +131,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						+ ddInfo.getAchFileHeaderPriorityCode()  
 						+ StringUtils.leftPad(ddInfo.getAchFileHeaderImmediateDestination(), 10, EMPTY_STRING)
 						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOrigin(), 10, EMPTY_STRING) 
+						+ ddInfo.getAchBatchHeaderCompanyId()
 						+ yymmddhhmm.format(new Date()) 
 						+ "A094101" 
 						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateDestinationName().toUpperCase(), 23, EMPTY_STRING)
@@ -201,19 +213,36 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				bfw.write(StringUtils.rightPad(directDepositRecordFooterLine2, 94, EMPTY_STRING));
 				bfw.write("\r\n");
 				bfw.write(StringUtils.rightPad(directDepositRecordFooterLine3, 94, EMPTY_STRING));
-				
+				isSuccess = true;
 			} catch (IOException e) {
 				e.printStackTrace();
 			} finally {
 				IOUtils.closeQuietly(bfw);
 			}
 			
-			// TODO : Send file to VL traders
+			if (isSuccess) {
+				// Send file to VL traders using SFTP
+				try {
+					sftpService.sendFile(environment.getProperty("DD_USER_NAME"),
+							environment.getProperty("DD_USER_PASSWD"),
+							environment.getProperty("VLTRADER_SFTP_URL"),
+							Integer.parseInt(environment.getProperty("VLTRADER_SFTP_PORT")), 
+							environment.getProperty("DD_DIRECTORY"), sourceFileName);
+				} catch (Exception e) {
+					isSuccess = false;
+					e.printStackTrace();
+				}
+			}
 			
 			// TODO : Email communication to group
-			directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
-			directDepositAutomation.setGeneratedFileName(uniqueFileName);
-			directDepositAutomation.setCheckCount(directDepositData.size());
+			
+			if (isSuccess) {
+				directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
+				directDepositAutomation.setGeneratedFileName(uniqueFileName);
+				directDepositAutomation.setCheckCount(directDepositData.size());
+			} else {
+				directDepositAutomation = null;
+			}
 		}
 		
 		return directDepositAutomation;
