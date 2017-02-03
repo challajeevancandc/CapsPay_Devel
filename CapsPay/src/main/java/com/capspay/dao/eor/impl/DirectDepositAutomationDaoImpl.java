@@ -1,5 +1,6 @@
 package com.capspay.dao.eor.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +75,13 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 	@Override
 	public void updateChecksAsSentToBank(List<Integer> checkNumbers) {
 		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
-		sessionTemplate.update("directDepositAutomationSqlMap.updateChecksAsSentToBank", checkNumbers);
+		
+		int numOfChecks = checkNumbers.size();
+		int increament = 200;
+		// update only hundred checks 
+		for (int i = 0; i < numOfChecks; i += increament) {
+			sessionTemplate.update("directDepositAutomationSqlMap.updateChecksAsSentToBank", checkNumbers.subList(i, Math.min(numOfChecks, i + increament)));
+		}
 	}
 		
 }
