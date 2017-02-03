@@ -1583,7 +1583,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var batchHeaderCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
 		var formValues = projectEmployeeForm;
-		formValues.contractId = me.lookupReference('contractNameCmb').getValue();
+		var contractNameCmb = me.lookupReference('contractNameCmb');
+		formValues.contractId = contractNameCmb.getValue();
+		if (contractNameCmb.getSelectedRecord()) {
+			formValues.isSickTimeAccrual = contractNameCmb.getSelectedRecord().get('isSickTimeAccrual');
+		}
 		// Union
 		formValues.contractUnionId = me.lookupReference('contractUnoinLocalCmb').getValue();
 		formValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
