@@ -1069,11 +1069,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				Ext.apply(hourcardGross.data, form.getValues());
 
 				var contractComboDetail = me.lookupReference('contractCombo').getSelectedRecord();
-				if (contractComboDetail && contractComboDetail.get('isSickTimeAccrual') == 0) {
-					hourcardGross.set('sickTimeHours', '0.00');
-				} else {
-					hourcardGross.set('isSickTimeAccrual', contractComboDetail.get('isSickTimeAccrual'));
-					hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
+				var isOverrideSickTimeHours = me.lookupReference('overrideSickTimeHours').getValue();
+				if (!isOverrideSickTimeHours) {
+					if (contractComboDetail && contractComboDetail.get('isSickTimeAccrual') == 0) {
+						hourcardGross.set('sickTimeHours', '0.00');
+					} else {
+						hourcardGross.set('isSickTimeAccrual', contractComboDetail.get('isSickTimeAccrual'));
+						hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
+					}
 				}
 				
 				if (me.timecardHeaderId != null && me.timecardHeaderId > 0) {
