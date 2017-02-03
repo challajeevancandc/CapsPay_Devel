@@ -320,7 +320,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					uncheckedValue : 0,
 					reference : 'sickTimeAccrualCheckBox',
 					name : 'isSickTimeAccrual',
-					labelClsExtra : 'timecardCls'
+					labelClsExtra : 'timecardCls',
+					hidden : true
 				}]
 			}, {
 				xtype : 'fieldcontainer',

@@ -296,9 +296,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						uncheckedValue : 0,
 						reference : 'sickTimeAccrualCheckBox',
 						name : 'isSickTimeAccrual',
+						hidden : true/*,
 						listeners : {
 							change : 'onSickTimeAccrualChange'
-						}						
+						}*/						
 					}]
 				}, {
 					xtype : 'fieldcontainer',

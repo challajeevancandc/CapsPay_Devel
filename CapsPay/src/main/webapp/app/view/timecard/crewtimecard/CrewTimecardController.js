@@ -2288,6 +2288,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				sickTimeAccrualCheckBox.setValue(0);
 			}
 		}
+		sickTimeAccrualCheckBox.setHidden(true);
 		/*
 		 * if (me.getFloatValue(timecardHeaderRecord.get('guaranteeHours')) > 0 && me.getFloatValue(timecardHeaderRecord.get('guaranteeHours')) <= 24) { me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours')); } else { if
 		 * (timecardHeaderRecord.get('guaranteeHours') > 0 && timecardHeaderRecord.get('guaranteeHours') > 24) { me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours')); } }
@@ -4911,7 +4912,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			} else {
 				crewTimecardData.isAllowPayBelowScale = me.crewTimecardData.isAllowPayBelowScale;
 			}
-
+			crewTimecardData.isSickTimeAccrual = me.crewTimecardData.isSickTimeAccrual;
 			// timecard type
 			if (me.timecardType != null) {
 				crewTimecardData.timecardType = me.timecardType;
@@ -4919,7 +4920,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.prevTimecardType = me.prevTimecardType;
 				crewTimecardData.prevTimecardTypeId = me.getTimecardTypeId(me.prevTimecardType);
 			}
-
+			
 			// logged in user info
 			crewTimecardData.updateUser = Helper.getLoginUserId();
 			crewTimecardData.startOfWeek = Ext.Date.format(new Date(crewTimecardData.startOfWeek), 'Y-m-d');
