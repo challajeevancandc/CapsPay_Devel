@@ -341,22 +341,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 			}
 		});
+		//Everytime sick time accrual will hidden and setting value based on contract setup
 		if (hourcardDetail.isSickTimeAccrual == 1 && Helper.isInternalUser()) {
-			Permission.getIsMasterAdmin() ? me.lookupReference('sickTimeAccrualCheckBox').show() : me.lookupReference('sickTimeAccrualCheckBox').hide();
-			me.lookupReference('sickTimeAccrualCheckBox').setValue((hourcardDetail.isSickTimeAccrual == 1 ? true : false));
+			/*Permission.getIsMasterAdmin() ? me.lookupReference('sickTimeAccrualCheckBox').show() : me.lookupReference('sickTimeAccrualCheckBox').hide();
+			me.lookupReference('sickTimeAccrualCheckBox').setValue((hourcardDetail.isSickTimeAccrual == 1 ? true : false));*/
 			Permission.getIsMasterAdmin() ? me.lookupReference('overrideSickTimeHours').show() : me.lookupReference('overrideSickTimeHours').hide();
 			hourcardDetail.isSickTimeAccrual == 1 ? me.lookupReference('sickTimeHoursField').show() : me.lookupReference('sickTimeHoursField').hide();
 		} else {
-			if (hourcardDetail.isSickTimeAccrualForBatch == 0) {
+			/*if (hourcardDetail.isSickTimeAccrualForBatch == 0) {
 				me.lookupReference('sickTimeAccrualCheckBox').hide();
 			} else {
 				me.lookupReference('sickTimeAccrualCheckBox').show();
 			}
-			me.lookupReference('sickTimeAccrualCheckBox').setValue(false);
+			me.lookupReference('sickTimeAccrualCheckBox').setValue(false);*/
 			me.lookupReference('overrideSickTimeHours').hide();
 			me.lookupReference('sickTimeHoursField').hide();
 		}
-
+		me.lookupReference('sickTimeAccrualCheckBox').hide();
+		
 		if (hourcardDetail.isCfwtExemptForBatch == 1) {
 			me.lookupReference('isCwftExemptCheckBox').show();
 			me.lookupReference('isCwftExemptCheckBox').setValue(true);
@@ -2167,17 +2169,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		} else {
 			me.lookupReference('isCwftExemptCheckBox').hide();
 		}
-		if (hourcardHeader.isSickTimeAccrualForProject == 1) {
+		//Every time Sick time accrual flag will hidden and setting value based on contract setup
+		me.lookupReference('sickTimeAccrualCheckBox').hide();
+		/*if (hourcardHeader.isSickTimeAccrualForProject == 1) {
 			me.lookupReference('sickTimeAccrualCheckBox').show();
 			me.lookupReference('sickTimeAccrualCheckBox').setValue(Permission.getIsMasterAdmin());
 			me.lookupReference('overrideSickTimeHours').show();
 			sickTimeHoursField.disable();
-		} else {
+		} else { 
 			me.lookupReference('sickTimeAccrualCheckBox').hide();
 			me.lookupReference('sickTimeAccrualCheckBox').setValue(false);
 			me.lookupReference('overrideSickTimeHours').hide();
 			sickTimeHoursField.disable();
-		}
+		}*/
+		
 		// me.lookupReference('sickTimeAccrualCheckBox').setValue(hourcardHeader.isSickTimeAccrualForProject == 1 ? 1 : 0);
 		/*
 		 * if(hourcardHeader.isSickTimeAccrualForProject == 1) { me.lookupReference('sickTimeHoursField').disable(); me.lookupReference('sickTimeAccrualCheckBox').show(); me.lookupReference('sickTimeAccrualCheckBox').setValue(Permission.getIsMasterAdmin()); } else {
