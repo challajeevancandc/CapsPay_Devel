@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 500,// Helper.getDefaultPageSize(),
+			pageSize : 5000,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
 			proxy : {
