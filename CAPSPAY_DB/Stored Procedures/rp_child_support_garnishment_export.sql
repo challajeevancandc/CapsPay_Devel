@@ -44,9 +44,9 @@ AS
                  garn.case_identifier,
                  iif(garn.state = 'CA', '06000', '0') AS fips_code,
                  ps.ssn,
-                 ps.first_name,
-                 ps.last_name,
-                 CONVERT(BIGINT, ROUND(pd.amount, 2) * 100) AS amount,
+                 REPLACE(ps.first_name,',','') AS first_name,
+                 REPLACE(ps.last_name,',','') AS last_name,
+                 CONVERT(BIGINT, ROUND(SUM(pd.amount), 2) * 100) AS amount,
                  0 AS Medical_Indicator,
                  iif(emp.status = 'A', 1, 0) AS employment_indicator
       FROM       Capspay.Ps_Deduction pd
@@ -65,6 +65,13 @@ AS
                  AND ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
                  AND (@P_Client_Id IS NULL
                        OR ig.client_id = @P_Client_Id)
+	 GROUP BY garn.state,
+                 garn.case_identifier,
+                 iif(garn.state = 'CA', '06000', '0'),
+                 ps.ssn,
+                 REPLACE(ps.first_name,',',''),
+                 REPLACE(ps.last_name,',',''),
+                 iif(emp.status = 'A', 1, 0)
 
       SELECT data_record
       FROM   (SELECT concat('H', @V_Delimiter, @V_Profile_Name, @V_Delimiter, 'CSV') AS data_record
