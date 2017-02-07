@@ -461,11 +461,11 @@ AS
       ORDER  BY
         clientname,
         agregatedbyvalue,
-        batch,
+        costcode,
+	   batch,
         cpjn,
         cpjndesc,
         categorytype,
-        costcode,
         employee
 
       IF OBJECT_ID('tempdb..#tOutput') IS NOT NULL
