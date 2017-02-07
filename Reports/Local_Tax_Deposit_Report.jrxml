@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Local_Tax_Deposit_Report" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="5177f6b0-e566-48b6-b590-741644c01dd3">
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="334"/>
+	<property name="ireport.y" value="116"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -324,7 +324,7 @@ $P{pUserId}]]>
 					<reportElement uuid="f9a07ba3-7bc8-4ac6-af56-2be533996d72" x="0" y="2" width="113" height="14" backcolor="#CCCCCC"/>
 				</rectangle>
 				<textField>
-					<reportElement uuid="7cbd718f-9471-4c1d-b4c8-dedf9b55815a" x="1" y="3" width="112" height="13"/>
+					<reportElement uuid="7cbd718f-9471-4c1d-b4c8-dedf9b55815a" x="0" y="3" width="112" height="13"/>
 					<textElement>
 						<font isBold="true"/>
 					</textElement>
@@ -396,7 +396,7 @@ $P{pUserId}]]>
 			<band height="12">
 				<printWhenExpression><![CDATA[$F{crectype}.equals( "02-paydtl" )]]></printWhenExpression>
 				<staticText>
-					<reportElement uuid="5da14dd4-8f4a-4b6a-91fe-5946d4e94f63" x="1" y="1" width="51" height="10"/>
+					<reportElement uuid="5da14dd4-8f4a-4b6a-91fe-5946d4e94f63" x="1" y="0" width="51" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true" isUnderline="true"/>
 					</textElement>
@@ -437,7 +437,7 @@ $P{pUserId}]]>
 			<band height="16">
 				<printWhenExpression><![CDATA[$F{crectype}.equals( "ZZ-liabdet" )]]></printWhenExpression>
 				<staticText>
-					<reportElement uuid="6ea7c338-f697-4246-a208-99f8d4d7c77d" x="92" y="0" width="20" height="14"/>
+					<reportElement uuid="6ea7c338-f697-4246-a208-99f8d4d7c77d" x="86" y="0" width="20" height="14"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -458,14 +458,14 @@ $P{pUserId}]]>
 					<text><![CDATA[State]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="7a69ab9e-bfde-4349-9dad-17dba5a816dd" x="325" y="0" width="51" height="10"/>
+					<reportElement uuid="7a69ab9e-bfde-4349-9dad-17dba5a816dd" x="323" y="0" width="53" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Country]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="40195fa2-dcbb-48bd-88e6-83eaa78d0eda" x="377" y="0" width="84" height="10"/>
+					<reportElement uuid="40195fa2-dcbb-48bd-88e6-83eaa78d0eda" x="377" y="0" width="88" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -635,14 +635,14 @@ $P{pUserId}]]>
 			<band height="12">
 				<printWhenExpression><![CDATA[$F{crectype}.equals( "ZZ-liabdet" )]]></printWhenExpression>
 				<textField pattern="#,##0.00">
-					<reportElement uuid="3914ee27-29e2-4c5e-81f1-c71adf664f80" x="461" y="0" width="44" height="11"/>
+					<reportElement uuid="3914ee27-29e2-4c5e-81f1-c71adf664f80" x="465" y="0" width="42" height="11"/>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{crectype_group_subtotal_amount}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="6aea2fe2-87c8-41df-8cd4-d14f4b9bfd32" x="287" y="0" width="146" height="11"/>
+					<reportElement uuid="6aea2fe2-87c8-41df-8cd4-d14f4b9bfd32" x="303" y="0" width="146" height="11"/>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
@@ -676,8 +676,7 @@ $P{pUserId}]]>
 		<groupFooter>
 			<band height="14">
 				<printWhenExpression><![CDATA[($P{pAggregateBy}.equals( "Employee" ) || ($P{pAggregateBy}.equals( "Employee with Check" )&&$V{employee_check_count}!=1))
- && $F{crectype}.equals( "01-chkdtl" )
-]]></printWhenExpression>
+ && $F{crectype}.equals( "01-chkdtl" )]]></printWhenExpression>
 				<staticText>
 					<reportElement uuid="a58ca305-2796-4aa3-9a3c-d3c1ec0c63db" x="69" y="3" width="53" height="10"/>
 					<textElement textAlignment="Right">
@@ -887,7 +886,7 @@ $P{pUserId}]]>
 		<band height="11">
 			<printWhenExpression><![CDATA[$F{crectype}.equals( "02-paydtl" )]]></printWhenExpression>
 			<textField>
-				<reportElement uuid="7cdfe76c-fdc8-4e48-9f25-f85f21002876" x="7" y="0" width="43" height="10"/>
+				<reportElement uuid="7cdfe76c-fdc8-4e48-9f25-f85f21002876" x="1" y="0" width="51" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -938,7 +937,7 @@ $P{pUserId}]]>
 			</line>
 		</band>
 		<band height="12">
-			<printWhenExpression><![CDATA[$F{crectype}.equals( "04-adjdtl" ) && (!($F{employee_type}.equals("ZZ")||$F{employee_type}.equals("ZZZZ"))&& $F{crectype}.equals( "ZZ-liabdet" ))]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{crectype}.equals( "04-adjdtl" ) && !(($F{employee_type}.equals("ZZ")||$F{employee_type}.equals("ZZZZ"))&& $F{crectype}.equals( "ZZ-liabdet" ))]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="5f2086a1-b7e1-4bfd-b044-38f2f75eeac7" x="7" y="1" width="43" height="10"/>
 				<textElement>
@@ -961,7 +960,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{nlwt}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="4c819d87-50a8-4faf-bfc1-6eee25124fd5" x="71" y="1" width="34" height="10"/>
+				<reportElement uuid="4c819d87-50a8-4faf-bfc1-6eee25124fd5" x="92" y="1" width="34" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -991,21 +990,21 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yy">
-				<reportElement uuid="c9dc7cc7-bb2e-4958-8e39-7682b6d2e579" x="81" y="0" width="36" height="10"/>
+				<reportElement uuid="c9dc7cc7-bb2e-4958-8e39-7682b6d2e579" x="86" y="0" width="36" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{check_date}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="af3ba147-0b56-4b65-9ff6-2506bb142a3d" x="136" y="0" width="127" height="10"/>
+				<reportElement uuid="af3ba147-0b56-4b65-9ff6-2506bb142a3d" x="136" y="0" width="121" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{l_description}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="d1287a6d-dedb-4233-976d-dd9697744d28" x="269" y="0" width="47" height="10"/>
+				<reportElement uuid="d1287a6d-dedb-4233-976d-dd9697744d28" x="265" y="0" width="51" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -1019,14 +1018,14 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{country}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="e5cab5a2-62ef-4232-937c-48b56a6dfc60" x="383" y="0" width="77" height="10"/>
+				<reportElement uuid="e5cab5a2-62ef-4232-937c-48b56a6dfc60" x="377" y="0" width="88" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{l_calculated_on}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="c0b8c4e1-5457-453c-9179-38a45c95e1c2" x="462" y="0" width="43" height="10"/>
+				<reportElement uuid="c0b8c4e1-5457-453c-9179-38a45c95e1c2" x="465" y="0" width="42" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
