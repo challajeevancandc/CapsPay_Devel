@@ -2295,6 +2295,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// No Gap between days
 				tcd.setGridDayNumber(prevTcd.getWorkDayNum());
 				tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
+				if (StringUtils.isBlank(prevTcd.getPrevWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(prevTcd.getPrevWorkStatus())) {
+					htgDetails.setConsecutiveIdleDays(1);
+					htgDetails.setIdleDays(1);
+					
+					// Previous 2 days are Idle
+					if (previousTimecardDetails.size() > 1
+							&& (StringUtils.isBlank(previousTimecardDetails.get(1).getPrevWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(previousTimecardDetails.get(1).getPrevWorkStatus()))) {
+						tcd.setGridDayNumber(0);
+						tcd.setGridConsecutiveDay(0);
+					} 
+				}
 			} else if (prevTcd.getDayGap() <= -2) {
 				// Two day gap - Always break the week
 				if (htgDetails.getIsSundayDay7() == 0) {
