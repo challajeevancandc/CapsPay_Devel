@@ -2,8 +2,8 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Payroll Check Register" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="6a3babec-822f-4f4b-af48-3571fc09dfed">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.200000000000005"/>
-	<property name="ireport.x" value="701"/>
+	<property name="ireport.zoom" value="1.6528925619834747"/>
+	<property name="ireport.x" value="126"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -229,7 +229,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<variableExpression><![CDATA[$F{deduction_amount}]]></variableExpression>
 	</variable>
 	<variable name="subTotal10" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
-		<variableExpression><![CDATA[(!$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{check_amount} : $F{deposit_amount}) : $F{check_amount}.add($F{deposit_amount}) ]]></variableExpression>
+		<variableExpression><![CDATA[($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{check_amount} : $F{deposit_amount}) : $F{check_amount}.add($F{deposit_amount})]]></variableExpression>
 	</variable>
 	<variable name="subTotal11" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
 		<variableExpression><![CDATA[$F{corp_gross}]]></variableExpression>
@@ -321,10 +321,17 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<variableExpression><![CDATA[($P{pAggregateBy} == null | $P{pAggregateBy}.compareTo("Invoice") == 0 ? "Invoice Group: " + $F{aggregate_by} + "     Invoice(s): " + $F{invoice_numbers} : $P{pAggregateBy} + ": " + $F{aggregate_by})]]></variableExpression>
 	</variable>
 	<variable name="subTotal13" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
-		<variableExpression><![CDATA[(!$F{payment_status}.equals("V")) ? $F{check_amount} : new BigDecimal(0)]]></variableExpression>
+		<variableExpression><![CDATA[(($F{payment_status} == null || !$F{payment_status}.equals("V")) && !$F{payment_type}.equals("") && $F{payment_type}.equals("C")) ? $F{check_amount} : new BigDecimal(0)
+
+
+]]></variableExpression>
 	</variable>
 	<variable name="subTotal14" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
-		<variableExpression><![CDATA[(!$F{payment_status}.equals("V")) ? $F{deposit_amount} : new BigDecimal(0)]]></variableExpression>
+		<variableExpression><![CDATA[(($F{payment_status} == null || !$F{payment_status}.equals("V")) && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{deposit_amount} : new BigDecimal(0)
+
+
+
+]]></variableExpression>
 	</variable>
 	<variable name="line_check_net" class="java.math.BigDecimal" resetType="Group" resetGroup="paySheet">
 		<variableExpression><![CDATA[$V{ps_check_amount}.subtract
@@ -377,7 +384,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<initialValueExpression><![CDATA[$F{check_amount} == null && $F{deposit_amount} == null ? new BigDecimal(0) : $F{check_amount}.add($F{deposit_amount})]]></initialValueExpression>
 	</variable>
 	<variable name="ps_calc_net" class="java.math.BigDecimal" resetType="Group" resetGroup="paySheet" calculation="Sum">
-		<variableExpression><![CDATA[(($F{check_amount} == null && $F{deposit_amount} == null ? new BigDecimal(0) : ((!$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{check_amount} : $F{deposit_amount}) : $F{check_amount}.add($F{deposit_amount})))).subtract
+		<variableExpression><![CDATA[(($F{check_amount} == null && $F{deposit_amount} == null ? new BigDecimal(0) : (($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{check_amount} : $F{deposit_amount}) : $F{check_amount}.add($F{deposit_amount})))).subtract
 (
    ($F{total_gross} == null ? new BigDecimal(0) : $F{total_gross}).subtract
     (
@@ -386,10 +393,10 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 )]]></variableExpression>
 	</variable>
 	<variable name="repTotal13" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[(!$F{payment_status}.equals("V")) ? $F{check_amount} : new BigDecimal(0)]]></variableExpression>
+		<variableExpression><![CDATA[(($F{payment_status} == null || !$F{payment_status}.equals("V")) && !$F{payment_type}.equals("") && $F{payment_type}.equals("C")) ? $F{check_amount} : new BigDecimal(0)]]></variableExpression>
 	</variable>
 	<variable name="repTotal14" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[(!$F{payment_status}.equals("V")) ? $F{deposit_amount} : new BigDecimal(0)]]></variableExpression>
+		<variableExpression><![CDATA[(($F{payment_status} == null || !$F{payment_status}.equals("V")) && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{deposit_amount} : new BigDecimal(0)]]></variableExpression>
 	</variable>
 	<variable name="repTotal1" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{taxable_gross}]]></variableExpression>
@@ -419,7 +426,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<variableExpression><![CDATA[$F{deduction_amount}]]></variableExpression>
 	</variable>
 	<variable name="repTotal10" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[((!$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{check_amount} : $F{deposit_amount}) : $F{check_amount}.add($F{deposit_amount}))]]></variableExpression>
+		<variableExpression><![CDATA[(($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{check_amount} : $F{deposit_amount}) : $F{check_amount}.add($F{deposit_amount}))]]></variableExpression>
 	</variable>
 	<variable name="repTotal11" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{corp_gross}]]></variableExpression>
@@ -1297,7 +1304,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textElement textAlignment="Right" verticalAlignment="Top">
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
 				</textElement>
-				<textFieldExpression><![CDATA[(!$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{check_amount} : $F{deposit_amount}) : ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0 ? $F{check_amount} : $F{deposit_amount}) ]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{check_amount} : $F{deposit_amount}) : ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0 ? $F{check_amount} : $F{deposit_amount})]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="13">
