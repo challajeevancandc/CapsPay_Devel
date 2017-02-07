@@ -1,10 +1,7 @@
 CREATE PROCEDURE [CapsPay].[rp_fringe_recap_xls] @Poffice            VARCHAR(50),
-                                                 @Pclient_From       VARCHAR(50),
-                                                 @Pclient_To         VARCHAR(50),
-                                                 @Pproject_From      VARCHAR(50),
-                                                 @Pproject_To        VARCHAR(50),
-                                                 @Pcpjob_From        VARCHAR(50),
-                                                 @Pcpjob_To          VARCHAR(50),
+                                                 @Pclient_From       VARCHAR(MAX),
+                                                 @Pproject_From      VARCHAR(MAX),
+                                                 @Pcpjob_From        VARCHAR(MAX),
                                                  @Pinvoicegroup_From VARCHAR(50),
                                                  @Pinvoicegroup_To   VARCHAR(50),
                                                  @Pinvoice_From      VARCHAR(50),
@@ -67,20 +64,11 @@ AS
       IF @Pclient_From = ''
         SET @Pclient_From = NULL;
 
-      IF @Pclient_To = ''
-        SET @Pclient_To = NULL;
-
       IF @Pproject_From = ''
         SET @Pproject_From = NULL;
 
-      IF @Pproject_To = ''
-        SET @Pproject_To = NULL;
-
       IF @Pcpjob_From = ''
         SET @Pcpjob_From = NULL;
-
-      IF @Pcpjob_To = ''
-        SET @Pcpjob_To = NULL;
 
       IF @Pinvoicegroup_From = ''
         SET @Pinvoicegroup_From = NULL;
