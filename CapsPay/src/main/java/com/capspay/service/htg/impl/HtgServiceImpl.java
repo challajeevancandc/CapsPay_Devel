@@ -2797,7 +2797,7 @@ public class HtgServiceImpl implements HtgService
 							punchData2.setStartTime(punchData2.getStartTime().add(diff));
 							punchData2.setPunchTime(diff);
 							punchData2.setIsCodGridChange(firstInGridChange);
-							dayPunchDataList.add(i++, punchData2);
+							dayPunchDataList.add(++i, punchData2);
 							firstInGridChange = 0;
 						} else {
 							if (pd.getIsCodGridChange() == 0) {
