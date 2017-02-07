@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.6528925619834747"/>
-	<property name="ireport.x" value="126"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -182,10 +182,32 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<initialValueExpression><![CDATA[]]></initialValueExpression>
 	</variable>
 	<variable name="aggregate_by_header" class="java.lang.String" resetType="Group" resetGroup="Aggregate By">
-		<variableExpression><![CDATA[$P{pAggregateBy} == null ? "Invoice Group: " + $F{aggregate_by}  + "     Invoice: " + $F{invoice_numbers} + "     Batch: " + $F{batches}  + "     Pay Date: " + (new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_date}) + "     " + "Work Dates: " + (new SimpleDateFormat("MM/dd/yyyy")).format($V{min_work_date})      + " - "      + (new SimpleDateFormat("MM/dd/yyyy")).format($V{max_work_date}):
-    ($P{pAggregateBy}.compareTo("Invoice") == 0 ? "Invoice Group: " + $F{aggregate_by}  + "     Invoice: " + $F{invoice_numbers} + "     Batch: " + $F{batches}  + "     Pay Date: " + (new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_date}) + "     "  + "Work Dates: " + (new SimpleDateFormat("MM/dd/yyyy")).format($V{min_work_date})      + " - "      + (new SimpleDateFormat("MM/dd/yyyy")).format($V{max_work_date}):
+		<variableExpression><![CDATA[$P{pAggregateBy} == null ? "Invoice Group: " + $F{aggregate_by}
++ "     Invoice: " + $F{invoice_numbers}
++ "     Batch: " + $F{batches}
++ "     Pay Date: " + ($F{pay_date} != null ? (new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_date}) : "" ) + "     "
+        + ($V{min_work_date} != null && $V{max_work_date} != null ? ("Work Dates: " + (new SimpleDateFormat("MM/dd/yyyy")).format($V{min_work_date})      + " - "
+        + (new SimpleDateFormat("MM/dd/yyyy")).format($V{max_work_date})) : "" ):
+    ($P{pAggregateBy}.compareTo("Invoice") == 0 ? "Invoice Group: " + $F{aggregate_by}
+        + "     Invoice: " + $F{invoice_numbers}
+        + "     Batch: " + $F{batches}
+        + "     Pay Date: " + ($F{pay_date} != null ? (new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_date}) : "" ) + "     "
+        + ($V{min_work_date} != null && $V{max_work_date} != null ? ("Work Dates: " + (new SimpleDateFormat("MM/dd/yyyy")).format($V{min_work_date})      + " - "
+        + (new SimpleDateFormat("MM/dd/yyyy")).format($V{max_work_date})) : "" ):
         $P{pAggregateBy} + ": " + $F{aggregate_by})]]></variableExpression>
-		<initialValueExpression><![CDATA[$P{pAggregateBy} == null ? "Invoice Group: " + $F{aggregate_by}  + "     Invoice: " + $F{invoice_numbers} + "     Batch: " + $F{batches}  + "     Pay Date: " + (new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_date}) + "     " + "Work Dates: " + (new SimpleDateFormat("MM/dd/yyyy")).format($V{min_work_date})      + " - "      + (new SimpleDateFormat("MM/dd/yyyy")).format($V{max_work_date}):     ($P{pAggregateBy}.compareTo("Invoice") == 0 ? "Invoice Group: " + $F{aggregate_by}  + "     Invoice: " + $F{invoice_numbers} + "     Batch: " + $F{batches}  + "     Pay Date: " + (new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_date}) + "     "  + "Work Dates: " + (new SimpleDateFormat("MM/dd/yyyy")).format($V{min_work_date})      + " - "      + (new SimpleDateFormat("MM/dd/yyyy")).format($V{max_work_date}):         $P{pAggregateBy} + ": " + $F{aggregate_by})]]></initialValueExpression>
+		<initialValueExpression><![CDATA[$P{pAggregateBy} == null ?
+    "Invoice Group: " + $F{aggregate_by}
+    + "     Invoice: " + $F{invoice_numbers}
+    + "     Batch: " + $F{batches}
+    + "     Pay Date: " + (new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_date}) + "     "
+    + ($V{min_work_date} != null && $V{max_work_date} != null ? "Work Dates: " + (new SimpleDateFormat("MM/dd/yyyy")).format($V{min_work_date})      + " - "      + (new SimpleDateFormat("MM/dd/yyyy")).format($V{max_work_date}) : "")
+    :     ($P{pAggregateBy}.compareTo("Invoice") == 0 ?
+        "Invoice Group: " + $F{aggregate_by}
+        + "     Invoice: " + $F{invoice_numbers}
+        + "     Batch: " + $F{batches}
+        + "     Pay Date: " + (new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_date}) + "     "
+        + ($V{min_work_date} != null && $V{max_work_date} != null ? "Work Dates: " + (new SimpleDateFormat("MM/dd/yyyy")).format($V{min_work_date})      + " - "      + (new SimpleDateFormat("MM/dd/yyyy")).format($V{max_work_date}) : "")
+        :         $P{pAggregateBy} + ": " + $F{aggregate_by})]]></initialValueExpression>
 	</variable>
 	<variable name="aggregate_by_footer" class="java.lang.String" resetType="Group" resetGroup="Aggregate By">
 		<variableExpression><![CDATA[$P{pAggregateBy} == null ? "Invoice Group: " + $F{aggregate_by}  + "     Invoice: " + $F{invoice_numbers} + "     Batch: " + $F{batches} :
@@ -321,17 +343,10 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<variableExpression><![CDATA[($P{pAggregateBy} == null | $P{pAggregateBy}.compareTo("Invoice") == 0 ? "Invoice Group: " + $F{aggregate_by} + "     Invoice(s): " + $F{invoice_numbers} : $P{pAggregateBy} + ": " + $F{aggregate_by})]]></variableExpression>
 	</variable>
 	<variable name="subTotal13" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
-		<variableExpression><![CDATA[(($F{payment_status} == null || !$F{payment_status}.equals("V")) && !$F{payment_type}.equals("") && $F{payment_type}.equals("C")) ? $F{check_amount} : new BigDecimal(0)
-
-
-]]></variableExpression>
+		<variableExpression><![CDATA[(($F{payment_status} == null || !$F{payment_status}.equals("V")) && !$F{payment_type}.equals("") && $F{payment_type}.equals("C")) ? $F{check_amount} : new BigDecimal(0)]]></variableExpression>
 	</variable>
 	<variable name="subTotal14" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
-		<variableExpression><![CDATA[(($F{payment_status} == null || !$F{payment_status}.equals("V")) && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{deposit_amount} : new BigDecimal(0)
-
-
-
-]]></variableExpression>
+		<variableExpression><![CDATA[(($F{payment_status} == null || !$F{payment_status}.equals("V")) && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{deposit_amount} : new BigDecimal(0)]]></variableExpression>
 	</variable>
 	<variable name="line_check_net" class="java.math.BigDecimal" resetType="Group" resetGroup="paySheet">
 		<variableExpression><![CDATA[$V{ps_check_amount}.subtract
