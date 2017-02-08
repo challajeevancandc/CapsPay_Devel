@@ -2,6 +2,9 @@ package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.HYPHEN;
+import static com.capspay.utils.ApplicationConstants.STR_PERIOD;
+import static com.capspay.utils.ApplicationConstants.STR_ZERO;
 import static com.capspay.utils.ApplicationConstants.UNDER_SCORE;
 
 import java.io.BufferedWriter;
@@ -38,6 +41,8 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 	
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd_HH_mm_ss");
 	SimpleDateFormat checkDateFormat = new SimpleDateFormat("MM/dd/yyyy");
+	SimpleDateFormat yyyymmdd = new SimpleDateFormat("yyyyMMdd");
+	SimpleDateFormat mmddyyyy = new SimpleDateFormat("MMddyyyy");
 
 	@Autowired
 	PositivePayAutomationDao positivePayAutomationDao;
@@ -101,26 +106,52 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 			String directoryName = environment.getProperty("PP_FILESERVER_OUTPATH");
 			BufferedWriter bfw = null;
 			BigDecimal totalChecksAmount = BigDecimal.ZERO;
-			
+			String positivePayHeaderRecord = EMPTY_STRING;
+			String positivePayFooterRecord = EMPTY_STRING;
 			boolean isSuccess = false; 
 			File sourceFileName = null;
+			Long sumOfCheckNumbers = 0L;
 			
+			PositivePayAutomationFileDto positivePayData = positivePayFileData.get(0);
 			try {
 				sourceFileName = new File(directoryName, uniqueFileName);
 				bfw = new BufferedWriter(new FileWriter(sourceFileName));
+				
+				// Header Record 
+				positivePayHeaderRecord = "DRS" 						// TODO : Change Header Record Label
+						+ "355" 										// TODO : Change Bank Number
+						+ positivePayData.getEmployeeBankAccountNumber()
+						+ yyyymmdd.format(new Date()); 					// + (1 + 8 + 1 + 44 + 236) blanks 
+				
+				bfw.write(StringUtils.rightPad(positivePayHeaderRecord, 316, EMPTY_STRING));
+				bfw.write("\r\n");
+				
+				//Payee Detail Records
 				for (PositivePayAutomationFileDto positivePayAutomationDto : positivePayFileData) {
-					String positivePayFileRecord = positivePayAutomationDto.getEmployeeBankAccountNumber() + "\t" 
-							+ positivePayAutomationDto.getEmployeeBankRouteNumber() + "\t"
-							+ positivePayAutomationDto.getCheckNumber().toString() + "\t"
-							+ positivePayAutomationDto.getCheckAmount() + "\t"
-							+ checkDateFormat.format(positivePayAutomationDto.getCheckDate()) + "\t"
-							+ positivePayAutomationDto.getPaymentTypeIndication() + "\t"
-							+ "\"" + positivePayAutomationDto.getPayee() + "\"";
-					bfw.write(positivePayFileRecord);
+					
+					String positivePayFileRecord = StringUtils.leftPad(positivePayAutomationDto.getCheckNumber().toString(), 10, STR_ZERO)
+							+ StringUtils.leftPad(positivePayAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO)
+							+ "355" 									// TODO : Change Bank Number
+							+ positivePayAutomationDto.getEmployeeBankAccountNumber()
+							+ mmddyyyy.format(positivePayAutomationDto.getCheckDate())
+							+ (positivePayAutomationDto.getPaymentTypeIndication().equals("I") ? EMPTY_SPACE : HYPHEN)
+							+ positivePayAutomationDto.getPayee();
+					bfw.write(StringUtils.rightPad(positivePayFileRecord, 316, EMPTY_STRING));
 					bfw.write("\r\n");
 					totalChecksAmount = totalChecksAmount.add(positivePayAutomationDto.getCheckAmount());
 					positivePayFileDto.getCheckNumbers().add(positivePayAutomationDto.getCheckNumber());
+					sumOfCheckNumbers = sumOfCheckNumbers + positivePayAutomationDto.getCheckNumber();
 				}
+				
+				// Footer Record
+				positivePayFooterRecord = "1EOF" 
+						+ EMPTY_SPACE
+						+ StringUtils.leftPad((positivePayFileData.size() + EMPTY_STRING), 5, STR_ZERO)
+						+ StringUtils.leftPad((EMPTY_SPACE), 20, EMPTY_SPACE) 	//20 blank spaces
+						+ StringUtils.leftPad(sumOfCheckNumbers.toString(), 10, STR_ZERO)
+						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO); 
+				
+				bfw.write(StringUtils.rightPad(positivePayFooterRecord, 316, EMPTY_STRING));
 				
 				isSuccess = true;
 			} catch (IOException e) {
