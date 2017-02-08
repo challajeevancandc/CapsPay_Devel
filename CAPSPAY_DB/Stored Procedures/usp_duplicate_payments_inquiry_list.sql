@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@P_Client_Id                 INT,
@@ -19,7 +19,8 @@ CREATE PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@P_Client_Id  
                                                                   @P_Offset                    SMALLINT,
                                                                   @P_Pagelimit                 SMALLINT)
 AS
-  BEGIN
+   BEGIN
+    
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -85,6 +86,7 @@ AS
                                                                          AND Sched_occ.is_deleted = 0
                   WHERE      Tch.is_deleted = 0
                              AND Pb.batch_type != 'Adjustment'
+					    AND pb.Batch_Type != 'Reissue-Checks'
                              AND Cl.client_id = @P_Client_Id
                              AND (@P_Work_Start_Date_From IS NULL
                                    OR (isnull(Tcg.work_start_date, Tcd.g_date) BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
@@ -123,6 +125,7 @@ AS
                   WHERE      Tch.is_deleted = 0
                              AND Tcg.timecard_day_id IS NULL
                              AND Pb.batch_type != 'Adjustment'
+					    AND pb.Batch_Type != 'Reissue-Checks'
                              AND Cl.client_id = @P_Client_Id
                              AND (@P_Work_Start_Date_From IS NULL
                                    OR (Tcg.work_start_date BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
@@ -159,6 +162,7 @@ AS
                                                                          AND Sched_occ.is_deleted = 0
                   WHERE      Tch.is_deleted = 0
                              AND Pb.batch_type != 'Adjustment'
+					    AND pb.Batch_Type != 'Reissue-Checks'
                              AND isnull(Tch.timecard_type_id, 0) != 5
                              AND Cl.client_id = @P_Client_Id
                              AND (@P_Work_Start_Date_From IS NULL
@@ -196,6 +200,7 @@ AS
                                                                          AND Sched_occ.is_deleted = 0
                   WHERE      Tch.is_deleted = 0
                              AND Pb.batch_type != 'Adjustment'
+					    AND pb.Batch_Type != 'Reissue-Checks'
                              AND isnull(Tch.timecard_type_id, 0) != 5
                              AND Cl.client_id = @P_Client_Id
                              AND (@P_Work_Start_Date_From IS NULL
@@ -326,6 +331,7 @@ AS
                                                                  AND Cpjn.is_deleted = 0
           WHERE           Tch.is_deleted = 0
                           AND Pb.batch_type != 'Adjustment'
+					 AND pb.Batch_Type != 'Reissue-Checks'
                           AND isnull(Tcg.work_start_date, Tcd.g_date) = Dpk.work_start_date
                           AND Emp.eor_employee_id = Dpk.eor_employee_id
                           AND Dpk.lines = 'gross'
@@ -413,6 +419,7 @@ AS
                           AND Tcg.timecard_day_id IS NULL
                           AND Dpk.timecard_day_id IS NULL
                           AND Pb.batch_type != 'Adjustment'
+					 AND pb.Batch_Type != 'Reissue-Checks'
                           AND Tcg.work_start_date = Dpk.work_start_date
                           AND Emp.eor_employee_id = Dpk.eor_employee_id
                           AND Dpk.lines = 'gross'
@@ -495,6 +502,7 @@ AS
                                                                  AND Cpjn.is_deleted = 0
           WHERE           Tch.is_deleted = 0
                           AND Pb.batch_type != 'Adjustment'
+					 AND pb.Batch_Type != 'Reissue-Checks'
                           AND isnull(Tch.timecard_type_id, 0) != 5
                           AND Tce.expense_date = Dpk.work_start_date
                           AND Emp.eor_employee_id = Dpk.eor_employee_id
@@ -583,6 +591,7 @@ AS
                                                                  AND Cpjn.is_deleted = 0
           WHERE           Tch.is_deleted = 0
                           AND Pb.batch_type != 'Adjustment'
+					 AND pb.Batch_Type != 'Reissue-Checks'
                           AND isnull(Tch.timecard_type_id, 0) != 5
                           AND Tco.other_pay_date = Dpk.work_start_date
                           AND Emp.eor_employee_id = Dpk.eor_employee_id
@@ -645,4 +654,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results
   END 
-GO
+
+
+
+
