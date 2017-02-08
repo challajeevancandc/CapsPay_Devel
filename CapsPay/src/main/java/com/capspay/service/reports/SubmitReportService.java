@@ -41,4 +41,6 @@ public interface SubmitReportService {
 	void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response);
 
 	void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception;
+	
+	void updateBatchInvoiceOffice(Long invoiceGroupId) throws Exception;
 }

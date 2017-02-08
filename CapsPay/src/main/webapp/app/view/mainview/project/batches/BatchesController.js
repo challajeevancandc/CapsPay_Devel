@@ -945,7 +945,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var formFieldValues = me.prepareRequestObject();
 		var selectedRecord = me.currentGrid.getSelection()[0];
 
-		if (selectedRecord != null && selectedRecord != undefined) {
+		if (formFieldValues.batchId && selectedRecord != null && selectedRecord != undefined) {
 			formFieldValues.isEtcBatch = selectedRecord.getData().isEtcBatch;
 			formFieldValues.source = selectedRecord.getData().source;
 		}

@@ -2238,11 +2238,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 	}
+	
+	@Override
+	public void updateBatchInvoiceOffice(Long invoiceGroupId) throws Exception {
+		logger.info("SubmitReportServiceImpl -> updateBatchInvoiceOffice");
+		submitReportDao.updateBatchInvoiceOffice(invoiceGroupId);
+	}
+	
 	public String getBatchEntryAuditReportName(Integer projectId) {
 		return submitReportDao.getBatchEntryAuditReportName(projectId);
 	}
-	
-	
 	
 	public GtnCalculationService getGtnCalculationService() {
 		return gtnCalculationService;
@@ -2251,4 +2256,5 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public void setGtnCalculationService(GtnCalculationService gtnCalculationService) {
 		this.gtnCalculationService = gtnCalculationService;
 	}
+
 }

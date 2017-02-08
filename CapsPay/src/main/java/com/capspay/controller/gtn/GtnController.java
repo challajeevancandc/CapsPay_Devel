@@ -78,6 +78,7 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public PreInvoiceAuditDto generateReports(@RequestBody PreInvoiceAuditDto preInvoiceAudit) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
+		submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
 		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
 		return preInvoiceAudit;
 	}
@@ -98,8 +99,8 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 			});*/
+			submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
 			submitReportService.generateReports(preInvoiceAuditDto, false);
-		
 		}
 		return "success";
 	}
@@ -133,6 +134,7 @@ public class GtnController  extends ErrorHandlingController {
 				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
 				invoiceData.setEorId((int) job.getEorId());
 				try {
+					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
 					submitReportService.generateReports(invoiceData, true);
 				} catch (Exception e) {
 					e.printStackTrace();
