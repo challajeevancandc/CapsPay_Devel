@@ -42,7 +42,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 	public boolean processEmployeeGarnishments(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
 		logger.info("processEmployeeGarnishments - Started");
 		try {
-			BigDecimal prevGarnishmentAmount = BigDecimal.ZERO;
+			
 			List<GtnGarnishmentDto> garnishmentList = gtnCalculationService.getGarnishmentList(invoiceGroupId, payDate);
 			
 			List <GtnPsDeductionDto> employeeGarnishments = new ArrayList<GtnPsDeductionDto>();
@@ -57,6 +57,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 				while (garnishmentDto != null) {
 					BigDecimal netAmount = garnishmentDto.getNetAmount();
 					Integer eorEmployeeId = garnishmentDto.getEorEmployeeId();
+					
 					int prevGarnishmentTypeId = -1;
 					
 					BigDecimal totalCreditAmount = BigDecimal.ZERO;
@@ -116,10 +117,10 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							BigDecimal amountDue = garnishmentDto.getAmountDue();
 							
 							// Check whether YTD crossed
-							if (!(amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount().add(prevGarnishmentAmount)) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0) && netAmount.compareTo(garnishmentDto.getFedMinWage()) > 0) {
+							if (!(amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount()) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0) && netAmount.compareTo(garnishmentDto.getFedMinWage()) > 0) {
 								// Already met the limit, no need to process this garnishment
 								// If disposible income is less than the federal minimum wage
-								amountDue = amountDue.subtract(garnishmentDto.getYtdGarnishmentAmount().add(prevGarnishmentAmount));						
+								amountDue = amountDue.subtract(garnishmentDto.getYtdGarnishmentAmount());						
 								// Check for DUE amount
 								if (garnishmentAmount.compareTo(amountDue) > 0) {
 									garnishmentAmount = amountDue;
@@ -515,10 +516,10 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 						
 						if (garnishmentDto == null) {
 							break;
-						} else {
-							prevGarnishmentAmount = prevGarnishmentAmount.add(garnishmentDto.getPayPeriodAmount());
 						}
 					}
+					
+					
 					
 				}
 			}
