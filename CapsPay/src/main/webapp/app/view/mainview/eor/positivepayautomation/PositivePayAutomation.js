@@ -105,13 +105,13 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			flex : 1,
 			minWidth : 100,
 			filterField : true
-		}, {
+		}, /*{
 			text : 'Check Date',
 			dataIndex : 'checkDate',
 			minWidth : 100,
 			flex : 1,
 			filterField : true
-		}, {
+		},*/ {
 			text : 'Payee Name',
 			dataIndex : 'employeeName',
 			minWidth : 200,

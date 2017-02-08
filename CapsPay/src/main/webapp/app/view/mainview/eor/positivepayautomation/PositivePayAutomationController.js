@@ -66,8 +66,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 				positivePayFileData.employeeBankRouteNumber = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankRouteNumber');
 				positivePayFileData.checkNumber = selectedRecords[i].get('checkNumber');
 				positivePayFileData.checkAmount = selectedRecords[i].get('checkAmount');
-				//positivePayFileData.checkDate = selectedRecords[i].get('checkDate');
-				positivePayFileData.checkDate = Ext.util.Format.date(new Date(selectedRecords[i].get('checkDate')), Helper.getDefaultDateFormat());
+				positivePayFileData.checkDate = selectedRecords[i].get('checkDate'); //Ext.util.Format.date(new Date(selectedRecords[i].get('checkDate')), Helper.getDefaultDateFormat());
 				positivePayFileData.paymentTypeIndication = selectedRecords[i].get('paymentTypeIndication');
 				positivePayFileData.payee = selectedRecords[i].get('payee');
 				positivePayFileData.bankName = me.lookupReference('gridBankCmb').getSelectedRecord().get('bankNumber');

@@ -24,13 +24,10 @@ Ext.define('CapsPay.model.eor.PositivePayAutomation', {
 	}, {
 		name : 'paymentTypeIndication',
 		type : 'string'
-	}, {
+	}, /*{
 		name : 'checkDate',
-		type : 'date',
-		convert : function(v, record) {
-			return Ext.util.Format.date(new Date(record.data.checkDate), Helper.getDefaultDateFormat());
-		}
-	}, {
+		type : 'date'
+	},*/ {
 		name : 'employeeName',
 		type : 'string'
 	}, {
