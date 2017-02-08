@@ -49,4 +49,6 @@ public interface SubmitReportDao {
 	ReportComboDto getReportByDiskFormat(String diskFormat);
 
 	List<String> getInvoiceNumberByIg(Long invoiceGroupId);
+	
+	void updateBatchInvoiceOffice(Long invoiceGroupId);
 }

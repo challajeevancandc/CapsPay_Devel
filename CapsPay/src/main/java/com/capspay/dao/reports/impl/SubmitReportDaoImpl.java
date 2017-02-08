@@ -297,8 +297,14 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		return sessionTemplate.selectList("reportSqlMap.getInvoiceNumberByIg", invoiceGroupId);
 	}
 	
+	@Override
+	public void updateBatchInvoiceOffice(Long invoiceGroupId) {
+		logger.info("SubmitReportDaoImpl -> updateBatchInvoiceOffice");
+		sessionTemplate.update("reportSqlMap.updateBatchInvoiceOffice", invoiceGroupId);
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
 }
