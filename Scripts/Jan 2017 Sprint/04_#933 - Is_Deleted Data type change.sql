@@ -6,7 +6,8 @@
 --AND tp.name='bit'
 
 
-
+Drop Index IX_Tc_Timecard_Gross_Is_Pensionable_Is_Deleted ON CapsPay.Tc_Timecard_Gross
+GO
 Drop Index IX_Tc_Timecard_Gross_Is_Compable_Is_Deleted ON CapsPay.Tc_Timecard_Gross
 GO
 Drop Index Ix_tc_timecard_gross_is_deleted ON CapsPay.Tc_Timecard_Gross
@@ -277,4 +278,6 @@ GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Timecard_Header_Id_Is_Deleted ON CapsPay.Tc_Timecard_Deduction (  Timecard_Header_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Amount , Amount_Calculated_On , Batch_Deduction_Id , Calc_By , Calc_Rate , Created_On , Deduction_Date , Deduction_Type_Id , Eor_Employee_Deduction_Id , Eor_Employee_Garnishment_Id , Eor_Employee_Minor_Trust_Fund_Id , Is_Not_Taken , Is_One_Time_Deduction , Is_Zero_Net , Note , Pr_Vendor_Id , Timecard_Deduction_Id , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val , Union_Contract_Deduction_Id , Update_Count , Updated_By , Updated_On )   
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Deduction_Union_Contract_Deduction_Id_Is_One_Time_Deduction_Is_Deleted ON CapsPay.Tc_Timecard_Deduction (  Union_Contract_Deduction_Id ASC  , Is_One_Time_Deduction ASC  , Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id )   
+GO
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Is_Pensionable_Is_Deleted ON CapsPay.Tc_Timecard_Gross (  Is_Pensionable ASC  , Is_Deleted ASC  )   INCLUDE ( Contract_Id , G_Gross , G_Hours , G_Pension_Hours , Occupation_Id , Pay_Type_Id , Schedule_Occupation_Id , Timecard_Day_Id , Timecard_Header_Id , Union_Local_Id , Work_End_Date , Work_Start_Date , Work_State ) 
 GO
