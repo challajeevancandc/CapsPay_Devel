@@ -2865,12 +2865,12 @@ public class HtgServiceImpl implements HtgService
 				}
 			} 
 			
-			if (crewTimeCardHtgDetails.getIsCodChange() == 1 
-					&& !"DoubleMults".equals(codRule.getProcessOption())
-					&& !"PayAddlDay".equals(codRule.getProcessOption())
-					&& !"Day7_Curr".equals(codRule.getProcessOption()))  {
+			if (crewTimeCardHtgDetails.getIsCodChange() == 0)  {
 				tcd.setCodRuleName("COD Override");
+			} else {
+				tcd.setCodRuleName(codRule.getRuleName());
 			}
+			
 		} else {
 			
 			HtgCodRule codNextDayRule = crewTimeCardHtgDetails.getCodNextDayRules().get(tcd.getGridDate());
@@ -2916,18 +2916,12 @@ public class HtgServiceImpl implements HtgService
 						crewTimeCardHtgDetails.setIsCodChange(1);
 					}
 				}
-			}
-			
-			if (codNextDayRule != null && codNextDayRule.getIsChangeOut() == 1 && StringUtils.isNotBlank(codNextDayRule.getProcessOption()) 
-					&& !STR_NONE.equalsIgnoreCase(codNextDayRule.getProcessOption()) 
-					&& !"DoubleMults".equals(codNextDayRule.getProcessOption()) 	//Handled separately
-					&& !"PayAddlDay".equals(codNextDayRule.getProcessOption())  	//Handled separately
-					&& !"Day7_Curr".equals(codNextDayRule.getProcessOption())   	//Handled separately
-					
-					&& (codNextDayRule.getOutTimeOfDay().add(new BigDecimal("24.0")).compareTo(tempOut) < 0
-							&& (("MX".equalsIgnoreCase(codNextDayRule.getElapsedHoursCondition()) && codNextDayRule.getElapsedHours().compareTo(codNextDayRule.getOutTimeOfDay().subtract(tempIn)) > 0)
-									|| ("MN".equalsIgnoreCase(codNextDayRule.getElapsedHoursCondition()) && codNextDayRule.getElapsedHours().compareTo(codNextDayRule.getOutTimeOfDay().subtract(tempIn)) <= 0)))) {
 				
+				if (crewTimeCardHtgDetails.getIsCodChange() == 0)  {
+					tcd.setCodRuleName("COD Override");
+				} else {
+					tcd.setCodRuleName(codNextDayRule.getRuleName());
+				}
 			}
 			
 		}
