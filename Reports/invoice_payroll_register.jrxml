@@ -517,7 +517,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<text><![CDATA[Work Dates]]></text>
 				</staticText>
-				<textField evaluationTime="Group" evaluationGroup="G1-aggregate_by">
+				<textField evaluationTime="Group" evaluationGroup="G1-aggregate_by" isBlankWhenNull="true">
 					<reportElement uuid="56745ac2-aba6-49dd-8d47-854bfff4089e" x="50" y="0" width="151" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
