@@ -2794,7 +2794,7 @@ public class HtgServiceImpl implements HtgService
 							BeanUtils.copyProperties(punchData2, pd);
 							pd.setEndTime(pd.getEndTime().subtract(diff));
 							pd.setPunchTime(pd.getPunchTime().subtract(diff));
-							punchData2.setStartTime(punchData2.getStartTime().add(diff));
+							punchData2.setStartTime(pd.getEndTime());
 							punchData2.setPunchTime(diff);
 							punchData2.setIsCodGridChange(firstInGridChange);
 							dayPunchDataList.add(++i, punchData2);
@@ -2846,7 +2846,7 @@ public class HtgServiceImpl implements HtgService
 								BeanUtils.copyProperties(punchData2, pd);
 								pd.setPunchTime(pd.getPunchTime().subtract(diff));
 								pd.setEndTime(pd.getEndTime().subtract(diff));
-								punchData2.setStartTime(punchData2.getStartTime().add(diff));
+								punchData2.setStartTime(pd.getEndTime());
 								punchData2.setPunchTime(diff);
 								punchData2.setIsCodGridChange(firstOutGridChange);
 								dayPunchDataList.add(++i, punchData2);
