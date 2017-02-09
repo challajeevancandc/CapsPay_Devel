@@ -2592,7 +2592,7 @@ AS
       CREATE TABLE #tmpexport
         (
            record_order  INT NOT NULL,
-           ouput_sort    VARCHAR(100),
+           output_sort    VARCHAR(100),
            output_record VARCHAR(Max) DEFAULT '' NOT NULL
         )
 
@@ -2620,7 +2620,7 @@ AS
       INSERT #tmpexport
       SELECT    DISTINCT
                 1,
-                #tmp_Results.invoice_num AS invoice_num,
+                IIF(@P_Sort_By='Invoice #',CONVERT(VARCHAR,#tmp_results.invoice_num),IIF(@P_Sort_By='Employee Name',#tmp_results.employee_name,IIF(@P_Sort_By='SSN',#tmp_results.ssn,CONVERT(VARCHAR,#tmp_results.invoice_num)))) AS output_sort,
                 concat(1, REPLACE(#tmp_Results.client_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.proj_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.invoice_num, ',', ' '), @V_Delimiter,
                 REPLACE(
                 #tmp_Results.batch_id, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_id, ',', ' '), @V_Delimiter,
@@ -2673,12 +2673,13 @@ AS
       ORDER     BY
         1,
         2
+	   
 
       SELECT #tmpexport.output_record
       FROM   #tmpexport
       ORDER  BY
         #tmpexport.record_order,
-        #tmpexport.ouput_sort
+        #tmpexport.output_sort
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
