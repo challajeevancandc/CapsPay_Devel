@@ -21,20 +21,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportModel', {
 					rootProperty : 'd'
 				}
 			}
-		},
-		
-		projectComboList : {
-			model : 'CapsPay.model.reports.ReportParams',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'submitReportController/populateReportParamCombo',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
 		}
 	}
 
