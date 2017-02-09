@@ -862,6 +862,7 @@ AS
         isnull(loc.state, '')
 
       --  Billable Deductions
+	  /*
       INSERT #tmptx
              (idinvoice_group,
               pay_sheet_id,
@@ -888,7 +889,7 @@ AS
         ps.invoice_group_id,
         tch.pay_sheet_id,
         COALESCE(dedfee.work_state, loc.state, '')
-
+		*/
       --  -----------------------------------
       --  Billing 
       --  -----------------------------------
@@ -1188,28 +1189,28 @@ AS
       CREATE TABLE #agg_rs
         (
            pay_sheet_id        BIGINT,
-           eor_name            VARCHAR(50),
-           process_center_name VARCHAR(50),
-           product_line        VARCHAR(50),
+           eor_name            VARCHAR(500),
+           process_center_name VARCHAR(500),
+           product_line        VARCHAR(500),
            client_id           BIGINT,
            am_customer_num     VARCHAR(15),
-           client_name         VARCHAR(200),
-           client_type         VARCHAR(50),
+           client_name         VARCHAR(2000),
+           client_type         VARCHAR(200),
            first_invoice       DATE,
-           work_state          VARCHAR(20),
-           proj_name           VARCHAR(50),
-           job_number          VARCHAR(50),
+           work_state          VARCHAR(200),
+           proj_name           VARCHAR(4000),
+           job_number          VARCHAR(1000),
            ideor_employee      BIGINT,
            ssn                 VARCHAR(10),
            ssn_masked          VARCHAR(11),
            employee_number     VARCHAR(45),
            employee_name       VARCHAR(95),
-           corp_name           VARCHAR(45),
+           corp_name           VARCHAR(100),
            corp_number         VARCHAR(11),
            employee_type       VARCHAR(200),
-           aggregate_by        VARCHAR(50),
+           aggregate_by        VARCHAR(4000),
            idinvoice_group     BIGINT,
-           invoice_numbers     VARCHAR(255),
+           invoice_numbers     VARCHAR(4000),
            pay_year            INT,
            pay_month           INT,
            pay_quarter         INT,
@@ -1224,8 +1225,8 @@ AS
            tax_cost            DECIMAL(20, 2),
            wc_cost             DECIMAL(20, 2),
            project_count       DECIMAL(20, 2),
-           order_by_1          VARCHAR(50),
-           order_by_2          VARCHAR(50)
+           order_by_1          VARCHAR(4000),
+           order_by_2          VARCHAR(4000)
         )
 
       CREATE INDEX Ix_pay_sheet_id
