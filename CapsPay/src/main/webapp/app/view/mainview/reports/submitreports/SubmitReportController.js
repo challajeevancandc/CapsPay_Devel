@@ -394,10 +394,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					// multiSelect : true,
 					disabled : true,
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
-//					store : me.populateStore(record),
-					bind : {
-						store : '{projectComboList}'
-					},
+					store : me.projectComboList(record),
 					reference : 'fromRange' + i,
 					listConfig : {
 						minWidth : 430,
@@ -669,7 +666,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					me.lookupReference('btnSubmitReport').enable();
 				} else {
 					fromRange.disable();
-					Helper.showMessage(parameterPrompt + ' Error', 'Please select the client paramter to load projects.', null, Ext.MessageBox.ALERT);
+					Helper.showMessage(parameterPrompt + ' Error', 'Please select the client parameter to load projects.', null, Ext.MessageBox.ALERT);
 					me.lookupReference('cbRange' + num).setValue(0);
 				}
 			} else {
@@ -1637,6 +1634,19 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			sourceSql : record.get('sourceSql'),
 			filter : record.get('filter'),
 			searchValue : '',
+			eorId : Helper.getEorId()
+		}, true);
+		return store;
+	},
+	
+	projectComboList : function(record) {
+		var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
+			sourceTable : record.get('sourceTable'),
+			sourceDisplayValue : record.get('sourceDisplayValue'),
+			sourceReportValue : record.get('sourceReportValue'),
+			sourceSql : record.get('sourceSql'),
+			filter : record.get('filter'),
+			searchValue : '0',
 			eorId : Helper.getEorId()
 		}, true);
 		return store;
