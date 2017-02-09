@@ -70,6 +70,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				case 'LOOKUPRANGEV':
 					if (paramsList[i].get('parameterName') == 'pClient') {
 						fields = me.createClientRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+					} else if (paramsList[i].get('parameterName') == 'pProject') {
+						fields = me.createProjectRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					} else if (paramsList[i].get('parameterName') == 'pVendor') {
 						fields = me.createVendorRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					} else {
@@ -342,6 +344,76 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		// return store;
 	},
 
+	createProjectRangeCombo : function(record, i, defaultValues, name) {
+		var me = this;
+
+		var lookupRangeCmb = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			margin : '5 0 0 0',
+			reference : record.get('parameterName'),
+			items : [{
+				columnWidth : 0.20,
+				maxWidth : 100,
+				xtype : 'displayfield',
+				labelSeparator : '',
+				fieldLabel : record.get('parameterPrompt')
+			}, {
+				columnWidth : 0.10,
+				maxWidth : 15,
+				xtype : 'checkbox',
+				margin : '1 0 0 10',
+				inputValue : 1,
+				uncheckedValue : 0,
+				// checked : defaultValues == null ? false: true,
+				// checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+				reference : 'cbRange' + i,
+				itemId : 'cbRange' + i,
+				listeners : {
+					change : 'onLookupRangeProjectComboCheckBoxClick'
+				}
+			}, {
+				columnWidth : 0.35,
+				maxWidth : 350,
+				xtype : 'container',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [{
+					xtype : 'combo',
+					selectOnFocus : true,
+					multiSelect : true,
+					margin : '0 0 0 10',
+					valueField : 'sourceReportValue',
+					displayField : 'sourceDisplayValue',
+					name : name + '_from',
+					queryMode : 'local',
+					// multiSelect : true,
+					disabled : true,
+					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+//					store : me.populateStore(record),
+					bind : {
+						store : '{projectComboList}'
+					},
+					reference : 'fromRange' + i,
+					listConfig : {
+						minWidth : 430,
+						getInnerTpl : function() {
+							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {sourceDisplayValue} </div>';
+						}
+					}
+				}]
+			}]
+		});
+		if (defaultValues == null) {
+			Ext.ComponentQuery.query('#cbRange' + i)[0].setValue(false);
+		}
+		return lookupRangeCmb;
+	},
+	
 	createVendorRangeCombo : function(record, i, defaultValues, name) {
 		var me = this;
 
@@ -572,6 +644,49 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		}
 	},
 
+	onLookupRangeProjectComboCheckBoxClick : function(field, newValue, oldValue, eOpts) {
+		var me = this;
+		var currentChkBoxRef = field.getReference();
+		if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
+			var num = currentChkBoxRef.replace('cbRange', '');
+			var fromRange = me.lookupReference('fromRange' + num);
+			var toRange = 'toRange' + num;
+			var clientParam = null;
+			var parameterPrompt = "";
+			for (var i = 0; i < me.tempParamList.length; i++ ) {
+				var parameterName = me.tempParamList[i].get('parameterName');				
+				if (parameterName == 'pClient') {
+					clientParam = i;
+				} else if (parameterName == 'pProject') {
+					parameterPrompt = me.tempParamList[i].get('parameterPrompt');
+				}
+			}
+			
+			if (field.getValue()) {
+				if (me.lookupReference('fromRange' + clientParam).getValue().length != 0) {
+					fromRange.enable();
+					fromRange.focus();
+					me.lookupReference('btnSubmitReport').enable();
+				} else {
+					fromRange.disable();
+					Helper.showMessage(parameterPrompt + ' Error', 'Please select the client paramter to load projects.', null, Ext.MessageBox.ALERT);
+					me.lookupReference('cbRange' + num).setValue(0);
+				}
+			} else {
+				if (fromRange.getValue()) {
+					fromRange.reset();
+					var cbRange = me.lookupReference('cbRange' + num);
+					if (cbRange.getValue() == 1) {
+						cbRange.setValue(0);
+					}
+				}
+				fromRange.disable();
+				me.lookupReference('btnSubmitReport').disable();
+				me.checkParamterIsEmpty();
+			}
+		}
+	},
+	
 	createCombo : function(record, i, defaultValues, name) {
 		var me = this;
 		var cmb = Ext.create('Ext.container.Container', {
