@@ -102,7 +102,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 		
 		PositivePayAutomationFileDto positivePayFileDto = new PositivePayAutomationFileDto();
 		if (positivePayFileData != null) {
-			String uniqueFileName = positivePayFileData.get(0).getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
+			
 			String directoryName = environment.getProperty("PP_FILESERVER_OUTPATH");
 			BufferedWriter bfw = null;
 			BigDecimal totalChecksAmount = BigDecimal.ZERO;
@@ -113,14 +113,15 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 			Long sumOfCheckNumbers = 0L;
 			
 			PositivePayAutomationFileDto positivePayData = positivePayFileData.get(0);
+			String uniqueFileName = (positivePayData.getEorId() == 1 ? "CAPS_" : "PAI_") + positivePayData.getEmployerBankAccountNumber() + UNDER_SCORE + positivePayData.getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
 			try {
 				sourceFileName = new File(directoryName, uniqueFileName);
 				bfw = new BufferedWriter(new FileWriter(sourceFileName));
 				
 				// Header Record 
-				positivePayHeaderRecord = "DRS" 						// TODO : Change Header Record Label
-						+ "355" 										// TODO : Change Bank Number
-						+ positivePayData.getEmployeeBankAccountNumber()
+				positivePayHeaderRecord = "DRS"
+						+ "355" // Bank Number
+						+ positivePayData.getEmployerBankAccountNumber()
 						+ yyyymmdd.format(new Date()); 					// + (1 + 8 + 1 + 44 + 236) blanks 
 				
 				bfw.write(StringUtils.rightPad(positivePayHeaderRecord, 316, EMPTY_STRING));
@@ -131,8 +132,8 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 					
 					String positivePayFileRecord = StringUtils.leftPad(positivePayAutomationDto.getCheckNumber().toString(), 10, STR_ZERO)
 							+ StringUtils.leftPad(positivePayAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO)
-							+ "355" 									// TODO : Change Bank Number
-							+ positivePayAutomationDto.getEmployeeBankAccountNumber()
+							+ "355" // Bank Number
+							+ positivePayAutomationDto.getEmployerBankAccountNumber()
 							+ mmddyyyy.format(positivePayAutomationDto.getCheckDate())
 							+ (positivePayAutomationDto.getPaymentTypeIndication().equals("I") ? EMPTY_SPACE : HYPHEN)
 							+ positivePayAutomationDto.getPayee();
