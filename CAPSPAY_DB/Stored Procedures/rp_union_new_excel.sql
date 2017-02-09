@@ -2597,7 +2597,6 @@ AS
         )
 
       SELECT DISTINCT
-             fringe_sub_type,
              fringe_type_desc
       INTO   #tmp_fringe_types
       FROM   #tmp_fringe_results
@@ -2621,7 +2620,7 @@ AS
       SELECT    DISTINCT
                 1,
                 IIF(@P_Sort_By='Invoice #',CONVERT(VARCHAR,#tmp_results.invoice_num),IIF(@P_Sort_By='Employee Name',#tmp_results.employee_name,IIF(@P_Sort_By='SSN',#tmp_results.ssn,CONVERT(VARCHAR,#tmp_results.invoice_num)))) AS output_sort,
-                concat(1, REPLACE(#tmp_Results.client_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.proj_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.invoice_num, ',', ' '), @V_Delimiter,
+                concat(REPLACE(#tmp_Results.client_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.proj_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.invoice_num, ',', ' '), @V_Delimiter,
                 REPLACE(
                 #tmp_Results.batch_id, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_id, ',', ' '), @V_Delimiter,
                 REPLACE(#tmp_Results.employee_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.ssn, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.job_desc, ',', ' '), @V_Delimiter,
@@ -2630,8 +2629,7 @@ AS
                 #tmp_Results.emp_days,
                 @V_Delimiter, #tmp_Results.pay_amount, @V_Delimiter, #tmp_Results.dues, @V_Delimiter, #tmp_Results.deductions_401k, @V_Delimiter, (SELECT DISTINCT
                 STUFF((SELECT concat(isnull(t2.amount, 0), @V_Delimiter)
-                       FROM   (SELECT     t3.fringe_sub_type,
-                                          t3.fringe_type_desc,
+                       FROM   (SELECT     t3.fringe_type_desc,
                                           t3.invoice_num,
                                           t3.union_id,
                                           t3.ssn,
@@ -2640,7 +2638,6 @@ AS
                                           COALESCE(t1.fringe_amount, 0) AS amount
                                FROM       #tmp_fringe_results t1
                                RIGHT JOIN (SELECT     DISTINCT
-                                                      ft.fringe_sub_type,
                                                       ft.fringe_type_desc,
                                                       t1.invoice_num,
                                                       t1.union_id,
@@ -2648,8 +2645,7 @@ AS
                                                       t1.schedule_occupation_id,
                                                       t1.rate_group
                                            FROM       #tmp_fringe_results t1
-                                           CROSS JOIN #tmp_fringe_types ft) t3 ON t1.fringe_sub_type = t3.fringe_sub_type
-                                                                                  AND t1.fringe_type_desc = t3.fringe_type_desc
+                                           CROSS JOIN #tmp_fringe_types ft) t3 ON  t1.fringe_type_desc = t3.fringe_type_desc
                                                                                   AND t1.invoice_num = t3.invoice_num
                                                                                   AND t1.union_id = t3.union_id
                                                                                   AND t1.ssn = t3.ssn
