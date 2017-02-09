@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRuleForm', {
 	xtype : 'rules-fringeruleform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
+	isDuplicateBtn : true,
 	layout : {
 		type : 'anchor',
 		align : 'stretch',
