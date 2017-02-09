@@ -1,29 +1,29 @@
 CREATE PROCEDURE [CapsPay].[rp_union_new_excel] @P_Office              TINYINT,
-                                                @P_Client_Id           VARCHAR(Max),
-                                                @P_Project_Id          VARCHAR(Max),
-                                                @P_Invoice_From        BIGINT,
-                                                @P_Invoice_To          BIGINT,
-                                                @P_Batch_From          BIGINT,
-                                                @P_Batch_To            BIGINT,
-                                                @P_Union_Local_Id_From VARCHAR(Max),
-                                                @P_Contract_Id_From    VARCHAR(Max),
-                                                @P_Ssn_From            VARCHAR(12),
-                                                @P_Ssn_To              VARCHAR(12),
-                                                @P_Work_State_From     VARCHAR(Max),
-                                                @P_Rate_Group_From     VARCHAR(Max),
-                                                @P_Invoice_Date_From   DATE,
-                                                @P_Invoice_Date_To     DATE,
-                                                @P_Check_Date_From     DATE,
-                                                @P_Check_Date_To       DATE,
-                                                @P_Work_Date_From      DATE,
-                                                @P_Work_Date_To        DATE,
-                                                @P_Sort_By             VARCHAR(50),
-                                                @P_Aggregate_By        VARCHAR(50),
-                                                @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
-                                                @P_Print_Params        VARCHAR(1),
-                                                @P_Rpt_Format          VARCHAR(20),
-                                                @P_User_Id             INT,
-                                                @P_Eor_Id              TINYINT
+                                               @P_Client_Id           VARCHAR(Max),
+                                               @P_Project_Id          VARCHAR(Max),
+                                               @P_Invoice_From        BIGINT,
+                                               @P_Invoice_To          BIGINT,
+                                               @P_Batch_From          BIGINT,
+                                               @P_Batch_To            BIGINT,
+                                               @P_Union_Local_Id_From VARCHAR(Max),
+                                               @P_Contract_Id_From    VARCHAR(Max),
+                                               @P_Ssn_From            VARCHAR(12),
+                                               @P_Ssn_To              VARCHAR(12),
+                                               @P_Work_State_From     VARCHAR(Max),
+                                               @P_Rate_Group_From     VARCHAR(Max),
+                                               @P_Invoice_Date_From   DATE,
+                                               @P_Invoice_Date_To     DATE,
+                                               @P_Check_Date_From     DATE,
+                                               @P_Check_Date_To       DATE,
+                                               @P_Work_Date_From      DATE,
+                                               @P_Work_Date_To        DATE,
+                                               @P_Sort_By             VARCHAR(50),
+                                               @P_Aggregate_By        VARCHAR(50),
+                                               @P_Show_Adjustment     SMALLINT,-- 0 - exclude, 1 - include (default), 2 - adjustments only
+                                               @P_Print_Params        VARCHAR(1),
+                                               @P_Rpt_Format          VARCHAR(20),
+                                               @P_User_Id             INT,
+                                               @P_Eor_Id              TINYINT
 AS
   BEGIN
       SET Nocount ON;
@@ -525,7 +525,7 @@ AS
             SELECT *,
                    row_number()
                      OVER(
-                       ORDER BY timecard_header_id) AS row_num
+                       ORDER BY a.timecard_header_id) AS row_num
             FROM   (
                    --Gross 
                    SELECT     inv.invoice_num,
@@ -627,10 +627,10 @@ AS
                               AND (@P_Office IS NULL
                                     OR (ofc.office_id = @P_Office))
                               AND (@P_Client_Id IS NULL
-                                    OR (cl.client_id IN (SELECT client_id
+                                    OR (cl.client_id IN (SELECT #tmp_Client_Id.client_id
                                                          FROM   #tmp_client_id)))
                               AND (@P_Project_Id IS NULL
-                                    OR (proj.project_id IN (SELECT project_id
+                                    OR (proj.project_id IN (SELECT #tmp_Project_Id.project_id
                                                             FROM   #tmp_project_id)))
                               AND (@P_Invoice_Date_From IS NULL
                                     OR (ig.pay_date >= @P_Invoice_Date_From
@@ -645,13 +645,13 @@ AS
                                     OR (ps.ssn >= @P_Ssn_From
                                         AND ps.ssn <= @P_Ssn_To))
                               AND (@P_Union_Local_Id_From IS NULL
-                                    OR (un.union_local_id IN (SELECT union_local_id
+                                    OR (un.union_local_id IN (SELECT #tmp_Union_Local_Id.union_local_id
                                                               FROM   #tmp_union_local_id)))
                               AND (@P_Work_State_From IS NULL
-                                    OR (tcg.work_state IN (SELECT work_state_id
+                                    OR (tcg.work_state IN (SELECT #tmp_Work_State_Id.work_state_id
                                                            FROM   #tmp_work_state_id)))
                               AND (@P_Contract_Id_From IS NULL
-                                    OR (cont.contract_id IN (SELECT contract_id
+                                    OR (cont.contract_id IN (SELECT #tmp_Contract_Id.contract_id
                                                              FROM   #tmp_contract_id)))
                               AND ((@P_Show_Adjustment = 0
                                     AND pb.batch_type != 'Adjustment') -- exclude adjustments 
@@ -763,10 +763,10 @@ AS
                               AND (@P_Office IS NULL
                                     OR (ofc.office_id = @P_Office))
                               AND (@P_Client_Id IS NULL
-                                    OR (cl.client_id IN (SELECT client_id
+                                    OR (cl.client_id IN (SELECT #tmp_Client_Id.client_id
                                                          FROM   #tmp_client_id)))
                               AND (@P_Project_Id IS NULL
-                                    OR (proj.project_id IN (SELECT project_id
+                                    OR (proj.project_id IN (SELECT #tmp_Project_Id.project_id
                                                             FROM   #tmp_project_id)))
                               AND (@P_Invoice_Date_From IS NULL
                                     OR (ig.pay_date >= @P_Invoice_Date_From
@@ -781,13 +781,13 @@ AS
                                     OR (ps.ssn >= @P_Ssn_From
                                         AND ps.ssn <= @P_Ssn_To))
                               AND (@P_Union_Local_Id_From IS NULL
-                                    OR (un.union_local_id IN (SELECT union_local_id
+                                    OR (un.union_local_id IN (SELECT #tmp_Union_Local_Id.union_local_id
                                                               FROM   #tmp_union_local_id)))
                               AND (@P_Work_State_From IS NULL
-                                    OR (tcg.work_state IN (SELECT work_state_id
+                                    OR (tcg.work_state IN (SELECT #tmp_Work_State_Id.work_state_id
                                                            FROM   #tmp_work_state_id)))
                               AND (@P_Contract_Id_From IS NULL
-                                    OR (cont.contract_id IN (SELECT contract_id
+                                    OR (cont.contract_id IN (SELECT #tmp_Contract_Id.contract_id
                                                              FROM   #tmp_contract_id)))
                               AND ((@P_Show_Adjustment = 0
                                     AND pb.batch_type != 'Adjustment') -- exclude adjustments 
@@ -894,10 +894,10 @@ AS
                               AND (@P_Office IS NULL
                                     OR (ofc.office_id = @P_Office))
                               AND (@P_Client_Id IS NULL
-                                    OR (cl.client_id IN (SELECT client_id
+                                    OR (cl.client_id IN (SELECT #tmp_Client_Id.client_id
                                                          FROM   #tmp_client_id)))
                               AND (@P_Project_Id IS NULL
-                                    OR (proj.project_id IN (SELECT project_id
+                                    OR (proj.project_id IN (SELECT #tmp_Project_Id.project_id
                                                             FROM   #tmp_project_id)))
                               AND (@P_Invoice_Date_From IS NULL
                                     OR (ig.pay_date >= @P_Invoice_Date_From
@@ -912,13 +912,13 @@ AS
                                     OR (ps.ssn >= @P_Ssn_From
                                         AND ps.ssn <= @P_Ssn_To))
                               AND (@P_Union_Local_Id_From IS NULL
-                                    OR (un.union_local_id IN (SELECT union_local_id
+                                    OR (un.union_local_id IN (SELECT #tmp_Union_Local_Id.union_local_id
                                                               FROM   #tmp_union_local_id)))
                               AND (@P_Work_State_From IS NULL
-                                    OR (tcg.work_state IN (SELECT work_state_id
+                                    OR (tcg.work_state IN (SELECT #tmp_Work_State_Id.work_state_id
                                                            FROM   #tmp_work_state_id)))
                               AND (@P_Contract_Id_From IS NULL
-                                    OR (cont.contract_id IN (SELECT contract_id
+                                    OR (cont.contract_id IN (SELECT #tmp_Contract_Id.contract_id
                                                              FROM   #tmp_contract_id)))
                               AND ((@P_Show_Adjustment = 0
                                     AND pb.batch_type != 'Adjustment') -- exclude adjustments 
@@ -1025,10 +1025,10 @@ AS
                                AND (@P_Office IS NULL
                                      OR (ofc.office_id = @P_Office))
                                AND (@P_Client_Id IS NULL
-                                     OR (cl.client_id IN (SELECT client_id
+                                     OR (cl.client_id IN (SELECT #tmp_Client_Id.client_id
                                                           FROM   #tmp_client_id)))
                                AND (@P_Project_Id IS NULL
-                                     OR (proj.project_id IN (SELECT project_id
+                                     OR (proj.project_id IN (SELECT #tmp_Project_Id.project_id
                                                              FROM   #tmp_project_id)))
                                AND (@P_Invoice_Date_From IS NULL
                                      OR (ig.pay_date >= @P_Invoice_Date_From
@@ -1043,13 +1043,13 @@ AS
                                      OR (ps.ssn >= @P_Ssn_From
                                          AND ps.ssn <= @P_Ssn_To))
                                AND (@P_Union_Local_Id_From IS NULL
-                                     OR (un.union_local_id IN (SELECT union_local_id
+                                     OR (un.union_local_id IN (SELECT #tmp_Union_Local_Id.union_local_id
                                                                FROM   #tmp_union_local_id)))
                                AND (@P_Work_State_From IS NULL
-                                     OR (tcg.work_state IN (SELECT work_state_id
+                                     OR (tcg.work_state IN (SELECT #tmp_Work_State_Id.work_state_id
                                                             FROM   #tmp_work_state_id)))
                                AND (@P_Contract_Id_From IS NULL
-                                     OR (cont.contract_id IN (SELECT contract_id
+                                     OR (cont.contract_id IN (SELECT #tmp_Contract_Id.contract_id
                                                               FROM   #tmp_contract_id)))
                                AND ((@P_Show_Adjustment = 0
                                      AND pb.batch_type != 'Adjustment') -- exclude adjustments 
@@ -1069,7 +1069,7 @@ AS
             SELECT *,
                    row_number()
                      OVER(
-                       ORDER BY timecard_header_id) AS row_num
+                       ORDER BY a.timecard_header_id) AS row_num
             FROM   (
                    --Gross 
                    SELECT     inv.invoice_num,
@@ -1169,10 +1169,10 @@ AS
                               AND (@P_Office IS NULL
                                     OR (ofc.office_id = @P_Office))
                               AND (@P_Client_Id IS NULL
-                                    OR (cl.client_id IN (SELECT client_id
+                                    OR (cl.client_id IN (SELECT #tmp_Client_Id.client_id
                                                          FROM   #tmp_client_id)))
                               AND (@P_Project_Id IS NULL
-                                    OR (proj.project_id IN (SELECT project_id
+                                    OR (proj.project_id IN (SELECT #tmp_Project_Id.project_id
                                                             FROM   #tmp_project_id)))
                               AND (@P_Invoice_Date_From IS NULL
                                     OR (ig.pay_date >= @P_Invoice_Date_From
@@ -1187,13 +1187,13 @@ AS
                                     OR (ps.ssn >= @P_Ssn_From
                                         AND ps.ssn <= @P_Ssn_To))
                               AND (@P_Union_Local_Id_From IS NULL
-                                    OR (un.union_local_id IN (SELECT union_local_id
+                                    OR (un.union_local_id IN (SELECT #tmp_Union_Local_Id.union_local_id
                                                               FROM   #tmp_union_local_id)))
                               AND (@P_Work_State_From IS NULL
-                                    OR (tcg.work_state IN (SELECT work_state_id
+                                    OR (tcg.work_state IN (SELECT #tmp_Work_State_Id.work_state_id
                                                            FROM   #tmp_work_state_id)))
                               AND (@P_Contract_Id_From IS NULL
-                                    OR (cont.contract_id IN (SELECT contract_id
+                                    OR (cont.contract_id IN (SELECT #tmp_Contract_Id.contract_id
                                                              FROM   #tmp_contract_id)))
                               AND ((@P_Show_Adjustment = 0
                                     AND pb.batch_type != 'Adjustment') -- exclude adjustments 
@@ -1303,10 +1303,10 @@ AS
                               AND (@P_Office IS NULL
                                     OR (ofc.office_id = @P_Office))
                               AND (@P_Client_Id IS NULL
-                                    OR (cl.client_id IN (SELECT client_id
+                                    OR (cl.client_id IN (SELECT #tmp_Client_Id.client_id
                                                          FROM   #tmp_client_id)))
                               AND (@P_Project_Id IS NULL
-                                    OR (proj.project_id IN (SELECT project_id
+                                    OR (proj.project_id IN (SELECT #tmp_Project_Id.project_id
                                                             FROM   #tmp_project_id)))
                               AND (@P_Invoice_Date_From IS NULL
                                     OR (ig.pay_date >= @P_Invoice_Date_From
@@ -1321,13 +1321,13 @@ AS
                                     OR (ps.ssn >= @P_Ssn_From
                                         AND ps.ssn <= @P_Ssn_To))
                               AND (@P_Union_Local_Id_From IS NULL
-                                    OR (un.union_local_id IN (SELECT union_local_id
+                                    OR (un.union_local_id IN (SELECT #tmp_Union_Local_Id.union_local_id
                                                               FROM   #tmp_union_local_id)))
                               AND (@P_Work_State_From IS NULL
-                                    OR (tcg.work_state IN (SELECT work_state_id
+                                    OR (tcg.work_state IN (SELECT #tmp_Work_State_Id.work_state_id
                                                            FROM   #tmp_work_state_id)))
                               AND (@P_Contract_Id_From IS NULL
-                                    OR (cont.contract_id IN (SELECT contract_id
+                                    OR (cont.contract_id IN (SELECT #tmp_Contract_Id.contract_id
                                                              FROM   #tmp_contract_id)))
                               AND ((@P_Show_Adjustment = 0
                                     AND pb.batch_type != 'Adjustment') -- exclude adjustments 
@@ -1432,10 +1432,10 @@ AS
                               AND (@P_Office IS NULL
                                     OR (ofc.office_id = @P_Office))
                               AND (@P_Client_Id IS NULL
-                                    OR (cl.client_id IN (SELECT client_id
+                                    OR (cl.client_id IN (SELECT #tmp_Client_Id.client_id
                                                          FROM   #tmp_client_id)))
                               AND (@P_Project_Id IS NULL
-                                    OR (proj.project_id IN (SELECT project_id
+                                    OR (proj.project_id IN (SELECT #tmp_Project_Id.project_id
                                                             FROM   #tmp_project_id)))
                               AND (@P_Invoice_Date_From IS NULL
                                     OR (ig.pay_date >= @P_Invoice_Date_From
@@ -1450,13 +1450,13 @@ AS
                                     OR (ps.ssn >= @P_Ssn_From
                                         AND ps.ssn <= @P_Ssn_To))
                               AND (@P_Union_Local_Id_From IS NULL
-                                    OR (un.union_local_id IN (SELECT union_local_id
+                                    OR (un.union_local_id IN (SELECT #tmp_Union_Local_Id.union_local_id
                                                               FROM   #tmp_union_local_id)))
                               AND (@P_Work_State_From IS NULL
-                                    OR (tcg.work_state IN (SELECT work_state_id
+                                    OR (tcg.work_state IN (SELECT #tmp_Work_State_Id.work_state_id
                                                            FROM   #tmp_work_state_id)))
                               AND (@P_Contract_Id_From IS NULL
-                                    OR (cont.contract_id IN (SELECT contract_id
+                                    OR (cont.contract_id IN (SELECT #tmp_Contract_Id.contract_id
                                                              FROM   #tmp_contract_id)))
                               AND ((@P_Show_Adjustment = 0
                                     AND pb.batch_type != 'Adjustment') -- exclude adjustments 
@@ -1561,10 +1561,10 @@ AS
                                AND (@P_Office IS NULL
                                      OR (ofc.office_id = @P_Office))
                                AND (@P_Client_Id IS NULL
-                                     OR (cl.client_id IN (SELECT client_id
+                                     OR (cl.client_id IN (SELECT #tmp_Client_Id.client_id
                                                           FROM   #tmp_client_id)))
                                AND (@P_Project_Id IS NULL
-                                     OR (proj.project_id IN (SELECT project_id
+                                     OR (proj.project_id IN (SELECT #tmp_Project_Id.project_id
                                                              FROM   #tmp_project_id)))
                                AND (@P_Invoice_Date_From IS NULL
                                      OR (ig.pay_date >= @P_Invoice_Date_From
@@ -1579,13 +1579,13 @@ AS
                                      OR (ps.ssn >= @P_Ssn_From
                                          AND ps.ssn <= @P_Ssn_To))
                                AND (@P_Union_Local_Id_From IS NULL
-                                     OR (un.union_local_id IN (SELECT union_local_id
+                                     OR (un.union_local_id IN (SELECT #tmp_Union_Local_Id.union_local_id
                                                                FROM   #tmp_union_local_id)))
                                AND (@P_Work_State_From IS NULL
-                                     OR (tcg.work_state IN (SELECT work_state_id
+                                     OR (tcg.work_state IN (SELECT #tmp_Work_State_Id.work_state_id
                                                             FROM   #tmp_work_state_id)))
                                AND (@P_Contract_Id_From IS NULL
-                                     OR (cont.contract_id IN (SELECT contract_id
+                                     OR (cont.contract_id IN (SELECT #tmp_Contract_Id.contract_id
                                                               FROM   #tmp_contract_id)))
                                AND ((@P_Show_Adjustment = 0
                                      AND pb.batch_type != 'Adjustment') -- exclude adjustments 
@@ -1658,7 +1658,7 @@ AS
 
       --tch keys	 
       SELECT DISTINCT
-             timecard_header_id
+             #tmp_Gross_Lines.timecard_header_id
       INTO   #tmp_tch_keys
       FROM   #tmp_gross_lines
 
@@ -1834,21 +1834,21 @@ AS
       SELECT DISTINCT
              CASE @P_Aggregate_By
                WHEN 'Invoice' THEN
-                 CONVERT(VARCHAR(255), invoice_num)
+                 CONVERT(VARCHAR(255), #tmp_Gross_Lines.invoice_num)
                WHEN 'Project' THEN
-                 proj_name
+                 #tmp_Gross_Lines.proj_name
                WHEN 'Rate Group' THEN
-                 isnull(rate_group, '')
+                 isnull(#tmp_Gross_Lines.rate_group, '')
                WHEN 'Employee' THEN
-                 CONVERT(VARCHAR(255), invoice_num)
+                 CONVERT(VARCHAR(255), #tmp_Gross_Lines.invoice_num)
                ELSE
-                 CONVERT(VARCHAR(255), invoice_num)
+                 CONVERT(VARCHAR(255), #tmp_Gross_Lines.invoice_num)
              END AS aggregate_by,
-             eor_employee_id,
-             schedule_occupation_id,
-             work_start_date AS min_work_date,
-             work_end_date AS max_work_date,
-             fringe_effective_date
+             #tmp_Gross_Lines.eor_employee_id,
+             #tmp_Gross_Lines.schedule_occupation_id,
+             #tmp_Gross_Lines.work_start_date AS min_work_date,
+             #tmp_Gross_Lines.work_end_date AS max_work_date,
+             #tmp_Gross_Lines.fringe_effective_date
       FROM   #tmp_gross_lines
 
       CREATE TABLE #generic_gross_dates_stuff
@@ -1869,10 +1869,10 @@ AS
 
       WHILE @J <= @V_Pay_Sheets
         BEGIN
-            SELECT @V_Min_Work_Date = min_work_date,
-                   @V_Max_Work_Date = max_work_date
+            SELECT @V_Min_Work_Date = #tmp_Work_Dates.min_work_date,
+                   @V_Max_Work_Date = #tmp_Work_Dates.max_work_date
             FROM   #tmp_work_dates
-            WHERE  rownum = @J
+            WHERE  #tmp_Work_Dates.rownum = @J
 
             SET @V_Date_Diff= DATEDIFF(Day, @V_Min_Work_Date, @V_Max_Work_Date)
 
@@ -1880,17 +1880,17 @@ AS
               BEGIN
                   INSERT INTO #generic_gross_dates_stuff
                   SELECT DISTINCT
-                         aggregate_by,
-                         eor_employee_id,
-                         schedule_occupation_id,
-                         fringe_effective_date,
+                         #tmp_Work_Dates.aggregate_by,
+                         #tmp_Work_Dates.eor_employee_id,
+                         #tmp_Work_Dates.schedule_occupation_id,
+                         #tmp_Work_Dates.fringe_effective_date,
                          DATEADD(Day, @I, @V_Min_Work_Date),
                          DATEADD(Day, @I, @V_Max_Work_Date),
                          DATENAME(Day, DATEADD(Day, @I, @V_Min_Work_Date)) AS dt,
                          MONTH(DATEADD(Day, @I, @V_Min_Work_Date)) AS dm,
                          YEAR(DATEADD(Day, @I, @V_Min_Work_Date)) AS dy
                   FROM   #tmp_work_dates
-                  WHERE  rownum = @J
+                  WHERE  #tmp_Work_Dates.rownum = @J
 
                   SET @I=@I + 1
               END
@@ -1944,7 +1944,7 @@ AS
              t2.fringe_effective_date,
              dense_rank()
                OVER(
-                 ORDER BY dy) AS rk,
+                 ORDER BY t2.dy) AS rk,
              concat(STUFF((SELECT concat(',', t1.returnval)
                            FROM   #generic_dates_stuff2 t1
                            WHERE  t1.aggregate_by = t2.aggregate_by
@@ -1953,8 +1953,8 @@ AS
                                   AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')
                                   AND t1.dy = t2.dy
                            ORDER  BY
-                            rk
-                           FOR Xml Path('')), 1, 1, ''), '/', dy) AS returnval
+                            t1.rk
+                           FOR Xml Path('')), 1, 1, ''), '/', t2.dy) AS returnval
       INTO   #generic_dates_stuff3
       FROM   #generic_dates_stuff2 t2
 
@@ -1974,7 +1974,7 @@ AS
                            AND t1.schedule_occupation_id = t2.schedule_occupation_id
                            AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')
                     ORDER  BY
-                     rk
+                     t1.rk
                     FOR Xml Path('')), 1, 1, '') AS returnval
       INTO   #generic_dates_stuff4
       FROM   #generic_dates_stuff3 t2
@@ -1985,17 +1985,17 @@ AS
 
       ---------------------------------------------------------------------------------------
       --fringes and deductions
-      SELECT invoice_num,
-             batch_id,
-             eor_employee_id,
-             schedule_occupation_id,
-             CONVERT(DECIMAL(18, 2), SUM(union_dues)) AS union_dues,
-             CONVERT(DECIMAL(18, 2), SUM([401k])) AS [401k],
-             CONVERT(DECIMAL(18, 2), SUM(iap_amount)) AS iap_amount,
+      SELECT a.invoice_num,
+             a.batch_id,
+             a.eor_employee_id,
+             a.schedule_occupation_id,
+             CONVERT(DECIMAL(18, 2), SUM(a.union_dues)) AS union_dues,
+             CONVERT(DECIMAL(18, 2), SUM(a.[401k])) AS [401k],
+             CONVERT(DECIMAL(18, 2), SUM(a.iap_amount)) AS iap_amount,
              is_negative_adjustment,
-             is_dga,
-             fringe_effective_date,
-             CONVERT(DECIMAL(18, 2), SUM(leg_edu)) AS leg_edu
+             a.is_dga,
+             a.fringe_effective_date,
+             CONVERT(DECIMAL(18, 2), SUM(a.leg_edu)) AS leg_edu
       INTO   #tmp_ded
       FROM   (
              --fringes
@@ -2107,100 +2107,100 @@ AS
                           GROUP      BY
                            tcf.timecard_header_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tc_ded.timecard_header_id) AS a
       GROUP  BY
-        invoice_num,
-        batch_id,
-        eor_employee_id,
-        schedule_occupation_id,
+        a.invoice_num,
+        a.batch_id,
+        a.eor_employee_id,
+        a.schedule_occupation_id,
         is_negative_adjustment,
-        is_dga,
-        fringe_effective_date
+        a.is_dga,
+        a.fringe_effective_date
 
       SELECT     gross.*,
                  d.union_dues AS dues,
                  [d].[401k] AS deductions_401k,
-                 iap_amount AS IAP,
+                 d.iap_amount AS IAP,
                  d.leg_edu AS leg_edu
       INTO       #tmp_gross_results
       FROM       (SELECT '01-empdtl' AS record_type,
-                         invoice_num AS invoice_num,
-                         batch_id AS batch_id,
-                         job_number,
-                         contract_type,
-                         description AS union_name,
-                         union_id,
-                         contract_name,
-                         corp_name,
-                         client_name,
-                         proj_name,
-                         pay_date AS check_date,
-                         process_center_name,
-                         fein_number,
-                         eor_employee_id,
+                         tcg.invoice_num AS invoice_num,
+                         tcg.batch_id AS batch_id,
+                         tcg.job_number,
+                         tcg.contract_type,
+                         tcg.description AS union_name,
+                         tcg.union_id,
+                         tcg.contract_name,
+                         tcg.corp_name,
+                         tcg.client_name,
+                         tcg.proj_name,
+                         tcg.pay_date AS check_date,
+                         tcg.process_center_name,
+                         tcg.fein_number,
+                         tcg.eor_employee_id,
                          CASE
-                           WHEN LEN(ssn) > 8 THEN
-                             STUFF((STUFF(ssn, 4, 0, '-')), 7, 0, '-')
+                           WHEN LEN(tcg.ssn) > 8 THEN
+                             STUFF((STUFF(tcg.ssn, 4, 0, '-')), 7, 0, '-')
                            ELSE
-                             ssn
+                             tcg.ssn
                          END AS ssn,
-                         employee_name,
-                         schedule_occupation_id,
-                         job_desc,
-                         SUM(g_hours) AS pay_units,
-                         SUM(g_gross) AS pay_amount,
-                         fed_id,
-                         loan_out_corp_name,
-                         MIN(work_start_date) AS Work_start_date,
-                         MAX(work_end_date) AS Work_end_date,
-                         is_dga_vacation,
+                         tcg.employee_name,
+                         tcg.schedule_occupation_id,
+                         tcg.job_desc,
+                         SUM(tcg.g_hours) AS pay_units,
+                         SUM(tcg.g_gross) AS pay_amount,
+                         tcg.fed_id,
+                         tcg.loan_out_corp_name,
+                         MIN(tcg.work_start_date) AS Work_start_date,
+                         MAX(tcg.work_end_date) AS Work_end_date,
+                         tcg.is_dga_vacation,
                          CONVERT(VARCHAR(255), NULL) AS fringe_sub_type,
                          CONVERT(VARCHAR(255), NULL) AS fringe_type_desc,
                          CONVERT(VARCHAR(255), NULL) AS display_rate,
                          CONVERT(VARCHAR(255), NULL) AS display_rate_type,
-                         SUM(isnull(hrc_range_work_days, 0))
-                         + COUNT(DISTINCT non_range_work_days) AS emp_days,
+                         SUM(isnull(tcg.hrc_range_work_days, 0))
+                         + COUNT(DISTINCT tcg.non_range_work_days) AS emp_days,
                          0 AS pension_days,
                          0 AS pension_hours,
                          0.00 AS pension_gross,
                          0 AS fringe_quantity,
                          0.00 AS fringe_amount,
-                         rate_group AS rate_group,
-                         benefit_group AS benefit_group,
+                         tcg.rate_group AS rate_group,
+                         tcg.benefit_group AS benefit_group,
                          CONVERT(VARCHAR(8000), NULL) AS work_dates,
-                         is_negative_adjustment,
+                         tcg.is_negative_adjustment,
                          tcg.fringe_effective_date,
                          tcg.contract_id,
                          tcg.union_local_id
                   FROM   #tmp_gross_lines tcg
                   GROUP  BY
-                   invoice_num,
-                   batch_id,
-                   job_number,
-                   contract_type,
-                   description,
-                   union_id,
-                   contract_name,
-                   corp_name,
-                   client_name,
-                   proj_name,
-                   pay_date,
-                   process_center_name,
-                   fein_number,
-                   eor_employee_id,
+                   tcg.invoice_num,
+                   tcg.batch_id,
+                   tcg.job_number,
+                   tcg.contract_type,
+                   tcg.description,
+                   tcg.union_id,
+                   tcg.contract_name,
+                   tcg.corp_name,
+                   tcg.client_name,
+                   tcg.proj_name,
+                   tcg.pay_date,
+                   tcg.process_center_name,
+                   tcg.fein_number,
+                   tcg.eor_employee_id,
                    CASE
-                     WHEN LEN(ssn) > 8 THEN
-                       STUFF((STUFF(ssn, 4, 0, '-')), 7, 0, '-')
+                     WHEN LEN(tcg.ssn) > 8 THEN
+                       STUFF((STUFF(tcg.ssn, 4, 0, '-')), 7, 0, '-')
                      ELSE
-                       ssn
+                       tcg.ssn
                    END,
-                   employee_name,
-                   schedule_occupation_id,
-                   job_desc,
-                   fed_id,
-                   loan_out_corp_name,
-                   is_dga_vacation,
-                   rate_group,
-                   benefit_group,
-                   is_negative_adjustment,
+                   tcg.employee_name,
+                   tcg.schedule_occupation_id,
+                   tcg.job_desc,
+                   tcg.fed_id,
+                   tcg.loan_out_corp_name,
+                   tcg.is_dga_vacation,
+                   tcg.rate_group,
+                   tcg.benefit_group,
+                   tcg.is_negative_adjustment,
                    tcg.fringe_effective_date,
                    tcg.contract_id,
                    tcg.union_local_id) gross
@@ -2431,7 +2431,7 @@ AS
       INTO   #tmp_results
       FROM   (
              --gross
-             SELECT    record_type,
+             SELECT    tcg.record_type,
                        CASE
                          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
                            tcg.invoice_num
@@ -2444,50 +2444,50 @@ AS
                          ELSE
                            NULL
                        END AS batch_id,
-                       job_number,
-                       contract_type,
-                       union_name,
-                       union_id,
-                       contract_name,
-                       corp_name,
-                       client_name,
-                       proj_name AS proj_name,
+                       tcg.job_number,
+                       tcg.contract_type,
+                       tcg.union_name,
+                       tcg.union_id,
+                       tcg.contract_name,
+                       tcg.corp_name,
+                       tcg.client_name,
+                       tcg.proj_name AS proj_name,
                        CASE
                          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                           check_date
+                           tcg.check_date
                          ELSE
                            NULL
                        END AS check_date,
-                       process_center_name,
-                       fein_number,
-                       eor_employee_id,
-                       ssn,
-                       employee_name,
-                       schedule_occupation_id,
-                       job_desc,
-                       SUM(pay_units) AS pay_units,
-                       SUM(pay_amount) AS pay_amount,
-                       fed_id,
-                       loan_out_corp_name,
+                       tcg.process_center_name,
+                       tcg.fein_number,
+                       tcg.eor_employee_id,
+                       tcg.ssn,
+                       tcg.employee_name,
+                       tcg.schedule_occupation_id,
+                       tcg.job_desc,
+                       SUM(tcg.pay_units) AS pay_units,
+                       SUM(tcg.pay_amount) AS pay_amount,
+                       tcg.fed_id,
+                       tcg.loan_out_corp_name,
                        MIN(work_start_date) AS work_start_date,
                        MAX(work_end_date) AS work_end_date,
-                       is_dga_vacation,
-                       fringe_sub_type,
-                       fringe_type_desc,
-                       display_rate,
-                       display_rate_type,
-                       SUM(iif(is_negative_adjustment = 1, -1 * emp_days, emp_days)) AS emp_days,
-                       SUM(pension_days) AS pension_days,
-                       SUM(pension_hours) AS pension_hours,
-                       SUM(pension_gross) AS pension_gross,
-                       SUM(fringe_quantity) AS fringe_quantity,
-                       SUM(fringe_amount) AS fringe_amount,
-                       rate_group,
-                       benefit_group,
-                       work_dates,
-                       is_negative_adjustment,
-                       SUM(dues) AS dues,
-                       SUM(deductions_401k) AS deductions_401k,
+                       tcg.is_dga_vacation,
+                       tcg.fringe_sub_type,
+                       tcg.fringe_type_desc,
+                       tcg.display_rate,
+                       tcg.display_rate_type,
+                       SUM(iif(tcg.is_negative_adjustment = 1, -1 * emp_days, emp_days)) AS emp_days,
+                       SUM(tcg.pension_days) AS pension_days,
+                       SUM(tcg.pension_hours) AS pension_hours,
+                       SUM(tcg.pension_gross) AS pension_gross,
+                       SUM(tcg.fringe_quantity) AS fringe_quantity,
+                       SUM(tcg.fringe_amount) AS fringe_amount,
+                       tcg.rate_group,
+                       tcg.benefit_group,
+                       tcg.work_dates,
+                       tcg.is_negative_adjustment,
+                       SUM(tcg.dues) AS dues,
+                       SUM(tcg.deductions_401k) AS deductions_401k,
                        SUM(iap) AS IAP,
                        tcg.fringe_effective_date,
                        tcg.contract_id,
@@ -2495,7 +2495,7 @@ AS
              FROM      #tmp_gross_results tcg
              LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
              GROUP     BY
-               record_type,
+               tcg.record_type,
                CASE
                  WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
                    tcg.invoice_num
@@ -2508,38 +2508,38 @@ AS
                  ELSE
                    NULL
                END,
-               job_number,
-               contract_type,
-               union_name,
-               union_id,
-               contract_name,
-               corp_name,
-               client_name,
-               proj_name,
+               tcg.job_number,
+               tcg.contract_type,
+               tcg.union_name,
+               tcg.union_id,
+               tcg.contract_name,
+               tcg.corp_name,
+               tcg.client_name,
+               tcg.proj_name,
                CASE
                  WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                   check_date
+                   tcg.check_date
                  ELSE
                    NULL
                END,
-               process_center_name,
-               fein_number,
-               eor_employee_id,
-               ssn,
-               employee_name,
-               schedule_occupation_id,
-               job_desc,
-               fed_id,
-               loan_out_corp_name,
-               is_dga_vacation,
-               fringe_sub_type,
-               fringe_type_desc,
-               display_rate,
-               display_rate_type,
-               rate_group,
-               benefit_group,
-               work_dates,
-               is_negative_adjustment,
+               tcg.process_center_name,
+               tcg.fein_number,
+               tcg.eor_employee_id,
+               tcg.ssn,
+               tcg.employee_name,
+               tcg.schedule_occupation_id,
+               tcg.job_desc,
+               tcg.fed_id,
+               tcg.loan_out_corp_name,
+               tcg.is_dga_vacation,
+               tcg.fringe_sub_type,
+               tcg.fringe_type_desc,
+               tcg.display_rate,
+               tcg.display_rate_type,
+               tcg.rate_group,
+               tcg.benefit_group,
+               tcg.work_dates,
+               tcg.is_negative_adjustment,
                tcg.fringe_effective_date,
                tcg.contract_id,
                tcg.union_local_id
@@ -2586,142 +2586,99 @@ AS
                                                     AND isnull(wd.fringe_effective_date, '') = isnull(t.fringe_effective_date, '')
 
       --Results Output
-      CREATE TABLE #tmp_export
+      IF OBJECT_ID('tempdb..#tmpExport') IS NOT NULL
+        DROP TABLE #tmpexport;
+
+      CREATE TABLE #tmpexport
         (
-           client_name     VARCHAR(200),
-           proj_name       VARCHAR(200),
-           invoice_number  VARCHAR(200),
-           batch           VARCHAR(8000),
-           union_name      VARCHAR(200),
-           union_id        VARCHAR(200),
-           employee_name   VARCHAR(200),
-           ssn             VARCHAR(200),
-           occ_description VARCHAR(500),
-           check_date      VARCHAR(200),
-           work_dates      VARCHAR(8000),
-           rate_group      VARCHAR(200),
-           emp_hours       VARCHAR(50),
-           emp_days        VARCHAR(50),
-           emp_gross       VARCHAR(50),
-           union_dues      VARCHAR(50),
-           [401k]          VARCHAR(50),
-           iap_amount      VARCHAR(50),
-           add_amount      VARCHAR(50),
-           ahp_amount      VARCHAR(50),
-           ciaf_amount     VARCHAR(50),
-           csatf_amount    VARCHAR(50),
-           pension_amount  VARCHAR(50),
-           rhp_amount      VARCHAR(50),
-           ttf_amount      VARCHAR(50),
-           parameters      VARCHAR(2000),
-           row_id          INT
+           record_order  INT NOT NULL,
+           ouput_sort    VARCHAR(100),
+           output_record VARCHAR(Max) DEFAULT '' NOT NULL
         )
 
-      INSERT INTO #tmp_export
-      SELECT 'client_name',
-             'proj_name',
-             'invoice_number',
-             'batch',
-             'union_name',
-             'union_id',
-             'employee_name',
+      SELECT DISTINCT
+             fringe_sub_type,
+             fringe_type_desc
+      INTO   #tmp_fringe_types
+      FROM   #tmp_fringe_results
+
+      INSERT #tmpexport
+      SELECT 0,
+             NULL,
+             concat('Client', @V_Delimiter, 'Project', @V_Delimiter, 'Invoice', @V_Delimiter, 'Batch', @V_Delimiter, 'Union_Name', @V_Delimiter, 'Union_Id', @V_Delimiter, 'employee_name', @V_Delimiter
+             ,
              'ssn',
-             'occ_description',
-             'check_date',
-             'work_dates',
-             'rate_group',
-             'emp_hours',
-             'emp_days',
-             'emp_gross',
-             'union_dues',
-             '[401k]',
-             'IAP_Amount',
-             'ADD_Amount',
-             'AHP_Amount',
-             'CIAF_Amount',
-             'CSATF_Amount',
-             'Pension_Amount',
-             'RHP_Amount',
-             'TTF_Amount',
-             'parameters',
-             1
-
-      INSERT INTO #tmp_export
-      SELECT client_name,
-             proj_name,
-             invoice_num AS invoice_number,
-             CASE @P_Aggregate_By
-               WHEN 'Invoice' THEN
-                 batch_id
-               ELSE
-                 NULL
-             END AS batch,
-             union_name,
-             union_id,
-             employee_name AS employee_name,
-             ssn AS ssn,
-             job_desc AS occ_description,
-             check_date,
-             work_dates AS work_dates,
-             rate_group,
-             SUM(pay_units) AS emp_hours,
-             SUM(emp_days) AS emp_days,
-             SUM(pay_amount) AS emp_gross,
-             SUM(dues) AS union_dues,
-             SUM(deductions_401k) [401k],
-             SUM(iif(fringe_sub_type LIKE 'IAP%', fringe_amount, 0)) AS IAP_Amount,
-             SUM(iif(fringe_sub_type LIKE 'ADD%', fringe_amount, 0)) AS ADD_Amount,
-             SUM(iif(fringe_sub_type LIKE 'AHP%', fringe_amount, 0)) AS AHP_Amount,
-             SUM(iif(fringe_sub_type LIKE 'CIAF%', fringe_amount, 0)) AS CIAF_Amount,
-             SUM(iif(fringe_sub_type LIKE 'CSATF%', fringe_amount, 0)) AS CSATF_Amount,
-             SUM(iif(fringe_type_desc = 'Pension', fringe_amount, 0)) AS Pension_Amount,
-             SUM(iif(fringe_sub_type LIKE 'RHP%', fringe_amount, 0)) AS RHP_Amount,
-             SUM(iif(fringe_sub_type LIKE 'TT%', fringe_amount, 0)) AS TTF_Amount,
-             @V_Param_String AS parameters,
-             row_number()OVER( ORDER BY rate_group, union_id, ssn, work_dates, job_desc, is_negative_adjustment DESC)
-             + 1 AS row_id
-      FROM   #tmp_results
-      WHERE  (@P_Rate_Group_From IS NULL
-               OR rate_group IN (SELECT rate_group_id
-                                 FROM   #tmp_rate_group_id))
-      GROUP  BY
-        client_name,
-        proj_name,
-        invoice_num,
-        CASE @P_Aggregate_By
-          WHEN 'Invoice' THEN
-            batch_id
-          ELSE
-            NULL
-        END,
-        union_name,
-        union_id,
-        employee_name,
-        ssn,
-        job_desc,
-        check_date,
-        work_dates,
-        rate_group,
-        is_negative_adjustment
-      ORDER  BY
-        rate_group,
-        union_id,
-        ssn,
-        work_dates,
-        job_desc,
-        is_negative_adjustment DESC
-
-      SELECT concat(REPLACE(client_name, ',', ' '), @V_Delimiter, REPLACE(proj_name, ',', ' '), @V_Delimiter, REPLACE(invoice_number, ',', ' '), @V_Delimiter, REPLACE(batch, ',', ' '), @V_Delimiter,
-             REPLACE(
-                    union_name, ',', ' '), @V_Delimiter, REPLACE(union_id, ',', ' '), @V_Delimiter, REPLACE(employee_name, ',', ' '), @V_Delimiter, REPLACE(ssn, ',', ' '), @V_Delimiter,
-                    REPLACE(occ_description, ',', ' '), @V_Delimiter, REPLACE(check_date, ',', ' '), @V_Delimiter, REPLACE(work_dates, ',', ' '), @V_Delimiter, REPLACE(rate_group, ',', ' '),
+             @V_Delimiter, 'Job Title', @V_Delimiter, 'Check Date', @V_Delimiter, 'Work Dates', @V_Delimiter, 'Rate Group', @V_Delimiter, 'Hours', @V_Delimiter, 'Days', @V_Delimiter, 'Gross Wages',
              @V_Delimiter,
-                    emp_hours, @V_Delimiter, emp_days, @V_Delimiter, emp_gross, @V_Delimiter, union_dues, @V_Delimiter, [401k], @V_Delimiter, iap_amount, @V_Delimiter, add_amount, @V_Delimiter,
-             ahp_amount,
-                    @V_Delimiter, ciaf_amount, @V_Delimiter, csatf_amount, @V_Delimiter, pension_amount, @V_Delimiter, rhp_amount, @V_Delimiter, ttf_amount)
-      FROM   #tmp_export
+             'Dues', @V_Delimiter, '[401k]', @V_Delimiter, (SELECT TOP(1) STUFF((SELECT DISTINCT
+             concat(isnull(#tmp_Fringe_Results.fringe_type_desc, ''), @V_Delimiter)
+             FROM   #tmp_fringe_results
+             ORDER  BY
+             1
+             FOR Xml Path ('')), 1, 0, '')))
+
+      INSERT #tmpexport
+      SELECT    DISTINCT
+                1,
+                #tmp_Results.invoice_num AS invoice_num,
+                concat(1, REPLACE(#tmp_Results.client_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.proj_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.invoice_num, ',', ' '), @V_Delimiter,
+                REPLACE(
+                #tmp_Results.batch_id, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_id, ',', ' '), @V_Delimiter,
+                REPLACE(#tmp_Results.employee_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.ssn, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.job_desc, ',', ' '), @V_Delimiter,
+                #tmp_Results.check_date,
+                @V_Delimiter, REPLACE(#tmp_Results.work_dates, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.rate_group, ',', ' '), @V_Delimiter, #tmp_Results.pay_units, @V_Delimiter,
+                #tmp_Results.emp_days,
+                @V_Delimiter, #tmp_Results.pay_amount, @V_Delimiter, #tmp_Results.dues, @V_Delimiter, #tmp_Results.deductions_401k, @V_Delimiter, (SELECT DISTINCT
+                STUFF((SELECT concat(isnull(t2.amount, 0), @V_Delimiter)
+                       FROM   (SELECT     t3.fringe_sub_type,
+                                          t3.fringe_type_desc,
+                                          t3.invoice_num,
+                                          t3.union_id,
+                                          t3.ssn,
+                                          t3.schedule_occupation_id,
+                                          t3.rate_group,
+                                          COALESCE(t1.fringe_amount, 0) AS amount
+                               FROM       #tmp_fringe_results t1
+                               RIGHT JOIN (SELECT     DISTINCT
+                                                      ft.fringe_sub_type,
+                                                      ft.fringe_type_desc,
+                                                      t1.invoice_num,
+                                                      t1.union_id,
+                                                      t1.ssn,
+                                                      t1.schedule_occupation_id,
+                                                      t1.rate_group
+                                           FROM       #tmp_fringe_results t1
+                                           CROSS JOIN #tmp_fringe_types ft) t3 ON t1.fringe_sub_type = t3.fringe_sub_type
+                                                                                  AND t1.fringe_type_desc = t3.fringe_type_desc
+                                                                                  AND t1.invoice_num = t3.invoice_num
+                                                                                  AND t1.union_id = t3.union_id
+                                                                                  AND t1.ssn = t3.ssn
+                                                                                  AND t1.schedule_occupation_id = t3.schedule_occupation_id
+                                                                                  AND isnull(t1.rate_group, '') = isnull(t3.rate_group, '')) t2
+                       WHERE  t2.invoice_num = #tmp_Results.invoice_num
+                              AND t2.union_id = #tmp_Results.union_id
+                              AND t2.ssn = #tmp_Results.ssn
+                              AND t2.schedule_occupation_id = #tmp_Results.schedule_occupation_id
+                              AND isnull(t2.rate_group, '') = isnull(#tmp_Results.rate_group, '')
+                       ORDER  BY
+                        t2.fringe_type_desc
+                       FOR Xml Path ('')), 1, 0, '')))
+      FROM      #tmp_results
+      LEFT JOIN #tmp_fringe_results ON #tmp_Fringe_Results.invoice_num = #tmp_Results.invoice_num
+                                       AND #tmp_Fringe_Results.union_id = #tmp_Results.union_id
+                                       AND #tmp_Fringe_Results.ssn = #tmp_Results.ssn
+                                       AND #tmp_Fringe_Results.schedule_occupation_id = #tmp_Results.schedule_occupation_id
+                                       AND isnull(#tmp_Fringe_Results.rate_group, '') = isnull(#tmp_Results.rate_group, '')
+      WHERE     #tmp_Results.record_type = '01-empdtl'
+      ORDER     BY
+        1,
+        2
+
+      SELECT #tmpexport.output_record
+      FROM   #tmpexport
       ORDER  BY
-        row_id
+        #tmpexport.record_order,
+        #tmpexport.ouput_sort
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
