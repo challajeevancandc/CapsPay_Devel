@@ -1,6 +1,5 @@
 package com.capspay.dao.eor.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +33,9 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 		if ((sortOrder == null) || (sortOrder.length() < 1)) {
 			sortOrder = "ASC";
 		}		
+		if ("checkDate".equalsIgnoreCase(sortColumn)) {
+			orderCols = "checkDate "+ sortOrder; 
+		}
 		if ("checkNumber".equalsIgnoreCase(sortColumn)) {
 			orderCols = "checkNumber "+ sortOrder; 
 		}
@@ -49,11 +51,11 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 		if ("invoiceGroupId".equalsIgnoreCase(sortColumn)) {
 			orderCols = "invoiceGroupId "+ sortOrder; 
 		}
-		if ("invoiceId".equalsIgnoreCase(sortColumn)) {
-			orderCols = "invoiceId "+ sortOrder; 
+		if ("invoiceIds".equalsIgnoreCase(sortColumn)) {
+			orderCols = "invoiceIds "+ sortOrder; 
 		}
-		if ("batchId".equalsIgnoreCase(sortColumn)) {
-			orderCols = "batchId "+ sortOrder; 
+		if ("batchIds".equalsIgnoreCase(sortColumn)) {
+			orderCols = "batchIds "+ sortOrder; 
 		}
 		if ("checkAmount".equalsIgnoreCase(sortColumn)) {
 			orderCols = "checkAmount "+ sortOrder; 
