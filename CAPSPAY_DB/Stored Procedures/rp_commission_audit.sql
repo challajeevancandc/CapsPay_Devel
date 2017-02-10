@@ -1,10 +1,6 @@
-
-
 CREATE PROCEDURE [CapsPay].[rp_commission_audit] @pOffice            VARCHAR(50),
-                                            @pClient_from       VARCHAR(50),
-                                            @pClient_to         VARCHAR(50),
-                                            @pProject_from      VARCHAR(50),
-                                            @pProject_to        VARCHAR(50),
+                                            @pClient_from       VARCHAR(MAX),
+                                            @pProject_from      VARCHAR(MAX),
                                             @pInvoiceGroup_from VARCHAR(50),
                                             @pInvoiceGroup_to   VARCHAR(50),
                                             @pInvoice_from      VARCHAR(50),
@@ -33,12 +29,8 @@ AS
         SET @pOffice = NULL;  
       IF @pClient_from = ''
         SET @pClient_from = NULL;
-      IF @pClient_to = ''
-        SET @pClient_to = NULL;
       IF @pProject_from = ''
         SET @pProject_from = NULL;
-      IF @pProject_to = ''
-        SET @pProject_to = NULL;
       IF @pInvoiceGroup_from = ''
         SET @pInvoiceGroup_from = NULL;
       IF @pInvoiceGroup_to = ''
@@ -124,13 +116,13 @@ AS
            paramstr         VARCHAR(255)
         )
 
-      IF isnull(CONVERT(VARCHAR, @peor), '') = ''
-        BEGIN
-            SELECT *
-            FROM   #treport
+      --IF isnull(CONVERT(VARCHAR, @peor), '') = ''
+      --  BEGIN
+      --      SELECT *
+      --      FROM   #treport
 
-            RETURN
-        END
+      --      RETURN
+      --  END
 
       --  -----------------------------------
       --  check for valid parameters/set defaults
@@ -140,8 +132,11 @@ AS
       --  -----------------------------------
       SET @V_Param_String =''
 
-      IF @pOffice IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Office: ', @pOffice, ';    ')
+
+	  IF @pOffice IS NOT NULL
+        SET @V_Param_String = concat(@V_Param_String, 'Office: ', (SELECT process_center_name
+                                                       FROM   Capspay.Ax_Office
+                                                       WHERE  office_id = @pOffice), ';  ')
 
       IF @pClient_from IS NOT NULL
         BEGIN
@@ -631,9 +626,9 @@ AS
       --  -----------------------------------
       --  final sorted resultset
       --  -----------------------------------
-      SELECT invoice_group_id AS idInvoice_group,
+      SELECT invoice_group_id AS invoice_group_id,
              format(invoice_date, 'M/d/yy') AS invoice_date,
-             pay_sheet_id AS idPay_sheet,
+             pay_sheet_id AS pay_sheet_id,
              client_name,
              project_name,
              payee,
