@@ -5,7 +5,7 @@ GO
 
 
 
-ALTER PROCEDURE [CapsPay].[usp_copy_batch]
+CREATE PROCEDURE [CapsPay].[usp_copy_batch]
     @P_Old_Batch_Id BIGINT,
     @P_New_Batch_Id BIGINT,
     @P_User_Id INT
