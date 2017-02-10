@@ -6,7 +6,7 @@ GO
 -- SELECT * FROM capspay.tc_timecard_header where is_deleted = 0 and eor_employee_id is null
 -- SELECT COUNT(*) FROM capspay.tc_timecard_header where is_deleted = 0 and eor_employee_id is null
 -- SELECT COUNT(*) FROM capspay.tc_timecard_header where is_deleted = 0 and eor_employee_id is not null
-ALTER PROCEDURE [capspay].[rp_invoice_to_oracle] @P_Office_Id_From INT,
+CREATE PROCEDURE [capspay].[rp_invoice_to_oracle] @P_Office_Id_From INT,
     @P_Client_Name_From VARCHAR(100),
     @P_Client_Name_To VARCHAR(100),
     @P_Proj_Name_From VARCHAR(45),
@@ -2055,7 +2055,7 @@ print '14';
           LEFT(MAX(dedType.description), 50) AS item_description,
           '01' AS sort_order,
           SUM(ISNULL(ded.Amount_calculated_on,0)) AS billed_on,
-          ROUND(SUM(ISNULL(ded.amount,0)), 2) AS item_amount,
+          -(ISNULL(ROUND(SUM(ISNULL(ded.amount,0)), 2), 0)) AS item_amount,
 		   LEFT(dedType.gl_acct, 20) AS gl_acct_deduction,
           LEFT(dedType.gl_acct, 20) AS gl_acct_deduction
       FROM #tmpKeys (NoLock)
@@ -2191,7 +2191,7 @@ print '14';
               exp_gl_acct)
       SELECT     batch.invoice_id,
                  batch.batch_id,
-                 82 AS category,
+                 '82' AS category,
                  1 AS category_order,
                  max(tch.timecard_header_id) AS Pay_Card_Id,
                  max(tch.timecard_header_id),
@@ -2207,9 +2207,9 @@ print '14';
                  SUM(isnull(tcg.g_hours, 0)) AS billed_on,
                  MAX(tcg.pay_rate) AS calc_rate,
                  NULL AS rate_type,
-                 -ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
+                 ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
                  MAX(tcg.work_state) AS tax_state,
-                 isnull(MAX(COALESCE(tcg.exp_mask, tcg.rev_mask_corp, '5110-00-00')), '5110-00-00') AS exp_mask,
+                 isnull(MAX(COALESCE(tcg.exp_mask, tcg.exp_mask_corp, '5110-00-00')), '5110-00-00') AS exp_mask,
                  isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
                  isnull(MAX(tcg.exp_mask), '5110-00-00') AS exp_mask,
                  isnull(MAX(tcg.rev_mask_corp), '4750-00-00') AS rev_mask_corp,
@@ -2286,7 +2286,7 @@ print '4';
               exp_gl_acct)
       SELECT     batch.invoice_id,
                  batch.batch_id,
-                 83 AS category,
+                 '83' AS category,
                  2 AS category_order,
                  max(tch.timecard_header_id) AS Pay_Card_Id,
                  max(tch.timecard_header_id),
@@ -2298,12 +2298,12 @@ print '4';
                  NULL AS contract_name,
                  NULL AS schedule_code,
                  MAX(tcg.work_state) AS state,
-				 isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
+				 isnull(MAX(tcg.exp_mask), '5110-00-00') AS exp_mask,
                  MAX(payType.sort_order) AS sort_order,
                  SUM(isnull(tcg.g_hours, 0)) AS billed_on,
                  MAX(tcg.pay_rate) AS calc_rate,
                  NULL AS rate_type,
-                 -ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
+                 ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
                  MAX(tcg.work_state) AS tax_state,
                  isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
                  isnull(MAX(tcg.exp_mask), '5110-00-00') AS exp_mask,
@@ -2382,7 +2382,7 @@ print '5';
               exp_gl_acct)
       SELECT     batch.invoice_id,
                  batch.batch_id,
-                 84 AS category,
+                 '84' AS category,
                  3 AS category_order,
                  max(tch.timecard_header_id) AS Pay_Card_Id,
                  max(tch.timecard_header_id),
@@ -2394,12 +2394,12 @@ print '5';
                  NULL AS contract_name,
                  NULL AS schedule_code,
                  MAX(tcg.work_state) AS state,
-				 isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
+				 isnull(MAX(tcg.exp_mask), '5110-00-00') AS exp_mask,
                  MAX(payType.sort_order) AS sort_order,
                  SUM(isnull(tcg.g_hours, 0)) AS billed_on,
                  MAX(tcg.pay_rate) AS calc_rate,
                  NULL AS rate_type,
-                 -ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
+                 ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
                  MAX(tcg.work_state) AS tax_state,
                  isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
                  isnull(MAX(tcg.exp_mask), '5110-00-00') AS exp_mask,
@@ -2479,7 +2479,7 @@ print '6';
               exp_gl_acct)
       SELECT     batch.invoice_id,
                  batch.batch_id,
-                 85 AS category,
+                 '85' AS category,
                  2 AS category_order,
                  max(tch.timecard_header_id) AS Pay_Card_Id,
                  max(tch.timecard_header_id),
@@ -2491,12 +2491,12 @@ print '6';
                  NULL AS contract_name,
                  NULL AS schedule_code,
                  MAX(tcg.work_state) AS state,
-				 isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
+				 isnull(MAX(tcg.exp_mask_corp), '6850-00-00') AS rev_mask,
                  MAX(payType.sort_order) AS sort_order,
                  SUM(isnull(tcg.g_hours, 0)) AS billed_on,
                  MAX(tcg.pay_rate) AS calc_rate,
                  NULL AS rate_type,
-                 -ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
+                 ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
                  MAX(tcg.work_state) AS tax_state,
                  isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
                  isnull(MAX(tcg.exp_mask), '5110-00-00') AS exp_mask,
@@ -2575,7 +2575,7 @@ print '7';
               exp_gl_acct)
       SELECT     batch.invoice_id,
                  batch.batch_id,
-                 86 AS category,
+                 '86' AS category,
                  1 AS category_order,
                  max(tch.timecard_header_id) AS Pay_Card_Id,
                  max(tch.timecard_header_id),
@@ -2587,12 +2587,12 @@ print '7';
                  NULL AS contract_name,
                  NULL AS schedule_code,
                  MAX(tcg.work_state) AS state,
-				 isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
+				 isnull(MAX(tcg.exp_mask_corp), '6850-00-00') AS exp_mask,
                  MAX(payType.sort_order) AS sort_order,
                  SUM(isnull(tcg.g_hours, 0)) AS billed_on,
                  MAX(tcg.pay_rate) AS calc_rate,
                  NULL AS rate_type,
-                 -ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
+                 ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
                  MAX(tcg.work_state) AS tax_state,
                  isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
                  isnull(MAX(tcg.exp_mask), '5110-00-00') AS exp_mask,
@@ -2673,7 +2673,7 @@ print '8';
               exp_gl_acct)
       SELECT     batch.invoice_id,
                  batch.batch_id,
-                 87 AS category,
+                 '87' AS category,
                  3 AS category_order,
                  max(tch.timecard_header_id) AS Pay_Card_Id,
                  max(tch.timecard_header_id),
@@ -2685,12 +2685,12 @@ print '8';
                  NULL AS contract_name,
                  NULL AS schedule_code,
                  MAX(tcg.work_state) AS state,
-				 isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
+				 isnull(MAX(tcg.exp_mask_corp), '6850-00-00') AS exp_mask,
                  MAX(payType.sort_order) AS sort_order,
                  SUM(isnull(tcg.g_hours, 0)) AS billed_on,
                  MAX(tcg.pay_rate) AS calc_rate,
                  NULL AS rate_type,
-                 -ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
+                 ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
                  MAX(tcg.work_state) AS tax_state,
                  isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
                  isnull(MAX(tcg.exp_mask), '5110-00-00') AS exp_mask,
@@ -2773,7 +2773,7 @@ print '9';
               exp_gl_acct)
       SELECT     batch.invoice_id,
                  batch.batch_id,
-                 88 AS category,
+                 '88' AS category,
                  4 AS category_order,
                  max(tch.timecard_header_id) AS Pay_Card_Id,
                  max(tch.timecard_header_id),
@@ -2785,12 +2785,12 @@ print '9';
                  NULL AS contract_name,
                  NULL AS schedule_code,
                  tcg.work_state AS state,
-				 isnull(MAX(COALESCE(tcg.rev_mask, tcg.rev_mask_corp, '4010-00-00')), '4010-00-00') AS rev_mask,
+				 isnull(MAX(COALESCE(tcg.exp_mask, tcg.exp_mask_corp, '5110-00-00')), '6850-00-00') AS exp_mask,
                  MAX(payType.sort_order) AS sort_order,
                  SUM(isnull(tcg.g_hours, 0)) AS billed_on,
                  MAX(tcg.pay_rate) AS calc_rate,
                  NULL AS rate_type,
-                 -ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
+                 ROUND(SUM(isnull(tcg.g_gross, 0)), 2) AS item_amount,
                  tcg.work_state AS tax_state,
                  isnull(MAX(tcg.rev_mask), '4010-00-00') AS rev_mask,
                  isnull(MAX(tcg.exp_mask), '5110-00-00') AS exp_mask,
@@ -2862,7 +2862,7 @@ print '10';
               exp_gl_acct)
       SELECT          batch.invoice_id,
                  batch.batch_id AS batch_id,
-                 89 AS category,
+                 '89' AS category,
                  2 AS category_order,
                  MAX(tch.timecard_header_id) AS Pay_Card_Id,
                  MAX(tch.timecard_header_id) AS timecard_header_id,
@@ -2874,12 +2874,12 @@ print '10';
                  NULL AS contract_name,
                  NULL AS schedule_code,
                  MAX(other.work_state) AS state,
-				isnull(MAX(COALESCE(other.rev_mask, other.rev_mask_corp, '4010-00-00')), '4010-00-00') AS rev_mask,
+				isnull(MAX(COALESCE(other.exp_mask, other.exp_mask_corp, '5110-00-00')), '6850-00-00') AS exp_mask,
                  other.sort_order AS sort_order,
                  SUM(isnull(other.other_pay_total_gross, 0)) AS billed_on,
                  CONVERT(DECIMAL(18, 4), 0.00) AS calc_rate,
                  NULL AS rate_type,
-                 -ROUND(SUM(isnull(other.other_pay_total_gross, 0)), 2) AS amount,
+                 ROUND(SUM(isnull(other.other_pay_total_gross, 0)), 2) AS amount,
                  MAX(other.work_state) AS tax_state,
                  isnull(MAX(other.rev_mask), '4010-00-00') AS rev_mask,
                  isnull(MAX(other.exp_mask), '5110-00-00') AS exp_mask,
@@ -2921,7 +2921,7 @@ print '10';
         other.sort_order
 
 
-
+/*
 print '10';
       INSERT #tmptx
              (invoice_id,
@@ -2950,7 +2950,7 @@ print '10';
               distribution)
       SELECT    inv.invoice_id,
                 0 as batch_id,
-                90 AS category,
+                '90' AS category,
                 1 AS category_order,
                 'GL' AS item_type,
                 MAX(frType.fringe_sub_type) AS item_code,
@@ -2960,7 +2960,7 @@ print '10';
                 SUM(isnull(tcb.fringe_quantity, 0)) AS billed_on,
                 -ROUND(SUM(isnull(tcb.fringe_amount, 0)), 2) AS item_amount,
                 SPACE(2) AS tax_state,
-				frType.lia_gl_acct AS gl_account,
+				COALESCE(frType.lia_gl_acct, '2610-00-00') AS gl_account,
                 '0000-00-00' AS rev_mask,
                 '0000-00-00' AS exp_mask,
                 '0000-00-00' AS rev_mask_corp,
@@ -3007,6 +3007,7 @@ print '10';
         frType.lia_gl_acct
       ORDER     BY
         uloc.description
+*/
 print '11';
       INSERT INTO #tmptx
                   (invoice_id,
@@ -3032,7 +3033,7 @@ print '11';
                    tax_state)
       SELECT     batch.invoice_id,
                  batch.batch_id,
-                 91 AS category,
+                 '91' AS category,
                  0 AS category_order,
                  tch.timecard_header_id AS Pay_Card_Id,
                  tch.timecard_header_id,
@@ -3046,10 +3047,10 @@ print '11';
                  taxType.state AS state,
 				 taxType.lia_gl_acct AS gl_account,
                  '01' AS sort_order,
-                 SUM(isnull(tax.amount_calculated_on, 0)) AS billed_on,
+                 -(SUM(isnull(tax.amount_calculated_on, 0))) AS billed_on,
                  NULL AS calc_rate,
                  '' AS rate_type,
-                 ROUND(SUM(isnull(tax.amount, 0)), 2) AS item_amount,
+                 -(ROUND(SUM(isnull(tax.amount, 0)), 2)) AS item_amount,
                  taxType.state AS tax_state
       FROM      #tmpKeys
 	  INNER JOIN Capspay.Pa_Batch batch
@@ -3076,7 +3077,226 @@ print '11';
       ;
 
 
+      INSERT INTO  #tmpTx (
+          Invoice_Id,
+          Batch_Id,
+          category,
+          category_order,
+          Pay_Card_Id ,
+          Timecard_Header_Id ,
+          item_type ,
+          item_code ,
+          item_description ,
+          sort_order ,
+          billed_on ,
+          item_amount,
+		  gl_account,
+          gl_acct_deduction
+		  )
+      SELECT 
+          MAX(#tmpKeys.Invoice_Id) AS invoice_id,
+          0 AS batch_id,
+          '92' AS category,
+          1 AS category_order,
+      	  0 AS Pay_Card_Id, 
+          0 AS Timecard_Header_Id, 
+		  LEFT('GL', 50) AS item_type,
+          LEFT(MAX(gt.garnishment_type), 50) AS item_code,
+          LEFT(CONCAT('Garnishment - ', MAX(gt.Garnishment_Type_Description)), 50) AS item_description,
+          '01' AS sort_order,
+          SUM(ISNULL(ded.Amount_calculated_on,0)) AS billed_on,
+          -(ISNULL(ROUND(SUM(ISNULL(ded.amount,0)), 2), 0)) AS item_amount,
+		   LEFT(gt.gl_acct, 20) AS gl_acct_deduction,
+          LEFT(gt.gl_acct, 20) AS gl_acct_deduction
+      FROM #tmpKeys (NoLock)
+		JOIN [CapsPay].ps_pay_sheet ps (NoLock)
+		ON #tmpKeys.invoice_group_id = ps.invoice_group_id
+			AND ps.is_deleted = 0
+          INNER JOIN [CapsPay].ps_Deduction ded (NoLock)
+              ON ps.pay_sheet_Id = ded.pay_sheet_Id
+                  AND ded.Is_Deleted = 0
+		  INNER JOIN [CapsPay].eo_eor_employee_garnishment eeg (nolock)
+			on ded.eor_employee_garnishment_id = eeg.eor_employee_garnishment_id
+				and eeg.is_deleted = 0
+		  INNER JOIN [CapsPay].pr_garnishment_type gt
+			on eeg.garnishment_type_id = gt.garnishment_type_id
+				and gt.is_deleted = 0
+      GROUP BY gt.garnishment_type,
+          gt.gl_acct,
+		  #tmpKeys.invoice_group_id
+      ;
+
+      INSERT INTO  #tmpTx (
+          Invoice_Id,
+          Batch_Id,
+          category,
+          category_order,
+          Pay_Card_Id ,
+          Timecard_Header_Id ,
+          item_type ,
+          item_code ,
+          item_description ,
+          sort_order ,
+          billed_on ,
+          item_amount,
+		  gl_account,
+          gl_acct_deduction
+		  )
+      SELECT 
+          MAX(#tmpKeys.Invoice_Id) AS invoice_id,
+          0 AS batch_id,
+          '92' AS category,
+          1 AS category_order,
+      	  0 AS Pay_Card_Id, 
+          0 AS Timecard_Header_Id, 
+		  LEFT('GL', 50) AS item_type,
+          LEFT(MAX('Minor Trust'), 50) AS item_code,
+          LEFT(MAX(CONCAT('Minor Trust - ', smt.state)), 50) AS item_description,
+          '01' AS sort_order,
+          SUM(ISNULL(ded.Amount_calculated_on,0)) AS billed_on,
+          -(ISNULL(ROUND(SUM(ISNULL(ded.amount,0)), 2), 0)) AS item_amount,
+		   LEFT(smt.gl_acct, 20) AS gl_acct_deduction,
+          LEFT(smt.gl_acct, 20) AS gl_acct_deduction
+      FROM #tmpKeys (NoLock)
+		JOIN [CapsPay].ps_pay_sheet ps (NoLock)
+		ON #tmpKeys.invoice_group_id = ps.invoice_group_id
+			AND ps.is_deleted = 0
+          INNER JOIN [CapsPay].ps_Deduction ded (NoLock)
+              ON ps.pay_sheet_Id = ded.pay_sheet_Id
+                  AND ded.Is_Deleted = 0
+		  INNER JOIN [CapsPay].eo_eor_employee_minor_trust_fund emtf (nolock)
+			on ded.eor_employee_minor_trust_fund_id = emtf.eor_employee_minor_trust_fund_id
+				and emtf.is_deleted = 0
+		  INNER JOIN [CapsPay].su_minor_trust smt
+			on emtf.State = smt.State
+      GROUP BY smt.state,
+          smt.gl_acct,
+		  #tmpKeys.invoice_group_id
+      ;
+
 /* end payroll checks */
+
+
+/* begin net pay from payroll checks */
+
+
+print '11';
+      INSERT INTO #tmptx
+                  (invoice_id,
+                   batch_id,
+                   category,
+                   category_order,
+                   pay_card_id,
+                   timecard_header_id,
+                   item_type,
+                   item_code,
+                   item_description,
+                   union_name,
+                   contract_type,
+                   contract_name,
+                   schedule_code,
+                   state,
+				   gl_account,
+                   sort_order,
+                   billed_on,
+                   calc_rate,
+                   rate_type,
+                   item_amount,
+                   tax_state)
+      SELECT     max(batch.invoice_id) as invoice_id,
+                 max(batch.batch_id) as batch_id,
+                 '95' AS category,
+                 0 AS category_order,
+                 0 AS Pay_Card_Id,
+                 0 AS timecard_header_id,
+                 'GL' AS item_type,
+                 LEFT('Net Pay', 50) AS item_code,
+                 LEFT('Total of all Payroll Checks', 50) AS item_description,
+                 NULL AS union_name,
+                 NULL AS contract_type,
+                 NULL AS contract_name,
+                 NULL AS schedule_code,
+                 '' AS state,
+				 b.[Gl_Acct] AS gl_account,
+                 '01' AS sort_order,
+                 -(ROUND(ISNULL(SUM(isnull(chk.amount, 0)), 0), 2)) AS billed_on,
+                 NULL AS calc_rate,
+                 '' AS rate_type,
+                 -(ROUND(ISNULL(SUM(isnull(chk.amount, 0)), 0), 2)) AS item_amount,
+                 '' AS tax_state
+      FROM      #tmpKeys
+	  INNER JOIN capspay.pr_invoice_group ig
+		on #tmpKeys.invoice_group_id = ig.invoice_group_id
+			AND ig.is_deleted = 0
+	  INNER JOIN Capspay.Pa_Batch batch
+		ON #tmpKeys.invoice_id = batch.invoice_id
+		AND batch.is_deleted = 0
+  --    INNER JOIN Capspay.Tc_Timecard_Header tch ON Batch.batch_id = tch.batch_id
+  --                                                 AND tch.is_deleted = 0
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                            AND ps.is_deleted = 0
+	  INNER JOIN Capspay.ps_payment chk on ps.pay_sheet_id = chk.pay_sheet_id
+		and chk.is_deleted = 0
+	  INNER JOIN Capspay.aa_bank b ON
+		b.bank_id = COALESCE(chk.bank_id, ig.bank_id, ig.bank_dd_id)
+		AND b.is_deleted = 0
+      WHERE     batch.is_deleted = 0
+      GROUP      BY
+		ig.invoice_group_id,
+        --batch.invoice_id,
+        --batch.batch_id,
+		b.[Gl_Acct]
+      ;
+
+
+
+/*
+
+
+	  CREATE TABLE #tmpKeys (invoice_group_id BIGINT, invoice_id BIGINT, bank_id BIGINT, bank_dd_id BIGINT);
+	  INSERT INTO #tmpKeys SELECT ig.invoice_group_id, inv.invoice_id, ig.bank_id, bank_dd_id FROM capspay.pr_invoice_group ig join capspay.pr_invoice inv on ig.invoice_group_id = inv.invoice_group_id where invoice_num = 1000617997;
+
+	  SELECT SUM(chk.amount) net_amount
+	  FROM  #tmpKeys 
+	 -- INNER JOIN Capspay.Pa_Batch batch
+		--ON #tmpKeys.invoice_id = batch.invoice_id
+		--AND batch.is_deleted = 0
+  --    INNER JOIN Capspay.Tc_Timecard_Header tch ON Batch.batch_id = tch.batch_id
+  --                                                 AND tch.is_deleted = 0
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmpKeys.invoice_group_id = ps.invoice_group_id
+                                            AND ps.is_deleted = 0
+	  INNER JOIN Capspay.ps_payment chk on ps.pay_sheet_id = chk.pay_sheet_id
+		and chk.is_deleted = 0
+	  INNER JOIN Capspay.aa_bank b ON
+		b.bank_id = COALESCE(chk.bank_id, #tmpKeys.bank_id, #tmpKeys.bank_dd_id)
+		AND b.is_deleted = 0
+      GROUP      BY
+	    #tmpKeys.invoice_id,
+        #tmpKeys.invoice_group_id,
+		b.[Gl_Acct]
+
+
+	SELECT SUM(chk.amount) net_pay
+	FROM capspay.pr_invoice_group ig
+	JOIN capspay.ps_pay_sheet ps on ig.invoice_group_id = ps.invoice_group_id
+	AND ig.is_deleted = 0
+	AND ps.is_deleted = 0
+	JOIN capspay.ps_payment chk on ps.pay_sheet_id = chk.pay_sheet_id
+		AND chk.is_deleted = 0
+	  INNER JOIN Capspay.aa_bank b ON
+		b.bank_id = COALESCE(chk.bank_id, ig.bank_id, ig.bank_dd_id)
+		AND b.is_deleted = 0
+	WHERE ig.invoice_group_id = 273704
+
+
+
+
+*/
+
+
+
+/* end net pay payroll checks */
+
 
 	  /*
        UPDATE #tmptx
