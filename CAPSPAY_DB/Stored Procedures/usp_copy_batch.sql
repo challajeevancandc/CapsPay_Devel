@@ -5,7 +5,7 @@ GO
 
 
 
-CREATE PROCEDURE [CapsPay].[usp_copy_batch]
+ALTER PROCEDURE [CapsPay].[usp_copy_batch]
     @P_Old_Batch_Id BIGINT,
     @P_New_Batch_Id BIGINT,
     @P_User_Id INT
@@ -604,7 +604,6 @@ AS
                       is_sick_time_accrual,
                       timecard_type_id,
                       union_local_id,
-                      prev_timecard_type_id,
                       is_calc_error,
                       eor_employee_id
                     )
@@ -749,7 +748,6 @@ AS
                             NULL AS Is_sick_time_accrual,
                             Tch.timecard_type_id Timecard_type_id,
                             case when con.contract_id = tch.Contract_Id then Tch.union_local_id else null end,
-                            Tch.prev_timecard_type_id AS Prev_timecard_type_id,
                             Tch.is_calc_error Is_calc_error,
                             Cl_emp.eor_employee_id
                     FROM    Capspay.Tc_Timecard_Header tch
@@ -787,11 +785,243 @@ AS
                             AND @V_Is_Allow_Employee_Punches = 0
                             AND Tch_new.timecard_header_id IS NULL;
 
+		-- Now insert the new timecard-headers, marking @V_Is_Allow_Employee_Punches as 1
+            INSERT  INTO Capspay.Tc_Timecard_Header
+                    ( location_id,
+                      project_location_id,
+                      client_prod_job_num_id,
+                       --Calc_Error ,
+                      created_by,
+                      start_of_week,
+                      contract_id,
+                      is_no_pension,
+                      occupation_id,
+                      pay_rate,
+                      rate_units,
+                      hourly_pay_rate,
+                      is_pay_premium_ot,
+                      ot_premium_based_on,
+                      hourly_ot_rate,
+                      prior_period_work_days,
+                      is_override_consec_days,
+                      guarantee_hours,
+                      guarantee_days,
+                      min_call_hrs,
+                      is_payout_holiday,
+                      is_payout_vacation,
+                      is_payout_ot_only,
+                      is_payout_st_only,
+                      pay_freq,
+                      voucher_number,
+                      is_new_commercial,
+                      hire_location_id,
+                      is_allow_partial_work_week,
+                      pay_sheet_id,
+                      is_deductions_calced,
+                      is_fringes_calced,
+                      temp_id,
+                      is_deleted,
+                      update_count,
+                      updated_on,
+                      updated_by,
+                      batch_id,
+                      project_employee_id,
+                      timecard_header_adjusted_from_id,
+                      is_reduce_fwt_to_avoid_recoup,
+                      is_reduce_swt_to_avoid_recoup,
+                      resident_geocode,
+                      work_period_d,
+                      work_period_w,
+                      work_period_bw,
+                      work_period_sm,
+                      work_period_m,
+                      work_period_q,
+                      work_period_sa,
+                      work_period_a,
+                      check_memo,
+                      is_flagged,
+                      is_cfwt_exempt,
+                      is_sick_time_accrual,
+                      timecard_type_id,
+                      union_local_id,
+                      is_calc_error,
+                      eor_employee_id
+                    )
+                    SELECT          DISTINCT
+                            Tch.location_id,
+                            Proj_loc_new.project_location_id,
+                            CASE WHEN tch.client_prod_job_num_id = 0 THEN NULL
+                                 ELSE tch.client_prod_job_num_id
+                            END,
+                          --tch.calc_error,
+                            Tch.created_by,
+                            DATEADD(DAY, @V_Batches_Work_Start_Date_Diff,
+                                    Tch.start_of_week) AS Startofweek,
+                            case when con.contract_id = tch.Contract_Id then tch.Contract_Id else @V_Default_Contract_Id end,
+                            Tch.is_no_pension,
+                            case when con.contract_id = tch.Contract_Id then Occ_new.occupation_id else null end,
+                            case when con.contract_id = tch.Contract_Id then Tch.pay_rate else null end,
+                            case when con.contract_id = tch.Contract_Id then Tch.rate_units else null end,
+                            case when con.contract_id = tch.Contract_Id then Tch.hourly_pay_rate else 0 end,
+                            Tch.is_pay_premium_ot,
+                            Tch.ot_premium_based_on,
+                            case when con.contract_id = tch.Contract_Id then Tch.hourly_ot_rate else 0 end,
+                            Tch.prior_period_work_days,
+                            Tch.is_override_consec_days,
+                            case when con.contract_id = tch.Contract_Id then Tch.guarantee_hours else 0 end,
+                            case when con.contract_id = tch.Contract_Id then Tch.guarantee_days else 0 end,
+                            case when con.contract_id = tch.Contract_Id then Tch.min_call_hrs else 0 end,
+                            Tch.is_payout_holiday,
+                            Tch.is_payout_vacation,
+                            Tch.is_payout_ot_only,
+                            Tch.is_payout_st_only,
+                            Tch.pay_freq,
+                            Tch.voucher_number,
+                          --tch.wcomp_type_code,
+                          --tch.union_id,
+                            Tch.is_new_commercial,
+                            Tch.hire_location_id,
+                            Tch.is_allow_partial_work_week,
+                            NULL AS Idpay_sheet,
+                            0 AS Is_deductions_calced,
+                            0 AS Is_fringes_calced,
+                            Zz.timecard_header_id AS Idtemp,
+                            0 AS Deleted,
+                            0 AS Update_count,
+                            GETDATE() AS Updated_on,
+                            @P_User_Id AS Updated_by,
+                            @P_New_Batch_Id AS Batch_id,
+                            Zz.project_employee_id_new,
+                            NULL AS Timecard_Header_Id,
+                            0 AS Is_reduce_fwt_to_avoid_recoup,
+                            0 AS Is_reduce_swt_to_avoid_recoup,
+                            Tch.resident_geocode AS Resident_geocode,
+                            DATEPART(Yyyy,
+                                     DATEADD(DAY,
+                                             @V_Batches_Work_Start_Date_Diff,
+                                             Tch.start_of_week)) * 1000
+                            + DATEPART(Dd,
+                                       DATEADD(DAY,
+                                               @V_Batches_Work_Start_Date_Diff,
+                                               Tch.start_of_week)) AS Work_period_d,
+                            DATEPART(Yyyy,
+                                     DATEADD(DAY,
+                                             @V_Batches_Work_Start_Date_Diff,
+                                             Tch.start_of_week)) * 100
+                            + DATEPART(Wk,
+                                       DATEADD(DAY,
+                                               @V_Batches_Work_Start_Date_Diff,
+                                               Tch.start_of_week)) AS Work_period_w,
+                            DATEPART(Yyyy,
+                                     DATEADD(DAY,
+                                             @V_Batches_Work_Start_Date_Diff,
+                                             Tch.start_of_week)) * 100
+                            + FLOOR(DATEPART(Wk,
+                                             DATEADD(DAY,
+                                                     @V_Batches_Work_Start_Date_Diff,
+                                                     Tch.start_of_week)) / 2)
+                            + DATEPART(Wk,
+                                       DATEADD(DAY,
+                                               @V_Batches_Work_Start_Date_Diff,
+                                               Tch.start_of_week)) % 2 AS Work_period_bw,
+                            DATEPART(Yyyy,
+                                     DATEADD(DAY,
+                                             @V_Batches_Work_Start_Date_Diff,
+                                             Tch.start_of_week)) * 100
+                            + CASE WHEN DATEPART(Dd,
+                                                 DATEADD(DAY,
+                                                         @V_Batches_Work_Start_Date_Diff,
+                                                         Tch.start_of_week)) <= 15
+                                   THEN ( ( DATEPART(Mm,
+                                                     DATEADD(DAY,
+                                                             @V_Batches_Work_Start_Date_Diff,
+                                                             Tch.start_of_week))
+                                            * 2 ) - 1 )
+                                   ELSE ( DATEPART(Mm,
+                                                   DATEADD(DAY,
+                                                           @V_Batches_Work_Start_Date_Diff,
+                                                           Tch.start_of_week))
+                                          * 2 )
+                              END AS Work_period_sm,
+                            CONCAT(DATEPART(Yyyy,
+                                            DATEADD(DAY,
+                                                    @V_Batches_Work_Start_Date_Diff,
+                                                    Tch.start_of_week)),
+                                   DATEPART(MONTH,
+                                            DATEADD(DAY,
+                                                    @V_Batches_Work_Start_Date_Diff,
+                                                    Tch.start_of_week))) AS Work_period_m,
+                            DATEPART(Yyyy,
+                                     DATEADD(DAY,
+                                             @V_Batches_Work_Start_Date_Diff,
+                                             Tch.start_of_week)) * 100
+                            + DATEPART(Qq,
+                                       DATEADD(DAY,
+                                               @V_Batches_Work_Start_Date_Diff,
+                                               Tch.start_of_week)) AS Work_period_q,
+                            DATEPART(Yyyy,
+                                     DATEADD(DAY,
+                                             @V_Batches_Work_Start_Date_Diff,
+                                             Tch.start_of_week)) * 100
+                            + CASE WHEN DATEPART(Mm,
+                                                 DATEADD(DAY,
+                                                         @V_Batches_Work_Start_Date_Diff,
+                                                         Tch.start_of_week)) < 7
+                                   THEN 1
+                                   ELSE 2
+                              END AS Work_period_sa,
+                            DATEPART(Yyyy,
+                                     DATEADD(DAY,
+                                             @V_Batches_Work_Start_Date_Diff,
+                                             Tch.start_of_week)) AS Work_period_a,
+                            NULL AS Check_memo,
+                            Tch.is_flagged,
+                            NULL AS Is_cfwt_exempt,
+                            NULL AS Is_sick_time_accrual,
+                            Tch.timecard_type_id Timecard_type_id,
+                            case when con.contract_id = tch.Contract_Id then Tch.union_local_id else null end,
+                            Tch.is_calc_error Is_calc_error,
+                            Cl_emp.eor_employee_id
+                    FROM    Capspay.Tc_Timecard_Header tch
+                            INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
+                            LEFT OUTER JOIN #tmp_client_project_contract con ON zz.contract_id = con.contract_id
+                            INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
+                            LEFT OUTER JOIN Capspay.Em_Occupation occ_new ON Zz.project_employee_id_new = Occ_new.project_employee_id
+                                                              AND Occ_new.is_deleted = 0
+                                                              AND ( ( @V_Copy_To_Diff_Project = 1
+                                                              AND Occ.schedule_occupation_id = Occ_new.schedule_occupation_id
+                                                              )
+                                                              OR ( @V_Copy_To_Diff_Project = 0
+                                                              AND Occ.occupation_id = Occ_new.occupation_id
+                                                              )
+                                                              )
+                            LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_new ON Tch_new.batch_id = @P_New_Batch_Id
+                                                              AND Tch_new.project_employee_id = Zz.project_employee_id_new
+                                                              AND Tch_new.is_deleted = 0
+                            INNER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_id = Zz.project_id
+                                                              AND ( ( COALESCE(Tch.project_location_id,
+                                                              0) > 0
+                                                              AND Tch.project_location_id = Proj_loc.project_location_id
+                                                              )
+                                                              OR ( COALESCE(Tch.project_location_id,
+                                                              0) = 0
+                                                              AND Tch.location_id = Proj_loc.location_id
+                                                              )
+                                                              )
+                            LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc_new ON Proj_loc_new.project_id = Zz.project_id_new
+                                                              AND Proj_loc.location_id = Proj_loc_new.location_id
+                                                              AND Proj_loc.zip = Proj_loc_new.zip
+                                                              AND Proj_loc_new.is_deleted = 0
+                            LEFT OUTER JOIN Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Zz.employee_id_new
+                    WHERE   Tch.is_deleted = 0
+                            AND @V_Is_Allow_Employee_Punches = 1
+                            AND Tch_new.timecard_header_id IS NULL;
+
           -- pick up the new idtimecard_header, using idtemp = original idtimecard_header
             UPDATE  #tmp_copy_batch
             SET     timecard_header_id_new = Tch.timecard_header_id
             FROM    #tmp_copy_batch zz
-                    JOIN Capspay.Tc_Timecard_Header tch ON Zz.timecard_header_id = Tch.temp_id
+                    JOIN Capspay.Tc_Timecard_Header tch ON Zz.timecard_header_id = Tch.temp_id AND tch.Is_Deleted=0
             WHERE   @V_Is_Allow_Employee_Punches = 0;
 
             INSERT  INTO Capspay.Tc_Timecard_Header_Tk
@@ -1465,19 +1695,17 @@ AS
             SET     temp_id = NULL
             FROM    Capspay.Tc_Timecard_Header tch
                     INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id_new
-            WHERE   @V_Is_Allow_Employee_Punches = 0;
 
             UPDATE  Capspay.Tc_Timecard_Header
             SET     temp_id = NULL
             FROM    Capspay.Tc_Timecard_Header tch
                     INNER JOIN #tmp_copy_batch zz ON Tch.temp_id = Zz.timecard_header_id
-            WHERE   @V_Is_Allow_Employee_Punches = 0;
 
             UPDATE  Capspay.Tc_Timecard_Day
             SET     temp_id = NULL
             FROM    Capspay.Tc_Timecard_Day tch
                     INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id_new
-            WHERE   @V_Is_Allow_Employee_Punches = 0;
+
 
             IF OBJECT_ID('tempdb..#tmp_copy_batch') IS NOT NULL
                 DROP TABLE #tmp_copy_batch;
