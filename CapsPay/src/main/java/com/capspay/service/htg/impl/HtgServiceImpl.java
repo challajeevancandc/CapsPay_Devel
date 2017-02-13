@@ -8,6 +8,7 @@ import static com.capspay.utils.HtgConstants.ALL;
 import static com.capspay.utils.HtgConstants.ALL_WORKING_DAY;
 import static com.capspay.utils.HtgConstants.DAY6;
 import static com.capspay.utils.HtgConstants.DAY7;
+import static com.capspay.utils.HtgConstants.DEFAULT;
 import static com.capspay.utils.HtgConstants.HOURS_24;
 import static com.capspay.utils.HtgConstants.MINUTES_IN_HOUR;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_100X;
@@ -360,47 +361,25 @@ public class HtgServiceImpl implements HtgService
 		if (PUNCH_TYPE_WORK.equalsIgnoreCase(timecardDay.getWorkStatus())) {
 			
 			HtgOtRule tempOtRule = otRule;
-			
 			// Check for COD rule OT grid change
-			
 			if (htgDetails.getIsCodChange() == 1) {
 				HtgCodRule codNextDayRule = htgDetails.getCodNextDayRules().get(timecardDay.getGridDate());
-				String processOption = EMPTY_STRING;
 				if (codRule != null && StringUtils.isNotBlank(codRule.getProcessOption())) {
-					
 					if (codRule.getProcessOption().equalsIgnoreCase("Day7_Curr")) {
 						// Change OT Grid to Day 7 for current Day
 						tempOtRule.setOtRuleMultiplierDetailList(codRule.getOtRuleMultiplierDetailList());
 						htgDetails.setIsCodChange(0);
+						modifiedPunchList = applyOtRule(htgDetails, timecardDay, tempOtRule, mpRule, codRule, cdRule, actualPunchList) ;
 					}
-					
-					processOption = codRule.getProcessOption();
 				} else if (codNextDayRule != null && StringUtils.isNotBlank(codNextDayRule.getProcessOption())) {
-					processOption = codNextDayRule.getProcessOption();
-					
 					if (codNextDayRule.getProcessOption().equalsIgnoreCase("Day7_Curr")) {
 						// Change OT Grid to Day 7 for current Day
 						tempOtRule.setOtRuleMultiplierDetailList(codNextDayRule.getOtRuleMultiplierDetailList());
 						htgDetails.setIsCodChange(0);
+						modifiedPunchList = applyOtRule(htgDetails, timecardDay, tempOtRule, mpRule, codRule, cdRule, actualPunchList) ;
 					}
 				}
-				
-				if (StringUtils.isNotBlank(processOption)) {
-					if (processOption.equalsIgnoreCase("Default") && dayIndex < 6) {
-						// Default to next Day's OT Grid
-						tempOtRule = htgDetails.getOtRules().get(tch.getTimecardDayList().get(dayIndex + 1).getGridDate());
-						
-						if (tempOtRule == null) {
-							tempOtRule = otRule;
-						}
-						
-						htgDetails.setIsCodChange(0);
-					}
-				}
-						
 			}
-			
-			modifiedPunchList = applyOtRule(htgDetails, timecardDay, tempOtRule, mpRule, codRule, cdRule, actualPunchList) ;
 		}
 		
 		totalHours = htgDetails.getTotalHours();
@@ -459,17 +438,7 @@ public class HtgServiceImpl implements HtgService
 			meal1Hours = mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR);
 		}
 		
-		
-		
-		// else deduct actual meal hours
-		
-		// TODO : Check for OT Percentage
-		
-		// Apply OT rule
-		// Create OT Band 
-
 		// Check for meal penalties
-		
 		// Calculate Meal penalties only if they satisfy set up @ schedule 
 		if (mpRule != null && !STR_NONE.equalsIgnoreCase(mpRule.getRuleName())  && mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty() 
 				&& (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayMp() == 1)
@@ -2764,7 +2733,7 @@ public class HtgServiceImpl implements HtgService
 		//Current Day - check for "Change Out"  
 		if (codRule != null && StringUtils.isNotBlank(codRule.getProcessOption())) {
 			
-			if (codRule.getCodCurrent() >= 0 && !StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
+			if (codRule.getCodCurrent() >= 0 && StringUtils.isNotBlank(codRule.getElapsedHoursCondition()) 
 					&& !STR_NONE.equalsIgnoreCase(codRule.getProcessOption()) 
 					&& !"DoubleMults".equals(codRule.getProcessOption())  //Handled separately
 					&& !"PayAddlDay".equals(codRule.getProcessOption())   //Handled separately
@@ -2883,7 +2852,7 @@ public class HtgServiceImpl implements HtgService
 					if (codNextDayRule.getProcessOption().startsWith("PayMin")) {
 						codNextDayRule.setProcessOption2(codNextDayRule.getProcessOption());
 					} else {
-						codNextDayRule.setProcessOption2("Default");
+						codNextDayRule.setProcessOption2(DEFAULT);
 					}
 				} 
 				
@@ -3120,12 +3089,14 @@ public class HtgServiceImpl implements HtgService
 						
 						} else if (DAY6.equalsIgnoreCase(codRule.getProcessOption()) 
 									|| DAY7.equalsIgnoreCase(codRule.getProcessOption()) 
+									|| DEFAULT.equalsIgnoreCase(codRule.getProcessOption()) 
 									|| "Holiday".equalsIgnoreCase(codRule.getProcessOption())) {
 
 							// iterate with new COD- OT multiplier
 							if (!isCodBandAssigned) {
 								isCodBandAssigned = true;
 								i = 0;
+								hoursWorked = BigDecimal.ZERO;
 							}
 							
 							otRuleDetailMultipliers = codRule.getOtRuleMultiplierDetailList();
@@ -3237,11 +3208,15 @@ public class HtgServiceImpl implements HtgService
 								punchData.setMultiplier(mult);
 							}
 						
-						} else if (DAY6.equalsIgnoreCase(codNextDayRule.getProcessOption()) || DAY7.equalsIgnoreCase(codNextDayRule.getProcessOption()) || "Holiday".equalsIgnoreCase(codNextDayRule.getProcessOption())) {
+						} else if (DAY6.equalsIgnoreCase(codNextDayRule.getProcessOption())
+								|| DAY7.equalsIgnoreCase(codNextDayRule.getProcessOption())
+								|| DEFAULT.equalsIgnoreCase(codRule.getProcessOption()) 
+								|| "Holiday".equalsIgnoreCase(codNextDayRule.getProcessOption())) {
 							// iterate with new COD- OT multiplier
 							if (!isCodBandAssigned) {
 								isCodBandAssigned = true;
 								i = 0;
+								hoursWorked = BigDecimal.ZERO;
 							}
 							
 							otRuleDetailMultipliers = codNextDayRule.getOtRuleMultiplierDetailList();

@@ -1611,6 +1611,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		if (codRule != null && otRule != null 
 				&& ("DAY6".equalsIgnoreCase(codRule.getProcessOption()) || "DAY7_Curr".equalsIgnoreCase(codRule.getProcessOption())
+						|| "Default".equalsIgnoreCase(codRule.getProcessOption()) 
 						|| "DAY7".equalsIgnoreCase(codRule.getProcessOption()) || "Holiday".equalsIgnoreCase(codRule.getProcessOption()))) {
 			// Load OT multiplier
 			
@@ -1620,9 +1621,18 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			} else if ("DAY7".equalsIgnoreCase(codRule.getProcessOption())) {
 				// Load Day 7
 				codRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "7"));
-			} else {
+			} else if ("Holiday".equalsIgnoreCase(codRule.getProcessOption())) {
 				// Load Day H
 				codRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), RATE_UNIT_HOUR));
+			} else if ("Default".equalsIgnoreCase(codRule.getProcessOption())) {
+				// Load Default to Next day Grid
+				if (tcd.getGridConsecutiveDay() < 5 || tcd.getGridConsecutiveDay() == 7) {
+					codRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "5"));
+				} else if (tcd.getGridConsecutiveDay() == 5) {
+					codRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "6"));
+				} else {
+					codRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "7"));
+				} 
 			}
 		}
 		
