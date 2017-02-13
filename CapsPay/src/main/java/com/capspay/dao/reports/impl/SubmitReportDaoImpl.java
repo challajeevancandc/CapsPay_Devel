@@ -68,12 +68,12 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, Integer eorId) {
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, Integer eorId) throws Exception {
 		List<ParamsComboDto> paramsComboDtos = new ArrayList<ParamsComboDto>();
 		List<ParamsComboDto> detailParamsComboDtos = new ArrayList<ParamsComboDto>();
 		String defaultValue = null; 
 		try {
-			if (sourceSql == null || sourceSql.trim().isEmpty()) {
+			if (StringUtils.isBlank(sourceSql)) {
 				String[] displayCols = sourceDisplayValue.split(",");
 				StringBuffer sourceDisplayValueParam = new StringBuffer(" COALESCE(t1.").append(displayCols[0]).append(",'') ");
 				StringBuffer searchValueParam = new StringBuffer("AND ( t1.").append(displayCols[0]).append(" LIKE '%").append(searchValue).append("%' ");
@@ -112,7 +112,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				params.put("sourceTable", "CapsPay." + sourceTable);
 				params.put("eorId", eorId);
 				
-				if (searchValue == null || searchValue.trim().isEmpty()) {
+				if (StringUtils.isBlank(searchValue)) {
 					if (sourceTable.equals("pr_vendor")) {
 						paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlDataLimit", params);
 					} else {
@@ -132,6 +132,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				ReportParamsDto params = new ReportParamsDto();
 				params.setSourceSql(sourceSql);
 				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceSqlData", params);
+				
 				if (StringUtils.isNotBlank(defaultSql)) {
 					ParamsComboDto paramsCombo = new ParamsComboDto();
 					for (ParamsComboDto paramsComboDto : paramsComboDtos) {
@@ -150,6 +151,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 
 		return paramsComboDtos;
