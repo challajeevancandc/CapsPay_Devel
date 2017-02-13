@@ -2487,7 +2487,7 @@ AS
         1,
         2
 
-      SELECT #tmpexport.output_record
+      SELECT REPLACE(#tmpexport.output_record,'&amp;','&')
       FROM   #tmpexport
       ORDER  BY
         #tmpexport.record_order,
