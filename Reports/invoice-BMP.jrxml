@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.6620000000000017"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.x" value="335"/>
+	<property name="ireport.y" value="608"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -409,6 +409,9 @@ $F{remit_Country} + "<br>" +
 		<variableExpression><![CDATA[$F{am_customer_num}]]></variableExpression>
 		<initialValueExpression><![CDATA[$F{am_customer_num}]]></initialValueExpression>
 	</variable>
+	<variable name="invoiceReportTotal" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{amount}]]></variableExpression>
+	</variable>
 	<group name="G1" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by}]]></groupExpression>
 		<groupHeader>
@@ -634,7 +637,7 @@ $F{remit_Country} + "<br>" +
 						<font fontName="Arial" size="8" isBold="true" isUnderline="false"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{ReportTotal} == null ? new BigDecimal(0) : $V{ReportTotal}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{ReportTotal} == null ? $V{invoiceReportTotal}: $V{ReportTotal} ]]></textFieldExpression>
 				</textField>
 				<line>
 					<reportElement uuid="4f22e0d1-1797-4807-ba6f-0fb1fdecd0cc" key="line-21" x="53" y="28" width="503" height="1" forecolor="#999999">
