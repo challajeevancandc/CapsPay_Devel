@@ -48,42 +48,46 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		} else {
 			if (me.eorEmployeeChangeOrNot()) {
-				if (me.isEorEmployeeModified(tabReference)) {
-					if (me.isEorEmployeeI9Modified(tabReference)) {
-						if (tabReference == "deductionsTab") {
-							var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-							var clientStore = me.getStore('clientTKComboList');
-							clientStore.getProxy().setExtraParams({
-								'eorId' : eorId
-							});
-							clientStore.load();
-							me.loadEorEmployeeDeductionTabList();
-							me.loadEorEmployeeDeductionNoteTabList();
-							me.lookupReference('deductionTypeCombo').getStore().load();
-						} else if (tabReference == "directDepositTab") {
-							me.loadEorEmployeeDirectDepositTabList();
-							me.loadEorEmployeeDirectDepositNoteTabList();
-						} else if (tabReference == "garnishmentsTab") {
-							me.loadEorEmployeeGarnishmentTabList();
-							me.loadEorEmployeeGarnishmentNoteTabList();
-						} else if (tabReference == "stateW4Tab") {
-							me.loadEorEmployeeStateW4TabList();
-						} else if (tabReference == "eorEmployeeTrustFundTab") {
-							me.loadEorEmployeeTrustFundTabList();
-							me.loadEorEmployeeMinorTrustFundNoteTabList();
-						} else if (tabReference == "eorEmployeeData") {
-						} else if (tabReference == "eorEmployeeCorporation") {
-							/*
-							 * if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) { me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId')); }
-							 */
-						} else if (tabReference == "eorEmployeeI9") {
-							/*
-							 * if (me.isEorEmployeeI9Modified) {
-							 *  }
-							 */
-						} else if (tabReference == "eorEmployeeClientsTab") {
-							me.loadEorEmployeeClientTabList();
-						}
+				if (!me.isEorEmployeeModified(tabReference)) {
+					return true;
+				} else if (!me.isEorEmployeeI9Modified(tabReference)) {
+					return true;
+				} else if (!me.isEorEmployeeDirectDepositChange(tabReference, currentTab)) {
+					return true;
+				} else {
+					if (tabReference == "deductionsTab") {
+						var eorId = Helper.getEorId();
+						var clientStore = me.getStore('clientTKComboList');
+						clientStore.getProxy().setExtraParams({
+							'eorId' : eorId
+						});
+						clientStore.load();
+						me.loadEorEmployeeDeductionTabList();
+						me.loadEorEmployeeDeductionNoteTabList();
+						me.lookupReference('deductionTypeCombo').getStore().load();
+					} else if (tabReference == "directDepositTab") {
+						me.loadEorEmployeeDirectDepositTabList();
+						me.loadEorEmployeeDirectDepositNoteTabList();
+					} else if (tabReference == "garnishmentsTab") {
+						me.loadEorEmployeeGarnishmentTabList();
+						me.loadEorEmployeeGarnishmentNoteTabList();
+					} else if (tabReference == "stateW4Tab") {
+						me.loadEorEmployeeStateW4TabList();
+					} else if (tabReference == "eorEmployeeTrustFundTab") {
+						me.loadEorEmployeeTrustFundTabList();
+						me.loadEorEmployeeMinorTrustFundNoteTabList();
+					} else if (tabReference == "eorEmployeeData") {
+					} else if (tabReference == "eorEmployeeCorporation") {
+						/*
+						 * if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) { me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId')); }
+						 */
+					} else if (tabReference == "eorEmployeeI9") {
+						/*
+						 * if (me.isEorEmployeeI9Modified) {
+						 *  }
+						 */
+					} else if (tabReference == "eorEmployeeClientsTab") {
+						me.loadEorEmployeeClientTabList();
 					}
 				}
 			} else {
@@ -247,11 +251,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					validateMsg = 'Changes have been made to the I9 Data but not saved.<br/>';
 					msgTitle = 'I9 Data';
 					me.showValidateMessage(validateMsg, msgTitle, 'i9');
+					return false;
 				}
 			} else if (!me.listAIsEmpty() || !me.listBIsEmpty() || !me.listCIsEmpty()) {
 				validateMsg = 'Changes have been made to the I9 Data but not saved.<br/>';
 				msgTitle = 'I9 Data';
 				me.showValidateMessage(validateMsg, msgTitle, 'i9');
+				return false;
 			}
 
 			return true;
@@ -277,6 +283,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					validateMsg = 'Changes have been made to the Eor Employee Data but not saved.<br/>';
 					msgTitle = 'Eor Employee Data';
 					me.showValidateMessage(validateMsg, msgTitle);
+					return false;
 				}
 			}
 
@@ -300,6 +307,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					validateMsg = 'Changes have been made to the Permanent Address Data but not saved.<br/>';
 					msgTitle = 'Permanent Address Data';
 					me.showValidateMessage(validateMsg, msgTitle);
+					return false;
 				}
 			}
 
@@ -323,11 +331,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					validateMsg = 'Changes have been made to the Mailing Address Data but not saved.<br/>';
 					msgTitle = 'Mailing Address Data';
 					me.showValidateMessage(validateMsg, msgTitle);
+					return false;
 				}
 			} else if (mailingAddressList.mailingAddressLine1 != "" || mailingAddressList.mailingCity != '' || mailingAddressList.mailingState != '' || mailingAddressList.mailingZip != '') {
 				validateMsg = 'Changes have been made to the Mailing Address Data but not saved.<br/>';
 				msgTitle = 'Mailing Address Data';
 				me.showValidateMessage(validateMsg, msgTitle);
+				return false;
 			}
 
 			// check whether w4 federal is modified or not
@@ -357,6 +367,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					validateMsg = 'Changes have been made to the W4 Federal Data but not saved.<br/>';
 					msgTitle = 'W4 Federal Data';
 					me.showValidateMessage(validateMsg, msgTitle);
+					return false;
 				}
 			}
 
@@ -401,6 +412,37 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		});
 	},
 
+	isEorEmployeeDirectDepositChange : function(tab, currentTab) {
+		var me = this;
+		if (tab == 'directDepositTab') {
+			return true;
+		} else if (me.lookupReference('directDepositTab') != undefined && currentTab.getReference() == 'directDepositTab') {
+			if (me.getStore('eorEmployeeDirectDepositListTab').getCount() == 0 && me.lookupReference('isDirectDepositCb').getValue()) {
+				var validateMsg = "Direct deposit is selected for this employee which requires at least one payment.<br/>Press 'Yes' to remove Direct deposit.<br/>Or<br/>Press 'No' to return to Direct Deposit to make a payment entry.";
+				Ext.Msg.show({
+					title : '<b>Direct Deposit Conflict',
+					msg : validateMsg,
+					buttons : Ext.Msg.YESNO,
+					fn : function(btn) {
+						if (btn === 'yes') {
+							me.lookupReference('isDirectDepositCb').setValue(false);
+							return true;
+						} else if (btn === 'no') {
+							me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('directDepositTab'), true);
+							me.lookupReference('isDirectDepositCb').setValue(true);
+							return true;
+						}
+					}
+				});
+				return false;
+			} else {
+				return true;
+			}
+		} else {
+			return true;
+		}
+	},
+	
 	onEorEmployeeDataRender : function(field) {
 		var me = this;
 		me.lookupReference('txtSSN').focus(false, 10);
@@ -550,7 +592,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		try {
 			var me = this;
 			me.clearFormData(me, false);
-			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+			var eorId = Helper.getEorId();
 			var employeeSearchCombo = me.lookupReference('empSearchCombo');
 			var searchType = employeeSearchCombo.getValue();
 			var txtEmployee = me.lookupReference('txtEmployee');
@@ -852,7 +894,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	loadEorEmployeeData : function(selectedRecord) {
 		var me = this;
-		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var eorId = Helper.getEorId();
 		var eorEmployeeClientRehireStore = me.getStore('eorEmployeeClientRehireComboList');
 		var txtEorEmployeeId =  me.lookupReference('txtEorEmployeeId');
 		eorEmployeeClientRehireStore.getProxy().setExtraParams({
@@ -1322,7 +1364,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var permanentAddressIsLatest = false;
 		var mailingAddressIsLatest = false;
 		var w4FederalIsLatest = false;
-		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var eorId = Helper.getEorId();
 		// check whether permanent address is modified or not
 		var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getValues();
 		if (me.prevPermanentAddress != null) {
@@ -1801,7 +1843,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var permanentAddressIsLatest = false;
 		var mailingAddressIsLatest = false;
 		var w4FederalIsLatest = false;
-		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var eorId = Helper.getEorId();
 
 		// check whether permanent address is modified or not
 		var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getValues();
@@ -3071,11 +3113,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				var record = clientStore.getAt(recordIndex);
 				clientCombo.setValue(record.get('clientId'));
 			} else {
-				me.getClientList(eorCombo.getValue(), '', 0, null, false);
+				me.getClientList(Helper.getEorId(), '', 0, null, false);
 			}
 		} else {
 			if (Helper.getEorId() > 0) {
-				me.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), 0, null, false);
+				me.getClientList(Helper.getEorId(), clientCombo.getRawValue(), 0, null, false);
 			}
 		}
 	},
@@ -3188,7 +3230,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 			if (me.lookupReference('clientCombo').getValue() == null) {
-				me.getClientList(eorCombo.getValue(), '', selectedRecord.get('clientId'), selectedRecord, true);
+				me.getClientList(Helper.getEorId(), '', selectedRecord.get('clientId'), selectedRecord, true);
 				// me.setTKValues(selectedRecord);
 			} else {
 				if (me.isBillableDeduction) {

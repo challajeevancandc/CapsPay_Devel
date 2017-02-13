@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 		}, {
 			xtype : 'form',
 			border : false,
-			height : 430,
+			height : 450,
 			reference : 'eorEmployeeDeductionForm',
 			url : 'eorEmployeeController/saveOrUpdateEorEmployeeDeduction',
 			items : [{

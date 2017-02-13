@@ -47,6 +47,5 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRuleController', {
 				}
 			}
 		});
-	},
-
+	}
 });
