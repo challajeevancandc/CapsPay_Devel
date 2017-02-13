@@ -369,17 +369,17 @@ public class HtgServiceImpl implements HtgService
 						// Change OT Grid to Day 7 for current Day
 						tempOtRule.setOtRuleMultiplierDetailList(codRule.getOtRuleMultiplierDetailList());
 						htgDetails.setIsCodChange(0);
-						modifiedPunchList = applyOtRule(htgDetails, timecardDay, tempOtRule, mpRule, codRule, cdRule, actualPunchList) ;
 					}
 				} else if (codNextDayRule != null && StringUtils.isNotBlank(codNextDayRule.getProcessOption())) {
 					if (codNextDayRule.getProcessOption().equalsIgnoreCase("Day7_Curr")) {
 						// Change OT Grid to Day 7 for current Day
 						tempOtRule.setOtRuleMultiplierDetailList(codNextDayRule.getOtRuleMultiplierDetailList());
 						htgDetails.setIsCodChange(0);
-						modifiedPunchList = applyOtRule(htgDetails, timecardDay, tempOtRule, mpRule, codRule, cdRule, actualPunchList) ;
 					}
 				}
 			}
+			
+			modifiedPunchList = applyOtRule(htgDetails, timecardDay, tempOtRule, mpRule, codRule, cdRule, actualPunchList) ;
 		}
 		
 		totalHours = htgDetails.getTotalHours();
