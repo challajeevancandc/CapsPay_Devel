@@ -85,7 +85,7 @@ public class GtnGarnishmentDto implements Serializable {
 
 	private String creditGarnishmentType;
 
-	private BigDecimal fedMinWage;
+	private BigDecimal fedMinWage = BigDecimal.ZERO;
 
 	private BigDecimal netAmount;
 	

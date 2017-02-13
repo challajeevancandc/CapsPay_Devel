@@ -57,25 +57,23 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 				while (garnishmentDto != null) {
 					BigDecimal netAmount = garnishmentDto.getNetAmount();
 					Integer eorEmployeeId = garnishmentDto.getEorEmployeeId();
-					
 					int prevGarnishmentTypeId = -1;
 					
 					BigDecimal totalCreditAmount = BigDecimal.ZERO;
 					
 					// total Garnishment including SUPPORT, STATE
 					BigDecimal totalGarnishment = BigDecimal.ZERO;
-					
+					BigDecimal prevGarnishmentAmount = BigDecimal.ZERO;
 					BigDecimal totalStateGarnishment = BigDecimal.ZERO;
 					BigDecimal totalOtherGarnishment = BigDecimal.ZERO;
 					BigDecimal totalSupportGarnishment = BigDecimal.ZERO;
-					
-					BigDecimal totalMaxStateGarnishment = BigDecimal.ZERO;
-					BigDecimal totalMaxOtherGarnishment = BigDecimal.ZERO;
 					BigDecimal totalMaxSupportGarnishment = BigDecimal.ZERO;
 					
 					BigDecimal totalRemainingStateGarnishment = BigDecimal.ZERO;
 					BigDecimal totalRemainingOtherGarnishment = BigDecimal.ZERO;
 					BigDecimal totalRemainingSupportGarnishment = BigDecimal.ZERO;
+					Integer prevEorEmployeeGarnishmentId = -1;
+					
 					
 					while (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId())) {
 						eorEmployeeId =  garnishmentDto.getEorEmployeeId();
@@ -83,6 +81,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 						if (prevGarnishmentTypeId != garnishmentDto.getGarnishmentTypeId()) {
 							prevGarnishmentTypeId = garnishmentDto.getGarnishmentTypeId();
 							totalCreditAmount = garnishmentDto.getGarnishmentCreditAmount();
+							prevEorEmployeeGarnishmentId = garnishmentDto.getEorEmployeeGarnishmentId();
 						}
 
 						if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
@@ -117,10 +116,10 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							BigDecimal amountDue = garnishmentDto.getAmountDue();
 							
 							// Check whether YTD crossed
-							if (!(amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount()) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0) && netAmount.compareTo(garnishmentDto.getFedMinWage()) > 0) {
+							if (!(amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount().add(prevGarnishmentAmount)) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0) && netAmount.compareTo(garnishmentDto.getFedMinWage()) > 0) {
 								// Already met the limit, no need to process this garnishment
 								// If disposible income is less than the federal minimum wage
-								amountDue = amountDue.subtract(garnishmentDto.getYtdGarnishmentAmount());						
+								amountDue = amountDue.subtract(garnishmentDto.getYtdGarnishmentAmount().add(prevGarnishmentAmount));						
 								// Check for DUE amount
 								if (garnishmentAmount.compareTo(amountDue) > 0) {
 									garnishmentAmount = amountDue;
@@ -276,6 +275,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								if (creditAmount.compareTo(BigDecimal.ZERO) > 0 && netAmount.compareTo(BigDecimal.ZERO) > 0) {
 									netAmount = netAmount.subtract(creditAmount);
 								}
+								prevGarnishmentAmount = prevGarnishmentAmount.add(garnishmentAmount);
 							}
 						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 							// It is calculated based on work period
@@ -435,8 +435,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									}
 									
 								}
-								
-								
+
+
 
 								// Proceed only if it has garnishment amount
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
@@ -469,7 +469,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								}
 							}
 							
-						} 
+						}
 					
 						if (iterator.hasNext()) {
 							garnishmentDto = iterator.next();
@@ -478,8 +478,16 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							// break;
 						}
 						
+						if (garnishmentDto == null || (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId()) && !prevEorEmployeeGarnishmentId.equals(garnishmentDto.getEorEmployeeGarnishmentId()))) {
+							prevGarnishmentAmount = BigDecimal.ZERO;
+							if (garnishmentDto != null) {
+								prevEorEmployeeGarnishmentId = garnishmentDto.getEorEmployeeGarnishmentId();
+							}
+						}
+						
 						if (garnishmentDto == null || !eorEmployeeId.equals(garnishmentDto.getEorEmployeeId()) 
 								|| (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId()) && prevGarnishmentTypeId != garnishmentDto.getGarnishmentTypeId())) {
+							prevGarnishmentAmount = BigDecimal.ZERO;
 							// Check for remaining garnishment
 							if (prevGarnishmentTypeId == 5 && totalRemainingSupportGarnishment.compareTo(BigDecimal.ZERO) > 0) {
 								
@@ -514,13 +522,12 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							}							
 						}
 						
+						
 						if (garnishmentDto == null) {
 							break;
 						}
 					}
-					
-					
-					
+					prevGarnishmentAmount = BigDecimal.ZERO;
 				}
 			}
 			
