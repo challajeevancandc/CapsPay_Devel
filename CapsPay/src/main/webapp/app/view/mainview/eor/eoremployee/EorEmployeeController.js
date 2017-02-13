@@ -1837,9 +1837,40 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		});
 	},
+	
+	isEorEmployeeDirectDepositChecked : function() {
+		var me = this;
+		if (me.lookupReference('directDepositTab') != undefined && !me.lookupReference('directDepositTab').tab.isHidden()) {
+			if (me.getStore('eorEmployeeDirectDepositListTab').getCount() == 0 && me.lookupReference('isDirectDepositCb').getValue()) {
+				var validateMsg = "Direct deposit is selected for this employee which requires at least one payment.<br/>Press 'Yes' to remove Direct deposit.<br/>Or<br/>Press 'No' to return to Direct Deposit to make a payment entry.";
+				Ext.Msg.show({
+					title : '<b>Direct Deposit Conflict',
+					msg : validateMsg,
+					buttons : Ext.Msg.YESNO,
+					fn : function(btn) {
+						if (btn === 'yes') {
+							me.lookupReference('isDirectDepositCb').setValue(true);
+							return true;
+						} else if (btn === 'no') {
+							me.lookupReference('isDirectDepositCb').setValue(true);
+							return true;
+						}
+					}
+				});
+				return false;
+			} else {
+				return true;
+			}
+		} else {
+			return true;
+		}
+	},
 
 	onSaveBtnClick : function() {
 		var me = this;
+		if (!me.isEorEmployeeDirectDepositChecked()) {
+			return false;
+		} else {
 		var permanentAddressIsLatest = false;
 		var mailingAddressIsLatest = false;
 		var w4FederalIsLatest = false;
@@ -2021,7 +2052,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			this.showProgressWindow('Updating, please wait...', 'Updating...');
 			
-			
 			Ext.Ajax.request({
 				url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
 				timeout : 600000,
@@ -2097,6 +2127,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			});
 		}
+	}
 	},
 
 	isEorEmployeeDataValid : function(btn) {
