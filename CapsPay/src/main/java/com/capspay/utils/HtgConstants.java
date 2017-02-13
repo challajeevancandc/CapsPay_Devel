@@ -96,6 +96,7 @@ public class HtgConstants {
 	
 	public static String DAY6 = "DAY6";
 	public static String DAY7 = "DAY7";
+	public static String DEFAULT = "Default";
 	
 }
 
