@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onCopyTimeCardsBtnClick : function(isCopyDiffProject, diffBatch, batchType, copyWindowController) {
 		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		var headerBatchCombo = Helper.getCurrentBatchData();
 
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
@@ -79,8 +79,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (isCopyDiffProject == true) {
 			formValues.batchIdTo = diffBatch;
 		} else {
-			formValues.batchIdTo = headerBatchCombo.getValue();
-			var batchStatus = headerBatchCombo.getSelectedRecord().get('batchStatus');
+			formValues.batchIdTo = headerBatchCombo.batchId;
+			var batchStatus = headerBatchCombo.batchStatus;
 			if (batchStatus != 'Open') {
 				Helper.showMessage("Error", "You cannot copy timecards into a batch that is not Open", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
 				return false;
