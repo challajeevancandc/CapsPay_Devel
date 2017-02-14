@@ -594,7 +594,7 @@ AS
                                    WHEN isnull(tcg.actual_work_hours, 0) != 0 THEN
                                      tcg.actual_work_hours
                                    ELSE
-                                     CASE WHEN tch.rate_units = 'H' THEN isnull(tcg.g_hours, 0) ELSE 0 END + CASE WHEN tch.rate_units = 'W' THEN isnull(tcg.g_hours, 0) ELSE 0 END
+                                     CASE WHEN tch.rate_units = 'H' THEN isnull(tcg.g_hours, 0) ELSE 0 END + CASE WHEN tch.rate_units = 'W' THEN isnull(tcg.g_hours, 0) ELSE 0 END+CASE WHEN tch.rate_units = 'D' AND sched_occ.Description LIKE '%exempt%' THEN isnull(tcg.g_hours, 0)*8 ELSE 0 END
                                  END
                                ELSE
                                  0
@@ -630,7 +630,8 @@ AS
                   LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON ps.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
                   LEFT JOIN  Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
                                                                  AND tc_type.is_deleted = 0
-                  WHERE      (@P_Work_Date_From IS NULL
+                  LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id AND sched_occ.Is_Deleted=0
+			   WHERE      (@P_Work_Date_From IS NULL
                                OR (tcg.work_start_date >= @P_Work_Date_From
                                    AND tcg.work_start_date <= @P_Work_Date_To))
                              AND (@P_Work_State IS NULL
