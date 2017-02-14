@@ -131,7 +131,6 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						+ ddInfo.getAchFileHeaderPriorityCode()  
 						+ StringUtils.leftPad(ddInfo.getAchFileHeaderImmediateDestination(), 10, EMPTY_STRING)
 						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateOrigin(), 10, EMPTY_STRING) 
-						+ ddInfo.getAchBatchHeaderCompanyId()
 						+ yymmddhhmm.format(new Date()) 
 						+ "A094101" 
 						+ StringUtils.rightPad(ddInfo.getAchFileHeaderImmediateDestinationName().toUpperCase(), 23, EMPTY_STRING)
