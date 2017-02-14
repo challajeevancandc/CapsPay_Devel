@@ -1270,7 +1270,7 @@ AS
                        AND (@P_Invoice_Group_From IS NOT NULL
                              OR @P_Invoice_Num_From IS NOT NULL
                              OR @P_Batch_Id_From IS NOT NULL)))
-
+	 CREATE INDEX IX_#stt_fringes_2 ON #stt_fringes(idfr_fringe_line,idfr_fringe_type,is_sent_to_accounting,is_checks_printed)
       INSERT INTO #tFringe
                   (aggregate1,
                    aggregate2,
@@ -1354,7 +1354,8 @@ AS
                  f.fringe_amount AS fringe_amount,
                  f.rate_group,
                  f.effective_date
-      FROM       #stt_fringes f
+      FROM       #stt_fringes f	 
+	 INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id=f.idfr_fringe_line AND frl.Is_Deleted=0
       INNER JOIN [CapsPay].Fr_Fringe_Type ON f.idfr_fringe_type = Fr_Fringe_Type.fr_fringe_type_id
                                              AND Fr_Fringe_Type.is_deleted = 0
       INNER JOIN #tEarningsPC ON f.idpay_card = #tearningspc.idpay_card
@@ -1383,6 +1384,7 @@ AS
                   AND (@P_Invoice_Group_From IS NOT NULL
                         OR @P_Invoice_Num_From IS NOT NULL
                         OR @P_Batch_Id_From IS NOT NULL)))
+				    AND frl.Is_Pay_To_Employee=0
 
   /* WARNING: THE UPDATE STATEMENT WAS COMMENTED, BECAUSE SYNTAX ERROR OR ACCESS VIOLATION: COLUMN '' FOUND IN MORE THAN ONE TABLE.
   UPDATE TEARNINGS 
