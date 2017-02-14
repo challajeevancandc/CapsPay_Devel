@@ -1,4 +1,4 @@
-CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
+ALTER PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
                                                            @P_Work_State         VARCHAR(50),
                                                            @P_Office             TINYINT,
                                                            @P_Client_Ids         VARCHAR(Max),
@@ -238,8 +238,10 @@ AS
                                                            AND Tch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON pb.project_id = Proj.project_id
                                                     AND proj.is_deleted = 0
+										  AND (@P_Project_Ids IS NULL OR proj.Project_Id IN (@P_Project_Ids))
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                  AND cl.is_deleted = 0
+									    AND (@P_Client_Ids IS NULL OR cl.Client_Id IN (@P_Client_Ids))
               INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
@@ -320,8 +322,10 @@ AS
                                                            AND Tch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON pb.project_id = Proj.project_id
                                                     AND proj.is_deleted = 0
+										  AND (@P_Project_Ids IS NULL OR proj.Project_Id IN (@P_Project_Ids))
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                  AND cl.is_deleted = 0
+									    AND (@P_Client_Ids IS NULL OR cl.Client_Id IN (@P_Client_Ids))
               INNER JOIN Capspay.Tc_Expense tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
@@ -403,8 +407,10 @@ AS
                                                            AND Tch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON pb.project_id = Proj.project_id
                                                     AND proj.is_deleted = 0
+										  AND (@P_Project_Ids IS NULL OR proj.Project_Id IN (@P_Project_Ids))
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                  AND cl.is_deleted = 0
+									    AND (@P_Client_Ids IS NULL OR cl.Client_Id IN (@P_Client_Ids))
               INNER JOIN Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                      AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
@@ -515,13 +521,15 @@ AS
                          NULL AS Work_state,
                          tcg.work_start_date AS Work_start_date,
                          tcg.work_end_date AS Work_end_date,
-                         isnull(tcg.G_Hours, 0) AS Pay_units
+                         IIF(tch.rate_units='D' AND sched_occ.description LIKE '%exempt%',8,1)*ISNULL(tcg.G_Hours, 0) AS Pay_units
               FROM       (SELECT DISTINCT idinvoice,ideor_employee, idtimecard_header FROM #tmpkeys) AS #tmpkeys
               INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = #tmpkeys.ideor_employee
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
-              LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header AND tcg.Is_Deleted=0
+              LEFT JOIN  CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id=#tmpkeys.idtimecard_header AND tch.Is_Deleted=0
+		    LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header AND tcg.Is_Deleted=0
               LEFT JOIN  Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
-              WHERE      (@P_Work_State IS NULL
+              LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id AND sched_occ.Is_Deleted=0
+		    WHERE      (@P_Work_State IS NULL
                            OR (tcg.work_state = @P_Work_State))
               UNION ALL
               SELECT     #tmpkeys.idinvoice AS Idinvoice,
@@ -561,7 +569,7 @@ AS
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
               LEFT JOIN  Capspay.Tc_Expense tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header AND tcg.Is_Deleted=0
               LEFT JOIN  Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
-              WHERE      (@P_Work_State IS NULL
+		    WHERE      (@P_Work_State IS NULL
                            OR (tcg.work_state = @P_Work_State))
               UNION ALL
               SELECT     #tmpkeys.idinvoice AS Idinvoice,
