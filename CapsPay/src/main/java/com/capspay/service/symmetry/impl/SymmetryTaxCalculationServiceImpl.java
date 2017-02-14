@@ -786,15 +786,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 		
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
-
 		
+		BigDecimal resStateTaxable = BigDecimal.ZERO;
+		BigDecimal nonresStateTaxable = BigDecimal.ZERO;
+		int i = -1;
+		int resStatTaxPos = -1;
 		
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
 				
-				if (taxCalculation.getUniqueTaxID().contains("SUTA")) {
-					
-				}
 				// Don't process if POP & HEAD Taxes. POP and Head taxes are processed separately
 				// OR dont process if eor employee has set up for  - specify SUTA state / Sui resisdent state  
 				if ((taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
@@ -877,6 +877,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 				
 				GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
+				i++;
+				if (taxId.endsWith("-000-0000-SIT-000")) {
+					if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))) {
+						resStateTaxable = resStateTaxable.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
+						resStatTaxPos= i;
+					} else {
+						nonresStateTaxable = nonresStateTaxable.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
+					}
+				}
 				
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
@@ -892,6 +901,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				logger.info("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
 				calculatedTaxes.add(taxData);
+			}
+			
+			// changed the home state calculation logic based on new tax team
+			// If employee is resident of CA and working in different states. The SIT should calculate on their actual wages worked on that state.
+			if (gtnData.getIsBilling() == 0 && resStatTaxPos != -1 && !calculatedTaxes.isEmpty()) {
+				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStatTaxPos);
+				residentStateTax.setTaxGrossSubjectWages(resStateTaxable.subtract(nonresStateTaxable));
+				residentStateTax.setTaxSubjectWages(residentStateTax.getTaxGrossSubjectWages());
+				residentStateTax.setTaxGrossWages(residentStateTax.getTaxGrossSubjectWages());
 			}
 		}
 		
