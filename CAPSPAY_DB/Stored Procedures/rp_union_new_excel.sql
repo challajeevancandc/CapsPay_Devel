@@ -1636,18 +1636,8 @@ AS
       CREATE INDEX Ix_#tmp_max_fringe_effective_date
         ON #tmp_max_fringe_effective_date(timecard_header_id, timecard_day_id)
 
-      SELECT     CASE
-                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                     inv.invoice_num
-                   ELSE
-                     NULL
-                 END AS invoice_num,
-                 CASE
-                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                     invb.batch_id
-                   ELSE
-                     NULL
-                 END AS batch_id,
+      SELECT     inv.invoice_num AS invoice_num,
+                 invb.batch_id AS batch_id,
                  un.union_local_id,
                  cont.contract_id,
                  ps.ssn AS ssn,
@@ -1706,18 +1696,8 @@ AS
                  AND (fr_type.is_holiday = 0
                       AND fr_type.is_vacation = 0)
       GROUP      BY
-        CASE
-          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-            inv.invoice_num
-          ELSE
-            NULL
-        END,
-        CASE
-          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-            invb.batch_id
-          ELSE
-            NULL
-        END,
+        inv.invoice_num,
+        invb.batch_id,
         un.union_local_id,
         cont.contract_id,
         ps.ssn,
@@ -2088,28 +2068,13 @@ AS
                                AND d.is_negative_adjustment = gross.is_negative_adjustment
 
       SELECT     '02-feedtot' AS record_type,
-                 CASE
-                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                     inv.invoice_num
-                   ELSE
-                     NULL
-                 END AS invoice_num,
-                 CASE
-                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                     invb.batch_id
-                   ELSE
-                     NULL
-                 END AS batch_id,
+                 inv.invoice_num AS invoice_num,
+                 invb.batch_id AS batch_id,
                  un.description AS union_name,
                  un.union_id,
                  cl.client_name,
                  proj.proj_name AS proj_name,
-                 CASE
-                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                     ps.pay_date
-                   ELSE
-                     NULL
-                 END AS pay_date,
+                 ps.pay_date AS pay_date,
                  CASE
                    WHEN LEN(ps.ssn) > 8 THEN
                      STUFF((STUFF(ps.ssn, 4, 0, '-')), 7, 0, '-')
@@ -2234,29 +2199,14 @@ AS
                  AND (fr_type.is_holiday = 0
                       AND fr_type.is_vacation = 0)
       GROUP      BY
-        CASE
-          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-            inv.invoice_num
-          ELSE
-            NULL
-        END,
-        CASE
-          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-            invb.batch_id
-          ELSE
-            NULL
-        END,
+        inv.invoice_num,
+        invb.batch_id,
         un.description,
         un.union_id,
         cont.contract_name,
         cl.client_name,
         proj.proj_name,
-        CASE
-          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-            ps.pay_date
-          ELSE
-            NULL
-        END,
+        ps.pay_date,
         fr_type.description,
         fr_type.is_401k,
         iif(fr_type.fringe_sub_type LIKE '%IAP%', 1, 0),
@@ -2277,28 +2227,13 @@ AS
       FROM   (
              --gross
              SELECT    tcg.record_type,
-                       CASE
-                         WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                           tcg.invoice_num
-                         ELSE
-                           NULL
-                       END AS invoice_num,
-                       CASE
-                         WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                           invb.batch_id
-                         ELSE
-                           NULL
-                       END AS batch_id,
+                       tcg.invoice_num AS invoice_num,
+                       invb.batch_id AS batch_id,
                        tcg.union_name,
                        tcg.union_id,
                        tcg.client_name,
                        tcg.proj_name AS proj_name,
-                       CASE
-                         WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                           tcg.check_date
-                         ELSE
-                           NULL
-                       END AS check_date,
+                       tcg.check_date AS check_date,
                        tcg.ssn,
                        tcg.employee_name,
                        tcg.schedule_occupation_id,
@@ -2324,28 +2259,13 @@ AS
              LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
              GROUP     BY
                tcg.record_type,
-               CASE
-                 WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                   tcg.invoice_num
-                 ELSE
-                   NULL
-               END,
-               CASE
-                 WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                   invb.batch_id
-                 ELSE
-                   NULL
-               END,
+               tcg.invoice_num,
+               invb.batch_id,
                tcg.union_name,
                tcg.union_id,
                tcg.client_name,
                tcg.proj_name,
-               CASE
-                 WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                   tcg.check_date
-                 ELSE
-                   NULL
-               END,
+               tcg.check_date,
                tcg.ssn,
                tcg.employee_name,
                tcg.schedule_occupation_id,
