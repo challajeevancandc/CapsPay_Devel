@@ -216,6 +216,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private List<TimecardGrossDto> timecardGrossList;
 	
 	private int isCodRuleChangeDay = 0;
+	private int isCodRuleChangeStartDay = 0;
 	
 	private int priorityDay;
 
@@ -1649,5 +1650,13 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setIsCodRuleChangeDay(int isCodRuleChangeDay) {
 		this.isCodRuleChangeDay = isCodRuleChangeDay;
+	}
+
+	public int getIsCodRuleChangeStartDay() {
+		return isCodRuleChangeStartDay;
+	}
+
+	public void setIsCodRuleChangeStartDay(int isCodRuleChangeStartDay) {
+		this.isCodRuleChangeStartDay = isCodRuleChangeStartDay;
 	}
 }

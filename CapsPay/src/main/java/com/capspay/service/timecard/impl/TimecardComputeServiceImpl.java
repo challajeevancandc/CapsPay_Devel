@@ -575,6 +575,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							|| ("MN".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && (codRule.getElapsedHours().compareTo(BigDecimal.ZERO) == 0 
 													|| codRule.getElapsedHours().compareTo(codRule.getOutTimeOfDay().subtract(tcd.getTimeIn())) <= 0)))) {
 					
+					tcd.setIsCodRuleChangeStartDay(1);
+					
 					CrewTimecardDayDto nextDay = timecardDayList.get(i + 1);
 					nextDay.setWorkStatus(TC_STATUS_WORK);
 					nextDay.setWorkStatusDescription(TC_STATUS_WORK);
@@ -760,6 +762,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if ("DISTANT".equalsIgnoreCase(crewTimecardDayDto.getWorkZone())) {
 					htgTcd.setProdFee(crewTimecardDayDto.getDistantProdFee());
 					tch.setProdFeeCap(originalTch.getDistantProdFeeCap());
+				}
+				
+				if (crewTimecardDayDto.getIsCodRuleChangeStartDay() == 1) {
+					htgTcd.setTimeIn(BigDecimal.ZERO);
+					htgTcd.setTimeOut(BigDecimal.ZERO);
 				}
 				
 				tch.getTimecardDayList().add(htgTcd);
