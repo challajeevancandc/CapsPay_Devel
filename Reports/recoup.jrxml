@@ -22,7 +22,6 @@
 	<queryString>
 		<![CDATA[EXEC capspay.rp_recoup
 $P{pClient_from},
-null,
 $P{pInvoice_from},
 $P{pInvoice_to},
 $P{pInvoice1_from},
@@ -423,14 +422,14 @@ $P{pUserId}]]>
 	<summary>
 		<band height="99" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="bf0dfe0f-e007-4fb4-b5d2-2209c34d339b" x="0" y="18" width="825" height="10"/>
+				<reportElement uuid="bf0dfe0f-e007-4fb4-b5d2-2209c34d339b" x="0" y="18" width="475" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Criteria]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="aa72a5b1-3f42-4dc4-80b3-5e2231a5c0d7" x="0" y="28" width="825" height="20"/>
+				<reportElement uuid="aa72a5b1-3f42-4dc4-80b3-5e2231a5c0d7" x="0" y="28" width="727" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -464,19 +463,12 @@ $P{pUserId}]]>
 				</textElement>
 				<text><![CDATA[Total]]></text>
 			</staticText>
-			<textField pattern="dd/MM/yyyy">
-				<reportElement uuid="ebff1687-5818-4c0c-a709-0032ccd143c3" x="0" y="50" width="100" height="10"/>
+			<textField pattern="MM/dd/yyyy">
+				<reportElement uuid="ebff1687-5818-4c0c-a709-0032ccd143c3" x="0" y="50" width="65" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
-			</textField>
-			<textField evaluationTime="Report">
-				<reportElement uuid="5a7007ff-5e4f-4642-ac94-a34b9d0236c6" x="182" y="50" width="100" height="10"/>
-				<textElement>
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
 		</band>
 	</summary>
