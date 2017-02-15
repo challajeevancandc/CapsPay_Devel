@@ -2086,7 +2086,7 @@ AS
                  sched_occ.description AS job_desc,
                  0 AS pay_units,
                  0 AS pay_amount,
-                 fr_type.description AS fringe_type_desc,
+                 isnull(REPLACE(fr_type.description,',',' '), '') AS fringe_type_desc,
                  0 AS emp_days,
                  SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Day', tcf.fringe_quantity, 0)) AS pension_days,
                  SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Hour', tcf.fringe_quantity, 0)) AS pension_hours,
@@ -2327,7 +2327,7 @@ AS
         )
 
       SELECT DISTINCT
-             fringe_type_desc
+             REPLACE(fringe_type_desc,',',' ') AS fringe_type_desc
       INTO   #tmp_fringe_types
       FROM   #tmp_fringe_results
 
@@ -2339,11 +2339,11 @@ AS
              'ssn',
              @V_Delimiter, 'Job Title', @V_Delimiter, 'Check Date', @V_Delimiter, 'Work Dates', @V_Delimiter, 'Rate Group', @V_Delimiter, 'Hours', @V_Delimiter, 'Days', @V_Delimiter, 'Gross Wages',
              @V_Delimiter,
-             'Dues', @V_Delimiter, '[401k]', @V_Delimiter, (SELECT TOP(1) STUFF((SELECT DISTINCT
-             concat(isnull(#tmp_Fringe_Results.fringe_type_desc, ''), @V_Delimiter)
-             FROM   #tmp_fringe_results
+             'Dues', @V_Delimiter, '[401k]', @V_Delimiter, (SELECT TOP(1) STUFF((SELECT 
+             concat(#tmp_fringe_types.fringe_type_desc, @V_Delimiter)
+             FROM   #tmp_fringe_types
              ORDER  BY
-             1
+             #tmp_fringe_types.fringe_type_desc
              FOR Xml Path ('')), 1, 0, '')))
 
       INSERT #tmpexport
