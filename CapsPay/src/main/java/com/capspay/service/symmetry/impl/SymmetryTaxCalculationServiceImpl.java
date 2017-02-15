@@ -120,6 +120,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				String locationStateCode = locationGrossDetail.getLocationCode().substring(0, 2);
 				boolean isResState = locationStateCode.equals(gtnData.getResStateCode());
 				boolean isResLocal = false; 
+				
 				if (isResState) {
 					gtnData.setIsNoWorkInResidentState(0);
 					
@@ -514,19 +515,60 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					ste.setCustomBenefitType (deductionType, "%CITY%");
 				}
 				
-				ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode 
-						deductionType, //  benefitType
-						true, // allowSupplementalElection 
-						true, // prorateUsingStateWages
-						new Money(preTaxDeductions.get(deductionType)), // Current amount
-						Money.zero(),  // YTD
-						Money.zero(),  // limit
-						Money.zero(), // percent
-						false,  // catchUp
-						Money.zero(), // employerContribution
-						Money.zero(), // employerContributionYTD
-						Money.zero(), // employerContributionPercent
-						Money.zero()); // catchUpOverride
+				if (gtnData.getNumberOfNonWhStates() > 0) {
+					// If there more than one non-withholding states,
+					ste.setBenefits(TAX_CODE_FEDERAL, deductionType.toString(), // benefitReferenceCode 
+							deductionType, //  benefitType
+							WageType.REGULAR,
+							new Money(preTaxDeductions.get(deductionType)), // Current amount
+							Money.zero(),  // YTD
+							Money.zero(),  // limit
+							Money.zero(), // percent
+							false,  // catchUp
+							Money.zero(), // employerContribution
+							Money.zero(), // employerContributionYTD
+							Money.zero(), // employerContributionPercent
+							Money.zero()); // catchUpOverride
+					
+					// For each states, prorate deductions based on gross amount
+					
+					for (GtnStateGrossDataDetails stateGrossDetail : gtnData.getStateGrossDetails()) {
+						
+						if (stateGrossDetail.getStateCode().equals("")) {
+							
+							BigDecimal partialDeductionAmount = preTaxDeductions.get(deductionType);
+							
+							
+							ste.setBenefits(stateGrossDetail.getStateCode() + DEFAULT_TAX_CODE, deductionType.toString(), // benefitReferenceCode 
+									deductionType, //  benefitType
+									WageType.REGULAR,
+									new Money(partialDeductionAmount), // Current amount
+									Money.zero(),  // YTD
+									Money.zero(),  // limit
+									Money.zero(), // percent
+									false,  // catchUp
+									Money.zero(), // employerContribution
+									Money.zero(), // employerContributionYTD
+									Money.zero(), // employerContributionPercent
+									Money.zero()); // catchUpOverride
+						}
+						
+					}
+				} else {
+					ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode 
+							deductionType, //  benefitType
+							true, // allowSupplementalElection 
+							true, // prorateUsingStateWages
+							new Money(preTaxDeductions.get(deductionType)), // Current amount
+							Money.zero(),  // YTD
+							Money.zero(),  // limit
+							Money.zero(), // percent
+							false,  // catchUp
+							Money.zero(), // employerContribution
+							Money.zero(), // employerContributionYTD
+							Money.zero(), // employerContributionPercent
+							Money.zero()); // catchUpOverride
+				}
 			}
 		}
 	}
@@ -793,6 +835,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		int resStatTaxPos = -1;
 		
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
+			
+			BigDecimal nonTaxableStateWages = BigDecimal.ZERO;
+			
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
 				
 				// Don't process if POP & HEAD Taxes. POP and Head taxes are processed separately
@@ -879,6 +924,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
 				i++;
 				if (taxId.endsWith("-000-0000-SIT-000")) {
+					
+					if (!GtnServiceHelper.stateHasSwt(taxId.substring(0, 2))) {
+						nonTaxableStateWages= nonTaxableStateWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
+					}
+					
 					if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))) {
 						resStateTaxable = resStateTaxable.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 						resStatTaxPos= i;
@@ -906,10 +956,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// changed the home state calculation logic based on new tax team
 			// If employee is resident of CA and working in different states. The SIT should calculate on their actual wages worked on that state.
 			if (gtnData.getIsBilling() == 0 && resStatTaxPos != -1 && !calculatedTaxes.isEmpty()) {
+				BigDecimal correctTaxable = resStateTaxable.subtract(nonresStateTaxable);
+				
+				if (correctTaxable.compareTo(BigDecimal.ZERO) < 0) {
+					correctTaxable = BigDecimal.ZERO;
+				}
+				
+				correctTaxable = correctTaxable.add(nonTaxableStateWages);
 				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStatTaxPos);
-				residentStateTax.setTaxGrossSubjectWages(resStateTaxable.subtract(nonresStateTaxable));
-				residentStateTax.setTaxSubjectWages(residentStateTax.getTaxGrossSubjectWages());
-				residentStateTax.setTaxGrossWages(residentStateTax.getTaxGrossSubjectWages());
+				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
+				residentStateTax.setTaxSubjectWages(correctTaxable);
+				residentStateTax.setTaxGrossWages(correctTaxable);
 			}
 		}
 		
