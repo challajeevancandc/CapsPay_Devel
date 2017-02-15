@@ -1,5 +1,4 @@
-CREATE PROCEDURE [Capspay].[rp_recoup] @Pclient_From    VARCHAR(50),
-                                       @Pclient_To      VARCHAR(50),
+CREATE PROCEDURE [Capspay].[rp_recoup] @Pclient_From    VARCHAR(MAX),
                                        @Pinvoice_From   VARCHAR(50),-- Recoup Invoice --
                                        @Pinvoice_To     VARCHAR(50),
                                        @Pinvoice1_From  VARCHAR(50),-- Credit Invoice --
@@ -46,8 +45,6 @@ AS
 	   --Handling empty string and zeoroes
         IF @Pclient_From = ''
             SET @Pclient_From = NULL;
-        IF @Pclient_To = ''
-            SET @Pclient_To = NULL;
         IF @Pinvoice_From = ''
             SET @Pinvoice_From = NULL;
         IF @Pinvoice_To = ''
