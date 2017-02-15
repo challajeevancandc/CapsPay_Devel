@@ -1,4 +1,5 @@
 -- Ticket #2223 Direct Deposit File Automation
+-- select * from capspay.aa_bank where is_deleted = 0;
 IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'CapsPay' and TABLE_NAME = 'Aa_Ach_Banking_Type')
 BEGIN
 	CREATE TABLE [CapsPay].[Aa_Ach_Banking_Type]
@@ -281,7 +282,42 @@ IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'Cap
 IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' and TABLE_NAME = 'Aa_Bank' AND COLUMN_NAME = 'Ach_Include_Blocking_Factor_Record' )
 	ALTER TABLE [CapsPay].[Aa_Bank] ADD Ach_Include_Blocking_Factor_Record TINYINT NOT NULL DEFAULT 0; 
 
+GO
 
-
-
+IF NOT EXISTS (SELECT 1 FROM capspay.aa_bank WHERE is_deleted = 0 AND ach_file_header_record_type = '1')
+BEGIN
+	UPDATE capspay.aa_bank
+	set ach_file_header_record_type = '1',
+	ach_file_header_priority_code = '01',
+	ach_file_header_immediate_origin = CASE WHEN eor_id = 1 THEN '6952985403' WHEN eor_id = 3 then '2274217256' end,
+	ach_file_header_immediate_origin_name = CASE WHEN EOR_ID = 1 THEN 'NEW CAPS LLC' ELSE 'NEW PAYROLL' END,
+	ach_file_header_immediate_destination = ' 111000025',
+	Ach_File_Header_Immediate_Destination_Name = left(BANK_NAME, 23),
+	ach_file_header_record_size = '094',
+	Ach_File_Header_Block_Factor = '10',
+	ach_file_header_format_code = '1',
+	ach_file_header_file_id_modifier = 'A',
+	Ach_File_Header_Create_Date = '2017-01-23',
+	ach_file_header_create_time = '0730',
+	ach_batch_header_record_type = '5',
+	ach_batch_header_service_class_code = '200',
+	ach_batch_header_company_name = CASE WHEN EOR_ID = 1 THEN 'NEW CAPS LLC' ELSE 'NEW PAYROLL' END,
+	ach_batch_header_company_id = CASE WHEN eor_id = 1 THEN '2274217142' WHEN eor_id = 3 then '2274217256' end,
+	[Ach_Batch_Header_Origin_Status_Code] = '1',
+	[Ach_Batch_Header_Origin_DFI]= left(bank_route, 8), 
+	ach_batch_header_standard_entry_class_code = 'PPD',
+	ach_batch_header_company_ENTry_description = 'PR DEPOSIT',
+	ach_entry_detail_record_type = '6',
+	[Ach_Entry_Detail_Transaction_Code] = '22',
+	ach_entry_detail_trace_number = bank_route,
+	[Ach_Entry_Detail_Addenda_Record_Indicator] =0,
+	ach_batch_control_record_type = '8',
+	[Ach_Batch_Control_Service_Class_Code] = '200',
+	ach_file_control_record_type = '9',
+	[Ach_Batch_Control_Entry_Addenda_Count] = 0,
+	Ach_Batch_Control_Origin_DFI= left(bank_route, 8),
+	[Ach_File_Control_Entry_Addenda_Count] = 0,
+	[Ach_Batch_Control_Company_Identification] = CASE WHEN eor_id = 1 THEN '2274217142' WHEN eor_id = 3 then '2274217256' end
+	where is_deleted = 0 and eor_id in (1, 3);
+END
 
