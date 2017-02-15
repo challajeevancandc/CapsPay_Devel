@@ -278,7 +278,7 @@ public class GtnGrossData implements Serializable {
 	private Map<String, Boolean> stateNonResCertificate = new HashMap<String, Boolean>();
 	
 	List<GtnFcrData> fcrList = new ArrayList<GtnFcrData>();
-
+	
 	// TreeMap<String, GarnishmentData> garnishments;
 
 	// TreeMap<String, MinorTrustFundData> minorTrustFunds;
@@ -311,6 +311,11 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal overWageBase = BigDecimal.ZERO;
 	
 	private int isSupplementalPay = 0;
+	
+	private BigDecimal totalTaxableStateWages = BigDecimal.ZERO;
+	
+	private int numberOfNonWhStates = 0;
+	
 	
 	
 	public Long getInvoiceGroupId() {
@@ -2043,5 +2048,20 @@ public class GtnGrossData implements Serializable {
 	public void setIsSupplementalPay(int isSupplementalPay) {
 		this.isSupplementalPay = isSupplementalPay;
 	}
-	
+
+	public BigDecimal getTotalTaxableStateWages() {
+		return totalTaxableStateWages;
+	}
+
+	public void setTotalTaxableStateWages(BigDecimal totalTaxableStateWages) {
+		this.totalTaxableStateWages = totalTaxableStateWages;
+	}
+
+	public int getNumberOfNonWhStates() {
+		return numberOfNonWhStates;
+	}
+
+	public void setNumberOfNonWhStates(int numberOfNonWhStates) {
+		this.numberOfNonWhStates = numberOfNonWhStates;
+	}
 }
