@@ -73,6 +73,7 @@ public class TaxableGrossDto implements Serializable {
 	private int isAdjustOrigGeocode;
 	private int isAdjustOrigFedStateW4;
 	private int invoiceSheetId;
+	private int numberOfInvoicesInInvoiceGroup = 0;
 
 	public int getIsCalcFlatPercent() {
 		return isCalcFlatPercent;
@@ -568,6 +569,15 @@ public class TaxableGrossDto implements Serializable {
 
 	public void setInvoiceSheetId(int invoiceSheetId) {
 		this.invoiceSheetId = invoiceSheetId;
+	}
+
+	public int getNumberOfInvoicesInInvoiceGroup() {
+		return numberOfInvoicesInInvoiceGroup;
+	}
+
+	public void setNumberOfInvoicesInInvoiceGroup(
+			int numberOfInvoicesInInvoiceGroup) {
+		this.numberOfInvoicesInInvoiceGroup = numberOfInvoicesInInvoiceGroup;
 	}
 
 }

@@ -130,7 +130,7 @@ public class GtnGrossData implements Serializable {
 	private int isCombineTaxesForEmployee;
 	private String taxDescription;
 	private String calculatedBy;
-	private int numberOfInvoicesInInvoiceGroup;
+	private int numberOfInvoicesInInvoiceGroup = 0;
 	
 	private BigDecimal fedWages = BigDecimal.ZERO;
 	private BigDecimal canadaFedWages = BigDecimal.ZERO;
