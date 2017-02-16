@@ -737,154 +737,154 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="39">
 			<staticText>
-				<reportElement uuid="12021eae-b1d0-40a3-8c3b-bf676d3ba920" x="0" y="3" width="44" height="9"/>
+				<reportElement uuid="12021eae-b1d0-40a3-8c3b-bf676d3ba920" x="0" y="3" width="78" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Customer]]></text>
+				<text><![CDATA[Controlling Employer]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="dcb1cc88-62f4-45a7-8f75-8cf5c62dd2d4" x="0" y="12" width="44" height="9"/>
+				<reportElement uuid="dcb1cc88-62f4-45a7-8f75-8cf5c62dd2d4" x="0" y="12" width="78" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Job Type]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1128d86c-715e-4010-8f23-8fc22decb774" x="0" y="21" width="44" height="9"/>
+				<reportElement uuid="1128d86c-715e-4010-8f23-8fc22decb774" x="0" y="21" width="78" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Job Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b7591129-6d79-444a-a8a7-deb6578ad7c0" x="0" y="30" width="48" height="9"/>
+				<reportElement uuid="b7591129-6d79-444a-a8a7-deb6578ad7c0" x="0" y="30" width="78" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Week Ending]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="f82340e6-d793-4649-8ad6-d2d7f5b0350d" x="44" y="3" width="179" height="9"/>
+				<reportElement uuid="f82340e6-d793-4649-8ad6-d2d7f5b0350d" x="78" y="3" width="178" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{customer_name}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="a56a5bd3-9177-437e-afd0-a2cb857d14a8" x="44" y="12" width="179" height="9"/>
+				<reportElement uuid="a56a5bd3-9177-437e-afd0-a2cb857d14a8" x="78" y="12" width="178" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{job_type}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="27ade991-4486-4ab6-891c-a653f490a08d" x="44" y="21" width="179" height="9"/>
+				<reportElement uuid="27ade991-4486-4ab6-891c-a653f490a08d" x="78" y="21" width="178" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{job_name}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="70e575ff-8771-41e4-8a71-6a5a2f8b1b7d" x="228" y="12" width="53" height="9"/>
+				<reportElement uuid="70e575ff-8771-41e4-8a71-6a5a2f8b1b7d" x="257" y="12" width="50" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Client Job #]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="98582c97-bf6d-4a25-995f-aec1c01a3618" x="228" y="21" width="53" height="9"/>
+				<reportElement uuid="98582c97-bf6d-4a25-995f-aec1c01a3618" x="257" y="21" width="50" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Marital Status]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="1021ead2-c014-46e3-9505-b0c7e1c71505" x="281" y="3" width="90" height="9"/>
+				<reportElement uuid="1021ead2-c014-46e3-9505-b0c7e1c71505" x="307" y="3" width="78" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{batch_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="5a259ff6-09d2-446c-a004-27c921066d0e" x="281" y="21" width="90" height="9"/>
+				<reportElement uuid="5a259ff6-09d2-446c-a004-27c921066d0e" x="307" y="21" width="78" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{marital_status_fed}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="939c1e26-34dd-49ce-8c48-fc0605bde82c" x="281" y="12" width="90" height="9"/>
+				<reportElement uuid="939c1e26-34dd-49ce-8c48-fc0605bde82c" x="307" y="12" width="78" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{client_job_number}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="9fccf4e6-12af-452d-a46a-e383963ea4df" x="228" y="3" width="53" height="9"/>
+				<reportElement uuid="9fccf4e6-12af-452d-a46a-e383963ea4df" x="257" y="3" width="50" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Batch]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="366d7c73-2fab-49bb-9f00-83164fe6b2d1" x="373" y="12" width="63" height="9"/>
+				<reportElement uuid="366d7c73-2fab-49bb-9f00-83164fe6b2d1" x="385" y="12" width="58" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Pay Frequency]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="94d14481-e4ec-419f-93bc-74c5805ed78a" x="435" y="12" width="50" height="9"/>
+				<reportElement uuid="94d14481-e4ec-419f-93bc-74c5805ed78a" x="443" y="12" width="45" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="0cedcfb9-aa5a-4ae6-ba8b-be76ce4800ab" x="373" y="3" width="47" height="9"/>
+				<reportElement uuid="0cedcfb9-aa5a-4ae6-ba8b-be76ce4800ab" x="385" y="3" width="38" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Fed Allow]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="6b9329b3-3925-46a1-be43-64c92e66b7f9" x="420" y="3" width="65" height="9"/>
+				<reportElement uuid="6b9329b3-3925-46a1-be43-64c92e66b7f9" x="423" y="3" width="65" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fed_allowance}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="42bbab84-c9de-40af-b12a-a5ab22e3a573" x="485" y="3" width="44" height="9"/>
+				<reportElement uuid="42bbab84-c9de-40af-b12a-a5ab22e3a573" x="489" y="3" width="38" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Res State]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="61736ea6-a1f0-4528-a096-a2f081f84035" x="529" y="3" width="47" height="9"/>
+				<reportElement uuid="61736ea6-a1f0-4528-a096-a2f081f84035" x="527" y="3" width="47" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{residence_state}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="444dca0b-8aeb-446a-b975-fdf5804369eb" x="485" y="12" width="44" height="9"/>
+				<reportElement uuid="444dca0b-8aeb-446a-b975-fdf5804369eb" x="489" y="12" width="38" height="9"/>
 				<textElement>
-					<font size="7" isBold="true"/>
+					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[State Allow]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="754dc77d-8e5f-4c11-a738-f112b81301ea" x="529" y="12" width="47" height="9"/>
+				<reportElement uuid="754dc77d-8e5f-4c11-a738-f112b81301ea" x="527" y="12" width="47" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{state_allowance}]]></textFieldExpression>
 			</textField>
 			<textField pattern="dd/MM">
-				<reportElement uuid="ba66f052-3edf-49a9-8810-0e81d4ef1026" x="51" y="30" width="69" height="9"/>
+				<reportElement uuid="ba66f052-3edf-49a9-8810-0e81d4ef1026" x="78" y="30" width="69" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
