@@ -42,6 +42,11 @@ AS
 		  SET timecard_day_id = (SELECT MAX(timecard_day_id) FROM #tmp_gross_lines)
 		  WHERE timecard_day_id IS NULL
 
+		  UPDATE #tmp_gross_lines
+		  SET timecard_gross_id  = (SELECT MAX(timecard_gross_id) FROM #tmp_gross_lines)
+		  WHERE timecard_gross_id IS NULL
+		  AND Timecard_Expense_Id IS NOT NULL
+
           -- Ticket 2062 - Update Scale Rates if any change since TCG row created
           IF OBJECT_ID('tempdb..#tmp_tcg_scale_cards') IS NOT NULL
             DROP TABLE #tmp_tcg_scale_cards
