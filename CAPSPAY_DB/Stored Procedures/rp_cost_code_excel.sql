@@ -458,15 +458,15 @@ AS
 
       SELECT *
       FROM   #toutput
-      ORDER  BY
+     ORDER  BY
         clientname,
         agregatedbyvalue,
-        costcode,
-	   batch,
         cpjn,
         cpjndesc,
         categorytype,
-        employee
+        costcode,
+        batch,
+        employee 
 
       IF OBJECT_ID('tempdb..#tOutput') IS NOT NULL
         DROP TABLE #toutput
