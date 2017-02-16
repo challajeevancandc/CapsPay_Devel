@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="cost_code_excel" pageWidth="1296" pageHeight="612" orientation="Landscape" columnWidth="1256" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d2a56b61-3f6b-47c5-a456-0a16f7ee3b62">
 	<property name="ireport.zoom" value="2.253944402704733"/>
-	<property name="ireport.x" value="792"/>
+	<property name="ireport.x" value="1750"/>
 	<property name="ireport.y" value="0"/>
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
@@ -185,7 +185,7 @@ $P{pOffice}
 	<variable name="category_group_subtotal_regularUnits" class="java.math.BigDecimal" resetType="Group" resetGroup="CategoryType" calculation="Sum">
 		<variableExpression><![CDATA[$F{RegularUnits}]]></variableExpression>
 	</variable>
-	<variable name="category_group_subtotal_regularAmount" class="java.math.BigDecimal" resetType="Group" resetGroup="CostCode" calculation="Sum">
+	<variable name="category_group_subtotal_regularAmount" class="java.math.BigDecimal" resetType="Group" resetGroup="CategoryType" calculation="Sum">
 		<variableExpression><![CDATA[$F{RegularAmount}]]></variableExpression>
 	</variable>
 	<variable name="category_group_subtotal_OT_Hours" class="java.math.BigDecimal" resetType="Group" resetGroup="CategoryType" calculation="Sum">
@@ -970,21 +970,21 @@ $P{pOffice}
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{costcode_group_subtotal_MED}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{category_group_subtotal_MED}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
 					<reportElement uuid="f91c34b8-425e-4150-875b-67d767f077c2" x="878" y="1" width="26" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{costcode_group_subtotal_FUI}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{category_group_subtotal_FUI}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
 					<reportElement uuid="aa4ad1fb-5549-422c-b1ca-c5b06345abc4" x="827" y="1" width="30" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{costcode_group_subtotal_FICA}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{category_group_subtotal_FICA}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
 					<reportElement uuid="0c412e56-adb6-4b9c-97c5-bdffef5dd6e9" x="904" y="1" width="30" height="10"/>
@@ -1575,7 +1575,7 @@ $P{pOffice}
 				<textElement>
 					<font fontName="Times New Roman" size="12"/>
 				</textElement>
-				<text><![CDATA[Cost Code]]></text>
+				<text><![CDATA[Cost Code Report]]></text>
 			</staticText>
 		</band>
 	</title>
