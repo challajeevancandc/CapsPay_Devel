@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_taxable_gross_list] @P_Invoice_Group_Id BIGINT,
@@ -9,6 +12,13 @@ AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+
+      DECLARE @V_num_Of_Inv INT = 0
+
+      SET @V_num_Of_Inv = (SELECT COUNT(*)
+                           FROM   CapsPay.Pr_Invoice
+                           WHERE  invoice_group_id = @P_Invoice_Group_Id
+                                  AND is_deleted = 0)
 
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
@@ -157,7 +167,8 @@ AS
                                 ELSE
                                   tcg.pay_units
                               END) AS sumActualWorkHours,
-                          SUM(tcg.pay_amount) AS sumTaxableAmount
+                          SUM(tcg.pay_amount) AS sumTaxableAmount,
+                          @V_num_Of_Inv AS numberOfInvoicesInInvoiceGroup
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON Ig.client_id = Cl.client_id
                                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
@@ -174,7 +185,6 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0 -- AND tch.Project_Employee_Id = ivs.Project_Employee_Id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
-                                                                       
                                                                         AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR (tcha.is_adjust_billing = 1
                                                                                   AND @P_Rs_Type = 'BILL')
@@ -212,7 +222,7 @@ AS
                                                                   AND emp_m.is_deleted = 0
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
-					 AND ISNULL(tcha.is_negative_adjustment,0) = 0 
+                          AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                           AND (COALESCE(emp_m.citizen_status, '') != 'N'
                                 OR COALESCE(Proj_loc.country, Loc.country) = 'US') -- Exclude any wages outside USA for Foreigners 
           GROUP           BY
@@ -338,5 +348,4 @@ AS
       END Catch
   END
 
-
-GO
+GO 
