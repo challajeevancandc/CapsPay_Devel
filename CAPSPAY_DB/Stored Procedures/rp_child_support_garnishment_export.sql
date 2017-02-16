@@ -60,7 +60,6 @@ AS
                                                 AND ig.is_deleted = 0
       WHERE      pd.is_deleted = 0
                  AND ig.eor_id = @P_Eor_Id
-                 AND garn.employee_ganishment_description LIKE '%CHILD_SUPPORT%'
                  AND garn.garnishment_type_id = 5
                  AND ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
                  AND (@P_Client_Id IS NULL
