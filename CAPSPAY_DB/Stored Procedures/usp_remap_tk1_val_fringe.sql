@@ -4,7 +4,7 @@ Go
 
 SET Ansi_nulls ON;
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_remap_tk1_val_fringe] @P_Invoice_Group_Id BIGINT,
                                                      @P_User_Id          INT
@@ -136,18 +136,13 @@ AS
                 INNER JOIN      Capspay.Cc_Cost_Code cc ON cl.eor_id = cc.eor_id
                                                            AND cc.is_deleted = 0
                                                            AND cc.tk1_val = COALESCE(tcb.tk1_val, '')
-                --INNER JOIN      Capspay.Cc_Cost_Group_Detail cgd ON cgd.cost_group_id = cgo.cost_group_id
-                --                                                    AND cgd.is_deleted = 0
-                --                                                    AND cgo.cat_type_id = cgd.cat_type_id
-                --                                                    AND cgo.is_deleted = 0
-                --                                                    AND cc.cost_code_id = cgd.cost_code_id
                 WHERE           tcb.is_deleted = 0;
 
                 CREATE INDEX Ix_#tmp_work_billing1
                   ON #tmp_work_billing1(cost_group_id, cat_type_id, cost_code_id)
 
                 IF OBJECT_ID('tempdb..#tmp_work_billing') IS NOT NULL
-                  DROP TABLE #tmp_work_billing;
+                  DROP TABLE #tmp_work_billing;			   
 
                 SELECT     DISTINCT
                            cgo.timecard_billing_id,
@@ -164,38 +159,42 @@ AS
                   ON #tmp_work_billing(timecard_billing_id, tk1_val, line_type);
 
                 UPDATE Capspay.Tc_Timecard_Billing_Deduction
-                SET    tk1_val_fringe = x.tk1_val,
+                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Timecard_Billing_Deduction tcb
-                       INNER JOIN #tmp_work_billing x ON tcb.timecard_billing_deduction_id = x.timecard_billing_id
+			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
+                       LEFT JOIN #tmp_work_billing x ON tcb.timecard_billing_deduction_id = x.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
                                                          AND x.line_type = 'D';
 
                 UPDATE Capspay.Tc_Timecard_Billing_Fee
-                SET    tk1_val_fringe = x.tk1_val,
+                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Timecard_Billing_Fee tcb
-                       INNER JOIN #tmp_work_billing x ON tcb.timecard_billing_fee_id = x.timecard_billing_id
+			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
+                       LEFT JOIN #tmp_work_billing x ON tcb.timecard_billing_fee_id = x.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
                                                          AND x.line_type IN ('F', 'R');
 
                 UPDATE Capspay.Tc_Timecard_Billing_Tax
-                SET    tk1_val_fringe = x.tk1_val,
+                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Timecard_Billing_Tax tcb
-                       INNER JOIN #tmp_work_billing x ON tcb.timecard_billing_tax_id = x.timecard_billing_id
+			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
+                       LEFT JOIN #tmp_work_billing x ON tcb.timecard_billing_tax_id = x.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
                                                          AND x.line_type = 'T';
 
                 UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
-                SET    tk1_val_fringe = x.tk1_val,
+                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcb
-                       INNER JOIN #tmp_work_billing x ON tcb.timecard_billing_workers_comp_id = x.timecard_billing_id
+			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
+                       LEFT JOIN #tmp_work_billing x ON tcb.timecard_billing_workers_comp_id = x.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
                                                          AND x.line_type = 'W';
 
@@ -241,11 +240,12 @@ AS
 
                 --now re-map TK1 (costcode) on the fringes - from the cost-group
                 UPDATE Capspay.Tc_Fringe
-                SET    tk1_val_fringe = x.tk1_val,
+                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Fringe tcb
-                       INNER JOIN #tmp_work_fringes x ON tcb.tc_fringe_id = x.tc_fringe_id
+			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
+                       LEFT JOIN #tmp_work_fringes x ON tcb.tc_fringe_id = x.tc_fringe_id
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '');
 
                 IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
