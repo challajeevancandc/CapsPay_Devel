@@ -779,8 +779,8 @@ AS
                                       tch.timecard_header_id,
                                       tcg.work_state AS work_state,
                                       SUM(tcg.pay_amount) AS pay_amount,
-                                      SUM(tot.tot_taxable) AS tot_taxable,
-                                      ROUND(SUM(tcg.pay_amount) / SUM(tot.tot_taxable), 8) AS [percent]
+                                      MAX(tot.tot_taxable) AS tot_taxable,
+                                      ROUND(SUM(tcg.pay_amount) / MAX(tot.tot_taxable), 8) AS [percent]
                            FROM       #tmp_gross_lines tcg
                            INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tch.is_deleted = 0
@@ -1009,8 +1009,8 @@ AS
                                       tch.work_period_w,
                                       tcg.timecard_header_id,--tcg.work_state,
                                       SUM(pay_amount) AS pay_amount,
-                                      SUM(tot.tot_taxable) AS tot_taxable,
-                                      ROUND(SUM(pay_amount) / SUM(tot.tot_taxable), 8) AS [percent]
+                                      MAX(tot.tot_taxable) AS tot_taxable,
+                                      ROUND(SUM(pay_amount) / MAX(tot.tot_taxable), 8) AS [percent]
                            FROM       #tmp_gross_lines tcg
                            INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tch.is_deleted = 0
