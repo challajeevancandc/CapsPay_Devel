@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -136,7 +137,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 				for (PositivePayAutomationFileDto positivePayAutomationDto : positivePayFileData) {
 					paymentRecordUpdateDto = new PaymentRecordUpdateDto();
 					String positivePayFileRecord = StringUtils.leftPad(positivePayAutomationDto.getCheckNumber().toString(), 10, STR_ZERO)
-							+ StringUtils.leftPad(positivePayAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO)
+							+ StringUtils.leftPad(positivePayAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP).toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO)
 							+ "355" // Bank Number
 							+ StringUtils.leftPad(positivePayAutomationDto.getEmployerBankAccountNumber(), 12, STR_ZERO)
 							+ mmddyyyy.format(positivePayAutomationDto.getCheckDate())
@@ -144,7 +145,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 							+ positivePayAutomationDto.getPayee();
 					bfw.write(StringUtils.rightPad(positivePayFileRecord, 316, EMPTY_STRING));
 					bfw.write("\r\n");
-					totalChecksAmount = totalChecksAmount.add(positivePayAutomationDto.getCheckAmount());
+					totalChecksAmount = totalChecksAmount.add(positivePayAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
 					sumOfCheckNumbers = sumOfCheckNumbers + positivePayAutomationDto.getCheckNumber();
 					paymentRecordUpdateDto.setCheckNumber(positivePayAutomationDto.getCheckNumber());
 					paymentList.add(paymentRecordUpdateDto);
