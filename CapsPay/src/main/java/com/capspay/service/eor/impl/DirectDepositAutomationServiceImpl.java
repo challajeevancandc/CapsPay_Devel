@@ -11,6 +11,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -166,28 +167,27 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				// DD lines 
 				for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
 					paymentRecordUpdateDto = new PaymentRecordUpdateDto();
-					
 					String directDepositRecord = directDepositAutomationDto.getAchEntryDetailRecordType() 
 							+ directDepositAutomationDto.getEmployeeTransactionCode() 
 							+ directDepositAutomationDto.getEmployeeBankRouteNumber()
 							+ StringUtils.rightPad(directDepositAutomationDto.getEmployeeBankAccountNumber(), 17, EMPTY_STRING)
-							+ StringUtils.leftPad(directDepositAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING),10, STR_ZERO)
+							+ StringUtils.leftPad(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP).toString().replace(STR_PERIOD, EMPTY_STRING),10, STR_ZERO)
 							+ StringUtils.rightPad(directDepositAutomationDto.getSsn(), 15, EMPTY_STRING)
 							+ (StringUtils.rightPad(directDepositAutomationDto.getEmployeeName(), 22, EMPTY_STRING)).substring(0, 22) + "  0"
 							+ directDepositAutomationDto.getAchBatchHeaderImmediateOriginDfi()
 							+ StringUtils.leftPad(sequenceNumber.toString(), 7, STR_ZERO);
 					
-					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount());
+					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
 					paymentRecordUpdateDto.setCheckNumber(directDepositAutomationDto.getCheckNumber());
 					paymentRecordUpdateDto.setBatchNumber(ddInfo.getBatchNumber());
 					if (directDepositAutomationDto.getAchEntryDetailRecordType().equals("6")) {
 						sumOfRoutingNumbers = Long.parseLong(directDepositAutomationDto.getEmployeeBankRouteNumber()) + sumOfRoutingNumbers;
 					}
 					if (directDepositAutomationDto.getEmployeeTransactionCode().equals("22") || directDepositAutomationDto.getEmployeeTransactionCode().equals("32")) {
-						sumOfCredits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount());
+						sumOfCredits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
 					}
 					if (directDepositAutomationDto.getEmployerTransactionCode().equals("27") || directDepositAutomationDto.getEmployerTransactionCode().equals("37")) {
-						sumOfDebits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount());
+						sumOfDebits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
 					}
 					sequenceNumber++;
 					bfw.write(StringUtils.rightPad(directDepositRecord, 94, EMPTY_STRING));
