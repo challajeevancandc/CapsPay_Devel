@@ -126,7 +126,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 				// Header Record 
 				positivePayHeaderRecord = "DRS"
 						+ "355" // Bank Number
-						+ positivePayData.getEmployerBankAccountNumber()
+						+ StringUtils.leftPad(positivePayData.getEmployerBankAccountNumber(), 12, STR_ZERO)
 						+ yyyymmdd.format(new Date()); 					// + (1 + 8 + 1 + 44 + 236) blanks 
 				
 				bfw.write(StringUtils.rightPad(positivePayHeaderRecord, 316, EMPTY_STRING));
@@ -138,7 +138,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 					String positivePayFileRecord = StringUtils.leftPad(positivePayAutomationDto.getCheckNumber().toString(), 10, STR_ZERO)
 							+ StringUtils.leftPad(positivePayAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO)
 							+ "355" // Bank Number
-							+ positivePayAutomationDto.getEmployerBankAccountNumber()
+							+ StringUtils.leftPad(positivePayAutomationDto.getEmployerBankAccountNumber(), 12, STR_ZERO)
 							+ mmddyyyy.format(positivePayAutomationDto.getCheckDate())
 							+ (positivePayAutomationDto.getPaymentTypeIndication().equals("I") ? EMPTY_SPACE : HYPHEN)
 							+ positivePayAutomationDto.getPayee();
