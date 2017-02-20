@@ -79,28 +79,21 @@
 				<text><![CDATA[Union #]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="9aa0200e-0acd-487a-ab7a-5469449caaaf" x="220" y="0" width="177" height="11"/>
+				<reportElement uuid="9aa0200e-0acd-487a-ab7a-5469449caaaf" x="220" y="0" width="218" height="11"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Description]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1acfbafd-469b-45a2-822e-819c49896dc1" x="442" y="0" width="38" height="11"/>
+				<reportElement uuid="1acfbafd-469b-45a2-822e-819c49896dc1" x="483" y="0" width="38" height="11"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="989f1d77-777a-4640-855e-4b13965ada5f" x="480" y="0" width="42" height="11"/>
-				<textElement textAlignment="Right">
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Pen Units]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="900c65e4-07e9-4c7e-bcbf-ee6e613402ea" x="397" y="0" width="45" height="11"/>
+				<reportElement uuid="900c65e4-07e9-4c7e-bcbf-ee6e613402ea" x="438" y="0" width="45" height="11"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
@@ -158,7 +151,7 @@
 				<textFieldExpression><![CDATA[$F{union_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="93dc8f2b-1f7d-4b87-aafa-a06c8788d6d1" x="442" y="0" width="38" height="9">
+				<reportElement uuid="93dc8f2b-1f7d-4b87-aafa-a06c8788d6d1" x="483" y="0" width="38" height="9">
 					<printWhenExpression><![CDATA[!$F{is_hide_rate}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -166,17 +159,8 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{units}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="93a3e4db-1f5a-468c-a7be-64f653ceffbf" x="480" y="0" width="42" height="9">
-					<printWhenExpression><![CDATA[!$F{is_hide_rate}]]></printWhenExpression>
-				</reportElement>
-				<textElement textAlignment="Right">
-					<font fontName="Arial" size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{pen_units}]]></textFieldExpression>
-			</textField>
 			<textField pattern="###0.000000" isBlankWhenNull="true">
-				<reportElement uuid="585ec6b0-5291-4463-9831-68c5fec7101c" x="397" y="0" width="45" height="9">
+				<reportElement uuid="585ec6b0-5291-4463-9831-68c5fec7101c" x="438" y="0" width="45" height="9">
 					<printWhenExpression><![CDATA[!$F{is_hide_rate}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -199,7 +183,7 @@
 				<textFieldExpression><![CDATA[$F{work_state}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="a6c36216-65ec-40a3-8532-a3c774ede5b9" x="220" y="0" width="177" height="9"/>
+				<reportElement uuid="a6c36216-65ec-40a3-8532-a3c774ede5b9" x="220" y="0" width="218" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
