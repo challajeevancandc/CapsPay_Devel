@@ -1,0 +1,1 @@
+UPDATE CapsPay.Aa_Eor SET Logo_Path='' WHERE Eor_Id=3
