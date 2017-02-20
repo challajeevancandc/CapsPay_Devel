@@ -13,6 +13,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.PositivePayAutomationDao;
+import com.capspay.dto.eor.PaymentRecordUpdateDto;
 import com.capspay.dto.eor.PositivePayAutomationFileDto;
 import com.capspay.service.eor.PositivePayAutomationService;
 import com.capspay.utils.EmailService;
@@ -101,6 +103,9 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 		logger.info("PositivePayAutomationServiceImpl -> generatePositivePayFile");
 		
 		PositivePayAutomationFileDto positivePayFileDto = new PositivePayAutomationFileDto();
+		List<PaymentRecordUpdateDto> paymentList = new ArrayList<PaymentRecordUpdateDto>();
+		PaymentRecordUpdateDto paymentRecordUpdateDto = new PaymentRecordUpdateDto();
+		
 		if (positivePayFileData != null) {
 			
 			String directoryName = environment.getProperty("PP_FILESERVER_OUTPATH");
@@ -129,7 +134,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 				
 				//Payee Detail Records
 				for (PositivePayAutomationFileDto positivePayAutomationDto : positivePayFileData) {
-					
+					paymentRecordUpdateDto = new PaymentRecordUpdateDto();
 					String positivePayFileRecord = StringUtils.leftPad(positivePayAutomationDto.getCheckNumber().toString(), 10, STR_ZERO)
 							+ StringUtils.leftPad(positivePayAutomationDto.getCheckAmount().toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO)
 							+ "355" // Bank Number
@@ -140,8 +145,9 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 					bfw.write(StringUtils.rightPad(positivePayFileRecord, 316, EMPTY_STRING));
 					bfw.write("\r\n");
 					totalChecksAmount = totalChecksAmount.add(positivePayAutomationDto.getCheckAmount());
-					positivePayFileDto.getCheckNumbers().add(positivePayAutomationDto.getCheckNumber());
 					sumOfCheckNumbers = sumOfCheckNumbers + positivePayAutomationDto.getCheckNumber();
+					paymentRecordUpdateDto.setCheckNumber(positivePayAutomationDto.getCheckNumber());
+					paymentList.add(paymentRecordUpdateDto);
 				}
 				
 				// Footer Record

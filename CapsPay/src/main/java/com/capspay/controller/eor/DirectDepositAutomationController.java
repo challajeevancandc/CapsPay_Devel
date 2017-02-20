@@ -42,7 +42,9 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 	@ResponseBody
 	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData) throws Exception {
 		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto(); 
-		
+		int batchNumber = 0;
+		batchNumber = directDepositAutomationService.getLatestBatchNumber();
+		directDepositData.get(0).setBatchNumber(batchNumber);
 		directDepositAutomationDto = directDepositAutomationService.generateDDFile(directDepositData);
 		
 		if (directDepositAutomationDto != null) {

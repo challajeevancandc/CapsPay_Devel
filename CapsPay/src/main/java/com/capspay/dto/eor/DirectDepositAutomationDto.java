@@ -53,9 +53,9 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String achFileControlRecordType;
 	private String employerBankAccountNumber;
 	private String checkDate;
+	private int batchNumber;
 	
-	
-	private List<Integer> checkNumbers = new ArrayList<Integer>();;
+	private List<PaymentRecordUpdateDto> checkNumbers = new ArrayList<PaymentRecordUpdateDto>();;
 	
 	
 	public Long getInvoiceGroupId() {
@@ -362,11 +362,11 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.achFileHeaderPriorityCode = achFileHeaderPriorityCode;
 	}
 
-	public List<Integer> getCheckNumbers() {
+	public List<PaymentRecordUpdateDto> getCheckNumbers() {
 		return checkNumbers;
 	}
 
-	public void setCheckNumbers(List<Integer> checkNumbers) {
+	public void setCheckNumbers(List<PaymentRecordUpdateDto> checkNumbers) {
 		this.checkNumbers = checkNumbers;
 	}
 
@@ -409,6 +409,14 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setCheckDate(String checkDate) {
 		this.checkDate = checkDate;
+	}
+
+	public int getBatchNumber() {
+		return batchNumber;
+	}
+
+	public void setBatchNumber(int batchNumber) {
+		this.batchNumber = batchNumber;
 	}
 
 }

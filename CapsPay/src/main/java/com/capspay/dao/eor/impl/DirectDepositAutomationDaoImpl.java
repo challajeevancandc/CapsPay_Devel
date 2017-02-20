@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.DirectDepositAutomationDao;
 import com.capspay.dto.eor.DirectDepositAutomationDto;
+import com.capspay.dto.eor.PaymentRecordUpdateDto;
 import com.capspay.utils.ApplicationConstants;
 
 @Repository
@@ -75,15 +76,20 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 	}
 
 	@Override
-	public void updateChecksAsSentToBank(List<Integer> checkNumbers) {
+	public void updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) {
 		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
-		
-		int numOfChecks = checkNumbers.size();
-		int increament = 200;
+		int numOfChecks = checkNumbers.size(); 
+		int increament = 200; 
 		// update only hundred checks 
 		for (int i = 0; i < numOfChecks; i += increament) {
 			sessionTemplate.update("directDepositAutomationSqlMap.updateChecksAsSentToBank", checkNumbers.subList(i, Math.min(numOfChecks, i + increament)));
 		}
 	}
-		
+
+	@Override
+	public int getLatestBatchNumber() {
+		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
+		return sessionTemplate.selectOne("directDepositAutomationSqlMap.getLatestBatchNumber");
+	}
+	
 }

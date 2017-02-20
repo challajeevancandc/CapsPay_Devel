@@ -8,12 +8,19 @@
 		EXEC capspay.usp_dd_pos_to_bank #{bankId}, 'D', #{orderCols}, #{pageOffset}, #{pageLimit}, #{filterParams}, #{eorId} ;
     </select>
     
-    <update id="updateChecksAsSentToBank" parameterType="java.util.List">
-	    <foreach collection="list" item="checkNumber"  separator=";">
+    <update id="updateChecksAsSentToBank">
+	    <foreach collection="list" item="checkNumbers" separator=";">
 			UPDATE  CapsPay.ps_payment
-			SET     is_sent_to_bank = 1
-			WHERE check_number = #{checkNumber};    
+			SET     is_sent_to_bank = 1,
+			        dd_batch_num = IIF(#{checkNumbers.batchNumber} = 0, NULL, #{checkNumbers.batchNumber})
+			WHERE   check_number = #{checkNumbers.checkNumber};	    
 	    </foreach>
     </update>
+    
+    <select id="getLatestBatchNumber" resultType="java.lang.Integer">
+		SELECT  ISNULL(MAX(dd_batch_num), 4999) + 1 AS batchNumber
+		FROM    CapsPay.Ps_Payment
+		WHERE   Is_Deleted = 0;    
+    </select>
     
 </mapper>
