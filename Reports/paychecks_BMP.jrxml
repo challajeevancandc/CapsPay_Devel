@@ -865,28 +865,28 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{fed_allowance}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="f1370076-2fdb-42d1-b4b3-e7bac67b79cc" x="489" y="3" width="38" height="9"/>
+				<reportElement uuid="f1370076-2fdb-42d1-b4b3-e7bac67b79cc" x="489" y="3" width="40" height="9"/>
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Res State]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="e59e2f26-c64a-4d3f-af56-215383b4d0f5" x="527" y="3" width="47" height="9"/>
+				<reportElement uuid="e59e2f26-c64a-4d3f-af56-215383b4d0f5" x="529" y="3" width="47" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{residence_state}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="4c6ab18b-912c-4487-927c-f17085be13b7" x="489" y="12" width="38" height="9"/>
+				<reportElement uuid="4c6ab18b-912c-4487-927c-f17085be13b7" x="489" y="12" width="40" height="9"/>
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[State Allow]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="e265b646-b7d0-4e75-8dba-7cc2de5237ad" x="527" y="12" width="47" height="9"/>
+				<reportElement uuid="e265b646-b7d0-4e75-8dba-7cc2de5237ad" x="529" y="12" width="47" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
