@@ -30,7 +30,7 @@ public class PositivePayAutomationFileDto implements Serializable {
 	private int totalCount;
 	private Integer eorId;
 	private String employerBankAccountNumber;
-	private List<Integer> checkNumbers = new ArrayList<Integer>();
+	private List<PaymentRecordUpdateDto> checkNumbers = new ArrayList<PaymentRecordUpdateDto>();
 
 	public String getEmployeeBankAccountNumber() {
 		return employeeBankAccountNumber;
@@ -192,11 +192,11 @@ public class PositivePayAutomationFileDto implements Serializable {
 		this.employerBankAccountNumber = employerBankAccountNumber;
 	}
 
-	public List<Integer> getCheckNumbers() {
+	public List<PaymentRecordUpdateDto> getCheckNumbers() {
 		return checkNumbers;
 	}
 
-	public void setCheckNumbers(List<Integer> checkNumbers) {
+	public void setCheckNumbers(List<PaymentRecordUpdateDto> checkNumbers) {
 		this.checkNumbers = checkNumbers;
 	}
 

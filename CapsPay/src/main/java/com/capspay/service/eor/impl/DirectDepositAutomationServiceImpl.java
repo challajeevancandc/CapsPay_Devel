@@ -3,8 +3,8 @@ package com.capspay.service.eor.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_PERIOD;
-import static com.capspay.utils.ApplicationConstants.UNDER_SCORE;
 import static com.capspay.utils.ApplicationConstants.STR_ZERO;
+import static com.capspay.utils.ApplicationConstants.UNDER_SCORE;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -12,6 +12,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.DirectDepositAutomationDao;
 import com.capspay.dto.eor.DirectDepositAutomationDto;
+import com.capspay.dto.eor.PaymentRecordUpdateDto;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
@@ -105,6 +107,9 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 		logger.info("DirectDepositAutomationServiceImpl -> generateDDFile");
 		
 		DirectDepositAutomationDto directDepositAutomation = new DirectDepositAutomationDto();
+		List<PaymentRecordUpdateDto> paymentList = new ArrayList<PaymentRecordUpdateDto>();
+		PaymentRecordUpdateDto paymentRecordUpdateDto = new PaymentRecordUpdateDto();
+		
 		if (directDepositData != null) {
 			String uniqueFileName = (directDepositData.get(0).getEorId() == 1 ? "CAPS_" : "PAI_") + directDepositData.get(0).getEmployerBankAccountNumber() + UNDER_SCORE + directDepositData.get(0).getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
 			String directoryName = environment.getProperty("DD_FILESERVER_OUTPATH");
@@ -125,6 +130,9 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				sourceFileName = new File(directoryName, uniqueFileName);
 				bfw = new BufferedWriter(new FileWriter(sourceFileName));
 				Integer sequenceNumber = 1;
+				
+				BigDecimal sumOfCredits = BigDecimal.ZERO;
+				BigDecimal sumOfDebits = BigDecimal.ZERO;
 				
 				// Header lines
 				directDepositRecordHeaderLine1 = ddInfo.getAchFileHeaderRecordType() 
@@ -157,6 +165,8 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				
 				// DD lines 
 				for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
+					paymentRecordUpdateDto = new PaymentRecordUpdateDto();
+					
 					String directDepositRecord = directDepositAutomationDto.getAchEntryDetailRecordType() 
 							+ directDepositAutomationDto.getEmployeeTransactionCode() 
 							+ directDepositAutomationDto.getEmployeeBankRouteNumber()
@@ -168,13 +178,21 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 							+ StringUtils.leftPad(sequenceNumber.toString(), 7, STR_ZERO);
 					
 					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount());
-					directDepositAutomation.getCheckNumbers().add(directDepositAutomationDto.getCheckNumber());
+					paymentRecordUpdateDto.setCheckNumber(directDepositAutomationDto.getCheckNumber());
+					paymentRecordUpdateDto.setBatchNumber(ddInfo.getBatchNumber());
 					if (directDepositAutomationDto.getAchEntryDetailRecordType().equals("6")) {
 						sumOfRoutingNumbers = Long.parseLong(directDepositAutomationDto.getEmployeeBankRouteNumber()) + sumOfRoutingNumbers;
+					}
+					if (directDepositAutomationDto.getEmployeeTransactionCode().equals("22") || directDepositAutomationDto.getEmployeeTransactionCode().equals("32")) {
+						sumOfCredits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount());
+					}
+					if (directDepositAutomationDto.getEmployerTransactionCode().equals("27") || directDepositAutomationDto.getEmployerTransactionCode().equals("37")) {
+						sumOfDebits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount());
 					}
 					sequenceNumber++;
 					bfw.write(StringUtils.rightPad(directDepositRecord, 94, EMPTY_STRING));
 					bfw.write("\r\n");
+					paymentList.add(paymentRecordUpdateDto);
 				}
 				
 				// Footer lines
@@ -192,8 +210,8 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						+ ddInfo.getAchBatchControlServiceClassCode()
 						+ StringUtils.leftPad(directDepositData.size() + EMPTY_STRING, 6, STR_ZERO)
 						+ StringUtils.leftPad(StringUtils.right(sumOfRoutingNumbers.toString(), 10), 10, STR_ZERO)
-						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // TODO: Change to sum_of_27_37_debits(12)
-						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // TODO: Change to sum_of_22_32_creidts(12)
+						+ StringUtils.leftPad(sumOfDebits.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // sum_of_27_37_debits(12)
+						+ StringUtils.leftPad(sumOfCredits.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // sum_of_22_32_creidts(12)
 						+ StringUtils.rightPad(ddInfo.getAchBatchHeaderCompanyId(), 16, EMPTY_STRING)
 						+ StringUtils.rightPad(EMPTY_SPACE, 19, EMPTY_STRING)
 						+ ddInfo.getAchBatchHeaderImmediateOriginDfi() + "0000001";
@@ -203,8 +221,8 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						+ StringUtils.leftPad(((int)((float)(directDepositData.size()/10))) + EMPTY_STRING , 6, STR_ZERO)
 						+ StringUtils.leftPad(directDepositData.size() + EMPTY_STRING, 8, STR_ZERO)
 						+ StringUtils.leftPad(StringUtils.right(sumOfRoutingNumbers.toString(), 10), 10, STR_ZERO)
-						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // TODO: Change to sum_of_27_37_debits(12)
-						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // TODO: Change to sum_of_22_32_creidts(12)
+						+ StringUtils.leftPad(sumOfDebits.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // sum_of_27_37_debits(12)
+						+ StringUtils.leftPad(sumOfCredits.toString().replace(STR_PERIOD, EMPTY_STRING), 12, STR_ZERO) // sum_of_22_32_creidts(12)
 						;
 				
 				bfw.write(StringUtils.rightPad(directDepositRecordFooterLine1, 94, EMPTY_STRING));
@@ -239,6 +257,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
 				directDepositAutomation.setGeneratedFileName(uniqueFileName);
 				directDepositAutomation.setCheckCount(directDepositData.size());
+				directDepositAutomation.setCheckNumbers(paymentList);
 			} else {
 				directDepositAutomation = null;
 			}
@@ -248,8 +267,14 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 	}
 
 	@Override
-	public void updateChecksAsSentToBank(List<Integer> checkNumbers) throws Exception {
+	public void updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) throws Exception {
 		logger.info("DirectDepositAutomationServiceImpl -> updateChecksAsSentToBank");
 		directDepositAutomationDao.updateChecksAsSentToBank(checkNumbers);
+	}
+
+	@Override
+	public int getLatestBatchNumber() throws Exception {
+		logger.info("DirectDepositAutomationServiceImpl -> getLatestBatchNumber");
+		return directDepositAutomationDao.getLatestBatchNumber();
 	}
 }
