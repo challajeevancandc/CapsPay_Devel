@@ -11,6 +11,8 @@ public interface DirectDepositAutomationDao {
 	
 	public void updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers);
 	
+	public void updateBatchNumberForBank(int batchNumber, int bankId) throws Exception;
+	
 	public int getLatestBatchNumber();
 	
 }

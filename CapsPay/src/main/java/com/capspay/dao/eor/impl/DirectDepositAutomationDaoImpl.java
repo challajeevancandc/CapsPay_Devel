@@ -91,5 +91,14 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
 		return sessionTemplate.selectOne("directDepositAutomationSqlMap.getLatestBatchNumber");
 	}
+
+	@Override
+	public void updateBatchNumberForBank(int batchNumber, int bankId) throws Exception {
+		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("bankId", bankId);
+		parameters.put("batchNumber", batchNumber);
+		sessionTemplate.update("directDepositAutomationSqlMap.updateBatchNumberForBank", parameters);
+	}
 	
 }
