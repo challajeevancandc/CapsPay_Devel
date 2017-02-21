@@ -3845,18 +3845,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	/* Direct Deposit Starts */
 	loadEorEmployeeDirectDepositTabList : function() {
 		var me = this;
-		var empDataFormPanel = me.lookupReference('eorEmployeeDataForm');
-		if (empDataFormPanel) {
-			var empDataForm = empDataFormPanel.getForm();
-			if (empDataForm) {
-				var isDirectDepsoite = empDataForm.findField('isDirectDeposit');
-				var ddField = me.lookupReference('isDirectDepositCb');
-				if (isDirectDepsoite && ddField) {
-					ddField.setValue(isDirectDepsoite.getValue())
-				}
-			}
-			
-		}
 		var eorEmployeeDirectDepositStore = me.getStore('eorEmployeeDirectDepositListTab');
 		if (me.lookupReference('eorEmployeeId').getValue()) {
 			eorEmployeeDirectDepositStore.getProxy().setExtraParams({
@@ -3883,7 +3871,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
-		me.lookupReference('isDirectDepositCb').setValue(1)
+		me.lookupReference('isDirectDepositCb').setValue(1);
 		formFieldValues.isDirectDeposit = 1;
 		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.currentForm.isValid() && me.isDDValid() && me.isDirectDepositValidContent(formFieldValues)) {
@@ -3901,7 +3889,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeDirectDepositForm').reset();
 		// Manually reset the isDirectDepositCb value as it is not tied to any form.
-		me.lookupReference('isDirectDepositCb').setValue(false);
 		me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 		me.lookupReference('eorEmployeeDirectDepositGrid').getSelectionModel().deselectAll();
 	},
@@ -3913,6 +3900,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDatetime = null;
+		selectedRecord.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
 		var gridListStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
 		var recordCount = gridListStore.getCount();
 		if (me.lookupReference('isDirectDepositCb').getValue() && recordCount == 1) {
