@@ -30,9 +30,7 @@
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_aegempytdsum
 $P{pClient_from},
-null,
 $P{pProject_from},
-null,
 $P{pInvoiceGroup_from},
 $P{pInvoiceGroup_to},
 $P{pInvoice_from},
