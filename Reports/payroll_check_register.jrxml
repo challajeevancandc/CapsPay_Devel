@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.6528925619834747"/>
-	<property name="ireport.x" value="259"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -12,11 +12,11 @@
 		<parameterDescription><![CDATA[Office Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_from" class="java.lang.String">
+	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pProject_from" class="java.lang.String">
+	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -32,11 +32,11 @@
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.Long">
+	<parameter name="pInvoice_from" class="java.lang.Long" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.Long">
+	<parameter name="pInvoice_to" class="java.lang.Long" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -48,11 +48,11 @@
 		<parameterDescription><![CDATA[Bank Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String">
+	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_to" class="java.lang.String">
+	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -81,7 +81,7 @@
 	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
 		<defaultValueExpression><![CDATA[new Long(8)]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pPrintParams" class="java.lang.Boolean">
+	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
 	</parameter>
@@ -250,9 +250,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<variable name="subTotal9" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
 		<variableExpression><![CDATA[$F{deduction_amount}]]></variableExpression>
 	</variable>
-	<variable name="subTotal10" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
-		<variableExpression><![CDATA[($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("C")) ? $F{check_amount} : $F{deposit_amount}) : $F{check_amount}.add($F{deposit_amount})]]></variableExpression>
-	</variable>
 	<variable name="subTotal11" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
 		<variableExpression><![CDATA[$F{corp_gross}]]></variableExpression>
 	</variable>
@@ -331,6 +328,15 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 + "<br>"
 + (new SimpleDateFormat("MM/dd/yyyy hh:mm a")).format(new java.util.Date())]]></variableExpression>
 	</variable>
+	<variable name="subTotal10" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
+		<variableExpression><![CDATA[($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))
+	? (
+		($F{check_amount}.compareTo(BigDecimal.ZERO) < 0 || $F{deposit_amount}.compareTo(BigDecimal.ZERO) < 0)
+			? new BigDecimal(0)
+			: (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("C")) ? $F{check_amount} : $F{deposit_amount})
+	  )
+	: $F{check_amount}.add($F{deposit_amount})]]></variableExpression>
+	</variable>
 	<variable name="lineIndex" class="java.lang.Integer">
 		<variableExpression><![CDATA[Integer.valueOf($V{lineIndex}.intValue() + 1)]]></variableExpression>
 		<initialValueExpression><![CDATA[Integer.valueOf(0)]]></initialValueExpression>
@@ -399,7 +405,20 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<initialValueExpression><![CDATA[$F{check_amount} == null && $F{deposit_amount} == null ? new BigDecimal(0) : $F{check_amount}.add($F{deposit_amount})]]></initialValueExpression>
 	</variable>
 	<variable name="ps_calc_net" class="java.math.BigDecimal" resetType="Group" resetGroup="paySheet" calculation="Sum">
-		<variableExpression><![CDATA[(($F{check_amount} == null && $F{deposit_amount} == null ? new BigDecimal(0) : (($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("C")) ? $F{check_amount} : $F{deposit_amount}) : $F{check_amount}.add($F{deposit_amount})))).subtract
+		<variableExpression><![CDATA[(
+    ((($F{check_amount} == null && $F{deposit_amount} == null) ||
+        (($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V")) && $F{check_amount}.compareTo(BigDecimal.ZERO) < 0  || $F{deposit_amount}.compareTo(BigDecimal.ZERO) < 0)) ? new BigDecimal(0) :
+	   (
+		  ($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))
+		  ? (
+			 ($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("C"))
+			 ? $F{check_amount}
+			 : $F{deposit_amount}
+			)
+		  : $F{check_amount}.add($F{deposit_amount})
+	    )
+    )
+).subtract
 (
    ($F{total_gross} == null ? new BigDecimal(0) : $F{total_gross}).subtract
     (
