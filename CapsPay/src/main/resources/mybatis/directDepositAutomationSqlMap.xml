@@ -19,8 +19,15 @@
     
     <select id="getLatestBatchNumber" resultType="java.lang.Integer">
 		SELECT  ISNULL(MAX(dd_batch_num), 4999) + 1 AS batchNumber
-		FROM    CapsPay.Ps_Payment
-		WHERE   Is_Deleted = 0;    
+		FROM    CapsPay.Aa_Bank
+		WHERE   Is_Deleted = 0;
     </select>
+    
+    <update id="updateBatchNumberForBank" parameterType="java.util.Map">
+		UPDATE  CapsPay.Aa_Bank
+		SET     dd_batch_num = #{batchNumber}
+		WHERE   bank_id = #{bankId}
+		        AND is_deleted = 0;    
+    </update>
     
 </mapper>

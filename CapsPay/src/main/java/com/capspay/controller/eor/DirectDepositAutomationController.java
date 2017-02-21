@@ -43,11 +43,16 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData) throws Exception {
 		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto(); 
 		int batchNumber = 0;
+		int bankId = 0;
 		batchNumber = directDepositAutomationService.getLatestBatchNumber();
+		bankId = directDepositData.get(0).getBankId();
 		directDepositData.get(0).setBatchNumber(batchNumber);
 		directDepositAutomationDto = directDepositAutomationService.generateDDFile(directDepositData);
 		
 		if (directDepositAutomationDto != null) {
+			// update aa_bank
+			directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
+			
 			//update ps_payment
 			directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 		}

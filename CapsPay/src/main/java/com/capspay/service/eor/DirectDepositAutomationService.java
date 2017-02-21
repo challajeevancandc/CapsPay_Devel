@@ -13,5 +13,7 @@ public interface DirectDepositAutomationService {
 	
 	public void updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) throws Exception;
 	
+	public void updateBatchNumberForBank(int batchNumber, int bankId) throws Exception;
+	
 	public int getLatestBatchNumber() throws Exception;
 }

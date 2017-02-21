@@ -187,7 +187,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						sumOfCredits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
 					}
 					if (directDepositAutomationDto.getEmployerTransactionCode().equals("27") || directDepositAutomationDto.getEmployerTransactionCode().equals("37")) {
-						sumOfDebits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
+						sumOfDebits = sumOfDebits.add(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
 					}
 					sequenceNumber++;
 					bfw.write(StringUtils.rightPad(directDepositRecord, 94, EMPTY_STRING));
@@ -276,5 +276,11 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 	public int getLatestBatchNumber() throws Exception {
 		logger.info("DirectDepositAutomationServiceImpl -> getLatestBatchNumber");
 		return directDepositAutomationDao.getLatestBatchNumber();
+	}
+
+	@Override
+	public void updateBatchNumberForBank(int batchNumber, int bankId) throws Exception {
+		logger.info("DirectDepositAutomationServiceImpl -> updateBatchNumberForBank");
+		directDepositAutomationDao.updateBatchNumberForBank(batchNumber, bankId);
 	}
 }
