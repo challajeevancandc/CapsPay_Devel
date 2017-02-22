@@ -61,7 +61,8 @@
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
-		        t2.is_show_location AS isShowLocation
+		        t2.is_show_location AS isShowLocation,
+			  	t2.Is_Fringeable AS isFringeable
 		 FROM   CapsPay.As_Expense_Definition t1 WITH ( NOLOCK )
 		        INNER JOIN CapsPay.Pr_Pay_Type t2 WITH ( NOLOCK ) ON t2.pay_type = t1.am_pay_code
 		 WHERE  t1.Is_Deleted = 0
