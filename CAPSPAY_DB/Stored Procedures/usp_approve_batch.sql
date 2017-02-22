@@ -232,7 +232,6 @@ AS
                                                 AND emp.is_deleted = 0
       WHERE      tch.batch_id = @P_Batch_Id
                  AND tch.is_deleted = 0
-                 AND COALESCE(tch.timecard_type_id, '') != 5
                  AND COALESCE(tch.total_gross, 0) = 0;
 
       IF EXISTS(SELECT 1
