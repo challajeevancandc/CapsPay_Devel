@@ -92,7 +92,7 @@ AS
              workstartdate,
              workenddate,
              --COUNT(DISTINCT workstartdate) AS workDays,
-		   SUM(workdays) AS workDays,
+             SUM(workdays) AS workDays,
              workstate,
              SUM(payunits) AS payUnits,
              ROUND(SUM(grossamount), 2) AS grossAmount,
@@ -115,7 +115,7 @@ AS
                               END AS endOfWeek,
                               tcg.work_start_date AS workStartDate,
                               tcg.work_end_date AS workEndDate,
-                              1 + (DATEDIFF(Day, Tcg.Work_Start_Date, tcg.Work_End_Date)) AS workDays,
+                              1 + (DATEDIFF(Day, Tcg.work_start_date, tcg.work_end_date)) AS workDays,
                               isnull(tcg.work_state, loc.loc_state) AS workState,
                               SUM(CASE
                                     WHEN tcg.is_expense = 0 THEN
@@ -179,7 +179,7 @@ AS
                 COALESCE(emp_m.ssn, 0),
                 tcg.work_start_date,
                 Tcg.work_end_date,
-                1 + (DATEDIFF(Day, Tcg.Work_Start_Date, tcg.Work_End_Date)),
+                1 + (DATEDIFF(Day, Tcg.work_start_date, tcg.work_end_date)),
                 isnull(tcg.work_state, loc.loc_state),
                 COALESCE(ig.is_check_numbers_assigned, 0),
                 CASE
@@ -365,7 +365,7 @@ AS
                  + '=1,workstartdate,startofweek) AS workstartdate,IIF('
                  + @P_Consolidated_By
                  +
-'=1,workenddate,endofweek) AS workenddate,Sum(workdays) as workdays,workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,max(checkNumbersAssigned),max(isAdjustment),null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, IIF('
+'=1,workenddate,endofweek) AS workenddate,Count(distinct workstartdate) as workdays,workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,max(checkNumbersAssigned),max(isAdjustment),null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, IIF('
            + @P_Consolidated_By
            + '=1,workstartdate,startofweek),IIF('
            + @P_Consolidated_By
