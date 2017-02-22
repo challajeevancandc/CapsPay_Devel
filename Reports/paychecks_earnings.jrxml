@@ -90,7 +90,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Hours]]></text>
+				<text><![CDATA[Units]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="e7a6fd37-13b4-4e8b-966e-eed4ccb28972" x="439" y="0" width="45" height="11"/>
