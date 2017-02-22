@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var me = this;
 		if (selectedRecord != undefined) {
 			me.lookupReference('timecardExpenseForm').loadRecord(selectedRecord);
-			if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null)) {
+			if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch", null)) {
 				me.lookupReference('deleteButton').enable();
 			}
 		}
@@ -118,10 +118,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	},
 
 	/*
-	 * onExpenseRateEnter : function(field, e) { var me = this; if (e.getKey() == e.ENTER || e.getKey() == e.TAB) { me.computeTotal(); } },
-	 *  // Compute total. computeTotal : function() { var me = this; var expenseQuantity = parseFloat(me.lookupReference('expenseQuantityField').getValue()); var expenseRate = parseFloat(me.lookupReference('expenseRateField').getValue()); var expenseTaxable =
-	 * parseFloat(me.lookupReference('expenseTaxableField').getValue()); if(expenseQuantity > 0 && expenseRate > 0 && expenseTaxable <= 0) { //entered qty and rate, not total, so calc total var expenseTaxable = expenseQuantity*expenseRate*100.000;
-	 * me.lookupReference('expenseTaxableField').setValue(expenseTaxable/100); } },
+	 * onExpenseRateEnter : function(field, e) { var me = this; if (e.getKey() == e.ENTER || e.getKey() == e.TAB) { me.computeTotal(); } }, // Compute total. computeTotal : function() { var me = this; var expenseQuantity = parseFloat(me.lookupReference('expenseQuantityField').getValue()); var
+	 * expenseRate = parseFloat(me.lookupReference('expenseRateField').getValue()); var expenseTaxable = parseFloat(me.lookupReference('expenseTaxableField').getValue()); if(expenseQuantity > 0 && expenseRate > 0 && expenseTaxable <= 0) { //entered qty and rate, not total, so calc total var
+	 * expenseTaxable = expenseQuantity*expenseRate*100.000; me.lookupReference('expenseTaxableField').setValue(expenseTaxable/100); } },
 	 */
 
 	onCalculateAmount : function() {
@@ -186,7 +185,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 		// set default expense date
 		me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
-		
+
 		if (Helper.getClientType() != 'COMMERCIAL' && me.setDefaultTrackingKeyValues) {
 			me.lookupReference('tk1Name').setValue(me.setDefaultTrackingKeyValues.tk1Name);
 			me.lookupReference('tk2Name').setValue(me.setDefaultTrackingKeyValues.tk2Name);
@@ -200,7 +199,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			me.lookupReference('tk10Name').setValue(me.setDefaultTrackingKeyValues.tk10Name);
 		}
 
-		if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null)) {
+		if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch", null)) {
 			me.lookupReference('saveButton').enable();
 			me.lookupReference('deleteButton').enable();
 		} else {
@@ -219,7 +218,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.currentGrid = me.lookupReference('timecardExpenseGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.deleted = 0;
-		formFieldValues.expenseName = me.lookupReference('expenseCombo').getRawValue();
+		var selectedExpense = me.lookupReference('expenseCombo').getSelectedRecord();
+		formFieldValues.expenseName = selectedExpense.getData().expenseName;
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		if (me.lookupReference('locationCombo').getSelectedRecord()) {
 			formFieldValues.locationId = me.lookupReference('locationCombo').getSelectedRecord().get('locationId');
@@ -231,11 +231,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			formFieldValues.tk1Allow = 0;
 		}
 
-		if (me.lookupReference('expenseCombo').getSelectedRecord()) {
-			formFieldValues.expenseCode = me.lookupReference('expenseCombo').getSelectedRecord().get('expenseCode');
+		if (selectedExpense) {
+			formFieldValues.expenseCode = selectedExpense.getData().expenseCode;
 		}
 
-		
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
 			formFieldValues = Helper.prefixTrackingKeySet(formFieldValues);
@@ -265,17 +264,37 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.onClearBtnClick();
 
 			} else {
-				if (formFieldValues.updateCount == undefined || formFieldValues.updateCount == "") {
-					formFieldValues.updateCount = 0;
-				}
-				if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
-					me.showProgressWindow('Updating, please wait...', 'Updating...');
-					me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
-				} else { // new record saving
-					me.showProgressWindow('Saving, please wait...', 'Saving...');
-					me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
+				if (selectedExpense.getData().isFringeable == 1) {
+					Ext.Msg.show({
+						title : 'Warning',
+						msg : 'You must Recalculate Fringes if Pensionable reimbursements added.',
+						buttons : Ext.Msg.OK,
+						fn : function(btn) {
+							if (btn === 'ok') {
+								me.saveOrUpdateExpense(formFieldValues, me.currentGrid, me.currentForm);
+							} else {
+								return;
+							}
+						}
+					});
+				} else {
+					me.saveOrUpdateExpense(formFieldValues, me.currentGrid, me.currentForm);
 				}
 			}
+		}
+	},
+	
+	saveOrUpdateExpense : function(formFieldValues, currentGrid, currentForm) {
+		var me = this;
+		if (formFieldValues.updateCount == undefined || formFieldValues.updateCount == "") {
+			formFieldValues.updateCount = 0;
+		}
+		if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
+			me.showProgressWindow('Updating, please wait...', 'Updating...');
+			me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues);
+		} else { // new record saving
+			me.showProgressWindow('Saving, please wait...', 'Saving...');
+			me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues);
 		}
 	},
 
@@ -547,66 +566,64 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			}
 		});
 	},
-	
-	createDynamicTabIndexes: function(isDomReady) {
-		//to change the tabIndexes after form rendered we need to set tabindex of DOM element
-		var me = this,
-			wndow = me.getView(),
-			form = wndow.down('form');			
-        if (form) {
-            var formFields = form.getForm().getFields();
-            var tbIdx = 1;
-            Ext.each(formFields.items, function (field) {
-                if (field && field.xtype !== 'hiddenfield' && !field.readOnly && !field.isDisabled() && !field.isHidden() && field.ui !== "default-toolbar" && field.activeUI !== 'toolbar') {
-                    field.tabIndex = tbIdx;
-                    if (field.inputEl && isDomReady)
-                        field.inputEl.dom.tabIndex = tbIdx;
-                    tbIdx += 1;
-                } else {
-                    if (field.inputEl && isDomReady)
-                        field.inputEl.dom.tabIndex = -1;
-                    field.tabIndex = -1;//no tab stop on hidden/disabled/readonly fields
-                }
-            });
-            
-            var saveBtn = form.down('button[reference=saveButton]');
-            if (saveBtn) {            	
-        		saveBtn.el.dom.tabIndex = tbIdx;
-        		saveBtn.tabIndex = tbIdx;
-            }
-        }
+
+	createDynamicTabIndexes : function(isDomReady) {
+		// to change the tabIndexes after form rendered we need to set tabindex of DOM element
+		var me = this, wndow = me.getView(), form = wndow.down('form');
+		if (form) {
+			var formFields = form.getForm().getFields();
+			var tbIdx = 1;
+			Ext.each(formFields.items, function(field) {
+				if (field && field.xtype !== 'hiddenfield' && !field.readOnly && !field.isDisabled() && !field.isHidden() && field.ui !== "default-toolbar" && field.activeUI !== 'toolbar') {
+					field.tabIndex = tbIdx;
+					if (field.inputEl && isDomReady)
+						field.inputEl.dom.tabIndex = tbIdx;
+					tbIdx += 1;
+				} else {
+					if (field.inputEl && isDomReady)
+						field.inputEl.dom.tabIndex = -1;
+					field.tabIndex = -1;// no tab stop on hidden/disabled/readonly fields
+				}
+			});
+
+			var saveBtn = form.down('button[reference=saveButton]');
+			if (saveBtn) {
+				saveBtn.el.dom.tabIndex = tbIdx;
+				saveBtn.tabIndex = tbIdx;
+			}
+		}
 	},
-	
-	onTrackingKeysBlur: function(field, e) {		
-		if (!e.shiftKey && e.getKey() === e.TAB) {			
+
+	onTrackingKeysBlur : function(field, e) {
+		if (!e.shiftKey && e.getKey() === e.TAB) {
 			var me = this;
 			var maxTrackingKeyId = 10;
 			var trackingKeyRef = field.getReference();
 			var regexPattern = /\d+/;
 			var currTrackingKeyId = trackingKeyRef.match(regexPattern)[0];
-			function hasNextTrackingKey(me, trackingKeyId) {				
-				var maxTrackingKeyId = 10;				
+			function hasNextTrackingKey(me, trackingKeyId) {
+				var maxTrackingKeyId = 10;
 				var nextKeyId = ++trackingKeyId;
 				var hasTrackingKey = false;
-				
-				for (var i = trackingKeyId; i <= maxTrackingKeyId; i++) {
+
+				for (var i = trackingKeyId; i <= maxTrackingKeyId; i++ ) {
 					var nextTrackingKey = me.lookupReference('tk' + nextKeyId + 'Name');
 					if (nextTrackingKey && !nextTrackingKey.isHidden()) {
 						hasTrackingKey = true;
 						return true;
 					}
 				}
-				
+
 				return hasTrackingKey;
 			}
 			if (currTrackingKeyId && currTrackingKeyId.length > 0 && !Number.isNaN(currTrackingKeyId)) {
 				currTrackingKeyId = Number.parseInt(currTrackingKeyId);
-				var isNextTrackingKeyAvailable = hasNextTrackingKey(me, currTrackingKeyId);		
+				var isNextTrackingKeyAvailable = hasNextTrackingKey(me, currTrackingKeyId);
 				if (!isNextTrackingKeyAvailable && me.lookupReference('saveButton')) {
 					e.stopEvent();
 					me.lookupReference('saveButton').focus();
 				}
-			}			
-		}		
+			}
+		}
 	}
 });

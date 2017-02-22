@@ -13,7 +13,10 @@ public class TimecardExpenseComboDto implements Serializable {
 	private String expenseCode;
 	
 	private Integer isShowLocation;
-
+	
+	private Integer isFringeable;
+	
+	
 	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
@@ -44,6 +47,14 @@ public class TimecardExpenseComboDto implements Serializable {
 
 	public void setIsShowLocation(Integer isShowLocation) {
 		this.isShowLocation = isShowLocation;
+	}
+
+	public Integer getIsFringeable() {
+		return isFringeable;
+	}
+
+	public void setIsFringeable(Integer isFringeable) {
+		this.isFringeable = isFringeable;
 	}
 	
 	
