@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Invoice Fee Summary Report" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="abffb51e-9e61-423f-907b-9db76d1f0002">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -98,10 +98,10 @@
 	<parameter name="pOrderBy" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="peor" class="java.lang.Long" isForPrompting="false">
+	<parameter name="peor" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[new Long(1)]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pUserId" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[new Long(8)]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
@@ -309,6 +309,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<variable name="min_work_date" class="java.util.Date" resetType="Group" resetGroup="G1" calculation="Lowest">
 		<variableExpression><![CDATA[$F{min_work_date}]]></variableExpression>
 		<initialValueExpression><![CDATA[$F{min_work_date}]]></initialValueExpression>
+	</variable>
+	<variable name="invoiceReportTotal" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{amount}]]></variableExpression>
 	</variable>
 	<group name="G1" isStartNewPage="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by}]]></groupExpression>
@@ -530,7 +533,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<font fontName="Arial" size="7" isBold="true"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{subReportTotal} == null ? new BigDecimal(0) : $V{subReportTotal}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{subReportTotal} == null ? $V{invoiceReportTotal} : $V{subReportTotal}]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="4"/>
