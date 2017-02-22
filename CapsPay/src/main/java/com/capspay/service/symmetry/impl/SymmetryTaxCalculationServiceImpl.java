@@ -101,6 +101,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Set all applicable tax types from each location		
 			List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
+				
+				if (GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
+					gtnData.setTotalTaxableStateWages(gtnData.getTotalTaxableStateWages().add(locationGrossDetail.getWages()));
+				} else {
+					gtnData.setNumberOfNonWhStates(gtnData.getNumberOfNonWhStates() + 1);
+				}
 				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
 			}
 			
@@ -530,30 +536,51 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), // employerContributionPercent
 							Money.zero()); // catchUpOverride
 					
-					// For each states, prorate deductions based on gross amount
+					// For each states, prorate deductions based on gross amount					
+					Map<String, BigDecimal> preTaxStates = new HashMap<String, BigDecimal>();
+					
+					BigDecimal totalPreTax = BigDecimal.ZERO;
+					String state = EMPTY_STRING;
 					
 					for (GtnStateGrossDataDetails stateGrossDetail : gtnData.getStateGrossDetails()) {
 						
-						if (stateGrossDetail.getStateCode().equals("")) {
+						if (GtnServiceHelper.stateHasSwt(stateGrossDetail.getStateCode())) {
 							
-							BigDecimal partialDeductionAmount = preTaxDeductions.get(deductionType);
+							state = stateGrossDetail.getStateCode();
 							
+							BigDecimal partialDeductionAmount =  stateGrossDetail.getStateWages().multiply(preTaxDeductions.get(deductionType))
+									.divide(gtnData.getTotalTaxableStateWages(), 2, RoundingMode.HALF_UP).setScale(2, RoundingMode.HALF_UP);	
 							
-							ste.setBenefits(stateGrossDetail.getStateCode() + DEFAULT_TAX_CODE, deductionType.toString(), // benefitReferenceCode 
-									deductionType, //  benefitType
-									WageType.REGULAR,
-									new Money(partialDeductionAmount), // Current amount
-									Money.zero(),  // YTD
-									Money.zero(),  // limit
-									Money.zero(), // percent
-									false,  // catchUp
-									Money.zero(), // employerContribution
-									Money.zero(), // employerContributionYTD
-									Money.zero(), // employerContributionPercent
-									Money.zero()); // catchUpOverride
+							totalPreTax = totalPreTax.add(partialDeductionAmount);
+							
+							preTaxStates.put(stateGrossDetail.getStateCode(), partialDeductionAmount);
 						}
+					}
+					
+					Iterator<String> preTaxIterator = preTaxStates.keySet().iterator();
+					
+					BigDecimal partialDecimalValue = preTaxDeductions.get(deductionType).subtract(totalPreTax);
+					
+					preTaxStates.put(state, preTaxStates.get(state).add(partialDecimalValue));
+					
+					while (preTaxIterator.hasNext()) {
+						String key = preTaxIterator.next();
+						
+						ste.setBenefits(key + DEFAULT_TAX_CODE, deductionType.toString(), // benefitReferenceCode 
+								deductionType, //  benefitType
+								WageType.REGULAR,
+								new Money(preTaxStates.get(key)), // Current amount
+								Money.zero(),  // YTD
+								Money.zero(),  // limit
+								Money.zero(), // percent
+								false,  // catchUp
+								Money.zero(), // employerContribution
+								Money.zero(), // employerContributionYTD
+								Money.zero(), // employerContributionPercent
+								Money.zero()); // catchUpOverride
 						
 					}
+					
 				} else {
 					ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode 
 							deductionType, //  benefitType
@@ -669,7 +696,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			
-			
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
 				boolean foundOptTax = false;
 				// only POP and Head taxes 
@@ -763,8 +789,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						cityTaxData = gtnData.getMtdLocalTaxes().get(taxId);
 						
 						GtnGrossYtdData mtdGrossDto = GtnServiceHelper.getMtdTaxDto(gtnData, taxCalculation.getLocationCode().substring(0, 2) + localTaxCode);
-						
-						
+
 						if (actualTaxableWages.compareTo(BigDecimal.ZERO) == 0) {
 							actualTaxableWages = GtnServiceHelper.findWages(taxCalculation.getLocationCode().substring(0, 2), countyCode, featureCode, gtnData.getLocationGrossDetails());		
 						}
@@ -778,8 +803,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							}
 						} 
 					}
-					
-					
 					
 					GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
 					
