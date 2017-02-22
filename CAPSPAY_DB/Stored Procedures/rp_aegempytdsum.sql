@@ -1,5 +1,5 @@
-CREATE PROCEDURE [CapsPay].[rp_aegempytdsum] @Pclient_From       VARCHAR(MAX),
-                                          @Pproject_From      VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[rp_aegempytdsum] @Pclient_From       VARCHAR(50),                                        
+                                          @Pproject_From      VARCHAR(50),                                      
                                           @Pinvoicegroup_From VARCHAR(50),
                                           @Pinvoicegroup_To   VARCHAR(50),
                                           @Pinvoice_From      VARCHAR(50),
@@ -34,6 +34,7 @@ AS
             SET @Pclient_From = NULL
             SET @Pproject_From = NULL
             SET @Pinvoicegroup_From = 610
+
             SET @Pinvoicegroup_To = 610
             SET @Pinvoice_From = NULL
             SET @Pinvoice_To = NULL
@@ -879,11 +880,11 @@ AS
       --
       --  Invoice work dates
       --
-      SELECT idinvoice_group,
+      SELECT ideor_employee,idClient,
              MIN(work_start_date) AS inv_min_work_date,
              MAX(work_end_date) AS inv_max_work_date
       INTO   #tmpinvoice
-      FROM   (SELECT     #tmpkey.idinvoice_group,
+      FROM   (SELECT     ideor_employee,idClient,
                          MIN(tcGross.work_start_date) AS work_start_date,
                          MAX(tcGross.work_end_date) AS work_end_date
               FROM       #tmpkey
@@ -894,9 +895,9 @@ AS
               INNER JOIN Capspay.Tc_Timecard_Gross tcgross ON tched.timecard_header_id = tcGross.timecard_header_id
                                                               AND tcGross.is_deleted = 0
               GROUP      BY
-                #tmpkey.idinvoice_group
+                ideor_employee,idClient
               UNION ALL
-              SELECT     #tmpkey.idinvoice_group,
+              SELECT     ideor_employee,idClient,
                          MIN(expense.expense_date) AS work_start_date,
                          MAX(expense.expense_date) AS work_end_date
               FROM       #tmpkey
@@ -907,9 +908,9 @@ AS
               INNER JOIN Capspay.Tc_Expense expense ON tched.timecard_header_id = expense.timecard_header_id
                                                        AND expense.is_deleted = 0
               GROUP      BY
-                #tmpkey.idinvoice_group
+                ideor_employee,idClient
               UNION ALL
-              SELECT     #tmpkey.idinvoice_group,
+              SELECT     ideor_employee,idClient,
                          MIN(other.other_pay_date) AS work_start_date,
                          MAX(other.other_pay_date) AS work_end_date
               FROM       #tmpkey
@@ -920,9 +921,9 @@ AS
               INNER JOIN Capspay.Tc_Other_Pay other ON tched.timecard_header_id = other.timecard_header_id
                                                        AND other.is_deleted = 0
               GROUP      BY
-                #tmpkey.idinvoice_group)zz
+                ideor_employee,idClient)zz
       GROUP  BY
-        idinvoice_group
+        ideor_employee,idClient
 
       --
       --  report summary (REPTOT)
@@ -1110,7 +1111,23 @@ AS
                         ORDER      BY
                          concat(',', tt3.invoice_num)
                         FOR Xml Path('')), 1, 1, '') AS caggregate,
-                 proj.job_number AS cjobno,
+                 STUFF((SELECT     DISTINCT
+                                   concat(',', iproj.job_number)
+                                                FROM       #tmpkey ttk
+                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idinvoice_group = pps.invoice_group_id
+                                                               AND pps.is_deleted = 0
+                        INNER JOIN Capspay.Pr_Invoice_Group prig ON pps.invoice_group_id = prig.invoice_group_id
+                                                                    AND prig.is_deleted = 0
+                        INNER JOIN Capspay.Pr_Invoice pri ON prig.invoice_group_id = pri.invoice_group_id
+                                                             AND pri.is_deleted = 0
+                        INNER JOIN Capspay.Pa_Batch pb1 ON pri.invoice_id = pb1.invoice_id
+                                                           AND pb1.is_deleted = 0
+		                INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = pb1.Project_Id AND iproj.Is_Deleted=0
+                        WHERE      sheet.eor_employee_id = pps.eor_employee_id
+
+                        ORDER      BY
+                         concat(',', iproj.job_number)
+                        FOR Xml Path('')), 1, 1, '') AS cjobno,
                  STUFF((SELECT     DISTINCT
                                    concat(',', pb1.batch_id)
                         FROM       #tmpkey ttk
@@ -1127,13 +1144,58 @@ AS
                         ORDER      BY
                          concat(',', pb1.batch_id)
                         FOR Xml Path('')), 1, 1, '') AS cinvtrans,
-                 inv_grp.pay_date AS dinvoice,
+                 STUFF((SELECT     DISTINCT
+                                   concat(',', tt2.Pay_Date)
+                        FROM       #tmpkey tt0
+                        INNER JOIN Capspay.Ps_Pay_Sheet tt1 ON tt0.idinvoice_group = tt1.invoice_group_id
+                                                               AND tt1.is_deleted = 0
+                        INNER JOIN Capspay.Pr_Invoice_Group tt2 ON tt1.invoice_group_id = tt2.invoice_group_id
+                                                                   AND tt2.is_deleted = 0
+                        INNER JOIN Capspay.Pr_Invoice tt3 ON tt2.invoice_group_id = tt3.invoice_group_id
+                                                             AND tt3.is_deleted = 0
+                        WHERE      sheet.eor_employee_id = tt1.eor_employee_id
+                        ORDER      BY
+                         concat(',', tt2.Pay_Date)
+                        FOR Xml Path('')), 1, 1, '') AS dinvoice,
                  inv_min_work_date AS dinvworkstart,
                  inv_max_work_date AS dinvworkend,
                  cli.client_name AS ccompany,
-                 proj.proj_name AS cjobname,
+                 STUFF((SELECT     DISTINCT
+                                   concat(',', iproj.proj_name)
+                                                FROM       #tmpkey ttk
+                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idinvoice_group = pps.invoice_group_id
+                                                               AND pps.is_deleted = 0
+                        INNER JOIN Capspay.Pr_Invoice_Group prig ON pps.invoice_group_id = prig.invoice_group_id
+                                                                    AND prig.is_deleted = 0
+                        INNER JOIN Capspay.Pr_Invoice pri ON prig.invoice_group_id = pri.invoice_group_id
+                                                             AND pri.is_deleted = 0
+                        INNER JOIN Capspay.Pa_Batch pb1 ON pri.invoice_id = pb1.invoice_id
+                                                           AND pb1.is_deleted = 0
+		                INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = pb1.Project_Id AND iproj.Is_Deleted=0
+                        WHERE      sheet.eor_employee_id = pps.eor_employee_id
+
+                        ORDER      BY
+                         concat(',', iproj.proj_name)
+                        FOR Xml Path('')), 1, 1, '') AS cjobname,
                  '' AS cpono,
-                 contType.contract_type AS cjobprod,
+                 STUFF((SELECT     DISTINCT
+                                   concat(',', icontType.contract_type)
+                                                FROM       #tmpkey ttk
+                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idinvoice_group = pps.invoice_group_id
+                                                               AND pps.is_deleted = 0
+                        INNER JOIN Capspay.Pr_Invoice_Group prig ON pps.invoice_group_id = prig.invoice_group_id
+                                                                    AND prig.is_deleted = 0
+                        INNER JOIN Capspay.Pr_Invoice pri ON prig.invoice_group_id = pri.invoice_group_id
+                                                             AND pri.is_deleted = 0
+                        INNER JOIN Capspay.Pa_Batch pb1 ON pri.invoice_id = pb1.invoice_id
+                                                           AND pb1.is_deleted = 0
+		                INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = pb1.Project_Id AND iproj.Is_Deleted=0
+						INNER JOIN Capspay.Hg_Contract_Type icontType ON iproj.contract_type_id = icontType.contract_type_id
+                        WHERE      sheet.eor_employee_id = pps.eor_employee_id
+
+                        ORDER      BY
+                         concat(',', icontType.contract_type)
+                        FOR Xml Path('')), 1, 1, '') AS cjobprod,
                  mast.ssn AS cssn,
                  mast.ssn AS cempno,
                  concat((isnull(concat(mast.last_name, ', '), '')), isnull((mast.first_name), ''), (isnull(concat(' ', mast.middle_initial), ''))) AS cempname,
@@ -1186,11 +1248,11 @@ AS
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON sheet.eor_employee_id = eor_emp.eor_employee_id
       INNER JOIN Capspay.Eo_Eor_Employee_Master mast ON eor_emp.eor_employee_master_id = mast.eor_employee_master_id
       LEFT JOIN  Capspay.Ax_Agent agent ON eor_emp.agent_id = agent.agent_id
-      INNER JOIN #tmpinvoice ON inv_grp.invoice_group_id = #tmpinvoice.idinvoice_group
+      INNER JOIN #tmpinvoice ON #tmpinvoice.idClient = cli.Client_Id AND #tmpinvoice.ideor_employee = #tmpkey2.ideor_employee
       LEFT JOIN  Capspay.Aa_Employee_Type emp_type ON eor_emp.employee_type_id = emp_type.employee_type_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON sheet.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON sheet.eor_employee_w4_fed_id = w4_fed.eor_employee_w4_fed_id
-      LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON sheet.eor_employee_id = eor_emp_addr.eor_employee_address_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON sheet.Eor_Employee_Address_Res_Id = eor_emp_addr.eor_employee_address_id
                                                                  AND eor_emp_addr.is_latest = 1
       INNER JOIN Capspay.Hg_Contract_Type contType ON proj.contract_type_id = contType.contract_type_id
       --  W4 State
@@ -1224,15 +1286,15 @@ AS
            ideor_employee BIGINT,
            crectype       VARCHAR(10),
            caggregate     VARCHAR(Max) NULL,
-           cjobno         VARCHAR(20) NULL,
+           cjobno         VARCHAR(MAX) NULL,
            cinvtrans      VARCHAR(Max) NULL,
-           dinvoice       DATETIME NULL,
+           dinvoice       VARCHAR(MAX) NULL,
            dinvworkstart  DATETIME NULL,
            dinvworkend    DATETIME NULL,
            ccompany       VARCHAR(100) NULL,
-           cjobname       VARCHAR(50) NULL,
+           cjobname       VARCHAR(MAX) NULL,
            cpono          VARCHAR(20) NULL,
-           cjobprod       VARCHAR(30) NULL,
+           cjobprod       VARCHAR(MAX) NULL,
            cssn           VARCHAR(11) NULL,
            cempno         VARCHAR(11) NULL,
            cempname       VARCHAR(50) NULL,

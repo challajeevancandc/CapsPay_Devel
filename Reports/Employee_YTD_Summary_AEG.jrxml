@@ -50,7 +50,7 @@ $P{pUserId}]]>
 	<field name="caggregate" class="java.lang.String"/>
 	<field name="cjobno" class="java.lang.String"/>
 	<field name="cinvtrans" class="java.lang.String"/>
-	<field name="dinvoice" class="java.sql.Timestamp"/>
+	<field name="dinvoice" class="java.lang.String"/>
 	<field name="dinvworkstart" class="java.sql.Timestamp"/>
 	<field name="dinvworkend" class="java.sql.Timestamp"/>
 	<field name="ccompany" class="java.lang.String"/>
@@ -608,7 +608,7 @@ $P{pUserId}]]>
 				</graphicElement>
 			</rectangle>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="514a7b26-2a6f-4969-8fd6-06e8e7f655a7" x="43" y="2" width="127" height="10"/>
+				<reportElement uuid="514a7b26-2a6f-4969-8fd6-06e8e7f655a7" x="43" y="2" width="200" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -629,14 +629,14 @@ $P{pUserId}]]>
 				<text><![CDATA[Job Name:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="b4c4f980-8fc7-4bc1-9848-0df36a955015" x="43" y="24" width="127" height="10"/>
+				<reportElement uuid="b4c4f980-8fc7-4bc1-9848-0df36a955015" x="43" y="24" width="200" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cjobprod}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="59865d68-a0de-4a4f-a71e-a8b7667119b2" x="43" y="13" width="127" height="10"/>
+				<reportElement uuid="59865d68-a0de-4a4f-a71e-a8b7667119b2" x="43" y="13" width="200" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
