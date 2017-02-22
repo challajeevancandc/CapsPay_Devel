@@ -381,11 +381,14 @@ AS
     EXEC sp_executesql
       @Sql
 
+	 	 DECLARE @tot_workdays BIGINT
+	 SELECT @tot_workdays=SUM(workdays) FROM #tmp_result
+
     INSERT INTO #tmp_result
     SELECT '' AS ssn,
            '' AS workStartDate,
            '' AS workEndDate,
-           SUM(workdays) AS workDays,
+           @tot_workdays AS workDays,
            '' AS workState,
            SUM(payunits) AS payUnits,
            SUM(grossamount) AS grossAmount,
