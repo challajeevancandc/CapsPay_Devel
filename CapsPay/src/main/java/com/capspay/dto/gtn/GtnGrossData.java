@@ -312,7 +312,11 @@ public class GtnGrossData implements Serializable {
 	
 	private int isSupplementalPay = 0;
 	
-	private BigDecimal totalTaxableStateWages = BigDecimal.ZERO;
+	private BigDecimal totalNonTaxableStateWages = BigDecimal.ZERO;
+	
+	private BigDecimal totalPaWages = BigDecimal.ZERO;
+	
+	private BigDecimal totalNjWages = BigDecimal.ZERO;
 	
 	private int numberOfNonWhStates = 0;
 	
@@ -2049,19 +2053,35 @@ public class GtnGrossData implements Serializable {
 		this.isSupplementalPay = isSupplementalPay;
 	}
 
-	public BigDecimal getTotalTaxableStateWages() {
-		return totalTaxableStateWages;
-	}
-
-	public void setTotalTaxableStateWages(BigDecimal totalTaxableStateWages) {
-		this.totalTaxableStateWages = totalTaxableStateWages;
-	}
-
 	public int getNumberOfNonWhStates() {
 		return numberOfNonWhStates;
 	}
 
 	public void setNumberOfNonWhStates(int numberOfNonWhStates) {
 		this.numberOfNonWhStates = numberOfNonWhStates;
+	}
+
+	public BigDecimal getTotalPaWages() {
+		return totalPaWages;
+	}
+
+	public void setTotalPaWages(BigDecimal totalPaWages) {
+		this.totalPaWages = totalPaWages;
+	}
+
+	public BigDecimal getTotalNjWages() {
+		return totalNjWages;
+	}
+
+	public void setTotalNjWages(BigDecimal totalNjWages) {
+		this.totalNjWages = totalNjWages;
+	}
+
+	public BigDecimal getTotalNonTaxableStateWages() {
+		return totalNonTaxableStateWages;
+	}
+
+	public void setTotalNonTaxableStateWages(BigDecimal totalNonTaxableStateWages) {
+		this.totalNonTaxableStateWages = totalNonTaxableStateWages;
 	}
 }
