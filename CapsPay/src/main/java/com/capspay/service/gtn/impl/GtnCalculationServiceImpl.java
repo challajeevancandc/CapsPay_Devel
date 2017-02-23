@@ -730,9 +730,12 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
 				
-				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0
+				if ((eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0
 						&& eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0
-						&& eorTax.getTaxSubjectWages().compareTo(BigDecimal.ZERO) == 0) {
+						&& eorTax.getTaxSubjectWages().compareTo(BigDecimal.ZERO) == 0) 
+						|| (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")
+								&& !GtnServiceHelper.stateHasSwt(eorTax.getTaxGeoCode().substring(0, 2)))) {
+					// Exclude Non-withholding state taxes (SIT)
 					continue;
 				}
 				
