@@ -102,10 +102,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
 				
-				if (GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
-					gtnData.setTotalTaxableStateWages(gtnData.getTotalTaxableStateWages().add(locationGrossDetail.getWages()));
-				} else {
+				// Pennsylvania wages
+				if ("42".equals(locationGrossDetail.getLocationCode().substring(0, 2))) {
+					gtnData.setTotalPaWages(gtnData.getTotalPaWages().add(locationGrossDetail.getWages()));
+				} else 	if ("34".equals(locationGrossDetail.getLocationCode().substring(0, 2))) {
+					// New Jersey wages
+					gtnData.setTotalNjWages(gtnData.getTotalNjWages().add(locationGrossDetail.getWages()));
+				}
+				
+				if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
 					gtnData.setNumberOfNonWhStates(gtnData.getNumberOfNonWhStates() + 1);
+					gtnData.setTotalNonTaxableStateWages(gtnData.getTotalNonTaxableStateWages().add(locationGrossDetail.getWages()));
 				}
 				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
 			}
@@ -548,8 +555,21 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							
 							state = stateGrossDetail.getStateCode();
 							
-							BigDecimal partialDeductionAmount =  stateGrossDetail.getStateWages().multiply(preTaxDeductions.get(deductionType))
-									.divide(gtnData.getTotalTaxableStateWages(), 2, RoundingMode.HALF_UP).setScale(2, RoundingMode.HALF_UP);	
+							BigDecimal taxableWagesForDeduction = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
+							BigDecimal stateWages = stateGrossDetail.getStateWages();
+							
+							if (gtnData.getResStateCode().equals(stateGrossDetail.getStateCode())) {
+								stateWages = stateWages.add(gtnData.getTotalNonTaxableStateWages());
+							}
+							
+							if (deductionType.equals(com.symmetry.ste.BenefitType._401K)) {
+								taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalPaWages());
+							} else if (deductionType.equals(com.symmetry.ste.BenefitType._125)) {
+								taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNjWages());
+							}
+							
+							BigDecimal partialDeductionAmount =  stateWages.multiply(preTaxDeductions.get(deductionType))
+									.divide(taxableWagesForDeduction, 2, RoundingMode.HALF_UP).setScale(2, RoundingMode.HALF_UP);	
 							
 							totalPreTax = totalPreTax.add(partialDeductionAmount);
 							
