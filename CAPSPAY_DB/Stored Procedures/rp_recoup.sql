@@ -1,19 +1,19 @@
-CREATE PROCEDURE [Capspay].[rp_recoup] @Pclient_From    VARCHAR(MAX),
-                                       @Pinvoice_From   VARCHAR(50),-- Recoup Invoice --
-                                       @Pinvoice_To     VARCHAR(50),
-                                       @Pinvoice1_From  VARCHAR(50),-- Credit Invoice --
-                                       @Pinvoice1_To    VARCHAR(50),
-                                       @Pinvoice2_From  VARCHAR(50),-- Original Invoice --
-                                       @Pinvoice2_To    VARCHAR(50),
-                                       @Pssn_From       VARCHAR(50),
-                                       @Pssn_To         VARCHAR(50),
-                                       @Pdaterange_From VARCHAR(50),
-                                       @Pdaterange_To   VARCHAR(50),
-                                       @Pradiobutton    VARCHAR(50),-- recoup status (active, inactive, deleted)
-                                       @Paggregateby    VARCHAR(50),-- SSN
-                                       @Pprintparams    SMALLINT,
-                                       @Peor            BIGINT,
-                                       @Puserid         BIGINT
+CREATE PROCEDURE [Capspay].[rp_recoup] @P_Client_Id    VARCHAR(MAX),
+                                       @P_Invoice_Num_From   VARCHAR(50),-- Recoup Invoice --
+                                       @P_Invoice_Num_To     VARCHAR(50),
+                                       @P_Invoice1_Num_From  VARCHAR(50),-- Credit Invoice --
+                                       @P_Invoice1_Num_To    VARCHAR(50),
+                                       @P_Invoice2_Num_From  VARCHAR(50),-- Original Invoice --
+                                       @P_Invoice2_Num_To    VARCHAR(50),
+                                       @P_Ssn_From       VARCHAR(50),
+                                       @P_Ssn_To         VARCHAR(50),
+                                       @P_Date_Range_From VARCHAR(50),
+                                       @P_Date_Range_To   VARCHAR(50),
+                                       @P_Radio_Button    VARCHAR(50),-- recoup status (active, inactive, deleted)
+                                       @P_Aggregate_By    VARCHAR(50),-- SSN
+                                       @P_Print_Params    SMALLINT,
+                                       @P_Eor_Id            BIGINT,
+                                       @P_User_Id         BIGINT
 AS
     SPROC:
 
@@ -28,138 +28,51 @@ AS
       DECLARE @V_Eor VARCHAR(200)
       DECLARE @V_Report_Title VARCHAR(8000)
 
-      IF isnull(CONVERT(VARCHAR, @Peor), '') = '57' -- running from dev ide, not Application
+      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '57' -- running from dev ide, not Application
         BEGIN
-            SET @Pclient_From = NULL
-            SET @Pssn_From = NULL
-            SET @Pssn_To = NULL
-            SET @Pdaterange_From = '2014-01-01'
-            SET @Pdaterange_To = '2014-12-31'
-            SET @Paggregateby = 'SSN'
-            SET @Pradiobutton = NULL
-            SET @Pprintparams = 1
-            SET @Peor = '1'
-            SET @Puserid = 8
+            SET @P_Client_Id = NULL
+            SET @P_Ssn_From = NULL
+            SET @P_Ssn_To = NULL
+            SET @P_Date_Range_From = '2014-01-01'
+            SET @P_Date_Range_To = '2014-12-31'
+            SET @P_Aggregate_By = 'SSN'
+            SET @P_Radio_Button = NULL
+            SET @P_Print_Params = 1
+            SET @P_Eor_Id = '1'
+            SET @P_User_Id = 8
         END
 
 	   --Handling empty string and zeoroes
-        IF @Pclient_From = ''
-            SET @Pclient_From = NULL;
-        IF @Pinvoice_From = ''
-            SET @Pinvoice_From = NULL;
-        IF @Pinvoice_To = ''
-            SET @Pinvoice_To = NULL;
-        IF @Pinvoice1_From = ''
-            SET @Pinvoice1_From = NULL;
-        IF @Pinvoice1_To = ''
-            SET @Pinvoice1_To = NULL;
-        IF @Pinvoice2_From = ''
-            SET @Pinvoice2_From = NULL;
-        IF @Pinvoice2_To = ''
-            SET @Pinvoice2_To = NULL;
-        IF @Pssn_From = ''
-            SET @Pssn_From = NULL;
-        IF @Pssn_To = ''
-            SET @Pssn_To = NULL;
-        IF @Pdaterange_From = ''
-            SET @Pdaterange_From = NULL;
-        IF @Pdaterange_To = ''
-            SET @Pdaterange_To = NULL;
+        IF @P_Client_Id = ''
+            SET @P_Client_Id = NULL;
+        IF @P_Invoice_Num_From = ''
+            SET @P_Invoice_Num_From = NULL;
+        IF @P_Invoice_Num_To = ''
+            SET @P_Invoice_Num_To = NULL;
+        IF @P_Invoice1_Num_From = ''
+            SET @P_Invoice1_Num_From = NULL;
+        IF @P_Invoice1_Num_To = ''
+            SET @P_Invoice1_Num_To = NULL;
+        IF @P_Invoice2_Num_From = ''
+            SET @P_Invoice2_Num_From = NULL;
+        IF @P_Invoice2_Num_To = ''
+            SET @P_Invoice2_Num_To = NULL;
+        IF @P_Ssn_From = ''
+            SET @P_Ssn_From = NULL;
+        IF @P_Ssn_To = ''
+            SET @P_Ssn_To = NULL;
+        IF @P_Date_Range_From = ''
+            SET @P_Date_Range_From = NULL;
+        IF @P_Date_Range_To = ''
+            SET @P_Date_Range_To = NULL;
 
 	   --Handling empty to parameter
-	   IF @Pinvoice_To IS NULL SET @Pinvoice_To=@Pinvoice_From
-	   IF @Pinvoice1_To IS NULL SET @Pinvoice1_To=@Pinvoice1_From
-	   IF @Pinvoice2_To IS NULL SET @Pinvoice2_To=@Pinvoice2_From
-	   IF @Pssn_To IS NULL SET @Pssn_To=@Pssn_From
+	   IF @P_Invoice_Num_To IS NULL SET @P_Invoice_Num_To=@P_Invoice_Num_From
+	   IF @P_Invoice1_Num_To IS NULL SET @P_Invoice1_Num_To=@P_Invoice1_Num_From
+	   IF @P_Invoice2_Num_To IS NULL SET @P_Invoice2_Num_To=@P_Invoice2_Num_From
+	   IF @P_Ssn_To IS NULL SET @P_Ssn_To=@P_Ssn_From
 
-
-      --  -----------------------------------
-      --  check for valid parameters/set defaults
-      --  -----------------------------------
-      IF @Paggregateby IS NULL
-        SET @Paggregateby = 'SSN'
-
-      --  -----------------------------------
-      --  Parameter/criteria string
-      --  -----------------------------------
-      SET @V_Param_Str = ''
-
-      IF @Pclient_From IS NOT NULL
-        BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Client: ', @Pclient_From)
-        END
-
-      IF @Pinvoice_From IS NOT NULL
-        BEGIN
-            SET @V_Param_Str =concat(@V_Param_Str, 'Recoup Invoice: ', @Pinvoice_From)
-
-            IF @Pinvoice_To IS NOT NULL
-               AND @Pinvoice_To != @Pinvoice_From
-              SET @V_Param_Str =concat(@V_Param_Str, ' to ', @Pinvoice_To, ';    ')
-            ELSE
-              SET @V_Param_Str =concat(@V_Param_Str, ';    ')
-        END
-
-      IF @Pinvoice1_From IS NOT NULL
-        BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Credit Invoice: ', @Pinvoice1_From)
-
-            IF @Pinvoice1_To IS NOT NULL
-               AND @Pinvoice1_To != @Pinvoice1_From
-              SET @V_Param_Str =concat(@V_Param_Str, ' to ', @Pinvoice1_To, ';    ')
-            ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
-        END
-
-      IF @Pinvoice2_From IS NOT NULL
-        BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Original Invoice: ', @Pinvoice2_From)
-
-            IF @Pinvoice2_To IS NOT NULL
-               AND @Pinvoice2_To != @Pinvoice2_From
-              SET @V_Param_Str =concat(@V_Param_Str, ' to ', @Pinvoice2_To, ';    ')
-            ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
-        END
-
-      IF @Pssn_From IS NOT NULL
-        BEGIN
-            SET @V_Param_Str =concat(@V_Param_Str, 'SSN: ', @Pssn_From)
-
-            IF @Pssn_To IS NOT NULL
-               AND @Pssn_To != @Pssn_From
-              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @Pssn_To, ';    ')
-            ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
-        END
-
-      IF @Pdaterange_From IS NOT NULL
-        BEGIN
-            SET @V_Param_Str = concat(@V_Param_Str, 'Invoice Date: ', format(CAST(@Pdaterange_From AS DATETIME), 'MM/dd/yyyy'))
-
-            IF @Pdaterange_To IS NOT NULL
-               AND @Pdaterange_To != @Pdaterange_From
-              SET @V_Param_Str =concat(@V_Param_Str, ' to ', format(CAST(@Pdaterange_To AS DATETIME), 'MM/dd/yyyy'), ';    ')
-            ELSE
-              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
-        END
-
-      IF @Pradiobutton IS NOT NULL
-        SET @V_Param_Str = concat(@V_Param_Str, 'Recoup Status: ', @Pradiobutton, ';    ')
-
-      IF @Paggregateby IS NOT NULL
-        SET @V_Param_Str = concat(@V_Param_Str, 'Aggregate By: ', @Paggregateby, ';    ')
-
-      SET @V_User_Name = (SELECT concat(isnull(usr.first_name, ''), ' ', isnull(usr.last_name, ''))
-                          FROM   Capspay.Sys_Security_User usr
-                          WHERE  usr.security_user_id = @Puserid)
-      SET @V_Eor = (SELECT corp_name
-                    FROM   Capspay.Aa_Eor
-                    WHERE  eor_id = @Peor
-                           AND is_deleted = 0)
-      SET @V_Report_Title = 'Recoup Report'
-
-      ----------------------------------------------------------------------------------------------------
+	         ----------------------------------------------------------------------------------------------------
       -- Temp tables
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys
@@ -182,16 +95,118 @@ AS
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id
 
-      CREATE TABLE #tmp_client_id
+      --  -----------------------------------
+      --  check for valid parameters/set defaults
+      --  -----------------------------------
+      IF @P_Aggregate_By IS NULL
+        SET @P_Aggregate_By = 'SSN'
+
+      --  -----------------------------------
+      --  Parameter/criteria string
+      --  -----------------------------------
+      SET @V_Param_Str = ''
+
+	        CREATE TABLE #tmp_client_id
         (
            client_id INT
         )
 
       SET @V_Sql='INSERT INTO #tmp_client_id Select '
-                 + REPLACE(@Pclient_From, ',', ' UNION ALL Select ')
+                 + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @V_Sql
+
+      IF @P_Client_Id IS NOT NULL
+        BEGIN
+			SET @V_Param_Str = concat(@V_Param_Str, 'Client: ',  (SELECT STUFF((SELECT DISTINCT
+                                                                                                   concat(';', icl.Am_Customer_Num)
+                                                                                            FROM   Capspay.Cl_Client icl
+                                                                                            JOIN   #tmp_client_id ON #tmp_client_id.client_id = icl.client_id
+                                                                                            ORDER  BY
+                                                                                             concat(';', icl.Am_Customer_Num)
+                                                                                            FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
+        END
+
+      IF @P_Invoice_Num_From IS NOT NULL
+        BEGIN
+            SET @V_Param_Str =concat(@V_Param_Str, 'Recoup Invoice: ', @P_Invoice_Num_From)
+
+            IF @P_Invoice_Num_To IS NOT NULL
+               AND @P_Invoice_Num_To != @P_Invoice_Num_From
+              SET @V_Param_Str =concat(@V_Param_Str, ' to ', @P_Invoice_Num_To, ';    ')
+            ELSE
+              SET @V_Param_Str =concat(@V_Param_Str, ';    ')
+        END
+
+      IF @P_Invoice1_Num_From IS NOT NULL
+        BEGIN
+            SET @V_Param_Str = concat(@V_Param_Str, 'Credit Invoice: ', @P_Invoice1_Num_From)
+
+            IF @P_Invoice1_Num_To IS NOT NULL
+               AND @P_Invoice1_Num_To != @P_Invoice1_Num_From
+              SET @V_Param_Str =concat(@V_Param_Str, ' to ', @P_Invoice1_Num_To, ';    ')
+            ELSE
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+        END
+
+      IF @P_Invoice2_Num_From IS NOT NULL
+        BEGIN
+            SET @V_Param_Str = concat(@V_Param_Str, 'Original Invoice: ', @P_Invoice2_Num_From)
+
+            IF @P_Invoice2_Num_To IS NOT NULL
+               AND @P_Invoice2_Num_To != @P_Invoice2_Num_From
+              SET @V_Param_Str =concat(@V_Param_Str, ' to ', @P_Invoice2_Num_To, ';    ')
+            ELSE
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+        END
+
+      IF @P_Ssn_From IS NOT NULL
+        BEGIN
+            SET @V_Param_Str =concat(@V_Param_Str, 'SSN: ', @P_Ssn_From)
+
+            IF @P_Ssn_To IS NOT NULL
+               AND @P_Ssn_To != @P_Ssn_From
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Ssn_To, ';    ')
+            ELSE
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+        END
+
+      IF @P_Date_Range_From IS NOT NULL
+        BEGIN
+            SET @V_Param_Str = concat(@V_Param_Str, 'Invoice Date: ', format(CAST(@P_Date_Range_From AS DATETIME), 'MM/dd/yyyy'))
+
+            IF @P_Date_Range_To IS NOT NULL
+               AND @P_Date_Range_To != @P_Date_Range_From
+              SET @V_Param_Str =concat(@V_Param_Str, ' to ', format(CAST(@P_Date_Range_To AS DATETIME), 'MM/dd/yyyy'), ';    ')
+            ELSE
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+        END
+
+      IF @P_Radio_Button IS NOT NULL
+        SET @V_Param_Str = concat(@V_Param_Str, 'Recoup Status: ',  CASE
+                   WHEN @P_Radio_Button = 1 THEN
+                     'Active'
+				   WHEN @P_Radio_Button = 0 THEN
+				   'Inactive'
+				   WHEN @P_Radio_Button = 2 THEN
+				   'Outstanding'
+                   ELSE
+                     'All'
+					 END, ';    ')
+
+      IF @P_Aggregate_By IS NOT NULL
+        SET @V_Param_Str = concat(@V_Param_Str, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+
+      SET @V_User_Name = (SELECT concat(isnull(usr.first_name, ''), ' ', isnull(usr.last_name, ''))
+                          FROM   Capspay.Sys_Security_User usr
+                          WHERE  usr.security_user_id = @P_User_Id)
+      SET @V_Eor = (SELECT corp_name
+                    FROM   Capspay.Aa_Eor
+                    WHERE  eor_id = @P_Eor_Id
+                           AND is_deleted = 0)
+      SET @V_Report_Title = 'Recoup Report'
+
 
       ----------------------------------------------------------------------------------------------------
       --
@@ -249,7 +264,8 @@ AS
       LEFT JOIN  Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-                                          AND cli.is_deleted = 0
+                                          AND cli.is_deleted = 0 AND (@P_Client_Id IS NULL OR cli.Client_Id IN 
+										  (@P_Client_Id))
       LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON cli.client_id = clAddr.client_id
                                                              AND clAddr.addr_type = 'P'
                                                              AND clAddr.is_deleted = 0
@@ -257,21 +273,21 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON eor_emp.eor_id = eor.eor_id
                                        AND eor.is_deleted = 0
-      WHERE      ig.eor_id = @Peor
-                 AND (@Pclient_From IS NULL
+      WHERE      ig.eor_id = @P_Eor_Id
+                 AND (@P_Client_Id IS NULL
                        OR (cli.client_id IN (SELECT *
                                              FROM   #tmp_client_id)))
-                 AND (@Pssn_From IS NULL
-                       OR (emp.ssn BETWEEN @Pssn_From AND @Pssn_to))
-                 AND (@Pdaterange_From IS NULL
-                       OR (emp_ded.effective_date >= @Pdaterange_From
-                           AND emp_ded.effective_date <= @Pdaterange_To))
+                 AND (@P_Ssn_From IS NULL
+                       OR (emp.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
+                 AND (@P_Date_Range_From IS NULL
+                       OR (emp_ded.effective_date >= @P_Date_Range_From
+                           AND emp_ded.effective_date <= @P_Date_Range_To))
                  AND RTRIM(LTRIM(UPPER(ded_type.description))) LIKE 'RECOUP%'
-                 AND ((@Pradiobutton = '0'
+                 AND ((@P_Radio_Button = '0'
                        AND emp_ded.is_active = 0)
-                       OR (@Pradiobutton = '1'
+                       OR (@P_Radio_Button = '1'
                            AND emp_ded.is_active = 1)
-                       OR (isnull(@Pradiobutton, '3') IN('2', '3'))-- outstanding or all
+                       OR (isnull(@P_Radio_Button, '3') IN('2', '3'))-- outstanding or all
                      )
 
       --	
@@ -291,11 +307,11 @@ AS
                                                AND sheet.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Header tcHeaderAdj ON tch.timecard_header_id = tcHeaderAdj.timecard_header_id
+      INNER JOIN Capspay.Tc_Timecard_Header tcHeaderAdj ON tch.Timecard_Header_Adjusted_From_Id = tcHeaderAdj.timecard_header_id
                                                            AND tcHeaderAdj.is_deleted = 0
       INNER JOIN Capspay.Ps_Pay_Sheet sheetAdj ON tcHeaderAdj.pay_sheet_id = sheetAdj.pay_sheet_id
                                                   AND sheetAdj.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch batchAdj ON tch.batch_id = batchAdj.batch_id
+      INNER JOIN Capspay.Pa_Batch batchAdj ON tcHeaderAdj.batch_id = batchAdj.batch_id
                                               AND batchAdj.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice invAdj ON batchAdj.invoice_id = invAdj.invoice_id
                                               AND invAdj.is_deleted = 0
@@ -461,14 +477,14 @@ AS
       LEFT JOIN #tmprecoup ON #tmpkeys.eor_employee_deduction_id = #tmprecoup.ideor_employee_deduction
       LEFT JOIN #tmporig ON #tmpkeys.ideor_employee = #tmporig.eor_employee_id
                             AND #tmpkeys.ded_idinvoice_group = #tmporig.ded_idinvoice_group
-      WHERE     (@Pinvoice_From IS NULL
-                  OR (#tmprecoup.invoice_num >= @Pinvoice_From
-                      AND #tmprecoup.invoice_num <= @Pinvoice_To)) -- recoup
-                AND (@Pinvoice1_From IS NULL
-                      OR (ded_invoice_num >= @Pinvoice1_From
-                          AND ded_invoice_num <= @Pinvoice1_To)) -- credit
-                AND (@Pinvoice2_From IS NULL
-                      OR (CHARINDEX(@Pinvoice2_From, #tmporig.orig_invoice_num) > 0)) -- original
+      WHERE     (@P_Invoice_Num_From IS NULL
+                  OR (#tmpkeys.ded_invoice_num >= @P_Invoice_Num_From
+                      AND #tmpkeys.ded_invoice_num <= @P_Invoice_Num_To)) -- recoup
+                AND (@P_Invoice1_Num_From IS NULL
+                      OR (ded_invoice_num >= @P_Invoice1_Num_From
+                          AND ded_invoice_num <= @P_Invoice1_Num_To)) -- credit
+                AND (@P_Invoice2_Num_From IS NULL
+                      OR (CHARINDEX(@P_Invoice2_Num_From, #tmporig.orig_invoice_num) > 0)) -- original
       GROUP     BY
         #tmpkeys.eor_employee_deduction_id,
         #tmprecoup.pay_date,
@@ -495,7 +511,7 @@ AS
         ideor_employee
 
       DELETE FROM #tmpresult
-      WHERE  (@Pradiobutton = '2'
+      WHERE  (@P_Radio_Button = '2'
               AND ideor_employee IN(SELECT ideor_employee
                                     FROM   #tmpbal
                                     WHERE  total_recoup_amount - total_recouped = 0))
