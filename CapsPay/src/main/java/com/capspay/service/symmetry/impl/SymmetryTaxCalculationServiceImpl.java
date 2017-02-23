@@ -551,7 +551,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					for (GtnStateGrossDataDetails stateGrossDetail : gtnData.getStateGrossDetails()) {
 						
-						if (GtnServiceHelper.stateHasSwt(stateGrossDetail.getStateCode())) {
+						// Assign prorated pre-tax deduction only taxable states
+						// Don't add 401K deductions for PA and Dont add S125 deductions for NJ
+						if (GtnServiceHelper.stateHasSwt(stateGrossDetail.getStateCode())
+								|| (deductionType.equals(com.symmetry.ste.BenefitType._125) && !"34".equals(stateGrossDetail.getStateCode()))
+								|| ((deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) 
+										&& !"42".equals(stateGrossDetail.getStateCode()))) {
 							
 							state = stateGrossDetail.getStateCode();
 							
@@ -563,8 +568,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							}
 							
 							if (deductionType.equals(com.symmetry.ste.BenefitType._401K)) {
+								// Exclude PA wages
 								taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalPaWages());
 							} else if (deductionType.equals(com.symmetry.ste.BenefitType._125)) {
+								// Exclude NJ wages
 								taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNjWages());
 							}
 							
