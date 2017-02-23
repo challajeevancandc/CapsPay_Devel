@@ -1,9 +1,6 @@
 SET ANSI_NULLS ON
-
 GO
-
 SET QUOTED_IDENTIFIER ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50) = 1,
@@ -15,47 +12,23 @@ CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50)
                                                       @P_Rpt_Fmt     VARCHAR(50) = 'PDF',
                                                       @P_User_Id     VARCHAR(50) = 707,
                                                       @P_Is_Reissued VARCHAR(10) = '1',
-                                                      @P_Is_Static   VARCHAR(10) = '0')
+                                                      @P_Is_Static   VARCHAR(10) = '0'
+--													  , @P_W2_Type  VARCHAR(10) = '0'
+													)
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  /*
-	  select * from capspay.aa_bank where is_deleted = 0;
-	    select * from capspay.eo_eor_employee_master where ssn like '09564%' -- peters, jody
-		select * from capspay.eo_eor_employee_master where first_name = 'JODY' AND last_name = 'PETERS';
-		SELECT * FROM capspay.eo_eor_employee where eor_employee_master_id = 1719611
-	    select * from [dbo].[w2_external_reporting_item] where year(pay_date) = 2016 and ideor_employee is null;
-		update [dbo].[w2_external_reporting_item] set ideor_employee = 1582228 where ssn = '095649604' and ideor_employee is null;
 
-		select * from capspay.cl_project where project_id IN (41883, 43757, 43832, 44401, 45010, 45512, 50181, 50182, 53327) 
+	  1 values: 
+		0 = everything (Federal, State, Local);
+		1 = Federal wages only;
+		2 = Federal and State wages - no locals;
+		3 = State wages only, no Federal;
+		4 = State and Local wages only, no Federal;
+		5 = Local wages only, no State, no Federal;
 
-			select distinct ps.ssn
-            FROM     capspay.pr_invoice_group (NOLOCK) k
-				join
-				capspay.ps_pay_sheet ps  (NOLOCK)
-					on k.invoice_group_id = ps.invoice_group_id
-					and k.is_sent_to_accounting = 1
-				join capspay.tc_timecard_header tch (NOLOCK)
-					ON tch.pay_sheet_id = ps.pay_sheet_id
-					AND tch.is_deleted = 0
-				join capspay.pa_batch ba
-					on tch.batch_id = ba.batch_id
-					AND ba.project_id in (45010, 45512, 50181, 50182, 53327)
-					-- AND ba.project_id IN (41883, 43757, 43832, 44401, 45010, 45512, 50181, 50182, 53327) 
-				join capspay.tc_timecard_deduction d (NOLOCK)
-					on tch.timecard_header_id = d.timecard_header_id
-					and d.is_deleted = 0
-				JOIN capspay.pr_deduction_type dt (NOLOCK)
-					ON d.deduction_type_id = dt.deduction_type_id
-					and dt.is_deleted = 0 
-					and dt.deduction_type = 'TAX-LOUISIANA-W2'
-				JOIN capspay.ps_eor_tax tax (NOLOCK)
-					ON tax.timecard_header_id = tch.timecard_header_id
-						AND tax.is_deleted = 0
-				and tax.tax_type_id = 4964
-				and ps.pay_date between '2016-01-01' and '2016-12-31'
-				order by ssn;
 
 
 
@@ -65,17 +38,20 @@ AS
 265-73-5396 -- caps all florida non-tax wages, no state income taxes
 016-60-3849
 
+
 DECLARE @RC int
 DECLARE @P_Eor_Id varchar(50) = '1'
-DECLARE @P_Client_Id varchar(50)
-DECLARE @P_Project_Id varchar(50)
-DECLARE @P_Ssn_From varchar(12) = '018729103'
-DECLARE @P_Ssn_To varchar(12) = '018729103'
+DECLARE @P_Client_Id varchar(50) 
+DECLARE @P_Project_Id varchar(50) 
+DECLARE @P_Ssn_From varchar(12) = '595124480'
+DECLARE @P_Ssn_To varchar(12) = '595124480'
+
 DECLARE @P_Year char(4) = '2016'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
 DECLARE @P_Is_Reissued varchar(10) = '1'
 DECLARE @P_Is_Static varchar(10) = '0'
+DECLARE @P_W2_Type varchar(10) = '0'
 
 EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide] 
    @P_Eor_Id
@@ -89,6 +65,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
   ,@P_Is_Reissued
   ,@P_Is_Static
 
+
 	  */
       DECLARE
         @Ppaydate_From DATETIME = '2016-01-01 00:00:00',
@@ -99,10 +76,6 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 			SET @pPayDate_From = CONCAT(@P_Year,'-', '01', '-', '01 00:00:00');
 			SET @pPayDate_To = CONCAT(@P_Year,'-', '12', '-', '31 23:59:59')
 		END
-
-
-
-
 
       DECLARE
         @Ee_Record_Number INT,
@@ -365,6 +338,10 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                                                               AND emp_master.is_deleted = 0
       INNER JOIN Capspay.Aa_Employee_Type et ON et.employee_type_id = ps.employee_type_id
                                                 AND et.is_deleted = 0
+		INNER JOIN Capspay.Cl_Project proj ON ba.project_id = proj.project_id
+											AND proj.is_deleted = 0
+		INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
+											AND cli.is_deleted = 0
       WHERE      ig.eor_id = @P_Eor_Id
                  AND ig.is_finalized = 1
                  AND ig.is_sent_to_accounting = 1
@@ -374,11 +351,167 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                  AND et.employee_type NOT LIKE '%CORP%'
                  AND ((@P_Ssn_From IS NULL
                        OR (emp_master.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
+                AND (@P_Client_Id IS NULL
+                    OR (cli.client_id IN (SELECT *
+                                            FROM   #tmp_client_id)))
+                AND (@P_Project_Id IS NULL
+                    OR (Proj.project_id IN (SELECT *
+                                            FROM   #tmp_project_id)))
+
 				 -- OR (ee.eor_employee_id in (select ideor_employee from dbo.w2_external_reporting_item where pay_date = '2016-12-31')))
 				 -- or (emp_master.ssn in ('435028981', '464960243', '434153312', '478042710', '663673430', '032548540', '439337658', '434390697', '257278289', '612336885', '561750867', '070920564', '453940871', '438451976'))
 				  -- or (emp_master.ssn in ('430693038', '639287736', '556951879', '569735605', '024589671', '486572742'))
 				  -- or (emp_master.ssn in ('225237659', '558792566', '497801693','430693038', '639287736', '556951879', '569735605', '024589671', '486572742', '626191416', '548939220', '430693038', '412451394', '489640073', '517212228', '249501960', '556951879', '603907617', '342809854', '277566759', '156668175', '620109754', '366709123'))
 				  -- or (emp_master.ssn in ('397780854', '404080279', '417370996', '434473942')				  )
+/*				  or (emp_master.ssn in ('230312773',
+'299498453',
+'366820449',
+'434064132',
+'458851563',
+'470041011',
+'556395385',
+'563457106',
+'567836469',
+'572273563',
+'592662581',
+'599283015',
+'602202210',
+'606713511',
+'607649865',
+'612988746',
+'620072674',
+'628097362',
+'039404782',
+'050523078',
+'197463019',
+'218689282',
+'360761785',
+'381743150',
+'462939004',
+'624013457',
+'876098600',
+'376482940',
+'425135681',
+'425339936',
+'433597179',
+'433985532',
+'436579735',
+'584756018',
+'597014319',
+'599286488',
+'039566238',
+'060642681', --
+'218158979',
+'582893446',
+'573082749',
+'620308432',
+'604422661',
+'620722035',
+'565391768',
+'592916471',
+'521313828',
+'607056865',
+'275804629',
+'619090909',
+'618097895',
+'523556290',
+'062960862',
+'411674025',
+'056584777',
+'621349404',
+'012667643',
+'548471231',
+'426455400',
+'415595476',
+'614106510',
+'052828846',
+'623356259',
+'611682438',
+'524530846',
+'032462465',
+'279683155',
+'524871771',
+'305987961',
+'314688685',
+'350741444',
+'058581863',
+'590328089',
+'231351385',
+'280904976',
+'252551451',
+'518945724',
+'559172838',
+'009685181',
+'608242514',
+'246259253',
+'090700149',
+'488886140',
+'467870544',
+'106549347',
+'319404129',
+'556736759',
+'246885510',
+'569270010',
+'273807230',
+'400459029',
+'526695404',
+'310849079',
+'223374652',
+'250337851',
+'122622973',
+'594625012',
+'266830161',
+'436674633',
+'429679403',
+'545179009',
+'409875522',
+'483040526',
+'186644248',
+'048765827',
+'313880430',
+'553805618',
+'641161065',
+'098603692',
+'325424976',
+'583271085',
+'598203935',
+'813039180',
+'134467536',
+'138844598',
+'541061378',
+'568115584',
+'485156215',
+'550730417',
+'114564669',
+'614072911',
+'389749355',
+'612030768',
+'139247904',
+'126580697',
+'469197864',
+'545721236',
+'074561473',
+'614929082',
+'598483603',
+'583471663',
+'309081361',
+'310982084',
+'313084430',
+'163601261',
+'598364107',
+'590670302',
+'671148058',
+'671147514',
+'594967519',
+'433833538',
+'107804933',
+'147621052',
+'301605374',
+'589941694',
+'107804957'
+)
+)
+*/
 				  )
 				 GROUP      BY
         ig.eor_id,
@@ -915,7 +1048,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 				JOIN #tmp_la_sit ON #tmp_la_sit.tax_type_id = tax.tax_type_id
 					AND tax.amount = 0
 					AND YEAR(ps.pay_date) = 2016;
-					
+
 select 
 coalesce(ded.deduction_ssn, ssn) as deduction_ssn, 
 coalesce(ded.deduction_payee, payee) as deduction_payee, 
@@ -1086,6 +1219,8 @@ join capspay.pr_tax_type tt (NOLOCK)
 				AND tax.ps_eor_tax_id NOT IN (SELECT ps_eor_tax_id FROM #la_sit_tax_id)
 				AND ISNULL(tax.state, '') NOT IN ('AK', 'FL', 'NV', 'NH','SD', 'TN', 'TX', 'WA', 'WY')
 
+  		    -- IF (ISNULL(@P_W2_Type, ' ') = '1')
+			-- 	DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_fed, 0) <> 1)
 
 
             SELECT     eor_employee_id AS ideor_employee,
@@ -1132,8 +1267,9 @@ join capspay.pr_tax_type tt (NOLOCK)
               is_state,
               is_local
 
-
-
+			  /*
+		IF ISNULL(@P_W2_Type, '0') = '0'					
+		BEGIN
             INSERT INTO       #tmp_ee_taxes
 				(ideor_employee,
                  ssn,
@@ -1168,16 +1304,17 @@ join capspay.pr_tax_type tt (NOLOCK)
 			JOIN capspay.Ps_Pay_Sheet ps
 				on tch.Pay_Sheet_Id = ps.pay_sheet_id
 				group by ps.eor_employee_id, ps.ssn, YEAR(ps.pay_date), #l6_wages.description
-
+		END;
+		*/
 /* end Louisiana tax incentive 2016 fix */
 
             SELECT     ee.eor_employee_id AS ideor_employee,
                        emp_master.ssn,
                        YEAR(ps.pay_date) AS tax_year,
                        'DEDUCTIONS     ' AS record_type,
-                       ISNULL(dt.w2_code, '14') AS w2_code,
+                       CASE WHEN dc.description = 'S125' THEN dc.description ELSE ISNULL(dt.w2_code, '14') END AS w2_code,
                        dc.description AS deduction_class_description,
-                       dt.description AS deduction_description,
+                       CASE WHEN dc.description = 'S125' THEN dc.description ELSE dt.description END AS deduction_description,
                        SUM(tcd.amount_calculated_on) deduction_wages,
                        SUM(tcd.amount) deduction_amount
             INTO       #tmp_deductions
@@ -1196,7 +1333,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                                                      AND ee.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
                                                                     AND emp_master.is_deleted = 0
-            WHERE      (LEN(RTRIM(dt.w2_code)) > 0)
+            WHERE      (((LEN(RTRIM(dt.w2_code)) > 0) or dc.Description = 'S125'))
             GROUP      BY
               ee.eor_employee_id,
               emp_master.ssn,
@@ -1206,6 +1343,7 @@ join capspay.pr_tax_type tt (NOLOCK)
               dt.description,
               dc.description
 			HAVING SUM(tcd.amount) != 0
+			/*
             UNION ALL
             SELECT     ee.eor_employee_id AS ideor_employee,
                        emp_master.ssn,
@@ -1252,6 +1390,8 @@ join capspay.pr_tax_type tt (NOLOCK)
               ISNULL(dt.w2_code, '14'),
               dc.description
 			  HAVING SUM(tcd.amount) != 0
+			  */
+
             SELECT     ee.eor_employee_id,
                        emp_master.ssn,
                        YEAR(ps.pay_date) AS tax_year,
@@ -1298,6 +1438,9 @@ join capspay.pr_tax_type tt (NOLOCK)
             INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
                                                                     AND emp_master.is_deleted = 0
 		    WHERE pd.amount != 0
+
+
+
 
             SELECT ideor_employee,
                    ssn,
@@ -1440,42 +1583,50 @@ join capspay.pr_tax_type tt (NOLOCK)
               ideor_employee,
               ssn;
 
-            SELECT ideor_employee,
-                   ssn,
-                   box15,
-                   box16,
-                   box17,
-                   ROW_NUMBER()
-                     OVER (
-                       PARTITION BY ssn, ideor_employee
-                       ORDER BY ssn, ideor_employee, box15) AS state_record_number
-            INTO   #tmp_w2_state
-            FROM   (SELECT ideor_employee,
-                           ssn,
-                           box15,
-                           SUM(box16) box16,
-                           SUM(box17) box17
-                    FROM   #tmp_w2_raw
-                    WHERE  box15 IS NOT NULL
-                    GROUP  BY
-                      ideor_employee,
-                      ssn,
-                      box15
-                    UNION ALL
-                    SELECT ideor_employee,
-                           ssn,
-                           work_state AS box15,
-                           taxable_gross_wages AS box16,
-                           CONVERT(DECIMAL(16, 2), 0.00) AS box17
-                    FROM   #tmp_gross_wages
-                    WHERE  work_state IN ('AK', 'FL', 'NV', 'NH',
-                                          'SD', 'TN', 'TX', 'WA', 'WY')) t_state_wages
-            ORDER  BY
-              ssn,
-              ideor_employee,
-              box15;
 
+				SELECT ideor_employee,
+					   ssn,
+					   box15,
+					   box16,
+					   box17,
+					   ROW_NUMBER()
+						 OVER (
+						   PARTITION BY ssn, ideor_employee
+						   ORDER BY ssn, ideor_employee, box15) AS state_record_number
+				INTO   #tmp_w2_state
+				FROM   (SELECT ideor_employee,
+							   ssn,
+							   box15,
+							   SUM(box16) box16,
+							   SUM(box17) box17
+						FROM   #tmp_w2_raw
+						WHERE  box15 IS NOT NULL
+						GROUP  BY
+						  ideor_employee,
+						  ssn,
+						  box15
+						UNION ALL
+						SELECT ideor_employee,
+							   ssn,
+							   work_state AS box15,
+							   taxable_gross_wages AS box16,
+							   CONVERT(DECIMAL(16, 2), 0.00) AS box17
+						FROM   #tmp_gross_wages
+						WHERE  work_state IN ('AK', 'FL', 'NV', 'NH',
+											  'SD', 'TN', 'TX', 'WA', 'WY')) t_state_wages
+				ORDER  BY
+				  ssn,
+				  ideor_employee,
+				  box15;
 			  
+
+--			  IF (ISNULL(@P_W2_Type, '0') = '1')
+--				TRUNCATE TABLE #tmp_w2_state;
+/* puerto rico */
+
+			  -- DELETE FROM #tmp_w2_state WHERE box15 !='PR'
+			  -- DELETE FROM #tmp_w2_state WHERE box15 !='L6'
+
 			  SELECT keys.ideor_employee, a.state
 			  INTO #tmp_resident_state
 			  FROM 
@@ -1490,32 +1641,32 @@ join capspay.pr_tax_type tt (NOLOCK)
 				and ps.is_deleted = 0
 			  JOIN capspay.eo_eor_employee_address a
 				on a.eor_employee_address_id = ps.eor_employee_address_res_id
+			  
 
 			  -- SELECT SSN FROM capspay.Ps_Pay_Sheet where pay_sheet_id = 2581824;
-			  SELECT #fed.ideor_employee, #fed.box1, #state.box16, (ISNULL(#fed.box1, 0) - ISNULL(#state.box16, 0)) as maximum_adjustment
-			  INTO #tmp_res_state_adjustment
-			  FROM
-			  #tmp_w2_federal #fed
-			  LEFT JOIN
-			  (
-			  SELECT ideor_employee, SUM(ISNULL(box16, 0)) as box16
-			  FROM #tmp_w2_state 
-			  GROUP BY ideor_employee
-			  ) #state
-			  on #state.ideor_employee = #fed.ideor_employee
-			  -- WHERE #state.box16 < #fed.box1;
+				  SELECT #fed.ideor_employee, #fed.box1, #state.box16, (ISNULL(#fed.box1, 0) - ISNULL(#state.box16, 0)) as maximum_adjustment
+				  INTO #tmp_res_state_adjustment
+				  FROM
+				  #tmp_w2_federal #fed
+				  LEFT JOIN
+				  (
+				  SELECT ideor_employee, SUM(ISNULL(box16, 0)) as box16
+				  FROM #tmp_w2_state 
+				  GROUP BY ideor_employee
+				  ) #state
+				  on #state.ideor_employee = #fed.ideor_employee
+				  -- WHERE #state.box16 < #fed.box1;
 
-			  UPDATE #tmp_w2_state
-				SET #tmp_w2_state.box16 = #tmp_w2_state.box16 + (CASE WHEN #tmp_foreign_taxable_wages.foreign_gross_wages > #tmp_res_state_adjustment.maximum_adjustment THEN #tmp_res_state_adjustment.maximum_adjustment ELSE #tmp_foreign_taxable_wages.foreign_gross_wages END)
-			  FROM #tmp_w2_state
-			  JOIN #tmp_resident_state
-				on #tmp_w2_state.box15 = #tmp_resident_state.State
-				and #tmp_w2_state.ideor_employee = #tmp_resident_state.ideor_employee
-			  JOIN #tmp_foreign_taxable_wages
-				ON #tmp_foreign_taxable_wages.ideor_employee = #tmp_w2_state.ideor_employee
-			  JOIN #tmp_res_state_adjustment 
-				on #tmp_w2_state.ideor_employee = #tmp_res_state_adjustment.ideor_employee;
-
+				  UPDATE #tmp_w2_state
+					SET #tmp_w2_state.box16 = #tmp_w2_state.box16 + (CASE WHEN #tmp_foreign_taxable_wages.foreign_gross_wages > #tmp_res_state_adjustment.maximum_adjustment THEN #tmp_res_state_adjustment.maximum_adjustment ELSE #tmp_foreign_taxable_wages.foreign_gross_wages END)
+				  FROM #tmp_w2_state
+				  JOIN #tmp_resident_state
+					on #tmp_w2_state.box15 = #tmp_resident_state.State
+					and #tmp_w2_state.ideor_employee = #tmp_resident_state.ideor_employee
+				  JOIN #tmp_foreign_taxable_wages
+					ON #tmp_foreign_taxable_wages.ideor_employee = #tmp_w2_state.ideor_employee
+				  JOIN #tmp_res_state_adjustment 
+					on #tmp_w2_state.ideor_employee = #tmp_res_state_adjustment.ideor_employee;
             SELECT ideor_employee,
                    ssn,
                    tax_description,
@@ -1627,6 +1778,21 @@ join capspay.pr_tax_type tt (NOLOCK)
                     WHERE  deduction_amount IS NOT NULL
                            AND ISNUMERIC(w2_code) = 1
                            AND ISNULL(w2_code, '') != '10'
+                    GROUP  BY
+                      ideor_employee,
+                      ssn,
+                      deduction_description,
+                      deduction_class_description
+                    UNION ALL
+                    SELECT ideor_employee,
+                           ssn,
+                           LEFT(CONCAT(deduction_description, SPACE(35)), 20) AS tax_description,
+                           LEFT(CONCAT(deduction_class_description, SPACE(30)), 20) AS mastertax_code,
+                           SUM(ISNULL(deduction_amount, 0)) amount,
+                           SUM(ISNULL(deduction_wages, 0)) wages
+                    FROM   #tmp_deductions
+                    WHERE  deduction_amount IS NOT NULL
+                           AND ISNULL(w2_code, '') = 'S125'
                     GROUP  BY
                       ideor_employee,
                       ssn,
@@ -1766,6 +1932,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                     FROM   #tmp_deductions
                     WHERE  deduction_amount IS NOT NULL
                            AND ISNUMERIC(w2_code) = 0
+						   AND (w2_code != 'S125')
                     GROUP  BY
                       ideor_employee,
                       ssn,
@@ -1828,6 +1995,10 @@ join capspay.pr_tax_type tt (NOLOCK)
               box20,
               tax_description,
               mastertax_code
+
+
+--		IF (ISNULL(@P_W2_Type, '0') = '2')
+--			TRUNCATE TABLE #tmp_w2_local;
 
             SELECT eor_id,
                    corp_name AS er_corp_name,
@@ -2098,8 +2269,8 @@ join capspay.pr_tax_type tt (NOLOCK)
                    JOIN CapsPay.Aa_Eor_State eor_state ON #tmp_W2_Final.box15_state_1 = eor_state.state
                                                           AND #tmp_W2_Final.ideor = eor_state.eor_id;
             
-			UPDATE #tmp_w2_final SET box15_state_id_1 = '7699853002', box15_state_1 = 'LA' WHERE box15_state_1 = 'L6';
-			UPDATE #tmp_w2_final SET box15_state_id_2 = '7699853002', box15_state_2 = 'LA' WHERE box15_state_2 = 'L6';
+			-- UPDATE #tmp_w2_final SET box15_state_id_1 = '7699853002', box15_state_1 = 'LA' WHERE box15_state_1 = 'L6';
+			-- UPDATE #tmp_w2_final SET box15_state_id_2 = '7699853002', box15_state_2 = 'LA' WHERE box15_state_2 = 'L6';
             UPDATE #tmp_w2_final
             SET    #tmp_w2_final.box12a_amount = #tmp_Box12_Items.amount,
                    #tmp_w2_final.box12a_code = #tmp_Box12_Items.w2_code
@@ -2573,6 +2744,11 @@ join capspay.pr_tax_type tt (NOLOCK)
 			UPDATE #tmp_w2_final SET box3 = 118500.00 WHERE (box3 between 118400 and 118600) and (box4 = 7347) ;
 
 
+
+
+
+
+			/*
 			DELETE 
 			FROM #tmp_w2_final
 			WHERE ee_state = 'PR'
@@ -2596,7 +2772,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 			WHERE ee_state = 'VI'
 			AND box15_state_2 = 'VI'
 			AND ISNULL(box15_state_1, '') = '';
-
+			*/
 
 			-- UPDATE #tmp_w2_final SET box14a_amount = 106742 WHERE box14a_amount between 106742 and 106742 and box14a_amount = 960.68 and box14a_code = 'CASDI';
 
@@ -2626,7 +2802,14 @@ join capspay.pr_tax_type tt (NOLOCK)
 
 			DELETE 
 			FROM #tmp_w2_final WHERE ideor_employee NOT IN (SELECT DISTINCT ideor_employee FROM #ee_remove_list);
-*/			
+			SELECT * FROM capspay.eo_eor_employee_address where eor_employee_id = 1562736;
+
+
+			update capspay.eo_eor_employee_address set state = 'PR' where eor_employee_id = 1562736;	
+			*/
+/* puerto rico */
+		    -- DELETE FROM #tmp_w2_final WHERE ISNULL(ee_state, '') != 'PR';
+
             SELECT ideor,
                    ideor_employee,
                    ssn,
@@ -2733,49 +2916,46 @@ join capspay.pr_tax_type tt (NOLOCK)
                    first_worked,
                    first_worked_in_california
             FROM   #tmp_w2_final w2
-            WHERE  (w2.ee_record_number % 2) = 1
+            WHERE  (w2.ee_record_number % 2) = 1 
             ORDER  BY
               w2.ssn,
               w2.ideor_employee,
               w2.ee_record_number;
         END
 
-		
+
+--		SELECT * FROM #tmp_deductions;
+
+	
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_federal_static
-		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_federal_static FROM #tmp_w2_federal w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit_exclude' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_federal_static
-		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_federal_static FROM #tmp_w2_federal w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 		
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_federal_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_federal_static
-		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_federal_static FROM #tmp_w2_federal w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 		
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_state_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_state_static
-		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_state_static FROM #tmp_w2_state w2   JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_local_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_local_static
-		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_local_static FROM #tmp_w2_local w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
-
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box10_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box10_static
-		-- SELECT eemast.last_name, eemast.first_name, eemast.ssn, w2.*  INTO zz_tables.w2_box10_static FROM #tmp_box10_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box12_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box12_static
-		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box12_static FROM #tmp_box12_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box14_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box14_static
-		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box14_static FROM #tmp_box14_items w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box11_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box11_static
-		-- SELECT eemast.last_name, eemast.first_name, w2.*  INTO zz_tables.w2_box11_static FROM #tmp_nqdc_wages w2 JOIN capspay.eo_eor_employee ee ON w2.ideor_employee = ee.eor_employee_id JOIN capspay.Eo_Eor_Employee_Master eemast on ee.eor_employee_master_id = eemast.eor_employee_master_id;
+		
   END 
