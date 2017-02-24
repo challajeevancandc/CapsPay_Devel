@@ -159,44 +159,60 @@ AS
                   ON #tmp_work_billing(timecard_billing_id, tk1_val, line_type);
 
                 UPDATE Capspay.Tc_Timecard_Billing_Deduction
-                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
+                SET    tk1_val_fringe = COALESCE(x.tk1_val,y.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Timecard_Billing_Deduction tcb
 			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
                        LEFT JOIN #tmp_work_billing x ON tcb.timecard_billing_deduction_id = x.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
-                                                         AND x.line_type = 'D';
+                                                         AND x.line_type = 'D'
+                       /*Below join is when running remap fringes second time, not to reset. Above join fails for second time, because of not equalto join*/
+				   LEFT JOIN #tmp_work_billing y ON tcb.timecard_billing_deduction_id = y.timecard_billing_id
+                                                         AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '')
+                                                         AND y.line_type = 'D';
 
                 UPDATE Capspay.Tc_Timecard_Billing_Fee
-                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
+                SET    tk1_val_fringe = COALESCE(x.tk1_val,y.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Timecard_Billing_Fee tcb
 			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
                        LEFT JOIN #tmp_work_billing x ON tcb.timecard_billing_fee_id = x.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
-                                                         AND x.line_type IN ('F', 'R');
+                                                         AND x.line_type IN ('F', 'R')
+                       /*Below join is when running remap fringes second time, not to reset. Above join fails for second time, because of not equalto join*/
+				   LEFT JOIN #tmp_work_billing y ON tcb.timecard_billing_fee_id = y.timecard_billing_id
+                                                         AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '')
+                                                         AND y.line_type IN ('F', 'R');
 
                 UPDATE Capspay.Tc_Timecard_Billing_Tax
-                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
+                SET    tk1_val_fringe = COALESCE(x.tk1_val,y.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Timecard_Billing_Tax tcb
 			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
                        LEFT JOIN #tmp_work_billing x ON tcb.timecard_billing_tax_id = x.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
-                                                         AND x.line_type = 'T';
+                                                         AND x.line_type = 'T'
+                       /*Below join is when running remap fringes second time, not to reset. Above join fails for second time, because of not equalto join*/
+				   LEFT JOIN #tmp_work_billing y ON tcb.timecard_billing_tax_id = y.timecard_billing_id
+                                                         AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '')
+                                                         AND y.line_type = 'T';
 
                 UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
-                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
+                SET    tk1_val_fringe = COALESCE(x.tk1_val,y.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcb
 			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
                        LEFT JOIN #tmp_work_billing x ON tcb.timecard_billing_workers_comp_id = x.timecard_billing_id
                                                          AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
-                                                         AND x.line_type = 'W';
+                                                         AND x.line_type = 'W'
+                       /*Below join is when running remap fringes second time, not to reset. Above join fails for second time, because of not equalto join*/
+				   LEFT JOIN #tmp_work_billing y ON tcb.timecard_billing_workers_comp_id = y.timecard_billing_id
+                                                         AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '')
+                                                         AND y.line_type = 'W'
 
                 IF OBJECT_ID('tempdb..#tmp_work_fringes') IS NOT NULL
                   DROP TABLE #tmp_work_fringes;
@@ -240,13 +256,16 @@ AS
 
                 --now re-map TK1 (costcode) on the fringes - from the cost-group
                 UPDATE Capspay.Tc_Fringe
-                SET    tk1_val_fringe = ISNULL(x.tk1_val,tcb.Tk1_Val),
+                SET    tk1_val_fringe = COALESCE(x.tk1_val,y.tk1_val,tcb.Tk1_Val),
                        updated_on = GETDATE(),
                        updated_by = @P_User_Id
                 FROM   Capspay.Tc_Fringe tcb
 			 INNER JOIN #tmp_gross_lines tcg ON tcg.Timecard_Header_Id = tcb.Timecard_Header_Id
                        LEFT JOIN #tmp_work_fringes x ON tcb.tc_fringe_id = x.tc_fringe_id
-                                                         AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '');
+                                                         AND isnull(tcb.tk1_val_fringe, '') != isnull(x.tk1_val, '')
+				   /*Below join is when running remap fringes second time, not to reset. Above join fails for second time, because of not equalto join*/
+                       LEFT JOIN #tmp_work_fringes y ON tcb.tc_fringe_id = y.tc_fringe_id
+                                                         AND isnull(tcb.tk1_val_fringe, '') = isnull(y.tk1_val, '');
 
                 IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
                   DROP TABLE #tmp_keys;
