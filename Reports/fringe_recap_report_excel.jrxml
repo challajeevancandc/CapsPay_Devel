@@ -368,7 +368,7 @@ $F{fee_handling})]]></variableExpression>
 					<textFieldExpression><![CDATA[$V{client_name_group_subtotal_Total}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement uuid="39645c94-e657-4b2f-91e0-b8ea84d3aa37" x="2" y="1" width="106" height="10"/>
+					<reportElement uuid="39645c94-e657-4b2f-91e0-b8ea84d3aa37" x="2" y="1" width="414" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -508,14 +508,14 @@ $F{fee_handling})]]></variableExpression>
 	<title>
 		<band height="52" splitType="Stretch">
 			<textField>
-				<reportElement uuid="02d7297c-cd83-4004-bcbc-3d7f2a1eaa3c" x="2" y="0" width="60" height="15"/>
+				<reportElement uuid="02d7297c-cd83-4004-bcbc-3d7f2a1eaa3c" x="2" y="0" width="177" height="15"/>
 				<textElement>
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="ccd077ae-6dff-4d8d-a0c4-0986d4828f61" x="75" y="0" width="100" height="20"/>
+				<reportElement uuid="ccd077ae-6dff-4d8d-a0c4-0986d4828f61" x="179" y="0" width="159" height="20"/>
 				<textElement>
 					<font fontName="Times New Roman" size="10" isBold="false"/>
 				</textElement>
