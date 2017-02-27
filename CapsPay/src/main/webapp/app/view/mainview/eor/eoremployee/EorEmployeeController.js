@@ -3930,6 +3930,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			bankRouteDD.focus();
 			return false;
 		}
+		var recordCount = me.lookupReference('eorEmployeeDirectDepositGrid').getStore().getCount();
+		if (recordCount > 0) {
+			if (!me.checkForGreatestLimit()) {
+				return false;
+			}
+		}
 		return true;
 	},
 	isDirectDepositValidContent : function(formFieldValues) {
@@ -3973,7 +3979,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (me.lookupReference('limitAmount').getValue() == '0.00') {
 			me.lookupReference('sequence').setValue(10);
 		}
-		rows.add(me.lookupReference('sequence').getValue(), me.lookupReference('limitAmount').getValue());
+		rows.add(currentSeq, me.lookupReference('limitAmount').getValue());
 		seq++;
 		if (seq != rows.length) {
 			Helper.showMessage('Payment Alert', "All Payments must have unique sequence numbers and only one may be a value of 0.00.", null, Ext.MessageBox.INFO);
@@ -3981,8 +3987,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		}
 		return true;
-
 	},
+
+	onChangeSequence : function(field, newValue, oldValue, eOpts) {
+		var me = this;
+		if (me.lookupReference('limitAmount').getValue() == '0.00' && newValue != 10) {
+			Helper.showMessage('Payment Alert', "There can only be one value of 0.00 and its Order of Payment must be 10. Either change the Limit Amount to a non-zero value and then change the Order of Payment or the system will automatically set the Order of Payment to 10 upon saving.", null, Ext.MessageBox.INFO);
+			me.lookupReference('sequence').focus();
+		}
+	},
+	
 	// To get note list in DirectDeposit tab
 	loadEorEmployeeDirectDepositNoteTabList : function() {
 		var me = this;
