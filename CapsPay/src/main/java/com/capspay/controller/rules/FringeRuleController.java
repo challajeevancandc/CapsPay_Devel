@@ -1,5 +1,6 @@
 package com.capspay.controller.rules;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -13,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.FringeRuleComboDto;
 import com.capspay.dto.rules.FringeRuleDto;
+import com.capspay.dto.rules.FringeRuleLineDetailDto;
+import com.capspay.dto.rules.FringeRuleLineDto;
+import com.capspay.service.rules.FringeRuleLineService;
 import com.capspay.service.rules.FringeRuleService;
 
 /**
@@ -27,6 +31,9 @@ public class FringeRuleController {
 
 	@Autowired
 	private FringeRuleService fringeRuleService;
+	
+	@Autowired
+	FringeRuleLineService fringeRuleLineService;
 
 	/**
 	 * get all FringeRule list of setup section
@@ -52,7 +59,46 @@ public class FringeRuleController {
 	public @ResponseBody
 	FringeRuleDto saveOrUpdateFringeRule(@RequestBody FringeRuleDto fringeRuleDto) throws Exception {
 		logger.info("FringeRuleController -> saveOrUpdateFringeRule");
-		fringeRuleDto = this.fringeRuleService.saveOrUpdateFringeRule(fringeRuleDto);
+		
+		List<FringeRuleLineDto> fringeRuleLineList = new ArrayList<FringeRuleLineDto>();
+		int isDuplicate = fringeRuleDto.getIsDuplicate();
+		Integer originalFringeRuleId = fringeRuleDto.getOriginalFringeRuleId();
+		
+		fringeRuleDto = fringeRuleService.saveOrUpdateFringeRule(fringeRuleDto);
+		
+		List<FringeRuleLineDetailDto> fringeRuleLineDetailList;
+		List<FringeRuleLineDetailDto> duplicateFringeRuleLineDetailList;
+		
+		if (isDuplicate == 1) {
+			// Duplicate fringe rule lines
+			fringeRuleLineList = fringeRuleLineService.getFringeRuleLines(originalFringeRuleId);
+			
+			if (fringeRuleLineList != null && !fringeRuleLineList.isEmpty()) {
+				
+				for (FringeRuleLineDto fringeRuleLineDto : fringeRuleLineList) {
+					
+					fringeRuleLineDetailList = new ArrayList<FringeRuleLineDetailDto>();
+					duplicateFringeRuleLineDetailList = new ArrayList<FringeRuleLineDetailDto>();
+					
+					fringeRuleLineDetailList = fringeRuleLineService.getFringeRuleLineDetailList(fringeRuleLineDto.getFringeLineId());
+					
+					fringeRuleLineDto.setFringeRuleId(fringeRuleDto.getFringeRuleId());
+					fringeRuleLineDto.setFringeLineId(null);
+					fringeRuleLineDto.setUpdateUser(fringeRuleDto.getUpdateUser());
+					
+					for (FringeRuleLineDetailDto fringeRuleLineDetailDto : fringeRuleLineDetailList) {
+						fringeRuleLineDetailDto.setFringeLineDetailId(null);
+						fringeRuleLineDetailDto.setUpdateCount(0);
+						fringeRuleLineDetailDto.setFringeLineId(null);
+						duplicateFringeRuleLineDetailList.add(fringeRuleLineDetailDto);
+					}
+					
+					fringeRuleLineDto.setFringeRuleLineDetailDto(duplicateFringeRuleLineDetailList);
+					fringeRuleLineService.saveOrUpdateFringeRuleLine(fringeRuleLineDto);
+				}
+			}
+		}
+		
 		fringeRuleDto.setSuccess(true);
 		return fringeRuleDto;
 		

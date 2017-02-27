@@ -20,4 +20,8 @@ public interface FringeRuleLineDao {
 	FringeRuleLineDetail saveOrUpdateFringeRuleLineDetail(FringeRuleLineDetail fringeRuleLineDetail);
 	
 	List<RulesEffectiveDateComboDto> getFringeLineEffectiveDateList(Integer fringeLineId);
+	
+	List<FringeRuleLineDetailDto> getFringeRuleLineDetailList(Integer fringeLineId);
+
+	List<FringeRuleLineDto> getFringeRuleLines(Integer fringeRuleId);
 }

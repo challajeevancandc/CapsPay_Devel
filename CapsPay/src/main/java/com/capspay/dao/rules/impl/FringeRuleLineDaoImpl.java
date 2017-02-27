@@ -1,5 +1,6 @@
 package com.capspay.dao.rules.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -33,8 +34,7 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 	SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<FringeRuleLineDto> getFringeRuleLineList(Integer fringeRuleId)
-			{
+	public List<FringeRuleLineDto> getFringeRuleLineList(Integer fringeRuleId) {
 		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeRuleLineList", fringeRuleId);
 	}
 
@@ -62,6 +62,16 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 	@Override
 	public List<RulesEffectiveDateComboDto> getFringeLineEffectiveDateList(Integer fringeLineId) {
 		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeLineEffectiveDateList", fringeLineId);
+	}
+	
+	@Override
+	public List<FringeRuleLineDetailDto> getFringeRuleLineDetailList(Integer fringeLineId) {
+		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeRuleLineDetailList", fringeLineId);
+	}
+	
+	@Override
+	public List<FringeRuleLineDto> getFringeRuleLines(Integer fringeRuleId) {
+		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeRuleLines", fringeRuleId);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

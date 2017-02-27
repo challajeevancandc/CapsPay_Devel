@@ -103,4 +103,60 @@
 
     </select>
     
+    <select id="getFringeRuleLineDetailList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleLineDetailDto">
+    
+		SELECT  Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
+		        Fr_Fringe_Line_Id AS fringeLineId,
+		        Effective_Date AS effectiveDate,
+		        Expiry_Date AS expiryDate,
+		        Pr_Vendor_Id AS vendorId,
+		        Amount AS amount,
+		        Multiplier_Code AS multiplierCode,
+		        Rounding_Code AS roundingCode,
+		        Min_Units AS minimumUnits,
+		        Max_Units AS maximumUnits,
+		        Max_Units_Daily AS maximumUnitsDaily,
+		        Cap_Daily AS capDaily,
+		        Cap_Episode AS capEpisode,
+		        Cap_Project AS capProject,
+		        Cap_Annual AS capAnnual,
+		        Cap_Annual_Per_Client AS capAnnualPerClient,
+		        Is_Deleted AS deleted
+		FROM    CapsPay.Fr_Fringe_Line_Detail
+		WHERE   Fr_Fringe_Line_Id = #{fringeLineId}
+		        AND Is_Deleted = 0;    
+    
+    </select>
+    
+    <select id="getFringeRuleLines" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleLineDto">
+    
+		SELECT  Fr_Fringe_Line_Id AS fringeLineId,
+		        Fr_Fringe_Rule_Id AS fringeRuleId,
+		        Fr_Fringe_Type_Id AS fringeTypeId,
+		        Overhead_Type AS overheadType,
+		        Is_Pay_To_Employee AS payToEmployee,
+		        Is_Bill_To_Client AS billToClient,
+		        Is_Send_To_Am AS sentToAm,
+		        Pay_Type_Code AS payTypeCode,
+		        Is_Include_Mp AS includeMp,
+		        Is_Include_Np AS includeNp,
+		        Is_Include_Ld AS includeLd,
+		        Is_Include_Rv AS includeRv,
+		        Is_Include_Pf AS includePf,
+		        Is_Incl_Gross AS includeGross,
+		        Is_Incl_Holiday AS includeHoliday,
+		        Is_Incl_Vacation AS includeVacation,
+		        Is_Incl_Travel_Day AS includeTravelday,
+		        Is_Incl_Idle_Day AS includeIdleDay,
+		        Is_Include_Expenses AS includeExpense,
+		        Is_Deleted AS deleted,
+		        Update_Count AS updateCount,
+		        Updated_On AS updateDatetime,
+		        Updated_By AS updateUser
+		FROM    CapsPay.Fr_Fringe_Line
+		WHERE   Is_Deleted = 0
+		        AND Fr_Fringe_Rule_Id = #{fringeRuleId};   
+    
+    </select>
+    
 </mapper>
