@@ -143,7 +143,7 @@ AS
             SET @V_Param_String = concat(@V_Param_String, 'Client: ',  (SELECT STUFF((SELECT DISTINCT
                                                                                                    concat(';', icl.Am_Customer_Num)
                                                                                             FROM   Capspay.Cl_Client icl
-                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                            JOIN   #tmp_client_id ON #tmp_client_id.client_id = icl.client_id
                                                                                             ORDER  BY
                                                                                              concat(';', icl.Am_Customer_Num)
                                                                                             FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
