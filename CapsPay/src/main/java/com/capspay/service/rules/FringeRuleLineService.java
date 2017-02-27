@@ -15,5 +15,11 @@ public interface FringeRuleLineService {
 	FringeRuleLineDto saveOrUpdateFringeRuleLine(FringeRuleLineDto fringeRuleLineDto) throws Exception;
 	
 	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer fringeLineId) throws Exception;
+	
+	List<FringeRuleLineDetailDto> getFringeRuleLineDetailList(Integer fringeLineId) throws Exception;
+	
+	List<FringeRuleLineDto> getFringeRuleLines(Integer fringeRuleId) throws Exception;
+	
+	
 
 }

@@ -107,7 +107,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 			if (fringeRuleLineDto.getFringeRuleLineDetailDto() != null && !fringeRuleLineDto.getFringeRuleLineDetailDto().isEmpty()) {
 				for (FringeRuleLineDetailDto fringeRuleLineDetailDto : fringeRuleLineDto.getFringeRuleLineDetailDto()) {
 					FringeRuleLineDetail fringeRuleLineDetail = new FringeRuleLineDetail();
-					if (fringeRuleLineDetailDto.getExpiryDate().equals(ApplicationConstants.EMPTY_STRING)) {
+					if (fringeRuleLineDetailDto.getExpiryDate() == null || fringeRuleLineDetailDto.getExpiryDate().equals(ApplicationConstants.EMPTY_STRING)) {
 						fringeRuleLineDetailDto.setExpiryDate(null);
 					}
 					BeanUtils.copyProperties(fringeRuleLineDetailDto, fringeRuleLineDetail);
@@ -145,6 +145,23 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	@Override
+	public List<FringeRuleLineDetailDto> getFringeRuleLineDetailList(Integer fringeLineId) throws Exception {
+		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineDetailList");
+		try {
+			return fringeRuleLineDao.getFringeRuleLineDetailList(fringeLineId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<FringeRuleLineDto> getFringeRuleLines(Integer fringeRuleId) throws Exception {
+		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLines");
+		return fringeRuleLineDao.getFringeRuleLines(fringeRuleId);
 	}
 
 	public void setFringeRuleLineDao(FringeRuleLineDao fringeRuleLineDao) {

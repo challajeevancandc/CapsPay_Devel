@@ -15,6 +15,8 @@ public class FringeRuleDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private Boolean success = false;
+	private Integer originalFringeRuleId;
+	private int isDuplicate = 0;
 
 	public Integer getFringeRuleId() {
 		return fringeRuleId;
@@ -78,6 +80,22 @@ public class FringeRuleDto implements Serializable {
 
 	public void setSuccess(Boolean success) {
 		this.success = success;
+	}
+
+	public Integer getOriginalFringeRuleId() {
+		return originalFringeRuleId;
+	}
+
+	public void setOriginalFringeRuleId(Integer originalFringeRuleId) {
+		this.originalFringeRuleId = originalFringeRuleId;
+	}
+
+	public int getIsDuplicate() {
+		return isDuplicate;
+	}
+
+	public void setIsDuplicate(int isDuplicate) {
+		this.isDuplicate = isDuplicate;
 	}
 
 }

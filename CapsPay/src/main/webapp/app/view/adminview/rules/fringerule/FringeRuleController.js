@@ -21,8 +21,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRuleController', {
 		// get the form values
 		var copyRuleName = formFieldValues.fringeCode + " - Copy";
 		formFieldValues.fringeCode = copyRuleName;
+		formFieldValues.originalFringeRuleId = formFieldValues.fringeRuleId;
 		formFieldValues.fringeRuleId = null;
 		formFieldValues.deleted = 0;
+		formFieldValues.isDuplicate = 1;
 
 		// code to copy record
 		me.showConfirmation('Confirm that you want to copy this row to "' + copyRuleName + '"?', 'Confirm', Helper.COPY_OPERATION, me.lookupReference('fringeRuleGrid'), me.lookupReference('fringeRuleForm').getForm(), formFieldValues, true);
