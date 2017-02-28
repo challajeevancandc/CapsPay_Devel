@@ -1,13 +1,16 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_cpas_ftv]			@P_Invoice_Number_From BIGINT,
-																	@P_Invoice_Number_To   BIGINT,
-																	@P_Rpt_Format       VARCHAR(50),
-																	@P_User_Id         BIGINT,
-																	@P_Eor_Id          BIGINT
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_cpas_ftv] @P_Invoice_Number_From BIGINT,
+                                                          @P_Invoice_Number_To   BIGINT,
+                                                          @P_Rpt_Format          VARCHAR(50),
+                                                          @P_User_Id             BIGINT,
+                                                          @P_Eor_Id              BIGINT
 AS
     SPROC:
 
@@ -15,9 +18,9 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
---
---Test Case
---
+      --
+      --Test Case
+      --
       /*
       
       EXEC [CapsPay].[rp_cost_code_export_cpas_bmp] @P_Invoice_Number_From = '1000615399',
@@ -59,7 +62,7 @@ AS
         DROP TABLE #tcostcodes;
 
       IF OBJECT_ID('tempdb..#tcostcodes_tcd') IS NOT NULL
-		DROP TABLE #tcostcodes_tcd;
+        DROP TABLE #tcostcodes_tcd;
 
       SET @Spacing =68;
 
@@ -107,8 +110,7 @@ AS
            handling_fee              DECIMAL(18, 2) DEFAULT 0,
            phw                       DECIMAL(18, 2) DEFAULT 0,
            week_ending_date          DATE,
-		   work_state				 VARCHAR(20)
-
+           work_state                VARCHAR(20)
         )
 
       CREATE TABLE #texport
@@ -147,7 +149,7 @@ AS
            invoice_date              DATE,
            work_date                 DATE,
            original_work_date        DATE,
-		   work_state				 VARCHAR(20),
+           work_state                VARCHAR(20),
            idcost_code               BIGINT,
            idcost_group              BIGINT,
            idcat_type                BIGINT,
@@ -165,7 +167,7 @@ AS
            tk10_val                  VARCHAR(15),
            tk1_val_fringe            VARCHAR(20),
            idscheduleoccupation      VARCHAR(15),
-           occupation                VARCHAR(50),
+           occupation                VARCHAR(250),
            idunionlocal              BIGINT,
            union_name                VARCHAR(50),
            is_corp                   TINYINT,
@@ -212,8 +214,8 @@ AS
            po_number                 VARCHAR(20),
            custprdno                 VARCHAR(20),
            prddesc                   VARCHAR(40),
-           costdesc                  VARCHAR(40),
-           empyco                    VARCHAR(40),
+           costdesc                  VARCHAR(250),
+           empyco                    VARCHAR(100),
            fedid                     VARCHAR(11),
            process_center_name       VARCHAR(50),
            pc_addr_line_1            VARCHAR(50),
@@ -275,11 +277,11 @@ AS
         SET @Field_Delimiter = ''
 
       SET @Username = (SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
-                            FROM   CapsPay.Sys_security_user
-                            WHERE  Is_Deleted = 0
-                                   AND Security_User_Id = @P_User_Id  )
+                       FROM   Capspay.Sys_Security_User
+                       WHERE  is_deleted = 0
+                              AND security_user_id = @P_User_Id)
 
-      EXECUTE CapsPay.rp_stt_cost_code_export_ftv_cpas
+      EXECUTE Capspay.rp_stt_cost_code_export_ftv_cpas
         NULL,
         NULL,
         NULL,
@@ -302,8 +304,8 @@ AS
                                                        #tworking.overhead_type_description
                                                    END
       FROM   #tworking
-             JOIN CapsPay.Pr_pay_type pt ON #tworking.idpay_type = pt.Pay_Type_Id
-                                    AND pt.Is_Deleted = 0
+             JOIN Capspay.Pr_Pay_Type pt ON #tworking.idpay_type = pt.pay_type_id
+                                            AND pt.is_deleted = 0
 
       SELECT DISTINCT
              idpay_card_gross_related,
@@ -494,15 +496,15 @@ AS
       INSERT INTO #t_cost_group
                   (idclient,
                    idcost_group)
-      SELECT c.Client_Id as idclient,
-             COALESCE(p.Cost_Group_Id, c.Cost_Group_Id) AS idCost_group
-      FROM   CapsPay.Pr_invoice inv
-      JOIN   CapsPay.Pa_batch ba ON inv.Invoice_Id = ba.Invoice_Id
-                            AND inv.Is_Deleted = 0
-                            AND ba.Is_Deleted = 0
-                            AND inv.invoice_num BETWEEN @P_Invoice_Number_From AND @P_Invoice_Number_To
-      JOIN   CapsPay.Cl_project p ON ba.Project_Id = p.Project_Id
-      JOIN   CapsPay.Cl_client c ON p.Client_Id = c.Client_Id;
+      SELECT c.client_id AS idclient,
+             COALESCE(p.cost_group_id, c.cost_group_id) AS idCost_group
+      FROM   Capspay.Pr_Invoice inv
+      JOIN   Capspay.Pa_Batch ba ON inv.invoice_id = ba.invoice_id
+                                    AND inv.is_deleted = 0
+                                    AND ba.is_deleted = 0
+                                    AND inv.invoice_num BETWEEN @P_Invoice_Number_From AND @P_Invoice_Number_To
+      JOIN   Capspay.Cl_Project p ON ba.project_id = p.project_id
+      JOIN   Capspay.Cl_Client c ON p.client_id = c.client_id;
 
       CREATE TABLE #t_cost_codes
         (
@@ -531,40 +533,40 @@ AS
                    idoverhead_type,
                    overhead_type)
       SELECT     DISTINCT
-                 pr.Client_Id AS idclient,
-                 cgo.Cost_Group_Id AS idcost_group,
-                 cgo.Eor_Id AS ideor,
+                 pr.client_id AS idclient,
+                 cgo.cost_group_id AS idcost_group,
+                 cgo.eor_id AS ideor,
                  cc.tk1_val,
                  cgo.tk1_val AS tk1_val_fringe,
-                 cat.Cat_Type_Id AS idcat_type,
+                 cat.cat_type_id AS idcat_type,
                  cat.cat_type,
-                 coh.Overhead_Type_Id AS idoverhead_type,
+                 coh.overhead_type_id AS idoverhead_type,
                  coh.overhead_type
-      FROM       CapsPay.Cl_client cl
-      JOIN       CapsPay.Cl_project pr ON cl.Client_Id = pr.Client_Id
-                                  AND cl.Is_Deleted = 0
-                                  AND pr.Is_Deleted = 0
-      JOIN       CapsPay.Cc_cost_group cg ON cg.Cost_Group_Id = COALESCE(pr.Cost_Group_Id, cl.Cost_Group_Id)
-                                     AND cg.Eor_Id = cl.Eor_Id
-      JOIN       CapsPay.Cc_cost_group_detail cgd ON cg.Cost_Group_Id = cgd.Cost_Group_Id
-                                             AND cgd.Cost_Group_Id = COALESCE(pr.Cost_Group_Id, cl.Cost_Group_Id)
-                                             AND cg.Is_Deleted = 0
-                                             AND cgd.Is_Deleted = 0
-      JOIN       CapsPay.Cc_cat_type cat ON cgd.Cat_Type_Id = cat.Cat_Type_Id
-                                    AND cg.Eor_Id = cat.Eor_Id
-                                    AND cat.Is_Deleted = 0
-      JOIN       CapsPay.Cc_cost_group_overhead cgo ON cgo.Cat_Type_Id = cat.Cat_Type_Id
-                                               AND cgo.Cost_Group_Id = COALESCE(pr.Cost_Group_Id, cl.Cost_Group_Id)
-                                               AND cgo.Eor_Id = cat.Eor_Id
-                                               AND cgo.Is_Deleted = 0
-      INNER JOIN CapsPay.Cc_overhead_type coh ON coh.Eor_Id = cl.Eor_Id
-                                         AND coh.Is_Deleted = 0
-                                         AND coh.Overhead_Type_Id = cgo.Overhead_Type_Id
-      INNER JOIN CapsPay.Cc_cost_code cc ON cc.Cost_Code_Id = cgd.Cost_Code_Id
-                                    AND cc.Is_Deleted = 0
-                                    AND cc.Eor_Id = cg.Eor_Id
-      JOIN       #t_cost_group ON cl.Client_Id = #t_cost_group.idclient
-                                  AND cgo.Cost_Group_Id = #t_cost_group.idcost_group;
+      FROM       Capspay.Cl_Client cl
+      JOIN       Capspay.Cl_Project pr ON cl.client_id = pr.client_id
+                                          AND cl.is_deleted = 0
+                                          AND pr.is_deleted = 0
+      JOIN       Capspay.Cc_Cost_Group cg ON cg.cost_group_id = COALESCE(pr.cost_group_id, cl.cost_group_id)
+                                             AND cg.eor_id = cl.eor_id
+      JOIN       Capspay.Cc_Cost_Group_Detail cgd ON cg.cost_group_id = cgd.cost_group_id
+                                                     AND cgd.cost_group_id = COALESCE(pr.cost_group_id, cl.cost_group_id)
+                                                     AND cg.is_deleted = 0
+                                                     AND cgd.is_deleted = 0
+      JOIN       Capspay.Cc_Cat_Type cat ON cgd.cat_type_id = cat.cat_type_id
+                                            AND cg.eor_id = cat.eor_id
+                                            AND cat.is_deleted = 0
+      JOIN       Capspay.Cc_Cost_Group_Overhead cgo ON cgo.cat_type_id = cat.cat_type_id
+                                                       AND cgo.cost_group_id = COALESCE(pr.cost_group_id, cl.cost_group_id)
+                                                       AND cgo.eor_id = cat.eor_id
+                                                       AND cgo.is_deleted = 0
+      INNER JOIN Capspay.Cc_Overhead_Type coh ON coh.eor_id = cl.eor_id
+                                                 AND coh.is_deleted = 0
+                                                 AND coh.overhead_type_id = cgo.overhead_type_id
+      INNER JOIN Capspay.Cc_Cost_Code cc ON cc.cost_code_id = cgd.cost_code_id
+                                            AND cc.is_deleted = 0
+                                            AND cc.eor_id = cg.eor_id
+      JOIN       #t_cost_group ON cl.client_id = #t_Cost_Group.idclient
+                                  AND cgo.cost_group_id = #t_Cost_Group.idcost_group;
 
       DELETE FROM #tworking
       WHERE  transaction_amount = 0;
@@ -587,82 +589,197 @@ AS
                                record_type
                            END;
 
-	  SELECT DISTINCT 
-			idtimecard_header, idtimecard_day, 
-			idscheduleoccupation, tk1_val,
-			tk2_val, tk3_val, tk4_val, 
-			tk5_val, tk6_val, tk7_val, 
-			tk8_val, tk9_val, tk10_val
-	  INTO #tcostcodes
-	  FROM #tworking
-	  WHERE record_type = 'Earnings';
+      SELECT DISTINCT
+             idtimecard_header,
+             idtimecard_day,
+             idscheduleoccupation,
+             tk1_val,
+             tk2_val,
+             tk3_val,
+             tk4_val,
+             tk5_val,
+             tk6_val,
+             tk7_val,
+             tk8_val,
+             tk9_val,
+             tk10_val
+      INTO   #tcostcodes
+      FROM   #tworking
+      WHERE  record_type = 'Earnings';
 
-	  CREATE INDEX idx_tch_tcd ON #tcostcodes (idtimecard_header, idtimecard_day, idscheduleoccupation);
+      CREATE INDEX Idx_tch_tcd
+        ON #tcostcodes (idtimecard_header, idtimecard_day, idscheduleoccupation);
 
-	  SELECT 
-  		  #tcostcodes.idtimecard_day,
-		  tcd.Timecard_Header_Id AS idTimecard_Header,
-		  tcd.Schedule_Occupation_Id AS idScheduleOccupation, 
-		  tcd.tk1_val, tcd.tk2_val,
-		  tcd.tk3_val, tcd.tk4_val,
-		  tcd.tk5_val, tcd.tk6_val,
-		  tcd.tk7_val, tcd.tk8_val,
-		  tcd.tk9_val, tcd.tk10_val
-	  INTO #tcostcodes_tcd
-	  FROM #tcostcodes
-	  JOIN CapsPay.Tc_Timecard_Day tcd 
-		ON  #tcostcodes.idtimecard_header = tcd.Timecard_Header_Id
-			AND #tcostcodes.idtimecard_day = tcd.Timecard_Day_Id
-			AND tcd.Is_Deleted = 0
-	  GROUP BY
-  		  #tcostcodes.idtimecard_day, 
-		  tcd.Timecard_Header_Id, 
-		  tcd.Schedule_Occupation_Id, 
-		  tcd.tk1_val, tcd.tk2_val,
-		  tcd.tk3_val, tcd.tk4_val,
-		  tcd.tk5_val, tcd.tk6_val,
-		  tcd.tk7_val, tcd.tk8_val,
-		  tcd.tk9_val, tcd.tk10_val
+      SELECT #tcostcodes.idtimecard_day,
+             tcd.timecard_header_id AS idTimecard_Header,
+             tcd.schedule_occupation_id AS idScheduleOccupation,
+             tcd.tk1_val,
+             tcd.tk2_val,
+             tcd.tk3_val,
+             tcd.tk4_val,
+             tcd.tk5_val,
+             tcd.tk6_val,
+             tcd.tk7_val,
+             tcd.tk8_val,
+             tcd.tk9_val,
+             tcd.tk10_val
+      INTO   #tcostcodes_tcd
+      FROM   #tcostcodes
+      JOIN   Capspay.Tc_Timecard_Day tcd ON #tcostcodes.idtimecard_header = tcd.timecard_header_id
+                                            AND #tcostcodes.idtimecard_day = tcd.timecard_day_id
+                                            AND tcd.is_deleted = 0
+      GROUP  BY
+        #tcostcodes.idtimecard_day,
+        tcd.timecard_header_id,
+        tcd.schedule_occupation_id,
+        tcd.tk1_val,
+        tcd.tk2_val,
+        tcd.tk3_val,
+        tcd.tk4_val,
+        tcd.tk5_val,
+        tcd.tk6_val,
+        tcd.tk7_val,
+        tcd.tk8_val,
+        tcd.tk9_val,
+        tcd.tk10_val
 
-	  CREATE INDEX idx_tch_tcd_tcd ON #tcostcodes_tcd (idtimecard_header, idtimecard_day, idscheduleoccupation);
+      CREATE INDEX Idx_tch_tcd_tcd
+        ON #tcostcodes_tcd (idtimecard_header, idtimecard_day, idscheduleoccupation);
 
-	  UPDATE #tworking
-		SET #tworking.tk1_val = CASE WHEN LEN(RTRIM(#tworking.tk1_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk1_val, #tworking.tk1_val, '') ELSE #tworking.tk1_val END,
-			#tworking.tk2_val = CASE WHEN LEN(RTRIM(#tworking.tk2_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk2_val, #tworking.tk2_val, '') ELSE #tworking.tk2_val END,
-			#tworking.tk3_val = CASE WHEN LEN(RTRIM(#tworking.tk3_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk3_val, #tworking.tk3_val, '') ELSE #tworking.tk3_val END,
-			#tworking.tk4_val = CASE WHEN LEN(RTRIM(#tworking.tk4_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk4_val, #tworking.tk4_val, '') ELSE #tworking.tk4_val END,
-			#tworking.tk5_val = CASE WHEN LEN(RTRIM(#tworking.tk5_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk5_val, #tworking.tk5_val, '') ELSE #tworking.tk5_val END,
-			#tworking.tk6_val = CASE WHEN LEN(RTRIM(#tworking.tk6_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk6_val, #tworking.tk6_val, '') ELSE #tworking.tk6_val END,
-			#tworking.tk7_val = CASE WHEN LEN(RTRIM(#tworking.tk7_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk7_val, #tworking.tk7_val, '') ELSE #tworking.tk7_val END,
-			#tworking.tk8_val = CASE WHEN LEN(RTRIM(#tworking.tk8_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk8_val, #tworking.tk8_val, '') ELSE #tworking.tk8_val END,
-			#tworking.tk9_val = CASE WHEN LEN(RTRIM(#tworking.tk9_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk9_val, #tworking.tk9_val, '') ELSE #tworking.tk9_val END,
-			#tworking.tk10_val = CASE WHEN LEN(RTRIM(#tworking.tk10_val)) = 0 THEN COALESCE(#tcostcodes_tcd.tk10_val, #tworking.tk10_val, '') ELSE #tworking.tk10_val END
-	  FROM #tworking
-	  JOIN #tcostcodes_tcd ON #tworking.idtimecard_header = #tcostcodes_tcd.idtimecard_header
-		AND #tworking.idtimecard_day = #tcostcodes_tcd.idtimecard_day
-		AND #tworking.idscheduleoccupation = #tcostcodes_tcd.idscheduleoccupation
---		AND (is_vacation = 1 or is_holiday = 1);
+      UPDATE #tworking
+      SET    #tworking.tk1_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk1_val)) = 0 THEN
+                                     COALESCE(#tcostcodes_Tcd.tk1_val, #tworking.tk1_val, '')
+                                   ELSE
+                                     #tworking.tk1_val
+                                 END,
+             #tworking.tk2_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk2_val)) = 0 THEN
+                                     COALESCE(#tcostcodes_Tcd.tk2_val, #tworking.tk2_val, '')
+                                   ELSE
+                                     #tworking.tk2_val
+                                 END,
+             #tworking.tk3_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk3_val)) = 0 THEN
+                                     COALESCE(#tcostcodes_Tcd.tk3_val, #tworking.tk3_val, '')
+                                   ELSE
+                                     #tworking.tk3_val
+                                 END,
+             #tworking.tk4_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk4_val)) = 0 THEN
+                                     COALESCE(#tcostcodes_Tcd.tk4_val, #tworking.tk4_val, '')
+                                   ELSE
+                                     #tworking.tk4_val
+                                 END,
+             #tworking.tk5_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk5_val)) = 0 THEN
+                                     COALESCE(#tcostcodes_Tcd.tk5_val, #tworking.tk5_val, '')
+                                   ELSE
+                                     #tworking.tk5_val
+                                 END,
+             #tworking.tk6_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk6_val)) = 0 THEN
+                                     COALESCE(#tcostcodes_Tcd.tk6_val, #tworking.tk6_val, '')
+                                   ELSE
+                                     #tworking.tk6_val
+                                 END,
+             #tworking.tk7_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk7_val)) = 0 THEN
+                                     COALESCE(#tcostcodes_Tcd.tk7_val, #tworking.tk7_val, '')
+                                   ELSE
+                                     #tworking.tk7_val
+                                 END,
+             #tworking.tk8_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk8_val)) = 0 THEN
+                                     COALESCE(#tcostcodes_Tcd.tk8_val, #tworking.tk8_val, '')
+                                   ELSE
+                                     #tworking.tk8_val
+                                 END,
+             #tworking.tk9_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk9_val)) = 0 THEN
+                                     COALESCE(#tcostcodes_Tcd.tk9_val, #tworking.tk9_val, '')
+                                   ELSE
+                                     #tworking.tk9_val
+                                 END,
+             #tworking.tk10_val = CASE
+                                    WHEN LEN(RTRIM(#tworking.tk10_val)) = 0 THEN
+                                      COALESCE(#tcostcodes_Tcd.tk10_val, #tworking.tk10_val, '')
+                                    ELSE
+                                      #tworking.tk10_val
+                                  END
+      FROM   #tworking
+             JOIN #tcostcodes_tcd ON #tworking.idtimecard_header = #tcostcodes_Tcd.idtimecard_header
+                                     AND #tworking.idtimecard_day = #tcostcodes_Tcd.idtimecard_day
+                                     AND #tworking.idscheduleoccupation = #tcostcodes_Tcd.idscheduleoccupation
 
-
-	  UPDATE #tworking
-		SET #tworking.tk1_val = CASE WHEN LEN(RTRIM(#tworking.tk1_val)) = 0 THEN COALESCE(#tcostcodes.tk1_val, #tworking.tk1_val, '') ELSE #tworking.tk1_val END,
-			#tworking.tk2_val = CASE WHEN LEN(RTRIM(#tworking.tk2_val)) = 0 THEN COALESCE(#tcostcodes.tk2_val, #tworking.tk2_val, '') ELSE #tworking.tk2_val END,
-			#tworking.tk3_val = CASE WHEN LEN(RTRIM(#tworking.tk3_val)) = 0 THEN COALESCE(#tcostcodes.tk3_val, #tworking.tk3_val, '') ELSE #tworking.tk3_val END,
-			#tworking.tk4_val = CASE WHEN LEN(RTRIM(#tworking.tk4_val)) = 0 THEN COALESCE(#tcostcodes.tk4_val, #tworking.tk4_val, '') ELSE #tworking.tk4_val END,
-			#tworking.tk5_val = CASE WHEN LEN(RTRIM(#tworking.tk5_val)) = 0 THEN COALESCE(#tcostcodes.tk5_val, #tworking.tk5_val, '') ELSE #tworking.tk5_val END,
-			#tworking.tk6_val = CASE WHEN LEN(RTRIM(#tworking.tk6_val)) = 0 THEN COALESCE(#tcostcodes.tk6_val, #tworking.tk6_val, '') ELSE #tworking.tk6_val END,
-			#tworking.tk7_val = CASE WHEN LEN(RTRIM(#tworking.tk7_val)) = 0 THEN COALESCE(#tcostcodes.tk7_val, #tworking.tk7_val, '') ELSE #tworking.tk7_val END,
-			#tworking.tk8_val = CASE WHEN LEN(RTRIM(#tworking.tk8_val)) = 0 THEN COALESCE(#tcostcodes.tk8_val, #tworking.tk8_val, '') ELSE #tworking.tk8_val END,
-			#tworking.tk9_val = CASE WHEN LEN(RTRIM(#tworking.tk9_val)) = 0 THEN COALESCE(#tcostcodes.tk9_val, #tworking.tk9_val, '') ELSE #tworking.tk9_val END,
-			#tworking.tk10_val = CASE WHEN LEN(RTRIM(#tworking.tk10_val)) = 0 THEN COALESCE(#tcostcodes.tk10_val, #tworking.tk10_val, '') ELSE #tworking.tk10_val END
-	  FROM #tworking
-	  JOIN #tcostcodes ON #tworking.idtimecard_header = #tcostcodes.idtimecard_header
-		AND #tworking.idtimecard_day = #tcostcodes.idtimecard_day
-		AND #tworking.idscheduleoccupation = #tcostcodes.idscheduleoccupation
-		AND (is_vacation = 1 or is_holiday = 1);
-
-
-
+      --		AND (is_vacation = 1 or is_holiday = 1);
+      UPDATE #tworking
+      SET    #tworking.tk1_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk1_val)) = 0 THEN
+                                     COALESCE(#tcostcodes.tk1_val, #tworking.tk1_val, '')
+                                   ELSE
+                                     #tworking.tk1_val
+                                 END,
+             #tworking.tk2_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk2_val)) = 0 THEN
+                                     COALESCE(#tcostcodes.tk2_val, #tworking.tk2_val, '')
+                                   ELSE
+                                     #tworking.tk2_val
+                                 END,
+             #tworking.tk3_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk3_val)) = 0 THEN
+                                     COALESCE(#tcostcodes.tk3_val, #tworking.tk3_val, '')
+                                   ELSE
+                                     #tworking.tk3_val
+                                 END,
+             #tworking.tk4_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk4_val)) = 0 THEN
+                                     COALESCE(#tcostcodes.tk4_val, #tworking.tk4_val, '')
+                                   ELSE
+                                     #tworking.tk4_val
+                                 END,
+             #tworking.tk5_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk5_val)) = 0 THEN
+                                     COALESCE(#tcostcodes.tk5_val, #tworking.tk5_val, '')
+                                   ELSE
+                                     #tworking.tk5_val
+                                 END,
+             #tworking.tk6_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk6_val)) = 0 THEN
+                                     COALESCE(#tcostcodes.tk6_val, #tworking.tk6_val, '')
+                                   ELSE
+                                     #tworking.tk6_val
+                                 END,
+             #tworking.tk7_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk7_val)) = 0 THEN
+                                     COALESCE(#tcostcodes.tk7_val, #tworking.tk7_val, '')
+                                   ELSE
+                                     #tworking.tk7_val
+                                 END,
+             #tworking.tk8_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk8_val)) = 0 THEN
+                                     COALESCE(#tcostcodes.tk8_val, #tworking.tk8_val, '')
+                                   ELSE
+                                     #tworking.tk8_val
+                                 END,
+             #tworking.tk9_val = CASE
+                                   WHEN LEN(RTRIM(#tworking.tk9_val)) = 0 THEN
+                                     COALESCE(#tcostcodes.tk9_val, #tworking.tk9_val, '')
+                                   ELSE
+                                     #tworking.tk9_val
+                                 END,
+             #tworking.tk10_val = CASE
+                                    WHEN LEN(RTRIM(#tworking.tk10_val)) = 0 THEN
+                                      COALESCE(#tcostcodes.tk10_val, #tworking.tk10_val, '')
+                                    ELSE
+                                      #tworking.tk10_val
+                                  END
+      FROM   #tworking
+             JOIN #tcostcodes ON #tworking.idtimecard_header = #tcostcodes.idtimecard_header
+                                 AND #tworking.idtimecard_day = #tcostcodes.idtimecard_day
+                                 AND #tworking.idscheduleoccupation = #tcostcodes.idscheduleoccupation
+                                 AND (is_vacation = 1
+                                       OR is_holiday = 1);
 
       UPDATE #tworking
       SET    work_date = check_date
@@ -715,7 +832,7 @@ AS
                    handling_fee,
                    phw,
                    week_ending_date,
-				   work_state)
+                   work_state)
       SELECT record_type,
              invoice_number,
              invoice_date,
@@ -768,17 +885,18 @@ AS
              isnull(handling_fee, 0) AS phw,
              isnull(phw, 0) AS phw,
              week_ending_date,
-			 work_state
+             work_state
       FROM   #tworking
 
       ALTER TABLE #tresult
         ADD is_negative_line SMALLINT DEFAULT 1;
 
       UPDATE #tresult
-      SET    is_negative_line = 1 
+      SET    is_negative_line = 1
 
-
-	  UPDATE #tresult SET fringe_code='DEDUCTION' WHERE ISNULL(fringe_code, '') = '';
+      UPDATE #tresult
+      SET    fringe_code = 'DEDUCTION'
+      WHERE  isnull(fringe_code, '') = '';
 
       SELECT record_type,
              invoice_number,
@@ -819,7 +937,7 @@ AS
              SUM(phw) AS phw,
              week_ending_date,
              is_negative_line,
-			 work_state
+             work_state
       INTO   #tresultfinal
       FROM   #tresult
       GROUP  BY
@@ -851,7 +969,7 @@ AS
         employee_zip,
         week_ending_date,
         is_negative_line,
-		work_state;
+        work_state;
 
       INSERT #texport
              (record_order,
@@ -859,51 +977,49 @@ AS
       SELECT 1 AS record_order,
              concat('', LEFT(isnull(#tresultfinal.invoice_number, '')
                              + REPLICATE(' ', 10), 10), @Field_Delimiter, (CASE
-                                                                                  WHEN #tresultfinal.work_date IS NULL THEN
-                                                                                    SPACE(8)
-                                                                                  ELSE
-                                                                                    format(#tresultfinal.work_date, 'MMddyyyy')
-                                                                                END), @Field_Delimiter,
-             CapsPay.rpad(concat('XXX-XX-', RIGHT(isnull(#tresultfinal.formatted_social_security, ''), 4)), 11, ' '), @Field_Delimiter, LEFT((CASE
-                                                                                                                                                 WHEN #tresultfinal.week_ending_date IS NULL THEN
-                                                                                                                                                   concat('WE0000-', UPPER(record_type))
-                                                                                                                                                 ELSE
-                                                                                                                                                   concat('WE', format(#tresultfinal.week_ending_date,
-                                                                                                                                                                'MMdd')
-                                                                                                                                                   , '-',
-                                                                                                                                                   UPPER(record_type))
-                                                                                                                                               END) + REPLICATE(' ', 25), 25),
-             LEFT(isnull(CONVERT(VARCHAR, #tresultfinal.earnings_amount), '')
-                  + REPLICATE(' ', 16), 16), @Field_Delimiter,
-             LEFT(isnull(#tresultfinal.employee_name, '')
-                  + REPLICATE(' ', 100), 100), @Field_Delimiter, 
-             CASE
-               WHEN record_type IN ('vacation', 'vacation payout', 'holiday', 'holiday payout') THEN
-                 'F'
-               ELSE
-                 LEFT(isnull(record_type, '') + REPLICATE(' ', 1), 1)
-             END, @Field_Delimiter,			
-             (CASE
-                WHEN #tresultfinal.week_ending_date IS NULL THEN
-                  SPACE(8)
-                ELSE
-                  format(#tresultfinal.week_ending_date, 'MMddyyyy')
-              END), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk1_val)), '')
-                                                + REPLICATE(' ', 20), 20), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk4_val)), '')
-                                                                                                       + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(
-             isnull(LTRIM(RTRIM(#tresultfinal.tk3_val)), '')
-             + REPLICATE(' ', 15), 15), @Field_Delimiter
-             , LEFT(
+                                                                             WHEN #tresultfinal.work_date IS NULL THEN
+                                                                               SPACE(8)
+                                                                             ELSE
+                                                                               format(#tresultfinal.work_date, 'MMddyyyy')
+                                                                           END), @Field_Delimiter, Capspay.rpad(concat('XXX-XX-', RIGHT(isnull(#tresultfinal.formatted_social_security, ''), 4)), 11,
+                                                                                                   ' ')
+             ,
+             @Field_Delimiter, LEFT((CASE
+             WHEN #tresultfinal.week_ending_date IS NULL THEN
+               concat('WE0000-', UPPER(record_type))
+             ELSE
+               concat('WE', format(#tresultfinal.week_ending_date, 'MMdd'), '-', UPPER(record_type))
+             END) + REPLICATE(' ', 25), 25), LEFT(isnull(CONVERT(VARCHAR, #tresultfinal.earnings_amount), '')
+                                                  + REPLICATE(' ', 16), 16), @Field_Delimiter, LEFT(isnull(#tresultfinal.employee_name, '')
+                                                                                                    + REPLICATE(' ', 100), 100), @Field_Delimiter, CASE
+                                                                                                                                                     WHEN record_type IN ('vacation', 'vacation payout',
+                                                                                                                                                                          'holiday',
+                                                                                                                                                                          'holiday payout') THEN
+                                                                                                                                                       'F'
+                                                                                                                                                     ELSE
+             LEFT(isnull(record_type, '') + REPLICATE(' ', 1), 1)
+                                                                                                                                                   END, @Field_Delimiter, (CASE
+                                                                                                                                                                             WHEN
+             #tresultfinal.week_ending_date IS NULL THEN
+                                                                                                                                                                               SPACE(8)
+                                                                                                                                                                             ELSE
+             format(#tresultfinal.week_ending_date, 'MMddyyyy')
+                                                                                                                                                                           END), @Field_Delimiter, LEFT(
+             isnull(LTRIM(RTRIM(#tresultfinal.tk1_val)), '')
+             + REPLICATE(' ', 20), 20), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk4_val)), '')
+                                                               + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk3_val)), '')
+                                                                                                                 + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(
              isnull(LTRIM(RTRIM(#tresultfinal.tk2_val)), '')
-             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk5_val)), '')
-                                                                    + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk6_val)), '')
-                                                                                                                           + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(
-             isnull(LTRIM(RTRIM(#tresultfinal.tk7_val)), '')
-             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk8_val)), '')
-             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk9_val)), '')
-                                                                    + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk10_val)), '')
-                                                                                                                         + REPLICATE(' ', 15), 15), @Field_Delimiter,
-             '')
+             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(
+             isnull(LTRIM(RTRIM(#tresultfinal.tk5_val)), '')
+             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk6_val)), '')
+                                                               + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk7_val)), '')
+                                                                                                                 + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(
+             isnull(LTRIM(RTRIM(#tresultfinal.tk8_val)), '')
+             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(
+             isnull(LTRIM(RTRIM(#tresultfinal.tk9_val)), '')
+             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(LTRIM(RTRIM(#tresultfinal.tk10_val)), '')
+                                                               + REPLICATE(' ', 15), 15), @Field_Delimiter, '')
       FROM   #tresultfinal
       WHERE  record_type IN ('earnings', 'vacation', 'vacation payout', 'holiday', 'holiday payout')
              AND earnings_amount != 0
@@ -911,89 +1027,80 @@ AS
         #tresultfinal.invoice_number,
         #tresultfinal.social_security,
         #tresultfinal.work_date,
-		#tresultfinal.tk1_val;
+        #tresultfinal.tk1_val;
 
       INSERT #texport
              (record_order,
               data_record)
       SELECT 2 AS record_order,
              concat(LEFT(isnull(#tresult.invoice_number, '')
-                         + REPLICATE(' ', 10), 10), @Field_Delimiter, 
-             (CASE
-                WHEN #tresult.work_date IS NULL THEN
-                  SPACE(8)
-                ELSE
-                  format(#tresult.work_date, 'MMddyyyy')
-              END), @Field_Delimiter,
-             LEFT(concat(concat('XXX-XX-', RIGHT(RTRIM(isnull(#tresult.formatted_social_security, '')), 4)), REPLICATE(' ', 11)), 11), @Field_Delimiter, LEFT(concat((CASE
-                                                                                                                                                                             WHEN
-                                                                                                                                                                   MAX(#tresult.week_ending_date) IS
-                                                                                                                                                                   NULL THEN
-                                                                                                                                                                               'WE0000-'
-                                                                                                                                                                             ELSE
-                                                                                                                                                                               concat('WE', format(
-  MAX(#tresult.week_ending_date),
-               'MMdd'
-               ), '-')
-  END), REPLICATE(' ', 7)), 7),
-  CapsPay.rpad(isnull(#tresult.fringe_code, ''), 18, ' '), @Field_Delimiter,
-  CapsPay.rpad(isnull(CONVERT(VARCHAR, SUM(#tresult.transaction_amount)), ''), 16, ' '), @Field_Delimiter,
-  CapsPay.rpad(isnull(#tresult.employee_name, ''), 100, ' '), @Field_Delimiter,
-  LEFT(isnull('F', '') + REPLICATE(' ', 1), 1), @Field_Delimiter, 
-  (CASE
-  WHEN CONVERT(VARCHAR, MAX(#tresult.week_ending_date)) IS NULL THEN
-  SPACE(8)
-  ELSE
-  format(MAX(#tresult.week_ending_date), 'MMddyyyy')
-  END), @Field_Delimiter, LEFT(isnull((#tresult.tk1_val_fringe), '')
-  + REPLICATE(' ', 20), 20), 
-  @Field_Delimiter, LEFT(isnull(MAX(#tresult.tk4_val), '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(#tresult.tk3_val), '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(#tresult.tk2_val, '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter,
-  LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk5_val))), '')
-  +
-  REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk6_val))), '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk7_val))), '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(
-  isnull(MAX(LTRIM(RTRIM(#tresult.tk8_val))), '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk9_val))), '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk10_val))), '')
-  + REPLICATE(' ', 15), 15), @Field_Delimiter, '')   FROM   #tresult
-  WHERE  #tresult.record_type IN('Billing', 'Fringe', 'BatchBilling')
-  GROUP  BY
-  #tresult.invoice_number,
-  #tresult.pono,
-  #tresult.tk1_val_fringe,
-  #tresult.formatted_social_security,
-  #tresult.fringe_code,
-  #tresult.employee_name,
-  #tresult.invoice_date,
-  (CASE
-  WHEN #tresult.work_date IS NULL THEN
-  SPACE(8)
-  ELSE
-  format(#tresult.work_date, 'MMddyyyy')
-  END),
-  #tresult.tk1_val,
-  #tresult.tk2_val,
-  #tresult.is_negative_line.
-  #tresult.check_number,
-  #tresult.check_date,
-  #tresult.work_state
-  HAVING
-  SUM(#tresult.transaction_amount) != 0
-  ORDER  BY
-  #tresult.invoice_number,
-  #tresult.formatted_social_security,
-  #tresult.fringe_code,
-  #tresult.tk1_val,
-  (CASE
-  WHEN #tresult.work_date IS NULL THEN
-  SPACE(8)
-  ELSE
-  format(#tresult.work_date, 'MMddyyyy')
-  END);
+                         + REPLICATE(' ', 10), 10), @Field_Delimiter, (CASE
+                                                                         WHEN #tresult.work_date IS NULL THEN
+                                                                           SPACE(8)
+                                                                         ELSE
+                                                                           format(#tresult.work_date, 'MMddyyyy')
+                                                                       END), @Field_Delimiter, LEFT(concat(concat('XXX-XX-', RIGHT(RTRIM(isnull(#tresult.formatted_social_security, '')), 4)),
+                                                                                                    REPLICATE(' ', 11)),
+                                                                                               11), @Field_Delimiter, LEFT(
+             concat((CASE
+                       WHEN MAX(#tresult.week_ending_date) IS NULL THEN
+                         'WE0000-'
+                       ELSE
+                         concat('WE', format(MAX(#tresult.week_ending_date), 'MMdd'), '-')
+                     END), REPLICATE(' ', 7)), 7), Capspay.rpad(isnull(#tresult.fringe_code, ''), 18, ' '), @Field_Delimiter,
+             Capspay.rpad(isnull(CONVERT(VARCHAR, SUM(#tresult.transaction_amount)), ''), 16, ' '),
+             @Field_Delimiter, Capspay.rpad(isnull(#tresult.employee_name, ''), 100, ' '), @Field_Delimiter, LEFT(isnull('F', '') + REPLICATE(' ', 1), 1), @Field_Delimiter, (CASE
+             WHEN CONVERT(VARCHAR, MAX(#tresult.week_ending_date)) IS NULL THEN
+               SPACE(8)
+             ELSE
+               format(MAX(#tresult.week_ending_date), 'MMddyyyy')
+             END), @Field_Delimiter, LEFT(isnull((#tresult.tk1_val_fringe), '')
+                                          + REPLICATE(' ', 20), 20), @Field_Delimiter, LEFT(isnull(MAX(#tresult.tk4_val), '')
+                                                                                            + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(#tresult.tk3_val), '')
+                                                                                                                                              + REPLICATE(' ', 15), 15), @Field_Delimiter,
+             LEFT(isnull(#tresult.tk2_val, '')
+                  + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk5_val))), '')
+                                                                    + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk6_val))), '')
+                                                                                                                      + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(
+             isnull(MAX(LTRIM(RTRIM(#tresult.tk7_val))), '')
+             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk8_val))), '')
+             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk9_val))), '')
+                                                               + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk10_val))), '')
+                                                                                                                 + REPLICATE(' ', 15), 15), @Field_Delimiter, '')
+      FROM   #tresult
+      WHERE  #tresult.record_type IN('Billing', 'Fringe', 'BatchBilling')
+      GROUP  BY
+        #tresult.invoice_number,
+        #tresult.pono,
+        #tresult.tk1_val_fringe,
+        #tresult.formatted_social_security,
+        #tresult.fringe_code,
+        #tresult.employee_name,
+        #tresult.invoice_date,
+        (CASE
+           WHEN #tresult.work_date IS NULL THEN
+             SPACE(8)
+           ELSE
+             format(#tresult.work_date, 'MMddyyyy')
+         END),
+        #tresult.tk1_val,
+        #tresult.tk2_val,
+        #tresult.Is_negative_line. #tresult.check_number,
+        #tresult.check_date,
+        #tresult.work_state
+      HAVING
+        SUM(#tresult.transaction_amount) != 0
+      ORDER  BY
+        #tresult.invoice_number,
+        #tresult.formatted_social_security,
+        #tresult.fringe_code,
+        #tresult.tk1_val,
+        (CASE
+           WHEN #tresult.work_date IS NULL THEN
+             SPACE(8)
+           ELSE
+             format(#tresult.work_date, 'MMddyyyy')
+         END);
 
       SELECT data_record
       FROM   #texport
@@ -1027,6 +1134,4 @@ AS
 
       IF OBJECT_ID('tempdb..#tcostcodes') IS NOT NULL
         DROP TABLE #tcostcodes;
-
-  END
-
+  END 
