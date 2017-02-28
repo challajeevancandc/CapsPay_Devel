@@ -3869,19 +3869,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
 		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
-		var formFieldValues = me.currentForm.getValues();
-		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
-		me.lookupReference('isDirectDepositCb').setValue(1);
-		formFieldValues.isDirectDeposit = 1;
-		formFieldValues.userId = Helper.getLoginData().userId;
-		if (me.currentForm.isValid() && me.isDDValid() && me.isDirectDepositValidContent(formFieldValues)) {
-			// update the record
-			if (formFieldValues.eorEmployeePaymentId != null && formFieldValues.eorEmployeePaymentId != '') {
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+		if (me.currentForm.isValid() && me.isDDValid()) {
+			var formFieldValues = me.currentForm.getValues();
+			formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
+			me.lookupReference('isDirectDepositCb').setValue(1);
+			formFieldValues.isDirectDeposit = 1;
+			formFieldValues.userId = Helper.getLoginData().userId;
+			if (me.isDirectDepositValidContent(formFieldValues)) {
+				// update the record
+				if (formFieldValues.eorEmployeePaymentId != null && formFieldValues.eorEmployeePaymentId != '') {
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				} else { // new record saving
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				}
+				me.lookupReference('deleteEorEmployeeDirectDeposit').setDisabled(true);
 			}
-			me.lookupReference('deleteEorEmployeeDirectDeposit').setDisabled(true);
 		}
 	},
 
@@ -3931,7 +3933,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		}
 		var recordCount = me.lookupReference('eorEmployeeDirectDepositGrid').getStore().getCount();
-		if (recordCount > 0) {
+		if (recordCount >= 0) {
 			if (!me.checkForGreatestLimit()) {
 				return false;
 			}
@@ -3941,7 +3943,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	isDirectDepositValidContent : function(formFieldValues) {
 		var me = this;
 		if ((formFieldValues.eorEmployeePaymentId == '' || formFieldValues.eorEmployeeId == 0) && me.checkDuplicate(formFieldValues)) {
-			Helper.showMessage('Payment Alert', "An existing Payment with the same Bank Name, Bank Route and Bank Account exists and cannot be duplicated. Please use a different Bank Account.", null, Ext.MessageBox.INFO);
+			Helper.showMessage('Payment Alert', "An existing Payment with the same Bank Name, Bank Route and Bank Account exists and cannot be duplicated.<br/>Please use a different Bank Account.", null, Ext.MessageBox.INFO);
 			me.lookupReference('bankNameDD').focus();
 			return false;
 		}
@@ -3979,11 +3981,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (me.lookupReference('limitAmount').getValue() == '0.00') {
 			me.lookupReference('sequence').setValue(10);
 		}
-		rows.add(currentSeq, me.lookupReference('limitAmount').getValue());
+		rows.add(me.lookupReference('sequence').getValue(), me.lookupReference('limitAmount').getValue());
 		seq++;
 		if (seq != rows.length) {
-			Helper.showMessage('Payment Alert', "All Payments must have unique sequence numbers and only one may be a value of 0.00.", null, Ext.MessageBox.INFO);
-			me.lookupReference('sequence').setValue(currentSeq);
+			Helper.showMessage('Payment Error', "All Payments must have unique sequence numbers and only one may be a value of 0.00.", null, Ext.MessageBox.INFO);
+//			me.lookupReference('sequence').setValue(currentSeq);
 			return false;
 		}
 		return true;
