@@ -137,13 +137,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				name : 'updateCount',
 				anchor : '70%'
 			}, {
-				xtype : 'customtextfield',
+				xtype : 'numberfield',
 				fieldLabel : 'Order of Payment',
 				labelWidth : 120,
 				minWidth : 290,
 				minValue : 1,
 				maxValue : 10,
 				value : 1,
+				hideTrigger: true,
+		        keyNavEnabled: false,
+		        mouseWheelEnabled: false,
 				reference : 'sequence',
 				name : 'sequence'
 			}, {
