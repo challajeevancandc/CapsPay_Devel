@@ -1,8 +1,13 @@
-CREATE PROCEDURE [capspay].[rp_local_tax_deposit](@Pcorp             VARCHAR(50),
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_local_tax_deposit](@Pcorp             VARCHAR(50),
                                                   @Ptaxstate         VARCHAR(2),-- Tax state    
                                                   @Plocaltax         VARCHAR(50),-- Local - city or municipality selection
-                                                  @Pclient_From      VARCHAR(MAX),
-                                                  @Pproject_From     VARCHAR(MAX),
+                                                  @Pclient_From      VARCHAR(50),
+                                                  @Pproject_From     VARCHAR(50),
                                                   @Pssn_From         VARCHAR(50),
                                                   @Pssn_To           VARCHAR(50),
                                                   @Pcheckdate_From   VARCHAR(50),
@@ -225,25 +230,32 @@ AS
 
       IF @Pclient_From IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Client: ', (SELECT STUFF((SELECT DISTINCT
-                                                                                                   CONCAT(';', icl.am_customer_num)
-                                                                                            FROM   Capspay.Cl_Client icl
-                                                                                            JOIN   #tmp_client_id ON #tmp_client_id.client_id = icl.client_id
-                                                                                            ORDER  BY
-                                                                                             CONCAT(';', icl.am_customer_num)
-                                                                                            FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ');           
+            SET @Paramstr = concat(@Paramstr, 'Client: ', @Pclient_From);
+
+            IF @Pclient_From IS NOT NULL
+               AND @Pclient_From != @Pclient_From
+              BEGIN
+                  SET @Paramstr = concat(@Paramstr, ' to ', @Pclient_From, ';    ');
+              END
+            ELSE
+              BEGIN
+                  SET @Paramstr = concat(@Paramstr, ';    ');
+              END
         END
 
       IF @Pproject_From IS NOT NULL
         BEGIN
-            SET @Paramstr = concat(@Paramstr, 'Project: ', (SELECT DISTINCT
-                                                                                      STUFF((SELECT DISTINCT
-                                                                                                    CONCAT(';', icl.proj_name)
-                                                                                             FROM   Capspay.Cl_Project icl
-                                                                                             JOIN   #tmp_project_id ON #tmp_project_id.project_id = icl.project_id
-                                                                                             ORDER  BY
-                                                                                              CONCAT(';', icl.proj_name)
-                                                                                             FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
+            SET @Paramstr = concat(@Paramstr, 'Project: ', @Pproject_From);
+
+            IF @Pproject_From IS NOT NULL
+               AND @Pproject_From != @Pproject_From
+              BEGIN
+                  SET @Paramstr = concat(@Paramstr, ' to ', @Pproject_From, ';    ');
+              END
+            ELSE
+              BEGIN
+                  SET @Paramstr = concat(@Paramstr, ';    ');
+              END
         END
 
       IF @Pssn_From IS NOT NULL
@@ -1264,8 +1276,3 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go
-
-GRANT EXECUTE ON [CapsPay].[rp_local_tax_deposit] TO [db_executor]
-
-Go 
