@@ -640,7 +640,7 @@ AS
       INNER JOIN Capspay.Hg_Contract_Type hg ON proj.contract_type_id = hg.contract_type_id
       INNER JOIN Capspay.Ax_Office office_remit ON batch.office_id = office_remit.office_id
                                                    AND office_remit.is_deleted = 0
-      INNER JOIN Capspay.Ax_Office office_inv ON COALESCE(inv_grp.office_id, batch.office_id, inv_grp.office_id) = office_inv.office_id
+      INNER JOIN Capspay.Ax_Office office_inv ON COALESCE(inv_grp.Invoice_Office_Id, batch.office_id, inv_grp.office_id) = office_inv.office_id
                                                  AND office_inv.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
                                        AND eor.is_deleted = 0
@@ -833,6 +833,3 @@ AS
         DROP TABLE #tmptotals;
   ----------------------------------------------------------------------------------------------------        
   END
-
-
-
