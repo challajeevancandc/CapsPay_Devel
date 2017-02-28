@@ -357,7 +357,7 @@ AS
            ccustprdno                VARCHAR(20),
            cprddesc                  VARCHAR(40),
            ccostdesc                 VARCHAR(40),
-           cempyco                   VARCHAR(40),
+           cempyco                   VARCHAR(100),
            cfedid                    VARCHAR(11),
            process_center_name       VARCHAR(50),
            pc_addr_line_1            VARCHAR(50),
