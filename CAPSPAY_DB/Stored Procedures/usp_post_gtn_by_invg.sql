@@ -50,6 +50,7 @@ AS
                             COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id) AS project_location_id,
                             COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id) AS occupation_id,
                             ISNULL(tcg.schedule_occupation_id, tcd.schedule_occupation_id) AS schedule_occupation_id,
+					   tcg.Work_Start_Date,
                             tcg.work_state,
                             tcg.g_gross AS pay_amount,
                             tcg.pay_type_id,
@@ -77,6 +78,7 @@ AS
                             ISNULL(tcg.project_location_id, tch.project_location_id) AS project_location_id,
                             COALESCE(tcg.occupation_id, tch.occupation_id) AS occupation_id,
                             tcg.schedule_occupation_id,
+					   tcg.Work_Start_Date,
                             tcg.work_state,
                             tcg.g_gross AS pay_amount,
                             tcg.pay_type_id,
@@ -106,6 +108,7 @@ AS
                             ISNULL(tce.project_location_id, tch.project_location_id) AS project_location_id,
                             tch.occupation_id,
                             tce.schedule_occupation_id,
+					   tce.Expense_Date,
                             tce.work_state AS work_state,
                             tce.expense_amount AS pay_amount,
                             tce.pay_type_id,
@@ -131,6 +134,7 @@ AS
                              tch.project_location_id,
                              tch.occupation_id,
                              tco.schedule_occupation_id,
+					    tco.other_pay_date,
                              tco.work_state AS work_state,
                              tco.other_pay_total_gross AS pay_amount,
                              tco.pay_type_id,
@@ -160,6 +164,26 @@ AS
 
           CREATE INDEX Ix_#tmp_gross_lines_project_location_id
             ON #tmp_gross_lines(project_location_id)
+
+	   --For PAI, non US employees Sui State for workers comp validation below.
+	   SELECT DISTINCT w4fed.Eor_Employee_Id,w4fed.Sui_State
+	   INTO #tmp_employee_sui_state
+	   FROM capspay.Eo_Eor_Employee_W4_Fed w4fed
+	   INNER JOIN
+	   (SELECT w4fed.eor_employee_id,MAX(w4fed.effective_date) AS w4fed_effective_date
+	   FROM #tmp_gross_lines tcg
+	   INNER JOIN capspay.tc_timecard_header tch ON tcg.timecard_header_id=tch.timecard_header_id and tch.is_deleted=0
+	   INNER JOIN capspay.ps_pay_sheet ps ON tch.pay_sheet_id=ps.pay_sheet_id AND ps.is_deleted=0
+	   INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = Ps.eor_employee_id
+									   AND Emp.is_deleted = 0
+	   INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON Emp.eor_employee_id = Emp_addr.eor_employee_id
+												    AND Emp_addr.eor_employee_address_id = Ps.eor_employee_address_res_id
+												    AND Emp_addr.is_deleted = 0
+	   INNER JOIN capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.eor_employee_id=emp.eor_employee_id AND w4fed.effective_date<=tcg.work_start_date AND w4fed.is_deleted=0		  
+	   WHERE ISNULL(emp_addr.country,'')!='USA' AND ISNULL(emp_addr.State,'')=''
+	   GROUP BY w4fed.eor_employee_id) as max_w4fed on max_w4fed.eor_employee_id=w4fed.eor_employee_id and   w4fed.is_deleted=0 AND max_w4fed.w4fed_effective_date=w4fed.Effective_Date
+
+	   CREATE INDEX IX_#tmp_employee_sui_state ON #tmp_employee_sui_state(#tmp_employee_sui_state) INCLUDE(Sui_State)
 
           SELECT     Ps.eor_employee_id,
                      CASE
@@ -225,7 +249,7 @@ AS
                        WHEN Ig.eor_id = 1 THEN
                          Tcb.work_state
                        ELSE
-                         Emp_addr.state
+                         ISNULL(Emp_addr.state,sui_state.Sui_State)
                      END AS Work_state
           INTO       #tmp_employee_wc_billed
           FROM       Capspay.Ps_Pay_Sheet ps
@@ -237,7 +261,8 @@ AS
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
           INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp tcb ON Tcb.timecard_header_id = Tch.timecard_header_id
                                                                      AND Tcb.is_deleted = 0
-          WHERE      Ps.is_deleted = 0
+          LEFT JOIN #tmp_employee_sui_state sui_state ON sui_state.Eor_Employee_Id = ps.Eor_Employee_Id
+		WHERE      Ps.is_deleted = 0
                      AND Emp.is_deleted = 0
                      AND Ig.is_deleted = 0
                      AND Tch.is_deleted = 0
@@ -247,7 +272,7 @@ AS
             Ps.eor_employee_id,
             CASE
               WHEN Ig.eor_id = 1 THEN
-                Tcb.work_state
+                ISNULL(Emp_addr.state,sui_state.Sui_State)
               ELSE
                 Emp_addr.state
             END
