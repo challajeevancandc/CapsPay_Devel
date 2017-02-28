@@ -62,6 +62,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			Helper.showMessage('Error', 'No Checks have been selected.', null, Ext.MessageBox.ERROR);
 			return;
 		} else {
+			var totalAmount = 0;
 			for (var i = 0; i < selectedRecords.length; i++ ) {
 				var directDepositData = {};
 				directDepositData.batchId = selectedRecords[i].get('batchId');
@@ -103,10 +104,24 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				
 				directDepositData.effectiveDate = Ext.util.Format.date(new Date(effectiveDate.getValue()), Helper.getDefaultDateFormat());
 				
-				
+				totalAmount += parseFloat(directDepositData.checkAmount);
 				directDepositList.push(directDepositData);
 			}
-			me.generateDDFile(directDepositList);
+			var message = "You are going to create a DD file with Total Amount - " + totalAmount + ". Do you want to Proceed?";
+			Ext.Msg.show({
+				title : 'Confirm',
+				msg : message,
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						me.generateDDFile(directDepositList);
+					} else {
+						return;
+					}
+				}
+			});
+			
 		}
 	},
 
