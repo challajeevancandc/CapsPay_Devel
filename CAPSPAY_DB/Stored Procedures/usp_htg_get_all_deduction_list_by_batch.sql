@@ -165,7 +165,6 @@ AS
             emp.eor_employee_id,
             tch.timecard_header_id,
             un_cont.union_contract_id,
-            un_ded.union_contract_deduction_id,
             un_ded.deduction_type_id
           HAVING
             MAX(COALESCE(un_ded.effective_date, '2001-01-01')) <= MIN(tcg.work_start_date)
