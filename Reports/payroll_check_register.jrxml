@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Payroll Check Register" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="6a3babec-822f-4f4b-af48-3571fc09dfed">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="1.6528925619834747"/>
+	<property name="ireport.zoom" value="1.2396694214876032"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -250,6 +250,15 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<variable name="subTotal9" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
 		<variableExpression><![CDATA[$F{deduction_amount}]]></variableExpression>
 	</variable>
+	<variable name="subTotal10" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
+		<variableExpression><![CDATA[($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))
+	? (
+		($F{check_amount}.compareTo(BigDecimal.ZERO) < 0 || $F{deposit_amount}.compareTo(BigDecimal.ZERO) < 0)
+			? new BigDecimal(0)
+			: (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("C")) ? $F{check_amount} : $F{deposit_amount})
+	  )
+	: $F{check_amount}.add($F{deposit_amount})]]></variableExpression>
+	</variable>
 	<variable name="subTotal11" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
 		<variableExpression><![CDATA[$F{corp_gross}]]></variableExpression>
 	</variable>
@@ -327,15 +336,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<variableExpression><![CDATA[($P{pPrintParams} == null || $P{pPrintParams}.compareTo(new Boolean(false)) == 0? "" : "User: " + $F{UserName})
 + "<br>"
 + (new SimpleDateFormat("MM/dd/yyyy hh:mm a")).format(new java.util.Date())]]></variableExpression>
-	</variable>
-	<variable name="subTotal10" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate By" calculation="Sum">
-		<variableExpression><![CDATA[($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))
-	? (
-		($F{check_amount}.compareTo(BigDecimal.ZERO) < 0 || $F{deposit_amount}.compareTo(BigDecimal.ZERO) < 0)
-			? new BigDecimal(0)
-			: (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("C")) ? $F{check_amount} : $F{deposit_amount})
-	  )
-	: $F{check_amount}.add($F{deposit_amount})]]></variableExpression>
 	</variable>
 	<variable name="lineIndex" class="java.lang.Integer">
 		<variableExpression><![CDATA[Integer.valueOf($V{lineIndex}.intValue() + 1)]]></variableExpression>
