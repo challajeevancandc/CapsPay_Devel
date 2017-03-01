@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="recoup" pageWidth="1008" pageHeight="612" columnWidth="968" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="74886aea-3925-4198-a54d-86b76e08d754">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="130"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pClient_from" class="java.lang.String"/>
 	<parameter name="pInvoice_from" class="java.lang.String"/>
@@ -103,7 +103,7 @@ $P{pUserId}]]>
 			<band height="10">
 				<printWhenExpression><![CDATA[$P{pAggregateBy}.equals( "SSN" )]]></printWhenExpression>
 				<staticText>
-					<reportElement uuid="70a7e221-4c88-4983-8ccd-b58328dbddeb" x="181" y="0" width="45" height="10"/>
+					<reportElement uuid="70a7e221-4c88-4983-8ccd-b58328dbddeb" x="182" y="0" width="44" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -124,7 +124,7 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA[$V{SSN_Group_subtotal_dedAmount}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement uuid="37aa6cc3-53ad-42ac-977d-ee02676ec7c8" x="889" y="0" width="45" height="10"/>
+					<reportElement uuid="37aa6cc3-53ad-42ac-977d-ee02676ec7c8" x="900" y="0" width="45" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -176,7 +176,7 @@ $P{pUserId}]]>
 				<text><![CDATA[Customer]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="28ba34e6-cc45-495f-8c5f-8f19d772c3a7" x="82" y="62" width="99" height="10"/>
+				<reportElement uuid="28ba34e6-cc45-495f-8c5f-8f19d772c3a7" x="82" y="62" width="100" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
@@ -204,49 +204,49 @@ $P{pUserId}]]>
 				<text><![CDATA[Orig.Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="d06c6658-c3ea-43fe-b0a0-a55f0a3d3768" x="314" y="62" width="53" height="10"/>
+				<reportElement uuid="d06c6658-c3ea-43fe-b0a0-a55f0a3d3768" x="314" y="62" width="52" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Orig.Invoice	]]></text>
+				<text><![CDATA[Orig.Invoice#	]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="0dbd38de-f456-4973-9606-b174793c34a4" x="367" y="62" width="47" height="10"/>
+				<reportElement uuid="0dbd38de-f456-4973-9606-b174793c34a4" x="366" y="62" width="46" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Orig.Check#]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="963c2e1e-42cb-4474-bf65-d95269ac0538" x="554" y="62" width="56" height="10"/>
-				<textElement textAlignment="Center">
+				<reportElement uuid="963c2e1e-42cb-4474-bf65-d95269ac0538" x="554" y="62" width="57" height="10"/>
+				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Recoup Invoice ]]></text>
+				<text><![CDATA[Recoup Invoice#]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="49c433ca-3304-463d-8523-12f4637f2b21" x="415" y="62" width="42" height="10"/>
+				<reportElement uuid="49c433ca-3304-463d-8523-12f4637f2b21" x="412" y="62" width="42" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Credit Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="18703857-51ba-4e3b-8c0d-e10a73016a35" x="457" y="62" width="50" height="10"/>
-				<textElement textAlignment="Center">
+				<reportElement uuid="18703857-51ba-4e3b-8c0d-e10a73016a35" x="454" y="62" width="54" height="10"/>
+				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Credit Invoice ]]></text>
+				<text><![CDATA[Credit Invoice#]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="5c1e28b5-dd74-40a3-b297-f0f663cbec7a" x="507" y="62" width="46" height="10"/>
+				<reportElement uuid="5c1e28b5-dd74-40a3-b297-f0f663cbec7a" x="508" y="62" width="46" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Recoup Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="ffcdd83d-b0f9-460b-9ead-73465be99947" x="610" y="62" width="60" height="10"/>
+				<reportElement uuid="ffcdd83d-b0f9-460b-9ead-73465be99947" x="611" y="62" width="60" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
@@ -274,14 +274,14 @@ $P{pUserId}]]>
 				<text><![CDATA[Active?]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="2e1a03d1-6d8d-41e8-b466-f92ad9f3287d" x="825" y="62" width="64" height="10"/>
+				<reportElement uuid="2e1a03d1-6d8d-41e8-b466-f92ad9f3287d" x="825" y="62" width="75" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Inactive Reason]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="55ca2550-6ec3-41b5-b5fa-a97b9f4c38e5" x="889" y="62" width="45" height="10"/>
+				<reportElement uuid="55ca2550-6ec3-41b5-b5fa-a97b9f4c38e5" x="900" y="62" width="45" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
@@ -306,7 +306,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{am_customer_num}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="d8ac5de2-c900-4bcb-add1-d2c23589649b" x="82" y="0" width="99" height="10"/>
+				<reportElement uuid="d8ac5de2-c900-4bcb-add1-d2c23589649b" x="82" y="0" width="100" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -319,7 +319,7 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="9409c7f2-eb82-4a5b-ad62-f7c9ea456390" x="226" y="0" width="36" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
@@ -334,55 +334,55 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[""+$F{orig_pay_date}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="b1d19610-44a8-465e-a8d2-8819f9f93593" x="314" y="0" width="53" height="10"/>
+				<reportElement uuid="b1d19610-44a8-465e-a8d2-8819f9f93593" x="314" y="0" width="52" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[""+$F{orig_invoice_num}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="33779ea6-d942-4bab-ad75-a60f61646289" x="367" y="0" width="48" height="10"/>
+				<reportElement uuid="33779ea6-d942-4bab-ad75-a60f61646289" x="366" y="0" width="46" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{orig_check_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="e186c519-9253-4957-a283-7cb47bf112d9" x="415" y="0" width="42" height="10"/>
+				<reportElement uuid="e186c519-9253-4957-a283-7cb47bf112d9" x="412" y="0" width="42" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ded_pay_date}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="7f304d50-2aa5-414c-99a1-a81170bae254" x="457" y="0" width="50" height="10"/>
+				<reportElement uuid="7f304d50-2aa5-414c-99a1-a81170bae254" x="454" y="0" width="54" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ded_invoice_num}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="9d943f4d-5e07-439c-ad23-f3d641baa312" x="507" y="0" width="46" height="10"/>
+				<reportElement uuid="9d943f4d-5e07-439c-ad23-f3d641baa312" x="508" y="0" width="46" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="5d20ce95-946d-4a77-9e9f-b6a19eebf786" x="554" y="0" width="56" height="10"/>
+				<reportElement uuid="5d20ce95-946d-4a77-9e9f-b6a19eebf786" x="554" y="0" width="57" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoice_num}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="b36d3038-a76c-4d2a-b0f1-2c8a55e2b49e" x="610" y="0" width="60" height="10"/>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement uuid="b36d3038-a76c-4d2a-b0f1-2c8a55e2b49e" x="611" y="0" width="60" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="978691be-04e1-4593-95ae-267cf750824a" x="671" y="0" width="56" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
@@ -404,14 +404,14 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{is_active}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="86854049-cbc4-4146-98c5-cdb6334c4631" x="825" y="0" width="64" height="10"/>
+				<reportElement uuid="86854049-cbc4-4146-98c5-cdb6334c4631" x="825" y="0" width="75" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{inactive_reason}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="2d14c30b-073e-4471-a84c-6ce22df85656" x="889" y="0" width="45" height="10"/>
+				<reportElement uuid="2d14c30b-073e-4471-a84c-6ce22df85656" x="900" y="0" width="45" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -422,14 +422,18 @@ $P{pUserId}]]>
 	<summary>
 		<band height="99" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="bf0dfe0f-e007-4fb4-b5d2-2209c34d339b" x="0" y="18" width="475" height="10"/>
+				<reportElement uuid="bf0dfe0f-e007-4fb4-b5d2-2209c34d339b" x="0" y="18" width="40" height="10">
+					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Criteria]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="aa72a5b1-3f42-4dc4-80b3-5e2231a5c0d7" x="0" y="28" width="727" height="10"/>
+				<reportElement uuid="aa72a5b1-3f42-4dc4-80b3-5e2231a5c0d7" x="0" y="28" width="508" height="10">
+					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -450,14 +454,14 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$V{report_total_ded_amount}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00">
-				<reportElement uuid="6c56c6a4-a08b-47ac-9de1-cfec9ae8b869" x="889" y="0" width="45" height="10"/>
+				<reportElement uuid="6c56c6a4-a08b-47ac-9de1-cfec9ae8b869" x="900" y="0" width="45" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{report_total_balance_amount}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="c127ca0e-692a-4934-b52a-86ae6fd2b15c" x="181" y="0" width="45" height="10"/>
+				<reportElement uuid="c127ca0e-692a-4934-b52a-86ae6fd2b15c" x="182" y="0" width="44" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
