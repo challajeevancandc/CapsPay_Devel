@@ -11,7 +11,8 @@
     <update id="updateChecksAsSentToBank">
 	    <foreach collection="list" item="checkNumbers" separator=";">
 			UPDATE  CapsPay.ps_payment
-			SET     is_sent_to_bank = 1
+			SET     is_sent_to_bank = 1,
+			        dd_batch_num = IIF(#{checkNumbers.batchNumber} = 0, NULL, #{checkNumbers.batchNumber})
 			WHERE   check_number = #{checkNumbers.checkNumber};	    
 	    </foreach>
     </update>
