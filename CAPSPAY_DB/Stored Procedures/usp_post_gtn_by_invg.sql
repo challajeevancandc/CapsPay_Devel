@@ -165,9 +165,17 @@ AS
           CREATE INDEX Ix_#tmp_gross_lines_project_location_id
             ON #tmp_gross_lines(project_location_id)
 
+
+		  IF OBJECT_ID('tempdb..#tmp_employee_sui_state') IS NOT NULL
+		  DROP TABLE #tmp_employee_sui_state
+		             
+
+		  CREATE TABLE #tmp_employee_sui_state
+		  (Eor_Employee_Id INT, Sui_State VARCHAR(10))		  
+
 	   --For PAI, non US employees Sui State for workers comp validation below.
+	   INSERT INTO #tmp_employee_sui_state
 	   SELECT DISTINCT w4fed.Eor_Employee_Id,w4fed.Sui_State
-	   INTO #tmp_employee_sui_state
 	   FROM capspay.Eo_Eor_Employee_W4_Fed w4fed
 	   INNER JOIN
 	   (SELECT w4fed.eor_employee_id,MAX(w4fed.effective_date) AS w4fed_effective_date
@@ -183,7 +191,7 @@ AS
 	   WHERE ISNULL(emp_addr.country,'')!='USA' AND ISNULL(emp_addr.State,'')=''
 	   GROUP BY w4fed.eor_employee_id) as max_w4fed on max_w4fed.eor_employee_id=w4fed.eor_employee_id and   w4fed.is_deleted=0 AND max_w4fed.w4fed_effective_date=w4fed.Effective_Date
 
-	   CREATE INDEX IX_#tmp_employee_sui_state ON #tmp_employee_sui_state(#tmp_employee_sui_state) INCLUDE(Sui_State)
+	   CREATE INDEX IX_#tmp_employee_sui_state ON #tmp_employee_sui_state(Eor_Employee_Id) INCLUDE(Sui_State)
 
           SELECT     Ps.eor_employee_id,
                      CASE
@@ -271,10 +279,10 @@ AS
           GROUP      BY
             Ps.eor_employee_id,
             CASE
-              WHEN Ig.eor_id = 1 THEN
+            WHEN Ig.eor_id = 1 THEN
+                Tcb.work_state
+            ELSE
                 ISNULL(Emp_addr.state,sui_state.Sui_State)
-              ELSE
-                Emp_addr.state
             END
 
           INSERT INTO Capspay.Pr_Invoice_Messages
