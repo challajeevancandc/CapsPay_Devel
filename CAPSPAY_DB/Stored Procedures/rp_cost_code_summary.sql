@@ -1,11 +1,3 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
-
 CREATE PROCEDURE [CapsPay].[rp_cost_code_summary] @P_Office             VARCHAR(50),
                                                   @P_Client_Id          VARCHAR(Max),
                                                   @P_Project_Id         VARCHAR(Max),
@@ -1822,7 +1814,7 @@ AS
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
       INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-      INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
+      INNER JOIN Capspay.Ax_Office office ON batch.Invoice_Office_Id = office.office_id
       LEFT JOIN  Capspay.Ps_Pay_Sheet sheet ON #tmp_Cr_Keys.idpay_sheet = sheet.pay_sheet_id
                                                AND sheet.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON sheet.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
