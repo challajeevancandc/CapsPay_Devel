@@ -186,6 +186,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 				positivePayFileDto.setTotalChecksAmount(totalChecksAmount);
 				positivePayFileDto.setGeneratedFileName(uniqueFileName);
 				positivePayFileDto.setCheckCount(positivePayFileData.size());
+				positivePayFileDto.setCheckNumbers(paymentList);
 			} else {
 				positivePayFileDto = null;
 			}
