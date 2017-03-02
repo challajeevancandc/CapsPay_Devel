@@ -942,7 +942,7 @@ AS
 
                         SELECT     DISTINCT
                                 eor_ded.eor_employee_id,
-                                eor_ded.eor_employee_deduction_id AS Eor_Employee_Deduction_Id
+                                MIN(eor_ded.eor_employee_deduction_id) AS Eor_Employee_Deduction_Id
                         INTO    #zz_eor_employee_deduction
                         FROM    Capspay.Pr_Invoice_Group ig
                                 INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
@@ -956,7 +956,8 @@ AS
                                                               AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
                                                               AND su.is_deleted = 0
                         WHERE   ig.invoice_group_id = @P_Invoice_Group_Id
-                                AND ig.Is_Finalized = 1;   
+                                AND ig.Is_Finalized = 1
+                        GROUP BY eor_ded.Eor_Employee_Id;   
 
                         UPDATE  Capspay.Eo_Eor_Employee_Deduction
                         SET     is_deleted = 0,
