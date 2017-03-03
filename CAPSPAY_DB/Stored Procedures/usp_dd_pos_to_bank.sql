@@ -107,7 +107,11 @@ AS
                                                     AND employee_bank_type.transaction_type = ''C''
 	 LEFT JOIN  Capspay.Aa_Ach_Banking_Type employer_bank_type ON employer_bank_type.bank_account_type = bank.acct_type
                                                     AND employer_bank_type.transaction_type = ''D''
+	 Left join CapsPay.ps_payment ppv on ppv.Ps_Payment_Void_From_Id=pp.ps_payment_id and ppv.is_deleted=0
+	 Left join capspay.ps_pay_sheet psv on psv.pay_sheet_id=ppv.pay_sheet_id and psv.is_deleted=0 and psv.pay_date=ps.pay_date
 	 WHERE      Ig.is_sent_to_accounting = 1
+	 And ISNULL(pp.payment_status,'''')!=''V''
+	 And ppv.ps_payment_id is null
 			  AND ISNULL(pp.amount,0)!=0
 			  AND ig.eor_id='
                  + CONVERT(VARCHAR, @P_Eor_Id)
@@ -121,7 +125,7 @@ AS
                  + @P_Payment_Type + ''' AND ps.Pay_Date='''
                  + CONVERT(VARCHAR(50), CONVERT(DATE, GETDATE()))
                  + '''  ) as a Where 1=1 ' + @P_Filter_Param
-
+			  PRINT @V_Sql
       EXEC sp_executesql
         @V_Sql
 
