@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
                                                                           @P_Original_Pay_Sheet_Id      VARCHAR(Max),
@@ -1351,7 +1348,8 @@ AS
                        project_location_id,
                        expense_location,
                        occupation_id,
-                       location_id)
+                       location_id,
+				       is_split)
           SELECT     DISTINCT
                      Tch_new.timecard_header_id,
                      Tcd_new.timecard_day_id,
@@ -1437,13 +1435,15 @@ AS
                      Tcg.project_location_id,
                      Tcg.expense_location,
                      proj_mapping.occupation_id_new,
-                     Tcg.location_id
+                     Tcg.location_id,
+				     0 AS is_split
           FROM       Capspay.Tc_Timecard_Gross tcg
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                        AND Tch.is_deleted = 0
-          INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
+          INNER JOIN #tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
           INNER JOIN #tmp_tch_occupation_id proj_mapping ON proj_mapping.project_employee_id_old = tcg.project_employee_id
                                                             AND proj_mapping.schedule_occupation_id = tcg.schedule_occupation_id
+												            AND proj_mapping.Occupation_Id_old = COALESCE(tcg.Occupation_Id, tch.Occupation_Id)
           LEFT JOIN  Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_day_id = Tcg.timecard_day_id
                                                     AND Tcd.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch_new ON Tch_new.temp_id = Tch.timecard_header_id
@@ -2950,4 +2950,4 @@ AS
       END Catch
   END
 
-Go 
+
