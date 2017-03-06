@@ -216,6 +216,9 @@ Ext.define('CapsPay.model.client.Clients', {
 	}, {
 		name : 'hasOutstandingBalance',
 		type : 'int'
+	}, {
+		name : 'ccProdCo',
+		type : 'int'
 	}
 
 	]

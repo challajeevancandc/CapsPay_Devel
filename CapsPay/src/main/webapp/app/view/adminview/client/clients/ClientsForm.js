@@ -784,6 +784,17 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				labelWidth : 160,
 				maxWidth : 200
 			}, {
+				xtype : 'numberfield',
+				fieldLabel : 'ProdCo Number',
+				name : 'ccProdCo',
+				reference : 'ccProdCoField',
+				allowBlank : false,
+				hideTrigger : true,
+				keyNavEnabled : false,
+				mouseWheelEnabled : false,
+				labelWidth : 160,
+				maxWidth : 280
+			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Created On',
 				labelWidth : 70,

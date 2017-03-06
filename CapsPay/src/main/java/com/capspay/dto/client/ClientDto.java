@@ -70,6 +70,7 @@ public class ClientDto implements Serializable {
 	private Integer isEgnyte = 0;
 	private String updateUserId;
 	private Integer hasOutstandingBalance;
+	private Long ccProdCo;
 
 	public Integer getClientId() {
 		return clientId;
@@ -582,6 +583,14 @@ public class ClientDto implements Serializable {
 
 	public void setHasOutstandingBalance(Integer hasOutstandingBalance) {
 		this.hasOutstandingBalance = hasOutstandingBalance;
+	}
+
+	public Long getCcProdCo() {
+		return ccProdCo;
+	}
+
+	public void setCcProdCo(Long ccProdCo) {
+		this.ccProdCo = ccProdCo;
 	}
 
 }

@@ -42,7 +42,7 @@
 		        cl_emp.eor_employee_id AS eorEmployeeId,
 		        proj_emp.project_employee_id AS projectEmployeeId,
 		        proj_emp.union_contract_id AS contractUnionId,
-		        proj_emp.contract_id AS contractId,
+		        cont.contract_id AS contractId,
 		        proj_emp.schedule_id AS contractUnionScheduleId,
 		        COALESCE(tch.pay_rate, occ.pay_rate, 0) AS payRate,
 		        COALESCE(tch.rate_units, occ.rate_units) AS rateUnits,
@@ -91,7 +91,7 @@
 		        LEFT JOIN CapsPay.hg_contract cont WITH (NOLOCK) ON cont.contract_id = un_cont.contract_id
 		                                                              AND cont.is_deleted = 0
 		                                                              AND cont.contract_type_id = COALESCE(proj.contract_type_id,
-		                                                              cl.client_type_id)
+		                                                              cl.client_type_id) AND cont.is_active = 1
 		        LEFT JOIN CapsPay.ax_union_local un WITH (NOLOCK) ON un.union_local_id = un_cont.union_local_id
 		                                                              AND un.is_deleted = 0
 		        LEFT JOIN CapsPay.hg_schedule sched WITH (NOLOCK) ON sched.schedule_id = proj_emp.schedule_id

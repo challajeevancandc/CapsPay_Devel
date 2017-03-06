@@ -197,6 +197,9 @@ public class Client implements Serializable {
 	
 	@Column(name = "has_outstanding_balance")
 	private Integer hasOutstandingBalance;
+	
+	@Column(name = "CC_ProdCo")
+	private Long ccProdCo;
 
 	public Integer getClientId() {
 		return clientId;
@@ -661,6 +664,14 @@ public class Client implements Serializable {
 
 	public void setHasOutstandingBalance(Integer hasOutstandingBalance) {
 		this.hasOutstandingBalance = hasOutstandingBalance;
+	}
+
+	public Long getCcProdCo() {
+		return ccProdCo;
+	}
+
+	public void setCcProdCo(Long ccProdCo) {
+		this.ccProdCo = ccProdCo;
 	}
 
 	/*
