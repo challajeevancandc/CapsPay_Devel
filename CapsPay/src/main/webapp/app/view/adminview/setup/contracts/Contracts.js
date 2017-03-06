@@ -178,6 +178,12 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'isSickTimeAccrual'
+		}, {
+			text : 'Is Active',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'isActive'
 		}
 
 		],
@@ -190,7 +196,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		region : 'south',
 		url : 'contractController/saveOrUpdateContract',
 		flex : 2,
-		maxHeight : 440,
+		maxHeight : 480,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

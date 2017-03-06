@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		// copyPreviousYear
-		var contractCmb = me.lookupReference('contractNameCombo');
+		/*var contractCmb = me.lookupReference('contractNameCombo');
 		var store = me.getStore('setupContractHireLocationsList');
 
 		// Showing the progress bar
@@ -78,10 +78,9 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			'updateUser' : Helper.getLoginUserId()
 		});
 		store.load();
-		me.resetFormFields(me.lookupReference('contractHireLocationForm'));
+		me.resetFormFields(me.lookupReference('contractHireLocationForm'));*/
 	
-		/*var me = this;
-		me.reloadGrid(me.lookupReference('contractHireLocationGrid'), me.lookupReference('contractHireLocationForm'));*/
+		me.reloadGrid(me.lookupReference('contractHireLocationGrid'), me.lookupReference('contractHireLocationForm'));
 	},
 
 	// Saving/Updating the form

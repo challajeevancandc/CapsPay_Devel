@@ -104,6 +104,9 @@ Ext.define('CapsPay.model.setup.Contracts', {
 	}, {
 		name : 'isSickTimeAccrual',
 		type : 'int'
+	}, {
+		name : 'isActive',
+		type : 'int'
 	}]
 
 });

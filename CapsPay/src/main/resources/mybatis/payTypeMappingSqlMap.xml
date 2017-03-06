@@ -39,6 +39,7 @@
 		        LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
 		        LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
 		WHERE   t1.is_deleted = 0
+				AND (t3.is_active IS NULL OR t3.is_active = 1)
 		ORDER BY htgPayCode,
 		        multiplier,
 		        dayNumber,

@@ -53,6 +53,13 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 		vtype : 'spaceNotAllowed',
 		reference : 'description'
 	}, {
+		xtype : 'checkbox',
+		fieldLabel : 'Active',
+		name : 'isActive',
+		reference : 'activeField',
+		inputValue : 1,
+		uncheckedValue : 0
+	}, {
 		xtype : 'panel',
 		layout : 'column',
 		defaults : {

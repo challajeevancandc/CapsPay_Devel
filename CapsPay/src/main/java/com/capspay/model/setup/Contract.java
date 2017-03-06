@@ -111,6 +111,9 @@ public class Contract implements Serializable {
 	
 	@Column(name = "Is_Sick_Time_Accrual")
 	private Integer isSickTimeAccrual;
+	
+	@Column(name = "Is_Active")
+	private Integer isActive;
 
 	public Integer getContractId() {
 		return contractId;
@@ -319,6 +322,14 @@ public class Contract implements Serializable {
 
 	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
 		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
 	}
 
 }

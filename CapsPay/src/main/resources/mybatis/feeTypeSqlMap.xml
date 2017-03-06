@@ -81,7 +81,9 @@
 				LEFT OUTER JOIN capspay.cc_overhead_type t4 ON t1.overhead_type_id = t4.overhead_type_id AND t4.is_deleted = 0
 				LEFT OUTER JOIN capspay.cc_overhead_type t5 ON t1.overhead_type_cc_id = t5.overhead_type_id AND t5.is_deleted = 0
 				LEFT OUTER JOIN capspay.cc_overhead_type t6 ON t1.overhead_type_uf_id = t6.overhead_type_id AND t6.is_deleted = 0
+				LEFT OUTER JOIN capspay.hg_contract t3 ON t3.contract_id = t1.contract_id
 		WHERE t1.is_deleted = 0
+			  AND (t3.is_active IS NULL OR t3.is_active = 1)
 			  ${filterParams}
 		ORDER BY ${orderCols}
 		OFFSET #{startIndex} ROWS FETCH NEXT 100 ROWS ONLY
