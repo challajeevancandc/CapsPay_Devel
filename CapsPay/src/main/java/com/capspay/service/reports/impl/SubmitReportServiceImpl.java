@@ -43,6 +43,20 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
+
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -77,6 +91,7 @@ import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.service.reports.SagEcFileService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
@@ -116,20 +131,6 @@ import com.lowagie.text.pdf.PdfNumber;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
 
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExporterParameter;
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
-import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
-import net.sf.jasperreports.engine.util.JRLoader;
-
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -152,6 +153,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	SagEcFileService sagEcFileService;
 	
 	@Autowired
 	EmailService emailService;
@@ -323,7 +327,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			Map<String, String> reportResults;
 			
-			if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
+			if (report.getReportName().equals("SAG PPHP Report - XML")) { // TODO : change it
+				reportResults = buildSagXmlFile(parametersCopy, report, baseDir, exportDirectory, true);
+			} else if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
 				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
 			} else if (report.getIsCrystal()  == 1) {
 				reportResults = buildCrystalReport(parametersCopy, report, baseDir, useOutPath);
@@ -364,7 +370,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				Map<String, String> outPathReportResults;
 				
-				if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
+				if (report.getReportName().equals("SAG PPHP Report - XML")) { // TODO : change it
+					outPathReportResults = buildSagXmlFile(parametersCopy, report, baseDir, exportDirectory, useOutPath);
+				} else if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
 					outPathReportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
 				} else if (report.getIsCrystal() == 1) {
 					outPathReportResults = buildCrystalReport(parametersCopy, report, baseDir, useOutPath);
@@ -378,6 +386,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		results.put("reportSubmitType", parameters.get("reportSubmitType"));
 		return results;
 	}
+
 
 	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) throws Exception {
 
@@ -989,7 +998,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 
-	public  Map<String,String> buildStoredProcedureReport(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean usingOutPath) throws Exception{
+	public  Map<String,String> buildStoredProcedureReport(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean usingOutPath) throws Exception {
 
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -2236,6 +2245,194 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if (fileList != null && !fileList.isEmpty()) {
 			emailService.sendEmailWithAttachments(userName, null, "CapsPay Report Export : " + DateUtil.getCurrentDate(), message.toString(), fileList);
 		}
+		
+	}
+	
+	Map<String,String> buildSagXmlFile(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean useOutPath) throws Exception {
+		logger.info("SagEcFileController -> buildSagXmlFile");
+		
+		Map<String, String> results = new HashMap<String, String>();
+
+		String rptName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
+		
+		paramsCopy.put("reportName", rptName);
+		String reportName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
+		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
+		paramsCopy.put("uniqFilename", uniqueFilename);
+		paramsCopy.put("reportFormat", "XML");
+		String reportFormat = "XML"; 
+		
+		String fileExt = reportFormat.toLowerCase();
+
+		paramsCopy.put("fileExt", fileExt);
+
+		// Insert initial row in the database
+		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(paramsCopy);
+		if (useOutPath && auditRow != null) {
+			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
+			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+			BeanUtils.copyProperties(reportAudit, auditRow);
+			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+			auditRow.setReportAuditId(reportAudit.getReportAuditId());
+		}
+		// Update params with the newly created id
+		paramsCopy.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
+
+		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
+		ReportEvent buildStart = new ReportEvent("'" + rptName + "' Build Start");
+		reportEvents.add(buildStart);
+
+		/******** Build the call *****/
+		String storedProcedure = "rp_sagpphp_new"; 
+		
+		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
+		reportEvents.add(callSproc);
+		StringBuffer call = new StringBuffer();
+		
+		call.append("Exec ").append("CapsPay." + storedProcedure+" ");
+		List<String> paramKeys = new ArrayList<String>();
+		Iterator<String> keyItr = paramsCopy.keySet().iterator();
+		String comma = "";
+		while (keyItr.hasNext()) {
+			String paramKey = keyItr.next();
+			// Sanity check
+			if (paramKey.startsWith("p") && !paramKey.equals("pdfOnly")) {
+				paramKeys.add(paramKey);
+				call.append(comma).append("?");
+				comma = ",";
+			}
+		}
+
+		Connection con = null;
+		CallableStatement cs = null;
+		//BufferedWriter bfw = null;
+		try {
+			Context context = new InitialContext();
+
+			int dbConnectorNum = report.getIsDatabaseConnection();
+			Object contextConn = null;
+			
+			if (useOutPath) {
+				if (dbConnectorNum > 0) {
+					try {
+						contextConn = context.lookup("java:/comp/env/jdbc/capspayReport" + dbConnectorNum);
+					} catch (Exception e) {
+						dbConnectorNum = 0;
+					}
+				}
+				if ((dbConnectorNum == 0) || (contextConn == null)) {
+					contextConn = context.lookup("java:/comp/env/jdbc/capspayReport");
+				}
+			} else {
+				if (dbConnectorNum > 0) {
+					try {
+						contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport" + dbConnectorNum);
+					} catch (Exception e) {
+						dbConnectorNum = 0;
+					}
+				}
+				if ((dbConnectorNum == 0) || (contextConn == null)) {
+					contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport");
+				}
+			}
+			
+			DataSource dataSource = (DataSource) contextConn;
+			con = dataSource.getConnection();
+			con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+			con.setReadOnly(true);
+			String oldKey = null;
+			String oldVal = null;
+
+			cs = con.prepareCall(call.toString());
+			String key, val;
+			String callParms = "";
+			
+			for (int i = 0; i < paramKeys.size(); i++) {
+				key = paramKeys.get(i);
+				
+				if ("pPrintParams".equals(key)) {
+					val = "1";
+				} else {
+					val = paramsCopy.get(key);	
+				}
+				
+				if (key.endsWith("_from") && oldKey == null && oldVal == null && !key.contains("Client") && !key.contains("Project")) {
+					oldKey = key;
+					oldVal = val;
+				}
+				if (key.endsWith("_to") && oldKey != null && oldVal != null && StringUtils.isBlank(val) && !key.getClass().equals(Date.class) && oldKey.substring(0, oldKey.length() - 5).equals(key.substring(0, key.length() - 3))) {
+					val = oldVal;
+					oldKey = null;
+					oldVal = null;
+				}
+				callParms = callParms + key + "=" + val + " ";
+				
+				if (val == null || val.isEmpty()) {
+					cs.setNull(i + 1, Types.VARCHAR);
+
+				} else {
+					cs.setString(i + 1, val);
+				}
+			}
+
+			System.err.println(callParms);
+			
+			ResultSet rs = cs.executeQuery();
+			callSproc.setEndTime();
+
+			// Print results to file
+			String printFile = uniqueFilename;
+			
+			if ((fileExt != null) && (!fileExt.isEmpty())) {
+				printFile = uniqueFilename + "." + fileExt; 
+			}
+			
+			sagEcFileService.generateSAGPPHPElectronicFile(rs, eorExportDir + printFile);
+			
+			ReportEvent fileWrite = new ReportEvent("Writing to File " + printFile);
+			reportEvents.add(fileWrite);
+			
+			fileWrite.setEndTime();
+			buildStart.setEndTime();
+			SubmitReportAuditDto SubmitReportAuditDto= new SubmitReportAuditDto();
+			if (auditRow != null) {
+				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
+				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
+
+				if (useOutPath && auditRow.getReportAuditId() != null) {
+					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
+					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+				}
+			}
+			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
+			results.put("fileExt", paramsCopy.get("fileExt"));
+
+			}
+		  catch (Exception e) {
+			buildStart.setEndTime();
+			e.printStackTrace();
+			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
+			reportEvents.add(reportError);
+			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
+			results.put("ERROR", msg);
+		} finally {
+			if (cs != null) {
+				try {
+					cs.close();
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+			if (con != null) {
+				try {
+					con.close();
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		}
+
+		return results;
 		
 	}
 	
