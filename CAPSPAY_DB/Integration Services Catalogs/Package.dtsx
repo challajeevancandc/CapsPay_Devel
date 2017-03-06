@@ -4,26 +4,46 @@
   DTS:ExecutableType="SSIS.Package.3"
   DTS:CreatorName="CAPSOP\sasealu"
   DTS:CreatorComputerName="SASEALU-DEV-L"
-  DTS:CreationDate="12/14/2016 4:12:15 PM"
+  DTS:CreationDate="3/6/2017 11:20:52 AM"
   DTS:PackageType="5"
-  DTS:VersionBuild="4"
-  DTS:VersionGUID="{9B58239C-F24C-48CC-80C4-3F262F14E387}"
+  DTS:VersionBuild="34"
+  DTS:VersionGUID="{239E49FE-B624-4010-A724-922D46235A77}"
   DTS:LastModifiedProductVersion="11.0.2100.60"
   DTS:LocaleID="1033"
   DTS:ObjectName="Package"
-  DTS:DTSID="{94544615-69FA-428C-876A-55174CA58193}"
+  DTS:DTSID="{C7BB36D5-D979-49DF-A4BA-9881BFAE4AFF}"
   DTS:CreationName="SSIS.Package.3">
   <DTS:Property
     DTS:Name="PackageFormatVersion">6</DTS:Property>
   <DTS:ConnectionManagers>
     <DTS:ConnectionManager
-      DTS:refId="Package.ConnectionManagers[flat_check_clearance_list]"
-      DTS:ObjectName="flat_check_clearance_list"
-      DTS:DTSID="{08ABF245-2842-48A8-91E8-FD5C60F7D693}"
-      DTS:Description="flat_check_clearance_list"
+      DTS:refId="Package.ConnectionManagers[dest_smtp_cm]"
+      DTS:ObjectName="dest_smtp_cm"
+      DTS:DTSID="{DF7D4D78-305D-409E-8E2B-DC4FCB4F7D0A}"
+      DTS:CreationName="SMTP">
+      <DTS:ObjectData>
+        <SmtpConnectionManager
+          ConnectionString="SmtpServer=mail.capsop.local;UseWindowsAuthentication=True;EnableSsl=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]"
+      DTS:ObjectName="EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign"
+      DTS:DTSID="{1EFAA090-D619-4ED0-A043-1C592AE701D5}"
+      DTS:CreationName="OLEDB">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=EL-CP2-SQL-DEV\capspay;Initial Catalog=Caps_Pay_Payroll_Dev_Redesign;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[Flat File Connection Manager]"
+      DTS:DelayValidation="True"
+      DTS:ObjectName="Flat File Connection Manager"
+      DTS:DTSID="{FB4F87D3-4ABB-49B7-98D2-3373C4ADD349}"
       DTS:CreationName="FLATFILE">
       <DTS:PropertyExpression
-        DTS:Name="ConnectionString">@[$Package::Flat_check_clearance_list]</DTS:PropertyExpression>
+        DTS:Name="ConnectionString">@[User::FilePath] +@[User::FileName]+".csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
           DTS:Format="Delimited"
@@ -33,7 +53,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="\\colodata\data\CheckClearence\check_clearance.csv">
+          DTS:ConnectionString="\\colodata\sftp\capsbai\.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -41,8 +61,8 @@
               DTS:MaximumWidth="50"
               DTS:DataType="129"
               DTS:TextQualified="True"
-              DTS:ObjectName="Check#"
-              DTS:DTSID="{FC01E139-CC5F-47C2-A0E1-02551270C8C6}"
+              DTS:ObjectName="As Of"
+              DTS:DTSID="{CCE09431-0DC4-48CB-BBA1-411C936AD9A4}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -50,8 +70,17 @@
               DTS:MaximumWidth="50"
               DTS:DataType="129"
               DTS:TextQualified="True"
-              DTS:ObjectName="Check_Clearance_Date"
-              DTS:DTSID="{769E92A8-CBA8-4148-9BCD-4B4CCE6FA627}"
+              DTS:ObjectName="Customer Reference"
+              DTS:DTSID="{BCEEADDD-AD99-4773-B1D3-B68FA0C59C76}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="50"
+              DTS:DataType="129"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Amount"
+              DTS:DTSID="{C18450AE-B48A-4C0F-A40E-B30D04FF77FD}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -59,23 +88,79 @@
               DTS:MaximumWidth="50"
               DTS:DataType="129"
               DTS:TextQualified="True"
-              DTS:ObjectName="Net_Amount"
-              DTS:DTSID="{C038ABF2-9962-4470-AEF9-C51BB011F7DE}"
+              DTS:ObjectName="Account"
+              DTS:DTSID="{83275B54-359A-4F71-931A-6847AEF80E2C}"
               DTS:CreationName="" />
           </DTS:FlatFileColumns>
         </DTS:ConnectionManager>
       </DTS:ObjectData>
     </DTS:ConnectionManager>
     <DTS:ConnectionManager
-      DTS:refId="Package.ConnectionManagers[sql_dev]"
-      DTS:ObjectName="sql_dev"
-      DTS:DTSID="{FA5AE2DA-5BD5-4DED-AE8F-1CA2B8B5AE20}"
-      DTS:CreationName="OLEDB">
+      DTS:refId="Package.ConnectionManagers[flf_dest_cm]"
+      DTS:DelayValidation="True"
+      DTS:ObjectName="flf_dest_cm"
+      DTS:DTSID="{412A0445-5433-4371-A9B5-BEDA9E2970CC}"
+      DTS:CreationName="FLATFILE">
       <DTS:PropertyExpression
-        DTS:Name="ConnectionString">@[$Package::Sql_dev]</DTS:PropertyExpression>
+        DTS:Name="ConnectionString">@[User::FilePath] + @[User::DestinationFileName]</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
-          DTS:ConnectionString="Data Source=EL-CP2-SQL-DEV\capspay;Initial Catalog=Caps_Pay_Payroll_Dev_Redesign;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;" />
+          DTS:Format="Delimited"
+          DTS:LocaleID="1033"
+          DTS:HeaderRowDelimiter="_x000D__x000A_"
+          DTS:ColumnNamesInFirstDataRow="True"
+          DTS:RowDelimiter=""
+          DTS:TextQualifier="_x003C_none_x003E_"
+          DTS:CodePage="1252"
+          DTS:ConnectionString="\\colodata\sftp\capsbai\check_amount_not_matched_rows_03062017.0507.csv">
+          <DTS:FlatFileColumns>
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="50"
+              DTS:DataType="129"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Column 0"
+              DTS:DTSID="{03163DD5-4400-455F-97ED-994B540F97A6}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:DataType="3"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Column 1"
+              DTS:DTSID="{A23961AB-BA20-4489-A1C9-5F0875DE81D8}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:DataType="131"
+              DTS:DataPrecision="18"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Column 2"
+              DTS:DTSID="{A388B88C-CA3F-4616-90E3-758B3CD9B688}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="50"
+              DTS:DataType="129"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Column 3"
+              DTS:DTSID="{1C6C9A96-B5EE-48E1-A048-D185C4D8D60F}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x000D__x000A_"
+              DTS:DataType="131"
+              DTS:DataPrecision="18"
+              DTS:DataScale="2"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Column 4"
+              DTS:DTSID="{BDB68B69-98F5-45E5-8A75-8CDBC462E10E}"
+              DTS:CreationName="" />
+          </DTS:FlatFileColumns>
+        </DTS:ConnectionManager>
       </DTS:ObjectData>
     </DTS:ConnectionManager>
   </DTS:ConnectionManagers>
@@ -83,7 +168,7 @@
     <DTS:PackageParameter
       DTS:DataType="8"
       DTS:ObjectName="Flat_check_clearance_list"
-      DTS:DTSID="{71A20501-242C-4587-A07D-832AE34DBD85}"
+      DTS:DTSID="{3260107C-19FD-4986-A563-E906B172D54E}"
       DTS:CreationName="">
       <DTS:Property
         DTS:Name="ParameterValue"
@@ -92,365 +177,1597 @@
     <DTS:PackageParameter
       DTS:DataType="8"
       DTS:ObjectName="Sql_dev"
-      DTS:DTSID="{0B7465C8-CEAD-4545-9F08-755254D6E857}"
+      DTS:DTSID="{BEBDFAFA-C66A-4311-8D05-947DC7739EAC}"
       DTS:CreationName="">
       <DTS:Property
         DTS:Name="ParameterValue"
         DTS:DataType="8">Data Source=EL-CP2-SQL-DEV\capspay;Initial Catalog=Caps_Pay_Payroll_Dev_Redesign;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;</DTS:Property>
     </DTS:PackageParameter>
   </DTS:PackageParameters>
-  <DTS:Variables />
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:Expression="&quot;check_amount_not_matched_rows_&quot;+RIGHT(&quot;0&quot;+(DT_STR, 2, 1252)MONTH( GETDATE()  ),2)+ RIGHT(&quot;0&quot;+(DT_STR, 2, 1252)DAY( GETDATE()  ),2)+(DT_STR, 4, 1252) Year(GETDATE())+ &quot;.&quot;+ RIGHT(&quot;0&quot;+(DT_STR, 2, 1252)DATEPART( &quot;hh&quot;,  GETDATE() ),2)+ RIGHT(&quot;0&quot;+(DT_STR, 2, 1252)DATEPART( &quot;mi&quot;,  GETDATE() ),2)+&quot;.csv&quot;"
+      DTS:EvaluateAsExpression="True"
+      DTS:Namespace="User"
+      DTS:IncludeInDebugDump="2345"
+      DTS:ObjectName="DestinationFileName"
+      DTS:DTSID="{724461D6-5C8B-4CA2-866A-24771F2CA261}"
+      DTS:CreationName="">
+      <DTS:VariableValue
+        DTS:DataType="8">check_amount_not_matched_rows_03062017.0507.csv</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:Namespace="User"
+      DTS:IncludeInDebugDump="2345"
+      DTS:ObjectName="FileName"
+      DTS:DTSID="{6BF4BCF4-C6A8-4094-990C-D85657AE1C39}"
+      DTS:CreationName="">
+      <DTS:VariableValue
+        DTS:DataType="8"
+        xml:space="preserve"></DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:Namespace="User"
+      DTS:IncludeInDebugDump="2345"
+      DTS:ObjectName="FilePath"
+      DTS:DTSID="{FC668E24-F7E0-44B9-AF0D-B1D99FB01824}"
+      DTS:CreationName="">
+      <DTS:VariableValue
+        DTS:DataType="8">\\colodata\sftp\capsbai\</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:Expression="(DT_STR, 4, 1252) Year(GETDATE())+ RIGHT(&quot;0&quot;+(DT_STR, 2, 1252)MONTH( GETDATE()  ),2)+ RIGHT(&quot;0&quot;+(DT_STR, 2, 1252)DAY( GETDATE()  ),2)+&quot;.&quot;+ RIGHT(&quot;0&quot;+(DT_STR, 2, 1252)DATEPART( &quot;hh&quot;,  DATEADD( &quot;hh&quot;, -1, GETDATE()  ) ),2)"
+      DTS:EvaluateAsExpression="True"
+      DTS:Namespace="User"
+      DTS:IncludeInDebugDump="2345"
+      DTS:ObjectName="FilterDate"
+      DTS:DTSID="{CBDB02AB-A043-464A-A42B-8E25CA20F663}"
+      DTS:CreationName="">
+      <DTS:VariableValue
+        DTS:DataType="8">20170306.04</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:Namespace="User"
+      DTS:IncludeInDebugDump="6789"
+      DTS:ObjectName="unmatchreccount"
+      DTS:DTSID="{3DB22B85-BF19-4135-817E-5014C5A304DA}"
+      DTS:CreationName="">
+      <DTS:VariableValue
+        DTS:DataType="20">0</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
   <DTS:Executables>
     <DTS:Executable
-      DTS:refId="Package\Data Flow Task"
-      DTS:ExecutableType="SSIS.Pipeline.3"
-      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) 2007 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:refId="Package\Foreach Loop Container"
+      DTS:ExecutableType="STOCK:FOREACHLOOP"
       DTS:LocaleID="-1"
-      DTS:ObjectName="Data Flow Task"
-      DTS:DTSID="{96273729-983F-47E8-ABFF-547B9F34CF61}"
-      DTS:Description="Data Flow Task"
-      DTS:CreationName="SSIS.Pipeline.3">
+      DTS:DelayValidation="True"
+      DTS:ObjectName="Foreach Loop Container"
+      DTS:DTSID="{53680ECF-CE60-4904-9A61-E05BBB522927}"
+      DTS:Description="Foreach Loop Container"
+      DTS:CreationName="STOCK:FOREACHLOOP">
+      <DTS:ForEachEnumerator
+        DTS:ObjectName="{BFDB2E05-F721-4E80-A3B9-15C7305F8F42}"
+        DTS:DTSID="{BFDB2E05-F721-4E80-A3B9-15C7305F8F42}"
+        DTS:CreationName="DTS.ForEachFileEnumerator.3">
+        <DTS:PropertyExpression
+          DTS:Name="FileSpec">"*" + @[User::FilterDate] + "*.csv"</DTS:PropertyExpression>
+        <DTS:ObjectData>
+          <ForEachFileEnumeratorProperties>
+            <FEFEProperty
+              Folder="\\colodata\sftp\capsbai" />
+            <FEFEProperty
+              FileSpec="*20170306.04*.csv" />
+            <FEFEProperty
+              FileNameRetrievalType="2" />
+            <FEFEProperty
+              Recurse="0" />
+          </ForEachFileEnumeratorProperties>
+        </DTS:ObjectData>
+      </DTS:ForEachEnumerator>
       <DTS:Variables />
-      <DTS:ObjectData>
-        <pipeline
-          version="1">
-          <components>
-            <component
-              refId="Package\Data Flow Task\Data Conversion"
-              name="Data Conversion"
-              componentClassID="{62B1106C-7DB8-4EC8-ADD6-4C664DFFC54A}"
-              description="Data Conversion"
-              usesDispositions="true"
-              contactInfo="Data Conversion;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0">
-              <inputs>
-                <input
-                  refId="Package\Data Flow Task\Data Conversion.Inputs[Data Conversion Input]"
-                  name="Data Conversion Input">
-                  <inputColumns>
-                    <inputColumn
-                      refId="Package\Data Flow Task\Data Conversion.Inputs[Data Conversion Input].Columns[Check#]"
-                      lineageId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].Columns[Check#]"
-                      cachedName="Check#"
-                      cachedDataType="str"
-                      cachedLength="50"
-                      cachedCodepage="1252" />
-                  </inputColumns>
-                  <externalMetadataColumns />
-                </input>
-              </inputs>
-              <outputs>
-                <output
-                  refId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Output]"
-                  name="Data Conversion Output"
-                  exclusionGroup="1"
-                  synchronousInputId="Package\Data Flow Task\Data Conversion.Inputs[Data Conversion Input]">
-                  <outputColumns>
-                    <outputColumn
-                      refId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Output].Columns[ip_Check#]"
-                      name="ip_Check#"
-                      lineageId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Output].Columns[ip_Check#]"
-                      dataType="i4"
-                      errorOrTruncationOperation="Conversion"
-                      errorRowDisposition="FailComponent"
-                      truncationRowDisposition="FailComponent">
-                      <properties>
-                        <property
-                          name="SourceInputColumnLineageID"
-                          dataType="System.Int32"
-                          description="Specifies the input column used as the source of data for the conversion."
-                          containsID="true">#{Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].Columns[Check#]}</property>
-                        <property
-                          name="FastParse"
-                          dataType="System.Boolean"
-                          description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
-                      </properties>
-                    </outputColumn>
-                  </outputColumns>
-                  <externalMetadataColumns />
-                </output>
-                <output
-                  refId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Error Output]"
-                  name="Data Conversion Error Output"
-                  exclusionGroup="1"
-                  synchronousInputId="Package\Data Flow Task\Data Conversion.Inputs[Data Conversion Input]"
-                  isErrorOut="true">
-                  <outputColumns>
-                    <outputColumn
-                      refId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Error Output].Columns[ErrorCode]"
-                      name="ErrorCode"
-                      lineageId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Error Output].Columns[ErrorCode]"
-                      dataType="i4"
-                      specialFlags="1" />
-                    <outputColumn
-                      refId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Error Output].Columns[ErrorColumn]"
-                      name="ErrorColumn"
-                      lineageId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Error Output].Columns[ErrorColumn]"
-                      dataType="i4"
-                      specialFlags="2" />
-                  </outputColumns>
-                  <externalMetadataColumns />
-                </output>
-              </outputs>
-            </component>
-            <component
-              refId="Package\Data Flow Task\Flat File Source"
-              name="Flat File Source"
-              componentClassID="{D23FD76B-F51D-420F-BBCB-19CBF6AC1AB4}"
-              description="Flat File Source"
-              localeId="1033"
-              usesDispositions="true"
-              version="1"
-              contactInfo="Flat File Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;1">
-              <properties>
-                <property
-                  name="RetainNulls"
-                  dataType="System.Boolean"
-                  description="Specifies whether zero-length columns are treated as null.">false</property>
-                <property
-                  name="FileNameColumnName"
-                  dataType="System.String"
-                  description="Specifies the name of an output column containing the file name. If no name is specified, no output column containing the file name will be generated."></property>
-              </properties>
-              <connections>
-                <connection
-                  refId="Package\Data Flow Task\Flat File Source.Connections[FlatFileConnection]"
-                  name="FlatFileConnection"
-                  connectionManagerID="Package.ConnectionManagers[flat_check_clearance_list]"
-                  connectionManagerRefId="Package.ConnectionManagers[flat_check_clearance_list]" />
-              </connections>
-              <outputs>
-                <output
-                  refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output]"
-                  name="Flat File Source Output">
-                  <outputColumns>
-                    <outputColumn
-                      refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].Columns[Check#]"
-                      name="Check#"
-                      lineageId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].Columns[Check#]"
-                      length="50"
-                      dataType="str"
-                      codePage="1252"
-                      errorOrTruncationOperation="Conversion"
-                      errorRowDisposition="FailComponent"
-                      truncationRowDisposition="FailComponent"
-                      externalMetadataColumnId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].ExternalColumns[Check#]">
-                      <properties>
-                        <property
-                          name="FastParse"
-                          dataType="System.Boolean"
-                          description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
-                        <property
-                          name="UseBinaryFormat"
-                          dataType="System.Boolean"
-                          description="Indicates whether the data is in binary format.">false</property>
-                      </properties>
-                    </outputColumn>
-                    <outputColumn
-                      refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].Columns[Check_Clearance_Date]"
-                      name="Check_Clearance_Date"
-                      lineageId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].Columns[Check_Clearance_Date]"
-                      length="50"
-                      dataType="str"
-                      codePage="1252"
-                      errorOrTruncationOperation="Conversion"
-                      errorRowDisposition="FailComponent"
-                      truncationRowDisposition="FailComponent"
-                      externalMetadataColumnId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].ExternalColumns[Check_Clearance_Date]">
-                      <properties>
-                        <property
-                          name="FastParse"
-                          dataType="System.Boolean"
-                          description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
-                        <property
-                          name="UseBinaryFormat"
-                          dataType="System.Boolean"
-                          description="Indicates whether the data is in binary format.">false</property>
-                      </properties>
-                    </outputColumn>
-                  </outputColumns>
-                  <externalMetadataColumns
-                    isUsed="True">
-                    <externalMetadataColumn
-                      refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].ExternalColumns[Check#]"
-                      name="Check#"
-                      dataType="str"
-                      length="50"
-                      codePage="1252" />
-                    <externalMetadataColumn
-                      refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].ExternalColumns[Check_Clearance_Date]"
-                      name="Check_Clearance_Date"
-                      dataType="str"
-                      length="50"
-                      codePage="1252" />
-                    <externalMetadataColumn
-                      refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].ExternalColumns[Net_Amount]"
-                      name="Net_Amount"
-                      dataType="str"
-                      length="50"
-                      codePage="1252" />
-                  </externalMetadataColumns>
-                </output>
-                <output
-                  refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Error Output]"
-                  name="Flat File Source Error Output"
-                  isErrorOut="true">
-                  <outputColumns>
-                    <outputColumn
-                      refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
-                      name="Flat File Source Error Output Column"
-                      description="Flat File Source Error Output Column"
-                      lineageId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
-                      dataType="text"
-                      codePage="1252" />
-                    <outputColumn
-                      refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
-                      name="ErrorCode"
-                      lineageId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
-                      dataType="i4"
-                      specialFlags="1" />
-                    <outputColumn
-                      refId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
-                      name="ErrorColumn"
-                      lineageId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
-                      dataType="i4"
-                      specialFlags="2" />
-                  </outputColumns>
-                  <externalMetadataColumns />
-                </output>
-              </outputs>
-            </component>
-            <component
-              refId="Package\Data Flow Task\OLE DB Command"
-              name="OLE DB Command"
-              componentClassID="{93FFEC66-CBC8-4C7F-9C6A-CB1C17A7567D}"
-              description="Runs an SQL statement for each row in a data flow. For example, call a 'new employee setup' stored procedure for each row in the 'new employees' table. Note: running an SQL statement for each row of a large data flow may take a long time."
-              usesDispositions="true"
-              version="2"
-              contactInfo="OLE DB Command;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;2">
-              <properties>
-                <property
-                  name="CommandTimeout"
-                  dataType="System.Int32"
-                  description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out.">0</property>
-                <property
-                  name="SqlCommand"
-                  dataType="System.String"
-                  description="The SQL command to be executed."
-                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
-                  expressionType="Notify">Update capspay.ps_payment
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package\Foreach Loop Container\Data Flow Task"
+          DTS:ExecutableType="SSIS.Pipeline.3"
+          DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) 2007 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Data Flow Task"
+          DTS:DTSID="{80E96DD1-DF94-492E-A1E6-A37E0065B0F4}"
+          DTS:Description="Data Flow Task"
+          DTS:CreationName="SSIS.Pipeline.3">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <pipeline
+              version="1">
+              <components>
+                <component
+                  refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination"
+                  name="Flat File Destination"
+                  componentClassID="{8DA75FED-1B7C-407D-B2AD-2B24209CCCA4}"
+                  description="Flat File Destination"
+                  localeId="1033"
+                  contactInfo="Flat File Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0">
+                  <properties>
+                    <property
+                      name="Overwrite"
+                      dataType="System.Boolean"
+                      description="Specifies whether the data will overwrite or append to the destination file.">false</property>
+                    <property
+                      name="Header"
+                      dataType="System.Null"
+                      description="Specifies the text to write to the destination file before any data is written."
+                      expressionType="Notify" />
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Connections[FlatFileConnection]"
+                      name="FlatFileConnection"
+                      connectionManagerID="Package.ConnectionManagers[flf_dest_cm]"
+                      connectionManagerRefId="Package.ConnectionManagers[flf_dest_cm]" />
+                  </connections>
+                  <inputs>
+                    <input
+                      refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input]"
+                      name="Flat File Destination Input"
+                      hasSideEffects="true">
+                      <inputColumns>
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].Columns[As Of]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[As Of]"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 0]"
+                          cachedName="As Of"
+                          cachedDataType="str"
+                          cachedLength="50"
+                          cachedCodepage="1252" />
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].Columns[Customer Reference]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 1]"
+                          cachedName="Customer Reference"
+                          cachedDataType="i4" />
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].Columns[Amount]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Amount]"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 2]"
+                          cachedName="Amount"
+                          cachedDataType="numeric"
+                          cachedPrecision="18" />
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].Columns[Account]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Account]"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 3]"
+                          cachedName="Account"
+                          cachedDataType="str"
+                          cachedLength="50"
+                          cachedCodepage="1252" />
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].Columns[capspay_check_amount]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Match Output].Columns[capspay_check_amount]"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 4]"
+                          cachedName="capspay_check_amount"
+                          cachedDataType="numeric"
+                          cachedPrecision="18"
+                          cachedScale="2" />
+                      </inputColumns>
+                      <externalMetadataColumns
+                        isUsed="True">
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 0]"
+                          name="Column 0"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 1]"
+                          name="Column 1"
+                          dataType="i4" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 2]"
+                          name="Column 2"
+                          dataType="numeric"
+                          precision="18" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 3]"
+                          name="Column 3"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input].ExternalColumns[Column 4]"
+                          name="Column 4"
+                          dataType="numeric"
+                          precision="18"
+                          scale="2" />
+                      </externalMetadataColumns>
+                    </input>
+                  </inputs>
+                </component>
+                <component
+                  refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank"
+                  name="fl_check_clearance_from_bank"
+                  componentClassID="{D23FD76B-F51D-420F-BBCB-19CBF6AC1AB4}"
+                  description="Flat File Source"
+                  localeId="1033"
+                  usesDispositions="true"
+                  version="1"
+                  contactInfo="Flat File Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;1">
+                  <properties>
+                    <property
+                      name="RetainNulls"
+                      dataType="System.Boolean"
+                      description="Specifies whether zero-length columns are treated as null.">false</property>
+                    <property
+                      name="FileNameColumnName"
+                      dataType="System.String"
+                      description="Specifies the name of an output column containing the file name. If no name is specified, no output column containing the file name will be generated."></property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Connections[FlatFileConnection]"
+                      name="FlatFileConnection"
+                      connectionManagerID="Package.ConnectionManagers[Flat File Connection Manager]"
+                      connectionManagerRefId="Package.ConnectionManagers[Flat File Connection Manager]" />
+                  </connections>
+                  <outputs>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output]"
+                      name="Flat File Source Output">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[As Of]"
+                          name="As Of"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[As Of]"
+                          length="50"
+                          dataType="str"
+                          codePage="1252"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          truncationRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[As Of]">
+                          <properties>
+                            <property
+                              name="FastParse"
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
+                            <property
+                              name="UseBinaryFormat"
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format.">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          name="Customer Reference"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          dataType="i4"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          truncationRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Customer Reference]">
+                          <properties>
+                            <property
+                              name="FastParse"
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
+                            <property
+                              name="UseBinaryFormat"
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format.">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Amount]"
+                          name="Amount"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Amount]"
+                          precision="18"
+                          dataType="numeric"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          truncationRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Amount]">
+                          <properties>
+                            <property
+                              name="FastParse"
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
+                            <property
+                              name="UseBinaryFormat"
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format.">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Account]"
+                          name="Account"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Account]"
+                          length="50"
+                          dataType="str"
+                          codePage="1252"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          truncationRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Account]">
+                          <properties>
+                            <property
+                              name="FastParse"
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
+                            <property
+                              name="UseBinaryFormat"
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format.">false</property>
+                          </properties>
+                        </outputColumn>
+                      </outputColumns>
+                      <externalMetadataColumns
+                        isUsed="True">
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[As Of]"
+                          name="As Of"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Customer Reference]"
+                          name="Customer Reference"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Amount]"
+                          name="Amount"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Account]"
+                          name="Account"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                      </externalMetadataColumns>
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output]"
+                      name="Flat File Source Error Output"
+                      isErrorOut="true">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                          name="Flat File Source Error Output Column"
+                          description="Flat File Source Error Output Column"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                          dataType="text"
+                          codePage="1252" />
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount)"
+                  name="Lookup(match check_num and amount)"
+                  componentClassID="{671046B0-AA63-4C9F-90E4-C06E0B710CE3}"
+                  description="Joins additional columns to the data flow by looking up values in a table. For example, join to the 'employee id' column the employees table to get 'hire date' and 'employee name'. We recommend this transformation when the lookup table can fit into memory."
+                  usesDispositions="true"
+                  version="6"
+                  contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6">
+                  <properties>
+                    <property
+                      name="SqlCommand"
+                      dataType="System.String"
+                      description="Specifies the SQL statement that generates the lookup table."
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+                      expressionType="Notify">Select pp.check_number,amount
+From capspay.ps_payment pp
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+Where pp.is_deleted=0
+AND ig.Is_Checks_Printed=1
+AND pp.Payment_Type='C'
+AND pp.Cleared_Datetime IS NULL
+AND ISNULL(pp.Payment_Status,'')=''
+AND pp.Amount&gt;0</property>
+                    <property
+                      name="SqlCommandParam"
+                      dataType="System.String"
+                      description="Specifies a SQL statement that uses parameters to generate the lookup table."
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+                      expressionType="Notify">select * from (Select pp.check_number,amount
+From capspay.ps_payment pp
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+Where pp.is_deleted=0
+AND ig.Is_Checks_Printed=1
+AND pp.Payment_Type='C'
+AND pp.Cleared_Datetime IS NULL
+AND ISNULL(pp.Payment_Status,'')=''
+AND pp.Amount&gt;0) [refTable]
+where [refTable].[check_number] = ? and [refTable].[amount] = ?</property>
+                    <property
+                      name="ConnectionType"
+                      dataType="System.Int32"
+                      description="Specifies the type of connection used to access the reference dataset."
+                      typeConverter="LookupConnectionType">0</property>
+                    <property
+                      name="CacheType"
+                      dataType="System.Int32"
+                      description="Specifies the cache type of the lookup table."
+                      typeConverter="CacheType">0</property>
+                    <property
+                      name="NoMatchBehavior"
+                      dataType="System.Int32"
+                      description="Specifies how the Lookup transformation handles rows without matching entries in the reference data set."
+                      typeConverter="LookupNoMatchBehavior">1</property>
+                    <property
+                      name="NoMatchCachePercentage"
+                      dataType="System.Int32"
+                      description="Specifies the percentage of the cache that is allocated for rows with no matching entries in the reference dataset.">0</property>
+                    <property
+                      name="MaxMemoryUsage"
+                      dataType="System.Int32"
+                      description="Maximum Memory Usage for Reference Cache on a 32 bit platform.">25</property>
+                    <property
+                      name="MaxMemoryUsage64"
+                      dataType="System.Int64"
+                      description="Maximum Memory Usage for Reference Cache on a 64 bit platform.">25</property>
+                    <property
+                      name="ReferenceMetadataXml"
+                      dataType="System.String"
+                      description="Indicates whether to reference metadata in an XML format.">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="check_number" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="amount" dataType="DT_NUMERIC" length="0" precision="18" scale="2" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                    <property
+                      name="ParameterMap"
+                      dataType="System.String"
+                      description="Specifies the list of lineage identifiers that map to the parameters that the SQL statement in the SQLCommand property uses. Entries in the list are separated by semicolons."
+                      containsID="true">#{Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]};#{Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Amount]};</property>
+                    <property
+                      name="DefaultCodePage"
+                      dataType="System.Int32"
+                      description="Specifies the column code page to use when code page information is unavailable from the data source.">1252</property>
+                    <property
+                      name="TreatDuplicateKeysAsError"
+                      dataType="System.Boolean"
+                      description="Determines whether duplicate keys in the reference data should be treated as errors when full cache mode is used.">false</property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Connections[OleDbConnection]"
+                      name="OleDbConnection"
+                      description="Connection manager used to access lookup data."
+                      connectionManagerID="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]"
+                      connectionManagerRefId="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]" />
+                  </connections>
+                  <inputs>
+                    <input
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Inputs[Lookup Input]"
+                      name="Lookup Input">
+                      <inputColumns>
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Inputs[Lookup Input].Columns[Customer Reference]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          cachedName="Customer Reference"
+                          cachedDataType="i4">
+                          <properties>
+                            <property
+                              name="JoinToReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table that a column joins.">check_number</property>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.Null"
+                              description="Specifies the column in the reference table from which a column is copied." />
+                          </properties>
+                        </inputColumn>
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Inputs[Lookup Input].Columns[Amount]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Amount]"
+                          cachedName="Amount"
+                          cachedDataType="numeric"
+                          cachedPrecision="18">
+                          <properties>
+                            <property
+                              name="JoinToReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table that a column joins.">amount</property>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.Null"
+                              description="Specifies the column in the reference table from which a column is copied." />
+                          </properties>
+                        </inputColumn>
+                      </inputColumns>
+                      <externalMetadataColumns />
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Match Output]"
+                      name="Lookup Match Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Inputs[Lookup Input]"
+                      errorOrTruncationOperation="Lookup">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Match Output].Columns[check_number]"
+                          name="check_number"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Match Output].Columns[check_number]"
+                          dataType="i4"
+                          errorOrTruncationOperation="Copy Column"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table from which a column is copied.">check_number</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Match Output].Columns[amount]"
+                          name="amount"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Match Output].Columns[amount]"
+                          precision="18"
+                          scale="2"
+                          dataType="numeric"
+                          errorOrTruncationOperation="Copy Column"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table from which a column is copied.">amount</property>
+                          </properties>
+                        </outputColumn>
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup No Match Output]"
+                      name="Lookup No Match Output"
+                      description="The Lookup output that handles rows with no matching entries in the reference dataset. Use this output when the NoMatchBehavior property is set to &quot;Send rows with no matching entries to the no match output.&quot;"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Inputs[Lookup Input]">
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Error Output]"
+                      name="Lookup Error Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Inputs[Lookup Input]"
+                      isErrorOut="true">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num)"
+                  name="Lookup(match check_num)"
+                  componentClassID="{671046B0-AA63-4C9F-90E4-C06E0B710CE3}"
+                  description="Joins additional columns to the data flow by looking up values in a table. For example, join to the 'employee id' column the employees table to get 'hire date' and 'employee name'. We recommend this transformation when the lookup table can fit into memory."
+                  usesDispositions="true"
+                  version="6"
+                  contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6">
+                  <properties>
+                    <property
+                      name="SqlCommand"
+                      dataType="System.String"
+                      description="Specifies the SQL statement that generates the lookup table."
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+                      expressionType="Notify">Select pp.check_number,amount
+From capspay.ps_payment pp
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+Where pp.is_deleted=0
+AND ig.Is_Checks_Printed=1
+AND pp.Payment_Type='C'
+AND pp.Cleared_Datetime IS NULL
+AND ISNULL(pp.Payment_Status,'')=''
+AND pp.Amount&gt;0</property>
+                    <property
+                      name="SqlCommandParam"
+                      dataType="System.String"
+                      description="Specifies a SQL statement that uses parameters to generate the lookup table."
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+                      expressionType="Notify">select * from (Select pp.check_number,amount
+From capspay.ps_payment pp
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+Where pp.is_deleted=0
+AND ig.Is_Checks_Printed=1
+AND pp.Payment_Type='C'
+AND pp.Cleared_Datetime IS NULL
+AND ISNULL(pp.Payment_Status,'')=''
+AND pp.Amount&gt;0) [refTable]
+where [refTable].[check_number] = ?</property>
+                    <property
+                      name="ConnectionType"
+                      dataType="System.Int32"
+                      description="Specifies the type of connection used to access the reference dataset."
+                      typeConverter="LookupConnectionType">0</property>
+                    <property
+                      name="CacheType"
+                      dataType="System.Int32"
+                      description="Specifies the cache type of the lookup table."
+                      typeConverter="CacheType">0</property>
+                    <property
+                      name="NoMatchBehavior"
+                      dataType="System.Int32"
+                      description="Specifies how the Lookup transformation handles rows without matching entries in the reference data set."
+                      typeConverter="LookupNoMatchBehavior">1</property>
+                    <property
+                      name="NoMatchCachePercentage"
+                      dataType="System.Int32"
+                      description="Specifies the percentage of the cache that is allocated for rows with no matching entries in the reference dataset.">0</property>
+                    <property
+                      name="MaxMemoryUsage"
+                      dataType="System.Int32"
+                      description="Maximum Memory Usage for Reference Cache on a 32 bit platform.">25</property>
+                    <property
+                      name="MaxMemoryUsage64"
+                      dataType="System.Int64"
+                      description="Maximum Memory Usage for Reference Cache on a 64 bit platform.">25</property>
+                    <property
+                      name="ReferenceMetadataXml"
+                      dataType="System.String"
+                      description="Indicates whether to reference metadata in an XML format.">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="check_number" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="amount" dataType="DT_NUMERIC" length="0" precision="18" scale="2" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                    <property
+                      name="ParameterMap"
+                      dataType="System.String"
+                      description="Specifies the list of lineage identifiers that map to the parameters that the SQL statement in the SQLCommand property uses. Entries in the list are separated by semicolons."
+                      containsID="true">#{Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]};</property>
+                    <property
+                      name="DefaultCodePage"
+                      dataType="System.Int32"
+                      description="Specifies the column code page to use when code page information is unavailable from the data source.">1252</property>
+                    <property
+                      name="TreatDuplicateKeysAsError"
+                      dataType="System.Boolean"
+                      description="Determines whether duplicate keys in the reference data should be treated as errors when full cache mode is used.">false</property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Connections[OleDbConnection]"
+                      name="OleDbConnection"
+                      description="Connection manager used to access lookup data."
+                      connectionManagerID="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]"
+                      connectionManagerRefId="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]" />
+                  </connections>
+                  <inputs>
+                    <input
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Inputs[Lookup Input]"
+                      name="Lookup Input">
+                      <inputColumns>
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Inputs[Lookup Input].Columns[Customer Reference]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          cachedName="Customer Reference"
+                          cachedDataType="i4">
+                          <properties>
+                            <property
+                              name="JoinToReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table that a column joins.">check_number</property>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.Null"
+                              description="Specifies the column in the reference table from which a column is copied." />
+                          </properties>
+                        </inputColumn>
+                      </inputColumns>
+                      <externalMetadataColumns />
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Match Output]"
+                      name="Lookup Match Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Inputs[Lookup Input]"
+                      errorOrTruncationOperation="Lookup">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Match Output].Columns[capspay_check_amount]"
+                          name="capspay_check_amount"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Match Output].Columns[capspay_check_amount]"
+                          precision="18"
+                          scale="2"
+                          dataType="numeric"
+                          errorOrTruncationOperation="Copy Column"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table from which a column is copied.">amount</property>
+                          </properties>
+                        </outputColumn>
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup No Match Output]"
+                      name="Lookup No Match Output"
+                      description="The Lookup output that handles rows with no matching entries in the reference dataset. Use this output when the NoMatchBehavior property is set to &quot;Send rows with no matching entries to the no match output.&quot;"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Inputs[Lookup Input]">
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Error Output]"
+                      name="Lookup Error Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Inputs[Lookup Input]"
+                      isErrorOut="true">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+              </components>
+              <paths>
+                <path
+                  refId="Package\Foreach Loop Container\Data Flow Task.Paths[Flat File Source Output]"
+                  name="Flat File Source Output"
+                  startId="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank.Outputs[Flat File Source Output]"
+                  endId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Inputs[Lookup Input]" />
+                <path
+                  refId="Package\Foreach Loop Container\Data Flow Task.Paths[Lookup Match Output]"
+                  name="Lookup Match Output"
+                  startId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Outputs[Lookup Match Output]"
+                  endId="Package\Foreach Loop Container\Data Flow Task\Flat File Destination.Inputs[Flat File Destination Input]" />
+                <path
+                  refId="Package\Foreach Loop Container\Data Flow Task.Paths[Lookup No Match Output]"
+                  name="Lookup No Match Output"
+                  startId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount).Outputs[Lookup No Match Output]"
+                  endId="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num).Inputs[Lookup Input]" />
+              </paths>
+            </pipeline>
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Foreach Loop Container\Data Flow Task (Lookup)"
+          DTS:ExecutableType="SSIS.Pipeline.3"
+          DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) 2007 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Data Flow Task (Lookup)"
+          DTS:DTSID="{3F710324-B83D-4C17-8483-61EE3C60C327}"
+          DTS:Description="Data Flow Task"
+          DTS:CreationName="SSIS.Pipeline.3">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <pipeline
+              version="1">
+              <components>
+                <component
+                  refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank"
+                  name="fl_check_clearance_from_bank"
+                  componentClassID="{D23FD76B-F51D-420F-BBCB-19CBF6AC1AB4}"
+                  description="Flat File Source"
+                  localeId="1033"
+                  usesDispositions="true"
+                  version="1"
+                  contactInfo="Flat File Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;1">
+                  <properties>
+                    <property
+                      name="RetainNulls"
+                      dataType="System.Boolean"
+                      description="Specifies whether zero-length columns are treated as null.">false</property>
+                    <property
+                      name="FileNameColumnName"
+                      dataType="System.String"
+                      description="Specifies the name of an output column containing the file name. If no name is specified, no output column containing the file name will be generated."></property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Connections[FlatFileConnection]"
+                      name="FlatFileConnection"
+                      connectionManagerID="Package.ConnectionManagers[Flat File Connection Manager]"
+                      connectionManagerRefId="Package.ConnectionManagers[Flat File Connection Manager]" />
+                  </connections>
+                  <outputs>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output]"
+                      name="Flat File Source Output">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[As Of]"
+                          name="As Of"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[As Of]"
+                          length="50"
+                          dataType="str"
+                          codePage="1252"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          truncationRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[As Of]">
+                          <properties>
+                            <property
+                              name="FastParse"
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
+                            <property
+                              name="UseBinaryFormat"
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format.">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          name="Customer Reference"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          dataType="i4"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          truncationRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Customer Reference]">
+                          <properties>
+                            <property
+                              name="FastParse"
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
+                            <property
+                              name="UseBinaryFormat"
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format.">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Amount]"
+                          name="Amount"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Amount]"
+                          precision="18"
+                          dataType="numeric"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          truncationRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Amount]">
+                          <properties>
+                            <property
+                              name="FastParse"
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
+                            <property
+                              name="UseBinaryFormat"
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format.">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Account]"
+                          name="Account"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Account]"
+                          length="50"
+                          dataType="str"
+                          codePage="1252"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          truncationRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Account]">
+                          <properties>
+                            <property
+                              name="FastParse"
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines.">false</property>
+                            <property
+                              name="UseBinaryFormat"
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format.">false</property>
+                          </properties>
+                        </outputColumn>
+                      </outputColumns>
+                      <externalMetadataColumns
+                        isUsed="True">
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[As Of]"
+                          name="As Of"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Customer Reference]"
+                          name="Customer Reference"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Amount]"
+                          name="Amount"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].ExternalColumns[Account]"
+                          name="Account"
+                          dataType="str"
+                          length="50"
+                          codePage="1252" />
+                      </externalMetadataColumns>
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output]"
+                      name="Flat File Source Error Output"
+                      isErrorOut="true">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                          name="Flat File Source Error Output Column"
+                          description="Flat File Source Error Output Column"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                          dataType="text"
+                          codePage="1252" />
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount)"
+                  name="Lookup(match check_num and amount)"
+                  componentClassID="{671046B0-AA63-4C9F-90E4-C06E0B710CE3}"
+                  description="Joins additional columns to the data flow by looking up values in a table. For example, join to the 'employee id' column the employees table to get 'hire date' and 'employee name'. We recommend this transformation when the lookup table can fit into memory."
+                  usesDispositions="true"
+                  version="6"
+                  contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6">
+                  <properties>
+                    <property
+                      name="SqlCommand"
+                      dataType="System.String"
+                      description="Specifies the SQL statement that generates the lookup table."
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+                      expressionType="Notify">Select pp.check_number,amount
+From capspay.ps_payment pp
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+Where pp.is_deleted=0
+AND ig.Is_Checks_Printed=1
+AND pp.Payment_Type='C'
+AND pp.Cleared_Datetime IS NULL
+AND ISNULL(pp.Payment_Status,'')=''
+AND pp.Amount&gt;0</property>
+                    <property
+                      name="SqlCommandParam"
+                      dataType="System.String"
+                      description="Specifies a SQL statement that uses parameters to generate the lookup table."
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+                      expressionType="Notify">select * from (Select pp.check_number,amount
+From capspay.ps_payment pp
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+Where pp.is_deleted=0
+AND ig.Is_Checks_Printed=1
+AND pp.Payment_Type='C'
+AND pp.Cleared_Datetime IS NULL
+AND ISNULL(pp.Payment_Status,'')=''
+AND pp.Amount&gt;0) [refTable]
+where [refTable].[check_number] = ? and [refTable].[amount] = ?</property>
+                    <property
+                      name="ConnectionType"
+                      dataType="System.Int32"
+                      description="Specifies the type of connection used to access the reference dataset."
+                      typeConverter="LookupConnectionType">0</property>
+                    <property
+                      name="CacheType"
+                      dataType="System.Int32"
+                      description="Specifies the cache type of the lookup table."
+                      typeConverter="CacheType">0</property>
+                    <property
+                      name="NoMatchBehavior"
+                      dataType="System.Int32"
+                      description="Specifies how the Lookup transformation handles rows without matching entries in the reference data set."
+                      typeConverter="LookupNoMatchBehavior">1</property>
+                    <property
+                      name="NoMatchCachePercentage"
+                      dataType="System.Int32"
+                      description="Specifies the percentage of the cache that is allocated for rows with no matching entries in the reference dataset.">0</property>
+                    <property
+                      name="MaxMemoryUsage"
+                      dataType="System.Int32"
+                      description="Maximum Memory Usage for Reference Cache on a 32 bit platform.">25</property>
+                    <property
+                      name="MaxMemoryUsage64"
+                      dataType="System.Int64"
+                      description="Maximum Memory Usage for Reference Cache on a 64 bit platform.">25</property>
+                    <property
+                      name="ReferenceMetadataXml"
+                      dataType="System.String"
+                      description="Indicates whether to reference metadata in an XML format.">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="check_number" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="amount" dataType="DT_NUMERIC" length="0" precision="18" scale="2" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                    <property
+                      name="ParameterMap"
+                      dataType="System.String"
+                      description="Specifies the list of lineage identifiers that map to the parameters that the SQL statement in the SQLCommand property uses. Entries in the list are separated by semicolons."
+                      containsID="true">#{Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]};#{Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Amount]};</property>
+                    <property
+                      name="DefaultCodePage"
+                      dataType="System.Int32"
+                      description="Specifies the column code page to use when code page information is unavailable from the data source.">1252</property>
+                    <property
+                      name="TreatDuplicateKeysAsError"
+                      dataType="System.Boolean"
+                      description="Determines whether duplicate keys in the reference data should be treated as errors when full cache mode is used.">false</property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Connections[OleDbConnection]"
+                      name="OleDbConnection"
+                      description="Connection manager used to access lookup data."
+                      connectionManagerID="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]"
+                      connectionManagerRefId="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]" />
+                  </connections>
+                  <inputs>
+                    <input
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Inputs[Lookup Input]"
+                      name="Lookup Input">
+                      <inputColumns>
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Inputs[Lookup Input].Columns[Customer Reference]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          cachedName="Customer Reference"
+                          cachedDataType="i4">
+                          <properties>
+                            <property
+                              name="JoinToReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table that a column joins.">check_number</property>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.Null"
+                              description="Specifies the column in the reference table from which a column is copied." />
+                          </properties>
+                        </inputColumn>
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Inputs[Lookup Input].Columns[Amount]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Amount]"
+                          cachedName="Amount"
+                          cachedDataType="numeric"
+                          cachedPrecision="18">
+                          <properties>
+                            <property
+                              name="JoinToReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table that a column joins.">amount</property>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.Null"
+                              description="Specifies the column in the reference table from which a column is copied." />
+                          </properties>
+                        </inputColumn>
+                      </inputColumns>
+                      <externalMetadataColumns />
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Match Output]"
+                      name="Lookup Match Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Inputs[Lookup Input]"
+                      errorOrTruncationOperation="Lookup">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Match Output].Columns[check_number]"
+                          name="check_number"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Match Output].Columns[check_number]"
+                          dataType="i4"
+                          errorOrTruncationOperation="Copy Column"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table from which a column is copied.">check_number</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Match Output].Columns[amount]"
+                          name="amount"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Match Output].Columns[amount]"
+                          precision="18"
+                          scale="2"
+                          dataType="numeric"
+                          errorOrTruncationOperation="Copy Column"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table from which a column is copied.">amount</property>
+                          </properties>
+                        </outputColumn>
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup No Match Output]"
+                      name="Lookup No Match Output"
+                      description="The Lookup output that handles rows with no matching entries in the reference dataset. Use this output when the NoMatchBehavior property is set to &quot;Send rows with no matching entries to the no match output.&quot;"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Inputs[Lookup Input]">
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Error Output]"
+                      name="Lookup Error Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Inputs[Lookup Input]"
+                      isErrorOut="true">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num)"
+                  name="Lookup(match check_num)"
+                  componentClassID="{671046B0-AA63-4C9F-90E4-C06E0B710CE3}"
+                  description="Joins additional columns to the data flow by looking up values in a table. For example, join to the 'employee id' column the employees table to get 'hire date' and 'employee name'. We recommend this transformation when the lookup table can fit into memory."
+                  usesDispositions="true"
+                  version="6"
+                  contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6">
+                  <properties>
+                    <property
+                      name="SqlCommand"
+                      dataType="System.String"
+                      description="Specifies the SQL statement that generates the lookup table."
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+                      expressionType="Notify">Select pp.check_number,amount
+From capspay.ps_payment pp
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+Where pp.is_deleted=0
+AND ig.Is_Checks_Printed=1
+AND pp.Payment_Type='C'
+AND pp.Cleared_Datetime IS NULL
+AND ISNULL(pp.Payment_Status,'')=''
+AND pp.Amount&gt;0</property>
+                    <property
+                      name="SqlCommandParam"
+                      dataType="System.String"
+                      description="Specifies a SQL statement that uses parameters to generate the lookup table."
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+                      expressionType="Notify">select * from (Select pp.check_number,amount
+From capspay.ps_payment pp
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+Where pp.is_deleted=0
+AND ig.Is_Checks_Printed=1
+AND pp.Payment_Type='C'
+AND pp.Cleared_Datetime IS NULL
+AND ISNULL(pp.Payment_Status,'')=''
+AND pp.Amount&gt;0) [refTable]
+where [refTable].[check_number] = ?</property>
+                    <property
+                      name="ConnectionType"
+                      dataType="System.Int32"
+                      description="Specifies the type of connection used to access the reference dataset."
+                      typeConverter="LookupConnectionType">0</property>
+                    <property
+                      name="CacheType"
+                      dataType="System.Int32"
+                      description="Specifies the cache type of the lookup table."
+                      typeConverter="CacheType">0</property>
+                    <property
+                      name="NoMatchBehavior"
+                      dataType="System.Int32"
+                      description="Specifies how the Lookup transformation handles rows without matching entries in the reference data set."
+                      typeConverter="LookupNoMatchBehavior">1</property>
+                    <property
+                      name="NoMatchCachePercentage"
+                      dataType="System.Int32"
+                      description="Specifies the percentage of the cache that is allocated for rows with no matching entries in the reference dataset.">0</property>
+                    <property
+                      name="MaxMemoryUsage"
+                      dataType="System.Int32"
+                      description="Maximum Memory Usage for Reference Cache on a 32 bit platform.">25</property>
+                    <property
+                      name="MaxMemoryUsage64"
+                      dataType="System.Int64"
+                      description="Maximum Memory Usage for Reference Cache on a 64 bit platform.">25</property>
+                    <property
+                      name="ReferenceMetadataXml"
+                      dataType="System.String"
+                      description="Indicates whether to reference metadata in an XML format.">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="check_number" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="amount" dataType="DT_NUMERIC" length="0" precision="18" scale="2" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                    <property
+                      name="ParameterMap"
+                      dataType="System.String"
+                      description="Specifies the list of lineage identifiers that map to the parameters that the SQL statement in the SQLCommand property uses. Entries in the list are separated by semicolons."
+                      containsID="true">#{Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]};</property>
+                    <property
+                      name="DefaultCodePage"
+                      dataType="System.Int32"
+                      description="Specifies the column code page to use when code page information is unavailable from the data source.">1252</property>
+                    <property
+                      name="TreatDuplicateKeysAsError"
+                      dataType="System.Boolean"
+                      description="Determines whether duplicate keys in the reference data should be treated as errors when full cache mode is used.">false</property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Connections[OleDbConnection]"
+                      name="OleDbConnection"
+                      description="Connection manager used to access lookup data."
+                      connectionManagerID="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]"
+                      connectionManagerRefId="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]" />
+                  </connections>
+                  <inputs>
+                    <input
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Inputs[Lookup Input]"
+                      name="Lookup Input">
+                      <inputColumns>
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Inputs[Lookup Input].Columns[Customer Reference]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          cachedName="Customer Reference"
+                          cachedDataType="i4">
+                          <properties>
+                            <property
+                              name="JoinToReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table that a column joins.">check_number</property>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.Null"
+                              description="Specifies the column in the reference table from which a column is copied." />
+                          </properties>
+                        </inputColumn>
+                      </inputColumns>
+                      <externalMetadataColumns />
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup Match Output]"
+                      name="Lookup Match Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Inputs[Lookup Input]"
+                      errorOrTruncationOperation="Lookup">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup Match Output].Columns[capspay_check_amount]"
+                          name="capspay_check_amount"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup Match Output].Columns[capspay_check_amount]"
+                          precision="18"
+                          scale="2"
+                          dataType="numeric"
+                          errorOrTruncationOperation="Copy Column"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              name="CopyFromReferenceColumn"
+                              dataType="System.String"
+                              description="Specifies the column in the reference table from which a column is copied.">amount</property>
+                          </properties>
+                        </outputColumn>
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup No Match Output]"
+                      name="Lookup No Match Output"
+                      description="The Lookup output that handles rows with no matching entries in the reference dataset. Use this output when the NoMatchBehavior property is set to &quot;Send rows with no matching entries to the no match output.&quot;"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Inputs[Lookup Input]">
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup Error Output]"
+                      name="Lookup Error Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Inputs[Lookup Input]"
+                      isErrorOut="true">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command"
+                  name="OLE DB Command"
+                  componentClassID="{93FFEC66-CBC8-4C7F-9C6A-CB1C17A7567D}"
+                  description="Runs an SQL statement for each row in a data flow. For example, call a 'new employee setup' stored procedure for each row in the 'new employees' table. Note: running an SQL statement for each row of a large data flow may take a long time."
+                  usesDispositions="true"
+                  version="2"
+                  contactInfo="OLE DB Command;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;2">
+                  <properties>
+                    <property
+                      name="CommandTimeout"
+                      dataType="System.Int32"
+                      description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out.">0</property>
+                    <property
+                      name="SqlCommand"
+                      dataType="System.String"
+                      description="The SQL command to be executed."
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor, Microsoft.DataTransformationServices.Controls, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+                      expressionType="Notify">Update capspay.ps_payment
 set cleared_datetime=?,
 payment_status='C'
-Where check_number=?</property>
-                <property
-                  name="DefaultCodePage"
-                  dataType="System.Int32"
-                  description="Specifies the column code page to use when code page information is unavailable from the data source.">1252</property>
-              </properties>
-              <connections>
-                <connection
-                  refId="Package\Data Flow Task\OLE DB Command.Connections[OleDbConnection]"
-                  name="OleDbConnection"
-                  description="The OLE DB runtime connection used to access the database."
-                  connectionManagerID="Package.ConnectionManagers[sql_dev]"
-                  connectionManagerRefId="Package.ConnectionManagers[sql_dev]" />
-              </connections>
-              <inputs>
-                <input
-                  refId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input]"
-                  name="OLE DB Command Input"
-                  hasSideEffects="true"
-                  errorOrTruncationOperation="Command Execution"
-                  errorRowDisposition="FailComponent">
-                  <inputColumns>
-                    <inputColumn
-                      refId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input].Columns[Check_Clearance_Date]"
-                      lineageId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].Columns[Check_Clearance_Date]"
-                      externalMetadataColumnId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input].ExternalColumns[Param_0]"
-                      cachedName="Check_Clearance_Date"
-                      cachedDataType="str"
-                      cachedLength="50"
-                      cachedCodepage="1252" />
-                    <inputColumn
-                      refId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input].Columns[ip_Check#]"
-                      lineageId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Output].Columns[ip_Check#]"
-                      externalMetadataColumnId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input].ExternalColumns[Param_1]"
-                      cachedName="ip_Check#"
-                      cachedDataType="i4" />
-                  </inputColumns>
-                  <externalMetadataColumns
-                    isUsed="True">
-                    <externalMetadataColumn
-                      refId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input].ExternalColumns[Param_0]"
-                      name="Param_0"
-                      dataType="dbTimeStamp">
-                      <properties>
-                        <property
-                          name="DBParamInfoFlags"
-                          dataType="System.Int32"
-                          description="Parameter information.  Matches OLE DB's DBPARAMFLAGSENUM values.">65</property>
-                      </properties>
-                    </externalMetadataColumn>
-                    <externalMetadataColumn
-                      refId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input].ExternalColumns[Param_1]"
-                      name="Param_1"
-                      dataType="i4">
-                      <properties>
-                        <property
-                          name="DBParamInfoFlags"
-                          dataType="System.Int32"
-                          description="Parameter information.  Matches OLE DB's DBPARAMFLAGSENUM values.">81</property>
-                      </properties>
-                    </externalMetadataColumn>
-                  </externalMetadataColumns>
-                </input>
-              </inputs>
-              <outputs>
-                <output
-                  refId="Package\Data Flow Task\OLE DB Command.Outputs[OLE DB Command Output]"
-                  name="OLE DB Command Output"
-                  exclusionGroup="1"
-                  synchronousInputId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input]">
-                  <externalMetadataColumns />
-                </output>
-                <output
-                  refId="Package\Data Flow Task\OLE DB Command.Outputs[OLE DB Command Error Output]"
-                  name="OLE DB Command Error Output"
-                  exclusionGroup="1"
-                  synchronousInputId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input]"
-                  isErrorOut="true">
-                  <outputColumns>
-                    <outputColumn
-                      refId="Package\Data Flow Task\OLE DB Command.Outputs[OLE DB Command Error Output].Columns[ErrorCode]"
-                      name="ErrorCode"
-                      lineageId="Package\Data Flow Task\OLE DB Command.Outputs[OLE DB Command Error Output].Columns[ErrorCode]"
-                      dataType="i4"
-                      specialFlags="1" />
-                    <outputColumn
-                      refId="Package\Data Flow Task\OLE DB Command.Outputs[OLE DB Command Error Output].Columns[ErrorColumn]"
-                      name="ErrorColumn"
-                      lineageId="Package\Data Flow Task\OLE DB Command.Outputs[OLE DB Command Error Output].Columns[ErrorColumn]"
-                      dataType="i4"
-                      specialFlags="2" />
-                  </outputColumns>
-                  <externalMetadataColumns />
-                </output>
-              </outputs>
-            </component>
-          </components>
-          <paths>
-            <path
-              refId="Package\Data Flow Task.Paths[Data Conversion Output]"
-              name="Data Conversion Output"
-              startId="Package\Data Flow Task\Data Conversion.Outputs[Data Conversion Output]"
-              endId="Package\Data Flow Task\OLE DB Command.Inputs[OLE DB Command Input]" />
-            <path
-              refId="Package\Data Flow Task.Paths[Flat File Source Output]"
-              name="Flat File Source Output"
-              startId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output]"
-              endId="Package\Data Flow Task\Data Conversion.Inputs[Data Conversion Input]" />
-          </paths>
-        </pipeline>
-      </DTS:ObjectData>
+Where check_number=?
+and is_deleted=0</property>
+                    <property
+                      name="DefaultCodePage"
+                      dataType="System.Int32"
+                      description="Specifies the column code page to use when code page information is unavailable from the data source.">1252</property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Connections[OleDbConnection]"
+                      name="OleDbConnection"
+                      description="The OLE DB runtime connection used to access the database."
+                      connectionManagerID="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]"
+                      connectionManagerRefId="Package.ConnectionManagers[EL-CP2-SQL-DEV\capspay.Caps_Pay_Payroll_Dev_Redesign]" />
+                  </connections>
+                  <inputs>
+                    <input
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input]"
+                      name="OLE DB Command Input"
+                      hasSideEffects="true"
+                      errorOrTruncationOperation="Command Execution"
+                      errorRowDisposition="FailComponent">
+                      <inputColumns>
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input].Columns[Customer Reference]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[Customer Reference]"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input].ExternalColumns[Param_0]"
+                          cachedName="Customer Reference"
+                          cachedDataType="i4" />
+                        <inputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input].Columns[As Of]"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output].Columns[As Of]"
+                          externalMetadataColumnId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input].ExternalColumns[Param_1]"
+                          cachedName="As Of"
+                          cachedDataType="str"
+                          cachedLength="50"
+                          cachedCodepage="1252" />
+                      </inputColumns>
+                      <externalMetadataColumns
+                        isUsed="True">
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input].ExternalColumns[Param_0]"
+                          name="Param_0"
+                          dataType="dbTimeStamp">
+                          <properties>
+                            <property
+                              name="DBParamInfoFlags"
+                              dataType="System.Int32"
+                              description="Parameter information.  Matches OLE DB's DBPARAMFLAGSENUM values.">65</property>
+                          </properties>
+                        </externalMetadataColumn>
+                        <externalMetadataColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input].ExternalColumns[Param_1]"
+                          name="Param_1"
+                          dataType="i4">
+                          <properties>
+                            <property
+                              name="DBParamInfoFlags"
+                              dataType="System.Int32"
+                              description="Parameter information.  Matches OLE DB's DBPARAMFLAGSENUM values.">81</property>
+                          </properties>
+                        </externalMetadataColumn>
+                      </externalMetadataColumns>
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Outputs[OLE DB Command Output]"
+                      name="OLE DB Command Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input]">
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Outputs[OLE DB Command Error Output]"
+                      name="OLE DB Command Error Output"
+                      exclusionGroup="1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input]"
+                      isErrorOut="true">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Outputs[OLE DB Command Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Outputs[OLE DB Command Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Outputs[OLE DB Command Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          lineageId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Outputs[OLE DB Command Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Row Count"
+                  name="Row Count"
+                  componentClassID="{E2697D8C-70DA-42B2-8208-A19CE3A9FE41}"
+                  description="Counts rows as they pass through a data flow. For example, use the number of rows processed to determine whether or not to perform cleanup operations, or update text in an e-mail message to communicate processing status."
+                  contactInfo="Row Count;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0">
+                  <properties>
+                    <property
+                      name="VariableName"
+                      dataType="System.String"
+                      description="Specifies the variable to hold the row count.">User::unmatchreccount</property>
+                  </properties>
+                  <inputs>
+                    <input
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Row Count.Inputs[Row Count Input 1]"
+                      name="Row Count Input 1"
+                      hasSideEffects="true">
+                      <externalMetadataColumns />
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Row Count.Outputs[Row Count Output 1]"
+                      name="Row Count Output 1"
+                      synchronousInputId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Row Count.Inputs[Row Count Input 1]">
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+              </components>
+              <paths>
+                <path
+                  refId="Package\Foreach Loop Container\Data Flow Task (Lookup).Paths[Flat File Source Output]"
+                  name="Flat File Source Output"
+                  startId="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank.Outputs[Flat File Source Output]"
+                  endId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Inputs[Lookup Input]" />
+                <path
+                  refId="Package\Foreach Loop Container\Data Flow Task (Lookup).Paths[Lookup Match Output1]"
+                  name="Lookup Match Output"
+                  startId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Outputs[Lookup Match Output]"
+                  endId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Row Count.Inputs[Row Count Input 1]" />
+                <path
+                  refId="Package\Foreach Loop Container\Data Flow Task (Lookup).Paths[Lookup Match Output]"
+                  name="Lookup Match Output"
+                  startId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup Match Output]"
+                  endId="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command.Inputs[OLE DB Command Input]" />
+                <path
+                  refId="Package\Foreach Loop Container\Data Flow Task (Lookup).Paths[Lookup No Match Output]"
+                  name="Lookup No Match Output"
+                  startId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount).Outputs[Lookup No Match Output]"
+                  endId="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num).Inputs[Lookup Input]" />
+              </paths>
+            </pipeline>
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Foreach Loop Container\Send Mail Task"
+          DTS:ExecutableType="Microsoft.SqlServer.Dts.Tasks.SendMailTask.SendMailTask, Microsoft.SqlServer.SendMailTask, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91"
+          DTS:ThreadHint="0"
+          DTS:TaskContact="Send Mail Task; Microsoft Corporation; SQL Server 2012; © 2007 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+          DTS:LocaleID="-1"
+          DTS:DelayValidation="True"
+          DTS:ObjectName="Send Mail Task"
+          DTS:DTSID="{CB67CB9E-E6A8-4F36-A7A4-6BC742264225}"
+          DTS:Description="Send Mail Task"
+          DTS:CreationName="Microsoft.SqlServer.Dts.Tasks.SendMailTask.SendMailTask, Microsoft.SqlServer.SendMailTask, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="FileAttachments">@[User::FilePath] + @[User::DestinationFileName]</DTS:PropertyExpression>
+          <DTS:PropertyExpression
+            DTS:Name="Subject">"Check Amount Not Matched with Bank File "+ (DT_STR, 100, 1252) GETDATE()</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SendMailTask:SendMailTaskData
+              SendMailTask:SMTPServer="{DF7D4D78-305D-409E-8E2B-DC4FCB4F7D0A}"
+              SendMailTask:From="sqlmail@capspayroll.com"
+              SendMailTask:To="sasealu@capspayroll.com"
+              SendMailTask:Subject="Check Amount Not Matched with Bank File 2017-03-06 05:07:25.446000000"
+              SendMailTask:MessageSource="Attached Check numbers amount does not match when compared with bank file." xmlns:SendMailTask="www.microsoft.com/sqlserver/dts/tasks/sendmailtask">
+              <SendMailTask:Attachments
+                SendMailTask:FileName="\\colodata\sftp\capsbai\check_amount_not_matched_rows_03062017.0507.csv" />
+            </SendMailTask:SendMailTaskData>
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Foreach Loop Container.PrecedenceConstraints[Constraint]"
+          DTS:From="Package\Foreach Loop Container\Data Flow Task"
+          DTS:To="Package\Foreach Loop Container\Send Mail Task"
+          DTS:EvalOp="3"
+          DTS:LogicalAnd="True"
+          DTS:Expression="@[User::unmatchreccount]&gt;0"
+          DTS:ObjectName="Constraint"
+          DTS:DTSID="{CD6A0DC8-3A8E-43C5-A96B-53087E928946}"
+          DTS:CreationName="" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Foreach Loop Container.PrecedenceConstraints[Constraint 2]"
+          DTS:From="Package\Foreach Loop Container\Data Flow Task (Lookup)"
+          DTS:To="Package\Foreach Loop Container\Data Flow Task"
+          DTS:EvalOp="3"
+          DTS:LogicalAnd="True"
+          DTS:Expression="@[User::unmatchreccount]&gt;0"
+          DTS:ObjectName="Constraint 2"
+          DTS:DTSID="{A4C9D8C7-BC31-480F-8FCA-8692C96E74B7}"
+          DTS:CreationName="" />
+      </DTS:PrecedenceConstraints>
+      <DTS:ForEachVariableMappings>
+        <DTS:ForEachVariableMapping
+          DTS:VariableName="User::FileName"
+          DTS:ValueIndex="0"
+          DTS:ObjectName="{7E95CCDC-6EF9-4AD6-9466-F57970391AC4}"
+          DTS:DTSID="{7E95CCDC-6EF9-4AD6-9466-F57970391AC4}"
+          DTS:CreationName="" />
+      </DTS:ForEachVariableMappings>
     </DTS:Executable>
   </DTS:Executables>
   <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
@@ -464,53 +1781,140 @@ Where check_number=?</property>
     design-time-name="Package">
     <LayoutInfo>
       <GraphLayout
-        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph">
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
         <NodeLayout
-          Size="152,42"
-          Id="Package\Data Flow Task"
-          TopLeft="399,159" />
-      </GraphLayout>
-    </LayoutInfo>
-  </Package>
-  <TaskHost
-    design-time-name="Package\Data Flow Task">
-    <LayoutInfo>
-      <GraphLayout
-        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
-        <NodeLayout
-          Size="152,42"
-          Id="Package\Data Flow Task\Flat File Source"
-          TopLeft="260,108" />
-        <NodeLayout
-          Size="157,42"
-          Id="Package\Data Flow Task\Data Conversion"
-          TopLeft="316,234" />
+          Size="198,42"
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup)"
+          TopLeft="112,43" />
         <EdgeLayout
-          Id="Package\Data Flow Task.Paths[Flat File Source Output]"
-          TopLeft="336,150">
+          Id="Package\Foreach Loop Container.PrecedenceConstraints[Constraint 2]"
+          TopLeft="211,85">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="58.5,84"
+              EndConnector="-13,35"
               Start="0,0"
-              End="58.5,76.5">
+              End="-13,27.5">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,38" />
+                    End="0,13.5" />
                   <mssgle:CubicBezierSegment
-                    Point1="0,38"
-                    Point2="0,42"
-                    Point3="4,42" />
+                    Point1="0,13.5"
+                    Point2="0,17.5"
+                    Point3="-4,17.5" />
                   <mssgle:LineSegment
-                    End="54.5,42" />
+                    End="-9,17.5" />
                   <mssgle:CubicBezierSegment
-                    Point1="54.5,42"
-                    Point2="58.5,42"
-                    Point3="58.5,46" />
+                    Point1="-9,17.5"
+                    Point2="-13,17.5"
+                    Point3="-13,21.5" />
                   <mssgle:LineSegment
-                    End="58.5,76.5" />
+                    End="-13,27.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="-14.5,22.5,16,16"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="152,42"
+          Id="Package\Foreach Loop Container\Data Flow Task"
+          TopLeft="122,120" />
+        <NodeLayout
+          Size="151,42"
+          Id="Package\Foreach Loop Container\Send Mail Task"
+          TopLeft="177,239" />
+        <EdgeLayout
+          Id="Package\Foreach Loop Container.PrecedenceConstraints[Constraint]"
+          TopLeft="198,162">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="54.5,77"
+              Start="0,0"
+              End="54.5,69.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,34.5" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,34.5"
+                    Point2="0,38.5"
+                    Point3="4,38.5" />
+                  <mssgle:LineSegment
+                    End="50.5,38.5" />
+                  <mssgle:CubicBezierSegment
+                    Point1="50.5,38.5"
+                    Point2="54.5,38.5"
+                    Point3="54.5,42.5" />
+                  <mssgle:LineSegment
+                    End="54.5,69.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="19.25,43.5,16,16"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <ContainerLayout
+          HeaderHeight="43"
+          IsExpanded="True"
+          PanelSize="482,336"
+          Size="482,379"
+          Id="Package\Foreach Loop Container"
+          TopLeft="224,65" />
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+  <TaskHost
+    design-time-name="Package\Foreach Loop Container\Data Flow Task (Lookup)">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="16" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        <NodeLayout
+          Size="225,42"
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup)\fl_check_clearance_from_bank"
+          TopLeft="211,117" />
+        <NodeLayout
+          Size="268,42"
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount)"
+          TopLeft="376,211" />
+        <EdgeLayout
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup).Paths[Flat File Source Output]"
+          TopLeft="323.5,159">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="186.5,52"
+              Start="0,0"
+              End="186.5,44.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,22" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,22"
+                    Point2="0,26"
+                    Point3="4,26" />
+                  <mssgle:LineSegment
+                    End="182.5,26" />
+                  <mssgle:CubicBezierSegment
+                    Point1="182.5,26"
+                    Point2="186.5,26"
+                    Point3="186.5,30" />
+                  <mssgle:LineSegment
+                    End="186.5,44.5" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -521,34 +1925,216 @@ Where check_number=?</property>
         </EdgeLayout>
         <NodeLayout
           Size="167,42"
-          Id="Package\Data Flow Task\OLE DB Command"
-          TopLeft="361,345" />
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup)\OLE DB Command"
+          TopLeft="255,357" />
         <EdgeLayout
-          Id="Package\Data Flow Task.Paths[Data Conversion Output]"
-          TopLeft="394.5,276">
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup).Paths[Lookup Match Output]"
+          TopLeft="466.666666666667,253">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="50,69"
+              EndConnector="-128.166666666667,104"
               Start="0,0"
-              End="50,61.5">
+              End="-128.166666666667,96.5">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,30.5" />
+                    End="0,37.9703264094955" />
                   <mssgle:CubicBezierSegment
-                    Point1="0,30.5"
-                    Point2="0,34.5"
-                    Point3="4,34.5" />
+                    Point1="0,37.9703264094955"
+                    Point2="0,41.9703264094955"
+                    Point3="-4,41.9703264094955" />
                   <mssgle:LineSegment
-                    End="46,34.5" />
+                    End="-124.166666666667,41.9703264094955" />
                   <mssgle:CubicBezierSegment
-                    Point1="46,34.5"
-                    Point2="50,34.5"
-                    Point3="50,38.5" />
+                    Point1="-124.166666666667,41.9703264094955"
+                    Point2="-128.166666666667,41.9703264094955"
+                    Point3="-128.166666666667,45.9703264094955" />
                   <mssgle:LineSegment
-                    End="50,61.5" />
+                    End="-128.166666666667,96.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="-112.274720052083,46.9703264094955,96.3827734375,11.609375"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="208,42"
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num)"
+          TopLeft="693,302" />
+        <EdgeLayout
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup).Paths[Lookup No Match Output]"
+          TopLeft="553.333333333333,253">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="243.666666666667,49"
+              Start="0,0"
+              End="243.666666666667,41.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,15.7744807121662" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,15.7744807121662"
+                    Point2="0,19.7744807121662"
+                    Point3="4,19.7744807121662" />
+                  <mssgle:LineSegment
+                    End="239.666666666667,19.7744807121662" />
+                  <mssgle:CubicBezierSegment
+                    Point1="239.666666666667,19.7744807121662"
+                    Point2="243.666666666667,19.7744807121662"
+                    Point3="243.666666666667,23.7744807121662" />
+                  <mssgle:LineSegment
+                    End="243.666666666667,41.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="66.0269466145834,24.7744807121662,111.6127734375,11.609375"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="131,42"
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup)\Row Count"
+          TopLeft="615,387" />
+        <EdgeLayout
+          Id="Package\Foreach Loop Container\Data Flow Task (Lookup).Paths[Lookup Match Output1]"
+          TopLeft="797,344">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="-116.5,43"
+              Start="0,0"
+              End="-116.5,35.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,17.5" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,17.5"
+                    Point2="0,21.5"
+                    Point3="-4,21.5" />
+                  <mssgle:LineSegment
+                    End="-112.5,21.5" />
+                  <mssgle:CubicBezierSegment
+                    Point1="-112.5,21.5"
+                    Point2="-116.5,21.5"
+                    Point3="-116.5,25.5" />
+                  <mssgle:LineSegment
+                    End="-116.5,35.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="-106.44138671875,26.5,96.3827734375,11.609375"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <PipelineComponentMetadata
+    design-time-name="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num and amount)">
+    <Properties>
+      <Property>
+        <Name>OverwriteParamsSQLProp</Name>
+        <Value
+          type="q2:boolean">false</Value>
+      </Property>
+      <Property>
+        <Name>UsedTableName</Name>
+        <Value
+          type="q3:string"></Value>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q4:int">0</Value>
+      </Property>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\Foreach Loop Container\Data Flow Task (Lookup)\Lookup(match check_num)">
+    <Properties>
+      <Property>
+        <Name>OverwriteParamsSQLProp</Name>
+        <Value
+          type="q2:boolean">false</Value>
+      </Property>
+      <Property>
+        <Name>UsedTableName</Name>
+        <Value
+          type="q3:string"></Value>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q4:int">0</Value>
+      </Property>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <TaskHost
+    design-time-name="Package\Foreach Loop Container\Data Flow Task">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        <NodeLayout
+          Size="225,42"
+          Id="Package\Foreach Loop Container\Data Flow Task\fl_check_clearance_from_bank"
+          TopLeft="60,60" />
+        <NodeLayout
+          Size="268,42"
+          Id="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount)"
+          TopLeft="225,154" />
+        <NodeLayout
+          Size="208,42"
+          Id="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num)"
+          TopLeft="542,245" />
+        <EdgeLayout
+          Id="Package\Foreach Loop Container\Data Flow Task.Paths[Flat File Source Output]"
+          TopLeft="172.5,102">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="186.5,52"
+              Start="0,0"
+              End="186.5,44.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,22" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,22"
+                    Point2="0,26"
+                    Point3="4,26" />
+                  <mssgle:LineSegment
+                    End="182.5,26" />
+                  <mssgle:CubicBezierSegment
+                    Point1="182.5,26"
+                    Point2="186.5,26"
+                    Point3="186.5,30" />
+                  <mssgle:LineSegment
+                    End="186.5,44.5" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -557,8 +2143,130 @@ Where check_number=?</property>
             <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
+        <EdgeLayout
+          Id="Package\Foreach Loop Container\Data Flow Task.Paths[Lookup No Match Output]"
+          TopLeft="402.333333333333,196">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="243.666666666667,49"
+              Start="0,0"
+              End="243.666666666667,41.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,15.7744807121662" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,15.7744807121662"
+                    Point2="0,19.7744807121662"
+                    Point3="4,19.7744807121662" />
+                  <mssgle:LineSegment
+                    End="239.666666666667,19.7744807121662" />
+                  <mssgle:CubicBezierSegment
+                    Point1="239.666666666667,19.7744807121662"
+                    Point2="243.666666666667,19.7744807121662"
+                    Point3="243.666666666667,23.7744807121662" />
+                  <mssgle:LineSegment
+                    End="243.666666666667,41.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="66.0269466145835,24.7744807121662,111.6127734375,11.609375"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="173,42"
+          Id="Package\Foreach Loop Container\Data Flow Task\Flat File Destination"
+          TopLeft="632,333" />
+        <EdgeLayout
+          Id="Package\Foreach Loop Container\Data Flow Task.Paths[Lookup Match Output]"
+          TopLeft="646,287">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="72.5,46"
+              Start="0,0"
+              End="72.5,38.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,19" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,19"
+                    Point2="0,23"
+                    Point3="4,23" />
+                  <mssgle:LineSegment
+                    End="68.5,23" />
+                  <mssgle:CubicBezierSegment
+                    Point1="68.5,23"
+                    Point2="72.5,23"
+                    Point3="72.5,27" />
+                  <mssgle:LineSegment
+                    End="72.5,38.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="-11.94138671875,28,96.3827734375,11.609375"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
       </GraphLayout>
     </LayoutInfo>
   </TaskHost>
+  <PipelineComponentMetadata
+    design-time-name="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num and amount)">
+    <Properties>
+      <Property>
+        <Name>OverwriteParamsSQLProp</Name>
+        <Value
+          type="q2:boolean">false</Value>
+      </Property>
+      <Property>
+        <Name>UsedTableName</Name>
+        <Value
+          type="q3:string"></Value>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q4:int">0</Value>
+      </Property>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\Foreach Loop Container\Data Flow Task\Lookup(match check_num)">
+    <Properties>
+      <Property>
+        <Name>OverwriteParamsSQLProp</Name>
+        <Value
+          type="q2:boolean">false</Value>
+      </Property>
+      <Property>
+        <Name>UsedTableName</Name>
+        <Value
+          type="q3:string"></Value>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q4:int">0</Value>
+      </Property>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
 </Objects>]]></DTS:DesignTimeProperties>
 </DTS:Executable>
