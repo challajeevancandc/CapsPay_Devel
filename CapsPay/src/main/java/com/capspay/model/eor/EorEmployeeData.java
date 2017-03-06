@@ -49,8 +49,8 @@ public class EorEmployeeData implements Serializable {
 	@Column(name = "Is_Pay_To_Agent")
 	private Integer isPayToAgent;
 	
-	/*@Column(name = "Is_Direct_Deposit")
-	private Integer isDirectDeposit;*/
+	@Column(name = "Is_Direct_Deposit")
+	private Integer isDirectDeposit;
 	
 	@Column(name = "Is_Expense_On_Sep_Check")
 	private Integer isExpenseOnSepCheck;
@@ -168,13 +168,13 @@ public class EorEmployeeData implements Serializable {
 		this.isPayToAgent = isPayToAgent;
 	}
 
-	/*public Integer getIsDirectDeposit() {
+	public Integer getIsDirectDeposit() {
 		return isDirectDeposit;
 	}
 
 	public void setIsDirectDeposit(Integer isDirectDeposit) {
 		this.isDirectDeposit = isDirectDeposit;
-	}*/
+	}
 
 	public Integer getIsExpenseOnSepCheck() {
 		return isExpenseOnSepCheck;
