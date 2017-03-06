@@ -949,7 +949,7 @@ AS
                                                               AND ps.is_deleted = 0
                                 INNER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_id = ps.eor_employee_id
                                                               AND eor_ded.invoice_group_id = @P_Invoice_Group_Id
-                                                              AND eor_ded.is_deleted = 1
+                                                              -- AND eor_ded.is_deleted = 1
                                 INNER JOIN Capspay.Pr_Deduction_Type pr ON eor_ded.deduction_type_id = pr.deduction_type_id
                                                               AND pr.is_deleted = 0
                                 INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
