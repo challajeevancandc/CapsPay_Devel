@@ -213,6 +213,7 @@ AS
                                         AND Occ_in_use.schedule_occupation_id = Occ.schedule_occupation_id
           WHERE           Proj_emp.is_deleted = 0
                           AND Proj_emp.project_id = @P_Project_Id
+						  AND cont.Is_Active = 1
 
           SELECT TOP 0 *
           INTO   #tmp_results
