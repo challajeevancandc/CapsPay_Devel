@@ -976,7 +976,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (taxId.endsWith("-000-0000-SIT-000")) {
 					
 					if (!GtnServiceHelper.stateHasSwt(taxId.substring(0, 2))) {
-						nonTaxableStateWages= nonTaxableStateWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
+						if (taxCalculation.getGrossSubjectWages().toBigDecimal().compareTo(BigDecimal.ZERO) > 0) {
+							nonTaxableStateWages= nonTaxableStateWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());	
+						} else {
+							nonTaxableStateWages= nonTaxableStateWages.add(taxCalculation.getGrossWages().toBigDecimal());	
+						}
+						
 					}
 					
 					if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))) {
