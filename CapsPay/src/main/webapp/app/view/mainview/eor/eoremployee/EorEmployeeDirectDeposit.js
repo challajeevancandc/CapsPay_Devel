@@ -186,12 +186,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						labelSeparator : ''
 					},
 					items : [{
-						xtype : 'customtextfield',
+						xtype : 'numberfield',
 						fieldLabel : 'Bank Account',
 						// anchor : '40%',
 						minWidth : 295,
 						maxLength : 20,
 						allowBlank : false,
+						hideTrigger: true,
+				        keyNavEnabled: false,
+				        mouseWheelEnabled: false,
 						name : 'bankAccount'
 					}, {
 						xtype : 'customnumberfield',
