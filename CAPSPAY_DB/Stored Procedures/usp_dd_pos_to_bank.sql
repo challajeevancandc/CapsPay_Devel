@@ -124,7 +124,7 @@ AND ig.bank_id = '
 + ' AND Pp.payment_type = '''
 + @P_Payment_Type + ''' AND ps.Pay_Date='''
 + CONVERT(VARCHAR(50), CONVERT(DATE, GETDATE()))
-+ '''  ) as a Where 1=1 ' + @P_Filter_Param
++ '''  ) as a Where 1=1 ' + IIF((@P_Filter_Param LIKE '%batchIds%' OR @P_Filter_Param LIKE '%invoiceIds%') ,'',@P_Filter_Param)
 			  
       EXEC sp_executesql
         @V_Sql
@@ -176,7 +176,7 @@ AND ig.bank_id = '
       SET    totalcount = (SELECT COUNT(*)
                            FROM   #tmp_results)
 
-      SET @V_Sql='Select * From #tmp_results '
+      SET @V_Sql='Select * From #tmp_results Where 1=1 ' + @P_Filter_Param
                  + iif(@P_Order_By IS NOT NULL, 'Order By '+@P_Order_By+' Offset '+CONVERT(VARCHAR, @P_Page_Offset), 'Order By checkNumber Desc Offset '+CONVERT( VARCHAR, @P_Page_Offset))
                  + ' Rows Fetch Next '
                  + CONVERT(VARCHAR, @P_Page_Limit)
