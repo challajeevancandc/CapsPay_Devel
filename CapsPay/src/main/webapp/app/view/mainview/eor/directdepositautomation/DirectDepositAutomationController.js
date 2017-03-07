@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				totalAmount += parseFloat(directDepositData.checkAmount);
 				directDepositList.push(directDepositData);
 			}
-			var message = "You are going to create a DD file with Total Amount - " + totalAmount + ". Do you want to Proceed?";
+			var message = "You are going to create a DD file with Total Amount - " + parseFloat(totalAmount).toFixed(2) + ". Do you want to Proceed?";
 			Ext.Msg.show({
 				title : 'Confirm',
 				msg : message,
