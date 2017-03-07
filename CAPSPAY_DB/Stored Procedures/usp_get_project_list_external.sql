@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE  PROCEDURE [CapsPay].[usp_get_project_list_external] (@P_Client_Id    INT,
+CREATE PROCEDURE [CapsPay].[usp_get_project_list_external] (@P_Client_Id    INT,
                                                            @P_Project_Id   INT,
                                                            @P_Order_By     VARCHAR(100),
                                                            @P_Page_Offset  SMALLINT,
@@ -197,13 +197,13 @@ AS
                        INNER JOIN Capspay.Pa_Batch pb ON proj.project_id = pb.project_id
                                                          AND pb.is_deleted = 0
                        WHERE      proj.client_id = @P_Client_Id
-                                  AND proj.is_deleted = 0
+                                  AND proj.is_deleted = 0 AND (@P_Project_Id IS NULL OR proj.Project_Id=@P_Project_Id)
                        GROUP      BY
                         proj.project_id) max_batch_work_date ON proj.project_id = max_batch_work_date.project_id
       LEFT OUTER JOIN (SELECT project_id,
                               MIN(security_user_id) AS Security_user_id
                        FROM   Capspay.Sys_Security_User u1
-                       WHERE  U1.is_deleted = 0
+                       WHERE  U1.is_deleted = 0 AND (@P_Project_Id IS NULL OR project_id=@P_Project_Id)
                        GROUP  BY
                         U1.project_id) umax ON Proj.project_id = Umax.project_id
       LEFT OUTER JOIN Capspay.Sys_Security_User usr ON Umax.security_user_id = Usr.security_user_id
@@ -213,7 +213,7 @@ AS
       LEFT OUTER JOIN (SELECT project_id,
                               COUNT(*) AS Num_batches
                        FROM   Capspay.Pa_Batch pb
-                       WHERE  pb.is_deleted = 0
+                       WHERE  pb.is_deleted = 0 AND (@P_Project_Id IS NULL OR project_id=@P_Project_Id)
                        GROUP  BY
                         project_id) batches ON Batches.project_id = Proj.project_id
       LEFT OUTER JOIN Capspay.Cl_Client t2 ON Proj.client_id = T2.client_id
@@ -280,12 +280,126 @@ AS
       [tk1Name], [tk1Allow], [tk2Name], [tk2Allow], [tk3Name], [tk3Allow], [tk4Name], [tk4Allow], [tk5Name], [tk5Allow], [tk6Name], [tk6Allow], [tk7Name], [tk7Allow], [tk8Name], [tk8Allow], [tk9Name],
       [tk9Allow], [tk10Name], [tk10Allow], [numberOfBatches], [isCFWTExempt], [isSickTimeAccrual], [isSickTimeAccrualForClient], [diskFormatId], [creditTerms], [offsetRecordCount], [detail_type])
 
+	 CREATE INDEX IX_#tmp_pre_results_project_location_id1 ON #tmp_pre_results(projectLocationId1)
+	 CREATE INDEX IX_#tmp_pre_results_project_location_id2 ON #tmp_pre_results(projectLocationId2)
+	 CREATE INDEX IX_#tmp_pre_results_project_location_id3 ON #tmp_pre_results(projectLocationId3)
+	 CREATE INDEX IX_#tmp_pre_results_project_location_id4 ON #tmp_pre_results(projectLocationId4)
+
+SELECT DISTINCT projectLocationId1
+	 INTO #tmp_projectLocationId1_in_use 
+	 FROM (
+	 SELECT DISTINCT t.projectLocationId1
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Header tch WHERE t.projectLocationId1=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId1 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId1
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Day tch WHERE t.projectLocationId1=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId1 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId1
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Gross tch WHERE t.projectLocationId1=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId1 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId1
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Expense tch WHERE t.projectLocationId1=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId1 IS NOT NULL) AS a
+
+	 SELECT DISTINCT projectLocationId2
+	 INTO #tmp_projectLocationId2_in_use
+	 FROM (
+	 SELECT DISTINCT t.projectLocationId2
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Header tch WHERE t.projectLocationId2=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId2 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId2
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Day tch WHERE t.projectLocationId2=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId2 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId2
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Gross tch WHERE t.projectLocationId2=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId2 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId2
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Expense tch WHERE t.projectLocationId2=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId2 IS NOT NULL) AS a
+
+	 SELECT DISTINCT projectLocationId3
+	 INTO #tmp_projectLocationId3_in_use
+	 FROM (
+	 SELECT DISTINCT t.projectLocationId3
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Header tch WHERE t.projectLocationId3=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId3 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId3
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Day tch WHERE t.projectLocationId3=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId3 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId3
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Day tch WHERE t.projectLocationId3=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId3 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId3
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Expense tch WHERE t.projectLocationId3=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId3 IS NOT NULL) AS a
+
+	 SELECT DISTINCT projectLocationId4
+	 INTO #tmp_projectLocationId4_in_use
+	 FROM (
+	 SELECT DISTINCT t.projectLocationId4
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Header tch WHERE t.projectLocationId4=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId4 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId4
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Day tch WHERE t.projectLocationId4=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId4 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId4
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Timecard_Gross tch WHERE t.projectLocationId4=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId4 IS NOT NULL
+	 UNION ALL
+	 SELECT DISTINCT t.projectLocationId4
+	 FROM #tmp_pre_results t
+	 WHERE EXISTS(SELECT * From CapsPay.Tc_Expense tch WHERE t.projectLocationId4=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId4 IS NOT NULL) AS a
+
+	   ALTER TABLE #tmp_pre_results
+        ADD isPL1InUse BIT DEFAULT 0;
+
+      ALTER TABLE #tmp_pre_results
+        ADD isPL2InUse BIT DEFAULT 0;
+
+      ALTER TABLE #tmp_pre_results
+        ADD isPL3InUse BIT DEFAULT 0;
+
+      ALTER TABLE #tmp_pre_results
+        ADD isPL4InUse BIT DEFAULT 0;
+
       SELECT TOP 0 *
       INTO   #tmp_results
       FROM   #tmp_pre_results;
 
+
       ALTER TABLE #tmp_results
         ADD id INT IDENTITY;
+
+	   UPDATE #tmp_pre_results
+	   SET isPL1InUse=1
+	   FROM #tmp_pre_results t
+	   INNER JOIN #tmp_projectLocationId1_in_use p1 ON t.projectLocationId1 = p1.projectLocationId1
+
+	   UPDATE #tmp_pre_results
+	   SET isPL2InUse=1
+	   FROM #tmp_pre_results t
+	   INNER JOIN #tmp_projectLocationId2_in_use p2 ON t.projectLocationId2 = p2.projectLocationId2
+
+	   UPDATE #tmp_pre_results
+	   SET isPL3InUse=1
+	   FROM #tmp_pre_results t
+	   INNER JOIN #tmp_projectLocationId3_in_use p3 ON t.projectLocationId3 = p3.projectLocationId3
+
+	   UPDATE #tmp_pre_results
+	   SET isPL4InUse=1
+	   FROM #tmp_pre_results t
+	   INNER JOIN #tmp_projectLocationId4_in_use p4 ON t.projectLocationId4 = p4.projectLocationId4
 
       CREATE TABLE #tmp_projects
         (
@@ -437,7 +551,11 @@ AS
              '' AS Creditterms,
              0 AS Garnishmentworkweek,
              COUNT(DISTINCT projectid) AS Offsetrecordcount,
-             '02-Totals' AS Detail_type
+             '02-Totals' AS Detail_type,
+		   0 AS isPL1InUse,
+		   0 AS isPL2InUse,
+		   0 AS isPL3InUse,
+		   0 AS isPL4InUse
       FROM   #tmp_pre_results;
 
       SELECT *
