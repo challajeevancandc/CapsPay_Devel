@@ -1,15 +1,18 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
-                                                 @P_Is_Finalize      BIT,
-                                                 @P_User_Id          INT,
-                                                 @P_Return_Code      INT OUTPUT,
-                                                 @P_Error_Message    VARCHAR(255) OUTPUT
+                                                  @P_Is_Finalize      BIT,
+                                                  @P_User_Id          INT,
+                                                  @P_Return_Code      INT Output,
+                                                  @P_Error_Message    VARCHAR(255) Output
 AS
-    SET NOCOUNT ON;
+    SET Nocount ON;
 
   BEGIN
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT=0
@@ -29,13 +32,13 @@ AS
       SET @P_Return_Code=0
       SET @P_Error_Message=''
 
-      BEGIN TRY
+      BEGIN Try
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
 
           SELECT     @V_Batch_Type = MAX(pb.batch_type)
-          FROM       CapsPay.Pa_Batch pb
-          INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+          FROM       Capspay.Pa_Batch pb
+          INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
           WHERE      pb.is_deleted = 0
                      AND inv.is_deleted = 0
                      AND inv.invoice_group_id = @P_Invoice_Group_Id;
@@ -45,56 +48,56 @@ AS
           FROM   (--Gross
                  SELECT     tch.timecard_header_id,
                             COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id) AS contract_id,
-                            ISNULL(tcg.union_local_id, tch.union_local_id) AS union_local_id,
+                            isnull(tcg.union_local_id, tch.union_local_id) AS union_local_id,
                             COALESCE(tcg.location_id, tcd.location_id, tch.location_id) AS location_id,
                             COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id) AS project_location_id,
                             COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id) AS occupation_id,
-                            ISNULL(tcg.schedule_occupation_id, tcd.schedule_occupation_id) AS schedule_occupation_id,
-					   tcg.Work_Start_Date,
+                            isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id) AS schedule_occupation_id,
+                            tcg.work_start_date,
                             tcg.work_state,
                             tcg.g_gross AS pay_amount,
                             tcg.pay_type_id,
                             tcg.is_taxable,
                             tcg.is_compable,
                             tcg.is_feesable
-                 FROM       Capspay.Tc_Timecard_Header tch (NOLOCK)
-                 INNER JOIN Capspay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
+                 FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+                 INNER JOIN Capspay.Tc_Timecard_Day tcd (Nolock) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                     AND tcd.is_deleted = 0
-                 INNER JOIN Capspay.Tc_Timecard_Gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
+                 INNER JOIN Capspay.Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                       AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                       AND tcg.is_deleted = 0
-                 INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
+                 INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
                                                             AND pb.is_deleted = 0
-                 INNER JOIN Capspay.Pr_Invoice inv (NOLOCK) ON inv.invoice_id = pb.invoice_id
+                 INNER JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_id = pb.invoice_id
                                                                AND inv.is_deleted = 0
                  WHERE      tch.is_deleted = 0
                             AND inv.invoice_group_id = @P_Invoice_Group_Id
                  UNION ALL
                  --Hour card expenses with no timecard day
                  SELECT     tch.timecard_header_id,
-                            ISNULL(tcg.contract_id, tch.contract_id) AS contract_id,
-                            ISNULL(tcg.union_local_id, tch.union_local_id) AS union_local_id,
-                            ISNULL(tcg.location_id, tch.location_id) AS location_id,
-                            ISNULL(tcg.project_location_id, tch.project_location_id) AS project_location_id,
+                            isnull(tcg.contract_id, tch.contract_id) AS contract_id,
+                            isnull(tcg.union_local_id, tch.union_local_id) AS union_local_id,
+                            isnull(tcg.location_id, tch.location_id) AS location_id,
+                            isnull(tcg.project_location_id, tch.project_location_id) AS project_location_id,
                             COALESCE(tcg.occupation_id, tch.occupation_id) AS occupation_id,
                             tcg.schedule_occupation_id,
-					   tcg.Work_Start_Date,
+                            tcg.work_start_date,
                             tcg.work_state,
                             tcg.g_gross AS pay_amount,
                             tcg.pay_type_id,
                             tcg.is_taxable,
                             tcg.is_compable,
                             tcg.is_feesable
-                 FROM       Capspay.Tc_Timecard_Header tch (NOLOCK)
-                 INNER JOIN Capspay.Tc_Timecard_Gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
+                 FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+                 INNER JOIN Capspay.Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                       AND tcg.is_deleted = 0
-                 INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
+                 INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
                                                             AND pb.is_deleted = 0
-                 INNER JOIN Capspay.Cl_Project proj (NOLOCK) ON proj.project_id = pb.project_id
+                 INNER JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = pb.project_id
                                                                 AND proj.is_deleted = 0
-                 INNER JOIN Capspay.Cl_Client cl (NOLOCK) ON cl.client_id = proj.client_id
+                 INNER JOIN Capspay.Cl_Client cl (Nolock) ON cl.client_id = proj.client_id
                                                              AND cl.is_deleted = 0
-                 INNER JOIN Capspay.Pr_Invoice inv (NOLOCK) ON inv.invoice_id = pb.invoice_id
+                 INNER JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_id = pb.invoice_id
                                                                AND inv.is_deleted = 0
                  WHERE      tch.is_deleted = 0
                             AND tcg.timecard_day_id IS NULL
@@ -104,26 +107,26 @@ AS
                  SELECT     tch.timecard_header_id,
                             tch.contract_id,
                             tch.union_local_id,
-                            ISNULL(tce.location_id, tch.location_id) AS Location_id,
-                            ISNULL(tce.project_location_id, tch.project_location_id) AS project_location_id,
+                            isnull(tce.location_id, tch.location_id) AS Location_id,
+                            isnull(tce.project_location_id, tch.project_location_id) AS project_location_id,
                             tch.occupation_id,
                             tce.schedule_occupation_id,
-					   tce.Expense_Date,
+                            tce.expense_date,
                             tce.work_state AS work_state,
                             tce.expense_amount AS pay_amount,
                             tce.pay_type_id,
                             tce.is_taxable,
                             tce.is_compable AS is_compable,
                             tce.is_feesable AS is_feesable
-                 FROM       Capspay.Tc_Timecard_Header tch (NOLOCK)
-                 INNER JOIN Capspay.Tc_Expense tce (NOLOCK) ON tce.timecard_header_id = tch.timecard_header_id
+                 FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+                 INNER JOIN Capspay.Tc_Expense tce (Nolock) ON tce.timecard_header_id = tch.timecard_header_id
                                                                AND tce.is_deleted = 0
-                 INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
+                 INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
                                                             AND pb.is_deleted = 0
-                 INNER JOIN Capspay.Pr_Invoice inv (NOLOCK) ON inv.invoice_id = pb.invoice_id
+                 INNER JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_id = pb.invoice_id
                                                                AND inv.is_deleted = 0
                  WHERE      tch.is_deleted = 0
-                            AND ISNULL(tch.timecard_type_id, 0) != 5
+                            AND isnull(tch.timecard_type_id, 0) != 5
                             AND inv.invoice_group_id = @P_Invoice_Group_Id
                   --Other Pay
                   UNION ALL
@@ -134,26 +137,26 @@ AS
                              tch.project_location_id,
                              tch.occupation_id,
                              tco.schedule_occupation_id,
-					    tco.other_pay_date,
+                             tco.other_pay_date,
                              tco.work_state AS work_state,
                              tco.other_pay_total_gross AS pay_amount,
                              tco.pay_type_id,
                              is_taxable AS is_taxable,
                              is_compable AS is_compable,
                              is_feesable AS is_feesable
-                  FROM       Capspay.Tc_Timecard_Header tch (NOLOCK)
-                  INNER JOIN Capspay.Tc_Other_Pay tco (NOLOCK) ON tco.timecard_header_id = tch.timecard_header_id
+                  FROM       Capspay.Tc_Timecard_Header tch (Nolock)
+                  INNER JOIN Capspay.Tc_Other_Pay tco (Nolock) ON tco.timecard_header_id = tch.timecard_header_id
                                                                   AND tco.is_deleted = 0
-                  INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
+                  INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
                                                              AND pb.is_deleted = 0
-                  INNER JOIN Capspay.Cl_Project proj (NOLOCK) ON proj.project_id = pb.project_id
+                  INNER JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = pb.project_id
                                                                  AND proj.is_deleted = 0
-                  INNER JOIN Capspay.Cl_Client cl (NOLOCK) ON cl.client_id = proj.client_id
+                  INNER JOIN Capspay.Cl_Client cl (Nolock) ON cl.client_id = proj.client_id
                                                               AND cl.is_deleted = 0
-                  INNER JOIN Capspay.Pr_Invoice inv (NOLOCK) ON inv.invoice_id = pb.invoice_id
+                  INNER JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_id = pb.invoice_id
                                                                 AND inv.is_deleted = 0
                   WHERE      tch.is_deleted = 0
-                             AND ISNULL(tch.timecard_type_id, 0) != 5
+                             AND isnull(tch.timecard_type_id, 0) != 5
                              AND inv.invoice_group_id = @P_Invoice_Group_Id) AS a
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
@@ -165,33 +168,46 @@ AS
           CREATE INDEX Ix_#tmp_gross_lines_project_location_id
             ON #tmp_gross_lines(project_location_id)
 
+          IF OBJECT_ID('tempdb..#tmp_employee_sui_state') IS NOT NULL
+            DROP TABLE #tmp_employee_sui_state
 
-		  IF OBJECT_ID('tempdb..#tmp_employee_sui_state') IS NOT NULL
-		  DROP TABLE #tmp_employee_sui_state
-		             
+          CREATE TABLE #tmp_employee_sui_state
+            (
+               eor_employee_id INT,
+               sui_state       VARCHAR(10)
+            )
 
-		  CREATE TABLE #tmp_employee_sui_state
-		  (Eor_Employee_Id INT, Sui_State VARCHAR(10))		  
+          --For PAI, non US employees Sui State for workers comp validation below.
+          INSERT INTO #tmp_employee_sui_state
+          SELECT     DISTINCT
+                     w4fed.eor_employee_id,
+                     w4fed.sui_state
+          FROM       Capspay.Eo_Eor_Employee_W4_Fed w4fed
+          INNER JOIN (SELECT     w4fed.eor_employee_id,
+                                 MAX(w4fed.effective_date) AS w4fed_effective_date
+                      FROM       #tmp_gross_lines tcg
+                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                   AND tch.is_deleted = 0
+                      INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                            AND ps.is_deleted = 0
+                      INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = Ps.eor_employee_id
+                                                                AND Emp.is_deleted = 0
+                      INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON Emp.eor_employee_id = Emp_addr.eor_employee_id
+                                                                             AND Emp_addr.eor_employee_address_id = Ps.eor_employee_address_res_id
+                                                                             AND Emp_addr.is_deleted = 0
+                      INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.eor_employee_id = emp.eor_employee_id
+                                                                         AND w4fed.effective_date <= tcg.work_start_date
+                                                                         AND w4fed.is_deleted = 0
+                      WHERE      isnull(emp_addr.country, '') != 'USA'
+                                 AND isnull(emp_addr.state, '') = ''
+                      GROUP      BY
+                       w4fed.eor_employee_id) AS max_w4fed ON max_w4fed.eor_employee_id = w4fed.eor_employee_id
+                                                              AND w4fed.is_deleted = 0
+                                                              AND max_w4fed.w4fed_effective_date = w4fed.effective_date
 
-	   --For PAI, non US employees Sui State for workers comp validation below.
-	   INSERT INTO #tmp_employee_sui_state
-	   SELECT DISTINCT w4fed.Eor_Employee_Id,w4fed.Sui_State
-	   FROM capspay.Eo_Eor_Employee_W4_Fed w4fed
-	   INNER JOIN
-	   (SELECT w4fed.eor_employee_id,MAX(w4fed.effective_date) AS w4fed_effective_date
-	   FROM #tmp_gross_lines tcg
-	   INNER JOIN capspay.tc_timecard_header tch ON tcg.timecard_header_id=tch.timecard_header_id and tch.is_deleted=0
-	   INNER JOIN capspay.ps_pay_sheet ps ON tch.pay_sheet_id=ps.pay_sheet_id AND ps.is_deleted=0
-	   INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = Ps.eor_employee_id
-									   AND Emp.is_deleted = 0
-	   INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON Emp.eor_employee_id = Emp_addr.eor_employee_id
-												    AND Emp_addr.eor_employee_address_id = Ps.eor_employee_address_res_id
-												    AND Emp_addr.is_deleted = 0
-	   INNER JOIN capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.eor_employee_id=emp.eor_employee_id AND w4fed.effective_date<=tcg.work_start_date AND w4fed.is_deleted=0		  
-	   WHERE ISNULL(emp_addr.country,'')!='USA' AND ISNULL(emp_addr.State,'')=''
-	   GROUP BY w4fed.eor_employee_id) as max_w4fed on max_w4fed.eor_employee_id=w4fed.eor_employee_id and   w4fed.is_deleted=0 AND max_w4fed.w4fed_effective_date=w4fed.Effective_Date
-
-	   CREATE INDEX IX_#tmp_employee_sui_state ON #tmp_employee_sui_state(Eor_Employee_Id) INCLUDE(Sui_State)
+          CREATE INDEX Ix_#tmp_employee_sui_state
+            ON #tmp_employee_sui_state(eor_employee_id)
+            Include(Sui_state)
 
           SELECT     Ps.eor_employee_id,
                      CASE
@@ -199,7 +215,7 @@ AS
                             AND Loc.country = 'US' THEN
                          Tcg.work_state
                        ELSE
-                         Emp_addr.state
+                         isnull(Emp_addr.state, sui_state.sui_state)
                      END AS Work_state,
                      Tch.timecard_header_id,
                      SUM(Tcg.pay_amount) AS Gross_amount
@@ -225,6 +241,7 @@ AS
                                                AND Cfc.is_deleted = 0
           INNER JOIN Capspay.Su_Location loc ON Loc.location_id = Tcg.location_id
                                                 AND Loc.is_deleted = 0
+          LEFT JOIN  #tmp_employee_sui_state sui_state ON sui_state.eor_employee_id = ps.eor_employee_id
           WHERE      Ps.is_deleted = 0
                      AND Ps.invoice_group_id = @P_Invoice_Group_Id
                      AND Tcg.is_compable = 1
@@ -247,7 +264,7 @@ AS
                    AND Loc.country = 'US' THEN
                 Tcg.work_state
               ELSE
-                Emp_addr.state
+                isnull(Emp_addr.state, sui_state.sui_state)
             END
           HAVING
             SUM(Tcg.pay_amount) > 1
@@ -257,7 +274,7 @@ AS
                        WHEN Ig.eor_id = 1 THEN
                          Tcb.work_state
                        ELSE
-                         ISNULL(Emp_addr.state,sui_state.Sui_State)
+                         isnull(Emp_addr.state, sui_state.sui_state)
                      END AS Work_state
           INTO       #tmp_employee_wc_billed
           FROM       Capspay.Ps_Pay_Sheet ps
@@ -269,8 +286,8 @@ AS
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
           INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp tcb ON Tcb.timecard_header_id = Tch.timecard_header_id
                                                                      AND Tcb.is_deleted = 0
-          LEFT JOIN #tmp_employee_sui_state sui_state ON sui_state.Eor_Employee_Id = ps.Eor_Employee_Id
-		WHERE      Ps.is_deleted = 0
+          LEFT JOIN  #tmp_employee_sui_state sui_state ON sui_state.eor_employee_id = ps.eor_employee_id
+          WHERE      Ps.is_deleted = 0
                      AND Emp.is_deleted = 0
                      AND Ig.is_deleted = 0
                      AND Tch.is_deleted = 0
@@ -279,10 +296,10 @@ AS
           GROUP      BY
             Ps.eor_employee_id,
             CASE
-            WHEN Ig.eor_id = 1 THEN
+              WHEN Ig.eor_id = 1 THEN
                 Tcb.work_state
-            ELSE
-                ISNULL(Emp_addr.state,sui_state.Sui_State)
+              ELSE
+                isnull(Emp_addr.state, sui_state.sui_state)
             END
 
           INSERT INTO Capspay.Pr_Invoice_Messages
@@ -298,7 +315,7 @@ AS
           SELECT     NULL AS Invoice_id,
                      NULL AS Invoice_sheet_id,
                      'GTN' AS Message_type,
-                     CONCAT(Emp_m.ssn, ' - ', Emp_m.first_name, ' ', Emp_m.last_name, ' no Workers Comp billed for state ', T1.work_state) AS [Message],
+                     concat(Emp_m.ssn, ' - ', Emp_m.first_name, ' ', Emp_m.last_name, ' no Workers Comp billed for state ', T1.work_state) AS [Message],
                      0 AS Deleted,
                      GETDATE() AS Created_on,
                      @P_User_Id AS Created_by,
@@ -329,7 +346,7 @@ AS
           SELECT     inv.invoice_id AS Invoice_id,
                      NULL AS Invoice_sheet_id,
                      'GTN' AS Message_type,
-                     CONCAT('Batch # ', CONVERT(VARCHAR, pb.batch_id), ', Timecard Header # ', CONVERT(VARCHAR, tch.timecard_header_id), ' has Show ID as ', tc_ded.tk2_val) AS [Message],
+                     concat('Batch # ', CONVERT(VARCHAR, pb.batch_id), ', Timecard Header # ', CONVERT(VARCHAR, tch.timecard_header_id), ' has Show ID as ', tc_ded.tk2_val) AS [Message],
                      0 AS Deleted,
                      GETDATE() AS Created_on,
                      @P_User_Id AS Created_by,
@@ -387,7 +404,7 @@ AS
                                                             AND Tch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                         AND Tcha.is_deleted = 0
-                                                                        AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
+                                                                        AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND (COALESCE(Tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR Tcha.is_adjust_billing = 1)
           INNER JOIN      Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
@@ -464,7 +481,7 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tch.timecard_header_id = Tcha.timecard_header_id
-                                                                        AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
+                                                                        AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND COALESCE(Tch.timecard_header_adjusted_from_id, 0) = 0
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
@@ -541,7 +558,7 @@ AS
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                        AND Tch.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tch.timecard_header_id = Tcha.timecard_header_id
-                                                                   AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
+                                                                   AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                    AND COALESCE(Tch.timecard_header_adjusted_from_id, 0) = 0
                                                                    AND Tcha.is_deleted = 0
           INNER JOIN #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
@@ -642,7 +659,7 @@ AS
                            INNER JOIN      #tmp_gross_lines pc ON Pc.timecard_header_id = Tch.timecard_header_id
                            LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Pc.project_location_id
                            LEFT OUTER JOIN Capspay.Em_Occupation occ ON Pc.occupation_id = Occ.occupation_id
-                           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = ISNULL(Pc.schedule_occupation_id, Occ.schedule_occupation_id)
+                           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = isnull(Pc.schedule_occupation_id, Occ.schedule_occupation_id)
                            LEFT OUTER JOIN Capspay.Hg_Contract cont ON Cont.contract_id = Pc.contract_id
                            LEFT OUTER JOIN Capspay.Ax_Union_Local un ON Un.union_local_id = Pc.union_local_id
                            INNER JOIN      Capspay.Pr_Pay_Type pt ON Pt.pay_type_id = Pc.pay_type_id
@@ -751,15 +768,15 @@ AS
                           GROUP      BY
                            current_idpay_sheet) void_net ON Pay.pay_sheet_id = Void_net.pay_sheet_id
           WHERE           ps_net_amount != pp_amount
-                           --OR (ps_net_amount != CASE
-                           --                       WHEN @V_Batch_Type = 'Adjustment' THEN
-                           --                         (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) - COALESCE(garn_credit.garn_credit_amount, 0) -- + COALESCE(ps_orig_net_amount, 0)
-                           --                         )
-                           --                       ELSE
-                           --                         (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) + COALESCE(garn_credit.garn_credit_amount, 0) + COALESCE(ps_orig_net_amount, 0)
-                           --                         )
-                           --                     END)
 
+          --OR (ps_net_amount != CASE
+          --                       WHEN @V_Batch_Type = 'Adjustment' THEN
+          --                         (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) - COALESCE(garn_credit.garn_credit_amount, 0) -- + COALESCE(ps_orig_net_amount, 0)
+          --                         )
+          --                       ELSE
+          --                         (pcg_pay_amount - tax_amount - ded_amount - COALESCE(garn_amount, 0) + COALESCE(garn_credit.garn_credit_amount, 0) + COALESCE(ps_orig_net_amount, 0)
+          --                         )
+          --                     END)
           SET @V_Incorrect_Net = CASE
                                    WHEN @@ROWCOUNT < 0 THEN
                                      0
@@ -768,8 +785,7 @@ AS
                                  END
 
           -- check whether corp employee has 401k deductions
-
-		-- Ticket #1531
+          -- Ticket #1531
           /*SELECT     @V_Corp_Employees_With_401k_Deductions = COUNT(*)
           FROM       Capspay.Tc_Timecard_Deduction ded
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Ded.timecard_header_id = Tch.timecard_header_id
@@ -803,7 +819,7 @@ AS
           SELECT NULL AS Invoice_id,
                  pay.pay_sheet_id AS Invoice_sheet_id,
                  'GTN' AS Message_type,
-                 CONCAT('Corp employees can not have 401K Deductions. please unconsolidate and rerun invoices. for Invoice Group ', CONVERT(VARCHAR, Pay.invoice_group_id)) AS [Message],
+                 concat('Corp employees can not have 401K Deductions. please unconsolidate and rerun invoices. for Invoice Group ', CONVERT(VARCHAR, Pay.invoice_group_id)) AS [Message],
                  0 AS Deleted,
                  GETDATE() AS Created_on,
                  @P_User_Id AS Created_by,
@@ -834,13 +850,13 @@ AS
           --
           -- Don't include Fee count in the check below as it is a Warning only
           --
-          IF(ISNULL(@V_Missing_Workers_Comp_Tc_Count, 0)
-             + ISNULL(@V_Missing_Medicare_Tc_Count, 0)
-             + ISNULL(@V_Multiple_State_Mtf_Tc_Count, 0)
-             + ISNULL(@V_Incorrect_Net, 0)
-             + ISNULL(@V_Missing_Canada_Deductions, 0)
-             + ISNULL(@V_Show_Id_Xxxxx, 0)
-             + ISNULL(@V_Corp_Has_401k, 0)) > 0
+          IF(isnull(@V_Missing_Workers_Comp_Tc_Count, 0)
+             + isnull(@V_Missing_Medicare_Tc_Count, 0)
+             + isnull(@V_Multiple_State_Mtf_Tc_Count, 0)
+             + isnull(@V_Incorrect_Net, 0)
+             + isnull(@V_Missing_Canada_Deductions, 0)
+             + isnull(@V_Show_Id_Xxxxx, 0)
+             + isnull(@V_Corp_Has_401k, 0)) > 0
             BEGIN
                 SET @P_Return_Code = -1
                 SET @P_Error_Message = 'Post GTN Validation Error.'
@@ -848,131 +864,129 @@ AS
                 RETURN
             END
 
-           --Year End Process for W2 Adjustments
-          
-                -- Check for w2 adjustments
-                -- check for eor taxes 
-                SET @V_Previous_Year = 0;
-          
-                SELECT     @V_Previous_Year = MIN(CONVERT(INT, (LEFT(CONVERT(CHAR, Pt.orig_pay_year_month), 4))))
-                FROM       Capspay.Ps_Eor_Tax pt
-                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Pt.timecard_header_id
-                INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
-                WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
-                           AND Pt.is_deleted = 0
-                           AND Ps.is_deleted = 0
-                           AND Pt.orig_pay_year_month IS NOT NULL
-                           AND Pt.is_employee_tax = 1
-          
-                -- For CORP employyes who does not have employee taxes and doing adjustment.
-                -- Will remove below if block after Jan 31.
-                IF @V_Previous_Year IS NULL
-                  BEGIN
-                      SELECT     @V_Previous_Year = YEAR(ps1.pay_date)
-                      FROM       Capspay.Ps_Pay_Sheet ps1
-                      INNER JOIN Capspay.Tc_Timecard_Header tch1 ON Tch1.pay_sheet_id = ps1.pay_sheet_id
-                      INNER JOIN(SELECT     MAX(Tch.timecard_header_adjusted_from_id) AS timecard_header_adjusted_from_id
-                                 FROM       Capspay.Tc_Timecard_Header tch
-                                 INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = Tch.pay_sheet_id
-                                                                       AND ps.is_deleted = 0
-                                 WHERE      Tch.is_deleted = 0
-                                            AND ps.invoice_group_id = @P_Invoice_Group_Id) cur ON Cur.timecard_header_adjusted_from_id = tch1.timecard_header_id
-                      WHERE      Tch1.is_deleted = 0
-                                 AND ps1.is_deleted = 0
-                  END
-          
-                SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status)
-                FROM       Capspay.Aa_Eor_Status st
-                INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.eor_id = St.eor_id
-                WHERE      Ig.invoice_group_id = @P_Invoice_Group_Id
-                           AND St.eor_year = @V_Previous_Year
-          
-                IF iif(@V_Previous_Year != 0
-                       AND @V_Previous_Year != YEAR(GETDATE()), 1, 0) = 1
-				   
-                   AND (@V_Eor_Status = 'Pre-Close' OR @V_Eor_Status = 'PreClose')
-                  BEGIN
-                      UPDATE Capspay.Pr_Invoice_Group
-                      SET    is_prior_year_w2 = 1,
-                             is_adjusted_pre_close_w2 = 1
-                      WHERE  invoice_group_id = @P_Invoice_Group_Id
-          
-                      SET @V_Total_Net_Amount = 0
-          
-                      SELECT @V_Total_Net_Amount = SUM(net_amount)
-                      FROM   Capspay.Ps_Pay_Sheet
-                      WHERE  invoice_group_id = @P_Invoice_Group_Id
-          
-                      UPDATE Capspay.Ps_Pay_Sheet
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
-                             pay_year_month = concat(@V_Previous_Year, '12'),
-                             pay_year = @V_Previous_Year,
-                             pay_period_d = concat(@V_Previous_Year, '365'),
-                             pay_period_w = concat(@V_Previous_Year, '52'),
-                             pay_period_bw = concat(@V_Previous_Year, '26'),
-                             pay_period_sm = concat(@V_Previous_Year, '24'),
-                             pay_period_m = concat(@V_Previous_Year, '12'),
-                             pay_period_q = concat(@V_Previous_Year, '04'),
-                             pay_period_sa = concat(@V_Previous_Year, '02')
-                      WHERE  invoice_group_id = @P_Invoice_Group_Id
-          
-                      UPDATE Capspay.Pr_Invoice_Group
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
-                             finalized_date = concat(@V_Previous_Year, '-12-31')
-                      WHERE  invoice_group_id = @P_Invoice_Group_Id
-          
-                      UPDATE Capspay.Ps_Eor_Tax
-                      SET    pay_year_month = 201612 --Every year for W2 adjustment this has to be updated.
-                      FROM   Capspay.Ps_Eor_Tax tax
-                             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
-                                                                          AND tch.is_deleted = 0
-                             INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                      WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
-                             AND ps.is_deleted = 0
-                             AND Tax.is_deleted = 0
-          
-             
-                  END
+          --Year End Process for W2 Adjustments
+          -- Check for w2 adjustments
+          -- check for eor taxes 
+          SET @V_Previous_Year = 0;
 
-                  IF @P_Is_Finalize IS NOT NULL
-                    AND @P_Is_Finalize = 1
-                    BEGIN 
-                        IF OBJECT_ID('tempdb..#zz_eor_employee_deduction') IS NOT NULL
-                            DROP TABLE #zz_eor_employee_deduction;
+          SELECT     @V_Previous_Year = MIN(CONVERT(INT, (LEFT(CONVERT(CHAR, Pt.orig_pay_year_month), 4))))
+          FROM       Capspay.Ps_Eor_Tax pt
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Pt.timecard_header_id
+          INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
+          WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
+                     AND Pt.is_deleted = 0
+                     AND Ps.is_deleted = 0
+                     AND Pt.orig_pay_year_month IS NOT NULL
+                     AND Pt.is_employee_tax = 1
 
-                        SELECT     DISTINCT
-                                eor_ded.eor_employee_id,
-                                MIN(eor_ded.eor_employee_deduction_id) AS Eor_Employee_Deduction_Id
-                        INTO    #zz_eor_employee_deduction
-                        FROM    Capspay.Pr_Invoice_Group ig
-                                INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
-                                                              AND ps.is_deleted = 0
-                                INNER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_id = ps.eor_employee_id
-                                                              AND eor_ded.invoice_group_id = @P_Invoice_Group_Id
-                                                              -- AND eor_ded.is_deleted = 1
-                                INNER JOIN Capspay.Pr_Deduction_Type pr ON eor_ded.deduction_type_id = pr.deduction_type_id
-                                                              AND pr.is_deleted = 0
-                                INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
-                                                              AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
-                                                              AND su.is_deleted = 0
-                        WHERE   ig.invoice_group_id = @P_Invoice_Group_Id
-                                AND ig.Is_Finalized = 1
-                        GROUP BY eor_ded.Eor_Employee_Id;   
+          -- For CORP employyes who does not have employee taxes and doing adjustment.
+          -- Will remove below if block after Jan 31.
+          IF @V_Previous_Year IS NULL
+            BEGIN
+                SELECT     @V_Previous_Year = YEAR(ps1.pay_date)
+                FROM       Capspay.Ps_Pay_Sheet ps1
+                INNER JOIN Capspay.Tc_Timecard_Header tch1 ON Tch1.pay_sheet_id = ps1.pay_sheet_id
+                INNER JOIN(SELECT     MAX(Tch.timecard_header_adjusted_from_id) AS timecard_header_adjusted_from_id
+                           FROM       Capspay.Tc_Timecard_Header tch
+                           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = Tch.pay_sheet_id
+                                                                 AND ps.is_deleted = 0
+                           WHERE      Tch.is_deleted = 0
+                                      AND ps.invoice_group_id = @P_Invoice_Group_Id) cur ON Cur.timecard_header_adjusted_from_id = tch1.timecard_header_id
+                WHERE      Tch1.is_deleted = 0
+                           AND ps1.is_deleted = 0
+            END
 
-                        UPDATE  Capspay.Eo_Eor_Employee_Deduction
-                        SET     is_deleted = 0,
-                                updated_on = GETDATE(),
-                                updated_by = @P_User_Id
-                        FROM    Capspay.Eo_Eor_Employee_Deduction eor_ded,
-                                #zz_eor_employee_deduction zz
-                        WHERE   eor_ded.eor_employee_deduction_id = zz.eor_employee_deduction_id
-                                AND eor_ded.is_deleted = 1; 
-                    END;
-          
+          SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status)
+          FROM       Capspay.Aa_Eor_Status st
+          INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.eor_id = St.eor_id
+          WHERE      Ig.invoice_group_id = @P_Invoice_Group_Id
+                     AND St.eor_year = @V_Previous_Year
+
+          IF iif(@V_Previous_Year != 0
+                 AND @V_Previous_Year != YEAR(GETDATE()), 1, 0) = 1
+             AND (@V_Eor_Status = 'Pre-Close'
+                   OR @V_Eor_Status = 'PreClose')
+            BEGIN
+                UPDATE Capspay.Pr_Invoice_Group
+                SET    is_prior_year_w2 = 1,
+                       is_adjusted_pre_close_w2 = 1
+                WHERE  invoice_group_id = @P_Invoice_Group_Id
+
+                SET @V_Total_Net_Amount = 0
+
+                SELECT @V_Total_Net_Amount = SUM(net_amount)
+                FROM   Capspay.Ps_Pay_Sheet
+                WHERE  invoice_group_id = @P_Invoice_Group_Id
+
+                UPDATE Capspay.Ps_Pay_Sheet
+                SET    pay_date = concat(@V_Previous_Year, '-12-31'),
+                       pay_year_month = concat(@V_Previous_Year, '12'),
+                       pay_year = @V_Previous_Year,
+                       pay_period_d = concat(@V_Previous_Year, '365'),
+                       pay_period_w = concat(@V_Previous_Year, '52'),
+                       pay_period_bw = concat(@V_Previous_Year, '26'),
+                       pay_period_sm = concat(@V_Previous_Year, '24'),
+                       pay_period_m = concat(@V_Previous_Year, '12'),
+                       pay_period_q = concat(@V_Previous_Year, '04'),
+                       pay_period_sa = concat(@V_Previous_Year, '02')
+                WHERE  invoice_group_id = @P_Invoice_Group_Id
+
+                UPDATE Capspay.Pr_Invoice_Group
+                SET    pay_date = concat(@V_Previous_Year, '-12-31'),
+                       finalized_date = concat(@V_Previous_Year, '-12-31')
+                WHERE  invoice_group_id = @P_Invoice_Group_Id
+
+                UPDATE Capspay.Ps_Eor_Tax
+                SET    pay_year_month = 201612 --Every year for W2 adjustment this has to be updated.
+                FROM   Capspay.Ps_Eor_Tax tax
+                       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
+                                                                    AND tch.is_deleted = 0
+                       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                       AND ps.is_deleted = 0
+                       AND Tax.is_deleted = 0
+            END
+
+          IF @P_Is_Finalize IS NOT NULL
+             AND @P_Is_Finalize = 1
+            BEGIN
+                IF OBJECT_ID('tempdb..#zz_eor_employee_deduction') IS NOT NULL
+                  DROP TABLE #zz_eor_employee_deduction;
+
+                SELECT     DISTINCT
+                           eor_ded.eor_employee_id,
+                           MIN(eor_ded.eor_employee_deduction_id) AS Eor_Employee_Deduction_Id
+                INTO       #zz_eor_employee_deduction
+                FROM       Capspay.Pr_Invoice_Group ig
+                INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
+                                                      AND ps.is_deleted = 0
+                INNER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_id = ps.eor_employee_id
+                                                                        AND eor_ded.invoice_group_id = @P_Invoice_Group_Id
+                -- AND eor_ded.is_deleted = 1
+                INNER JOIN Capspay.Pr_Deduction_Type pr ON eor_ded.deduction_type_id = pr.deduction_type_id
+                                                           AND pr.is_deleted = 0
+                INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
+                                                   AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
+                                                   AND su.is_deleted = 0
+                WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
+                           AND ig.is_finalized = 1
+                GROUP      BY
+                  eor_ded.eor_employee_id;
+
+                UPDATE Capspay.Eo_Eor_Employee_Deduction
+                SET    is_deleted = 0,
+                       updated_on = GETDATE(),
+                       updated_by = @P_User_Id
+                FROM   Capspay.Eo_Eor_Employee_Deduction eor_ded,
+                       #zz_eor_employee_deduction zz
+                WHERE  eor_ded.eor_employee_deduction_id = zz.eor_employee_deduction_id
+                       AND eor_ded.is_deleted = 1;
+            END;
+
           RETURN;
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END 
