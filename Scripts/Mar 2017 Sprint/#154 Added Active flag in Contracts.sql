@@ -1,1 +1,1 @@
-ALTER TABLE CapsPay.Hg_Contract ADD Is_Active BIT NOT NULL DEFAULT 0
+ALTER TABLE CapsPay.Hg_Contract ADD Is_Active BIT NOT NULL DEFAULT 1
