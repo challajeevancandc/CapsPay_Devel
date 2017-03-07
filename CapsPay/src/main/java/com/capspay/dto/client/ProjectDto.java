@@ -135,6 +135,10 @@ public class ProjectDto implements Serializable {
 	private String clientName;
 	private Integer isExternalUser;
 	private Integer garnishmentWorkWeek;
+	private Integer isPL1InUse;
+	private Integer isPL2InUse;
+	private Integer isPL3InUse;
+	private Integer isPL4InUse;
 
 	private String message;
 	private Integer offsetRecordCount;
@@ -1049,6 +1053,38 @@ public class ProjectDto implements Serializable {
 
 	public void setGarnishmentWorkWeek(Integer garnishmentWorkWeek) {
 		this.garnishmentWorkWeek = garnishmentWorkWeek;
+	}
+
+	public Integer getIsPL1InUse() {
+		return isPL1InUse;
+	}
+
+	public void setIsPL1InUse(Integer isPL1InUse) {
+		this.isPL1InUse = isPL1InUse;
+	}
+
+	public Integer getIsPL2InUse() {
+		return isPL2InUse;
+	}
+
+	public void setIsPL2InUse(Integer isPL2InUse) {
+		this.isPL2InUse = isPL2InUse;
+	}
+
+	public Integer getIsPL3InUse() {
+		return isPL3InUse;
+	}
+
+	public void setIsPL3InUse(Integer isPL3InUse) {
+		this.isPL3InUse = isPL3InUse;
+	}
+
+	public Integer getIsPL4InUse() {
+		return isPL4InUse;
+	}
+
+	public void setIsPL4InUse(Integer isPL4InUse) {
+		this.isPL4InUse = isPL4InUse;
 	}
 
 	public String getMessage() {

@@ -919,6 +919,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.prevLocation2 = null;
 		me.prevLocation3 = null;
 		me.prevLocation4 = null;
+		
+		me.lookupReference('cmbLocationId1').setReadOnly(false);
+		me.lookupReference('cmbZip1').setReadOnly(false);
+		me.lookupReference('cmbLocationId2').setReadOnly(false);
+		me.lookupReference('cmbZip2').setReadOnly(false);
+		me.lookupReference('cmbLocationId3').setReadOnly(false);
+		me.lookupReference('cmbZip3').setReadOnly(false);
+		me.lookupReference('cmbLocationId4').setReadOnly(false);
+		me.lookupReference('cmbZip4').setReadOnly(false);
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -953,6 +962,35 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					locationZip4 : selectedRecord.get('locationZip4')
 				};
 			}
+			if (selectedRecord.get('isPL1InUse') == 1) {
+				me.lookupReference('cmbLocationId1').setReadOnly(true);
+				me.lookupReference('cmbZip1').setReadOnly(true);
+			} else {
+				me.lookupReference('cmbLocationId1').setReadOnly(false);
+				me.lookupReference('cmbZip1').setReadOnly(false);
+			}
+			if (selectedRecord.get('isPL2InUse') == 1) {
+				me.lookupReference('cmbLocationId2').setReadOnly(true);
+				me.lookupReference('cmbZip2').setReadOnly(true);
+			} else {
+				me.lookupReference('cmbLocationId2').setReadOnly(false);
+				me.lookupReference('cmbZip2').setReadOnly(false);
+			}
+			if (selectedRecord.get('isPL3InUse') == 1) {
+				me.lookupReference('cmbLocationId3').setReadOnly(true);
+				me.lookupReference('cmbZip3').setReadOnly(true);
+			} else {
+				me.lookupReference('cmbLocationId3').setReadOnly(false);
+				me.lookupReference('cmbZip3').setReadOnly(false);
+			}
+			if (selectedRecord.get('isPL4InUse') == 1) {
+				me.lookupReference('cmbLocationId4').setReadOnly(true);
+				me.lookupReference('cmbZip4').setReadOnly(true);
+			} else {
+				me.lookupReference('cmbLocationId4').setReadOnly(false);
+				me.lookupReference('cmbZip4').setReadOnly(false);
+			}
+			
 			if (selectedRecord.get('isActive') == 'Active') {
 				me.lookupReference('isActiveRef').setValue(true);
 			} else {
