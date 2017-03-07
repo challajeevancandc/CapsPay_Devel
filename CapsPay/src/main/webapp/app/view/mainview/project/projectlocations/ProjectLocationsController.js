@@ -96,6 +96,15 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			me.getStore('stateComboList').filter('iso', selectedRecord.get('country'));
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
+			if (!Ext.isEmpty(selectedRecord.get('batchUse'))) {
+				me.lookupReference('locationCmb').setReadOnly(true);
+				me.lookupReference('cmbState').setReadOnly(true);
+				me.lookupReference('txtZip').setReadOnly(true);
+			} else {
+				me.lookupReference('locationCmb').setReadOnly(false);
+				me.lookupReference('cmbState').setReadOnly(false);
+				me.lookupReference('txtZip').setReadOnly(false);
+			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
@@ -139,6 +148,9 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 	clearFormsField : function() {
 		var me = this;
 		me.resetFormFields(me.lookupReference('projectLocationsForm'));
+		me.lookupReference('locationCmb').setReadOnly(false);
+		me.lookupReference('cmbState').setReadOnly(false);
+		me.lookupReference('txtZip').setReadOnly(false);
 		me.getStore('stateComboList').filter('iso', 'US');
 	},
 

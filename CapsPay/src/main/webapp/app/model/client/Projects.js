@@ -319,6 +319,18 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'garnishmentWorkWeek',
 		type : 'int'
+	}, {
+		name : 'isPL1InUse',
+		type : 'int'
+	}, {
+		name : 'isPL2InUse',
+		type : 'int'
+	}, {
+		name : 'isPL3InUse',
+		type : 'int'
+	}, {
+		name : 'isPL4InUse',
+		type : 'int'
 	}]
 
 });
