@@ -89,10 +89,12 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					filterParams.append(" AND amCustomerNumber LIKE '%" + filter.getValue() + "%'");
 				} else if ("invoiceGroupId".equals(filter.getProperty())) {
 					filterParams.append(" AND invoiceGroupId LIKE '%" + filter.getValue() + "%'");
-				} else if ("invoiceId".equals(filter.getProperty())) {
-					filterParams.append(" AND invoiceId LIKE '%" + filter.getValue() + "%'");
-				} else if ("batchId".equals(filter.getProperty())) {
-					filterParams.append(" AND batchId LIKE '%" + filter.getValue() + "%'");
+				} else if ("invoiceIds".equals(filter.getProperty())) {
+					filterParams.append(" AND invoiceIds LIKE '%" + filter.getValue() + "%'");
+				} else if ("batchIds".equals(filter.getProperty())) {
+					filterParams.append(" AND batchIds LIKE '%" + filter.getValue() + "%'");
+				} else if ("checkDate".equals(filter.getProperty())) {
+					filterParams.append(" AND checkDate LIKE '%" + filter.getValue() + "%'");
 				} else if ("checkAmount".equals(filter.getProperty())) {
 					filterParams.append(" AND checkAmount LIKE '%" + filter.getValue() + "%'");
 				}

@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		}, {
 			text : 'Employee',
 			dataIndex : 'employeeName',
-			minWidth : 200,
+			minWidth : 100,
 			flex : 1,
 			filterField : true
 		}, {
