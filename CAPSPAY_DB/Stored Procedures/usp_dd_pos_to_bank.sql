@@ -97,7 +97,7 @@ bank.Ach_Batch_control_Service_Class_Code as achBatchcontrolServiceClassCode,
 bank.Ach_file_Control_Record_Type as achFileControlRecordType
 FROM       Capspay.Pr_Invoice_Group ig
 INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
-            AND Ig.is_deleted = 0
+            AND ps.is_deleted = 0
 INNER JOIN Capspay.Ps_Payment pp ON Pp.pay_sheet_id = Ps.pay_sheet_id
             AND Pp.is_deleted = 0
 INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
@@ -109,7 +109,7 @@ LEFT JOIN  Capspay.Aa_Ach_Banking_Type employer_bank_type ON employer_bank_type.
                     AND employer_bank_type.transaction_type = ''D''
 Left join CapsPay.ps_payment ppv on ppv.Ps_Payment_Void_From_Id=pp.ps_payment_id and ppv.is_deleted=0
 Left join capspay.ps_pay_sheet psv on psv.pay_sheet_id=ppv.pay_sheet_id and psv.is_deleted=0 and psv.pay_date=ps.pay_date
-WHERE      Ig.is_sent_to_accounting = 1
+WHERE      Ig.is_sent_to_accounting = 1 AND Ig.is_deleted = 0
 And ISNULL(pp.payment_status,'''')!=''V''
 And ppv.ps_payment_id is null
 AND ISNULL(pp.amount,0)!=0
