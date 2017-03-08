@@ -231,12 +231,15 @@ AS
                      '' AS swtState,
                      0.00 AS employeeTaxes,
                      SUM(CASE
-                           WHEN tc_ded.is_zero_net = 0 THEN
+                           WHEN tcha.Timecard_Header_Adjustment_Id IS NOT NULL OR tc_ded.is_zero_net = 0 THEN
                              tc_ded.amount
                            ELSE
                              0
                          END) AS employeeDeductions,
-                     tc_ded.is_zero_net AS isZeroNet,
+                     CASE 
+						WHEN tcha.Timecard_Header_Adjustment_Id IS NOT NULL THEN 0
+						ELSE tc_ded.is_zero_net 
+					 END AS isZeroNet,
                      ded_type.deduction_type_id AS deductionTypeId,
                      ded_type.is_billable_deduction AS isBillableDeduction,
                      COALESCE(tc_ded.tk1_val, '') AS tk1,
@@ -259,6 +262,7 @@ AS
                                                               AND ps.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch WITH (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                      AND tch.is_deleted = 0
+	      LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted = 0           
           INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded WITH (Nolock) ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                                            AND tc_ded.is_not_taken = 0
                                                                            AND tc_ded.is_deleted = 0
@@ -273,7 +277,8 @@ AS
             ps.pay_sheet_id,
             tc_ded.timecard_header_id,
             ig.pay_date,
-            tc_ded.is_zero_net,
+            CASE WHEN tcha.Timecard_Header_Adjustment_Id IS NOT NULL THEN 0
+				 ELSE tc_ded.is_zero_net END,
             ded_type.deduction_type_id,
             ded_type.is_billable_deduction,
             COALESCE(tc_ded.tk1_val, ''),
@@ -487,7 +492,3 @@ AS
           THROW;
       END Catch
   END
-
-
-
-
