@@ -20,7 +20,7 @@
 	<parameter name="pCheckDate_from" class="java.lang.String"/>
 	<parameter name="pCheckDate_to" class="java.lang.String"/>
 	<parameter name="pSortBy" class="java.lang.String"/>
-	<parameter name="pPrintParams" class="java.lang.String"/>
+	<parameter name="pPrintParams" class="java.lang.Boolean"/>
 	<parameter name="peor" class="java.lang.String"/>
 	<parameter name="pUserId" class="java.lang.String"/>
 	<parameter name="pRadioButton" class="java.lang.String"/>
@@ -86,75 +86,75 @@ $P{pRadioButton}]]>
 			<staticText>
 				<reportElement uuid="bd4f9fd0-c68d-4e8c-a9b9-b4c7f40b83e5" x="0" y="46" width="89" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Ded Code]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="6061fe35-b45a-4c6b-bd73-3d04a47e424b" x="89" y="46" width="119" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Description]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="bf679896-8454-406a-b114-aa68da1917df" x="209" y="46" width="41" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Chk Date]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="a521e991-b1d3-472c-8d74-7932e096f156" x="251" y="46" width="77" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Bank#]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="e0068562-a63c-46e4-a777-b2c665044eb2" x="329" y="46" width="65" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[EE Ck#]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="e75a5c7e-1db0-40df-9165-1cf24a06d775" x="395" y="46" width="53" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[SS#]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="7e62769b-c7e8-4e44-a9c4-d7f6b36beff1" x="449" y="46" width="119" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Employee Name]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="c61b7d79-8960-4311-a8b8-6030e3c6c004" x="568" y="46" width="77" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Ded Amt]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="88a091c0-0206-4125-9af9-08d1ba517534" x="658" y="46" width="59" height="10"/>
 				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Invoice #]]></text>
 			</staticText>
 			<textField pattern="h.mm a">
-				<reportElement uuid="58fd717b-df08-4a2c-927a-45f4180cef60" x="0" y="0" width="35" height="20"/>
+				<reportElement uuid="58fd717b-df08-4a2c-927a-45f4180cef60" x="0" y="0" width="47" height="20"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yyyy">
-				<reportElement uuid="99496d63-0b7d-47a5-ad6a-1e06eca98203" x="35" y="0" width="121" height="20"/>
+				<reportElement uuid="99496d63-0b7d-47a5-ad6a-1e06eca98203" x="47" y="0" width="121" height="20"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -253,7 +253,9 @@ $P{pRadioButton}]]>
 				<textFieldExpression><![CDATA[$V{total_deduction_amount}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="7b1b4154-f797-4dac-8905-f650893f90f5" x="0" y="18" width="208" height="20"/>
+				<reportElement uuid="7b1b4154-f797-4dac-8905-f650893f90f5" x="0" y="18" width="208" height="20">
+					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
