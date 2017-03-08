@@ -2740,7 +2740,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 
 					BigDecimal invadedHours2 = nextDay.getActaulHours();
-					BigDecimal invadedGross2 = nextDay.getActaulHours();
+					BigDecimal nextDayGuarHours = nextDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 ? nextDay.getGuaranteeHours() : tch.getGuaranteeHours();
+					
+					if (invadedHours2.compareTo(nextDayGuarHours) < 0) {
+						invadedHours2 = nextDayGuarHours;
+					}
+					
+					BigDecimal invadedGross2 = invadedHours2;
 
 					invadedGross2 = invadedGross2.multiply(rate);
 					invadedGross2 = invadedGross2.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
