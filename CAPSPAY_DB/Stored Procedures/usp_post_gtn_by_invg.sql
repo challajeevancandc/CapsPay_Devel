@@ -195,8 +195,7 @@ AS
                       INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON Emp.eor_employee_id = Emp_addr.eor_employee_id
                                                                              AND Emp_addr.eor_employee_address_id = Ps.eor_employee_address_res_id
                                                                              AND Emp_addr.is_deleted = 0
-                      INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.eor_employee_id = emp.eor_employee_id
-                                                                         AND w4fed.effective_date <= tcg.work_start_date
+                      INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.Eor_Employee_W4_Fed_Id = ps.Eor_Employee_W4_Fed_Id
                                                                          AND w4fed.is_deleted = 0
                       WHERE      isnull(emp_addr.country, '') != 'USA'
                                  AND isnull(emp_addr.state, '') = ''
