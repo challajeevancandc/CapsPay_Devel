@@ -12,7 +12,7 @@
 		<parameterDescription><![CDATA[Office Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pClient_from" class="java.lang.String">
 		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -64,11 +64,11 @@
 		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_from" class="java.util.Date" isForPrompting="false">
+	<parameter name="pCheckDate_from" class="java.util.Date">
 		<parameterDescription><![CDATA[Check Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_to" class="java.util.Date" isForPrompting="false">
+	<parameter name="pCheckDate_to" class="java.util.Date">
 		<parameterDescription><![CDATA[Check Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -412,17 +412,29 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		  ($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))
 		  ? (
 			 ($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("C"))
-			 ? $F{check_amount}
-			 : $F{deposit_amount}
-			)
-		  : $F{check_amount}.add($F{deposit_amount})
-	    )
-    )
-).subtract
+			 ? $F{check_amount}.subtract
 (
    ($F{total_gross} == null ? new BigDecimal(0) : $F{total_gross}).subtract
     (
         $F{tax_FICA}.add($F{tax_MEDI}.add($F{tax_FIT}.add($F{tax_SIT}.add($F{tax_local}.add($F{tax_other}.add($F{deduction_amount}))))))
+    )
+)
+			 : $F{deposit_amount}.subtract
+(
+   ($F{total_gross} == null ? new BigDecimal(0) : $F{total_gross}).subtract
+    (
+        $F{tax_FICA}.add($F{tax_MEDI}.add($F{tax_FIT}.add($F{tax_SIT}.add($F{tax_local}.add($F{tax_other}.add($F{deduction_amount}))))))
+    )
+)
+			)
+		  : $F{check_amount}.add($F{deposit_amount}).subtract
+(
+   ($F{total_gross} == null ? new BigDecimal(0) : $F{total_gross}).subtract
+    (
+        $F{tax_FICA}.add($F{tax_MEDI}.add($F{tax_FIT}.add($F{tax_SIT}.add($F{tax_local}.add($F{tax_other}.add($F{deduction_amount}))))))
+    )
+)
+	    )
     )
 )]]></variableExpression>
 	</variable>
@@ -653,7 +665,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</staticText>
 				<textField>
 					<reportElement uuid="738992f1-01a0-411c-b209-3a10fe10c2bd" mode="Opaque" x="-15" y="0" width="430" height="10" forecolor="#CC0000" backcolor="#FFFFFF">
-						<printWhenExpression><![CDATA[$V{check_net}.compareTo(new BigDecimal(0.00)) != 0.00]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$V{ps_calc_net}.compareTo(new BigDecimal(0.00)) != 0.00]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -1424,7 +1436,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{deposit_amount}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="13">
+		<band height="14">
 			<printWhenExpression><![CDATA[$F{reissued_check_detail} != null ? true : false]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="8f13dbde-3709-4ca4-a8cb-1c6a445dd3cf" x="47" y="1" width="700" height="12"/>
