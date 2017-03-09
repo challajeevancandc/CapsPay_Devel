@@ -192,7 +192,7 @@ AS
       LEFT OUTER JOIN (SELECT project_id,
                               MIN(security_user_id) AS security_user_id
                        FROM   Capspay.Sys_Security_User u1 WITH ( Nolock )
-                       WHERE  u1.is_deleted = 0 AND (@P_Project_Id IS NULL AND project_id=@P_Project_Id)
+                       WHERE  u1.is_deleted = 0 AND (@P_Project_Id IS NULL OR project_id=@P_Project_Id)
                        GROUP  BY
                         u1.project_id) umax ON t1.project_id = umax.project_id
       LEFT OUTER JOIN Capspay.Sys_Security_User usr WITH ( Nolock ) ON umax.security_user_id = usr.security_user_id
@@ -202,10 +202,10 @@ AS
       LEFT OUTER JOIN (SELECT project_id,
                               COUNT(*) AS num_batches
                        FROM   Capspay.Pa_Batch bax WITH ( Nolock )
-                       WHERE  bax.is_deleted = 0 AND (@P_Project_Id IS NULL AND project_id=@P_Project_Id)
+                       WHERE  bax.is_deleted = 0 AND (@P_Project_Id IS NULL OR project_id=@P_Project_Id)
                        GROUP  BY
                         project_id) batches ON batches.project_id = t1.project_id
-      LEFT OUTER JOIN Capspay.Cl_Client t2 WITH ( Nolock ) ON t1.client_id = t2.client_id AND (@P_Client_Id IS NULL AND t2.Client_Id=@P_Client_Id)
+      LEFT OUTER JOIN Capspay.Cl_Client t2 WITH ( Nolock ) ON t1.client_id = t2.client_id AND (@P_Client_Id IS NULL OR t2.Client_Id=@P_Client_Id)
       LEFT OUTER JOIN #tmp_proj_loc AS loc1 ON loc1.project_id = t1.project_id
                                                AND loc1.rownum = 1
       LEFT OUTER JOIN #tmp_proj_loc AS loc2 ON loc2.project_id = t1.project_id
