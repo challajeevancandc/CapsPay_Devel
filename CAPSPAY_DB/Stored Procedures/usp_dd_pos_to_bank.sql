@@ -109,9 +109,10 @@ LEFT JOIN  Capspay.Aa_Ach_Banking_Type employer_bank_type ON employer_bank_type.
                     AND employer_bank_type.transaction_type = ''D''
 Left join CapsPay.ps_payment ppv on ppv.Ps_Payment_Void_From_Id=pp.ps_payment_id and ppv.is_deleted=0
 Left join capspay.ps_pay_sheet psv on psv.pay_sheet_id=ppv.pay_sheet_id and psv.is_deleted=0 and psv.pay_date=ps.pay_date
+Left join capspay.pr_invoice_group igv on psv.invoice_group_id=igv.invoice_group_id and igv.is_deleted=0 and igv.is_sent_to_accounting=1
 WHERE      Ig.is_sent_to_accounting = 1 AND Ig.is_deleted = 0
 And ISNULL(pp.payment_status,'''')!=''V''
-And ppv.ps_payment_id is null
+AND igv.Invoice_Group_Id IS NULL 
 AND ISNULL(pp.amount,0)!=0
 AND ig.eor_id='
 + CONVERT(VARCHAR, @P_Eor_Id)
