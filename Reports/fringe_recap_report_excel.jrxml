@@ -265,7 +265,7 @@ $F{fee_handling})]]></variableExpression>
 	<group name="client_name">
 		<groupExpression><![CDATA[$F{client_name}]]></groupExpression>
 		<groupHeader>
-			<band height="7"/>
+			<band height="1"/>
 		</groupHeader>
 		<groupFooter>
 			<band height="12">
@@ -506,7 +506,7 @@ $F{fee_handling})]]></variableExpression>
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="52" splitType="Stretch">
+		<band height="75" splitType="Stretch">
 			<textField>
 				<reportElement uuid="02d7297c-cd83-4004-bcbc-3d7f2a1eaa3c" x="2" y="0" width="177" height="15"/>
 				<textElement>
@@ -582,180 +582,176 @@ $F{fee_handling})]]></variableExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{prod_job_num}+" - "+$F{prod_job_desc}]]></textFieldExpression>
 			</textField>
-		</band>
-	</title>
-	<columnHeader>
-		<band height="22" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="8a0d791d-4ca9-4815-ad46-ae01b148df04" x="2" y="1" width="60" height="10"/>
+				<reportElement uuid="648d6252-a4ce-40d0-9d24-fec2fefb3701" x="2" y="54" width="60" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Invoice Number]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="2ca0f435-d1bf-42b6-a844-4a24e213b426" stretchType="RelativeToBandHeight" x="64" y="1" width="44" height="10" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="2ca0f435-d1bf-42b6-a844-4a24e213b426" stretchType="RelativeToBandHeight" x="64" y="54" width="44" height="10" isPrintWhenDetailOverflows="true"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Invoice Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1fad51b3-835c-495f-b7e2-53c0a941628e" x="144" y="1" width="55" height="10"/>
-				<textElement>
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[Employee]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="809892e9-32bc-4616-a05e-7a1df16fe635" x="199" y="1" width="24" height="10"/>
-				<textElement>
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[SSN]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="24efaf5d-01d7-4d75-a408-c05a44e90ddd" x="265" y="1" width="30" height="10"/>
-				<textElement>
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[FEIN]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="e0a7ad00-30fb-4732-b947-485c5cccc866" stretchType="RelativeToBandHeight" x="296" y="1" width="38" height="21" isPrintWhenDetailOverflows="true"/>
-				<textElement textAlignment="Center">
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[Work Begin]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="96b8686a-d629-4390-bae6-721156951afa" x="335" y="1" width="47" height="10"/>
-				<textElement>
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[Work End]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="d46ae86d-f7a5-46f9-8ebb-2de42834a231" x="382" y="1" width="34" height="10"/>
-				<textElement>
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[Union]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="6d485217-0e25-4c41-90c2-79e39fe4e33e" x="416" y="1" width="40" height="10"/>
-				<textElement textAlignment="Right">
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[Taxable]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="2bf0cdf7-7cd0-452e-bd2e-2a7784b53d52" x="108" y="1" width="35" height="10"/>
+				<reportElement uuid="2bf0cdf7-7cd0-452e-bd2e-2a7784b53d52" x="108" y="54" width="35" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Batch]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3c92a8e6-533b-4081-9a29-5c7c6ae1506b" x="225" y="1" width="40" height="10"/>
+				<reportElement uuid="1fad51b3-835c-495f-b7e2-53c0a941628e" x="144" y="54" width="55" height="10"/>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[Employee]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="809892e9-32bc-4616-a05e-7a1df16fe635" x="199" y="54" width="24" height="10"/>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[SSN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3c92a8e6-533b-4081-9a29-5c7c6ae1506b" x="225" y="54" width="40" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Loan Out]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a1720b62-803d-4fcf-9da8-072b0d7c2316" x="457" y="1" width="44" height="10"/>
+				<reportElement uuid="24efaf5d-01d7-4d75-a408-c05a44e90ddd" x="265" y="54" width="30" height="10"/>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[FEIN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e0a7ad00-30fb-4732-b947-485c5cccc866" stretchType="RelativeToBandHeight" x="295" y="54" width="38" height="21" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[Work Begin]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="96b8686a-d629-4390-bae6-721156951afa" x="335" y="54" width="47" height="10"/>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[Work End]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d46ae86d-f7a5-46f9-8ebb-2de42834a231" x="382" y="54" width="34" height="10"/>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[Union]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6d485217-0e25-4c41-90c2-79e39fe4e33e" x="416" y="54" width="40" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[Taxable]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a1720b62-803d-4fcf-9da8-072b0d7c2316" x="457" y="54" width="44" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Non-Tax]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="59994a0a-a67b-4964-b556-aea6f2d26377" x="501" y="1" width="45" height="10"/>
+				<reportElement uuid="59994a0a-a67b-4964-b556-aea6f2d26377" x="501" y="54" width="45" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Corporate]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="6dc8344c-f8d1-4fc7-9fb5-f2f9445298f9" x="547" y="1" width="35" height="10"/>
+				<reportElement uuid="6dc8344c-f8d1-4fc7-9fb5-f2f9445298f9" x="547" y="54" width="35" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[FICA]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="320b2b74-c59c-4ef2-95e9-9ac12b9ed903" x="582" y="1" width="32" height="10"/>
+				<reportElement uuid="320b2b74-c59c-4ef2-95e9-9ac12b9ed903" x="582" y="54" width="32" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Medi]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1cd13721-9daf-495b-88c4-1d5a1bc2a203" x="614" y="1" width="20" height="10"/>
+				<reportElement uuid="1cd13721-9daf-495b-88c4-1d5a1bc2a203" x="614" y="54" width="20" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[FUI]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="44dc83a0-b785-4122-b10e-fc7ccbb2d01e" x="674" y="1" width="32" height="10"/>
-				<textElement textAlignment="Right">
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<text><![CDATA[PH&W]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="2e82f400-ce68-4068-95b2-4d244c69904e" x="635" y="1" width="16" height="10"/>
+				<reportElement uuid="2e82f400-ce68-4068-95b2-4d244c69904e" x="635" y="54" width="16" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[SUI]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="95955349-fdbe-4185-8954-635e21cc17e8" x="651" y="1" width="22" height="10"/>
+				<reportElement uuid="95955349-fdbe-4185-8954-635e21cc17e8" x="651" y="54" width="22" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[WC]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="9e382b25-b76f-42eb-a3f8-723ac5a93f80" x="707" y="1" width="34" height="10"/>
+				<reportElement uuid="44dc83a0-b785-4122-b10e-fc7ccbb2d01e" x="674" y="54" width="32" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<text><![CDATA[PH&W]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9e382b25-b76f-42eb-a3f8-723ac5a93f80" x="707" y="54" width="34" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Vac/Hol]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="cc6db633-6fdc-4e7e-b60f-6720d076ae48" x="741" y="1" width="32" height="10"/>
+				<reportElement uuid="cc6db633-6fdc-4e7e-b60f-6720d076ae48" x="741" y="54" width="32" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Adv]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="919b3888-e5d8-4f85-b754-5828ef3a995e" x="774" y="1" width="41" height="10"/>
+				<reportElement uuid="919b3888-e5d8-4f85-b754-5828ef3a995e" x="774" y="54" width="41" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Other]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="d6e7286e-5194-4204-b17f-17313901be7b" x="816" y="1" width="46" height="10"/>
+				<reportElement uuid="d6e7286e-5194-4204-b17f-17313901be7b" x="816" y="54" width="46" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Hand. Fee]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="2b0446ce-3a8e-428d-a6dc-efcacb4e39ee" x="863" y="1" width="54" height="10"/>
+				<reportElement uuid="2b0446ce-3a8e-428d-a6dc-efcacb4e39ee" x="863" y="54" width="54" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Total]]></text>
 			</staticText>
 		</band>
-	</columnHeader>
+	</title>
 	<detail>
 		<band height="13" splitType="Stretch">
 			<textField isBlankWhenNull="true">
@@ -808,7 +804,7 @@ $F{fee_handling})]]></variableExpression>
 				<textFieldExpression><![CDATA[$F{corp_number}]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yy" isBlankWhenNull="true">
-				<reportElement uuid="d6798dca-9715-47a1-81cc-71f009a42378" x="296" y="1" width="38" height="10"/>
+				<reportElement uuid="d6798dca-9715-47a1-81cc-71f009a42378" x="295" y="1" width="38" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
