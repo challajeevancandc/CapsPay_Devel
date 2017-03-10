@@ -108,6 +108,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private String lastName;
 	private Integer userId;
 	private Integer isDeductionCalculated;
+	private Integer isContractActive;
 	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -899,6 +900,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setIsDeductionCalculated(Integer isDeductionCalculated) {
 		this.isDeductionCalculated = isDeductionCalculated;
+	}
+
+	public Integer getIsContractActive() {
+		return isContractActive;
+	}
+
+	public void setIsContractActive(Integer isContractActive) {
+		this.isContractActive = isContractActive;
 	}	
 	
 }

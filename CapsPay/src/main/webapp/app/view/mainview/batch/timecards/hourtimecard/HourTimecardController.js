@@ -1377,6 +1377,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			sickTimeAccrualCheckBoxValue = 0;
 		}
 		me.lookupReference('hourcardForm').reset();
+		me.lookupReference('contractCombo').show();
+		me.lookupReference('contractComboDspField').hide();
 		me.ignoreWorkStartDateCascade = false;
 		me.setDefaultValues(false, false);
 		me.lookupReference('workLocationCombo').setValue(batchDefaultLocation);
@@ -1391,7 +1393,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		// me.lookupReference('hourcardForm').reset();
 		// me.lookupReference('workStartDateField').focus();
-
+		if (me.isOpen()) {
+			me.lookupReference('saveAsNewButton').enable();
+		}
 		me.lookupReference('updateButton').disable();
 		me.lookupReference('deleteButton').disable();
 		if (me.hourcardHeaderDetail != null) {
@@ -2123,6 +2127,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					 */					
 					Ext.apply(me.hourcardHeaderDetail.data, hourcardHeader);
 					me.loadHourcardDetailFromSSN(hourcardHeader);
+					me.lookupReference('contractCombo').show();
+					me.lookupReference('contractComboDspField').hide();
 				}
 			}
 		});
@@ -2390,6 +2396,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					 */
 					me.lookupReference('viewDeductionButton').enable();
 					me.lookupReference('viewFringeButton').enable();
+				}
+				if (hourcardGrossRecord.get('isContractActive') == 0) {
+					me.lookupReference('contractCombo').hide();
+					me.lookupReference('contractComboDspField').show();
+					me.lookupReference('contractComboDspField').setValue(hourcardGrossRecord.get('contractName'));
+					me.lookupReference('saveAsNewButton').disable();
+					me.lookupReference('updateButton').disable();
+					me.lookupReference('deleteButton').disable();
+				} else {
+					me.lookupReference('contractCombo').show();
+					me.lookupReference('contractComboDspField').hide();
+					me.lookupReference('contractComboDspField').setValue('');
+					if (me.isOpen()) {
+						me.lookupReference('saveAsNewButton').enable();
+						me.lookupReference('updateButton').enable();
+						me.lookupReference('deleteButton').enable();
+					}
 				}
 				me.createDynamicTabIndexes(true, true); //onHourTimecardSelect
 			} else {

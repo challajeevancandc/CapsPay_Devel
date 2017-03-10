@@ -421,7 +421,7 @@
 		        INNER JOIN CapsPay.em_occupation occ WITH (NOLOCK) ON tch.occupation_id = occ.occupation_id
 		        INNER JOIN CapsPay.hg_schedule_occupation sched_occ WITH (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
 		        INNER JOIN CapsPay.hg_schedule sched WITH (NOLOCK) ON sched.schedule_id = sched_occ.schedule_id
-			    INNER JOIN CapsPay.hg_contract cont WITH (NOLOCK) ON cont.contract_id = tch.contract_id
+			    LEFT JOIN CapsPay.hg_contract cont WITH (NOLOCK) ON cont.contract_id = tch.contract_id AND cont.is_active = 1
 			    INNER JOIN CapsPay.ax_union_local un WITH (NOLOCK) ON tch.union_local_id = un.union_local_id
 			    INNER JOIN CapsPay.hg_union_contract un_cont WITH (NOLOCK) ON un_cont.union_contract_id = sched.union_contract_id
 		        INNER JOIN CapsPay.pa_batch pb WITH (NOLOCK) ON pb.batch_id = tch.batch_id
