@@ -17,6 +17,8 @@ AS
                       tcg.timecard_gross_id AS timecardGrossId,
                       NULL AS timecardExpenseId,
                       cont.contract_id AS contractId,
+					  cont.[contract_name] AS contractName,
+					  cont.is_active AS isContractActive,
                       COALESCE(aul.union_id, tcg.union_id) AS unionId,
                       COALESCE(aul.union_local_id, tcg.union_local_id) AS unionLocalId,
                       tch.voucher_number AS voucherNumber,
