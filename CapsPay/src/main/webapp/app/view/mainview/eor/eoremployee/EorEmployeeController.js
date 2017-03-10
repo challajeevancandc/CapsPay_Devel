@@ -964,6 +964,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						mailingAddressPanel.collapse();
 					}
 					me.loadEorEmployeeI9(eorEmployeeDataRecord.get('eorEmployeeId'));
+					me.loadEorEmployeeDirectDepositTabList();
 					me.setEorEmployeeData(eorEmployeeDataRecord.data);
 					me.lookupReference('unlockSSN').setValue(0);
 					me.lookupReference('lockSSN').setValue(0);
