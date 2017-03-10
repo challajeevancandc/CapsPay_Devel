@@ -335,6 +335,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							listeners : {
 								select : 'onContractNameSelect'
 							}							
+						},{
+							xtype : 'displayfield',
+							fieldLabel : 'Contract',
+							selectOnFocus : true,
+							allowBlank : false,
+							forceSelection : true,
+							reference : 'contractComboDspField',						
+							width : 420,
+							labelClsExtra : 'timecardCls',
+							fieldCls : 'displayfield-crew',
+							hidden : true						
 						}]
 					}, {
 						xtype : 'combo',
