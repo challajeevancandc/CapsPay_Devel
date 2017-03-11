@@ -19,14 +19,17 @@ CREATE PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
                                                    @P_Batch_Id_To           INT,
                                                    @P_Invoice_Date_From     DATE,
                                                    @P_Invoice_Date_To       DATE,
-                                                   @P_Work_Start_Date_From  DATE,
-                                                   @P_Work_Start_Date_To    DATE,
+													@P_Check_Date_From DATE ,
+													@P_Check_Date_To DATE ,
                                                    @P_Invoice_State         SMALLINT,--  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = Any State (default)
                                                    @P_Order_By              VARCHAR(100),
                                                    @P_Eor_Id                TINYINT,
                                                    @P_User_Id               INT)
 AS
   BEGIN
+       DECLARE @P_Work_Start_Date_From  DATE,  
+		@P_Work_Start_Date_To    DATE;
+
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -38,51 +41,55 @@ AS
       	and ig.is_deleted = 0
       	and inv.is_deleted = 0
       	and ig.is_sent_to_accounting = 1
-      	and ig.pay_date between '2017-01-18' and '2017-01-18'
-      
+		and ig.pay_date between '2017-01-10' and '2017-01-10'
+      	and ig.pay_date between '2017-02-23' and '2017-02-23'
+    no eor = 13822
+	eor_id = 1 = 10238
+	eor_id = 3  = 3584
       	DECLARE @RC int
       	DECLARE @P_Office_Id_From int
       	DECLARE @P_Client_Name_From varchar(100)
       	DECLARE @P_Client_Name_To varchar(100)
       	DECLARE @P_Proj_Name_From varchar(100)
       	DECLARE @P_Proj_Name_To varchar(100)
-      	DECLARE @P_Invoice_Group_Id_From int
-      	DECLARE @P_Invoice_Group_Id_To int
+      	DECLARE @P_Invoice_Group_Id_From int -- = 304180
+      	DECLARE @P_Invoice_Group_Id_To int -- = 304180
       	DECLARE @P_Invoice_Number_From bigint
       	DECLARE @P_Invoice_Number_To bigint
       	DECLARE @P_Batch_Id_From int
       	DECLARE @P_Batch_Id_To int
-      	DECLARE @P_Invoice_Date_From date = '2017-01-23'
-      	DECLARE @P_Invoice_Date_To date = '2017-01-23'
+      	DECLARE @P_Invoice_Date_From date = '2017-02-23'
+      	DECLARE @P_Invoice_Date_To date = '2017-02-23'
       	DECLARE @P_Work_Start_Date_From date
       	DECLARE @P_Work_Start_Date_To date
       	DECLARE @P_Invoice_State smallint
       	DECLARE @P_Order_By varchar(100) = 'Invoice'
-      	DECLARE @P_Eor_Id tinyint = 1
+      	DECLARE @P_Eor_Id tinyint  
       	DECLARE @P_User_Id int = 707
-      
-      	EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle] 
-      	   @P_Office_Id_From
-      	  ,@P_Client_Name_From
-      	  ,@P_Client_Name_To
-      	  ,@P_Proj_Name_From
-      	  ,@P_Proj_Name_To
-      	  ,@P_Invoice_Group_Id_From
-      	  ,@P_Invoice_Group_Id_To
-      	  ,@P_Invoice_Number_From
-      	  ,@P_Invoice_Number_To
-      	  ,@P_Batch_Id_From
-      	  ,@P_Batch_Id_To
-      	  ,@P_Invoice_Date_From
-      	  ,@P_Invoice_Date_To
-      	  ,@P_Work_Start_Date_From
-      	  ,@P_Work_Start_Date_To
-      	  ,@P_Invoice_State
-      	  ,@P_Order_By
-      	  ,@P_Eor_Id
-      	  ,@P_User_Id
-      	GO
-      
+
+
+EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle] 
+   @P_Office_Id_From
+  ,@P_Client_Name_From
+  ,@P_Client_Name_To
+  ,@P_Proj_Name_From
+  ,@P_Proj_Name_To
+  ,@P_Invoice_Group_Id_From
+  ,@P_Invoice_Group_Id_To
+  ,@P_Invoice_Number_From
+  ,@P_Invoice_Number_To
+  ,@P_Batch_Id_From
+  ,@P_Batch_Id_To
+  ,@P_Invoice_Date_From
+  ,@P_Invoice_Date_To
+  ,@P_Work_Start_Date_From
+  ,@P_Work_Start_Date_To
+  ,@P_Invoice_State
+  ,@P_Order_By
+  ,@P_Eor_Id
+  ,@P_User_Id
+GO
+
       
       
       
@@ -173,32 +180,6 @@ AS
            [ms_num]                    [INT] NULL,
            [ms_name]                   [VARCHAR] (50) NULL
         );
-
-      IF isnull(@P_Eor_Id, 0) = 0
-        BEGIN
-            SET @P_Office_Id_From = NULL
-            SET @P_Client_Name_From = NULL
-            SET @P_Client_Name_To = NULL
-            SET @P_Proj_Name_From = NULL
-            SET @P_Proj_Name_To = NULL
-            SET @P_Invoice_Group_Id_From = NULL
-            SET @P_Invoice_Group_Id_To = NULL
-            SET @P_Invoice_Number_From = NULL
-            SET @P_Invoice_Number_To = NULL
-            SET @P_Batch_Id_From = '56817'
-            SET @P_Batch_Id_To = '56817'
-            SET @P_Invoice_Date_From = NULL
-            SET @P_Invoice_Date_To = NULL
-            SET @P_Work_Start_Date_From = NULL
-            SET @P_Work_Start_Date_To = NULL
-            SET @P_Invoice_State = NULL --  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = don't care (default)
-            SET @P_Order_By = NULL
-            SET @P_Eor_Id = 1
-            SET @P_User_Id =(SELECT security_user_id
-                             FROM   Sys_Security_User
-                             WHERE  user_id = 'manusd'
-                                    AND is_deleted = 0)
-        END
 
       IF @P_Invoice_State IS NULL
         SET @P_Invoice_State = 0 --  'sent to G/L
@@ -3076,8 +3057,6 @@ AS
                                                 AND ig.is_deleted = 0
       INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.invoice_id = batch.invoice_id
                                            AND batch.is_deleted = 0
-      --    INNER JOIN Capspay.Tc_Timecard_Header tch ON Batch.batch_id = tch.batch_id
-      --                                                 AND tch.is_deleted = 0
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                             AND ps.is_deleted = 0
       INNER JOIN Capspay.Ps_Payment chk ON ps.pay_sheet_id = chk.pay_sheet_id
@@ -3087,67 +3066,8 @@ AS
       WHERE      batch.is_deleted = 0
       GROUP      BY
         ig.invoice_group_id,
-        --batch.invoice_id,
-        --batch.batch_id,
         b.[gl_acct];
 
-  /*
-  
-  
-  	  CREATE TABLE #tmpKeys (invoice_group_id BIGINT, invoice_id BIGINT, bank_id BIGINT, bank_dd_id BIGINT);
-  	  INSERT INTO #tmpKeys SELECT ig.invoice_group_id, inv.invoice_id, ig.bank_id, bank_dd_id FROM capspay.pr_invoice_group ig join capspay.pr_invoice inv on ig.invoice_group_id = inv.invoice_group_id where invoice_num = 1000617997;
-  
-  	  SELECT SUM(chk.amount) net_amount
-  	  FROM  #tmpKeys 
-  	 -- INNER JOIN Capspay.Pa_Batch batch
-  		--ON #tmpKeys.invoice_id = batch.invoice_id
-  		--AND batch.is_deleted = 0
-    --    INNER JOIN Capspay.Tc_Timecard_Header tch ON Batch.batch_id = tch.batch_id
-    --                                                 AND tch.is_deleted = 0
-        INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmpKeys.invoice_group_id = ps.invoice_group_id
-                                              AND ps.is_deleted = 0
-  	  INNER JOIN Capspay.ps_payment chk on ps.pay_sheet_id = chk.pay_sheet_id
-  		and chk.is_deleted = 0
-  	  INNER JOIN Capspay.aa_bank b ON
-  		b.bank_id = COALESCE(chk.bank_id, #tmpKeys.bank_id, #tmpKeys.bank_dd_id)
-  		AND b.is_deleted = 0
-        GROUP      BY
-  	    #tmpKeys.invoice_id,
-          #tmpKeys.invoice_group_id,
-  		b.[Gl_Acct]
-  
-  
-  	SELECT SUM(chk.amount) net_pay
-  	FROM capspay.pr_invoice_group ig
-  	JOIN capspay.ps_pay_sheet ps on ig.invoice_group_id = ps.invoice_group_id
-  	AND ig.is_deleted = 0
-  	AND ps.is_deleted = 0
-  	JOIN capspay.ps_payment chk on ps.pay_sheet_id = chk.pay_sheet_id
-  		AND chk.is_deleted = 0
-  	  INNER JOIN Capspay.aa_bank b ON
-  		b.bank_id = COALESCE(chk.bank_id, ig.bank_id, ig.bank_dd_id)
-  		AND b.is_deleted = 0
-  	WHERE ig.invoice_group_id = 273704
-  
-  
-  
-  
-  */
-  /* end net pay payroll checks */
-      /*
-          UPDATE #tmptx
-          SET    fr_fringe_line_id = 999999999
-          WHERE  fr_fringe_line_id IS NULL;
-      
-         UPDATE #tmptx
-         SET    #tmptx.rev_gl_acct = 'NO COLUMN',
-                #tmptx.lia_gl_acct = Fr_Fringe_Type.lia_gl_acct,
-                #tmptx.fringe_type_id = Fr_Fringe_Type.fr_fringe_type_id
-         FROM   #tmptx
-                JOIN Fr_Fringe_Line ON #tmptx.fr_fringe_line_id = Fr_Fringe_Line.fr_fringe_line_id
-                JOIN Fr_Fringe_Type ON Fr_Fringe_Line.fr_fringe_type_id = Fr_Fringe_Type.fr_fringe_type_id
-         WHERE  #tmptx.fr_fringe_line_id NOT IN (0, 999999999);
-      */
       UPDATE #tmptx
       SET    #tmptx.invoice_group_id = Pr_Invoice.invoice_group_id
       FROM   #tmptx
@@ -3268,11 +3188,6 @@ AS
           sort_order;
   */
   /* ******************************* end invoice detail ****************************************************** */
-      /*
-      select #rp_invoice_to_am.*, #tmptxout.*
-      FROM #rp_invoice_to_am
-      JOIN #tmptxout ON #rp_invoice_to_am.idinvoice = #tmptxout.invoice_id
-      */
       SELECT idclient,
              am_customer_num,
              REPLACE(client_name, '''', '') AS client_name,
