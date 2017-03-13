@@ -1,10 +1,9 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[Usp_dd_pos_to_bank] (@P_Bank_Id      TINYINT,
+CREATE PROCEDURE [CapsPay].[usp_dd_pos_to_bank] (@P_Bank_Id      TINYINT,
                                                 @P_Payment_Type VARCHAR(1),
                                                 @P_Order_By     VARCHAR(100),
                                                 @P_Page_Offset  BIGINT,
@@ -198,7 +197,7 @@ AS
 									  + '
 				    AND Pp.is_sent_to_bank = 0
 				    AND Pp.cleared_datetime IS NULL
-				    AND isnull(Pp.payment_status, '''') = ''''
+				    -- AND isnull(Pp.payment_status, '''') = ''''
 				    AND ig.bank_id = '
                        + CONVERT(VARCHAR, @P_Bank_Id)
                        + ' AND Pp.payment_type = '''
@@ -273,4 +272,4 @@ AS
 
       EXEC Sp_executesql
         @V_Sql
-  END 
+  END
