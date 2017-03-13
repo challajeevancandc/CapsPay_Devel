@@ -1251,9 +1251,9 @@ AS
       INNER JOIN #tmpinvoice ON #tmpinvoice.idClient = cli.Client_Id AND #tmpinvoice.ideor_employee = #tmpkey2.ideor_employee
       LEFT JOIN  Capspay.Aa_Employee_Type emp_type ON eor_emp.employee_type_id = emp_type.employee_type_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON sheet.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
-      LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON eor_emp.Eor_Employee_Id = w4_fed.Eor_Employee_Id AND w4_fed.Is_Latest=1
+      LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON eor_emp.Eor_Employee_Id = w4_fed.Eor_Employee_Id AND w4_fed.Is_Latest=1 AND w4_fed.Is_Deleted = 0
       INNER JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON sheet.Eor_Employee_Address_Res_Id = eor_emp_addr.Eor_Employee_Address_Id
-                                                                 AND eor_emp_addr.is_latest = 1
+                                                                 AND eor_emp_addr.is_latest = 1 AND eor_emp_addr.Is_Deleted=0
       INNER JOIN Capspay.Hg_Contract_Type contType ON proj.contract_type_id = contType.contract_type_id
       --  W4 State
       LEFT JOIN (SELECT     ps.pay_sheet_id AS idpay_sheet,
@@ -1383,6 +1383,7 @@ AS
       FROM      #tmpregister
       LEFT JOIN #tmpctab ON #tmpregister.idclient = #tmpctab.idclient
                             AND #tmpregister.ideor_employee = #tmpctab.ideor_employee
+	  WHERE #tmpctab.rownum IS NOT NULL
 
       --  
       --  REPTOT (Report Totals)
