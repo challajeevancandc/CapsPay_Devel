@@ -22,6 +22,12 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Totalsignatories BIGINT;
+      DECLARE @Totalprojects BIGINT;
+      DECLARE @Totalperformers BIGINT;
+      DECLARE @Totalnumberpayments BIGINT;
+      DECLARE @Grosssubject DECIMAL(18, 2);
+      DECLARE @Grossamountpaid DECIMAL(18, 2);
 
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
         BEGIN
@@ -131,7 +137,6 @@ AS
                  NULL AS productCode,-- Product_Code,
                  proj.proj_name AS commercialTitle,-- Commercial_Title,
                  NULL AS MSC,
-                 ig.pay_date AS PPE,
                  isnull(proj.principal_photo_start_date, pb.work_start_date) AS sessionDate,-- Session_Date,
                  NULL AS renegotiatedDate,-- Renegotiated_Date,	
                  NULL AS cyclePeriod,-- Cycle_Period,		
@@ -236,9 +241,9 @@ AS
                  NULL AS miscAmount,-- Misc_Amount,		   
                  NULL AS percentageOverScale,-- Percentage_Over_Scale, 
                  tcf.fringe_quantity AS subjecttoPH,-- Subject_to_PH,		   
-                 NULL AS pHContrib,-- PH_Contrib,		   
+                 tcf.fringe_amount AS pHContrib,-- PH_Contrib,		   
                  tcf.fringe_rate AS contribPercent,-- Contrib_Percent,	   
-                 tcf.fringe_amount AS pensionContrib,-- Pension_Contrib,	   
+                 NULL AS pensionContrib,-- Pension_Contrib,	   
                  NULL AS pensionPercent,-- Pension_Percent,	   
                  NULL AS healthContrib,-- Health_Contrib,	   
                  NULL AS healthPercent,-- Health_Percent,	   
@@ -332,16 +337,31 @@ AS
                        OR un.union_id LIKE '%SAG%'
                        OR un.description LIKE '%SAG%');
 
+
+
+      SELECT @Totalsignatories = COUNT(DISTINCT signatoryname),
+             @Totalprojects = COUNT(DISTINCT title),
+             @Totalperformers = COUNT(DISTINCT employeenumber),
+             @Totalnumberpayments = COUNT(DISTINCT checknumber),
+             @Grosssubject = SUM(subjecttoph),
+             @Grossamountpaid = SUM(phcontrib)
+      FROM   #tmp_sag_pphp
+
       UPDATE #tmp_sag_pphp
-      SET    totalsignatories = COUNT(DISTINCT signatoryname),
-             totalprojects = COUNT(DISTINCT title),
-             totalperformers = COUNT(DISTINCT employeenumber),
-             totalnumberpayments = COUNT(DISTINCT checknumber),
-		   grossSubject=SUM(subjecttoPH),
-		   grossAmountPaid=SUM(pHContrib)
+      SET    totalsignatories = @Totalsignatories,
+             totalprojects = @Totalprojects,
+             totalperformers = @Totalperformers,
+             totalnumberpayments = @Totalnumberpayments,
+             grosssubject = @Grosssubject,
+             grossamountpaid = @Grossamountpaid
 
       SELECT *
       FROM   #tmp_sag_pphp
+      ORDER  BY
+        contract,
+        productnumber,
+        employeenumber,
+        invoicenumber
 
       IF OBJECT_ID('tempdb..#tmp_client_prod_job_num_id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id;
