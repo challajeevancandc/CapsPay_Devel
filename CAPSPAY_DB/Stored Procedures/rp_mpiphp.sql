@@ -372,7 +372,7 @@ AS
                      MAX(tcDay.hourly_pay_rate)
                  END AS pay_rate,
                  CAST(0 AS DECIMAL(10, 2)) AS iap_hours,
-                 SUM(isnull(billing.fringe_amount, 0)) AS fringe_amount,
+                 SUM(IIF(frType.fringe_sub_type LIKE '%IAP%',ISNULL(billing.fringe_amount, 0),0)) AS fringe_amount,
                  billing.fr_fringe_line_id,
                  frLine.fr_fringe_rule_id,
                  billing.fringe_effective_date,
@@ -504,7 +504,7 @@ AS
                  CAST(billing.fringe_effective_date AS DATETIME) AS group_effective_date,
                  CAST(0000000.00000 AS DECIMAL(20, 6)) AS effective_scale_rate,
                  CAST(0000000.00000 AS DECIMAL(20, 6)) AS iap_hours,
-                 CAST(billing.fringe_amount AS DECIMAL(18, 2)) AS iap_amount
+                 CAST(IIF(frType.fringe_sub_type LIKE '%IAP%',ISNULL(billing.fringe_amount, 0),0) AS DECIMAL(18, 2)) AS iap_amount
       INTO       #mpip_keys
       FROM       [CapsPay].Pr_Invoice_Group inv_grp
       INNER JOIN [CapsPay].Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
@@ -1662,12 +1662,14 @@ AS
 
       SELECT     billing.timecard_header_id,
                  billing.schedule_occupation_id,
-                 SUM(fringe_amount) fringe_amount
+                 SUM(IIF(frType.fringe_sub_type LIKE '%IAP%',ISNULL(billing.fringe_amount, 0),0)) fringe_amount
       INTO       #iap_amount2
       FROM       #mpip_keys2
       INNER JOIN [CapsPay].Tc_Fringe billing ON #mpip_Keys2.timecard_header_id = billing.timecard_header_id
                                                 AND billing.is_deleted = 0
-      INNER JOIN [CapsPay].Hg_Schedule_Occupation hgScheduleOcc ON billing.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id
+      INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = billing.Fr_Fringe_Line_Id AND frl.Is_Deleted=0
+	 INNER JOIN CapsPay.Fr_Fringe_Type frType ON frType.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id AND frType.Is_Deleted=0
+	 INNER JOIN [CapsPay].Hg_Schedule_Occupation hgScheduleOcc ON billing.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id
                                                                    AND hgScheduleOcc.is_deleted = 0
       INNER JOIN [CapsPay].Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
                                                      AND hgSchedule.is_deleted = 0
@@ -1813,7 +1815,7 @@ AS
                @Swgv_Field_Delimiter,
                'Weeks Worked', @Swgv_Field_Delimiter, 'Pay Period Begin', @Swgv_Field_Delimiter, 'Pay Period End', @Swgv_Field_Delimiter, 'Scale Wage Rate', @Swgv_Field_Delimiter, 'Hours',
                @Swgv_Field_Delimiter,
-               'Dollars', @Swgv_Field_Delimiter, 'Union Code', @Swgv_Field_Delimiter, 'Occupation Code', @Swgv_Field_Delimiter, 'Schedule', @Swgv_Field_Delimiter, 'Rate Group', @Swgv_Field_Delimiter,
+               'IAP Dollars', @Swgv_Field_Delimiter, 'Union Code', @Swgv_Field_Delimiter, 'Occupation Code', @Swgv_Field_Delimiter, 'Schedule', @Swgv_Field_Delimiter, 'Rate Group', @Swgv_Field_Delimiter,
                'Rate Group Extension', @Swgv_Field_Delimiter, 'Code', @Swgv_Field_Delimiter, 'Employee Ientifier', @Swgv_Field_Delimiter, 'Filler') AS mpi_record
 
       -- filler: rate group ext
