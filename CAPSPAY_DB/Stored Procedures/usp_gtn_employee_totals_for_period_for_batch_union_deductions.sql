@@ -1,15 +1,19 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_employee_totals_for_period_for_batch_by_union_ded_eff_date] @P_Batch_Id           BIGINT,
-                                                                          @P_Timecard_Header_Id BIGINT,
-                                                                          @P_Eor_Employee_Id    INT,
-                                                                          @P_Union_Contract_Id  INT,
-                                                                          @P_Employee_Type_Id   SMALLINT,
-                                                                          @P_Union_Local_Id     SMALLINT,
-                                                                          @P_Work_Period        INT
+                                                                                                @P_Timecard_Header_Id BIGINT,
+                                                                                                @P_Eor_Employee_Id    INT,
+                                                                                                @P_Union_Contract_Id  INT,
+                                                                                                @P_Employee_Type_Id   SMALLINT,
+                                                                                                @P_Union_Local_Id     SMALLINT,
+                                                                                                @P_Work_Period        INT,
+                                                                                                @P_Effective_Date     DATE
 AS
   BEGIN
       SET Nocount ON;
@@ -21,16 +25,19 @@ AS
               OR @P_Eor_Employee_Id IS NULL
             RETURN;
 
-		  CREATE TABLE #tmp_gross_by_work_start_date
-		  (id INT IDENTITY(1,1),
-		   timecardHeaderId BIGINT,
-		   Work_Start_Date DATE,
-		   workPeriod INT,
-		   wageType VARCHAR(50),
-		   payAmount DECIMAL(20,6))
+          CREATE TABLE #tmp_gross_by_work_start_date
+            (
+               id               INT IDENTITY(1, 1),
+               timecardheaderid BIGINT,
+               work_start_date  DATE,
+               workperiod       INT,
+               wagetype         VARCHAR(50),
+               payamount        DECIMAL(20, 6)
+            )
 
-	     INSERT INTO #tmp_gross_by_work_start_date
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          INSERT INTO #tmp_gross_by_work_start_date
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -124,9 +131,11 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           UNION ALL
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -219,9 +228,11 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           UNION ALL
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -315,9 +326,11 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           UNION ALL
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -410,9 +423,11 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           UNION ALL
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -506,9 +521,11 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           UNION ALL
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -611,9 +628,11 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           UNION ALL
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -712,9 +731,11 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           UNION ALL
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -740,7 +761,7 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
-                                                        AND (tcg.Pay_Type_Code = 'FR-VAC')
+                                                        AND (tcg.pay_type_code = 'FR-VAC')
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -808,9 +829,11 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           UNION ALL
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -836,7 +859,7 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
-                                                        AND (tcg.Pay_Type_Code = 'FR-HOL')
+                                                        AND (tcg.pay_type_code = 'FR-HOL')
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -904,9 +927,11 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           UNION ALL
-          SELECT          tcg.timecard_header_id AS timecardHeaderId,tcg.Work_Start_Date,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
+                          tcg.work_start_date,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -999,50 +1024,59 @@ AS
               ELSE
                 work_period_w
             END,
-            tcg.timecard_header_id,tcg.Work_Start_Date
+            tcg.timecard_header_id,
+            tcg.work_start_date
           ORDER           BY
             workperiod,
             wagetype
 
-		  --SELECT timecardHeaderId,Work_Start_Date,workPeriod,wageType,payAmount FROM #tmp_gross_by_work_start_date
+          --SELECT timecardHeaderId,Work_Start_Date,workPeriod,wageType,payAmount FROM #tmp_gross_by_work_start_date
+          SELECT     DISTINCT
+                     tcg.contract_id,
+                     cont_ded.deduction_type_id,
+                     cont_ded.effective_date,
+                     REPLACE(lead(cont_ded.effective_date, 1, 0)
+                               OVER(
+                                 ORDER BY cont_ded.effective_date), 'Jan  1 1900 12:00AM', DATEADD(day, 1, tcg.work_start_date)) AS next_Effective_Date--,tcg.Work_Start_Date
+          INTO       #tmp_union_cont_ded
+          FROM       Capspay.Tc_Timecard_Header tch
+          INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                      AND tcg.is_deleted = 0
+          INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.contract_id = tcg.contract_id
+                                                          AND un_cont.union_local_id = tcg.union_local_id
+                                                          AND un_cont.is_deleted = 0
+          INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded ON cont_ded.union_contract_id = un_cont.union_contract_id
+                                                                     AND cont_ded.is_deleted = 0
+          WHERE      tch.batch_id = @P_Batch_Id
+                     AND tch.timecard_header_id = @P_Timecard_Header_Id
+                     AND tch.is_deleted = 0
+                     AND (@P_Union_Contract_Id IS NULL
+                           OR @P_Union_Contract_Id = un_cont.union_contract_id)
+                     AND (@P_Union_Local_Id IS NULL
+                           OR (COALESCE(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
+                     AND tch.eor_employee_id = @P_Eor_Employee_Id
+                     AND cont_ded.effective_date <= tcg.work_start_date
+                     AND cont_ded.is_active = 1
 
-		  SELECT     DISTINCT tcg.Contract_Id,cont_ded.Deduction_Type_Id,cont_ded.Effective_Date,REPLACE(LEAD(cont_ded.Effective_Date,1,0)OVER(ORDER BY cont_ded.Effective_Date),'Jan  1 1900 12:00AM',DATEADD(day,1,tcg.Work_Start_Date)) AS next_Effective_Date--,tcg.Work_Start_Date
-		  INTO #tmp_union_cont_ded
-		  FROM       Capspay.Tc_Timecard_Header tch
-		  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-											 AND tcg.is_deleted = 0
-		  INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.contract_id = tcg.contract_id
-												AND un_cont.union_local_id = tcg.union_local_id
-												AND un_cont.is_deleted = 0
-		  INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded ON cont_ded.union_contract_id = un_cont.Union_contract_id
-														 AND cont_ded.is_deleted = 0
-		  WHERE      tch.batch_id = @P_Batch_Id
-				   AND tch.timecard_header_id = @P_Timecard_Header_Id
-				   AND tch.is_deleted = 0
-				   AND (@P_Union_Contract_Id IS NULL
-					    OR @P_Union_Contract_Id = un_cont.union_contract_id)
-				   AND (@P_Union_Local_Id IS NULL
-					    OR (COALESCE(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-				   AND tch.eor_employee_id = @P_Eor_Employee_Id
-				   AND cont_ded.Effective_Date<=tcg.Work_Start_Date
-				   AND cont_ded.Is_Active=1
-
-				   --SELECT * FROM #tmp_union_cont_ded
-				   SELECT     ded.contract_id,
-                                  ded.deduction_type_id,
-                                  tcg.timecardheaderid,
-                                  tcg.workperiod,
-                                  tcg.wagetype,ded.Effective_Date,
-                                  SUM(tcg.payamount) AS payAmount
-                       FROM       #tmp_union_cont_ded ded
-                       INNER JOIN #tmp_gross_by_work_start_date tcg ON tcg.Work_Start_Date<ded.next_Effective_Date AND ded.Effective_Date<=tcg.Work_Start_Date
-				   GROUP BY ded.contract_id,
-                                  ded.deduction_type_id,
-                                  tcg.timecardheaderid,
-                                  tcg.workperiod,
-                                  tcg.wagetype,ded.Effective_Date
-
-						    
+          --SELECT * FROM #tmp_union_cont_ded
+          SELECT     ded.contract_id,
+                     ded.deduction_type_id,
+                     tcg.timecardheaderid,
+                     tcg.workperiod,
+                     tcg.wagetype,
+                     ded.effective_date AS effectiveDate,
+                     SUM(tcg.payamount) AS payAmount
+          FROM       #tmp_union_cont_ded ded
+          INNER JOIN #tmp_gross_by_work_start_date tcg ON tcg.work_start_date < ded.next_effective_date
+                                                          AND ded.effective_date <= tcg.work_start_date
+                                                          AND isnull(ded.effective_date, '2001-01-01') = @P_Effective_Date
+          GROUP      BY
+            ded.contract_id,
+            ded.deduction_type_id,
+            tcg.timecardheaderid,
+            tcg.workperiod,
+            tcg.wagetype,
+            ded.effective_date
       END Try
 
       BEGIN Catch
@@ -1050,5 +1084,4 @@ AS
       END Catch
   END
 
-
-GO
+GO 
