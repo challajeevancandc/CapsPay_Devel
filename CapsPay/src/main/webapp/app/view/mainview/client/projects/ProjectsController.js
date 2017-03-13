@@ -1016,7 +1016,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 			var txtProjName = me.lookupReference('txtProjectName');
 			var txtJobNumber = me.lookupReference('txtJobNumber');
-			if ((numOfBatches > 0) && !Helper.isUserHasRole('ChangeProjectNames')) {
+			if ((numOfBatches > 0) && !Permission.isUserAuthorized("ChangeProjectNames", null)) {
 				txtProjName.setReadOnly(true);
 				txtJobNumber.setReadOnly(true);
 			} else {
