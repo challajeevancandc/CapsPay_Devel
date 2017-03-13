@@ -1,5 +1,5 @@
 -- Ticket #2223 Direct Deposit File Automation
--- select * from capspay.aa_bank where is_deleted = 0;
+select * from CAPSPAY.AA_BANK WHERE is_deleted = 0;
 IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'CapsPay' and TABLE_NAME = 'Aa_Ach_Banking_Type')
 BEGIN
 	CREATE TABLE [CapsPay].[Aa_Ach_Banking_Type]
@@ -320,4 +320,6 @@ BEGIN
 	[Ach_Batch_Control_Company_Identification] = CASE WHEN eor_id = 1 THEN '2274217142' WHEN eor_id = 3 then '2274217256' end
 	where is_deleted = 0 and eor_id in (1, 3);
 END
+
+
 
