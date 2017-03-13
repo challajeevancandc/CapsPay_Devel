@@ -112,6 +112,7 @@ public class DeductionDto implements Serializable {
 	private String deductionClass;
 	private String strdeductionType;
 	private String deductionTypes;
+	private String effectiveDate;
 	
 	List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList;
 	
@@ -925,6 +926,14 @@ public class DeductionDto implements Serializable {
 
 	public void setPostTaxDeductions(TreeMap<String, DeductionDto> postTaxDeductions) {
 		this.postTaxDeductions = postTaxDeductions;
+	}
+
+	public String getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(String effectiveDate) {
+		this.effectiveDate = effectiveDate;
 	}
 	
 	
