@@ -104,7 +104,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 					Element contractYear = doc.createElement("Contract_Year");
 					contractYear.appendChild(doc.createTextNode(rs.getString("contractYear") == null ? EMPTY_STRING : rs.getString("contractYear")));
 					contractInfo.appendChild(contractYear);
-					
+					prevProductCode = STR_NONE;
 				}
 				prevContract = rs.getString("contract") == null ? EMPTY_STRING : rs.getString("contract");
 				
@@ -192,6 +192,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 					Element sideLetter = doc.createElement("Side_Letter");
 					sideLetter.appendChild(doc.createTextNode(rs.getString("sideLetter") == null ? EMPTY_STRING : rs.getString("sideLetter")));
 					productInfo.appendChild(sideLetter);
+					prevEmployeeNumber = STR_NONE;
 				}
 				prevProductCode = rs.getString("productCode") == null ? "4568" : rs.getString("productCode"); // TODO : change hardcoded ProductCode
 				
@@ -252,6 +253,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 					Element beneficiaryEntityNumber = doc.createElement("Beneficiary_Entity_Number");
 					beneficiaryEntityNumber.appendChild(doc.createTextNode(rs.getString("beneficiaryEntityNumber") == null ? EMPTY_STRING : rs.getString("beneficiaryEntityNumber")));
 					performanceInfo.appendChild(beneficiaryEntityNumber);
+					prevPaymentType = STR_NONE;
 				}
 				prevEmployeeNumber = rs.getString("employeeNumber") == null ? EMPTY_STRING : rs.getString("employeeNumber");
 				
@@ -379,7 +381,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 			DOMSource source = new DOMSource(doc);
 			StreamResult result = new StreamResult(rptName);
 			transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-			transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
+			transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
 			transformer.transform(source, result);
 			
 			System.out.println("File saved Successfully!");
