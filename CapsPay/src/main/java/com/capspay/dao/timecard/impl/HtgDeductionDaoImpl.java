@@ -118,7 +118,7 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 	}
 
 	@Override
-	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long batchId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod) {
+	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long batchId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod, String effectiveDate) {
 		logger.info("HtgDeductionDaoImpl -> getEmployeeTotalsForPeriod");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -129,13 +129,13 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 		params.put("employeeTypeId", employeeTypeId);
 		params.put("unionLocalId", unionLocalId == null || unionLocalId == 0 ? null : unionLocalId);
 		params.put("workPeriod", workPeriod);
-		if (batchId > 0) {
+		params.put("effectiveDate", effectiveDate);
+		
+		if (contractUnionId != null && contractUnionId > 0) { //If Union Deduction
+			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForBatchByEffectiveDate", params);
+		} else {
 			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForBatch", params);
-		} /*else {
-			// Pass Invoice GroupId
-			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForPeriod", params);
-		}*/
-		return null;
+		}
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
