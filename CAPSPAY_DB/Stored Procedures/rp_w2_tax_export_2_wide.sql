@@ -20,342 +20,14 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  /*
-	  select * from capspay.pr_tax_type where is_deleted = 0 and description like '%puerto%';
+	  SELECT w2_year from w2_static_data where w2_year = 2016;
 
-	  SELECT a.state, ig.eor_id, ps.payee, sum(amount_calculated_on) taxable_wages, sum(amount) tax
-	  FROM capspay.pr_invoice_group ig
-	  JOIN capspay.ps_pay_sheet ps on ig.invoice_group_id = ps.invoice_group_id
-		and ig.is_deleted = 0
-		and ps.is_deleted = 0
-		and year(ps.pay_date) = 2016
-	    and ig.is_sent_to_accounting = 1
-	  JOIN capspay.tc_timecard_header tch 
-		ON ps.pay_sheet_id = tch.pay_sheet_id
-		and tch.is_deleted = 0
-	  JOIN capspay.ps_eor_tax tax
-		on tch.timecard_header_id = tax.timecard_header_id
-		and tax.is_deleted = 0
-	  JOIN capspay.pr_tax_type tt 
-		on tax.tax_type_id = tt.tax_type_id
-		and tt.is_deleted = 0
-	  JOIN capspay.eo_eor_employee ee
-		on ee.eor_employee_id = ps.eor_employee_id
-	    AND ee.is_deleted = 0
-	  JOIN capspay.eo_eor_employee eem
-		ON ee.eor_employee_master_id = eem.eor_employee_master_id
-			and eem.is_deleted = 0
-	  JOIN capspay.aa_employee_type et
-		on ps.employee_type_id = et.employee_type_id
-		and et.is_deleted = 0
-	  JOIN capspay.eo_eor_employee_address a
-		on ee.eor_employee_id = a.eor_employee_id
-		and a.addr_type = 'P'
-		and a.is_latest = 1
-	  WHERE tt.tax_type_id = 9066
-	   AND a.state = 'PR'
-	   AND et.employee_type != 'CORP'
-	   group by ps.ssn, ps.payee, a.state, ig.eor_id
-	   order by eor_id, payee;
+	              FROM   [dbo].[W2_Static_Data] w where w2_year = 2016;            FROM   [dbo].[W2_Static_Data] w
+            JOIN   #tmpkeys2 ON w.ideor_employee = #tmpkeys2.ideor_employee
+                                AND w.w2_year = @P_Year
 
-select * from [dbo].['2016_CAPS_PR_w2_output$']
-select * from [dbo].['2016_PALLC_PR_w2_output$']
-
-alter table [dbo].['2016_CAPS_PR_w2_output$'] add ssn varchar(15);
-alter table [dbo].['2016_PALLC_PR_w2_output$'] add ssn varchar(15);
-
-alter table [dbo].['2016_CAPS_PR_w2_output$'] add control_number varchar(25);
-alter table [dbo].['2016_PALLC_PR_w2_output$'] add control_number varchar(25);
-
-alter table [dbo].['2016_CAPS_PR_w2_output$'] add access_code varchar(25);
-alter table [dbo].['2016_PALLC_PR_w2_output$'] add access_code varchar(25);
-
-alter table [dbo].['2016_CAPS_PR_w2_output$'] add access_code varchar(25);
-alter table [dbo].['2016_PALLC_PR_w2_output$'] add access_code varchar(25);
-
-alter table [dbo].['2016_CAPS_PR_w2_output$'] add eor varchar(25);
-alter table [dbo].['2016_PALLC_PR_w2_output$'] add eor varchar(25);
-
-update [dbo].['2016_CAPS_PR_w2_output$'] set ssn = LTRIM(Str(tin, 25, 0))
-update [dbo].['2016_PALLC_PR_w2_output$']  set ssn = LTRIM(Str(tin, 25, 0))
-
-update [dbo].['2016_CAPS_PR_w2_output$'] set access_code = 'AP581'
-update [dbo].['2016_PALLC_PR_w2_output$']  set access_code = '9P996'
-
-
-update [dbo].['2016_CAPS_PR_w2_output$'] set eor = 'CAPS'
-update [dbo].['2016_PALLC_PR_w2_output$']  set eor = 'PALLC'
-
-
-USE [Caps_Pay_Payroll_W2]
-GO
-
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-
-SET ANSI_PADDING ON
-GO
-
-CREATE TABLE [dbo].[w2_puerto_rico](
-	[Tin] [float] NULL,
-	[TinType] [float] NULL,
-	[Payee] [nvarchar](255) NULL,
-	[Addr] [nvarchar](255) NULL,
-	[Addr2] [nvarchar](255) NULL,
-	[City] [nvarchar](255) NULL,
-	[State] [nvarchar](255) NULL,
-	[Zip] [float] NULL,
-	[Account] [nvarchar](255) NULL,
-	[Stat] [nvarchar](255) NULL,
-	[PPlan] [nvarchar](255) NULL,
-	[AllocTip] [nvarchar](255) NULL,
-	[FedTax] [float] NULL,
-	[Wages] [float] NULL,
-	[SSTax] [float] NULL,
-	[SSWage] [float] NULL,
-	[SSTip] [nvarchar](255) NULL,
-	[MediWage] [float] NULL,
-	[MediTax] [float] NULL,
-	[NQP457] [nvarchar](255) NULL,
-	[NQPNon457] [nvarchar](255) NULL,
-	[DCB] [nvarchar](255) NULL,
-	[BoxCode1] [nvarchar](255) NULL,
-	[BoxAmt1] [nvarchar](255) NULL,
-	[BoxCode2] [nvarchar](255) NULL,
-	[BoxAmt2] [nvarchar](255) NULL,
-	[BoxCode3] [nvarchar](255) NULL,
-	[BoxAmt3] [nvarchar](255) NULL,
-	[BoxCode4] [nvarchar](255) NULL,
-	[BoxAmt4] [nvarchar](255) NULL,
-	[OtherCode1] [nvarchar](255) NULL,
-	[OtherAmt1] [float] NULL,
-	[OtherCode2] [nvarchar](255) NULL,
-	[OtherAmt2] [nvarchar](255) NULL,
-	[OtherCode3] [nvarchar](255) NULL,
-	[OtherAmt3] [nvarchar](255) NULL,
-	[St1] [nvarchar](255) NULL,
-	[StWage1] [float] NULL,
-	[StTax1] [float] NULL,
-	[St2] [nvarchar](255) NULL,
-	[StWage2] [nvarchar](255) NULL,
-	[StTax2] [nvarchar](255) NULL,
-	[Loc1] [nvarchar](255) NULL,
-	[LocWage1] [nvarchar](255) NULL,
-	[LocTax1] [nvarchar](255) NULL,
-	[Loc2] [nvarchar](255) NULL,
-	[LocWage2] [nvarchar](255) NULL,
-	[LocTax2] [nvarchar](255) NULL,
-	[SickPay] [nvarchar](255) NULL,
-	[OtherCode4] [nvarchar](255) NULL,
-	[OtherAmt4] [nvarchar](255) NULL,
-	[ssn] [varchar](15) NULL,
-	[control_number] [varchar](25) NULL,
-	[access_code] [varchar](25) NULL,
-	[eor] [varchar](25) NULL
-) ON [PRIMARY]
-
-
-insert into dbo.w2_puerto_rico select * from [dbo].['2016_CAPS_PR_w2_output$']
-insert into dbo.w2_puerto_rico select * from [dbo].['2016_pallc_PR_w2_output$']
-
-select * from w2_puerto_rico;
-update w2_puerto_rico set stwage1 = isnull(stwage1, 0);
-update w2_puerto_rico set sttax1 = isnull(sttax1, 0);
-update w2_puerto_rico set fedtax = isnull(fedtax, 0);
-update w2_puerto_rico set wages = isnull(wages, 0);
-update w2_puerto_rico set sstax = isnull(sstax, 0);
-update w2_puerto_rico set sswage = isnull(sswage, 0);
-update w2_puerto_rico set meditax = isnull(meditax, 0);
-update w2_puerto_rico set mediwage = isnull(mediwage, 0);
-
-INSERT INTO [dbo].['2016_CAPS_PR_w2_output$']
-
-           ([Tin]
-           ,[TinType]
-           ,[Payee]
-           ,[Addr]
-           ,[Addr2]
-           ,[City]
-           ,[State]
-           ,[Zip]
-           ,[Account]
-           ,[Stat]
-           ,[PPlan]
-           ,[AllocTip]
-           ,[FedTax]
-           ,[Wages]
-           ,[SSTax]
-           ,[SSWage]
-           ,[SSTip]
-           ,[MediWage]
-           ,[MediTax]
-           ,[NQP457]
-           ,[NQPNon457]
-           ,[DCB]
-           ,[BoxCode1]
-           ,[BoxAmt1]
-           ,[BoxCode2]
-           ,[BoxAmt2]
-           ,[BoxCode3]
-           ,[BoxAmt3]
-           ,[BoxCode4]
-           ,[BoxAmt4]
-           ,[OtherCode1]
-           ,[OtherAmt1]
-           ,[OtherCode2]
-           ,[OtherAmt2]
-           ,[OtherCode3]
-           ,[OtherAmt3]
-           ,[St1]
-           ,[StWage1]
-           ,[StTax1]
-           ,[St2]
-           ,[StWage2]
-           ,[StTax2]
-           ,[Loc1]
-           ,[LocWage1]
-           ,[LocTax1]
-           ,[Loc2]
-           ,[LocWage2]
-           ,[LocTax2]
-           ,[SickPay]
-           ,[OtherCode4]
-           ,[OtherAmt4]
-           ,[ssn]
-           ,[control_number]
-           ,[access_code]
-           ,[eor])
-     VALUES
-           (<Tin, float,>
-           ,<TinType, float,>
-           ,<Payee, nvarchar(255),>
-           ,<Addr, nvarchar(255),>
-           ,<Addr2, nvarchar(255),>
-           ,<City, nvarchar(255),>
-           ,<State, nvarchar(255),>
-           ,<Zip, float,>
-           ,<Account, nvarchar(255),>
-           ,<Stat, nvarchar(255),>
-           ,<PPlan, nvarchar(255),>
-           ,<AllocTip, nvarchar(255),>
-           ,<FedTax, float,>
-           ,<Wages, float,>
-           ,<SSTax, float,>
-           ,<SSWage, float,>
-           ,<SSTip, nvarchar(255),>
-           ,<MediWage, float,>
-           ,<MediTax, float,>
-           ,<NQP457, nvarchar(255),>
-           ,<NQPNon457, nvarchar(255),>
-           ,<DCB, nvarchar(255),>
-           ,<BoxCode1, nvarchar(255),>
-           ,<BoxAmt1, nvarchar(255),>
-           ,<BoxCode2, nvarchar(255),>
-           ,<BoxAmt2, nvarchar(255),>
-           ,<BoxCode3, nvarchar(255),>
-           ,<BoxAmt3, nvarchar(255),>
-           ,<BoxCode4, nvarchar(255),>
-           ,<BoxAmt4, nvarchar(255),>
-           ,<OtherCode1, nvarchar(255),>
-           ,<OtherAmt1, float,>
-           ,<OtherCode2, nvarchar(255),>
-           ,<OtherAmt2, nvarchar(255),>
-           ,<OtherCode3, nvarchar(255),>
-           ,<OtherAmt3, nvarchar(255),>
-           ,<St1, nvarchar(255),>
-           ,<StWage1, float,>
-           ,<StTax1, float,>
-           ,<St2, nvarchar(255),>
-           ,<StWage2, nvarchar(255),>
-           ,<StTax2, nvarchar(255),>
-           ,<Loc1, nvarchar(255),>
-           ,<LocWage1, nvarchar(255),>
-           ,<LocTax1, nvarchar(255),>
-           ,<Loc2, nvarchar(255),>
-           ,<LocWage2, nvarchar(255),>
-           ,<LocTax2, nvarchar(255),>
-           ,<SickPay, nvarchar(255),>
-           ,<OtherCode4, nvarchar(255),>
-           ,<OtherAmt4, nvarchar(255),>
-           ,<ssn, varchar(15),>
-           ,<control_number, varchar(25),>
-           ,<access_code, varchar(25),>
-           ,<eor, varchar(25),>)
-GO
-
-
-
-
-
-select * from [dbo].['2016_CAPS_PR_w2_output$'] 
-select * from [dbo].['2016_PALLC_PR_w2_output$']
-
-select * from [dbo].[W2PR$]
-select * from [dbo].[W2PRC$]
-
-
-update [dbo].['2016_CAPS_PR_w2_output$'] 
-set [dbo].['2016_CAPS_PR_w2_output$'].control_number = t2.control_number
-from [dbo].['2016_CAPS_PR_w2_output$']
-JOIN [dbo].[W2PR$] t2
-on [dbo].['2016_CAPS_PR_w2_output$'].ssn = t2.ssn
-
-
-update [dbo].['2016_PALLC_PR_w2_output$'] 
-set [dbo].['2016_PALLC_PR_w2_output$'].control_number = t2.control_number
-from [dbo].['2016_PALLC_PR_w2_output$']
-JOIN [dbo].[W2PR$] t2
-on [dbo].['2016_PALLC_PR_w2_output$'].ssn = t2.ssn
-
-update [dbo].['2016_PALLC_PR_w2_output$']  set access_code = '9P996'
-
-
-
-
-update [dbo].[W2PR$] set ssn = replace(ssn, '-', '');
-update [dbo].[W2PRC$] set f4 = replace(f4, '-', '');
-
-
-	  
-
-	  1 values: 
-		0 = everything (Federal, State, Local);
-		1 = Federal wages only;
-		2 = Federal and State wages - no locals;
-		3 = State wages only, no Federal;
-		4 = State and Local wages only, no Federal;
-		5 = Local wages only, no State, no Federal;
-
-SELECT * FROM capspay.pr_tax_type tt
-WHERE tt.mastertax_code in (
-'KYLOU',
-'LOU SCHOOL',
-'KYLEX',
-'KYLEX School',
-'MIDET',
-'MIGR',
-'MOKNC',
-'MOSTL',
-'OHAKR',
-'OHCAN',
-'OHCIN',
-'OHCLE',
-'OHCOL',
-'OHDAY',
-'OHTOL',
-'OH WEST',
-'PAACT32',
-'PALST 027451',
-'PALST 460302',
-'PAPHL')
-AND tt.is_deleted = 0
-AND tt.is_local=1
-and tt.is_employer = 0
-
-
-
+            JOIN   #tmpkeys2 ON w.ideor_employee = #tmpkeys2.ideor_employee
+                                AND w.w2_year = @P_Year
 
 
 548-62-1040 -- PAI multi-state (18 states), high wage earner with box 12 401k, NY wages, non-tax states of FL, TN
@@ -378,7 +50,7 @@ DECLARE @P_Year char(4) = '2016'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
 DECLARE @P_Is_Reissued varchar(10) = '1'
-DECLARE @P_Is_Static varchar(10) = '0'
+DECLARE @P_Is_Static varchar(10) = '1'
 DECLARE @P_W2_Type varchar(10) = '0'
 
 EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide] 
@@ -398,6 +70,9 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
       DECLARE
         @Ppaydate_From DATETIME = '2016-01-01 00:00:00',
         @Ppaydate_To   DATETIME = '2016-12-31 23:59:59';
+
+		IF @P_Year IS NULL
+			SET @P_Year = CONVERT(CHAR(4), YEAR(GETDATE()) - 1)
 
 		IF @P_Year IS NOT NULL
 		BEGIN
@@ -674,7 +349,6 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                  AND ig.is_finalized = 1
                  AND ig.is_sent_to_accounting = 1
                  AND YEAR(ps.pay_date) = @P_Year
-				 -- AND ps.pay_date BETWEEN @Ppaydate_From AND @Ppaydate_to
                  AND ig.eor_id = @P_Eor_Id
                  AND et.employee_type NOT LIKE '%CORP%'
                  AND ((@P_Ssn_From IS NULL
@@ -685,162 +359,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                 AND (@P_Project_Id IS NULL
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
-
-				 -- OR (ee.eor_employee_id in (select ideor_employee from dbo.w2_external_reporting_item where pay_date = '2016-12-31')))
-				 -- or (emp_master.ssn in ('435028981', '464960243', '434153312', '478042710', '663673430', '032548540', '439337658', '434390697', '257278289', '612336885', '561750867', '070920564', '453940871', '438451976'))
-				  -- or (emp_master.ssn in ('430693038', '639287736', '556951879', '569735605', '024589671', '486572742'))
-				  -- or (emp_master.ssn in ('225237659', '558792566', '497801693','430693038', '639287736', '556951879', '569735605', '024589671', '486572742', '626191416', '548939220', '430693038', '412451394', '489640073', '517212228', '249501960', '556951879', '603907617', '342809854', '277566759', '156668175', '620109754', '366709123'))
-				  -- or (emp_master.ssn in ('397780854', '404080279', '417370996', '434473942')				  )
-/*				  or (emp_master.ssn in ('230312773',
-'299498453',
-'366820449',
-'434064132',
-'458851563',
-'470041011',
-'556395385',
-'563457106',
-'567836469',
-'572273563',
-'592662581',
-'599283015',
-'602202210',
-'606713511',
-'607649865',
-'612988746',
-'620072674',
-'628097362',
-'039404782',
-'050523078',
-'197463019',
-'218689282',
-'360761785',
-'381743150',
-'462939004',
-'624013457',
-'876098600',
-'376482940',
-'425135681',
-'425339936',
-'433597179',
-'433985532',
-'436579735',
-'584756018',
-'597014319',
-'599286488',
-'039566238',
-'060642681', --
-'218158979',
-'582893446',
-'573082749',
-'620308432',
-'604422661',
-'620722035',
-'565391768',
-'592916471',
-'521313828',
-'607056865',
-'275804629',
-'619090909',
-'618097895',
-'523556290',
-'062960862',
-'411674025',
-'056584777',
-'621349404',
-'012667643',
-'548471231',
-'426455400',
-'415595476',
-'614106510',
-'052828846',
-'623356259',
-'611682438',
-'524530846',
-'032462465',
-'279683155',
-'524871771',
-'305987961',
-'314688685',
-'350741444',
-'058581863',
-'590328089',
-'231351385',
-'280904976',
-'252551451',
-'518945724',
-'559172838',
-'009685181',
-'608242514',
-'246259253',
-'090700149',
-'488886140',
-'467870544',
-'106549347',
-'319404129',
-'556736759',
-'246885510',
-'569270010',
-'273807230',
-'400459029',
-'526695404',
-'310849079',
-'223374652',
-'250337851',
-'122622973',
-'594625012',
-'266830161',
-'436674633',
-'429679403',
-'545179009',
-'409875522',
-'483040526',
-'186644248',
-'048765827',
-'313880430',
-'553805618',
-'641161065',
-'098603692',
-'325424976',
-'583271085',
-'598203935',
-'813039180',
-'134467536',
-'138844598',
-'541061378',
-'568115584',
-'485156215',
-'550730417',
-'114564669',
-'614072911',
-'389749355',
-'612030768',
-'139247904',
-'126580697',
-'469197864',
-'545721236',
-'074561473',
-'614929082',
-'598483603',
-'583471663',
-'309081361',
-'310982084',
-'313084430',
-'163601261',
-'598364107',
-'590670302',
-'671148058',
-'671147514',
-'594967519',
-'433833538',
-'107804933',
-'147621052',
-'301605374',
-'589941694',
-'107804957'
-)
-)
-*/
-				  )
+			  )
 				 GROUP      BY
         ig.eor_id,
         ps.pay_sheet_id,
@@ -876,6 +395,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
       SELECT DISTINCT
              ideor_employee
       FROM   #tmp_all_keys;
+
 
       INSERT INTO #tmp_pay_sheet_id
                   (idpay_sheet)
@@ -1048,6 +568,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
       ELSE IF ISNULL(@P_Is_Static, '1') = '1'
          AND @P_Year != '2014'
         BEGIN
+			
             SELECT w.[ideor],
                    w.[ideor_employee],
                    [ssn],
