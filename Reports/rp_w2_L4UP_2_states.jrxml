@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="rp_w2_l4up_2_states" pageWidth="612" pageHeight="792" columnWidth="578" leftMargin="17" rightMargin="17" topMargin="17" bottomMargin="17" uuid="23bb909c-1a61-4df2-aab5-79dd09eb8a44">
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="1064"/>
 	<parameter name="peor" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -635,7 +635,7 @@ $P{pIsStatic}
 				<textFieldExpression><![CDATA[$F{mail_address_2}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="f03923dc-31e6-4910-8688-ed479db9d7b1" x="24" y="157" width="184" height="9"/>
+				<reportElement uuid="f03923dc-31e6-4910-8688-ed479db9d7b1" x="24" y="157" width="218" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
@@ -1497,7 +1497,7 @@ $P{pIsStatic}
 				<text><![CDATA[Suff.]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="af278d68-e28c-4646-bf45-4bf88e58b038" x="318" y="159" width="184" height="9"/>
+				<reportElement uuid="af278d68-e28c-4646-bf45-4bf88e58b038" x="318" y="159" width="243" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
@@ -1912,7 +1912,7 @@ $P{pIsStatic}
 				<textFieldExpression><![CDATA[$V{v_mail_city_state_zip}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="3b4b9ba9-6d56-4617-ae38-26452413b978" x="23" y="534" width="184" height="9"/>
+				<reportElement uuid="3b4b9ba9-6d56-4617-ae38-26452413b978" x="23" y="534" width="219" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
@@ -2453,7 +2453,7 @@ $P{pIsStatic}
 				<text><![CDATA[Suff.]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="d92c63ed-8064-49f4-a313-2120936145d5" x="323" y="534" width="184" height="9"/>
+				<reportElement uuid="d92c63ed-8064-49f4-a313-2120936145d5" x="323" y="534" width="225" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
