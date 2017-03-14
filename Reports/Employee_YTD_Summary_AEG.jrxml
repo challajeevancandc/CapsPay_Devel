@@ -117,21 +117,21 @@ $P{pUserId}]]>
 			<band height="14">
 				<printWhenExpression><![CDATA[!$F{crectype}.equals( "REPTOT" )]]></printWhenExpression>
 				<textField>
-					<reportElement uuid="2914d51f-9b15-49d9-8059-53bedbbf90c5" x="5" y="3" width="212" height="10"/>
+					<reportElement uuid="2914d51f-9b15-49d9-8059-53bedbbf90c5" x="5" y="3" width="195" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{cempname}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="559236ad-0145-46a3-9f86-94f60710677e" x="225" y="3" width="60" height="10"/>
+					<reportElement uuid="559236ad-0145-46a3-9f86-94f60710677e" x="202" y="3" width="60" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[($F{cssn}.replace( $F{cssn}.substring( 0, 5 ), "*****" ))]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="9d221502-b9ef-4e68-93ce-e59926705277" x="286" y="3" width="35" height="10"/>
+					<reportElement uuid="9d221502-b9ef-4e68-93ce-e59926705277" x="269" y="3" width="35" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -160,14 +160,14 @@ $P{pUserId}]]>
 			<band height="14">
 				<printWhenExpression><![CDATA[!$F{cfedid}.equals("")&& $F{crectype}.equals( "REPTOT" )]]></printWhenExpression>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="29689f68-21a0-475a-9231-9ca741e46fe3" x="5" y="2" width="202" height="10"/>
+					<reportElement uuid="29689f68-21a0-475a-9231-9ca741e46fe3" x="5" y="2" width="195" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{cempyco}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="ed88ae5f-d17f-42bc-ae42-14c9c694cfb4" x="219" y="2" width="63" height="10"/>
+					<reportElement uuid="ed88ae5f-d17f-42bc-ae42-14c9c694cfb4" x="202" y="2" width="63" height="10"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
@@ -657,7 +657,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{caggregate}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="9b620d8c-7bd7-478c-ad10-54de47a52c44" x="387" y="24" width="127" height="10"/>
+				<reportElement uuid="9b620d8c-7bd7-478c-ad10-54de47a52c44" x="387" y="24" width="354" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
