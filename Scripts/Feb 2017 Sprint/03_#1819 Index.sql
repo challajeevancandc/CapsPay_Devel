@@ -1,0 +1,2 @@
+CREATE NONCLUSTERED INDEX IX_Tc_Fringe_Is_Deleted ON CapsPay.Tc_Fringe (  Is_Deleted ASC  )   INCLUDE ( Fr_Fringe_Line_Id , Fringe_Amount , Timecard_Day_Id , Timecard_Header_Id,Schedule_Occupation_Id,Multiplier_Code,Fringe_Rate,Calc_By,Fringe_Effective_Date )  With Drop_Existing 
+GO
