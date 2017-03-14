@@ -1101,20 +1101,21 @@ AS
                  STUFF((SELECT     DISTINCT
                                    concat(',', tt3.invoice_num)
                         FROM       #tmpkey tt0
-                        INNER JOIN Capspay.Ps_Pay_Sheet tt1 ON tt0.idinvoice_group = tt1.invoice_group_id
+                        INNER JOIN Capspay.Ps_Pay_Sheet tt1 ON tt0.idpay_sheet = tt1.Pay_Sheet_Id
                                                                AND tt1.is_deleted = 0
                         INNER JOIN Capspay.Pr_Invoice_Group tt2 ON tt1.invoice_group_id = tt2.invoice_group_id
                                                                    AND tt2.is_deleted = 0
                         INNER JOIN Capspay.Pr_Invoice tt3 ON tt2.invoice_group_id = tt3.invoice_group_id
                                                              AND tt3.is_deleted = 0
                         WHERE      sheet.eor_employee_id = tt1.eor_employee_id
+				    AND tt0.idClient=#tmpkey2.idClient
                         ORDER      BY
                          concat(',', tt3.invoice_num)
                         FOR Xml Path('')), 1, 1, '') AS caggregate,
                  STUFF((SELECT     DISTINCT
                                    concat(',', iproj.job_number)
                                                 FROM       #tmpkey ttk
-                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idinvoice_group = pps.invoice_group_id
+                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idpay_sheet = pps.Pay_Sheet_Id
                                                                AND pps.is_deleted = 0
                         INNER JOIN Capspay.Pr_Invoice_Group prig ON pps.invoice_group_id = prig.invoice_group_id
                                                                     AND prig.is_deleted = 0
@@ -1124,14 +1125,15 @@ AS
                                                            AND pb1.is_deleted = 0
 		                INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = pb1.Project_Id AND iproj.Is_Deleted=0
                         WHERE      sheet.eor_employee_id = pps.eor_employee_id
+				    AND ttk.idClient=#tmpkey2.idClient
 
                         ORDER      BY
                          concat(',', iproj.job_number)
                         FOR Xml Path('')), 1, 1, '') AS cjobno,
                  STUFF((SELECT     DISTINCT
                                    concat(',', pb1.batch_id)
-                        FROM       #tmpkey ttk
-                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idinvoice_group = pps.invoice_group_id
+                        FROM       #tmpkey ttk				    
+                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idpay_sheet = pps.Pay_Sheet_Id
                                                                AND pps.is_deleted = 0
                         INNER JOIN Capspay.Pr_Invoice_Group prig ON pps.invoice_group_id = prig.invoice_group_id
                                                                     AND prig.is_deleted = 0
@@ -1140,6 +1142,7 @@ AS
                         INNER JOIN Capspay.Pa_Batch pb1 ON pri.invoice_id = pb1.invoice_id
                                                            AND pb1.is_deleted = 0
                         WHERE      sheet.eor_employee_id = pps.eor_employee_id
+				    AND ttk.idClient=#tmpkey2.idClient
                                    AND pb1.is_deleted = 0
                         ORDER      BY
                          concat(',', pb1.batch_id)
@@ -1147,13 +1150,14 @@ AS
                  STUFF((SELECT     DISTINCT
                                    concat(',', tt2.Pay_Date)
                         FROM       #tmpkey tt0
-                        INNER JOIN Capspay.Ps_Pay_Sheet tt1 ON tt0.idinvoice_group = tt1.invoice_group_id
+                        INNER JOIN Capspay.Ps_Pay_Sheet tt1 ON tt0.idpay_sheet = tt1.Pay_Sheet_Id
                                                                AND tt1.is_deleted = 0
                         INNER JOIN Capspay.Pr_Invoice_Group tt2 ON tt1.invoice_group_id = tt2.invoice_group_id
                                                                    AND tt2.is_deleted = 0
                         INNER JOIN Capspay.Pr_Invoice tt3 ON tt2.invoice_group_id = tt3.invoice_group_id
                                                              AND tt3.is_deleted = 0
                         WHERE      sheet.eor_employee_id = tt1.eor_employee_id
+				    AND tt0.idClient=#tmpkey2.idClient
                         ORDER      BY
                          concat(',', tt2.Pay_Date)
                         FOR Xml Path('')), 1, 1, '') AS dinvoice,
@@ -1163,7 +1167,7 @@ AS
                  STUFF((SELECT     DISTINCT
                                    concat(',', iproj.proj_name)
                                                 FROM       #tmpkey ttk
-                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idinvoice_group = pps.invoice_group_id
+                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idpay_sheet = pps.Pay_Sheet_Id
                                                                AND pps.is_deleted = 0
                         INNER JOIN Capspay.Pr_Invoice_Group prig ON pps.invoice_group_id = prig.invoice_group_id
                                                                     AND prig.is_deleted = 0
@@ -1173,6 +1177,7 @@ AS
                                                            AND pb1.is_deleted = 0
 		                INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = pb1.Project_Id AND iproj.Is_Deleted=0
                         WHERE      sheet.eor_employee_id = pps.eor_employee_id
+				    AND ttk.idClient=#tmpkey2.idClient
 
                         ORDER      BY
                          concat(',', iproj.proj_name)
@@ -1181,7 +1186,7 @@ AS
                  STUFF((SELECT     DISTINCT
                                    concat(',', icontType.contract_type)
                                                 FROM       #tmpkey ttk
-                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idinvoice_group = pps.invoice_group_id
+                        INNER JOIN Capspay.Ps_Pay_Sheet pps ON ttk.idpay_sheet = pps.Pay_Sheet_Id
                                                                AND pps.is_deleted = 0
                         INNER JOIN Capspay.Pr_Invoice_Group prig ON pps.invoice_group_id = prig.invoice_group_id
                                                                     AND prig.is_deleted = 0
@@ -1192,6 +1197,7 @@ AS
 		                INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = pb1.Project_Id AND iproj.Is_Deleted=0
 						INNER JOIN Capspay.Hg_Contract_Type icontType ON iproj.contract_type_id = icontType.contract_type_id
                         WHERE      sheet.eor_employee_id = pps.eor_employee_id
+				    AND ttk.idClient=#tmpkey2.idClient
 
                         ORDER      BY
                          concat(',', icontType.contract_type)
