@@ -132,7 +132,7 @@ AS
 		  SET @V_Sql = @V_Sql + N'		 
 				    SELECT 
 					   DISTINCT t1.check_number                                                  AS checkNumber,
-					   Concat(sheet.last_name, '' '', sheet.middle_initial, '' '', sheet.first_name) AS employeeName,
+					   Concat(sheet.last_name, '' '', sheet.first_name, '' '', sheet.middle_initial) AS employeeName,
 					   sheet.ssn                                                           AS ssn,
 					   cl.Am_Customer_Num                                               AS amCustomerNumber,
 					   Ig.invoice_group_id                                              AS invoiceGroupId,
@@ -196,7 +196,7 @@ AS
 							 SET @V_Sql='Insert Into #tmp_results Select *'
 							 SET @V_Sql=@V_Sql + N'From (
 				    SELECT     distinct Pp.check_number AS checkNumber,
-				    concat(Ps.first_name, '' '', Ps.middle_initial, '' '', Ps.last_name) AS employeeName,
+				    concat(Ps.last_name, '' '', Ps.first_name, '' '', Ps.middle_initial) AS employeeName,
 				    Ps.ssn AS ssn,
 				    cl.Am_Customer_Num AS amCustomerNumber,
 				    Ig.invoice_group_id AS invoiceGroupId,
@@ -328,4 +328,4 @@ AS
 
       EXEC Sp_executesql
         @V_Sql
-  END
+  END 
