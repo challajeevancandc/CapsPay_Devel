@@ -1108,7 +1108,6 @@ AS
                         INNER JOIN Capspay.Pr_Invoice tt3 ON tt2.invoice_group_id = tt3.invoice_group_id
                                                              AND tt3.is_deleted = 0
                         WHERE      sheet.eor_employee_id = tt1.eor_employee_id
-				    AND tt0.idClient=#tmpkey2.idClient
                         ORDER      BY
                          concat(',', tt3.invoice_num)
                         FOR Xml Path('')), 1, 1, '') AS caggregate,
@@ -1125,8 +1124,6 @@ AS
                                                            AND pb1.is_deleted = 0
 		                INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = pb1.Project_Id AND iproj.Is_Deleted=0
                         WHERE      sheet.eor_employee_id = pps.eor_employee_id
-				    AND ttk.idClient=#tmpkey2.idClient
-
                         ORDER      BY
                          concat(',', iproj.job_number)
                         FOR Xml Path('')), 1, 1, '') AS cjobno,
@@ -1142,7 +1139,6 @@ AS
                         INNER JOIN Capspay.Pa_Batch pb1 ON pri.invoice_id = pb1.invoice_id
                                                            AND pb1.is_deleted = 0
                         WHERE      sheet.eor_employee_id = pps.eor_employee_id
-				    AND ttk.idClient=#tmpkey2.idClient
                                    AND pb1.is_deleted = 0
                         ORDER      BY
                          concat(',', pb1.batch_id)
@@ -1157,13 +1153,19 @@ AS
                         INNER JOIN Capspay.Pr_Invoice tt3 ON tt2.invoice_group_id = tt3.invoice_group_id
                                                              AND tt3.is_deleted = 0
                         WHERE      sheet.eor_employee_id = tt1.eor_employee_id
-				    AND tt0.idClient=#tmpkey2.idClient
                         ORDER      BY
                          concat(',', tt2.Pay_Date)
                         FOR Xml Path('')), 1, 1, '') AS dinvoice,
                  inv_min_work_date AS dinvworkstart,
                  inv_max_work_date AS dinvworkend,
-                 cli.client_name AS ccompany,
+                 STUFF((SELECT     DISTINCT
+                                   concat(',', icl.client_name)
+                                                FROM       #tmpkey ttk
+					 INNER JOIN CapsPay.Cl_Client icl ON icl.Client_Id = ttk.idClient AND icl.Is_Deleted=0
+                        WHERE      sheet.eor_employee_id = ttk.ideor_employee
+                        ORDER      BY
+                         concat(',', icl.client_name)
+                        FOR Xml Path('')), 1, 1, '') AS ccompany,
                  STUFF((SELECT     DISTINCT
                                    concat(',', iproj.proj_name)
                                                 FROM       #tmpkey ttk
@@ -1177,8 +1179,6 @@ AS
                                                            AND pb1.is_deleted = 0
 		                INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = pb1.Project_Id AND iproj.Is_Deleted=0
                         WHERE      sheet.eor_employee_id = pps.eor_employee_id
-				    AND ttk.idClient=#tmpkey2.idClient
-
                         ORDER      BY
                          concat(',', iproj.proj_name)
                         FOR Xml Path('')), 1, 1, '') AS cjobname,
@@ -1197,8 +1197,6 @@ AS
 		                INNER JOIN CapsPay.Cl_Project iproj ON iproj.Project_Id = pb1.Project_Id AND iproj.Is_Deleted=0
 						INNER JOIN Capspay.Hg_Contract_Type icontType ON iproj.contract_type_id = icontType.contract_type_id
                         WHERE      sheet.eor_employee_id = pps.eor_employee_id
-				    AND ttk.idClient=#tmpkey2.idClient
-
                         ORDER      BY
                          concat(',', icontType.contract_type)
                         FOR Xml Path('')), 1, 1, '') AS cjobprod,
@@ -1297,7 +1295,7 @@ AS
            dinvoice       VARCHAR(MAX) NULL,
            dinvworkstart  DATETIME NULL,
            dinvworkend    DATETIME NULL,
-           ccompany       VARCHAR(100) NULL,
+           ccompany       VARCHAR(MAX) NULL,
            cjobname       VARCHAR(MAX) NULL,
            cpono          VARCHAR(20) NULL,
            cjobprod       VARCHAR(MAX) NULL,
