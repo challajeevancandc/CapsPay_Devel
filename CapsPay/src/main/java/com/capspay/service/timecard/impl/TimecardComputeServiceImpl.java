@@ -349,6 +349,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			if (dayNumber > 7 || (producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK))) {
 				dayNumber = 0;
 				consecutiveDayNumber = 0;
+				
+				htgDetails.setPreviousWeekHours(BigDecimal.ZERO);
+				htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
+				htgDetails.setPrevious1xWeekWorkHours(BigDecimal.ZERO);
+				htgDetails.setPreviousWeekWorkHours(BigDecimal.ZERO);
 			}
 
 			HtgCdRule cdRule = getCdRule(tch, htgDetails, tcd, i, consecutiveDayNumber + 1, dayNumber + 1, firstDataEntryDay, false, tcd.getGridDate());
