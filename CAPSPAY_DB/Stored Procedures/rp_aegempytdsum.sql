@@ -332,7 +332,8 @@ AS
                  AND (@Pinvoicedate_From IS NULL
                        OR (inv_grp.pay_date >= @Pinvoicedate_From
                            AND inv_grp.pay_date <= @Pinvoicedate_To))
-                 AND inv_grp.is_finalized = 1
+                 AND sheet.Pay_Year = @P_Year
+				 AND inv_grp.is_finalized = 1
                  AND inv_grp.is_deleted = 0
 
       SELECT idclient,
