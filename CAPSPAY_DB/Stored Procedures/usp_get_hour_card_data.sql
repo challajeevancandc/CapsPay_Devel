@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_hour_card_data] (@P_Timecard_Header_Id BIGINT)
@@ -17,8 +20,8 @@ AS
                       tcg.timecard_gross_id AS timecardGrossId,
                       NULL AS timecardExpenseId,
                       cont.contract_id AS contractId,
-					  cont.[contract_name] AS contractName,
-					  cont.is_active AS isContractActive,
+                      cont.[contract_name] AS contractName,
+                      cont.is_active AS isContractActive,
                       COALESCE(aul.union_id, tcg.union_id) AS unionId,
                       COALESCE(aul.union_local_id, tcg.union_local_id) AS unionLocalId,
                       tch.voucher_number AS voucherNumber,
@@ -74,7 +77,7 @@ AS
                       tcg.updated_by AS updateUser,
                       pt.is_supplemental_pay AS isSupplementalPay,
                       tcg.geocode AS residentGeoCode,
-                      tcg.is_override_pay_amount AS isPayAmountOverride,
+                      tcg.is_override_pay_amount AS isOverridePayAmount,
                       tcg.pay_type AS payType,
                       pt.[description] AS payTypeDescription,
                       tcg.pay_type_code AS payTypeCode,
@@ -83,7 +86,7 @@ AS
                       sched.union_contract_id AS contractUnionId,
                       cont_type.contract_type AS contractType,
                       cpjn.[description] AS productionJobDescription,
-                      tcg.is_hide_rate AS isHideRateOnAudit,
+                      tcg.is_hide_rate AS isHideRate,
                       tcg.sick_time_hours AS sickTimeHours,
                       tcg.is_override_sick_time_hours AS isOverrideSickTimeHours,
                       CASE
@@ -96,7 +99,7 @@ AS
                       pt.is_show_location AS isShowLocation,
                       tcg.expense_location AS expenseLocation,
                       COALESCE(tcg.project_employee_id, tch.project_employee_id) AS projectEmployeeId,
-				  tch.Is_Cfwt_Exempt AS isCwftExempt,
+                      tch.is_cfwt_exempt AS isCwftExempt,
                       loc.loc_code AS locationCode
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -133,4 +136,4 @@ AS
         paytype
   END
 
-GO
+GO 
