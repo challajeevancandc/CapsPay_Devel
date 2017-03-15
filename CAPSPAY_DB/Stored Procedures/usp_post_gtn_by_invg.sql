@@ -214,7 +214,7 @@ AS
                             AND Loc.country = 'US' THEN
                          Tcg.work_state
                        ELSE
-                         isnull(Emp_addr.state, sui_state.sui_state)
+                         COALESCE(Emp_addr.state, sui_state.sui_state,tcg.Work_State)
                      END AS Work_state,
                      Tch.timecard_header_id,
                      SUM(Tcg.pay_amount) AS Gross_amount
@@ -263,7 +263,7 @@ AS
                    AND Loc.country = 'US' THEN
                 Tcg.work_state
               ELSE
-                isnull(Emp_addr.state, sui_state.sui_state)
+                COALESCE(Emp_addr.state, sui_state.sui_state,tcg.Work_State)
             END
           HAVING
             SUM(Tcg.pay_amount) > 1
@@ -273,7 +273,7 @@ AS
                        WHEN Ig.eor_id = 1 THEN
                          Tcb.work_state
                        ELSE
-                         isnull(Emp_addr.state, sui_state.sui_state)
+                         COALESCE(Emp_addr.state, sui_state.sui_state,tcb.Work_State)
                      END AS Work_state
           INTO       #tmp_employee_wc_billed
           FROM       Capspay.Ps_Pay_Sheet ps
@@ -298,7 +298,7 @@ AS
               WHEN Ig.eor_id = 1 THEN
                 Tcb.work_state
               ELSE
-                isnull(Emp_addr.state, sui_state.sui_state)
+                COALESCE(Emp_addr.state, sui_state.sui_state,tcb.Work_State)
             END
 
           INSERT INTO Capspay.Pr_Invoice_Messages
