@@ -29,7 +29,7 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		
 		if ((sortColumn == null) || (sortColumn.length() < 1)) {
-			sortColumn = "employeeName";
+			sortColumn = "checkNumber";
 		}
 		if ((sortOrder == null) || (sortOrder.length() < 1)) {
 			sortOrder = "ASC";
