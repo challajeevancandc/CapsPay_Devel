@@ -710,10 +710,10 @@ AS
              ELSE
                LEFT(CONVERT(VARCHAR, #tresultfringes.invoice_date, 1)+SPACE(8), 8)
              END), 
-			 SUBSTRING(ISNULL(#tresultfringes.pono, '')+SPACE(10), 1, 7),
-			 isnull(RTRIM(LTRIM(#tresultfringes.cattype)), ' '), 
+			 SUBSTRING(CONCAT(ISNULL(#tresultfringes.pono, ''), SPACE(10)), 1, 7),
+			 SUBSTRING(CONCAT(isnull(#tresultfringes.cattype, ' '), SPACE(10)), 1, 1), 
 			 ': ',
-			 substring(isnull(#tresultfringes.occupation, '') + SPACE(30), 1, 7), 
+			 substring(CONCAT(isnull(#tresultfringes.occupation, ''), SPACE(30)), 1, 7), 
 			 '12',
 			 RIGHT('0000' + isnull((#tresultfringes.tk1), '0000') , 4),
 			SUBSTRING(isnull((#tresultfringes.formatted_social_security), SPACE(11)), 1, 11),
