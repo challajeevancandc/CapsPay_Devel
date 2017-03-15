@@ -2057,11 +2057,13 @@ INSERT INTO #tmp_gross_lines
              is_negative_adjustment,
              is_dga,
              fringe_effective_date,
-             CONVERT(DECIMAL(18, 2), SUM(leg_edu)) AS leg_edu
+             CONVERT(DECIMAL(18, 2), SUM(leg_edu)) AS leg_edu,
+			 contractId,
+		     unionId
       INTO   #tmp_ded
       FROM   (
              --fringes
-             SELECT     inv.invoice_num,
+SELECT     inv.invoice_num,
                         pb.batch_id,
                         ps.eor_employee_id,
                         isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id) AS Schedule_Occupation_Id,
@@ -2073,7 +2075,9 @@ INSERT INTO #tmp_gross_lines
                              AND frl.is_incl_holiday = 0
                              AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
                         max_fringe_effective_date.fringe_effective_date,
-                        0 AS leg_edu
+                        0 AS leg_edu,
+						ucon.Contract_Id AS contractId,
+						ucon.Union_Local_Id AS unionId
              FROM       Capspay.Pr_Invoice inv
              INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                AND pb.is_deleted = 0
@@ -2083,6 +2087,9 @@ INSERT INTO #tmp_gross_lines
                                               AND tch.is_deleted = 0
              INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
                                                  AND tcf.is_deleted = 0
+			 INNER JOIN CapsPay.Hg_Schedule_Occupation scdocc ON scdocc.Schedule_Occupation_Id = tcf.Schedule_Occupation_Id AND scdocc.Is_Deleted = 0
+			 INNER JOIN CapsPay.Hg_Schedule sch ON sch.Schedule_Id = scdocc.Schedule_Id
+			 INNER JOIN CapsPay.Hg_Union_Contract ucon ON ucon.Union_Contract_Id = sch.Union_Contract_Id
              INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
                                                       AND frl.is_deleted = 0
              INNER JOIN Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
@@ -2118,7 +2125,7 @@ INSERT INTO #tmp_gross_lines
               SELECT     inv.invoice_num,
                          pb.batch_id,
                          ps.eor_employee_id,
-                         max_tcg_sched_occ.schedule_occupation_id,
+                         sched_occ.schedule_occupation_id,
                          iif(((UPPER(ded_class.description) LIKE '%UNION DUES%'
                                 OR ded_type.description LIKE '%UNION DUES%')
                               AND isnull(ded_type.deduction_type, '') NOT LIKE '%LEGEDUC%'), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
@@ -2128,7 +2135,9 @@ INSERT INTO #tmp_gross_lines
                          isnull(tcha.is_negative_adjustment, 0),
                          0 AS is_dga,
                          max_fringe_effective_date.fringe_effective_date,
-                         iif(isnull(ded_type.deduction_type, '') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu
+                         iif(isnull(ded_type.deduction_type, '') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu,
+						 ucon.Contract_Id AS contractId,
+						 ucon.Union_Local_Id AS unionId
               FROM       #tmp_tch_keys tchk
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tchk.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
@@ -2138,15 +2147,12 @@ INSERT INTO #tmp_gross_lines
                                                                  AND (tc_ded.union_contract_deduction_id IS NOT NULL
                                                                        OR tc_ded.eor_employee_deduction_id IS NOT NULL
                                                                        OR tc_ded.is_one_time_deduction = 1)
-              INNER JOIN Capspay.Pr_Deduction_Type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
+			  INNER JOIN CapsPay.Hg_Union_Contract_Deduction uconded ON uconded.Union_Contract_Deduction_Id = tc_ded.Union_Contract_Deduction_Id AND uconded.Is_Deleted = 0
+			  INNER JOIN CapsPay.Hg_Union_Contract ucon ON ucon.Union_Contract_Id = uconded.Union_Contract_Id AND ucon.Is_Deleted=0
+              INNER JOIN CapsPay.Hg_Schedule sched ON sched.Union_Contract_Id = ucon.Union_Contract_Id AND sched.Is_Deleted=0
+			  INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Id = sched.Schedule_Id AND sched_occ.Is_Deleted=0
+			  INNER JOIN Capspay.Pr_Deduction_Type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
               INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
-              INNER JOIN (SELECT tcg.timecard_header_id,
-                                 MAX(tcg.schedule_occupation_id) AS Schedule_Occupation_Id
-                          FROM   Capspay.Tc_Timecard_Gross tcg
-                          JOIN   #tmp_tch_keys tchk ON tcg.timecard_header_id = tchk.timecard_header_id
-                                                       AND tcg.is_deleted = 0
-                          GROUP  BY
-                           tcg.timecard_header_id) max_tcg_sched_occ ON max_tcg_sched_occ.timecard_header_id = tc_ded.timecard_header_id
               INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                 AND pb.is_deleted = 0
               INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
@@ -2173,7 +2179,9 @@ INSERT INTO #tmp_gross_lines
         schedule_occupation_id,
         is_negative_adjustment,
         is_dga,
-        fringe_effective_date
+        fringe_effective_date,
+		contractId,
+		unionId
 
       SELECT     gross.*,
                  d.union_dues AS dues,
@@ -2268,6 +2276,8 @@ INSERT INTO #tmp_gross_lines
                                AND d.eor_employee_id = gross.eor_employee_id
                                AND d.invoice_num = gross.invoice_num
                                AND d.schedule_occupation_id = gross.schedule_occupation_id
+                               AND d.contractId = gross.contract_id
+							   AND d.unionId = gross.union_local_id
                                AND d.is_negative_adjustment = gross.is_negative_adjustment
                                AND d.is_dga = gross.is_dga_vacation
                                AND isnull(d.fringe_effective_date, '') = isnull(gross.fringe_effective_date, '')
