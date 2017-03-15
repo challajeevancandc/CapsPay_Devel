@@ -112,6 +112,7 @@ AS
 				AND ig.eor_id = 1
 				AND Pp.is_sent_to_bank = 0
 				AND Pp.cleared_datetime IS NULL
+				AND pp.check_number IS NOT NULL
 				AND pp.Payment_Type = ''D''
 				AND ig.eor_id = ' + CONVERT(VARCHAR, @P_Eor_Id) + '
 				AND ig.bank_id = ' + CONVERT(VARCHAR, @P_Bank_Id)
@@ -247,6 +248,7 @@ AS
 								    AND employer_bank_type.transaction_type = ''D''
 				    WHERE      Ig.is_sent_to_accounting = 1 AND Ig.is_deleted = 0
 				    AND ISNULL(pp.amount,0)!=0
+				    AND pp.check_number IS NOT NULL
 				    AND ig.eor_id='
 									  + CONVERT(VARCHAR, @P_Eor_Id)
 									  + '
@@ -328,4 +330,4 @@ AS
 
       EXEC Sp_executesql
         @V_Sql
-  END 
+  END
