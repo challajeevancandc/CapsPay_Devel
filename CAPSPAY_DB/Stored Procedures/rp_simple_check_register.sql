@@ -262,12 +262,7 @@ AS
                  Ps.pay_sheet_reprint_id,
                  CASE
                    WHEN RTRIM(LTRIM(Tcha.adjustment_type)) != 'REISSUE_CHECK' THEN
-                     isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), (CASE
-                                                                                                                                       WHEN Tchavoid.timecard_header_id IS NOT NULL THEN
-                                                                                                                                         1
-                                                                                                                                       ELSE
-                                                                                                                                         0
-                                                                                                                                     END))
+                     IIF(ISNULL(pp.Payment_Status,'')='V',1,0)
                    ELSE
                      0
                  END AS Is_negative
