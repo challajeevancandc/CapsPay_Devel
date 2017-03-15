@@ -1120,6 +1120,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 							var occupationModel = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation');
 							Ext.apply(occupationModel.data, me.modifiedRecords[i].data);
 							me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
+							break;
 						}
 						me.occIndexMax = occMax;
 						occ0.enable();
