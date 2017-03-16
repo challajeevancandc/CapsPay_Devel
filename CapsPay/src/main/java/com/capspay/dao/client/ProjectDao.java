@@ -27,4 +27,8 @@ public interface ProjectDao {
 	String checkProjectInUse(Integer projectId);
 	
 	Integer turnOffPmLogOn(final Integer projectId);
+	
+	Long checkProjectNumberExist(Integer projectId);
+	
+	Long getCCProjectNumber(Long ccProdCo);
 }

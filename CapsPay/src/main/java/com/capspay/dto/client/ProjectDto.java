@@ -139,6 +139,8 @@ public class ProjectDto implements Serializable {
 	private Integer isPL2InUse;
 	private Integer isPL3InUse;
 	private Integer isPL4InUse;
+	private Long ccProdCo;
+	private Long ccProject;
 
 	private String message;
 	private Integer offsetRecordCount;
@@ -1109,6 +1111,22 @@ public class ProjectDto implements Serializable {
 
 	public void setOffsetRecordCount(Integer offsetRecordCount) {
 		this.offsetRecordCount = offsetRecordCount;
+	}
+
+	public Long getCcProdCo() {
+		return ccProdCo;
+	}
+
+	public void setCcProdCo(Long ccProdCo) {
+		this.ccProdCo = ccProdCo;
+	}
+
+	public Long getCcProject() {
+		return ccProject;
+	}
+
+	public void setCcProject(Long ccProject) {
+		this.ccProject = ccProject;
 	}
 
 }
