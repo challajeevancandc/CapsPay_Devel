@@ -100,7 +100,9 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 						if (!htgDeductionDto.getContractUnionId().equals(previousContractUnionId)) {
 							
 							getEmployeeTotalsForPeriod(deductionDto);
-							previousContractUnionId = htgDeductionDto.getContractUnionId();
+							if (deductionDto.getContractUnionDeductionId() == null || deductionDto.getContractUnionDeductionId() <= 0) {
+								previousContractUnionId = htgDeductionDto.getContractUnionId();
+							}
 						}
 						
 						deductionDto.setDeductionTypes(htgDeductionDto.getDeductionType());

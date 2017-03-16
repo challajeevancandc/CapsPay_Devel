@@ -113,7 +113,9 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						
 						//Change of Contract - get updated totals
 						getEmployeeTotalsForPeriod(deductionDto);
-						previousContractUnionId = gtnDeductionDto.getContractUnionId();
+						if (deductionDto.getContractUnionDeductionId() == null || deductionDto.getContractUnionDeductionId() <= 0) {
+							previousContractUnionId = gtnDeductionDto.getContractUnionId();
+						}
 					}
 
 					logger.info("gtnDeductionDto.getTimecardDeductionId() === " + gtnDeductionDto.getTimecardDeductionId());
