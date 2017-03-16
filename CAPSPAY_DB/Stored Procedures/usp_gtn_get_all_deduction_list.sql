@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_all_deduction_list] @P_Invoice_Group_Id BIGINT,
                                                             @P_Pay_Date         VARCHAR(30)
@@ -46,10 +49,10 @@ AS
                           emp_ded.deduction_type_id,
                           emp_ded.[description],
                           MAX(COALESCE(emp_ded.effective_date, '2001-01-01')) AS effective_date,
-					 emp_ded.Client_Id,
-					 ISNULL(emp_ded.Is_Restrict_To_Client_Parent,0) AS Is_Restrict_To_Client_Parent,
-					 0 AS dup_child_ded,
-					 emp_ded.Eor_Employee_Deduction_Id
+                          emp_ded.client_id,
+                          isnull(emp_ded.is_restrict_to_client_parent, 0) AS Is_Restrict_To_Client_Parent,
+                          0 AS dup_child_ded,
+                          emp_ded.eor_employee_deduction_id
           INTO            #tmp_eoremp_deds
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
@@ -83,9 +86,12 @@ AS
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'C'
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'PC'
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = emp.pay_frequency)
-                                                                       AND ((COALESCE(emp_ded.client_id, 0) = 0 
-                                                                             OR (emp_ded.client_id = cl.client_id AND emp_ded.Is_Restrict_To_Client_Parent = 0))
-																			 OR (ISNULL(emp_ded.Client_Id,0)=0 OR  (emp_ded.Client_Id = ISNULL(cl.Client_Parent_Id,cl.Client_Id) AND emp_ded.Is_Restrict_To_Client_Parent = 1)))
+                                                                       AND ((COALESCE(emp_ded.client_id, 0) = 0
+                                                                              OR (emp_ded.client_id = cl.client_id
+                                                                                  AND emp_ded.is_restrict_to_client_parent = 0))
+                                                                             OR (isnull(emp_ded.client_id, 0) = 0
+                                                                                  OR (emp_ded.client_id = isnull(cl.client_parent_id, cl.client_id)
+                                                                                      AND emp_ded.is_restrict_to_client_parent = 1)))
                                                                        AND emp_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON emp_ded.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_deleted = 0
@@ -107,9 +113,9 @@ AS
             un_cont.union_contract_id,
             emp_ded.deduction_type_id,
             emp_ded.[description],
-		  emp_ded.Client_Id,
-		  ISNULL(emp_ded.Is_Restrict_To_Client_Parent,0),
-		  emp_ded.Eor_Employee_Deduction_Id
+            emp_ded.client_id,
+            isnull(emp_ded.is_restrict_to_client_parent, 0),
+            emp_ded.eor_employee_deduction_id
           ORDER           BY
             emp.eor_employee_id,
             -- tch.timecard_header_id,
@@ -117,25 +123,27 @@ AS
             emp_ded.deduction_type_id,
             emp_ded.[description]
 
-
           INSERT INTO #tmp_eoremp_deds
-                  ( Eor_Employee_Id ,Timecard_header_id,
-                    Union_Contract_Id ,
-                    Deduction_Type_Id ,
-                    Description ,
-                    effective_date,
-				Client_Id,Is_Restrict_To_Client_Parent,dup_child_ded,Eor_Employee_Deduction_Id
-                  )
+                      (eor_employee_id,
+                       timecard_header_id,
+                       union_contract_id,
+                       deduction_type_id,
+                       description,
+                       effective_date,
+                       client_id,
+                       is_restrict_to_client_parent,
+                       dup_child_ded,
+                       eor_employee_deduction_id)
           SELECT          emp.eor_employee_id,
                           tch.timecard_header_id,
                           un_cont.union_contract_id,
                           emp_ded.deduction_type_id,
                           emp_ded.[description],
                           MAX(COALESCE(emp_ded.effective_date, '2001-01-01')) AS effective_date,
-					 emp_ded.Client_Id,
-					 ISNULL(emp_ded.Is_Restrict_To_Client_Parent,0) AS Is_Restrict_To_Client_Parent,
-					 0 AS dup_child_ded,
-					 emp_ded.Eor_Employee_Deduction_Id
+                          emp_ded.client_id,
+                          isnull(emp_ded.is_restrict_to_client_parent, 0) AS Is_Restrict_To_Client_Parent,
+                          0 AS dup_child_ded,
+                          emp_ded.eor_employee_deduction_id
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -168,9 +176,12 @@ AS
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'C'
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'PC'
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = emp.pay_frequency)
-                                                                       AND ((COALESCE(emp_ded.client_id, 0) = 0 
-                                                                             OR (emp_ded.client_id = cl.client_id AND emp_ded.Is_Restrict_To_Client_Parent = 0))
-																			 OR (ISNULL(emp_ded.Client_Id,0)=0 OR  (emp_ded.Client_Id = ISNULL(cl.Client_Parent_Id,cl.Client_Id) AND emp_ded.Is_Restrict_To_Client_Parent = 1)))                                                               
+                                                                       AND ((COALESCE(emp_ded.client_id, 0) = 0
+                                                                              OR (emp_ded.client_id = cl.client_id
+                                                                                  AND emp_ded.is_restrict_to_client_parent = 0))
+                                                                             OR (isnull(emp_ded.client_id, 0) = 0
+                                                                                  OR (emp_ded.client_id = isnull(cl.client_parent_id, cl.client_id)
+                                                                                      AND emp_ded.is_restrict_to_client_parent = 1)))
                                                                        AND emp_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON emp_ded.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_deleted = 0
@@ -193,9 +204,9 @@ AS
             un_cont.union_contract_id,
             emp_ded.deduction_type_id,
             emp_ded.[description],
-		  emp_ded.Client_Id,
-		  ISNULL(emp_ded.Is_Restrict_To_Client_Parent,0),
-		  emp_ded.Eor_Employee_Deduction_Id
+            emp_ded.client_id,
+            isnull(emp_ded.is_restrict_to_client_parent, 0),
+            emp_ded.eor_employee_deduction_id
           ORDER           BY
             emp.eor_employee_id,
             tch.timecard_header_id,
@@ -203,18 +214,20 @@ AS
             emp_ded.deduction_type_id,
             emp_ded.[description]
 
-		  UPDATE c 
-		  SET dup_child_ded=1
-		  FROM #tmp_eoremp_deds c
-		  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = c.Client_Id AND cl.Is_Deleted=0
-		  JOIN #tmp_eoremp_deds p ON p.Deduction_Type_Id = c.Deduction_Type_Id AND p.Eor_Employee_Id = c.Eor_Employee_Id
-		  AND p.Client_Id = cl.Client_Parent_Id
-		  WHERE c.Is_Restrict_To_Client_Parent=0
-		  AND p.Is_Restrict_To_Client_Parent=1
+          UPDATE C
+          SET    dup_child_ded = 1
+          FROM   #tmp_eoremp_deds c
+                 JOIN Capspay.Cl_Client cl ON cl.client_id = c.client_id
+                                              AND cl.is_deleted = 0
+                 JOIN #tmp_eoremp_deds p ON p.deduction_type_id = c.deduction_type_id
+                                            AND p.eor_employee_id = c.eor_employee_id
+                                            AND p.client_id = cl.client_parent_id
+          WHERE  C.is_restrict_to_client_parent = 0
+                 AND p.is_restrict_to_client_parent = 1
 
-		  /*remove duplicate deduction of child client*/
-		  DELETE FROM #tmp_eoremp_deds WHERE dup_child_ded=1
-		  
+          /*remove duplicate deduction of child client*/
+          DELETE FROM #tmp_eoremp_deds
+          WHERE  dup_child_ded = 1
 
           IF OBJECT_ID('tempdb.._#tmp_union_deds') IS NOT NULL
             DROP TABLE #tmp_union_deds;
@@ -223,7 +236,8 @@ AS
                           tch.timecard_header_id,
                           un_ded.union_contract_id,
                           un_ded.deduction_type_id,
-                          MAX(COALESCE(un_ded.effective_date, '2001-01-01')) AS effective_date
+                          MAX(COALESCE(un_ded.effective_date, '2001-01-01')) AS effective_date,
+                          tcg.work_start_date
           INTO            #tmp_union_deds
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
@@ -269,7 +283,8 @@ AS
             emp.eor_employee_id,
             tch.timecard_header_id,
             un_ded.union_contract_id,
-            un_ded.deduction_type_id
+            un_ded.deduction_type_id,
+            tcg.work_start_date
           HAVING
             MAX(COALESCE(un_ded.effective_date, '2001-01-01')) <= MIN(tcg.work_start_date)
           ORDER           BY
@@ -463,7 +478,8 @@ AS
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
                           emp_type.employee_type_id AS employeeTypeId,
-					 NULL AS note
+                          NULL AS note,
+                          NULL AS workStartDate
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -497,9 +513,12 @@ AS
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'C'
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'PC'
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = emp.pay_frequency)
-                                                                       AND ((COALESCE(emp_ded.client_id, 0) = 0 
-                                                                             OR (emp_ded.client_id = cl.client_id AND emp_ded.Is_Restrict_To_Client_Parent = 0))
-																			 OR (ISNULL(emp_ded.Client_Id,0)=0 OR  (emp_ded.Client_Id = ISNULL(cl.Client_Parent_Id,cl.Client_Id) AND emp_ded.Is_Restrict_To_Client_Parent = 1)))
+                                                                       AND ((COALESCE(emp_ded.client_id, 0) = 0
+                                                                              OR (emp_ded.client_id = cl.client_id
+                                                                                  AND emp_ded.is_restrict_to_client_parent = 0))
+                                                                             OR (isnull(emp_ded.client_id, 0) = 0
+                                                                                  OR (emp_ded.client_id = isnull(cl.client_parent_id, cl.client_id)
+                                                                                      AND emp_ded.is_restrict_to_client_parent = 1)))
                                                                        AND emp_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = emp_ded.union_local_id
                                                        AND un.is_deleted = 0
@@ -508,7 +527,7 @@ AS
                                               AND emp_ded.deduction_type_id = #tmp_Eoremp_Deds.deduction_type_id
                                               AND emp_ded.[description] = #tmp_Eoremp_Deds.[description]
                                               AND COALESCE(emp_ded.effective_date, '2001-01-01') = #tmp_Eoremp_Deds.effective_date
-									 AND #tmp_eoremp_deds.Eor_Employee_Deduction_Id = emp_ded.Eor_Employee_Deduction_Id
+                                              AND #tmp_Eoremp_Deds.eor_employee_deduction_id = emp_ded.eor_employee_deduction_id
           LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON emp_ded.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_deleted = 0
           INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
@@ -705,7 +724,8 @@ AS
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
                           emp_type.employee_type_id AS employeeTypeId,
-					 NULL AS note
+                          NULL AS note,
+                          #tmp_Union_Deds.work_start_date AS workStartDate
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -890,7 +910,8 @@ AS
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
                           emp_type.employee_type_id AS employeeTypeId,
-					 NULL AS note
+                          NULL AS note,
+                          NULL AS workStartDate
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -1299,7 +1320,8 @@ AS
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
                           emp_type.employee_type_id AS employeeTypeId,
-					 one_Ded.Note AS note
+                          one_Ded.note AS note,
+                          NULL AS workStartDate
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -1375,4 +1397,5 @@ AS
           THROW;
       END Catch
   END
-GO
+
+Go 
