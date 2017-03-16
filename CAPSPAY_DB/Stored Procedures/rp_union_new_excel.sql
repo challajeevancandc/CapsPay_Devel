@@ -1877,7 +1877,9 @@ AS
              CONVERT(DECIMAL(18, 2), SUM(a.[401k])) AS [401k],
              CONVERT(DECIMAL(18, 2), SUM(a.iap_amount)) AS iap_amount,
              is_negative_adjustment,
-             CONVERT(DECIMAL(18, 2), SUM(a.leg_edu)) AS leg_edu
+             CONVERT(DECIMAL(18, 2), SUM(a.leg_edu)) AS leg_edu,
+			 contractId,
+		     unionId
       INTO   #tmp_ded
       FROM   (
              --fringes
@@ -1894,7 +1896,9 @@ AS
                         iif(fr_type.is_401k = 1, tcf.fringe_amount, 0.00) AS [401k],
                         iif(fr_type.fringe_sub_type LIKE '%IAP%', tcf.fringe_amount, 0.00) AS iap_amount,
                         isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment,
-                        0 AS leg_edu
+                        0 AS leg_edu,
+						ucon.Contract_Id AS contractId,
+						ucon.Union_Local_Id AS unionId
              FROM       Capspay.Pr_Invoice inv
              INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                AND pb.is_deleted = 0
@@ -1904,6 +1908,9 @@ AS
                                               AND tch.is_deleted = 0
              INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
                                                  AND tcf.is_deleted = 0
+		     INNER JOIN CapsPay.Hg_Schedule_Occupation scdocc ON scdocc.Schedule_Occupation_Id = tcf.Schedule_Occupation_Id AND scdocc.Is_Deleted = 0
+			 INNER JOIN CapsPay.Hg_Schedule sch ON sch.Schedule_Id = scdocc.Schedule_Id
+			 INNER JOIN CapsPay.Hg_Union_Contract ucon ON ucon.Union_Contract_Id = sch.Union_Contract_Id
              INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
                                                       AND frl.is_deleted = 0
              INNER JOIN Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
@@ -1946,7 +1953,7 @@ AS
                            ELSE
                              ps.ssn
                          END AS ssn,
-                         max_tcg_sched_occ.schedule_occupation_id,
+                         sched_occ.schedule_occupation_id,
                          iif(((UPPER(ded_class.description) LIKE '%UNION DUES%'
                                 OR ded_type.description LIKE '%UNION DUES%')
                               AND isnull(ded_type.deduction_type, '') NOT LIKE '%LEGEDUC%'), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
@@ -1954,7 +1961,9 @@ AS
                                OR ded_type.description LIKE '%401k%'), isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
                          0.00 AS iap_amount,
                          isnull(tcha.is_negative_adjustment, 0),
-                         iif(isnull(ded_type.deduction_type, '') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu
+                         iif(isnull(ded_type.deduction_type, '') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu,
+						 ucon.Contract_Id AS contractId,
+						 ucon.Union_Local_Id AS unionId
               FROM       #tmp_tch_keys tchk
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tchk.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
@@ -1964,6 +1973,11 @@ AS
                                                                  AND (tc_ded.union_contract_deduction_id IS NOT NULL
                                                                        OR tc_ded.eor_employee_deduction_id IS NOT NULL
                                                                        OR tc_ded.is_one_time_deduction = 1)
+			  INNER JOIN CapsPay.Hg_Union_Contract_Deduction uconded ON uconded.Union_Contract_Deduction_Id = tc_ded.Union_Contract_Deduction_Id 
+			                                                            AND uconded.Is_Deleted = 0
+			  INNER JOIN CapsPay.Hg_Union_Contract ucon ON ucon.Union_Contract_Id = uconded.Union_Contract_Id AND ucon.Is_Deleted=0
+              INNER JOIN CapsPay.Hg_Schedule sched ON sched.Union_Contract_Id = ucon.Union_Contract_Id AND sched.Is_Deleted=0
+			  INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Id = sched.Schedule_Id AND sched_occ.Is_Deleted=0
               INNER JOIN Capspay.Pr_Deduction_Type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
               INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
               INNER JOIN (SELECT tcg.timecard_header_id,
@@ -1997,7 +2011,9 @@ AS
         a.batch_id,
         a.ssn,
         a.schedule_occupation_id,
-        is_negative_adjustment
+        is_negative_adjustment,
+		contractId,
+		unionId
 
       SELECT     gross.*,
                  d.union_dues AS dues,
@@ -2065,6 +2081,8 @@ AS
                                AND d.ssn = gross.ssn
                                AND d.invoice_num = gross.invoice_num
                                AND d.schedule_occupation_id = gross.schedule_occupation_id
+							   AND d.contractId = gross.contract_id
+							   AND d.unionId = gross.union_local_id
                                AND d.is_negative_adjustment = gross.is_negative_adjustment
 
       SELECT     '02-feedtot' AS record_type,
