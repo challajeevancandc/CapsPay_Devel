@@ -108,8 +108,7 @@ AS
 		   WHERE  Ig.is_sent_to_accounting = 1
 				AND Ig.is_deleted = 0
 				AND igv.Invoice_Group_Id IS NULL
-				AND Isnull(pp.amount, 0) != 0
-				AND ig.eor_id = 1
+				AND Isnull(pp.amount, 0) != 0				
 				AND Pp.is_sent_to_bank = 0
 				AND Pp.cleared_datetime IS NULL
 				AND pp.check_number IS NOT NULL
