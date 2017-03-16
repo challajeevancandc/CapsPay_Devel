@@ -408,6 +408,9 @@ AS
                                                AND inv.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                          AND inv_grp.is_deleted = 0
+											                       AND (@P_Invoice_Date_From IS NULL
+                           OR (inv_grp.pay_date >= @P_Invoice_Date_From
+                               AND inv_grp.pay_date <= @P_Invoice_Date_To))
           INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                    AND sheet.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Gross gross ON tcHed.timecard_header_id = gross.timecard_header_id
@@ -766,6 +769,9 @@ AS
                                                AND inv.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                          AND inv_grp.is_deleted = 0
+                     AND (@P_Invoice_Date_From IS NULL
+                           OR (inv_grp.pay_date >= @P_Invoice_Date_From
+                               AND inv_grp.pay_date <= @P_Invoice_Date_To))
           INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                    AND sheet.is_deleted = 0
           INNER JOIN Capspay.Tc_Expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
@@ -1122,6 +1128,9 @@ AS
                                                AND inv.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                          AND inv_grp.is_deleted = 0
+                     AND (@P_Invoice_Date_From IS NULL
+                           OR (inv_grp.pay_date >= @P_Invoice_Date_From
+                               AND inv_grp.pay_date <= @P_Invoice_Date_To))
           INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                    AND sheet.is_deleted = 0
           INNER JOIN Capspay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id

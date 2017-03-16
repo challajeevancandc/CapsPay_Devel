@@ -4,7 +4,7 @@ Go
 
 SET Ansi_nulls ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_billings_v2] @P_Eor_Id                   TINYINT,
                                                 @P_Invoice_Group_Id_From    INT,
@@ -71,6 +71,19 @@ AS
 	  IF @P_Invoice_Group_Id_To IS NULL SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From;
 	  IF @P_Invoice_Number_To IS NULL SET @P_Invoice_Number_To = @P_Invoice_Number_From;
 	  IF @P_Batch_Id_To IS NULL SET @P_Batch_Id_To = @P_Batch_Id_From;
+
+	  CREATE NONCLUSTERED INDEX IX_#stt_billings_idfee_type
+	   ON [dbo].[#stt_billings] ([idfee_type])
+	   INCLUDE ([idbatch],[tk1_val_fringe]);
+
+	   CREATE NONCLUSTERED INDEX IX_#stt_billings_idtax_type
+	   ON [dbo].[#stt_billings] ([idtax_type])
+	   INCLUDE ([idbatch],[tk1_val_fringe]);
+
+	   CREATE NONCLUSTERED INDEX IX_#stt_billings_idwc_code
+	   ON [dbo].[#stt_billings] ([idwc_code])
+	   INCLUDE ([idbatch],[tk1_val_fringe]);
+
       /* taxes  */
       INSERT INTO #stt_billings
                   (idtimecard_billing,
@@ -368,6 +381,9 @@ AS
                                AND Pr_Invoice.is_deleted = 0
       INNER JOIN CapsPay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
                                      AND Pr_Invoice_Group.is_deleted = 0
+                 AND (@P_Invoice_Date_From IS NULL
+                       OR (Pr_Invoice_Group.pay_date >= @P_Invoice_Date_From
+                           AND Pr_Invoice_Group.pay_date <= @P_Invoice_Date_To))
       INNER JOIN CapsPay.Tc_Timecard_Header ON pb.batch_id = Tc_Timecard_Header.batch_id
                                        AND Tc_Timecard_Header.is_deleted = 0
       INNER JOIN CapsPay.Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
@@ -653,6 +669,9 @@ AS
                                AND Pr_Invoice.is_deleted = 0
       INNER JOIN CapsPay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
                                      AND Pr_Invoice_Group.is_deleted = 0
+                 AND (@P_Invoice_Date_From IS NULL
+                       OR (Pr_Invoice_Group.pay_date >= @P_Invoice_Date_From
+                           AND Pr_Invoice_Group.pay_date <= @P_Invoice_Date_To))
       INNER JOIN CapsPay.Tc_Timecard_Header ON pb.batch_id = Tc_Timecard_Header.batch_id
                                        AND Tc_Timecard_Header.is_deleted = 0
       INNER JOIN CapsPay.Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
@@ -935,9 +954,12 @@ AS
                                AND Pr_Invoice.is_deleted = 0
       INNER JOIN CapsPay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
                                      AND Pr_Invoice_Group.is_deleted = 0
+                 AND (@P_Invoice_Date_From IS NULL
+                       OR (Pr_Invoice_Group.pay_date >= @P_Invoice_Date_From
+                           AND Pr_Invoice_Group.pay_date <= @P_Invoice_Date_To))
       INNER JOIN CapsPay.Tc_Timecard_Header ON pb.batch_id = Tc_Timecard_Header.batch_id
                                        AND Tc_Timecard_Header.is_deleted = 0
-      INNER JOIN CapsPay.Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
+      INNER JOIN CapsPay.Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id 
                                  AND Ps_Pay_Sheet.is_deleted = 0
       INNER JOIN CapsPay.Aa_Eor ON Pr_Invoice_Group.eor_id = Aa_Eor.eor_id
       INNER JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp bwc ON Tc_Timecard_Header.timecard_header_id = bwc.timecard_header_id
@@ -1214,9 +1236,12 @@ AS
                                AND Pr_Invoice.is_deleted = 0
       INNER JOIN CapsPay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
                                      AND Pr_Invoice_Group.is_deleted = 0
+                 AND (@P_Invoice_Date_From IS NULL
+                       OR (Pr_Invoice_Group.pay_date >= @P_Invoice_Date_From
+                           AND Pr_Invoice_Group.pay_date <= @P_Invoice_Date_To))
       INNER JOIN CapsPay.Tc_Timecard_Header ON pb.batch_id = Tc_Timecard_Header.batch_id
                                        AND Tc_Timecard_Header.is_deleted = 0
-      INNER JOIN CapsPay.Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
+      INNER JOIN CapsPay.Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id 
                                  AND Ps_Pay_Sheet.is_deleted = 0
       INNER JOIN CapsPay.Aa_Eor ON Pr_Invoice_Group.eor_id = Aa_Eor.eor_id
       INNER JOIN CapsPay.Tc_Timecard_Billing_Deduction ded ON Tc_Timecard_Header.timecard_header_id = ded.timecard_header_id

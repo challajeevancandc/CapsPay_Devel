@@ -389,6 +389,7 @@ FROM CapsPay.Tc_Timecard_Header tched
 	INNER JOIN CapsPay.Pr_Invoice_Group prgroup
 		ON inv.Invoice_Group_Id = prgroup.Invoice_Group_Id
 			AND prgroup.Is_Deleted = 0
+			AND (@P_Invoice_Date_From IS NULL OR (prgroup.pay_date >= @P_Invoice_Date_From AND prgroup.pay_date <= @P_Invoice_Date_To))
 	INNER JOIN CapsPay.Ps_Pay_Sheet paysht
 		ON tched.Pay_Sheet_Id = paysht.Pay_Sheet_Id
 			AND paysht.Is_Deleted = 0
