@@ -1881,8 +1881,7 @@ AS
 			 contractId,
 		     unionId
       INTO   #tmp_ded
-      FROM   (
-             --fringes
+      FROM   (--fringes
              SELECT     inv.invoice_num,
                         pb.batch_id,
                         CASE
