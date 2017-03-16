@@ -46,6 +46,12 @@ AS
     no eor = 13822
 	eor_id = 1 = 10238
 	eor_id = 3  = 3584
+
+		select sum(net_amount)
+		from capspay.ps_pay_sheet where invoice_group_id = 300855 and is_deleted = 0
+
+
+
       	DECLARE @RC int
       	DECLARE @P_Office_Id_From int
       	DECLARE @P_Client_Name_From varchar(100)
@@ -54,18 +60,41 @@ AS
       	DECLARE @P_Proj_Name_To varchar(100)
       	DECLARE @P_Invoice_Group_Id_From int -- = 304180
       	DECLARE @P_Invoice_Group_Id_To int -- = 304180
-      	DECLARE @P_Invoice_Number_From bigint
-      	DECLARE @P_Invoice_Number_To bigint
+      	DECLARE @P_Invoice_Number_From bigint =  1000657689
+      	DECLARE @P_Invoice_Number_To bigint=  1000657689
       	DECLARE @P_Batch_Id_From int
       	DECLARE @P_Batch_Id_To int
-      	DECLARE @P_Invoice_Date_From date = '2017-02-23'
-      	DECLARE @P_Invoice_Date_To date = '2017-02-23'
+      	DECLARE @P_Invoice_Date_From date -- = '2017-02-23'
+      	DECLARE @P_Invoice_Date_To date -- = '2017-02-23'
       	DECLARE @P_Work_Start_Date_From date
       	DECLARE @P_Work_Start_Date_To date
       	DECLARE @P_Invoice_State smallint
       	DECLARE @P_Order_By varchar(100) = 'Invoice'
       	DECLARE @P_Eor_Id tinyint  
       	DECLARE @P_User_Id int = 707
+
+
+      	DECLARE @RC int
+      	DECLARE @P_Office_Id_From int
+      	DECLARE @P_Client_Name_From varchar(100)
+      	DECLARE @P_Client_Name_To varchar(100)
+      	DECLARE @P_Proj_Name_From varchar(100)
+      	DECLARE @P_Proj_Name_To varchar(100)
+      	DECLARE @P_Invoice_Group_Id_From int -- = 300855
+      	DECLARE @P_Invoice_Group_Id_To int -- = 300855
+      	DECLARE @P_Invoice_Number_From bigint
+      	DECLARE @P_Invoice_Number_To bigint
+      	DECLARE @P_Batch_Id_From int
+      	DECLARE @P_Batch_Id_To int
+      	DECLARE @P_Invoice_Date_From date = '2016-12-08'
+      	DECLARE @P_Invoice_Date_To date = '2016-12-08'
+      	DECLARE @P_Work_Start_Date_From date
+      	DECLARE @P_Work_Start_Date_To date
+      	DECLARE @P_Invoice_State smallint
+      	DECLARE @P_Order_By varchar(100) = 'Invoice'
+      	DECLARE @P_Eor_Id tinyint  
+      	DECLARE @P_User_Id int = 707
+
 
 
 EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle] 
@@ -746,10 +775,10 @@ GO
                  NULL AS schedule_code,
                  LEFT(billing.work_state, 2) AS state,
                  '01' AS sort_order,
-                 -SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
+                 SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  NULL AS calc_rate,
                  NULL AS rate_type,
-                 ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
+                 -ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
                  SPACE(30) AS acct_id,
                  SPACE(2) AS tax_state,
                  LEFT(dedType.gl_acct, 20) AS gl_acct_deduction,
@@ -3031,8 +3060,8 @@ GO
                    rate_type,
                    item_amount,
                    tax_state)
-      SELECT     MAX(batch.invoice_id) AS invoice_id,
-                 MAX(batch.batch_id) AS batch_id,
+      SELECT     MIN(#tmpKeys.invoice_id) AS invoice_id,
+                 -1 AS batch_id,
                  '95' AS category,
                  0 AS category_order,
                  0 AS Pay_Card_Id,
@@ -3055,15 +3084,17 @@ GO
       FROM       #tmpkeys
       INNER JOIN Capspay.Pr_Invoice_Group ig ON #tmpkeys.invoice_group_id = ig.invoice_group_id
                                                 AND ig.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.invoice_id = batch.invoice_id
-                                           AND batch.is_deleted = 0
+      --INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.invoice_id = batch.invoice_id
+      --                                     AND batch.is_deleted = 0
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                             AND ps.is_deleted = 0
+--      INNER JOIN Capspay.tc_timecard_header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+--                                            AND tch.is_deleted = 0
       INNER JOIN Capspay.Ps_Payment chk ON ps.pay_sheet_id = chk.pay_sheet_id
                                            AND chk.is_deleted = 0
       INNER JOIN Capspay.Aa_Bank b ON b.bank_id = COALESCE(chk.bank_id, ig.bank_id, ig.bank_dd_id)
                                       AND b.is_deleted = 0
-      WHERE      batch.is_deleted = 0
+      -- WHERE      batch.is_deleted = 0
       GROUP      BY
         ig.invoice_group_id,
         b.[gl_acct];
@@ -3188,6 +3219,271 @@ GO
           sort_order;
   */
   /* ******************************* end invoice detail ****************************************************** */
+
+  ALTER TABLE #tmpTxOut
+  ADD
+           [is_virtual_office]         [INT] NULL,
+           [process_center_name]       [CHAR](45) NULL,
+           [addr_line_1]               [CHAR](50) NULL,
+           [addr_line_2]               [CHAR](50) NULL,
+           [addr_city]                 [CHAR](50) NULL,
+           [addr_state]                [CHAR](15) NULL,
+           [addr_zip]                  [CHAR](10) NULL,
+           [addr_country]              [CHAR](25) NULL,
+           [phone]                     [CHAR](20) NULL,
+           [fax]                       [CHAR](20) NULL,
+           [email]                     [VARCHAR](100) NULL,
+           [remit_process_center_name] [CHAR](45) NULL,
+           [remit_addr_line_1]         [CHAR](45) NULL,
+           [remit_addr_line_2]         [CHAR](45) NULL,
+           [remit_addr_city]           [CHAR](45) NULL,
+           [remit_addr_state]          [CHAR](15) NULL,
+           [remit_addr_zip]            [CHAR](10) NULL,
+           [remit_country]             [CHAR](25) NULL,
+           [remit_phone]               [CHAR](20) NULL,
+           [remit_fax]                 [CHAR](20) NULL,
+           [remit_email]               [CHAR](35) NULL,
+           [idclient]                  [INT] NULL,
+           [am_customer_num]           [CHAR](15) NULL,
+           [client_name]               [VARCHAR](100) NULL,
+           [ccompany2]                 [VARCHAR] (100) NULL,
+           [cpcustno]                  [CHAR] (15) NULL,
+           [client_parent_id]          INT NULL,
+           [ccurrcode]                 [CHAR] (3) NULL,
+           [client_type]               [CHAR](20) NULL,
+           [billto_addr_line_1]        [CHAR](50) NULL,
+           [billto_addr_line_2]        [CHAR](50) NULL,
+           [billto_addr_city]          [CHAR](50) NULL,
+           [billto_addr_state]         [CHAR](15) NULL,
+           [billto_addr_zip]           [CHAR](10) NULL,
+           [billto_addr_country]       [CHAR](25) NULL,
+           [billto_contact]            [CHAR](100) NULL,
+           [proj_name]                 [VARCHAR](45) NULL,
+           [job_number]                [VARCHAR](45) NULL,
+           [idproject]                 [INT] NULL,
+           [idinvoice_group]           [INT] NULL,
+           [pay_date]                  [DATETIME] NULL,
+           [idinvoice]                 [INT] NULL,
+           [invoice_num]               [CHAR](10) NULL,
+           [invoice_title]             [CHAR](100) NULL,
+           [min_work_date]             [DATETIME] NULL,
+           [max_work_date]             [DATETIME] NULL,
+           [taxable_gross]             [MONEY] NULL,
+           [taxable_vacation]          [MONEY] NULL,
+           [taxable_holiday]           [MONEY] NULL,
+           [corporate_gross]           [MONEY] NULL,
+           [corporate_vacation]        [MONEY] NULL,
+           [corporate_holiday]         [MONEY] NULL,
+           [total_gross]               [MONEY] NULL,
+           [total_billed]              [MONEY] NULL,
+           [vacation_paid]             [MONEY] NULL,
+           [holiday_accrued]           [MONEY] NULL,
+           [username]                  [CHAR](100) NULL,
+           [aggregate_by]              [CHAR](100) NULL,
+           [logo_path]                 [CHAR](200) NULL,
+           [comment]                   [VARCHAR](Max) NULL,
+           [rev_mask]                  [CHAR](30) NULL,
+           [exp_mask]                  [CHAR](30) NULL,
+           [rev_mask_corp]             [CHAR](30) NULL,
+           [exp_mask_corp]             [CHAR](30) NULL,
+           [ideor]                     [INT] NULL,
+           [accountmate_db]            [VARCHAR](45) NULL,
+           [idproduct_line]            [INT] NULL,
+           [acct_mask]                 [CHAR](30) NULL,
+           [due_date]                  [DATETIME] NULL,
+           [credit_terms]              [CHAR](15) NULL,
+           [credit_limit]              [DECIMAL](18, 2) NULL,
+           [batches]                   [VARCHAR](Max) NULL,
+           [sbatches]                  [VARCHAR](Max) NULL,
+           [idoffice]                  [INT] NULL,
+           [product_line]              [VARCHAR] (10) NULL,
+           [cc_prodco]                 [INT] NULL,
+           [cc_project]                [INT] NULL,
+           [pr_num]                    [INT] NULL,
+           [pr_name]                   [VARCHAR] (50) NULL,
+           [mj_num]                    [INT] NULL,
+           [mj_name]                   [VARCHAR] (50) NULL,
+           [ms_num]                    [INT] NULL,
+           [ms_name]                   [VARCHAR] (50) NULL;
+
+
+		   UPDATE #tmptxout 
+		   set
+         #tmpTxOut.[is_virtual_office] = #rp_Invoice_To_Am.[is_virtual_office],
+         #tmpTxOut.[process_center_name] = #rp_Invoice_To_Am.[process_center_name]        ,
+         #tmpTxOut.[addr_line_1] = #rp_Invoice_To_Am.[addr_line_1]               ,
+         #tmpTxOut.[addr_line_2] = #rp_Invoice_To_Am.[addr_line_2]               ,
+         #tmpTxOut.[addr_city] = #rp_Invoice_To_Am.[addr_city]                  ,
+         #tmpTxOut.[addr_state] = #rp_Invoice_To_Am.[addr_state]                 ,
+         #tmpTxOut.[addr_zip] = #rp_Invoice_To_Am.[addr_zip]                   ,
+         #tmpTxOut.[addr_country] = #rp_Invoice_To_Am.[addr_country]               ,
+         #tmpTxOut.[phone] = #rp_Invoice_To_Am.[phone]                     ,
+         #tmpTxOut.[fax] = #rp_Invoice_To_Am.[fax]                       ,
+         #tmpTxOut.[email] = #rp_Invoice_To_Am.[email]                      ,
+         #tmpTxOut.[remit_process_center_name] = #rp_Invoice_To_Am.[remit_process_center_name]  ,
+         #tmpTxOut.[remit_addr_line_1] = #rp_Invoice_To_Am.[remit_addr_line_1]          ,
+         #tmpTxOut.[remit_addr_line_2] = #rp_Invoice_To_Am.[remit_addr_line_2]          ,
+         #tmpTxOut.[remit_addr_city] = #rp_Invoice_To_Am.[remit_addr_city]            ,
+         #tmpTxOut.[remit_addr_state] = #rp_Invoice_To_Am.[remit_addr_state]           ,
+         #tmpTxOut.[remit_addr_zip] = #rp_Invoice_To_Am.[remit_addr_zip]             ,
+         #tmpTxOut.[remit_country] = #rp_Invoice_To_Am.[remit_country]              ,
+         #tmpTxOut.[remit_phone] = #rp_Invoice_To_Am.[remit_phone]               ,
+         #tmpTxOut.[remit_fax] = #rp_Invoice_To_Am.[remit_fax]                 ,
+         #tmpTxOut.[remit_email] = #rp_Invoice_To_Am.[remit_email]               ,
+         #tmpTxOut.[idclient] = #rp_Invoice_To_Am.[idclient]                   ,
+         #tmpTxOut.[am_customer_num] = #rp_Invoice_To_Am.[am_customer_num]            ,
+         #tmpTxOut.[client_name] = #rp_Invoice_To_Am.[client_name]                ,
+         #tmpTxOut.[ccompany2] = #rp_Invoice_To_Am.[ccompany2]                   ,
+         #tmpTxOut.[cpcustno] = #rp_Invoice_To_Am.[cpcustno]                    ,
+         #tmpTxOut.[client_parent_id] = #rp_Invoice_To_Am.[client_parent_id]          ,
+         #tmpTxOut.[ccurrcode] = #rp_Invoice_To_Am.[ccurrcode]                 ,
+         #tmpTxOut.[client_type] = #rp_Invoice_To_Am.[client_type]               ,
+         #tmpTxOut.[billto_addr_line_1] = #rp_Invoice_To_Am.[billto_addr_line_1]         ,
+         #tmpTxOut.[billto_addr_line_2] = #rp_Invoice_To_Am.[billto_addr_line_2]         ,
+         #tmpTxOut.[billto_addr_city] = #rp_Invoice_To_Am.[billto_addr_city]           ,
+         #tmpTxOut.[billto_addr_state] = #rp_Invoice_To_Am.[billto_addr_state]          ,
+         #tmpTxOut.[billto_addr_zip] = #rp_Invoice_To_Am.[billto_addr_zip]            ,
+         #tmpTxOut.[billto_addr_country] = #rp_Invoice_To_Am.[billto_addr_country]        ,
+         #tmpTxOut.[billto_contact] = #rp_Invoice_To_Am.[billto_contact]             ,
+         #tmpTxOut.[proj_name] = #rp_Invoice_To_Am.[proj_name]                  ,
+         #tmpTxOut.[job_number] = #rp_Invoice_To_Am.[job_number]                 ,
+         #tmpTxOut.[idproject] = #rp_Invoice_To_Am.[idproject]                  ,
+         #tmpTxOut.[idinvoice_group] = #rp_Invoice_To_Am.[idinvoice_group]            ,
+         #tmpTxOut.[pay_date] = #rp_Invoice_To_Am.[pay_date]                   ,
+         #tmpTxOut.[idinvoice] = #rp_Invoice_To_Am.[idinvoice]                  ,
+         #tmpTxOut.[invoice_num] = #rp_Invoice_To_Am.[invoice_num]                ,
+         #tmpTxOut.[invoice_title] = #rp_Invoice_To_Am.[invoice_title]              ,
+         #tmpTxOut.[min_work_date] = #rp_Invoice_To_Am.[min_work_date]              ,
+         #tmpTxOut.[max_work_date] = #rp_Invoice_To_Am.[max_work_date]              ,
+         #tmpTxOut.[taxable_gross] = #rp_Invoice_To_Am.[taxable_gross]              ,
+         #tmpTxOut.[taxable_vacation] = #rp_Invoice_To_Am.[taxable_vacation]           ,
+         #tmpTxOut.[taxable_holiday] = #rp_Invoice_To_Am.[taxable_holiday]            ,
+         #tmpTxOut.[corporate_gross] = #rp_Invoice_To_Am.[corporate_gross]            ,
+         #tmpTxOut.[corporate_vacation] = #rp_Invoice_To_Am.[corporate_vacation]         ,
+         #tmpTxOut.[corporate_holiday] = #rp_Invoice_To_Am.[corporate_holiday]          ,
+         #tmpTxOut.[total_gross] = #rp_Invoice_To_Am.[total_gross]                ,
+         #tmpTxOut.[total_billed] = #rp_Invoice_To_Am.[total_billed]               ,
+         #tmpTxOut.[vacation_paid] = #rp_Invoice_To_Am.[vacation_paid]              ,
+         #tmpTxOut.[holiday_accrued] = #rp_Invoice_To_Am.[holiday_accrued]            ,
+         #tmpTxOut.[username] = #rp_Invoice_To_Am.[username]                   ,
+         #tmpTxOut.[aggregate_by] = #rp_Invoice_To_Am.[aggregate_by]               ,
+         #tmpTxOut.[logo_path] = #rp_Invoice_To_Am.[logo_path]                  ,
+         #tmpTxOut.[comment] = #rp_Invoice_To_Am.[comment]                    ,
+         #tmpTxOut.[rev_mask] = #rp_Invoice_To_Am.[rev_mask]                   ,
+         #tmpTxOut.[exp_mask] = #rp_Invoice_To_Am.[exp_mask]                   ,
+         #tmpTxOut.[rev_mask_corp] = #rp_Invoice_To_Am.[rev_mask_corp]              ,
+         #tmpTxOut.[exp_mask_corp] = #rp_Invoice_To_Am.[exp_mask_corp]              ,
+         #tmpTxOut.[ideor] = #rp_Invoice_To_Am.[ideor]                      ,
+         #tmpTxOut.[accountmate_db] = #rp_Invoice_To_Am.[accountmate_db]             ,
+         #tmpTxOut.[idproduct_line] = #rp_Invoice_To_Am.[idproduct_line]             ,
+         #tmpTxOut.[acct_mask] = #rp_Invoice_To_Am.[acct_mask]                  ,
+         #tmpTxOut.[due_date] = #rp_Invoice_To_Am.[due_date]                   ,
+         #tmpTxOut.[credit_terms] = #rp_Invoice_To_Am.[credit_terms]               ,
+         #tmpTxOut.[credit_limit] = #rp_Invoice_To_Am.[credit_limit]               ,
+         #tmpTxOut.[batches] = #rp_Invoice_To_Am.[batches]                    ,
+         #tmpTxOut.[sbatches] = #rp_Invoice_To_Am.[sbatches]                   ,
+         #tmpTxOut.[idoffice] = #rp_Invoice_To_Am.[idoffice]                   ,
+         #tmpTxOut.[product_line] = #rp_Invoice_To_Am.[product_line]                ,
+         #tmpTxOut.[cc_prodco] = #rp_Invoice_To_Am.[cc_prodco]                  ,
+         #tmpTxOut.[cc_project] = #rp_Invoice_To_Am.[cc_project]                 ,
+         #tmpTxOut.[pr_num] = #rp_Invoice_To_Am.[pr_num]                     ,
+         #tmpTxOut.[pr_name] = #rp_Invoice_To_Am.[pr_name]                     ,
+         #tmpTxOut.[mj_num] = #rp_Invoice_To_Am.[mj_num]                     ,
+         #tmpTxOut.[mj_name] = #rp_Invoice_To_Am.[mj_name]                     ,
+         #tmpTxOut.[ms_num] = #rp_Invoice_To_Am.[ms_num]                     ,
+         #tmpTxOut.[ms_name] = #rp_Invoice_To_Am.[ms_name]                     
+		   FROM #tmpTxOut
+		   JOIN #rp_Invoice_To_Am ON #rp_Invoice_To_Am.idinvoice = #tmptxout.invoice_id
+
+
+
+	  SELECT DISTINCT idInvoice_group 
+	  INTO #tmpExclude
+	  FROM #tmpTxOut
+	  WHERE idInvoice_group IN (SELECT DISTINCT idinvoice_group FROM #tmpTxOut WHERE item_type = 'Invoice total' AND item_amount = 0)
+		OR (ISNULL(cc_project, 0) = 0)
+
+	  DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude);
+
+      SELECT DISTINCT idInvoice_group 
+	  INTO #tmpExclude2
+	  FROM #tmpTxOut
+	  WHERE idInvoice_group NOT IN (SELECT DISTINCT idinvoice_group FROM #tmpTxOut WHERE item_type = 'Invoice total')
+
+	  DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude2);
+
+      SELECT idclient,
+             am_customer_num,
+             REPLACE(client_name, '''', '') AS client_name,
+             client_type,
+             REPLACE(proj_name, '''', '') AS Proj_Name,
+             job_number,
+             idproject,
+             cpcustno,
+             ccompany2,
+             ccurrcode,
+             cc_prodco,
+             cc_project,
+             addr_line_1,
+             addr_line_2,
+             addr_city,
+             addr_state,
+             addr_zip,
+             addr_country,
+             phone,
+             fax,
+             email,
+             remit_process_center_name,
+             billto_addr_line_1,
+             billto_addr_line_2,
+             billto_addr_city,
+             billto_addr_state,
+             billto_addr_zip,
+             billto_addr_country,
+             REPLACE(billto_contact, '''', '') AS billTo_contact,
+             credit_terms,
+             pr_num,
+             pr_name,
+             mj_num,
+             mj_name,
+             ms_num,
+             ms_name,
+             ideor,
+             accountmate_db,
+             pay_date,
+             invoice_num,
+             min_work_date,
+             max_work_date,
+             idproduct_line,
+             acct_mask,
+             due_date,
+             idinvoice_group,
+             idinvoice,
+             item_type,
+             item_description,
+             item_amount,
+             CASE
+               WHEN LEFT(gl_account, 1) = '4' THEN
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+               WHEN LEFT(gl_account, 1) = '5' THEN
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+               WHEN LEFT(gl_account, 1) = '6' THEN
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+               WHEN LEFT(gl_account, 1) = '8' THEN
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+               WHEN LEFT(gl_account, 2) = '99' THEN
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+               ELSE
+                 gl_account
+             END AS GL_Account
+      FROM   #tmpTxOut
+	  ORDER BY ideor, idinvoice_group, invoice_num, item_type, item_description, gl_account;
+
+--	  SELECT idinvoice_group, sum(item_amount) item_amount FROM #tmpTxOut group by idinvoice_group
+
+
+
+	/*
       SELECT idclient,
              am_customer_num,
              REPLACE(client_name, '''', '') AS client_name,
@@ -3254,6 +3550,11 @@ GO
              END AS GL_Account
       FROM   #rp_invoice_to_am
       JOIN   #tmptxout ON #rp_Invoice_To_Am.idinvoice = #tmptxout.invoice_id
+	  WHERE              ISNULL(cc_prodco, 0) != 0 AND ISNULL(cc_project, 0) != 0
+	  */
+
+
+
 
       -- Temp tables
       IF OBJECT_ID('tempdb..#rp_invoice_to_am') IS NOT NULL
