@@ -47,5 +47,18 @@
 		        AND Is_Deleted = 0;    
     
     </update>
+    
+    <select id="checkProjectNumberExist" parameterType="java.lang.Integer" resultType="java.lang.Long">
+    	SELECT  CC_Project
+		FROM    CapsPay.Cl_Project
+		WHERE   Project_Id = #{projectId}
+    </select>
+    
+    <select id="getCCProjectNumber" parameterType="java.lang.Long" resultType="java.lang.Long">
+    	SELECT  MAX(ISNULL(p.CC_Project, 0)) + 1
+		FROM    CapsPay.Cl_Client cl
+		        LEFT JOIN CapsPay.Cl_Project p ON cl.Client_Id = p.Client_Id
+		WHERE   cl.CC_ProdCo = #{ccProdCo};
+    </select>
 </mapper>
 

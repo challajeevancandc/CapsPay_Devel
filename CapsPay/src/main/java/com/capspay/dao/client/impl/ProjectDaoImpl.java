@@ -161,6 +161,18 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.update("projectSqlMap.turnOffPmLogOn", projectId);
 	}
 	
+	@Override
+	public Long checkProjectNumberExist(Integer projectId) {
+		logger.info("ProjectDaoIpml -> checkProjectNumberExist");
+		return sessionTemplate.selectOne("projectSqlMap.checkProjectNumberExist", projectId);
+	}
+	
+	@Override
+	public Long getCCProjectNumber(Long ccProdCo) {
+		logger.info("ProjectDaoIpml -> checkProjectNumberExist");
+		return sessionTemplate.selectOne("projectSqlMap.getCCProjectNumber", ccProdCo);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
