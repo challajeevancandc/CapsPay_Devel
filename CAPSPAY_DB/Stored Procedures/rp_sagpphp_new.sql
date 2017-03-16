@@ -208,7 +208,7 @@ AS
                  ps.last_name AS lastName,-- Last_Name,
                  loc.fed_id AS loanOutNumber,-- Loan_Out_Number,
                  loc.corp_name AS loanOutName,-- Loan_Out_Name,
-                 NULL AS performerType,-- Performer_Type,
+                 IIF(sched_occ.is_talent=1,'Principal','Background') AS performerType,-- Performer_Type,
                  NULL AS performerCategory,-- Performer_Category,		  
                  NULL AS cameraCode,-- Camera_Code,			  
                  NULL AS useFrom,-- Use_From,				  
