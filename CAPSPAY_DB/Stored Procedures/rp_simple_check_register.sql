@@ -255,14 +255,27 @@ AS
               ps_payment_id,
               pay_sheet_reprint_id,
               is_negative)
+
       SELECT     DISTINCT
                  Ig.invoice_group_id,
                  Ps.pay_sheet_id,
                  Pp.ps_payment_id,
                  Ps.pay_sheet_reprint_id,
+			 -- CASE
+    --               WHEN RTRIM(LTRIM(pb.Batch_Type)) != 'REISSUE_CHECK' THEN
+				--    CASE WHEN COALESCE(pp.Payment_Status, '')  = 'V' THEN 1 
+				--	    ELSE 0 
+				--    END
+				--ELSE 0
+			 -- END 
                  CASE
-                   WHEN RTRIM(LTRIM(Tcha.adjustment_type)) != 'REISSUE_CHECK' THEN
-                     IIF(ISNULL(pp.Payment_Status,'')='V',1,0)
+                   WHEN RTRIM(LTRIM(pb.Batch_Type)) != 'REISSUE_CHECK' THEN
+                     isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), (CASE
+                                                                                                                                       WHEN Tchavoid.timecard_header_id IS NOT NULL THEN
+                                                                                                                                         1
+                                                                                                                                       ELSE
+                                                                                                                                         0
+                                                                                                                                     END))
                    ELSE
                      0
                  END AS Is_negative
@@ -323,11 +336,12 @@ AS
                             AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
                             OR (@P_Invoice_Num_From IS NOT NULL
                                 AND @P_Invoice_Num_From = @P_Invoice_Num_To)))
-                 AND (NOT(isnull(Tcha.is_void_check, 0) = 1
-                          AND ((@P_Invoice_Group_Id_From IS NOT NULL
-                                AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
-                                OR (@P_Invoice_Num_From IS NOT NULL
-                                    AND @P_Invoice_Num_From = @P_Invoice_Num_To))))
+			  AND NOT(isnull(Tcha.is_void_check, 0) = 1)
+                 --AND (NOT(isnull(Tcha.is_void_check, 0) = 1
+                 --         AND ((@P_Invoice_Group_Id_From IS NOT NULL
+                 --               AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
+                 --               OR (@P_Invoice_Num_From IS NOT NULL
+                 --                   AND @P_Invoice_Num_From = @P_Invoice_Num_To))))
                  AND Ig.is_deleted = 0
 
       --	look for re-issue detail (reissue from...)	
@@ -940,8 +954,8 @@ AS
         Chk.check_number,
         payment_order
 
+		-- Make all values zero if payment status is Void
 
-      -- Make all values zero if payment status is Void
       UPDATE #tmp_scr
       SET    #tmp_scr.calcd_net = 0,
              #tmp_scr.check_amount = 0,
@@ -958,7 +972,7 @@ AS
       WHERE  #tmp_Scr.is_reissued_to = 0
              AND #tmp_Scr.payment_status = 'V'
              AND #tmp_Scr.check_amount = 0
-		   AND Payment_type='C'
+		     -- AND Payment_type='C'
 		   
 
       --	---------------------------------    
@@ -1016,5 +1030,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
         DROP TABLE #tmp_min_max_work_dates
   END
-
 Go 
