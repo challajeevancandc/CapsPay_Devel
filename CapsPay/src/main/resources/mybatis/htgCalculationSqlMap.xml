@@ -112,7 +112,7 @@
 		INNER JOIN      Capspay.Hg_union_contract un_cont WITH (NOLOCK) ON un_cont.union_local_id = un.union_local_id
 		                                                     AND un_cont.is_deleted = 0
 		INNER JOIN      Capspay.Hg_contract cont WITH (NOLOCK) ON cont.contract_id = un_cont.contract_id
-		                                            AND cont.is_deleted = 0
+		                                            AND cont.is_deleted = 0 AND cont.is_active = 1
 		INNER JOIN      Capspay.Hg_contract_type ct WITH (NOLOCK) ON ct.contract_type_id = cont.contract_type_id
 		                                               AND ct.is_deleted = 0
 		INNER JOIN      Capspay.Hg_schedule sched WITH (NOLOCK) ON un_cont.union_contract_id = sched.union_contract_id
@@ -139,8 +139,13 @@
 	</select>
 	
 	<select id="getUniqueFeatureContractId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-		SELECT Contract_Id FROM CapsPay.Em_Project_Employee
-		WHERE Is_Deleted = 0 AND Project_Employee_Id = #{projectEmployeeId}
+		SELECT     em.contract_id
+		FROM       Capspay.Em_Project_Employee em
+		INNER JOIN Capspay.Hg_Contract cont ON cont.contract_id = em.contract_id
+		                                       AND cont.is_deleted = 0
+		                                       AND cont.is_active = 1
+		WHERE      em.is_deleted = 0
+		           AND em.project_employee_id = #{projectEmployeeId};  
 	</select>
 	
 	<select id="getUniqueContractIdByHireLocations" parameterType="java.util.Map" resultType="java.lang.Integer">
@@ -150,7 +155,7 @@
 		INNER JOIN      Capspay.Hg_union_contract un_cont WITH (NOLOCK) ON un_cont.union_local_id = un.union_local_id
 		                                                     AND un_cont.is_deleted = 0
 		INNER JOIN      Capspay.Hg_contract cont WITH (NOLOCK) ON cont.contract_id = un_cont.contract_id
-		                                            AND cont.is_deleted = 0
+		                                            AND cont.is_deleted = 0 AND cont.is_active = 1
 		INNER JOIN      Capspay.Hg_contract_type ct WITH (NOLOCK) ON ct.contract_type_id = cont.contract_type_id
 		                                               AND ct.is_deleted = 0
 		INNER JOIN      Capspay.Hg_schedule sched WITH (NOLOCK) ON un_cont.union_contract_id = sched.union_contract_id
@@ -249,6 +254,7 @@
                                         AND hsr.is_deleted = 0
 		INNER JOIN Capspay.Tc_timecard_type ttt WITH (NOLOCK) ON ttt.timecard_type_id = hs.timecard_type_id     
 		WHERE hc.Is_Deleted = 0 
+			AND hc.is_active = 1
 			AND huc.Is_Deleted = 0
 			AND hs.Is_Deleted = 0 
 			AND hso.Is_Deleted = 0
@@ -336,6 +342,7 @@
 					AND em.Schedule_Occupation_Id = hso.Schedule_Occupation_Id            
 					AND em.Is_Deleted = 0                                           
 		WHERE hc.Is_Deleted = 0 
+			AND hc.is_active = 1
 			AND huc.Is_Deleted = 0
 			AND hs.Is_Deleted = 0
 			AND un.is_deleted = 0 

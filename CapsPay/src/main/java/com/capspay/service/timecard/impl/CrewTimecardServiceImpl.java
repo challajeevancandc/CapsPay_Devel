@@ -1337,7 +1337,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (contractIds == null || contractIds.isEmpty()) {
 			// No Contract Found
 			tch.setIsSucces(0);
-			tch.getMessageList().add(new MessageDto(0, "Error - No Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
+			tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
 			return crewTimeCardHtgDetails;
 		} else if (contractIds.size() > 1) {
 			//	More than one contract found; check for hire location
@@ -1374,7 +1374,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		if (contractInfoList == null || contractInfoList.isEmpty()) {
 			tch.setIsSucces(0);
-			tch.getMessageList().add(new MessageDto(0, "Error - No Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
+			tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
 			return crewTimeCardHtgDetails;
 		}
 		
