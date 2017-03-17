@@ -107,6 +107,15 @@ public class ClientDaoImpl implements ClientDao {
 		params.put("clientName", clientName);
 		return sessionTemplate.selectList("clientSqlMap.getClientTkComboList", params);
 	}
+
+	@Override
+	public String checkClientProdCoNumberExist(Integer clientId, Long ccProdCo) {
+		logger.info("ClientDaoImpl -> checkClientProdCoNumberExist");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ccProdCo", ccProdCo);
+		params.put("clientId", clientId);
+		return sessionTemplate.selectOne("clientSqlMap.checkClientProdCoNumberExist", params);
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
