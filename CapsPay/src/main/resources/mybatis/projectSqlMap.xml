@@ -55,10 +55,11 @@
     </select>
     
     <select id="getCCProjectNumber" parameterType="java.lang.Long" resultType="java.lang.Long">
-    	SELECT  MAX(ISNULL(p.CC_Project, 0)) + 1
+    	SELECT  ISNULL(MAX(p.CC_Project, 0)) + 1
 		FROM    CapsPay.Cl_Client cl
 		        LEFT JOIN CapsPay.Cl_Project p ON cl.Client_Id = p.Client_Id
-		WHERE   cl.CC_ProdCo = #{ccProdCo};
+		WHERE   cl.CC_ProdCo = #{ccProdCo}
+				AND p.is_deleted = 0;
     </select>
 </mapper>
 

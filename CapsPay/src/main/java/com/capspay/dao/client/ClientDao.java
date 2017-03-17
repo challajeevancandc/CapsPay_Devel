@@ -25,4 +25,6 @@ public interface ClientDao {
 	List<ClientComboDto> getClientParentList(final Integer eorId);
 	
 	List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName);
+	
+	String checkClientProdCoNumberExist(Integer clientId, Long ccProdCo);
 }

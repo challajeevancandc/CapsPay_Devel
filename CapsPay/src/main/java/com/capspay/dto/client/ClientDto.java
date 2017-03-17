@@ -71,6 +71,8 @@ public class ClientDto implements Serializable {
 	private String updateUserId;
 	private Integer hasOutstandingBalance;
 	private Long ccProdCo;
+	
+	private String message;
 
 	public Integer getClientId() {
 		return clientId;
@@ -591,6 +593,14 @@ public class ClientDto implements Serializable {
 
 	public void setCcProdCo(Long ccProdCo) {
 		this.ccProdCo = ccProdCo;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 }
