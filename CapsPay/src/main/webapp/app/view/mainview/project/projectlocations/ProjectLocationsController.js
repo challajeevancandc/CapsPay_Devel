@@ -100,6 +100,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 				me.lookupReference('locationCmb').setReadOnly(true);
 				me.lookupReference('cmbState').setReadOnly(true);
 				me.lookupReference('txtZip').setReadOnly(true);
+				me.lookupReference('batchUseRef').setValue(selectedRecord.get('batchUse'));
 			} else {
 				me.lookupReference('locationCmb').setReadOnly(false);
 				me.lookupReference('cmbState').setReadOnly(false);
