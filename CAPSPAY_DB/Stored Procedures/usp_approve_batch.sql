@@ -261,7 +261,7 @@ AS
             RETURN;
         END;
 
-	   -- Ticket #1481
+      -- Ticket #1481
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
              error_msg
@@ -497,6 +497,31 @@ AS
             SELECT error_message
             FROM   @V_Error_Msg
 
+            RETURN;
+        END;
+
+      INSERT INTO @V_Error_Msg
+      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has inactive contracts') AS error_message
+      FROM   (SELECT STUFF((SELECT     DISTINCT
+                                       CONCAT(',', tcg.timecard_header_id)
+                            FROM       CapsPay.Tc_Timecard_Header tch
+                            INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                        AND tcg.is_deleted = 0
+                            INNER JOIN CapsPay.Hg_Contract con ON con.contract_id = tcg.contract_id
+                                                                  AND con.is_deleted = 0
+                            WHERE      tch.batch_id = @P_Batch_Id
+                                       AND con.is_active = 0
+                                       AND tch.is_deleted = 0
+                            ORDER      BY
+                             CONCAT(',', tcg.timecard_header_id)
+                            FOR XML PATH('')), 1, 1, '') AS tcs) AS a
+      WHERE  a.tcs IS NOT NULL;
+
+      IF EXISTS(SELECT 1
+                FROM   @V_Error_Msg)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg
             RETURN;
         END;
   END 
