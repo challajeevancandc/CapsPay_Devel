@@ -34,6 +34,12 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
+	},{
+		xtype : 'customtextfield',
+		fieldLabel : 'batchUse',
+		hidden : true,
+		name : 'batchUse',
+		reference : 'batchUseRef'
 	},
 	/* end */
 	{
