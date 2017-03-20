@@ -2153,7 +2153,17 @@ SELECT     inv.invoice_num,
 			  INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Id = sched.Schedule_Id AND sched_occ.Is_Deleted=0
 			  INNER JOIN Capspay.Pr_Deduction_Type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
               INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
-              INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+			  INNER JOIN (SELECT tcg.timecard_header_id,cont.Contract_Id,un.Union_Local_Id,
+                                 MAX(tcg.schedule_occupation_id) AS Schedule_Occupation_Id								 
+                          FROM  #tmp_tch_keys tchk
+                          JOIN  Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
+                                                       AND tcg.is_deleted = 0
+						  JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = tcg.Contract_Id AND cont.Is_Deleted=0
+						  JOIN CapsPay.Ax_Union_Local un ON un.Union_Local_Id = tcg.Union_Local_Id AND un.Is_Deleted=0
+                          GROUP  BY
+                           tcg.timecard_header_id,cont.Contract_Id,un.Union_Local_Id) max_tcg_sched_occ ON max_tcg_sched_occ.timecard_header_id = tc_ded.timecard_header_id
+						   AND max_tcg_sched_occ.Contract_Id = ucon.Contract_Id AND max_tcg_sched_occ.Union_Local_Id = ucon.Union_Local_Id AND max_tcg_sched_occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id			  
+			  INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                 AND pb.is_deleted = 0
               INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                    AND inv.is_deleted = 0
