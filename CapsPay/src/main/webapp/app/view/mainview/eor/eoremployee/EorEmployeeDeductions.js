@@ -108,9 +108,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			bind : {
 				store : '{eorEmployeeDeductionListTab}'
 			},
-			/*listeners : {
-				itemclick : 'onGridRecordSelect'
-			},*/
+			/*
+			 * listeners : { itemclick : 'onGridRecordSelect' },
+			 */
 			flex : 0.5,
 			split : true
 		}, {
@@ -159,6 +159,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					fieldLabel : 'EorEmployeeDeduction Id',
 					hidden : true,
 					name : 'eorEmployeeDeductionId',
+					anchor : '70%'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Invoice Group Id',
+					hidden : true,
+					name : 'invoiceGroupId',
 					anchor : '70%'
 				}, {
 					xtype : 'customtextfield',
@@ -680,9 +686,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				labelWidth : 150,
-				//margin : '0 0 0 10',
+				// margin : '0 0 0 10',
 				anchor : '20%',
-				maxWidth : 300,					
+				maxWidth : 300,
 				reference : 'restrictToParent',
 				// margin : '0 0 0 10',
 				name : 'isRestrictToClientParent'
@@ -754,8 +760,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					fieldLabel : 'Update Date',
 					name : 'updateDatetime'
 				}]
-			}
-			]
+			}]
 		},
 
 		// Deduction Notes
