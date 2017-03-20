@@ -21,7 +21,7 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String amCustomerNumber;
 	private int isSentToAccounting;
 	private Integer eorId;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private int totalCount;
 	private String generatedFileName;
 	private int checkCount = 0;
@@ -146,11 +146,11 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.eorId = eorId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
