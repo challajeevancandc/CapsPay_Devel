@@ -44,6 +44,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss");
 	SimpleDateFormat yymmddhhmm = new SimpleDateFormat("yyMMddHHmm");
 	SimpleDateFormat yymmdd = new SimpleDateFormat("yyMMdd");
+	SimpleDateFormat yyyymmdd = new SimpleDateFormat("yyyy-MM-dd");
 
 	@Autowired
 	DirectDepositAutomationDao directDepositAutomationDao;
@@ -156,7 +157,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						+ ddInfo.getAchBatchHeaderStandardEntryClassCode()
 						+ ddInfo.getAchBatchHeaderCompanyEntryDescription() 
 						+ yymmdd.format(new Date())
-						+ yymmdd.format(ddInfo.getEffectiveDate()) 
+						+ yymmdd.format(yyyymmdd.parse(ddInfo.getEffectiveDate())) 
 						+ "   1"
 						+ ddInfo.getAchBatchHeaderImmediateOriginDfi() + "0000001";
 				
@@ -254,7 +255,6 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			}
 			
 			// TODO : Email communication to group
-			
 			if (isSuccess) {
 				directDepositAutomation.setTotalChecksAmount(totalChecksAmount);
 				directDepositAutomation.setGeneratedFileName(uniqueFileName);
