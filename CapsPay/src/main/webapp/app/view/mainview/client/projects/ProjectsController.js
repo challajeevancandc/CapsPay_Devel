@@ -183,7 +183,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.clientName = clientName;
-		formFieldValues.ccProdCo = ccProdCo;
 		if (Permission.isUserAuthorized('ClProject_AllowDuplicateJobNumbers', null)) {
 			formFieldValues.duplicateJobNumber = true;
 		}
