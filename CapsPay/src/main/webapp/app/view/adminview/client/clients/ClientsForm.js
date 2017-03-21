@@ -790,7 +790,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				reference : 'ccProdCoField',
 				allowBlank : false,
 				maxLength : 20,
-				vtype : 'number',
+				maskType : 'allowNumeric',
+				maskRe : /[0-9]/,
 				labelWidth : 160,
 				maxWidth : 280
 			}, {
