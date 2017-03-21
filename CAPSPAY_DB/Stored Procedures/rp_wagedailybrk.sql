@@ -1,71 +1,55 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
-SET ANSI_NULLS ON
-
-GO
-
-ALTER PROCEDURE [CapsPay].[rp_wagedailybrk]@Pclient_From    VARCHAR(50),
-                                            @Pclient_To      VARCHAR(50),-- Dummy
-                                            @Pjob_From       VARCHAR(50),
-                                            @Pjob_To         VARCHAR(50),-- Dummy
-                                            @Pbatch_From     BIGINT,
-                                            @Pbatch_To       BIGINT,
-                                            @Pcheckdate_From VARCHAR(50),
-                                            @Pcheckdate_To   VARCHAR(50),
-                                            @Pworkdate_From  VARCHAR(50),
-                                            @Pworkdate_To    VARCHAR(50),
-                                            @Pradiobutton    VARCHAR(3),
-                                            @Psortby         VARCHAR(50),
-                                            @Peor            BIGINT,
-                                            @Puserid         BIGINT,
-                                            @Pprintparams    SMALLINT
+CREATE PROCEDURE [CapsPay].[rp_wagedailybrk]@P_Client_Id              VARCHAR(Max),
+                                            @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                            @P_Batch_Id_From          BIGINT,
+                                            @P_Batch_Id_To            BIGINT,
+                                            @P_Check_Date_From        DATE,
+                                            @P_Check_Date_To          DATE,
+                                            @P_Work_Date_From         DATE,
+                                            @P_Work_Date_To           DATE,
+                                            @P_Radio_Button           VARCHAR(3),
+                                            @P_Sort_By                VARCHAR(50),
+                                            @P_Eor_Id                 TINYINT,
+                                            @P_User_Id                INT,
+                                            @P_Print_Params           SMALLINT
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       --Handling empty string and zeoroes
-      IF @Pclient_From = ''
-        SET @Pclient_From = NULL;
+      IF @P_Client_Id = ''
+        SET @P_Client_Id = NULL;
 
-      IF @Pclient_To = ''
-        SET @Pclient_To = NULL;
+      IF @P_Client_Prod_Job_Num_Id = ''
+        SET @P_Client_Prod_Job_Num_Id = NULL;
 
-      IF @Pjob_From = ''
-        SET @Pjob_From = NULL;
+      IF @P_Batch_Id_From = 0
+        SET @P_Batch_Id_From = NULL;
 
-      IF @Pjob_To = ''
-        SET @Pjob_To = NULL;
+      IF @P_Batch_Id_To = 0
+        SET @P_Batch_Id_To = NULL;
 
-      IF @Pbatch_From = 0
-        SET @Pbatch_From = NULL;
+      IF @P_Check_Date_From = ''
+        SET @P_Check_Date_From = NULL;
 
-      IF @Pbatch_To = 0
-        SET @Pbatch_To = NULL;
+      IF @P_Check_Date_To = ''
+        SET @P_Check_Date_To = NULL;
 
-      IF @Pcheckdate_From = ''
-        SET @Pcheckdate_From = NULL;
+      IF @P_Work_Date_From = ''
+        SET @P_Work_Date_From = NULL;
 
-      IF @Pcheckdate_To = ''
-        SET @Pcheckdate_To = NULL;
+      IF @P_Work_Date_To = ''
+        SET @P_Work_Date_To = NULL;
 
-      IF @Pworkdate_From = ''
-        SET @Pworkdate_From = NULL;
-
-      IF @Pworkdate_To = ''
-        SET @Pworkdate_To = NULL;
-
-      IF @Pradiobutton = ''
-        SET @Pradiobutton = NULL;
+      IF @P_Radio_Button = ''
+        SET @P_Radio_Button = NULL;
 
       -- Handling To params
-      IF @pBatch_to IS NULL
-        SET @pBatch_to = @pBatch_from;
+      IF @P_Batch_Id_To IS NULL
+        SET @P_Batch_Id_To = @P_Batch_Id_From;
 
-      DECLARE @Swgv_Paramstr VARCHAR(MAX)
-      DECLARE @Sql NVARCHAR(MAX);
+      DECLARE @Swgv_Paramstr VARCHAR(Max)
+      DECLARE @Sql NVARCHAR(Max);
 
       CREATE TABLE #tmp_client_id
         (
@@ -73,7 +57,7 @@ AS
         );
 
       SET @Sql = 'INSERT INTO #tmp_client_id Select '
-                 + REPLACE(@Pclient_From, ',', ' UNION ALL Select ');
+                 + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
         @Sql;
@@ -84,28 +68,26 @@ AS
         );
 
       SET @Sql = 'INSERT INTO #tmp_job_num Select '
-                 + REPLACE(@Pjob_From, ',', ' UNION ALL Select ');
+                 + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
         @Sql;
 
-      IF COALESCE(CONVERT(VARCHAR, @Peor), '') = '' -- running from CR, not Application
+      IF COALESCE(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
         BEGIN
-            SET @Pclient_From = NULL
-            SET @Pclient_To = NULL
-            SET @Pjob_From = NULL
-            SET @Pjob_To = NULL
-            SET @Pbatch_From = NULL
-            SET @Pbatch_To = NULL
-            SET @Pcheckdate_From = '2011-10-01'
-            SET @Pcheckdate_To = '2011-12-31'
-            SET @Pworkdate_From = '2011-07-01'
-            SET @Pworkdate_To = '2011-12-31'
-            SET @Pradiobutton = 'Yes'
-            SET @Psortby = 'Job #'
-            SET @Peor = '1'
-            SET @Puserid = '8'
-            SET @Pprintparams = '1'
+            SET @P_Client_Id = NULL
+            SET @P_Client_Prod_Job_Num_Id = NULL
+            SET @P_Batch_Id_From = NULL
+            SET @P_Batch_Id_To = NULL
+            SET @P_Check_Date_From = '2011-10-01'
+            SET @P_Check_Date_To = '2011-12-31'
+            SET @P_Work_Date_From = '2011-07-01'
+            SET @P_Work_Date_To = '2011-12-31'
+            SET @P_Radio_Button = 'Yes'
+            SET @P_Sort_By = 'Job #'
+            SET @P_Eor_Id = '1'
+            SET @P_User_Id = '8'
+            SET @P_Print_Params = '1'
         END
 
       --  -----------------------------------
@@ -113,69 +95,71 @@ AS
       --  -----------------------------------
       SET @Swgv_Paramstr = ''
 
-      IF @Peor IS NOT NULL
+      IF @P_Eor_Id IS NOT NULL
         SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Corp: ', (SELECT corp_name
-                                                               FROM   Capspay.Aa_eor
-                                                               WHERE  eor_id = @Peor), ';    ')
+                                                               FROM   Capspay.Aa_Eor
+                                                               WHERE  eor_id = @P_Eor_Id), ';    ')
 
-      IF @Pclient_From IS NOT NULL
+      IF @P_Client_Id IS NOT NULL
         BEGIN
             SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Client: ', (SELECT STUFF((SELECT DISTINCT
                                                                                           concat(';', icl.am_customer_num)
-                                                                                   FROM   Capspay.Cl_client icl
+                                                                                   FROM   Capspay.Cl_Client icl
                                                                                    JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
                                                                                    ORDER  BY
                                                                                     concat(';', icl.am_customer_num)
-                                                                                   FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ')
+                                                                                   FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
         END
 
-      SET @Pjob_From='''' + REPLACE(@Pjob_From, ',', ''',''') + ''''
+      SET @P_Client_Prod_Job_Num_Id=''''
+                                    + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ''',''')
+                                    + ''''
 
-      IF @Pjob_From IS NOT NULL
+      IF @P_Client_Prod_Job_Num_Id IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Job: ', @Pjob_From, ';    ')
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Job: ', @P_Client_Prod_Job_Num_Id, ';    ')
         END
 
-      IF @Pbatch_From IS NOT NULL
+      IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Batch #: ', @Pbatch_From)
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Batch #: ', @P_Batch_Id_From)
 
-            IF @Pbatch_To IS NOT NULL
-               AND @Pbatch_To != @Pbatch_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @Pbatch_To, ';    ')
+            IF @P_Batch_Id_To IS NOT NULL
+               AND @P_Batch_Id_To != @P_Batch_Id_From
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Batch_Id_To, ';    ')
             ELSE
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
         END
 
-      IF @Pcheckdate_From IS NOT NULL
+      IF @P_Check_Date_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Check Date: ', format(CONVERT(DATE, @Pcheckdate_From), 'MM/dd/yyyy'))
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Check Date: ', format(CONVERT(DATE, @P_Check_Date_From), 'MM/dd/yyyy'))
 
-            IF @Pcheckdate_To IS NOT NULL
-               AND @Pcheckdate_To != @Pcheckdate_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @Pcheckdate_To), 'MM/dd/yyyy'), ';    ')
+            IF @P_Check_Date_To IS NOT NULL
+               AND @P_Check_Date_To != @P_Check_Date_From
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
         END
 
-      IF @Pworkdate_From IS NOT NULL
+      IF @P_Work_Date_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work Date: ', format(CONVERT(DATE, @Pworkdate_From), 'MM/dd/yyyy'))
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work Date: ', format(CONVERT(DATE, @P_Work_Date_From), 'MM/dd/yyyy'))
 
-            IF @Pworkdate_To IS NOT NULL
-               AND @Pworkdate_To != @Pworkdate_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @Pworkdate_To), 'MM/dd/yyyy'), ';    ')
+            IF @P_Work_Date_To IS NOT NULL
+               AND @P_Work_Date_To != @P_Work_Date_From
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @P_Work_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
         END
 
-      IF @Pradiobutton IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Display Work Start Date: ', @Pradiobutton)
+      IF @P_Radio_Button IS NOT NULL
+        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Display Work Start Date: ', @P_Radio_Button)
       ELSE
         SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
 
-      IF @Psortby IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Sort By: ', @Psortby)
+      IF @P_Sort_By IS NOT NULL
+        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Sort By: ', @P_Sort_By)
       ELSE
         SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
 
@@ -232,32 +216,32 @@ AS
                          pt.is_overtime_pay,
                          pt.is_regular_pay,
                          sched_occ.description AS occ_description
-              FROM       Capspay.Tc_timecard_gross tcg
-              INNER JOIN Capspay.Tc_timecard_header tch ON tch.timecard_header_id = tcg.timecard_header_id
+              FROM       Capspay.Tc_Timecard_Gross tcg
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tch.is_deleted = 0
-              INNER JOIN Capspay.Ps_pay_sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+              INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              INNER JOIN Capspay.Pa_batch pb ON pb.batch_id = tch.batch_id
+              INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                 AND pb.is_deleted = 0
-              INNER JOIN Capspay.Cl_project proj ON proj.project_id = pb.project_id
+              INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                     AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_client cl ON cl.client_id = proj.client_id
+              INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                  AND cl.is_deleted = 0
-              INNER JOIN Capspay.Hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
-              INNER JOIN Capspay.Pr_pay_type pt ON pt.pay_type_id = tcg.pay_type_id
+              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
+              INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                    AND pt.is_deleted = 0
-              WHERE      (@Pclient_From IS NULL
+              WHERE      (@P_Client_Id IS NULL
                            OR cl.client_id IN (SELECT *
                                                FROM   #tmp_client_id))
-                         AND (@Pjob_From IS NULL
+                         AND (@P_Client_Prod_Job_Num_Id IS NULL
                                OR proj.job_number IN (SELECT *
                                                       FROM   #tmp_job_num))
-                         AND (@Pbatch_From IS NULL
-                               OR pb.batch_id BETWEEN @Pbatch_From AND @Pbatch_To)
-                         AND (@Pcheckdate_From IS NULL
-                               OR ps.pay_date BETWEEN @Pcheckdate_From AND @Pcheckdate_To)
-                         AND (@Pworkdate_From IS NULL
-                               OR tcg.work_start_date BETWEEN @Pworkdate_From AND @Pworkdate_To)
+                         AND (@P_Batch_Id_From IS NULL
+                               OR pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To)
+                         AND (@P_Check_Date_From IS NULL
+                               OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
+                         AND (@P_Work_Date_From IS NULL
+                               OR tcg.work_start_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
                          AND sched_occ.occ_code IN ('EX', 'SI')
               UNION ALL
               SELECT     cl.client_id,
@@ -271,32 +255,32 @@ AS
                          pt.is_overtime_pay,
                          pt.is_regular_pay,
                          sched_occ.description AS occ_description
-              FROM       Capspay.Tc_expense tce
-              INNER JOIN Capspay.Tc_timecard_header tch ON tch.timecard_header_id = tce.timecard_header_id
+              FROM       Capspay.Tc_Expense tce
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                            AND tch.is_deleted = 0
-              INNER JOIN Capspay.Ps_pay_sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+              INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              INNER JOIN Capspay.Pa_batch pb ON pb.batch_id = tch.batch_id
+              INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                 AND pb.is_deleted = 0
-              INNER JOIN Capspay.Cl_project proj ON proj.project_id = pb.project_id
+              INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                     AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_client cl ON cl.client_id = proj.client_id
+              INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                  AND cl.is_deleted = 0
-              INNER JOIN Capspay.Hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = tce.schedule_occupation_id
-              INNER JOIN Capspay.Pr_pay_type pt ON pt.pay_type_id = tce.pay_type_id
+              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tce.schedule_occupation_id
+              INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tce.pay_type_id
                                                    AND pt.is_deleted = 0
-              WHERE      (@Pclient_From IS NULL
+              WHERE      (@P_Client_Id IS NULL
                            OR cl.client_id IN (SELECT *
                                                FROM   #tmp_client_id))
-                         AND (@Pjob_From IS NULL
+                         AND (@P_Client_Prod_Job_Num_Id IS NULL
                                OR proj.job_number IN (SELECT *
                                                       FROM   #tmp_job_num))
-                         AND (@Pbatch_From IS NULL
-                               OR pb.batch_id BETWEEN @Pbatch_From AND @Pbatch_To)
-                         AND (@Pcheckdate_From IS NULL
-                               OR ps.pay_date BETWEEN @Pcheckdate_From AND @Pcheckdate_To)
-                         AND (@Pworkdate_From IS NULL
-                               OR tce.expense_date BETWEEN @Pworkdate_From AND @Pworkdate_To)
+                         AND (@P_Batch_Id_From IS NULL
+                               OR pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To)
+                         AND (@P_Check_Date_From IS NULL
+                               OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
+                         AND (@P_Work_Date_From IS NULL
+                               OR tce.expense_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
                          AND sched_occ.occ_code IN ('EX', 'SI')
               UNION ALL
               SELECT     cl.client_id AS idclient,
@@ -310,32 +294,32 @@ AS
                          pt.is_overtime_pay,
                          pt.is_regular_pay,
                          sched_occ.description AS occ_description
-              FROM       Capspay.Tc_other_pay tco
-              INNER JOIN Capspay.Tc_timecard_header tch ON tch.timecard_header_id = tco.timecard_header_id
+              FROM       Capspay.Tc_Other_Pay tco
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                            AND tch.is_deleted = 0
-              INNER JOIN Capspay.Ps_pay_sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+              INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              INNER JOIN Capspay.Pa_batch pb ON pb.batch_id = tch.batch_id
+              INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                 AND pb.is_deleted = 0
-              INNER JOIN Capspay.Cl_project proj ON proj.project_id = pb.project_id
+              INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                     AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_client cl ON cl.client_id = proj.client_id
+              INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                  AND cl.is_deleted = 0
-              INNER JOIN Capspay.Hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = tco.schedule_occupation_id
-              INNER JOIN Capspay.Pr_pay_type pt ON pt.pay_type_id = tco.pay_type_id
+              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tco.schedule_occupation_id
+              INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tco.pay_type_id
                                                    AND pt.is_deleted = 0
-              WHERE      (@Pclient_From IS NULL
+              WHERE      (@P_Client_Id IS NULL
                            OR cl.client_id IN (SELECT *
                                                FROM   #tmp_client_id))
-                         AND (@Pjob_From IS NULL
+                         AND (@P_Client_Prod_Job_Num_Id IS NULL
                                OR proj.job_number IN (SELECT *
                                                       FROM   #tmp_job_num))
-                         AND (@Pbatch_From IS NULL
-                               OR pb.batch_id BETWEEN @Pbatch_From AND @Pbatch_To)
-                         AND (@Pcheckdate_From IS NULL
-                               OR ps.pay_date BETWEEN @Pcheckdate_From AND @Pcheckdate_To)
-                         AND (@Pworkdate_From IS NULL
-                               OR tco.other_pay_date BETWEEN @Pworkdate_From AND @Pworkdate_To)
+                         AND (@P_Batch_Id_From IS NULL
+                               OR pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To)
+                         AND (@P_Check_Date_From IS NULL
+                               OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
+                         AND (@P_Work_Date_From IS NULL
+                               OR tco.other_pay_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
                          AND sched_occ.occ_code IN ('EX', 'SI')) AS a
 
       INSERT INTO #tmp_final
@@ -395,7 +379,7 @@ AS
              SUM(bump),
              SUM(wardrobe),
              SUM(mileage),
-             CASE @Pradiobutton
+             CASE @P_Radio_Button
                WHEN 'Yes' THEN
                  1
                ELSE
@@ -405,7 +389,7 @@ AS
              MAX(am_creportuser) AS AM_cReportUser,
              MAX(am_ccompany) AS AM_cReportUser,
              'Background Extras Daily Breakdown by Job' AS AM_cTitle,
-             CASE @Pprintparams
+             CASE @P_Print_Params
                WHEN 1 THEN
                  @Swgv_Paramstr
                ELSE
@@ -565,41 +549,41 @@ AS
                                  gross_lines.pay_amount
                           FROM   #tmp_gross_lines gross_lines
                           WHERE  gross_lines.description = 'MILEAGE') AS amts
-              INNER JOIN Capspay.Pa_batch pb ON amts.idbatch = pb.batch_id
+              INNER JOIN Capspay.Pa_Batch pb ON amts.idbatch = pb.batch_id
                                                 AND pb.is_deleted = 0
-              INNER JOIN Capspay.Ps_pay_sheet ps ON amts.idpay_sheet = ps.pay_sheet_id
+              INNER JOIN Capspay.Ps_Pay_Sheet ps ON amts.idpay_sheet = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              INNER JOIN Capspay.Pr_invoice inv ON pb.invoice_id = inv.invoice_id
+              INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
                                                    AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pr_invoice_group invg ON ps.invoice_group_id = invg.invoice_group_id
+              INNER JOIN Capspay.Pr_Invoice_Group invg ON ps.invoice_group_id = invg.invoice_group_id
                                                           AND invg.is_deleted = 0
-              INNER JOIN Capspay.Cl_project proj ON amts.idproject = proj.project_id
+              INNER JOIN Capspay.Cl_Project proj ON amts.idproject = proj.project_id
                                                     AND proj.is_deleted = 0
-              INNER JOIN Capspay.Cl_client cl ON amts.idclient = cl.client_id
+              INNER JOIN Capspay.Cl_Client cl ON amts.idclient = cl.client_id
                                                  AND cl.is_deleted = 0
-              INNER JOIN Capspay.Eo_eor_employee emp ON ps.eor_employee_id = emp.eor_employee_id
+              INNER JOIN Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
                                                         AND emp.is_deleted = 0
-              INNER JOIN Capspay.Eo_eor_employee_master emp_master ON emp_master.eor_employee_master_id = emp.eor_employee_master_id
+              INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = emp.eor_employee_master_id
                                                                       AND emp_master.is_deleted = 0
-              INNER JOIN Capspay.Em_employee cl_emp ON emp.eor_employee_id = cl_emp.eor_employee_id
+              INNER JOIN Capspay.Em_Employee cl_emp ON emp.eor_employee_id = cl_emp.eor_employee_id
                                                        AND cl_emp.is_deleted = 0
-              INNER JOIN Capspay.Aa_eor eor ON invg.eor_id = eor.eor_id
+              INNER JOIN Capspay.Aa_Eor eor ON invg.eor_id = eor.eor_id
                                                AND eor.is_deleted = 0
-              LEFT JOIN  Capspay.Sys_security_user sys_user ON sys_user.security_user_id = @Puserid -- user id     
+              LEFT JOIN  Capspay.Sys_Security_User sys_user ON sys_user.security_user_id = @P_User_Id -- user id     
                                                                AND sys_user.is_deleted = 0
-              WHERE      (@Pworkdate_From IS NULL
-                           OR amts.work_start_date BETWEEN @Pworkdate_From AND @Pworkdate_To)
-                         AND (@Pbatch_From IS NULL
-                               OR amts.idbatch BETWEEN @Pbatch_From AND @Pbatch_To)
-                         AND (@Pcheckdate_From IS NULL
-                               OR ps.pay_date BETWEEN @Pcheckdate_From AND @Pcheckdate_To)
-                         AND (@Pclient_From IS NULL
+              WHERE      (@P_Work_Date_From IS NULL
+                           OR amts.work_start_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To)
+                         AND (@P_Batch_Id_From IS NULL
+                               OR amts.idbatch BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To)
+                         AND (@P_Check_Date_From IS NULL
+                               OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
+                         AND (@P_Client_Id IS NULL
                                OR cl.client_id IN (SELECT *
                                                    FROM   #tmp_client_id))
-                         AND (@Pjob_From IS NULL
+                         AND (@P_Client_Prod_Job_Num_Id IS NULL
                                OR proj.job_number IN (SELECT *
                                                       FROM   #tmp_job_num))
-                         AND eor.eor_id = @Peor) final
+                         AND eor.eor_id = @P_Eor_Id) final
       GROUP  BY
         final.am_employee_num,
         final.client_name,
@@ -668,4 +652,4 @@ AS
         DROP TABLE #tmp_gross_lines
   END
 
-GO 
+Go 
