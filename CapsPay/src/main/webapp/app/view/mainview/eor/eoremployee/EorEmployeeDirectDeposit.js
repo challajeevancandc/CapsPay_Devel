@@ -192,8 +192,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						maxLength : 20,
 						allowBlank : false,
 						name : 'bankAccount',
-						maskType : 'bankAccount',
-						maskRe : /[+0-9]/
+						maskType : 'allowNumeric',
+						maskRe : /[0-9]/
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Limit Amount',

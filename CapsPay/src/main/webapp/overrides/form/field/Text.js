@@ -52,8 +52,8 @@ Ext.apply(Ext.util.Format, {
 		}
 		return value;		
     },
-    bankAccount: function (value) {
-        var bankAccount = value.replace(/\./g, '').replace(/-/g, '').replace(/[^0-9]/g, '');
+    allowNumeric: function (value) {
+        var allowNumeric = value.replace(/\./g, '').replace(/-/g, '').replace(/[^0-9]/g, '');
       
         return value;
     }
@@ -100,14 +100,14 @@ Ext.ux.plugin.FormatFax = Ext.extend(Ext.form.TextField, {
     }
 });
 
-Ext.ux.plugin.FormatBankAccount = Ext.extend(Ext.form.TextField, {
+Ext.ux.plugin.FormatAllowNumeric = Ext.extend(Ext.form.TextField, {
     init: function (c) {
         c.on('change', this.onChange, this);
         c.on('focus', this.onChange, this);
         c.on('blur', this.onChange, this);
     },
     onChange: function (c) {
-        c.setValue(Ext.util.Format.bankAccount(c.getValue()));
+        c.setValue(Ext.util.Format.allowNumeric(c.getValue()));
     }
 });
 
@@ -147,8 +147,8 @@ Ext.define('Ext.overrides.form.field.Text', {
 					me.maxLength = 12;
 					me.enforceMaxLength = true;
 					break;
-				case 'bankAccount':
-					me.plugins.push(new Ext.ux.plugin.FormatBankAccount());
+				case 'allowNumeric':
+					me.plugins.push(new Ext.ux.plugin.FormatAllowNumeric());
 					me.emptyText = '';
 					me.maxLength = 20;
 					me.enforceMaxLength = true;
