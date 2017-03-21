@@ -3,6 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+-- =============================================
+-- Create date: 03/18/2017
+-- Description:	stored procedure to fetch DD & Positive Pay information for automation
+-- =============================================
+
 CREATE PROCEDURE [CapsPay].[usp_dd_pos_to_bank] (@P_Bank_Id      TINYINT,
                                                 @P_Payment_Type VARCHAR(1),
                                                 @P_Order_By     VARCHAR(100),
