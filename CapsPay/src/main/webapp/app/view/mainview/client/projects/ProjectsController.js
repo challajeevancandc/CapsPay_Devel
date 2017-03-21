@@ -180,7 +180,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientName = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientName');
 		var userIdPrefix = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('userIdPrefix');
-		var ccProdCo = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('ccProdCo');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.clientName = clientName;

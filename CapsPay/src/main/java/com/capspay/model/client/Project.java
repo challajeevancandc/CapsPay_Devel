@@ -231,9 +231,6 @@ public class Project implements Serializable {
 	
 	@Column(name = "Garnishment_Work_Week")
 	private Integer garnishmentWorkWeek;
-
-	@Column(name = "CC_Project")
-	private Long ccProject;
 	
 	public Integer getProjectId() {
 		return projectId;
@@ -802,14 +799,6 @@ public class Project implements Serializable {
 
 	public void setGarnishmentWorkWeek(Integer garnishmentWorkWeek) {
 		this.garnishmentWorkWeek = garnishmentWorkWeek;
-	}
-
-	public Long getCcProject() {
-		return ccProject;
-	}
-
-	public void setCcProject(Long ccProject) {
-		this.ccProject = ccProject;
 	}
 	
 }
